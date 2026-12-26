@@ -4,13 +4,15 @@ using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.DeepSett.Tests;
 
-/// <summary>Walking moves into the engine when this game is finished, so it must not know anything about the game.</summary>
+/// <summary>These folders move into the engine when this game is finished, so they must not know anything about the game.</summary>
 public sealed class MovableFoldersTests
 {
     private const string RootNamespace = "Shvlchck.Games.DeepSett";
 
     [Theory]
     [InlineData("Walking")]
+    [InlineData("Traveling")]
+    [InlineData("Saving")]
     public void AFolderUsesNothingOfTheRestOfTheGame(string folder)
     {
         HashSet<string> otherNames = [.. typeof(DeepSettGame).Assembly.GetTypes()

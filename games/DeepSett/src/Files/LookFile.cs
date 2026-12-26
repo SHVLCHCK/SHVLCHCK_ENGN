@@ -334,9 +334,15 @@ internal sealed record TextsLook
     [DataValue("The words that show when no enemy is left.")]
     public required string AllEnemiesBeaten { get; init; }
 
+    [DataValue("The words that show beside a campfire where she can rest.")]
+    public required string CanRest { get; init; }
+
+    [DataValue("The notice after she rested.")]
+    public required string Rested { get; init; }
+
     [DataValue("The notice after the data files were read again.")]
     public required string DataWasReadAgain { get; init; }
 
-    [DataValue("How long this notice shows, in seconds.", Minimum = 0.1, Maximum = 60)]
+    [DataValue("How long a notice shows, in seconds.", Minimum = 0.1, Maximum = 60)]
     public required float NoticeSeconds { get; init; }
 }

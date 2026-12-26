@@ -3,6 +3,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
+using Shvlchck.Games.DeepSett.Traveling;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.DeepSett.Tests;
@@ -166,6 +167,113 @@ public sealed class AreaTests
         Assert.Superset(new HashSet<string> { "village", "forest", "burrow" }, areas.Select(area => area.Place).ToHashSet());
     }
 
+    /// <summary>
+    /// She can get to every exit from wherever she is, and where she comes through an exit, no enemy notices her before she has looked around.
+    /// </summary>
+    [Fact]
+    public void NobodyIsStuckOrSurprisedWhereSheArrives()
+    {
+        using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
+
+        Assert.All(AreasFile.Read(data).Areas, fileName =>
+        {
+            GameFiles files = GameFiles.Read(data, stepsPerSecond: 60, fileName);
+            Area area = files.Area;
+
+            Assert.All(area.Places, place =>
+            {
+                HashSet<string?> reached = [.. ListReachedTiles(area, place.Value.Feet).Select(tile => area.GetMark(tile.Column, tile.Row))];
+                Assert.Superset(area.Exits.Keys.ToHashSet<string?>(), reached);
+                Assert.All(place.Key == AreaMark.Start ? [] : area.Enemies, enemy =>
+                {
+                    float distance = Vector2.Distance(place.Value.Feet, new Vector2(enemy.Tile.Column + 0.5f, enemy.Tile.Row + 0.5f));
+                    CommonEnemyRules rules = files.Rules.Enemies.GetCommon(enemy.Kind);
+                    Assert.True(
+                        distance > rules.NoticesWithinTiles + rules.Stroll.Tiles,
+                        $"In {fileName}, a {enemy.Kind} is only {distance:0.0} tiles away from '{place.Key}'.");
+                });
+            });
+        });
+    }
+
+    [Fact]
+    public void TheThreeRealAreasAreConnected()
+    {
+        using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
+        IEnumerable<(string From, string To)> ways = AreasFile.Read(data).Areas.SelectMany(
+            from => (data.Read(from, AreaFile.Format).Exits ?? new Dictionary<string, AreaExit>()).Values.Select(exit => (from, exit.LeadsTo)));
+
+        Assert.Equal(
+            [
+                ("areas/burrow.json", "areas/forest.json"),
+                ("areas/forest.json", "areas/burrow.json"),
+                ("areas/forest.json", "areas/village.json"),
+                ("areas/village.json", "areas/forest.json"),
+            ],
+            ways.Order());
+    }
+
+    [Theory]
+    [InlineData("\"leadsTo\": \"areas/second.json\"", "\"leadsTo\": \"areas/test-area.json\"", "line 6, column 29", "'areas/test-area.json', which is not an area of the game")]
+    [InlineData("\"place\": \"arrival\"", "\"place\": \"cellar\"", "line 6, column 59", "'cellar', which areas/second.json does not have. Its places are arrival, start")]
+    [InlineData("\"way-out\": {", "\"path\": {", "line 6, column 6", "The exit 'path' has the name of something else")]
+    [InlineData("\"way-out\": {", "\"secret\": {", "line 6, column 6", "No tile of the map has the mark 'secret'")]
+    [InlineData("\"arrival\": {", "\"tree\": { \"facing\": \"up\" }, \"arrival\": {", "line 9, column 6", "The place 'tree' has the name of something else")]
+    [InlineData("\"arrival\": {", "\"way-out\": { \"facing\": \"up\" }, \"arrival\": {", "line 6, column 6", "The exit 'way-out' has the name of something else")]
+    [InlineData("\"S.A.E\"", "\"SAA.E\"", "line 9, column 6", "The map has 2 tiles with the mark 'arrival'")]
+    [InlineData("{ \"shape\": \"empty\", \"mark\": \"way-out\" }", "{ \"shape\": \"solid\", \"mark\": \"way-out\" }", "line ", "'way-out' is a way to another area")]
+    public void AWayThatLeadsNowhereIsAMistakeWithItsPlace(string right, string wrong, string place, string expected)
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawTwoAreas(["S.A.E"], ["S.A.E"]);
+        folder.Change("areas/first.json", right, wrong);
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data, stepsPerSecond: 60));
+
+        Assert.Contains($"areas/first.json: {place}", mistake.Message, StringComparison.Ordinal);
+        Assert.Contains(expected, mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>The game begins in the first area, so a mistake in the second one would otherwise wait for the player.</summary>
+    [Fact]
+    public void AMistakeInAnotherAreaIsFoundAtOnce()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawTwoAreas(["S.A.E"], ["S.A.E"]);
+        folder.Change("areas/second.json", "\"place\": \"arrival\"", "\"place\": \"cellar\"");
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data, stepsPerSecond: 60));
+
+        Assert.Contains("areas/second.json: line 6, column 58", mistake.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>The check command reads each file on its own, and finds this without any code of the game.</summary>
+    [Fact]
+    public void AnAreaWithoutAFileIsFoundWhileReading()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawTwoAreas(["S.A.E"], ["S.A.E"]);
+        folder.Change("areas/first.json", "areas/second.json", "areas/third.json");
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data, stepsPerSecond: 60));
+
+        Assert.Contains("areas/third.json", mistake.Message, StringComparison.Ordinal);
+        Assert.Contains("line 6", mistake.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void APlaceWithoutRoomForHerIsAMistake()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawTwoAreas(["S.A.E", "....."], ["S...E", "...#A"]);
+        folder.Change("walk.json", "\"tilesWide\": 0.625", "\"tilesWide\": 1.5");
+
+        // The start is in a corner too, so the box is too large for both.
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data, stepsPerSecond: 60, "areas/second.json"));
+
+        Assert.Contains("areas/second.json", mistake.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AListWithoutAreasIsAMistake()
     {
@@ -187,6 +295,27 @@ public sealed class AreaTests
         ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data, stepsPerSecond: 60));
 
         Assert.Contains("too large", mistake.Message, StringComparison.Ordinal);
+    }
+
+    private static HashSet<(int Column, int Row)> ListReachedTiles(Area area, Vector2 feet)
+    {
+        Queue<(int Column, int Row)> next = new([((int)feet.X, (int)feet.Y)]);
+        HashSet<(int Column, int Row)> reached = [.. next];
+
+        while (next.TryDequeue(out (int Column, int Row) tile))
+        {
+            foreach ((int right, int up) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                (int Column, int Row) neighbor = (tile.Column + right, tile.Row + up);
+
+                if (area.Map.GetShape(neighbor.Column, neighbor.Row) == TileShape.Empty && reached.Add(neighbor))
+                {
+                    next.Enqueue(neighbor);
+                }
+            }
+        }
+
+        return reached;
     }
 
     private static Area Load(TemporaryDataFolder folder)

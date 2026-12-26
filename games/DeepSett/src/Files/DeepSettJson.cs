@@ -17,5 +17,6 @@ namespace Shvlchck.Games.DeepSett.Files;
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(ThingsFile))]
+[JsonSerializable(typeof(TravelFile))]
 [JsonSerializable(typeof(WalkFeel))]
 internal sealed partial class DeepSettJson : JsonSerializerContext;

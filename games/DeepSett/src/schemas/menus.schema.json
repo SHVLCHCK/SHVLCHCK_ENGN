@@ -226,7 +226,7 @@
       "additionalProperties": false
     },
     "title": {
-      "description": "The first screen.",
+      "description": "The first screen. The line 'play' shows only while there is no saved game, 'continueNewest' only when there is one, and 'slots' only when a slot is in use.",
       "type": "object",
       "properties": {
         "heading": {
@@ -264,6 +264,194 @@
                 "enum": [
                   "play",
                   "continue",
+                  "continueNewest",
+                  "slots",
+                  "chooseSlot",
+                  "continueSlot",
+                  "startOver",
+                  "title",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "slots": {
+      "description": "The screen with all slots. The game puts a line for each slot before these lines.",
+      "type": "object",
+      "properties": {
+        "line": {
+          "description": "The line for a slot. {slot} becomes its number.",
+          "type": "string"
+        },
+        "empty": {
+          "description": "The text at the right end of the line when the slot is empty.",
+          "type": "string"
+        },
+        "unreadable": {
+          "description": "The text at the right end of the line when the file of the slot is damaged or from another version of the game.",
+          "type": "string"
+        },
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "play",
+                  "continue",
+                  "continueNewest",
+                  "slots",
+                  "chooseSlot",
+                  "continueSlot",
+                  "startOver",
+                  "title",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "line",
+        "empty",
+        "unreadable",
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "slot": {
+      "description": "The screen for a slot that is in use. {slot} becomes its number, and {title} the place where the game was saved.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "play",
+                  "continue",
+                  "continueNewest",
+                  "slots",
+                  "chooseSlot",
+                  "continueSlot",
+                  "startOver",
                   "title",
                   "licenses",
                   "quit"
@@ -343,6 +531,11 @@
                 "enum": [
                   "play",
                   "continue",
+                  "continueNewest",
+                  "slots",
+                  "chooseSlot",
+                  "continueSlot",
+                  "startOver",
                   "title",
                   "licenses",
                   "quit"
@@ -433,14 +626,68 @@
         "style"
       ],
       "additionalProperties": false
+    },
+    "saveFiles": {
+      "description": "What the menus say when a saved game is damaged or cannot be saved.",
+      "type": "object",
+      "properties": {
+        "unreadable": {
+          "description": "Appears when something that was kept for the player is damaged.",
+          "type": "string"
+        },
+        "notSaved": {
+          "description": "Appears when something could not be saved.",
+          "type": "string"
+        },
+        "top": {
+          "description": "Where the top of the text is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "style": {
+          "description": "The size and color.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "unreadable",
+        "notSaved",
+        "top",
+        "style"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
     "formatVersion",
     "style",
     "title",
+    "slots",
+    "slot",
     "paused",
-    "playerFiles"
+    "playerFiles",
+    "saveFiles"
   ],
   "additionalProperties": false
 }

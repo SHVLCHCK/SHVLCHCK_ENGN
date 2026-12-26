@@ -20,6 +20,7 @@ public sealed class SchemaTests
             (LookFile.Format.CreateSchema(), "games/DeepSett/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/DeepSett/src/schemas/menus.schema.json"),
             (ThingsFile.Format.CreateSchema(), "games/DeepSett/src/schemas/things.schema.json"),
+            (TravelFile.Format.CreateSchema(), "games/DeepSett/src/schemas/travel.schema.json"),
             (WalkFile.Format.CreateSchema(), "games/DeepSett/src/schemas/walk.schema.json"));
     }
 }

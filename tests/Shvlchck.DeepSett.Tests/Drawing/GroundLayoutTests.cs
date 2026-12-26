@@ -1,6 +1,7 @@
 using Shvlchck.DeepSett.Tests.Fighting;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Drawing;
+using Shvlchck.Games.DeepSett.Traveling;
 using Shvlchck.TileMaps;
 
 namespace Shvlchck.DeepSett.Tests.Drawing;
@@ -45,6 +46,24 @@ public sealed class GroundLayoutTests
 
         Assert.Equal((true, false, true), (layout.IsWall(0, 0), layout.IsWall(1, 0), layout.IsWall(2, 0)));
         Assert.Equal(QuarterCase.LevelEdge, layout.FindCaseOfWall(1, 1, new TileQuarter(IsRight: false, IsUpper: false)));
+    }
+
+    /// <summary>A wall below the lowest row would be drawn over it and hide an exit there.</summary>
+    [Fact]
+    public void BehindAnExitAtTheEdgeIsNoWallAndThePathGoesOn()
+    {
+        TileMark[] marks = [new("path", 1, 1), new("path", 1, 2), new("way-out", 1, 0), new("start", 2, 2)];
+        TileShape[,] shapes = new TileShape[3, 3];
+        (shapes[0, 0], shapes[2, 0]) = (TileShape.Solid, TileShape.Solid);
+        Area area = new("Test", "forest", new TileMap(shapes, marks), new(2.5f, 2f))
+        {
+            Exits = new Dictionary<string, AreaExit> { ["way-out"] = new() { LeadsTo = "areas/other.json", Place = "start" } },
+        };
+        GroundLayout layout = new(area, ["path"]);
+
+        Assert.Equal((true, false, true), (layout.IsWall(0, -1), layout.IsWall(1, -1), layout.IsWall(2, -1)));
+        Assert.Equal("path", layout.GetGround(1, 0));
+        Assert.Equal(QuarterCase.Inside, layout.FindCaseOfGround("path", 1, 0, new TileQuarter(IsRight: false, IsUpper: false)));
     }
 
     /// <summary>A tile has one mark, so the ground below an enemy comes from its neighbors. Soft ground never does, or nobody could dig there.</summary>

@@ -84,6 +84,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Data and player files
 
+- [Deep Sett](../games/DeepSett/docs/manual.md#saved-games) stands still for about 0.2 seconds when the hero enters another area, and up to 0.5 the first time, because it reads all its files again. The picture is covered meanwhile.
 - A game cannot list or delete the player's files, or read a very large file in parts.
 
 ## Menus

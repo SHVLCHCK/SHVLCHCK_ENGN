@@ -22,6 +22,7 @@ internal static class FightReport
         state.Add("safeStepsLeft", hero.SafeStepsLeft);
         state.Add("isDodging", hero.IsDodging);
         state.Add("isBladeHitting", hero.IsBladeHitting);
+        state.Add("canRest", run.CanRest);
         state.Add("beatenCount", run.BeatenCount);
         state.Add("stoodStill", run.StoodStill);
         state.AddList("enemies", run.Enemies.All, (group, enemy) => AddEnemy(group, enemy, run));

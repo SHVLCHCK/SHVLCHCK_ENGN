@@ -25,7 +25,10 @@ internal sealed class PlainRectangles(SpriteSheet plainSquare)
     }
 
     /// <summary>Covers the whole screen, on top of the world.</summary>
-    public void CoverScreen(Frame frame, Color color)
+    /// <param name="frame">The frame.</param>
+    /// <param name="color">The color.</param>
+    /// <param name="layer">What it covers. See <see cref="DrawLayer"/>.</param>
+    public void CoverScreen(Frame frame, Color color, int layer)
     {
         Vector2 size = new(frame.ScreenSize.Width, frame.ScreenSize.Height);
         frame.DrawOnScreen(new Sprite(plainSquare)
@@ -33,7 +36,7 @@ internal sealed class PlainRectangles(SpriteSheet plainSquare)
             Position = new Vector3(size / 2f, 0f),
             Size = size,
             Tint = color,
-            Layer = DrawLayer.Shade,
+            Layer = layer,
         });
     }
 }

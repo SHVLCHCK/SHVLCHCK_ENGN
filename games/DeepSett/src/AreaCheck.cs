@@ -1,3 +1,4 @@
+using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.TileMaps;
 
@@ -5,11 +6,14 @@ namespace Shvlchck.Games.DeepSett;
 
 /// <summary>Finds mistakes in an area that no schema can find.</summary>
 /// <param name="file">The file of the area.</param>
+/// <param name="contents">The same file as bytes, for finding the line of a mistake.</param>
 /// <param name="map">Its tiles.</param>
 /// <param name="pictures">Everything that can be in an area.</param>
-internal sealed class AreaCheck(AreaFile file, TileMap map, AreaPictures pictures)
+internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, AreaPictures pictures)
 {
     private readonly Dictionary<(int Column, int Row), string> marks = map.Marks.ToDictionary(mark => (mark.Column, mark.Row), mark => mark.Name);
+    private readonly ICollection<string> exits = [.. file.Exits?.Keys ?? []];
+    private readonly ICollection<string> places = [.. file.Places?.Keys ?? []];
 
     /// <summary>Says what is wrong and how to correct it. It is empty when everything is right.</summary>
     public IReadOnlyList<string> FindMistakes()
@@ -19,21 +23,35 @@ internal sealed class AreaCheck(AreaFile file, TileMap map, AreaPictures picture
             return [$"There is no place '{file.Place}' in {GroundsFile.FileName}. The places are {ListNames(pictures.Grounds.Places.Keys)}."];
         }
 
-        return [.. FindUnknownMarks(place), .. FindTilesOfSideView(), .. FindWrongShapes(place), .. FindWrongCovers(), .. FindWrongStart()];
+        return
+        [
+            .. FindUnknownMarks(place),
+            .. FindTilesOfSideView(),
+            .. FindWrongShapes(place),
+            .. FindWrongCovers(),
+            .. FindWrongStart(),
+            .. FindWrongExits(place),
+            .. FindWrongPlaces(place),
+        ];
     }
 
     private IEnumerable<string> FindUnknownMarks(PlacePictures place)
     {
-        string[] others = [AreaMark.Start, AreaMark.Covered, AreaMark.Honeyguide];
-        HashSet<string> known =
-            [.. others, .. AreaMark.Enemies.Keys, .. place.Marks.Keys, .. pictures.Things.Things.Keys, .. pictures.Villagers];
+        HashSet<string> known = [.. ListMarksWithMeaning(place), .. pictures.Things.Things.Keys, .. exits, .. places];
 
         return map.Marks
             .Where(mark => !known.Contains(mark.Name))
             .DistinctBy(mark => mark.Name)
             .Select(mark => $"{mark.Place}: No picture is known for the mark '{mark.Name}'. Correct it in the legend. The grounds of the place "
                 + $"'{file.Place}' are {ListNames(place.Marks.Keys)}. The things are in {ThingsFile.FileName}, the villagers are "
-                + $"{ListNames(pictures.Villagers)}, and the animals are {ListNames([.. AreaMark.Enemies.Keys, AreaMark.Honeyguide])}.");
+                + $"{ListNames(pictures.Villagers)}, and the animals are {ListNames([.. AreaMark.Enemies.Keys, AreaMark.Honeyguide])}. "
+                + "A way to another area needs an entry in 'exits', and a place to arrive at one in 'places'.");
+    }
+
+    /// <summary>Lists all marks that already mean something, but the things.</summary>
+    private IEnumerable<string> ListMarksWithMeaning(PlacePictures place)
+    {
+        return [AreaMark.Start, AreaMark.Covered, AreaMark.Honeyguide, .. AreaMark.Enemies.Keys, .. place.Marks.Keys, .. pictures.Villagers];
     }
 
     /// <summary>A slope or a ledge would stop her at places that nobody can see from above.</summary>
@@ -76,6 +94,8 @@ internal sealed class AreaCheck(AreaFile file, TileMap map, AreaPictures picture
             AreaMark.Covered => (TileShape.Solid, "a part of a thing"),
             _ when place.Marks.ContainsKey(mark) => (TileShape.Empty, "ground to walk on"),
             _ when pictures.Villagers.Contains(mark) => (TileShape.Solid, "a villager"),
+            _ when exits.Contains(mark) => (TileShape.Empty, "a way to another area"),
+            _ when places.Contains(mark) => (TileShape.Empty, "a place where she arrives"),
             _ => null,
         };
     }
@@ -123,6 +143,48 @@ internal sealed class AreaCheck(AreaFile file, TileMap map, AreaPictures picture
         if (starts != 1)
         {
             yield return $"The map has {starts} tiles with the mark '{AreaMark.Start}', but it needs exactly one.";
+        }
+    }
+
+    /// <summary>A way out can also be something that lies there, such as a hole.</summary>
+    private IEnumerable<string> FindWrongExits(PlacePictures place)
+    {
+        IEnumerable<string> standingThings = pictures.Things.Things.Where(thing => !thing.Value.IsFlat).Select(thing => thing.Key);
+        HashSet<string> taken = [.. ListMarksWithMeaning(place), .. standingThings, .. places];
+
+        foreach (string exit in exits)
+        {
+            FilePlace line = JsonPlaceFinder.FindName(contents, AreaFile.ExitsPath, exit);
+
+            if (taken.Contains(exit))
+            {
+                yield return $"{line}: The exit '{exit}' has the name of something else that can be in an area. Give it another name.";
+            }
+            else if (!marks.ContainsValue(exit))
+            {
+                yield return $"{line}: No tile of the map has the mark '{exit}', so nobody can use this exit. Add the mark to the legend and "
+                    + "put its tile on the map, or remove the exit.";
+            }
+        }
+    }
+
+    private IEnumerable<string> FindWrongPlaces(PlacePictures place)
+    {
+        HashSet<string> taken = [.. ListMarksWithMeaning(place), .. pictures.Things.Things.Keys];
+
+        foreach (string name in places)
+        {
+            FilePlace line = JsonPlaceFinder.FindName(contents, AreaFile.PlacesPath, name);
+            int tiles = marks.Values.Count(mark => mark == name);
+
+            if (taken.Contains(name))
+            {
+                yield return $"{line}: The place '{name}' has the name of something else that can be in an area. Give it another name.";
+            }
+            else if (tiles != 1)
+            {
+                yield return $"{line}: The map has {tiles} tiles with the mark '{name}', but a place needs exactly one.";
+            }
         }
     }
 

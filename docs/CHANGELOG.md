@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.3.2.
+This covers versions 26.12.0.1 to 26.12.3.3.
 
 | Version | What it brought |
 |---|---|
+| 26.12.3.3 | Deep Sett, still unfinished, has connected areas, campfires to rest at, and three saved games that can be continued |
 | 26.12.3.2 | Marble Run and Deep Sett follow the exact direction of a gamepad's stick, which other games can choose too, and a new download of Marble Run |
 | 26.12.3.1 | The engine's new address, the new name Fixin' for Breakout, cartridge pictures in the manuals, and recordings that no longer erase an older one when a game cannot start |
 | 26.12.3.0 | A smaller game to start new ones from, games in a folder of their own with a prompt for AI models, and the unfinished start of Deep Sett: walking seen from above, its animated hero, fighting, and a village, a forest and a burrow |
@@ -44,7 +45,7 @@ This covers versions 26.12.0.1 to 26.12.3.2.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
 - The games Fixin' (formerly Breakout), Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
-- Deep Sett is the unfinished start of a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The areas are not connected yet, and there is no story, talking or saving. It has no download.
+- Deep Sett is the unfinished start of a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The game saves by itself in three slots and can be continued. There is no story or talking yet, and it has no download.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

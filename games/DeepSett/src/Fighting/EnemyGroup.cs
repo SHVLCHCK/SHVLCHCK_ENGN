@@ -13,7 +13,8 @@ internal sealed class EnemyGroup
 
     /// <param name="rules">How they behave.</param>
     /// <param name="surroundings">Where they are.</param>
-    public EnemyGroup(EnemyRules rules, EnemySurroundings surroundings)
+    /// <param name="beatenHomes">The tiles of those who were beaten before, and are not there.</param>
+    public EnemyGroup(EnemyRules rules, EnemySurroundings surroundings, IReadOnlySet<(int Column, int Row)> beatenHomes)
     {
         this.rules = rules;
         this.surroundings = surroundings;
@@ -23,9 +24,15 @@ internal sealed class EnemyGroup
         WayFinder boarWay = new(surroundings.Area.Map, rules.Boar.Common.Walk.Box);
         WayFinder toadWay = new(surroundings.Area.Map, rules.Toad.Common.Walk.Box);
 
-        foreach ((EnemyKind kind, (int Column, int Row) tile) in surroundings.Area.Enemies)
+        // Everybody keeps the same number, whoever else is there.
+        foreach ((int index, (EnemyKind kind, (int Column, int Row) tile)) in surroundings.Area.Enemies.Index())
         {
-            int number = enemies.Count + 1;
+            if (beatenHomes.Contains(tile))
+            {
+                continue;
+            }
+
+            int number = index + 1;
             enemies.Add(kind switch
             {
                 EnemyKind.Rat => new Rat(number, tile, rules.Rat, ratWay, surroundings),
@@ -53,6 +60,13 @@ internal sealed class EnemyGroup
 
             return false;
         }
+    }
+
+    /// <summary>Lists the tiles where the beaten ones lived, also those who were beaten before.</summary>
+    public IReadOnlySet<(int Column, int Row)> ListBeatenHomes()
+    {
+        HashSet<int> numbersLeft = [.. enemies.Where(enemy => enemy.State != EnemyState.Beaten).Select(enemy => enemy.Number)];
+        return surroundings.Area.Enemies.Index().Where(home => !numbersLeft.Contains(home.Index + 1)).Select(home => home.Item.Tile).ToHashSet();
     }
 
     /// <summary>Lets all of them live for one step.</summary>

@@ -4,7 +4,7 @@
 
 </div>
 
-The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The areas are not connected yet, there is no story, and there are no sounds.
+The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The game saves by itself and can be continued. There is no story yet, and there are no sounds.
 
 [The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says what the game will be.
 
@@ -24,20 +24,21 @@ dotnet run --project games/DeepSett/src
 | Walk | Hold Shift as well | Push the stick only a little |
 | Swing the shovel | X or J | Left button |
 | Roll | Space or K | Bottom or right button |
+| Rest at a campfire | E | Top button |
 | Pause | Escape or P | Start button |
 | Choose a line of a menu | Up and down arrow keys, W and S, or the mouse | Left stick or direction buttons |
 | Do what the line says | Enter, Space or a click | Bottom button or Start button |
 | Read the data files again | F5 | |
 | Show the boxes and the ground that a swing hits, and hide them again | F6 | |
 | Show all movements of the hero, and go back | F7 | |
-| Start the area again, with all enemies | F8 | |
-| Go to the next area: village, forest, burrow, test area | F9 | |
+| Start the area again, with all hits and all enemies | F8 | |
+| Go to the start of the next area: village, forest, burrow, test area | F9 | |
 
-The game also pauses when you switch to another window. F5 to F9 are for making the game and do nothing in an exported one, which so far shows only the village.
+The game also pauses when you switch to another window. F5 to F9 are for making the game and do nothing in an exported one.
 
 ## Fighting
 
-The hearts in the lower left corner say how many hits she can still take. After the last one she lies on the ground for a moment, and the area starts again with all enemies.
+The hearts in the lower left corner say how many hits she can still take. After the last one she lies on the ground for a moment. Then the game goes back to [the last save](#saved-games), and she has all hits again.
 
 - **Swing** at what is in front of her or beside her. She hits the ground around her up to one and a half tiles away, but nothing behind her and nothing behind a wall. She can walk slowly meanwhile.
 - **Roll** to where you steer, or to where she looks. Nothing hurts her during most of a roll, so she can also roll through an attack. A roll starts at once, even in the middle of a swing.
@@ -52,11 +53,31 @@ No enemy hurts her just by touching her. Each one shows a yellow sign first, and
 | Boar, brown | Paws the ground and runs straight ahead from far away. Hits do not stop it. Four swings beat it | Step aside or roll. When it runs into a wall, water or a tree, it is dazed for a while |
 | Toad, blue | Keeps away, swells up and spits, also over water. Two swings beat it | Sweep the spit away with the shovel, or roll through it. Then run at the toad |
 
-At most two of them attack at the same time. They find their way around walls, and give up when she is far away. When all are beaten, the game says so.
+At most two of them attack at the same time. They find their way around walls, and give up when she is far away. When all are beaten, the game says so. Whoever is beaten stays beaten, also when she comes back later.
+
+## Saved games
+
+The game saves by itself, in one of three slots:
+
+- when a new game begins,
+- when she comes into another area,
+- when she rests at a campfire.
+
+**To rest,** go close to a campfire and press E, or the top button of a gamepad. She gets all hits back. She cannot rest while an enemy is after her.
+
+**What is saved:** where she is and where she looks, how many hits she has left, and whom she has beaten. The files also have room for places where she dug, things that she opened and facts that she learned, which later versions will use.
+
+**When you quit or go to the title screen,** everything since the last save is lost. The same happens when she is beaten, but then she gets all hits back.
+
+**On the title screen,** the first line continues the game that was saved last. "Saved games" shows all three slots. An empty one begins a new game at once. A used one asks first whether to continue it or to begin a new game in its place.
+
+A damaged file never stops the game. Its slot says "Damaged", and the other slots still work. When you begin a new game there, the damaged file is kept beside the new one with `.unreadable` at the end of its name. When a game cannot be saved, for example because the disk is full, the game says so and goes on.
+
+The files are `slot-1.json` to `slot-3.json` in `%APPDATA%\Shovelchick\deep-sett\saves` on Windows and in `~/Library/Application Support/Shovelchick/deep-sett/saves` on a Mac.
 
 ## The areas
 
-The game begins in the village. F9 goes to the next area.
+The game begins in the village. The path at its right edge leads to the forest. There, the path to the south ends at a hole in the ground, which leads into the burrow. The same ways lead back. The picture gets dark for a moment, and then she is in the next area. Each area has a campfire near the place where she arrives. F9 also goes to the next area.
 
 | Area | What to see there |
 |---|---|
@@ -158,11 +179,22 @@ The marks on the ground move back below her as she goes, so you can see that no 
 
 ## Change an area
 
+How long the picture takes to get dark and light again is in [`travel.json`](../src/data/travel.json), and so is how close to a campfire she must be.
+
 Each file in [`areas`](../src/data/areas) is a drawing made of text, with one character for each tile. Its legend says what each character means. F5 reads it again too.
 
 - **`place`** is `village`, `forest` or `burrow`, and decides how the ground, paths, water and walls look. Their edges fit by themselves.
 - **Enemies** are `r` for a rat, `b` for a boar and `t` for a toad in the forest. You can put them on any free tile.
 - **A house covers several tiles.** Its character, such as `H`, is at the lower left, and an `x` is on all the others. When they do not fit, the game says what is wrong.
+- **An exit** has a name and says where it leads. Give the same name as `mark` to a character of the legend, and put that character on one or more tiles. In the village:
+
+  ```json
+  "exits": { "to-forest": { "leadsTo": "areas/forest.json", "place": "from-village" } }
+  ```
+
+- **A place** is where she arrives, on exactly one tile, with the side to which she looks: `"places": { "from-village": { "facing": "left" } }`. It cannot be an exit. The tile with the mark `start` is a place too.
+- **When an exit leads nowhere,** the game does not start and says in which file, line and column. F5 says it too.
+- **A campfire** is `F`.
 - **A new area** is a new file, listed in [`areas.json`](../src/data/areas.json). The game begins in the first one of that list.
 
 ## How she is drawn
@@ -214,6 +246,9 @@ Run the program after a change, as above, and press F5.
 | Folder | What is in it |
 |---|---|
 | `src/Walking` | How everybody walks and finds the way around walls. It knows nothing about the rest of the game, because it moves into the engine when the game is finished |
+| `src/Traveling` | Exits, the fade between two areas and the search for exits that lead nowhere. It moves into the engine too |
+| `src/Saving` | What a saved game contains, and the slots. It moves into the engine too |
+| `src/Playthrough.cs` | One game from beginning to end: what of this game is saved and how it goes on |
 | `src/Fighting` | The rules of a fight. They know nothing about keys and pictures, and list what happened in each step |
 | `src/Animating` | Which picture of her, the enemies, the villagers and the bird shows. It only watches what they do |
 | `src/Drawing` | The order in which things are drawn, and how the ground is put together |
@@ -222,4 +257,4 @@ Run the program after a change, as above, and press F5.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled) and [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled).
+The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled) and [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled).

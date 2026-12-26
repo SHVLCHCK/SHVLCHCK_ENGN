@@ -6,6 +6,8 @@ using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Drawing;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
+using Shvlchck.Games.DeepSett.Saving;
+using Shvlchck.Games.DeepSett.Traveling;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 using Shvlchck.TileMaps;
@@ -20,12 +22,17 @@ internal sealed class DeepSettGame : Game
     private readonly int stepsPerSecond;
     private readonly int pixelsPerTile;
     private readonly SafePlayerFiles playerFiles;
+    private readonly SaveSlots slots;
     private readonly RandomNumbers random;
     private GameFiles files;
     private LevelCamera camera;
     private Devices? devices;
     private Painters? painters;
     private bool areBoxesShown;
+    private ExitWatcher exits;
+
+    /// <summary>The way to another area, while the picture is covered and comes back.</summary>
+    private AreaJourney? journey;
 
     /// <summary>Whether anything could move in the last step. Behind a menu everything stands still, and for a moment after a blow.</summary>
     private bool isMoving;
@@ -44,12 +51,16 @@ internal sealed class DeepSettGame : Game
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
-        Flow = new GameFlow(files.Menus, settings);
+        slots = new SaveSlots(start.PlayerFiles, Playthrough.SlotCount);
+        Flow = new GameFlow(files.Menus, settings, slots);
         StartRun();
     }
 
     /// <summary>Gets the screens that lead through the game.</summary>
     public GameFlow Flow { get; }
+
+    /// <summary>Gets the game that is played, or null on the title screen.</summary>
+    public Playthrough? Playthrough { get; private set; }
 
     public Area Area => files.Area;
 
@@ -134,7 +145,11 @@ internal sealed class DeepSettGame : Game
         {
             texts.DrawLines(frame, files.Look.Texts.Beaten);
         }
-        else if (Area.Enemies.Count > 0 && Run.Enemies.All.Count == 0)
+        else if (Run.CanRest)
+        {
+            texts.DrawLines(frame, files.Look.Texts.CanRest);
+        }
+        else if (Run.AreAllBeaten)
         {
             texts.DrawLines(frame, files.Look.Texts.AllEnemiesBeaten);
         }
@@ -160,15 +175,39 @@ internal sealed class DeepSettGame : Game
             loaded.Boxes.Draw(frame, visible, Run, blend);
         }
 
+        DrawCoverOfJourney(frame, loaded.Rectangles);
+
         if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.Menus.Draw(frame, menu);
-            loaded.Menus.DrawProblem(frame, playerFiles.Problem, files.Menus.PlayerFiles);
+            DrawProblemWithFiles(frame, loaded.Menus);
         }
         else
         {
             DrawBeatenShade(frame, loaded.Rectangles);
             loaded.Hits.Draw(frame, Hero, files.Rules.Fight.MostHits);
+        }
+    }
+
+    private void DrawCoverOfJourney(Frame frame, PlainRectangles rectangles)
+    {
+        if (journey is not null)
+        {
+            Color color = files.Travel.Fade.Color;
+            rectangles.CoverScreen(frame, color with { Alpha = color.Alpha * journey.Cover }, DrawLayer.BehindMenu);
+        }
+    }
+
+    /// <summary>There is room for one text, and a lost game is worse than lost settings.</summary>
+    private void DrawProblemWithFiles(Frame frame, MenuPainter menuPainter)
+    {
+        if (slots.Problem != PlayerFileProblem.None)
+        {
+            menuPainter.DrawProblem(frame, slots.Problem, files.Menus.SaveFiles);
+        }
+        else
+        {
+            menuPainter.DrawProblem(frame, playerFiles.Problem, files.Menus.PlayerFiles);
         }
     }
 
@@ -182,7 +221,7 @@ internal sealed class DeepSettGame : Game
         {
             Color shade = files.Look.Fight.BeatenShade;
             float opacity = (progress - ProgressAtStart) / (1f - ProgressAtStart);
-            rectangles.CoverScreen(frame, shade with { Alpha = shade.Alpha * opacity });
+            rectangles.CoverScreen(frame, shade with { Alpha = shade.Alpha * opacity }, DrawLayer.Shade);
         }
     }
 
@@ -190,19 +229,27 @@ internal sealed class DeepSettGame : Game
     {
         state.Add("screen", Flow.Screen);
         Flow.Menu?.ReportState(state);
+
+        if (Playthrough is not null)
+        {
+            state.Add("slot", Playthrough.Slot + 1);
+        }
+
         state.Add("area", Area.Name);
+        state.Add("cover", journey?.Cover ?? 0f);
         state.Add("feet", Hero.Feet);
         state.Add("velocity", Hero.Walker.Velocity);
         state.Add("facing", Hero.Walker.Facing);
         state.Add("animation", Animator.Player.Animation.Name);
         state.Add("picture", Animator.Player.Frame);
-        state.Add("ground", Area.GetMark((int)MathF.Floor(Hero.Feet.X), (int)MathF.Floor(Hero.Feet.Y)));
+        state.Add("ground", Area.GetMark(Hero.Feet));
         state.Add("camera", camera.Center);
         state.Add("areBoxesShown", areBoxesShown);
         state.Add("animationScreen", AnimationScreen?.Viewer.Name);
         state.Add("notice", Notice?.Text);
         FightReport.Add(state, Run);
         state.Add("playerFileProblem", playerFiles.Problem);
+        state.Add("saveProblem", slots.Problem);
         Flow.Settings.Current.ReportState(state.AddGroup("settings"));
     }
 
@@ -211,6 +258,13 @@ internal sealed class DeepSettGame : Game
         bool wasFullScreen = Flow.Settings.Current.IsFullScreen;
         isMoving = Flow.Step(MenuInput.Read(input));
         FollowMenus(GetDevices().Window, wasFullScreen);
+
+        if (isMoving && journey is not null)
+        {
+            // Nothing can hurt her while nobody sees it.
+            isMoving = false;
+            GoOnWithJourney(journey);
+        }
 
         if (isMoving)
         {
@@ -228,13 +282,65 @@ internal sealed class DeepSettGame : Game
     {
         if (Run.HasStartedAgain)
         {
+            Playthrough?.GoBackToLastSave();
             CreateAnimators();
+            exits = CreateExitWatcher();
             camera.JumpTo(Hero.Feet);
         }
+
+        if (Run.HasRested)
+        {
+            ShowNotice(files.Look.Texts.Rested);
+            Save();
+        }
+
+        FindWayOut();
 
         Animator.Step(Hero.Walker, Hero.Moment);
         AreaAnimator.Step(Run);
         camera.Follow(Hero.Feet, screen);
+    }
+
+    /// <summary>Somebody who is thrown into an exit leaves only when she can walk again.</summary>
+    private void FindWayOut()
+    {
+        if (Hero.Action is not (HeroAction.Hurt or HeroAction.Beaten) && exits.Step(Area.GetMark(Hero.Feet)) is AreaExit exit)
+        {
+            journey = new AreaJourney(exit, files.Travel.Fade, stepsPerSecond);
+        }
+    }
+
+    private void GoOnWithJourney(AreaJourney current)
+    {
+        current.Step();
+
+        if (current.IsAreaDue)
+        {
+            Playthrough?.Remember(files.AreaFileName, Run);
+            GoToArea(current.Exit.LeadsTo, () =>
+            {
+                AreaPlace place = Area.Places[current.Exit.Place];
+                StartRun(Playthrough?.Arrive(files.AreaFileName, place) ?? new AreaBeginning(place.Feet, place.Facing));
+                ShowNotice(Area.Name);
+                Save();
+            });
+        }
+
+        if (current.IsOver)
+        {
+            journey = null;
+        }
+    }
+
+    /// <summary>Saves the game, and tells the player at once when that is not possible.</summary>
+    private void Save()
+    {
+        Playthrough?.Save(files.AreaFileName, Run);
+
+        if (slots.Problem == PlayerFileProblem.NotSaved)
+        {
+            ShowNotice(files.Menus.SaveFiles.NotSaved);
+        }
     }
 
     private static HeroInput ReadHeroInput(InputState input)
@@ -242,7 +348,8 @@ internal sealed class DeepSettGame : Game
         Vector2 steering = new(
             input.GetStrength("move-right") - input.GetStrength("move-left"),
             input.GetStrength("move-up") - input.GetStrength("move-down"));
-        return new HeroInput(steering, input.IsDown("walk-slowly"), input.WasPressed("swing"), input.WasPressed("roll"));
+        return new HeroInput(
+            steering, input.IsDown("walk-slowly"), input.WasPressed("swing"), input.WasPressed("roll"), input.WasPressed("use"));
     }
 
     private static void UseAnimationScreen(AnimationScreen screen, InputState input)
@@ -297,6 +404,7 @@ internal sealed class DeepSettGame : Game
 
         if (input.WasPressed("start-again"))
         {
+            journey = null;
             StartRun();
         }
 
@@ -308,9 +416,16 @@ internal sealed class DeepSettGame : Game
 
     private void FollowMenus(GameWindow window, bool wasFullScreen)
     {
-        if (Flow.IsNewGame)
+        if (Flow.HasLeftGame)
         {
+            Playthrough = null;
+            journey = null;
             StartRun();
+        }
+
+        if (Flow.Chosen is GameChoice choice)
+        {
+            Begin(choice);
         }
 
         // The window may refuse, so this is asked for only when the player switches it.
@@ -331,12 +446,44 @@ internal sealed class DeepSettGame : Game
         }
     }
 
+    /// <summary>Begins a new game, or goes on with a saved one. When its area cannot be read, the title screen comes back.</summary>
+    private void Begin(GameChoice choice)
+    {
+        Playthrough chosen = new(slots, choice);
+
+        bool hasBegun = GoToArea(chosen.SavedArea ?? files.FirstAreaFileName, () =>
+        {
+            Playthrough = chosen;
+
+            if (!choice.IsNew)
+            {
+                StartRun(chosen.Continue(files.AreaFileName, Area, files.Rules.Walk, stepsPerSecond));
+                return;
+            }
+
+            // Behind the title screen, the area is already as it is at first. Making it again would only use up random numbers.
+            if (Run.Area != Area || Run.Events.StepCount > 0)
+            {
+                StartRun();
+            }
+
+            Save();
+        });
+
+        if (!hasBegun)
+        {
+            Flow.ShowTitle();
+        }
+    }
+
     /// <summary>Uses the data files as they are now. With a mistake in them, the game goes on with what it had.</summary>
     private void ReadDataAgain()
     {
         UseFiles(files.AreaFileName, () =>
         {
-            StartRun(Hero.Feet);
+            journey = null;
+            StartRun(new AreaBeginning(Hero.Feet, Hero.Walker.Facing));
+            Run.ReturnsTo = AreaBeginning.AtStartOf(Area);
 
             if (!Hero.Walker.HasRoom)
             {
@@ -344,7 +491,7 @@ internal sealed class DeepSettGame : Game
                 StartRun();
             }
 
-            return files.Look.Texts.DataWasReadAgain;
+            ShowNotice(files.Look.Texts.DataWasReadAgain);
         });
     }
 
@@ -353,15 +500,32 @@ internal sealed class DeepSettGame : Game
     {
         UseFiles(files.NextAreaFileName, () =>
         {
+            journey = null;
             StartRun();
-            return Area.Name;
+            ShowNotice(Area.Name);
         });
+    }
+
+    /// <summary>Goes to an area. Its files are read only when she is not already there.</summary>
+    /// <param name="areaFileName">The file of the area.</param>
+    /// <param name="start">Starts there.</param>
+    /// <returns>Whether she is there now.</returns>
+    private bool GoToArea(string areaFileName, Action start)
+    {
+        if (areaFileName != files.AreaFileName)
+        {
+            return UseFiles(areaFileName, start);
+        }
+
+        start();
+        return true;
     }
 
     /// <summary>Reads the data files and goes on with them, or shows what is wrong with them.</summary>
     /// <param name="areaFileName">The area to be in.</param>
-    /// <param name="start">Starts there and gives the text of the notice.</param>
-    private void UseFiles(string areaFileName, Func<string> start)
+    /// <param name="start">Starts there.</param>
+    /// <returns>Whether there was no mistake.</returns>
+    private bool UseFiles(string areaFileName, Action start)
     {
         try
         {
@@ -372,26 +536,32 @@ internal sealed class DeepSettGame : Game
             GetPainters().DisposePictures();
             painters = newPainters;
             files = newFiles;
-            string text = start();
+            Notice = null;
+            start();
             AnimationScreen = AnimationScreen is null ? null : CreateAnimationScreen(new SeenMotion(AnimationScreen.Motion, AnimationScreen.Side));
-
-            int noticeSteps = (int)MathF.Ceiling(files.Look.Texts.NoticeSeconds * stepsPerSecond);
-            Notice = new Notice(text, IsMistake: false, noticeSteps);
+            return true;
         }
         catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
         {
             // An editor that is still saving a file can make it impossible to read for a moment.
             Notice = new Notice(exception.Message, IsMistake: true, StepsLeft: 0);
+            return false;
         }
     }
 
-    /// <summary>Begins with all hits and all enemies.</summary>
-    /// <param name="feet">Where the hero begins, or null for the start of the area.</param>
-    [MemberNotNull(nameof(Run), nameof(Animator), nameof(AreaAnimator), nameof(camera))]
-    private void StartRun(Vector2? feet = null)
+    private void ShowNotice(string text)
     {
-        Run = new AreaRun(Area, files.Rules, random, stepsPerSecond, feet);
+        Notice = new Notice(text, IsMistake: false, (int)MathF.Ceiling(files.Look.Texts.NoticeSeconds * stepsPerSecond));
+    }
+
+    /// <summary>Puts the hero into the area.</summary>
+    /// <param name="beginning">How she begins, or null for the start of the area with all hits and all enemies.</param>
+    [MemberNotNull(nameof(Run), nameof(Animator), nameof(AreaAnimator), nameof(camera), nameof(exits))]
+    private void StartRun(AreaBeginning? beginning = null)
+    {
+        Run = new AreaRun(Area, files.Rules, random, stepsPerSecond, beginning);
         CreateAnimators();
+        exits = CreateExitWatcher();
         Camera view = new() { ViewHeight = files.Look.View.TilesHigh, MinimumViewWidth = files.Look.View.TilesWide };
         camera = new LevelCamera(files.Camera, view, new Vector2(Area.Map.Columns, Area.Map.Rows), Hero.Feet, stepsPerSecond);
     }
@@ -401,6 +571,11 @@ internal sealed class DeepSettGame : Game
     {
         Animator = new HeroAnimator(files.HeroAnimations, files.Hero, Hero.Walker.Facing, stepsPerSecond);
         AreaAnimator = new AreaAnimator(Run, files.Figures, files.Look, stepsPerSecond);
+    }
+
+    private ExitWatcher CreateExitWatcher()
+    {
+        return new ExitWatcher(Area.Exits, Area.GetMark(Hero.Feet));
     }
 
     private AnimationScreen CreateAnimationScreen(SeenMotion shown)

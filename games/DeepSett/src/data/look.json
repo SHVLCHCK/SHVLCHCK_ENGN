@@ -142,10 +142,12 @@
     "panel": "#10141ea0",
     "color": "#ffffff",
     "mistakeColor": "#ffc2b0",
-    "help": "Run: arrow keys, W A S D or the left stick.  Swing: X or J.  Roll: Space or K.  Pause: Esc.",
+    "help": "Run: arrow keys, W A S D or the left stick.  Swing: X or J.  Roll: Space or K.  Rest at a fire: E.  Pause: Esc.",
     "developmentHelp": "F5: read the data again.  F6: boxes.  F7: her movements.  F8: start again.  F9: next area.",
-    "beaten": "You were beaten. The area starts again.",
-    "allEnemiesBeaten": "You beat them all. To fight again, pause and go to the title screen.",
+    "beaten": "You were beaten. You wake up where the game was saved.",
+    "allEnemiesBeaten": "You beat them all.",
+    "canRest": "Press E, or the top button of the gamepad, to rest at the fire.",
+    "rested": "You rest at the fire. The game is saved.",
     "dataWasReadAgain": "The data files were read again.",
     "noticeSeconds": 1.5
   }

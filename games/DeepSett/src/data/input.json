@@ -9,6 +9,7 @@
     "walk-slowly": ["keyLeftShift", "keyRightShift"],
     "swing": ["keyX", "keyJ", "gamepadWest"],
     "roll": ["keySpace", "keyK", "gamepadSouth", "gamepadEast"],
+    "use": ["keyE", "gamepadNorth"],
     "pause": ["keyEscape", "keyP", "gamepadStart"],
     "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
     "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],

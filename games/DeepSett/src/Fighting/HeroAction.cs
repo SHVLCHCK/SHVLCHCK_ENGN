@@ -42,7 +42,9 @@ internal readonly record struct ActionMoment(HeroAction Action, int Number, Acti
 /// <param name="IsSlow">Whether the key for walking slowly is held down.</param>
 /// <param name="IsSwingPressed">Whether the button for swinging went down in this step.</param>
 /// <param name="IsRollPressed">Whether the button for rolling went down in this step.</param>
-internal readonly record struct HeroInput(Vector2 Steering, bool IsSlow = false, bool IsSwingPressed = false, bool IsRollPressed = false);
+/// <param name="IsUsePressed">Whether the button for using what is beside her went down in this step.</param>
+internal readonly record struct HeroInput(
+    Vector2 Steering, bool IsSlow = false, bool IsSwingPressed = false, bool IsRollPressed = false, bool IsUsePressed = false);
 
 /// <summary>What an attack did to the hero.</summary>
 internal enum AttackResult

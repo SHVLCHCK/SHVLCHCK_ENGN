@@ -24,6 +24,9 @@ internal static class AreaMark
     /// <summary>Where the honeyguide sits.</summary>
     public const string Honeyguide = "honeyguide";
 
+    /// <summary>A thing beside which she can rest.</summary>
+    public const string Campfire = "campfire";
+
     /// <summary>Gets the marks of the tiles where an enemy lives.</summary>
     public static FrozenDictionary<string, EnemyKind> Enemies { get; } = new Dictionary<string, EnemyKind>
     {

@@ -22,19 +22,45 @@
   "title": {
     "heading": "Deep Sett",
     "headingTop": 110,
-    "note": "A fight in the test area",
+    "note": "The beginning of an adventure",
     "noteTop": 240,
     "itemsTop": 320,
     "items": [
+      { "text": "Continue", "action": "continueNewest" },
       { "text": "Play", "action": "play" },
+      { "text": "Saved games", "action": "slots" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
   },
+  "slots": {
+    "heading": "Saved games",
+    "headingTop": 110,
+    "note": "Choose an empty one to begin a new game.",
+    "noteTop": 240,
+    "itemsTop": 320,
+    "line": "Game {slot}",
+    "empty": "Empty",
+    "unreadable": "Damaged",
+    "items": [{ "text": "Back", "action": "title" }]
+  },
+  "slot": {
+    "heading": "Game {slot}",
+    "headingTop": 110,
+    "note": "{title}. A new game takes the place of this one.",
+    "noteTop": 240,
+    "itemsTop": 320,
+    "items": [
+      { "text": "Continue", "action": "continueSlot" },
+      { "text": "Back", "action": "slots" },
+      { "text": "Begin a new game", "action": "startOver" }
+    ]
+  },
   "paused": {
     "heading": "Paused",
     "headingTop": 110,
+    "note": "The game is saved when you enter an area and when you rest at a fire.",
     "noteTop": 240,
     "itemsTop": 320,
     "items": [
@@ -46,6 +72,12 @@
   "playerFiles": {
     "unreadable": "Your settings are damaged, so new ones were started.",
     "notSaved": "Your settings could not be saved.",
+    "top": 670,
+    "style": { "lineHeight": 30, "color": "#ffb3a3" }
+  },
+  "saveFiles": {
+    "unreadable": "A saved game is damaged. Its file is kept when you begin a new game there.",
+    "notSaved": "Your game could not be saved.",
     "top": 670,
     "style": { "lineHeight": 30, "color": "#ffb3a3" }
   }

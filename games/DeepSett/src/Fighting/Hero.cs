@@ -29,17 +29,18 @@ internal sealed class Hero
     /// <param name="map">The map. It must be closed on all sides.</param>
     /// <param name="walk">How she walks.</param>
     /// <param name="rules">How she fights.</param>
-    /// <param name="feet">Where her feet are at first.</param>
+    /// <param name="beginning">Where she is at first, and how many hits she can still take.</param>
     /// <param name="times">How many steps make one second.</param>
     /// <param name="events">Where to note what happens.</param>
-    public Hero(TileMap map, WalkFeel walk, FightRules rules, Vector2 feet, StepTimes times, FightEvents events)
+    public Hero(TileMap map, WalkFeel walk, FightRules rules, AreaBeginning beginning, StepTimes times, FightEvents events)
     {
         this.rules = rules;
         this.times = times;
         this.events = events;
         boxSize = walk.Box;
-        Walker = new Walker(map, walk, feet, times.StepsPerSecond);
-        HitsLeft = rules.MostHits;
+        Walker = new Walker(map, walk, beginning.Feet, times.StepsPerSecond);
+        Walker.TurnTo(beginning.Facing.GetDirection());
+        HitsLeft = Math.Clamp(beginning.HitsLeft ?? rules.MostHits, 1, rules.MostHits);
     }
 
     /// <summary>Gets where she is, how fast she goes and to which side she looks.</summary>
@@ -117,6 +118,13 @@ internal sealed class Hero
         Move(input);
         swingRememberedFor = Math.Max(0, swingRememberedFor - 1);
         rollRememberedFor = Math.Max(0, rollRememberedFor - 1);
+    }
+
+    /// <summary>Gives her all hits back.</summary>
+    public void Rest()
+    {
+        HitsLeft = rules.MostHits;
+        events.Add(FightEventKind.Rested, Feet);
     }
 
     /// <summary>Takes an attack that touches her.</summary>

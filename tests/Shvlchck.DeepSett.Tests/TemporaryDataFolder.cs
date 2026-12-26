@@ -19,7 +19,7 @@ internal sealed class TemporaryDataFolder : IDisposable
         Data = GameData.OpenFolder(folder);
     }
 
-    public GameData Data { get; }
+    public GameData Data { get; private set; }
 
     /// <summary>Replaces a text in a file. It must be there exactly once.</summary>
     public void Change(string fileName, string oldText, string newText)
@@ -37,6 +37,57 @@ internal sealed class TemporaryDataFolder : IDisposable
         string content = File.ReadAllText(path);
         string start = content[..(content.IndexOf("\"rows\": [", StringComparison.Ordinal) + "\"rows\": [".Length)];
         File.WriteAllText(path, $"{start}\n{string.Join(",\n", rows.Select(row => $"\"{row}\""))}\n] }} }}");
+    }
+
+    /// <summary>
+    /// Makes a game with two areas. In both, <c>E</c> is the exit to the place <c>A</c> in the other one, and <c>F</c> is a campfire. All
+    /// other characters are those of the test area.
+    /// </summary>
+    /// <param name="first">The rows of <c>areas/first.json</c>, where the game begins.</param>
+    /// <param name="second">The rows of <c>areas/second.json</c>.</param>
+    public void DrawTwoAreas(string[] first, string[] second)
+    {
+        File.WriteAllText(
+            Path.Combine(folder, "areas.json"), """{ "formatVersion": 1, "areas": ["areas/first.json", "areas/second.json"] }""");
+        WriteArea("First", exitTo: "areas/second.json", first);
+        WriteArea("Second", exitTo: "areas/first.json", second);
+
+        // An open folder does not notice new files.
+        Data = GameData.OpenFolder(folder);
+    }
+
+    private void WriteArea(string name, string exitTo, string[] rows)
+    {
+        string content = $$"""
+            {
+              "formatVersion": 1,
+              "name": "{{name}}",
+              "place": "forest",
+              "exits": {
+                "way-out": { "leadsTo": "{{exitTo}}", "place": "arrival" }
+              },
+              "places": {
+                "arrival": { "facing": "right" }
+              },
+              "map": {
+                "legend": {
+                  ".": { "shape": "empty" },
+                  "S": { "shape": "empty", "mark": "start" },
+                  "#": { "shape": "solid" },
+                  "E": { "shape": "empty", "mark": "way-out" },
+                  "A": { "shape": "empty", "mark": "arrival" },
+                  "F": { "shape": "solid", "mark": "campfire" },
+                  "T": { "shape": "solid", "mark": "tree" },
+                  "r": { "shape": "empty", "mark": "rat" },
+                  "b": { "shape": "empty", "mark": "boar" }
+                },
+                "rows": [
+            {{string.Join(",\n", rows.Select(row => $"\"{row}\""))}}
+                ]
+              }
+            }
+            """;
+        File.WriteAllText(Path.Combine(folder, "areas", $"{name.ToLowerInvariant()}.json"), content);
     }
 
     public void Dispose()

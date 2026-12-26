@@ -2,6 +2,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
+using Shvlchck.Games.DeepSett.Traveling;
 using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
 
@@ -13,7 +14,9 @@ internal sealed record GameFiles(
     LevelCameraSettings Camera,
     LookFile Look,
     MenusFile Menus,
+    TravelFile Travel,
     AreaPictures Pictures,
+    string FirstAreaFileName,
     string AreaFileName,
     string NextAreaFileName,
     Area Area,
@@ -32,31 +35,57 @@ internal sealed record GameFiles(
         AreaPictures pictures = AreaPictures.Read(data, look);
         IReadOnlyList<string> areaFiles = AreasFile.Read(data).Areas;
         int areaIndex = areaFiles.TakeWhile(file => file != areaFileName).Count() % areaFiles.Count;
+        CheckExits(data, areaFiles);
         Area area = Area.Load(data, areaFiles[areaIndex], pictures);
-
-        if (!new Walker(area.Map, walk, area.Start, stepsPerSecond).HasRoom)
-        {
-            throw DataMistake.In(
-                WalkFile.FileName,
-                $"The box is too large for the place where the hero starts. Make 'box' smaller, or make room around the mark "
-                    + $"'{AreaMark.Start}' in {areaFiles[areaIndex]}.");
-        }
-
+        CheckRoom(area, areaFiles[areaIndex], walk, stepsPerSecond);
         CheckAnimationScreen(look.AnimationScreen);
+        TravelFile travel = data.Read(TravelFile.FileName, TravelFile.Format);
         HeroFile hero = data.Read(HeroFile.FileName, HeroFile.Format);
 
         return new GameFiles(
-            new RunRules(walk, data.Read(FightFile.FileName, FightFile.Format), EnemiesFile.Read(data)),
+            new RunRules(walk, data.Read(FightFile.FileName, FightFile.Format), EnemiesFile.Read(data)) { RestsWithinTiles = travel.RestsWithinTiles },
             data.Read(CameraFile.FileName, CameraFile.Format),
             look,
             data.Read(MenusFile.FileName, MenusFile.Format),
+            travel,
             pictures,
+            areaFiles[0],
             areaFiles[areaIndex],
             areaFiles[(areaIndex + 1) % areaFiles.Count],
             area,
             hero,
             HeroAnimations.Load(data, hero),
             FigureFiles.Load(data, look, area.Map.Marks.Select(mark => mark.Name).ToHashSet()));
+    }
+
+    /// <summary>Looks at all areas, and not only at the one to be in, because a player would come to a missing place much later.</summary>
+    private static void CheckExits(GameData data, IReadOnlyList<string> areaFiles)
+    {
+        AreaLinks[] areas = [.. areaFiles.Distinct().Select(fileName =>
+        {
+            AreaFile file = data.Read(fileName, AreaFile.Format);
+            return new AreaLinks(fileName, file.Exits ?? new Dictionary<string, AreaExit>(), [.. file.ListPlaces().Select(place => place.Name)]);
+        })];
+
+        if (ExitCheck.FindMistakes(data, areas, AreaFile.ExitsPath) is { Count: > 0 } mistakes)
+        {
+            string file = mistakes[0].FileName;
+            throw DataMistake.In(file, mistakes.Where(mistake => mistake.FileName == file).Select(mistake => mistake.Message));
+        }
+    }
+
+    private static void CheckRoom(Area area, string areaFile, WalkFeel walk, int stepsPerSecond)
+    {
+        foreach ((string name, AreaPlace place) in area.Places)
+        {
+            if (!new Walker(area.Map, walk, place.Feet, stepsPerSecond).HasRoom)
+            {
+                throw DataMistake.In(
+                    WalkFile.FileName,
+                    $"The box is too large for a place where the hero stands at first. Make 'box' smaller, or make room around the mark '{name}' "
+                        + $"in {areaFile}.");
+            }
+        }
     }
 
     private static void CheckAnimationScreen(AnimationScreenLook look)

@@ -1,8 +1,11 @@
 using System.Numerics;
+using System.Text.Json.Serialization;
+using Shvlchck.Core;
 
 namespace Shvlchck.Games.DeepSett.Walking;
 
 /// <summary>The side that somebody is seen from. Someone who walks up shows the back.</summary>
+[JsonConverter(typeof(DataEnumConverter<Facing>))]
 internal enum Facing
 {
     Down,

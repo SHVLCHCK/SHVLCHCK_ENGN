@@ -45,29 +45,57 @@ internal sealed class GroundLayout
             IsWall(column + quarter.Side, row + quarter.End));
     }
 
-    /// <summary>Says whether a wall shows. Outside of the area everything is wall.</summary>
+    /// <summary>
+    /// Says whether a wall shows. Outside of the area everything is wall, except behind an exit at its edge. A wall there would cover it.
+    /// </summary>
     public bool IsWall(int column, int row)
     {
-        return !area.Map.Contains(column, row) || area.IsWall(column, row);
+        return area.Map.Contains(column, row) ? area.IsWall(column, row) : !IsExitNextTo(column, row);
+    }
+
+    private bool IsExitNextTo(int column, int row)
+    {
+        (int nearestColumn, int nearestRow) = FindNearest(column, row);
+        return area.GetMark(nearestColumn, nearestRow) is string mark && area.Exits.ContainsKey(mark);
     }
 
     private bool GoesOn(string ground, int column, int row)
     {
-        return IsWall(column, row) || grounds[column, row] == ground;
+        (int nearestColumn, int nearestRow) = FindNearest(column, row);
+        return IsWall(column, row) || grounds[nearestColumn, nearestRow] == ground;
+    }
+
+    /// <summary>Finds the tile of the area that is nearest to one that can be outside.</summary>
+    private (int Column, int Row) FindNearest(int column, int row)
+    {
+        return (Math.Clamp(column, 0, area.Map.Columns - 1), Math.Clamp(row, 0, area.Map.Rows - 1));
     }
 
     /// <summary>
     /// A tile has only one mark, so a barrel on a path or a stone in the water does not say what is below it. The ground on two sides of
-    /// it does. Soft ground is left out, because a place that looks soft must be soft.
+    /// it does. At the edge of the area, the ground on one side is enough, so that a path goes on through an exit. Soft ground is left out,
+    /// because a place that looks soft must be soft.
     /// </summary>
     private string? FindGroundAround(TileMark mark, IReadOnlyCollection<string> marks)
     {
         return marks.FirstOrDefault(ground => ground != AreaMark.SoftGround
-            && ((Is(ground, -1, 0) && Is(ground, 1, 0)) || (Is(ground, 0, -1) && Is(ground, 0, 1))));
+            && (IsOnBothSides(ground, right: 1, up: 0) || IsOnBothSides(ground, right: 0, up: 1)));
+
+        bool IsOnBothSides(string ground, int right, int up)
+        {
+            bool isBefore = Is(ground, -right, -up);
+            bool isBehind = Is(ground, right, up);
+            return (isBefore && isBehind) || (isBefore && IsOutside(right, up)) || (isBehind && IsOutside(-right, -up));
+        }
 
         bool Is(string ground, int right, int up)
         {
             return area.GetMark(mark.Column + right, mark.Row + up) == ground;
+        }
+
+        bool IsOutside(int right, int up)
+        {
+            return !area.Map.Contains(mark.Column + right, mark.Row + up);
         }
     }
 }

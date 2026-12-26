@@ -3,6 +3,12 @@
   "formatVersion": 1,
   "name": "Village",
   "place": "village",
+  "exits": {
+    "to-forest": { "leadsTo": "areas/forest.json", "place": "from-village" }
+  },
+  "places": {
+    "from-forest": { "facing": "left" }
+  },
   "map": {
     "legend": {
       ".": { "shape": "empty" },
@@ -29,6 +35,9 @@
       "a": { "shape": "solid", "mark": "barrel" },
       "c": { "shape": "solid", "mark": "crate" },
       "*": { "shape": "empty", "mark": "flowers" },
+      "F": { "shape": "solid", "mark": "campfire" },
+      ">": { "shape": "empty", "mark": "to-forest" },
+      "A": { "shape": "empty", "mark": "from-forest" },
       "y": { "shape": "empty", "mark": "honeyguide" }
     },
     "rows": [
@@ -49,8 +58,8 @@
       "#....f,,,f......::..*....T..:..h.h.*.*.#",
       "#.5..f,,,f......::..........:..........#",
       "#....f,,,.......S:.......y..:::::::....#",
-      "#.T..f,,,f......::...*...........::::::#",
-      "#....fffff...u..::....u...T........::::#",
+      "#.T..f,,,f......::.F.*...........:::A::>",
+      "#....fffff...u..::....u...T........::::>",
       "#.*.............:::i.................*.#",
       "#T....T..*.......::..T..*....,,...T....#",
       "#.........P......::.........,,,,......T#",

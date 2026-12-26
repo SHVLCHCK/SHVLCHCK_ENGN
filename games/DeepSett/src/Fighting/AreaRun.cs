@@ -9,11 +9,15 @@ namespace Shvlchck.Games.DeepSett.Fighting;
 /// <param name="Walk">How the hero walks.</param>
 /// <param name="Fight">How she fights.</param>
 /// <param name="Enemies">How the enemies behave.</param>
-internal sealed record RunRules(WalkFeel Walk, FightRules Fight, EnemyRules Enemies);
+internal sealed record RunRules(WalkFeel Walk, FightRules Fight, EnemyRules Enemies)
+{
+    /// <summary>Gets how far from a campfire she can rest, in tiles.</summary>
+    public float RestsWithinTiles { get; init; }
+}
 
 /// <summary>
-/// The hero and the enemies in an area, from the start until she is beaten, and then again. It knows nothing about keys and pictures,
-/// and the same random numbers and inputs always give the same run.
+/// The hero and the enemies in an area, from the moment when she comes there until she is beaten, and then again. It knows nothing about keys
+/// and pictures, and the same random numbers and inputs always give the same run.
 /// </summary>
 internal sealed class AreaRun
 {
@@ -21,22 +25,27 @@ internal sealed class AreaRun
     private readonly RandomNumbers random;
     private readonly StepTimes times;
     private int stepsOfImpactLeft;
+    private bool hadEnemies;
 
     /// <param name="area">The area.</param>
     /// <param name="rules">The numbers.</param>
     /// <param name="random">The random numbers of the game.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
-    /// <param name="feet">Where she begins, or null for the start of the area.</param>
-    public AreaRun(Area area, RunRules rules, RandomNumbers random, int stepsPerSecond, Vector2? feet = null)
+    /// <param name="beginning">How she begins, or null for the start of the area with all hits and all enemies.</param>
+    public AreaRun(Area area, RunRules rules, RandomNumbers random, int stepsPerSecond, AreaBeginning? beginning = null)
     {
         Area = area;
         this.rules = rules;
         this.random = random;
         times = new StepTimes(stepsPerSecond);
-        Begin(feet ?? area.Start);
+        ReturnsTo = beginning ?? AreaBeginning.AtStartOf(area);
+        Begin(ReturnsTo);
     }
 
     public Area Area { get; }
+
+    /// <summary>Gets or sets how the area starts again after she was beaten. She then has all hits.</summary>
+    public AreaBeginning ReturnsTo { get; set; }
 
     public Hero Hero { get; private set; }
 
@@ -56,11 +65,21 @@ internal sealed class AreaRun
     /// <summary>Gets whether the area started again in the last step.</summary>
     public bool HasStartedAgain { get; private set; }
 
+    /// <summary>Gets whether she rested in the last step.</summary>
+    public bool HasRested { get; private set; }
+
+    /// <summary>Gets whether she can rest now: she is beside a campfire, and nobody is after her.</summary>
+    public bool CanRest => Hero.Action == HeroAction.Walk && !Enemies.IsAnyoneAfterHero && Area.IsCampfireNear(Hero.Box, rules.RestsWithinTiles);
+
+    /// <summary>Gets whether the last enemy is gone, and there was one when she came.</summary>
+    public bool AreAllBeaten => hadEnemies && Enemies.All.Count == 0;
+
     /// <summary>Plays one step.</summary>
     public void Step(in HeroInput input)
     {
         Events.BeginStep();
         HasStartedAgain = false;
+        HasRested = false;
         StoodStill = stepsOfImpactLeft > 0;
 
         if (StoodStill)
@@ -87,6 +106,19 @@ internal sealed class AreaRun
         {
             stepsOfImpactLeft = times.Count(rules.Fight.SecondsOfImpact);
         }
+
+        if (input.IsUsePressed && CanRest)
+        {
+            Rest();
+        }
+    }
+
+    /// <summary>From now on, the area starts again here, and whoever is beaten now stays beaten.</summary>
+    private void Rest()
+    {
+        HasRested = true;
+        Hero.Rest();
+        ReturnsTo = new AreaBeginning(Hero.Feet, Hero.Walker.Facing) { BeatenHomes = Enemies.ListBeatenHomes() };
     }
 
     private bool UseBlade()
@@ -104,16 +136,17 @@ internal sealed class AreaRun
     {
         BeatenCount++;
         HasStartedAgain = true;
-        Begin(Area.Start);
+        Begin(ReturnsTo with { HitsLeft = null });
         Events.Add(FightEventKind.StartedAgain, Hero.Feet);
     }
 
     [MemberNotNull(nameof(Hero), nameof(Enemies), nameof(Spits))]
-    private void Begin(Vector2 feet)
+    private void Begin(AreaBeginning beginning)
     {
         stepsOfImpactLeft = 0;
-        Hero = new Hero(Area.Map, rules.Walk, rules.Fight, feet, times, Events);
+        Hero = new Hero(Area.Map, rules.Walk, rules.Fight, beginning, times, Events);
         Spits = new SpitGroup(rules.Enemies.Toad, Area, times, Events);
-        Enemies = new EnemyGroup(rules.Enemies, new EnemySurroundings(Area, Hero, Spits, random, Events, times));
+        Enemies = new EnemyGroup(rules.Enemies, new EnemySurroundings(Area, Hero, Spits, random, Events, times), beginning.BeatenHomes);
+        hadEnemies = Enemies.All.Count > 0;
     }
 }

@@ -1286,12 +1286,20 @@
           "description": "The words that show when no enemy is left.",
           "type": "string"
         },
+        "canRest": {
+          "description": "The words that show beside a campfire where she can rest.",
+          "type": "string"
+        },
+        "rested": {
+          "description": "The notice after she rested.",
+          "type": "string"
+        },
         "dataWasReadAgain": {
           "description": "The notice after the data files were read again.",
           "type": "string"
         },
         "noticeSeconds": {
-          "description": "How long this notice shows, in seconds.",
+          "description": "How long a notice shows, in seconds.",
           "type": "number",
           "minimum": 0.1,
           "maximum": 60
@@ -1308,6 +1316,8 @@
         "developmentHelp",
         "beaten",
         "allEnemiesBeaten",
+        "canRest",
+        "rested",
         "dataWasReadAgain",
         "noticeSeconds"
       ],

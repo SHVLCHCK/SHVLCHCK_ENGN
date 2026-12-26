@@ -23,6 +23,9 @@ internal enum FightEventKind
     /// <summary>The area started again after the hero was beaten.</summary>
     StartedAgain,
 
+    /// <summary>The hero rested at a campfire.</summary>
+    Rested,
+
     /// <summary>An enemy noticed the hero.</summary>
     EnemyNoticed,
 

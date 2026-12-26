@@ -11,8 +11,8 @@ namespace Shvlchck.Games.DeepSett.Animating;
 /// </summary>
 internal sealed class AreaAnimator
 {
-    /// <summary>The place of an animator is the number of its enemy, less one.</summary>
-    private readonly EnemyAnimator[] enemies;
+    /// <summary>The animators by the number of their enemy.</summary>
+    private readonly Dictionary<int, EnemyAnimator> enemies;
     private readonly float waterPicturesPerStep;
     private int steps;
 
@@ -22,9 +22,9 @@ internal sealed class AreaAnimator
     /// <param name="stepsPerSecond">How many steps make one second.</param>
     public AreaAnimator(AreaRun run, FigureFiles figures, LookFile look, int stepsPerSecond)
     {
-        enemies = [.. run.Enemies.All
-            .OrderBy(enemy => enemy.Number)
-            .Select(enemy => new EnemyAnimator(figures.Enemies[enemy.Kind], enemy, look.Enemies.Get(enemy.Kind).SecondsToTurnAround, stepsPerSecond))];
+        enemies = run.Enemies.All.ToDictionary(
+            enemy => enemy.Number,
+            enemy => new EnemyAnimator(figures.Enemies[enemy.Kind], enemy, look.Enemies.Get(enemy.Kind).SecondsToTurnAround, stepsPerSecond));
         Villagers = [.. run.Area.Map.Marks
             .Where(mark => figures.Villagers.ContainsKey(mark.Name))
             .Select(mark => new VillagerAnimator(
@@ -44,7 +44,7 @@ internal sealed class AreaAnimator
 
     public EnemyAnimator Get(Enemy enemy)
     {
-        return enemies[enemy.Number - 1];
+        return enemies[enemy.Number];
     }
 
     /// <summary>Follows a step of the run.</summary>
