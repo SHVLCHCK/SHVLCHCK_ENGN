@@ -1802,7 +1802,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 |---|---|
 | `Physic\joltphysics`, `Physic\box3d` | How wheels, springs and tire grip are calculated |
 | `Physic\jitterphysics2` | A turning body in C# |
-| `Extension\three.js` | A camera that follows, and distance haze |
+| `Extension\three.js` | Distance haze |
 
 ### Risks of the racing game
 
@@ -1891,65 +1891,67 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 
 ## Steps
 
-| Step | Status | What you can see at the end | Model | Effort |
-|---|---|---|---|---|
-| [1. Open a window](#step-1-open-a-window) | Done | A colored window | Opus 5.6 | high |
-| [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Done | One `.exe` that opens the window | Opus 5.6 | high |
-| [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Done | A scene mixing 2D and 3D | Opus 5.6 | xhigh |
-| [4. Load and check game data](#step-4-load-and-check-game-data) | Done | Clear errors for broken data | Opus 5.6 | medium |
-| [5. Make Breakout playable](#step-5-make-breakout-playable) | Done | A playable game | Opus 5.6 | medium |
-| [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Done | A complete small game | Opus 5.6 | medium |
-| [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Done | A game that is played and pictured by one command | Opus 5.6 | high |
-| [8. Export Breakout](#step-8-export-breakout) | Done | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium |
-| [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Done | A second small game | Sonnet 5.6 | medium |
-| [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Done | A front page that explains the engine | Sonnet 5.6 | medium |
-| [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Done | The marble game's plan, corrected | Opus 5.6 | high |
-| [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Done | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium |
-| [13. Roll a marble](#step-13-roll-a-marble) | Done | A marble to roll around a plain test course | Opus 5.6 | xhigh |
-| [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Done | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high |
-| [15. Light the course](#step-15-light-the-course) | Done | The same course with light, shadows and standing sprites | Opus 5.6 | high |
-| [16. Build the three courses](#step-16-build-the-three-courses) | Done | A game to win and lose | Sonnet 5.6 | high |
-| [17. Give the game its menus](#step-17-give-the-game-its-menus) | Done | Menus, settings and best times | Opus 5.6 | medium |
-| [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Done | The finished game, with sounds and scenery | Opus 5.6 | medium |
-| [18b. Smooth the edges](#step-18b-smooth-the-edges) | Done | Walls without steps along their edges | Opus 5.6 | medium |
-| [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Done | A finished download, and physics any game can use | Opus 5.6 | high |
-| [20. Give music loop points](#step-20-give-music-loop-points) | Done | A song whose intro plays once | Opus 5.6 | medium |
-| [21. Make a song's sound](#step-21-make-a-songs-sound) | Done | A WAV file that sounds like the editor's | Opus 5.6 | high |
-| [22. Play it in the jukebox](#step-22-play-it-in-the-jukebox) | Done | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | high |
-| [23. Add states and stingers](#step-23-add-states-and-stingers) | Done | Buttons that change the music while it plays | Opus 5.6 | high |
-| [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Done | A download that plays any project dragged onto it | Opus 5.6 | medium |
-| [25. Run and jump](#step-25-run-and-jump) | Done | A box that moves well in a test room | Opus 5.6 | xhigh |
-| [26. Make her move](#step-26-make-her-move) | Done | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh |
-| [27. Scroll a level](#step-27-scroll-a-level) | Done | A large level with a camera and crisp pixels | Opus 5.6 | high |
-| [28. Draw her world](#step-28-draw-her-world) | Done | Ground, soft earth and backgrounds | Opus 5.6 | medium |
-| [29. Dig and dodge](#step-29-dig-and-dodge) | Done | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high |
-| [30. Build the levels](#step-30-build-the-levels) | Done | Three levels to win | Sonnet 5.6 | high |
-| [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | high |
-| [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Done | Music that reacts to danger | Opus 5.6 | medium |
-| [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Done | A download, and 2D parts any game can use | Opus 5.6 | high |
-| [34. Shrink the starter game](#step-34-shrink-the-starter-game) | Done | A new game starts small, without stars | Sonnet 5.6 | high |
-| [35. Walk seen from above](#step-35-walk-seen-from-above) | Done | A woman of plain shapes walking around a test area | Opus 5.6 | high |
-| [36. Draw her from above](#step-36-draw-her-from-above) | Done | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh |
-| [37. Fight](#step-37-fight) | Done | Swinging, rolling and three enemies | Opus 5.6 | xhigh |
-| [38. Draw the world](#step-38-draw-the-world) | Done | Village, forest, burrow, people and enemies | Opus 5.6 | medium |
-| [38b. Make games outside the engine's folder](#step-38b-make-games-outside-the-engines-folder) | Done | A game in a folder of its own that uses the engine | Opus 5.6 | high |
-| [39. Travel and save](#step-39-travel-and-save) | Next | Several areas, and a game you can continue | Opus 5.6 | high |
-| [40. Talk](#step-40-talk) | Waiting | Conversations with choices | Opus 5.6 | high |
-| [41. Carry items and quests](#step-41-carry-items-and-quests) | Waiting | Item list, quest page, digging things up | Sonnet 5.6 | high |
-| [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | high |
-| [43. Build the adventure](#step-43-build-the-adventure) | Waiting | The whole game, start to end | Sonnet 5.6 | high |
-| [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium |
-| [45. Let the music follow](#step-45-let-the-music-follow) | Waiting | Music for each place and fight | Opus 5.6 | medium |
-| [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high |
-| [47. Drive](#step-47-drive) | Waiting | A gray car on a test area with hills | Opus 5.6 | high |
-| [48. Lay the tracks](#step-48-lay-the-tracks) | Waiting | Three tracks of our own with laps and a clock | Opus 5.6 | high |
-| [49. Race](#step-49-race) | Waiting | Three computer drivers, countdown and places | Opus 5.6 | high |
-| [50. Draw the racing world](#step-50-draw-the-racing-world) | Waiting | Cars, the hero, scenery and sky | Opus 5.6 | high |
-| [51. Add racing menus and sounds](#step-51-add-racing-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium |
-| [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Waiting | Music for menus, race and last lap | Sonnet 5.6 | low |
-| [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high |
+| Step | Status | What you can see at the end | Model | Effort | Reference projects |
+|---|---|---|---|---|---|
+| [1. Open a window](#step-1-open-a-window) | Done | A colored window | Opus 5.6 | high | FNA |
+| [2. Prove the single-file export](#step-2-prove-the-single-file-export) | Done | One `.exe` that opens the window | Opus 5.6 | high | |
+| [3. Draw sprites and a model together](#step-3-draw-sprites-and-a-model-together) | Done | A scene mixing 2D and 3D | Opus 5.6 | xhigh | FNA, Monogame-Extended, Apos.Shapes, stride |
+| [4. Load and check game data](#step-4-load-and-check-game-data) | Done | Clear errors for broken data | Opus 5.6 | medium | Dungine |
+| [5. Make Breakout playable](#step-5-make-breakout-playable) | Done | A playable game | Opus 5.6 | medium | MLEM |
+| [6. Add sound, text and menus](#step-6-add-sound-text-and-menus) | Done | A complete small game | Opus 5.6 | medium | Duack, FontStashSharp |
+| [7. Let AI run and check games](#step-7-let-ai-run-and-check-games) | Done | A game that is played and pictured by one command | Opus 5.6 | high | |
+| [8. Export Breakout](#step-8-export-breakout) | Done | `Breakout.exe` and `Breakout.app` | Opus 5.6 | medium | |
+| [9. Have a new AI build a game](#step-9-have-a-new-ai-build-a-game) | Done | A second small game | Sonnet 5.6 | medium | |
+| [10. Write the README and manual](#step-10-write-the-readme-and-manual) | Done | A front page that explains the engine | Sonnet 5.6 | medium | |
+| [11. Learn from the first two games](#step-11-learn-from-the-first-two-games) | Done | The marble game's plan, corrected | Opus 5.6 | high | |
+| [12. Move shared code into the engine](#step-12-move-shared-code-into-the-engine) | Done | Breakout and Pong play as before, with less code of their own | Opus 5.6 | medium | |
+| [13. Roll a marble](#step-13-roll-a-marble) | Done | A marble to roll around a plain test course | Opus 5.6 | xhigh | box3d, joltphysics |
+| [14. Add the moving pieces](#step-14-add-the-moving-pieces) | Done | Platforms, bumpers and loose marbles on the test course | Opus 5.6 | high | box3d |
+| [15. Light the course](#step-15-light-the-course) | Done | The same course with light, shadows and standing sprites | Opus 5.6 | high | stride, godot |
+| [16. Build the three courses](#step-16-build-the-three-courses) | Done | A game to win and lose | Sonnet 5.6 | high | |
+| [17. Give the game its menus](#step-17-give-the-game-its-menus) | Done | Menus, settings and best times | Opus 5.6 | medium | |
+| [18. Add sounds and scenery](#step-18-add-sounds-and-scenery) | Done | The finished game, with sounds and scenery | Opus 5.6 | medium | Duack |
+| [18b. Smooth the edges](#step-18b-smooth-the-edges) | Done | Walls without steps along their edges | Opus 5.6 | medium | |
+| [19. Move the physics into the engine](#step-19-move-the-physics-into-the-engine) | Done | A finished download, and physics any game can use | Opus 5.6 | high | |
+| [20. Give music loop points](#step-20-give-music-loop-points) | Done | A song whose intro plays once | Opus 5.6 | medium | |
+| [21. Make a song's sound](#step-21-make-a-songs-sound) | Done | A WAV file that sounds like the editor's | Opus 5.6 | high | |
+| [22. Play it in the jukebox](#step-22-play-it-in-the-jukebox) | Done | A jukebox that plays a song, with a bar for each layer | Opus 5.6 | high | |
+| [23. Add states and stingers](#step-23-add-states-and-stingers) | Done | Buttons that change the music while it plays | Opus 5.6 | high | |
+| [24. Open your own songs and release](#step-24-open-your-own-songs-and-release) | Done | A download that plays any project dragged onto it | Opus 5.6 | medium | |
+| [25. Run and jump](#step-25-run-and-jump) | Done | A box that moves well in a test room | Opus 5.6 | xhigh | Nez |
+| [26. Make her move](#step-26-make-her-move) | Done | The hero, fluidly animated, in the test room | Opus 5.6 | xhigh | monogame-aseprite, Aether.Extras, three.js |
+| [27. Scroll a level](#step-27-scroll-a-level) | Done | A large level with a camera and crisp pixels | Opus 5.6 | high | Nez, godot, Monogame-Extended |
+| [28. Draw her world](#step-28-draw-her-world) | Done | Ground, soft earth and backgrounds | Opus 5.6 | medium | |
+| [29. Dig and dodge](#step-29-dig-and-dodge) | Done | Digging, enemies, hazards, seeds and checkpoints | Opus 5.6 | high | |
+| [30. Build the levels](#step-30-build-the-levels) | Done | Three levels to win | Sonnet 5.6 | high | |
+| [31. Add menus and sounds](#step-31-add-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | high | |
+| [32. Let the music follow the game](#step-32-let-the-music-follow-the-game) | Done | Music that reacts to danger | Opus 5.6 | medium | |
+| [33. Move shared code into the engine and release](#step-33-move-shared-code-into-the-engine-and-release) | Done | A download, and 2D parts any game can use | Opus 5.6 | high | |
+| [34. Shrink the starter game](#step-34-shrink-the-starter-game) | Done | A new game starts small, without stars | Sonnet 5.6 | high | |
+| [35. Walk seen from above](#step-35-walk-seen-from-above) | Done | A woman of plain shapes walking around a test area | Opus 5.6 | high | |
+| [36. Draw her from above](#step-36-draw-her-from-above) | Done | The hero, fluidly animated, facing four ways | Opus 5.6 | xhigh | |
+| [37. Fight](#step-37-fight) | Done | Swinging, rolling and three enemies | Opus 5.6 | xhigh | |
+| [38. Draw the world](#step-38-draw-the-world) | Done | Village, forest, burrow, people and enemies | Opus 5.6 | medium | |
+| [38b. Make games outside the engine's folder](#step-38b-make-games-outside-the-engines-folder) | Done | A game in a folder of its own that uses the engine | Opus 5.6 | high | |
+| [39. Travel and save](#step-39-travel-and-save) | Next | Several areas, and a game you can continue | Opus 5.6 | high | Nez, ldtk |
+| [40. Talk](#step-40-talk) | Waiting | Conversations with choices | Opus 5.6 | high | YarnSpinner |
+| [41. Carry items and quests](#step-41-carry-items-and-quests) | Waiting | Item list, quest page, digging things up | Sonnet 5.6 | high | Gum, Myra |
+| [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | high | |
+| [43. Build the adventure](#step-43-build-the-adventure) | Waiting | The whole game, start to end | Sonnet 5.6 | high | |
+| [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | |
+| [45. Let the music follow](#step-45-let-the-music-follow) | Waiting | Music for each place and fight | Opus 5.6 | medium | Duack |
+| [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high | |
+| [47. Drive](#step-47-drive) | Waiting | A gray car on a test area with hills | Opus 5.6 | high | joltphysics, box3d, jitterphysics2 |
+| [48. Lay the tracks](#step-48-lay-the-tracks) | Waiting | Three tracks of our own with laps and a clock | Opus 5.6 | high | godot, three.js |
+| [49. Race](#step-49-race) | Waiting | Three computer drivers, countdown and places | Opus 5.6 | high | recastnavigation |
+| [50. Draw the racing world](#step-50-draw-the-racing-world) | Waiting | Cars, the hero, scenery and sky | Opus 5.6 | high | three.js |
+| [51. Add racing menus and sounds](#step-51-add-racing-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | NAudio |
+| [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Waiting | Music for menus, race and last lap | Sonnet 5.6 | low | |
+| [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
+
+Reference projects are folders in `D:\Repositories\SHVLCHCK_DEV`, which [the reference catalog](Reference-Catalog.md) describes. We take ideas from them, never code. For a finished step, the column names what [the inspirations](Inspiration.md) record it used. For a later step, it names where to look, and an idea is recorded there only once it is used.
 
 The prompts and results below say how things were when each step was written or done. GitHub's Mac job, and the job that compared Windows and Mac, were removed on 2026-12-24. Mac versions are now [built and tested by hand](DEVELOPMENT.md#automatic-builds).
 
@@ -3023,7 +3025,7 @@ Done when a game made this way builds, passes its tests and is exported while th
 ```text
 Do step 39 of the SHVLCHCK game engine: several areas, and a game that can be continued.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 38 settled", "The honey badger RPG", "Data outside the engine" and "Rules for every step". The game is games/DeepSett. Its four areas are not connected yet.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 38 settled", "The honey badger RPG", "Data outside the engine" and "Rules for every step". The game is games/DeepSett. Its four areas are not connected yet. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\Graphics\Transitions\FadeTransition.cs, for the fade) and D:\Repositories\SHVLCHCK_DEV\Editor\ldtk (docs\JSON_DOC.md, for one file per area).
 
 Each area is one JSON file with its map and what is in it. Edges and doors lead to a named place in another area, with a short fade. A missing target is an error with file, line and column (JsonPlaceFinder in Shvlchck.Core finds them), and check or a test finds it. Save by itself on entering an area and on resting at a campfire, in three slots: where she is, her hits, what was dug, opened and beaten, and a list of remembered facts. Saves have a format number, and a damaged one never stops the game. Keep areas and saving free of anything about this game, because they move into the engine in step 46.
 
@@ -3037,7 +3039,7 @@ Done when csb can walk between two areas, quit and continue on Windows. Tests sa
 ```text
 Do step 40 of the SHVLCHCK game engine: conversations.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Sound and text" and "Rules for every step". The game is games/DeepSett. For ideas only, look at how ink and Yarn Spinner write conversations.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG", "Sound and text" and "Rules for every step". The game is games/DeepSett. For ideas only, look at how Yarn Spinner writes conversations, in D:\Repositories\SHVLCHCK_DEV\Tool\YarnSpinner (Tests\*.yarn and YarnSpinner.Compiler\Grammars).
 
 A conversation is a small JSON file that a person can read: who speaks, what they say, up to three choices, which remembered facts it needs and which it sets. JSON only asks whether a fact is set and sets facts; anything cleverer is C#. A text box types the words out, a button shows them all, long text scrolls or pages, and it works with gamepad and keyboard. check or tests find a missing conversation, a choice that leads nowhere, a fact that is asked for and never set, and a letter the font cannot draw. Keep conversations and the scrolling text free of anything about this game.
 
@@ -3051,7 +3053,7 @@ Done when csb can talk to two villagers who say new things afterwards. In your r
 ```text
 Do step 41 of the SHVLCHCK game engine: items and quests.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. For ideas only, look at lists that scroll with a gamepad in D:\Repositories\SHVLCHCK_DEV\UserInterface\Gum (MonoGameGum\Forms\Controls\ScrollViewer.cs and ListBox.cs) and D:\Repositories\SHVLCHCK_DEV\UserInterface\Myra (src\Myra\Graphics2D\UI\Selectors\ListView.cs).
 
 Items (keys and quest things, honey cakes that heal, golden combs that add a hit) are described in data. She finds them by digging soft ground, opening chests and talking. An inventory screen has a scrolling list; a quest page says what to do next, for one main quest and one side quest. Doors can need a key. Everything is saved. Keep the scrolling list free of anything about this game.
 
@@ -3111,7 +3113,7 @@ Done when csb can start, play, quit, continue and finish. Tell csb which sounds 
 ```text
 Do step 45 of the SHVLCHCK game engine: music for the RPG.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. Spadework already asks Shvlchck.Music for states and stingers.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. Spadework already asks Shvlchck.Music for states and stingers. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Sound\Duack (src\Duack\MusicManager.cs and CrossfadeMath.cs, for the fade between songs).
 
 csb's three songs (village, forest, burrow) are Soundtrack Editor projects. Ask which they are, and ask before they go into the public repository. Build in the engine a short fade from one song to the next. A data file says which song plays where, which state means calm, fight and badger, and which stinger plays for an item, a finished quest and a hit. Change state only when it changes, and wait a little before going back to calm. The rules never depend on the music.
 
@@ -3141,7 +3143,7 @@ Steps 47 to 53 are [the racing game](#the-racing-game). Their prompts are propos
 ```text
 Do step 47 of the SHVLCHCK game engine: start the 3D racing game with driving.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Physics", the sections on the marble game, and "Rules for every step". For ideas only, look at the vehicle code of joltphysics and box3d.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Physics", the sections on the marble game, and "Rules for every step". For ideas only, look at the vehicle code in D:\Repositories\SHVLCHCK_DEV\Physic: joltphysics (Jolt\Physics\Vehicle), box3d (src\wheel_joint.c and samples\sample_vehicle.cpp) and jitterphysics2 (src\JitterDemo\Demos\Car).
 
 Create the game games/Roadworks with the "new" command. Make a test area in gray shapes with flat ground, hills, a banked curve, walls and rough ground. Build one car as "How the cars drive" describes: a body, four wheels that look down for the ground, springs, grip with a limit, steering that eases off at speed, throttle, brake, reverse and a key that puts the car back. It cannot roll over. A camera follows behind and turns with the car, smoothly. In Shvlchck.Physics, add what a game cannot do itself, a fast look along a line against a surface and a body that is pushed at several points, without changing what Marble Run does. Keep the car model in the game, free of anything about tracks or races. One unit is one meter. All values are in data files, and a development key reads them again. Try the gamepad triggers as pedals, and extend the input if they cannot give a strength.
 
@@ -3157,7 +3159,7 @@ Done when csb can drive on Windows with keyboard and gamepad. In your report, gi
 ```text
 Do step 48 of the SHVLCHCK game engine: tracks, laps and the clock.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\resources\curve.cpp, for points evenly spaced along a curve) and D:\Repositories\SHVLCHCK_DEV\Extension\three.js (src\math\Frustum.js, for skipping what is out of view).
 
 Build the format of "One track format": a closed middle line with heights and widths, smoothed into curves, from which the road, its edges, walls, the ground beside it and the checkpoints are built. Buildings are outlines with a height. Make three tracks of our own, each about a minute a lap: an easy one, a hilly one, and one through a town with tight corners. Add laps, a lap clock, checkpoints that stop shortcuts, a wrong-way notice and best times. Keep building a road from a line free of anything about this game.
 
@@ -3173,7 +3175,7 @@ Done when csb can drive laps on all three tracks on Windows. In your report, sho
 ```text
 Do step 49 of the SHVLCHCK game engine: computer drivers and the race.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Tool\recastnavigation (DetourCrowd\Source\DetourObstacleAvoidance.cpp, for steering around others).
 
 Add three computer drivers that use the same car and physics as the player, only through steering and pedals. They follow the road a little to one side, brake before corners, go around slower cars and get back after a mistake. A data file sets how good each is, and a mild catch-up that is off at first. Cars push each other when they touch, without flying off. Add a countdown, places during the race, the finish and a result list, and keep a time trial alone.
 
@@ -3189,7 +3191,7 @@ Done when csb can race on Windows. Ask csb whether the drivers are too easy or t
 ```text
 Do step 50 of the SHVLCHCK game engine: give the racing game its look.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Light and shadows", "The platformer" and "Rules for every step". The game is games/Roadworks. csb's picture of the hero is docs/dev/platformer/hero-reference.png.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Light and shadows", "The platformer" and "Rules for every step". The game is games/Roadworks. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Extension\three.js (src\scenes\Fog.js and src\renderers\shaders\ShaderChunk\fog_fragment.glsl.js, for the haze). csb's picture of the hero is docs/dev/platformer/hero-reference.png.
 
 The engine loads no model files, so build the shapes by code in games/Roadworks/art: an open buggy in four colors with turning and steering wheels, the hero at the wheel (ponytail, brown work shirt, shovel strapped on the back) who leans into corners, road markings, trees, barriers, signs, buildings from outlines, and dust. Add to the engine a sky and a haze in the distance, leaving every other game's pictures byte for byte the same. Nothing may hide the road ahead. Colors and sizes are in data files. Say what drawing costs, and check whether far edges flicker.
 
@@ -3203,7 +3205,7 @@ Done when all three tracks look finished on Windows. In your report, attach pict
 ```text
 Do step 51 of the SHVLCHCK game engine: menus, sounds and finishing touches for the racing game.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The racing game" and "Rules for every step". The game is games/Roadworks.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The racing game" and "Rules for every step". The game is games/Roadworks. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Sound\NAudio (src\NAudio.Core\Dsp\InterpolatingSampleReader.cs and WdlResampler.cs, for a looped sound that changes pitch cleanly).
 
 Build a title, choice of race or time trial, of track and of car color, pause, settings, licenses and results, with Shvlchck.Menus. Add a small map of the track and a speed display. Make sounds with the "sounds" command for the engine (following speed and gear), sliding, hits, other cars, the countdown and the finish, using sounds that go on and change.
 
