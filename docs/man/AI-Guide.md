@@ -523,6 +523,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - `input.WasPressed("jump")` is true only in the first step of a press of an action named `jump`. Use it for jumping and shooting.
 - `input.IsDown("jump")` is true in every step while it is held.
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
+- A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
 

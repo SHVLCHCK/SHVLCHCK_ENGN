@@ -6,9 +6,9 @@ namespace Shvlchck.Platform;
 /// <summary>One connected gamepad.</summary>
 internal sealed unsafe class Gamepad : IDisposable
 {
-    /// <summary>A stick at rest is rarely exactly in the middle, so small movements do not count.</summary>
-    private const float IgnoredMovement = 0.2f;
-
+    private readonly ControlStrengths strengths = new();
+    private readonly SteeringStick leftStick = new();
+    private readonly SteeringStick rightStick = new();
     private SdlGamepad* handle;
 
     /// <summary>Starts to listen to a gamepad.</summary>
@@ -18,13 +18,36 @@ internal sealed unsafe class Gamepad : IDisposable
         handle = SdlPlatform.OpenGamepad(id);
     }
 
-    public ControlStrengths Strengths { get; } = new();
+    /// <summary>Says how far a control is pressed, from 0 to 1. A tap counts until <see cref="EndStep"/>.</summary>
+    public float GetStrength(InputControl control)
+    {
+        return control switch
+        {
+            InputControl.GamepadLeftStickSteerLeft => Math.Max(-leftStick.GetSteering().X, 0f),
+            InputControl.GamepadLeftStickSteerRight => Math.Max(leftStick.GetSteering().X, 0f),
+            InputControl.GamepadLeftStickSteerUp => Math.Max(-leftStick.GetSteering().Y, 0f),
+            InputControl.GamepadLeftStickSteerDown => Math.Max(leftStick.GetSteering().Y, 0f),
+            InputControl.GamepadRightStickSteerLeft => Math.Max(-rightStick.GetSteering().X, 0f),
+            InputControl.GamepadRightStickSteerRight => Math.Max(rightStick.GetSteering().X, 0f),
+            InputControl.GamepadRightStickSteerUp => Math.Max(-rightStick.GetSteering().Y, 0f),
+            InputControl.GamepadRightStickSteerDown => Math.Max(rightStick.GetSteering().Y, 0f),
+            _ => strengths.Get(control),
+        };
+    }
+
+    /// <summary>Forgets the taps that the step has seen.</summary>
+    public void EndStep()
+    {
+        strengths.EndStep();
+        leftStick.EndStep();
+        rightStick.EndStep();
+    }
 
     public void SetButton(SdlGamepadButton button, bool isDown)
     {
         if (ControlTable.Find(button) is InputControl control)
         {
-            Strengths.Set(control, isDown ? 1f : 0f);
+            strengths.Set(control, isDown ? 1f : 0f);
         }
     }
 
@@ -34,21 +57,25 @@ internal sealed unsafe class Gamepad : IDisposable
         {
             case SdlGamepadAxis.LeftX:
                 SetStick(InputControl.GamepadLeftStickLeft, InputControl.GamepadLeftStickRight, value);
+                leftStick.MoveSideways(ToPart(value));
                 break;
             case SdlGamepadAxis.LeftY:
                 SetStick(InputControl.GamepadLeftStickUp, InputControl.GamepadLeftStickDown, value);
+                leftStick.MoveUpOrDown(ToPart(value));
                 break;
             case SdlGamepadAxis.RightX:
                 SetStick(InputControl.GamepadRightStickLeft, InputControl.GamepadRightStickRight, value);
+                rightStick.MoveSideways(ToPart(value));
                 break;
             case SdlGamepadAxis.RightY:
                 SetStick(InputControl.GamepadRightStickUp, InputControl.GamepadRightStickDown, value);
+                rightStick.MoveUpOrDown(ToPart(value));
                 break;
             case SdlGamepadAxis.LeftTrigger:
-                Strengths.Set(InputControl.GamepadLeftTrigger, ToStrength(value));
+                strengths.Set(InputControl.GamepadLeftTrigger, ToStrength(value));
                 break;
             case SdlGamepadAxis.RightTrigger:
-                Strengths.Set(InputControl.GamepadRightTrigger, ToStrength(value));
+                strengths.Set(InputControl.GamepadRightTrigger, ToStrength(value));
                 break;
         }
     }
@@ -66,13 +93,17 @@ internal sealed unsafe class Gamepad : IDisposable
 
     private void SetStick(InputControl negative, InputControl positive, short value)
     {
-        Strengths.Set(negative, ToStrength(-value));
-        Strengths.Set(positive, ToStrength(value));
+        strengths.Set(negative, ToStrength(-value));
+        strengths.Set(positive, ToStrength(value));
+    }
+
+    private static float ToPart(int value)
+    {
+        return (float)value / short.MaxValue;
     }
 
     private static float ToStrength(int value)
     {
-        float part = (float)value / short.MaxValue;
-        return Math.Clamp((part - IgnoredMovement) / (1f - IgnoredMovement), 0f, 1f);
+        return StickRange.ToStrength(ToPart(value));
     }
 }

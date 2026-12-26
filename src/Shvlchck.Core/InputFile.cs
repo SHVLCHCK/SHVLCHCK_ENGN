@@ -14,6 +14,8 @@ public sealed record InputFile
     /// <summary>Gets the keys, buttons and stick directions for each action.</summary>
     [DataValue(
         "The actions of the game, such as \"move-left\", each with the keys, buttons and stick directions that do it. The game's "
-            + "code uses the names of the actions. A control can belong to several actions.")]
+            + "code uses the names of the actions. A control can belong to several actions. To move freely in every direction with a "
+            + "stick, use its four steering directions, such as gamepadLeftStickSteerLeft. They keep the exact direction of the stick. "
+            + "The others, such as gamepadLeftStickLeft, ignore small movements to the side, which suits menus and moving along one line.")]
     public required IReadOnlyDictionary<string, IReadOnlyList<InputControl>> Actions { get; init; }
 }

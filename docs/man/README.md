@@ -156,6 +156,8 @@ Code asks for actions, such as `move-left`, and never for keys. `data/input.json
 "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
 ```
 
+A game that moves freely in every direction can use the steering directions of a stick, such as `gamepadLeftStickSteerLeft`, which keep its exact direction.
+
 A few old or uncommon gamepads are [not found on Windows](../TROUBLESHOOTING.md#a-gamepad-does-not-work). The names of all controls are in [`input.schema.json`](../../schemas/input.schema.json). [Input](AI-Guide.md#input) says which question to ask in code.
 
 A player can also drag files onto the window, which is the only way for a game to read a file from somewhere else. [The jukebox](../../games/Jukebox/docs/manual.md) plays songs that way, and [the guide](AI-Guide.md#files-that-the-player-drags-onto-the-window) has an example.

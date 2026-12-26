@@ -5,7 +5,11 @@ namespace Shvlchck.Core;
 /// <summary>Something that a player can press or move. <c>input.json</c> connects them to a game's actions.</summary>
 /// <remarks>
 /// Keys are named after their place on a US keyboard, so the keys around W stay together on every keyboard.<br/>
-/// In data files the names start with a lowercase letter, such as "keyLeft".
+/// In data files the names start with a lowercase letter, such as "keyLeft".<br/>
+/// A stick can be read in two ways. The plain directions, such as <see cref="GamepadLeftStickLeft"/>, ignore a small movement to the
+/// side. This suits menus and games that move along one line. The steering directions, such as
+/// <see cref="GamepadLeftStickSteerLeft"/>, keep the exact direction of the stick. This suits games that move freely in every
+/// direction, and needs all four of them.
 /// </remarks>
 [JsonConverter(typeof(DataEnumConverter<InputControl>))]
 public enum InputControl
@@ -372,6 +376,30 @@ public enum InputControl
 
     /// <summary>Moving the right stick down. It has a strength between 0 and 1.</summary>
     GamepadRightStickDown,
+
+    /// <summary>Steering left with the left stick, which keeps its exact direction. It has a strength between 0 and 1.</summary>
+    GamepadLeftStickSteerLeft,
+
+    /// <summary>Steering right with the left stick, which keeps its exact direction. It has a strength between 0 and 1.</summary>
+    GamepadLeftStickSteerRight,
+
+    /// <summary>Steering up with the left stick, which keeps its exact direction. It has a strength between 0 and 1.</summary>
+    GamepadLeftStickSteerUp,
+
+    /// <summary>Steering down with the left stick, which keeps its exact direction. It has a strength between 0 and 1.</summary>
+    GamepadLeftStickSteerDown,
+
+    /// <summary>Steering left with the right stick, which keeps its exact direction. It has a strength between 0 and 1.</summary>
+    GamepadRightStickSteerLeft,
+
+    /// <summary>Steering right with the right stick, which keeps its exact direction. It has a strength between 0 and 1.</summary>
+    GamepadRightStickSteerRight,
+
+    /// <summary>Steering up with the right stick, which keeps its exact direction. It has a strength between 0 and 1.</summary>
+    GamepadRightStickSteerUp,
+
+    /// <summary>Steering down with the right stick, which keeps its exact direction. It has a strength between 0 and 1.</summary>
+    GamepadRightStickSteerDown,
 
     /// <summary>The left trigger. It has a strength between 0 and 1.</summary>
     GamepadLeftTrigger,

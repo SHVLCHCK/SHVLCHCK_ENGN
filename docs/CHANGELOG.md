@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.3.1.
+This covers versions 26.12.0.1 to 26.12.3.2.
 
 | Version | What it brought |
 |---|---|
+| 26.12.3.2 | Marble Run and Deep Sett follow the exact direction of a gamepad's stick, which other games can choose too, and a new download of Marble Run |
 | 26.12.3.1 | The engine's new address, the new name Fixin' for Breakout, cartridge pictures in the manuals, and recordings that no longer erase an older one when a game cannot start |
 | 26.12.3.0 | A smaller game to start new ones from, games in a folder of their own with a prompt for AI models, and the unfinished start of Deep Sett: walking seen from above, its animated hero, fighting, and a village, a forest and a burrow |
 | 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, and new downloads |
