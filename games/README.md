@@ -6,6 +6,27 @@ Everything we have made with the SHVLCHCK engine so far, from the first test pro
 
 The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the program inside. Windows may warn you, because the programs are not signed. [What players see on Windows](../docs/man/Exporting.md#what-players-see-on-windows) explains the warning. There are no downloads for Macs yet.
 
+<table>
+  <tr>
+    <td align="center"><a href="DeepSett/README.md"><img src="DeepSett/img/DeepSett-Cartridge.png" alt="Deep Sett" width="240"></a></td>
+    <td align="center"><a href="Breakout/README.md"><img src="Breakout/img/Fixin-Cartridge.png" alt="Fixin'" width="240"></a></td>
+    <td align="center"><a href="Jukebox/README.md"><img src="Jukebox/img/Jukebox-Cartridge.png" alt="Jukebox" width="240"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="ManySprites/README.md"><img src="ManySprites/img/ManySprites-Cartridge.png" alt="Many Sprites" width="240"></a></td>
+    <td align="center"><a href="MarbleRun/README.md"><img src="MarbleRun/img/MarbleRun-Cartridge.png" alt="Marble Run" width="240"></a></td>
+    <td align="center"><a href="MixedScene/README.md"><img src="MixedScene/img/MixedScene-Cartridge.png" alt="Mixed Scene" width="240"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Pong/README.md"><img src="Pong/img/Pong-Cartridge.png" alt="Paddle Duel" width="240"></a></td>
+    <td align="center"><a href="Spadework/README.md"><img src="Spadework/img/Spadework-Cartridge.png" alt="Spadework" width="240"></a></td>
+    <td align="center"><a href="Starter/README.md"><img src="Starter/img/Starter-Cartridge.png" alt="Starter" width="240"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="Window/README.md"><img src="Window/img/Window-Cartridge.png" alt="Window" width="240"></a></td>
+  </tr>
+</table>
+
 ## Games
 
 | Game | What it is | | | |
