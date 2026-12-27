@@ -1,4 +1,6 @@
-# ChatGPT code review / documentation updates
+# SHVLSHCK_ENGN: Development code review / documentation updates
+
+> The first pass at code reviews and documentation updates are performed by ChatGPT
 
 Prior to development on a new x.x.**X**.x version of SHVLCHCK:
 

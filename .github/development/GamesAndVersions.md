@@ -1,10 +1,4 @@
-<div align="center">
-
-  <img src="../logo/RepositorySHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
-
-  <h1>Development: Gammes</h1>
-
-</div>
+# SHVLSHCK_ENGN: Development games and versions
 
 ## Contents
 
@@ -27,8 +21,6 @@
 ## 26.12.5.0 Turned Earth (Strategy)
 
 ## 26.12.6.0 Call A Spade (Card)
-
-
 
 ## 25.12.X.0 Sixteen/One
 

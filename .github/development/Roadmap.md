@@ -1,11 +1,4 @@
-<div align="center">
-
-  <img src="../logo/RepositorySHVLCHCK-Logo-614x154.jpeg" alt="SHVLCHCK">
-
-  <h1>Development Roadmap</h1>
-
-</div>
-
+# SHVLSHCK_ENGN: Development roadmap
 
 - Modifications to the soundtrack editor is complete, and it's all "our" code now, so you can pull whatever you need into SHVLCHCK.
 
