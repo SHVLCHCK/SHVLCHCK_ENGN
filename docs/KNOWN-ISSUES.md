@@ -23,6 +23,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Cars and roads](#cars-and-roads) |
 | [Turned Earth](#turned-earth) |
 | [Games with turns](#games-with-turns) |
+| [Call a Spade](#call-a-spade) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -95,7 +96,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
-- The engine only tells a game that its window lost focus, and the game has to pause itself. Fixin', Paddle Duel, Marble Run, Spadework, Deep Sett, Turned Earth and the Starter game do, and so do games made with `new`.
+- The engine only tells a game that its window lost focus, and the game has to pause itself. Fixin', Paddle Duel, Marble Run, Spadework, Deep Sett, Turned Earth, Call a Spade and the Starter game do, and so do games made with `new`.
 - On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.
 
 ## Data and player files
@@ -165,6 +166,15 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The view over a map cannot zoom or turn.
 - The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. It cannot guess what is hidden or count on chance.
 - The tool that measures games cannot be used by a game with [a folder of its own](man/README.md#where-a-game-can-be).
+
+## Call a Spade
+
+- [Call a Spade](../games/CallASpade/docs/manual.md) is not finished. One person plays both sides with plain cards. It has no computer opponent, no story, no sound and no download.
+- Nobody has played it by hand yet, so it is not known whether dragging feels good.
+- Leaving the window with a card was tested only with a pretend mouse. A test shows that Windows keeps the mouse for the game while its button is held, but nobody has tried it with a real one.
+- Cards jump to their new place. They do not glide, turn over or fall yet.
+- One card, the 4 of the shovel, is pixel art to try it out. In a window of 640 by 360 pixels, the pattern in its sky shimmers a little when the card moves, because the engine has no smaller copies of pictures. At 1280 by 720 and larger it stays calm.
+- A game is not saved. Closing the window ends it.
 
 ## Menus
 

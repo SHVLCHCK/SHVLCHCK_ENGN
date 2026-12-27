@@ -1,0 +1,76 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#10141fc0",
+    "heading": { "lineHeight": 110, "color": "#ffffff" },
+    "note": { "lineHeight": 36, "color": "#c9d1e6" },
+    "item": { "lineHeight": 42, "color": "#c9d1e6" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#4a5f99cc",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "paused": {
+    "heading": "Paused",
+    "headingTop": 90,
+    "noteTop": 215,
+    "itemsTop": 250,
+    "items": [
+      { "text": "Continue", "action": "continue" },
+      { "text": "Begin again", "action": "playAgain" },
+      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Licenses", "action": "licenses" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
+  "chooseGuest": {
+    "heading": "Whose cards?",
+    "headingTop": 90,
+    "note": "Both of you can draw them",
+    "noteTop": 215,
+    "itemsTop": 290,
+    "items": [
+      { "text": "Back", "action": "back" }
+    ]
+  },
+  "nearWon": {
+    "heading": "The front player won",
+    "headingTop": 90,
+    "note": "Honey in front: {near}, at the back: {far}",
+    "noteTop": 215,
+    "itemsTop": 300,
+    "items": [
+      { "text": "Play again", "action": "playAgain" },
+      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
+  "farWon": {
+    "heading": "The back player won",
+    "headingTop": 90,
+    "note": "Honey in front: {near}, at the back: {far}",
+    "noteTop": 215,
+    "itemsTop": 300,
+    "items": [
+      { "text": "Play again", "action": "playAgain" },
+      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
+  "playerFiles": {
+    "unreadable": "Your settings are damaged, so new ones were started.",
+    "notSaved": "Your settings could not be saved.",
+    "top": 670,
+    "style": { "lineHeight": 30, "color": "#ffb3a3" }
+  }
+}

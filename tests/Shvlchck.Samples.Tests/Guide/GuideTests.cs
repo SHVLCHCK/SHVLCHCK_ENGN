@@ -182,6 +182,23 @@ public sealed class GuideTests
         AssertAim(new Vector2(100f, 60f), game.GetState());
     }
 
+    [Theory]
+    [InlineData("move mouse to 740 360\nwait 1 step", true)]
+    [InlineData("move mouse to 5000 360\nwait 1 step", false)]
+    [InlineData("lose focus\nwait 1 step", false)]
+    public void ABoxIsCarriedOverATableAndComesBackWhenItIsNotPutDownThere(string end, bool isMoved)
+    {
+        using GameData data = OpenStarterData();
+        using HeadlessGame<CarryGame> game = HeadlessGame.Start(_ => new CarryGame(), data: data);
+
+        game.Play("move mouse to 640 360\nhold menu-click for 1 step\nmove mouse to 740 360\nhold menu-click for 1 step");
+        Assert.True(IsCarried(game.GetState()));
+        game.Play(end);
+
+        Assert.False(IsCarried(game.GetState()));
+        Assert.Equal(isMoved, (float)JsonNode.Parse(game.GetState().ToJson())!["place"]!["x"]! > 1f);
+    }
+
     [Fact]
     public void ANarrowWindowStillShowsTheMinimumWidth()
     {
@@ -206,6 +223,7 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(start => new AimGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(start => new CrateGame(start), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(_ => new BallGame(), canTakeScreenshots: true, data: data));
+            AssertShowsSomething(HeadlessGame.Start(_ => new CarryGame(), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(_ => new ValleyGame(), canTakeScreenshots: true, data: data));
             using GameData jukeboxData = OpenJukeboxData();
             AssertShowsSomething(HeadlessGame.Start(start => new SongGame(start), canTakeScreenshots: true, data: jukeboxData));
@@ -312,6 +330,11 @@ public sealed class GuideTests
     {
         Assert.DoesNotContain(game.PlayedSounds, sound => sound is { IsLoop: true, StoppedStep: null });
         Assert.Single(game.PlayedSounds);
+    }
+
+    private static bool IsCarried(GameState state)
+    {
+        return (bool)JsonNode.Parse(state.ToJson())!["isCarried"]!;
     }
 
     private static void AssertAim(Vector2 expected, GameState state)

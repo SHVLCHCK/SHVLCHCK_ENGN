@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core.Data;
 using Shvlchck.Core.Input;
@@ -35,7 +35,8 @@ public sealed class InputState
     /// <summary>Gets where the mouse is, or null when it has not been over the window yet.</summary>
     /// <remarks>
     /// It is the distance in pixels from the top left corner of the picture. Give it to the camera's <c>ScreenToWorld</c>
-    /// method, together with <see cref="ScreenSize"/>, to find the place in the world.
+    /// or <c>ScreenToGround</c> method, together with <see cref="ScreenSize"/>, to find the place in the world.<br/>
+    /// While a mouse button is held, it goes on outside the window. The numbers are then below 0 or beyond <see cref="ScreenSize"/>.
     /// </remarks>
     public Vector2? MousePosition { get; private set; }
 
@@ -88,6 +89,22 @@ public sealed class InputState
     {
         int index = FindIndex(action);
         return strengths[index] >= PressedStrength && previousStrengths[index] < PressedStrength;
+    }
+
+    /// <summary>Says whether the player stopped an action in this step, such as by letting go of its key or mouse button.</summary>
+    /// <remarks>
+    /// Losing the focus lets go of everything too. A game in which letting go does something, such as putting down what the mouse
+    /// carries, looks at <see cref="WasFocusLost"/> first.
+    /// </remarks>
+    /// <param name="action">The name of the action in <c>input.json</c>.</param>
+    /// <returns>True in the first step after each press.</returns>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when there is no action with this name.
+    /// </exception>
+    public bool WasReleased(string action)
+    {
+        int index = FindIndex(action);
+        return strengths[index] < PressedStrength && previousStrengths[index] >= PressedStrength;
     }
 
     /// <summary>Says how strongly the player does an action, for movement that a stick can control.</summary>

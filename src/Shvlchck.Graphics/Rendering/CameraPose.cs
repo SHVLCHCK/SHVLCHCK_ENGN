@@ -160,25 +160,23 @@ internal readonly struct CameraPose
     /// <returns>The point, or null when the view never gets there.</returns>
     public Vector3? FindPointAtZ(Vector2 fromCenter, float aspectRatio, float z)
     {
-        Vector3 offset = Vector3.Transform(
-            new Vector3(fromCenter.X * aspectRatio, fromCenter.Y, 0f) * ViewHeight / 2f, rotation);
+        (Vector3 start, Vector3 direction) = GetLineOfSight(fromCenter, aspectRatio);
+        return FindSteps(direction, direction.Z, z - start.Z) is float steps
+            ? (start + (direction * steps)) with { Z = z }
+            : null;
+    }
 
-        Vector3 start = isFlat ? origin + offset : origin;
-        Vector3 direction = isFlat ? Forward : (Forward * targetDistance) + offset;
-
-        if (MathF.Abs(direction.Z) < SmallestSlope * direction.Length())
-        {
-            return null;
-        }
-
-        float steps = (z - start.Z) / direction.Z;
-
-        if (!isFlat && steps <= 0f)
-        {
-            return null;
-        }
-
-        return (start + (direction * steps)) with { Z = z };
+    /// <summary>Follows the view from a place on the picture to the point with the given Y.</summary>
+    /// <param name="fromCenter">The place on the picture, from -1 to 1 with Y pointing up.</param>
+    /// <param name="aspectRatio">How many times wider than high the picture is.</param>
+    /// <param name="y">The Y of the point to find.</param>
+    /// <returns>The point, or null when the view never gets there.</returns>
+    public Vector3? FindPointAtY(Vector2 fromCenter, float aspectRatio, float y)
+    {
+        (Vector3 start, Vector3 direction) = GetLineOfSight(fromCenter, aspectRatio);
+        return FindSteps(direction, direction.Y, y - start.Y) is float steps
+            ? (start + (direction * steps)) with { Y = y }
+            : null;
     }
 
     /// <summary>A narrow picture needs more height, so that the smallest width still fits.</summary>
@@ -187,6 +185,32 @@ internal readonly struct CameraPose
         return camera.MinimumViewWidth is float width
             ? MathF.Max(camera.ViewHeight, width / aspectRatio)
             : camera.ViewHeight;
+    }
+
+    /// <summary>Gives the line of everything that is behind each other at one place on the picture.</summary>
+    private (Vector3 Start, Vector3 Direction) GetLineOfSight(Vector2 fromCenter, float aspectRatio)
+    {
+        Vector3 offset = Vector3.Transform(
+            new Vector3(fromCenter.X * aspectRatio, fromCenter.Y, 0f) * ViewHeight / 2f, rotation);
+
+        return isFlat ? (origin + offset, Forward) : (origin, (Forward * targetDistance) + offset);
+    }
+
+    /// <summary>Finds how many times a direction leads to a plane, or null when it never gets there.</summary>
+    /// <param name="direction">The direction.</param>
+    /// <param name="slope">The part of the direction that leads straight to the plane.</param>
+    /// <param name="distance">How far it is straight to the plane.</param>
+    private float? FindSteps(Vector3 direction, float slope, float distance)
+    {
+        if (MathF.Abs(slope) < SmallestSlope * direction.Length())
+        {
+            return null;
+        }
+
+        float steps = distance / slope;
+
+        // A perspective view sees nothing that is behind it.
+        return isFlat || steps > 0f ? steps : null;
     }
 
     /// <summary>A sprite that faces the front fills a plane with one Z.</summary>

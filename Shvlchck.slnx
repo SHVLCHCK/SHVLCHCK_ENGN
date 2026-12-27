@@ -46,6 +46,8 @@
     <Project Path="games/TurnedEarth/art/TurnedEarth.Art.csproj" />
     <Project Path="games/TurnedEarth/balance/TurnedEarth.Balance.csproj" />
     <Project Path="games/TurnedEarth/src/TurnedEarth.csproj" />
+    <Project Path="games/CallASpade/art/CallASpade.Art.csproj" />
+    <Project Path="games/CallASpade/src/CallASpade.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Shvlchck.Animation.Tests/Shvlchck.Animation.Tests.csproj" />
@@ -80,5 +82,6 @@
     <Project Path="tests/Shvlchck.Roadworks.Tests/Shvlchck.Roadworks.Tests.csproj" />
     <Project Path="tests/Shvlchck.TurnedEarth.Tests/Shvlchck.TurnedEarth.Tests.csproj" />
     <Project Path="tests/Shvlchck.TurnPlanning.Tests/Shvlchck.TurnPlanning.Tests.csproj" />
+    <Project Path="tests/Shvlchck.CallASpade.Tests/Shvlchck.CallASpade.Tests.csproj" />
   </Folder>
 </Solution>

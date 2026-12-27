@@ -190,13 +190,24 @@ public sealed class Camera
     public Vector3? ScreenToWorld(Vector2 position, ScreenSize screen, float z = 0f)
     {
         ThrowIfEmpty(screen);
+        return new CameraPose(this, screen).FindPointAtZ(GetPlaceFromCenter(position, screen), screen.AspectRatio, z);
+    }
 
-        // From -1 to 1, with Y pointing up.
-        Vector2 fromCenter = new(
-            (position.X / screen.Width * 2f) - 1f,
-            1f - (position.Y / screen.Height * 2f));
-
-        return new CameraPose(this, screen).FindPointAtZ(fromCenter, screen.AspectRatio, z);
+    /// <summary>
+    /// Finds which point of level ground is at a place on the screen, such as the place on a table or a floor below the mouse.
+    /// </summary>
+    /// <remarks>
+    /// It is for a camera that looks down on the ground. <see cref="ScreenToWorld"/> is for a flat game, in which everything has
+    /// one Z. Something that is carried above a table stays below the mouse when <paramref name="height"/> is its own height.
+    /// </remarks>
+    /// <param name="position">The distance in pixels from the top left corner of the picture.</param>
+    /// <param name="screen">The size of the picture, such as <see cref="Frame.ScreenSize"/>.</param>
+    /// <param name="height">The Y of the ground.</param>
+    /// <returns>The point, or null when the ground is not at that place on the screen, such as above the horizon.</returns>
+    public Vector3? ScreenToGround(Vector2 position, ScreenSize screen, float height = 0f)
+    {
+        ThrowIfEmpty(screen);
+        return new CameraPose(this, screen).FindPointAtY(GetPlaceFromCenter(position, screen), screen.AspectRatio, height);
     }
 
     /// <summary>Finds how much of the world fits on the picture at the target, for example to draw only what is visible.</summary>
@@ -211,6 +222,14 @@ public sealed class Camera
         ThrowIfEmpty(screen);
         float height = new CameraPose(this, screen).ViewHeight;
         return new Vector2(height * screen.AspectRatio, height);
+    }
+
+    /// <summary>Gives a place on the picture from -1 to 1, with Y pointing up.</summary>
+    private static Vector2 GetPlaceFromCenter(Vector2 position, ScreenSize screen)
+    {
+        return new Vector2(
+            (position.X / screen.Width * 2f) - 1f,
+            1f - (position.Y / screen.Height * 2f));
     }
 
     private static void ThrowIfEmpty(ScreenSize screen)

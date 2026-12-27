@@ -679,10 +679,94 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 
 - `input.WasPressed("jump")` is true only in the first step of a press of an action named `jump`. Use it for jumping and shooting.
 - `input.IsDown("jump")` is true in every step while it is held.
+- `input.WasReleased("jump")` is true only in the first step after it. Use it for [putting down what the mouse carries](#carry-something-with-the-mouse).
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+
+### Carry something with the mouse
+
+This game has a box on a level table, seen from above at a slant. The player picks it up, carries it and puts it down. Anywhere beside the table, it goes back:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CarryGame.cs -->
+```csharp
+internal sealed class CarryGame : Game
+{
+    private const float BoxSize = 1f;
+    private const float HalfTable = 4f;
+
+    private readonly Camera camera = new()
+    {
+        View = CameraView.Perspective,
+        Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, float.DegreesToRadians(-60f)),
+        ViewHeight = 10f,
+    };
+
+    private Mesh? box;
+    private Texture? color;
+    private Vector3 place;
+    private Vector3 oldPlace;
+    private bool isCarried;
+
+    protected override void Load(GameDevices devices)
+    {
+        box = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(BoxSize)));
+
+        Image pixel = new(1, 1);
+        pixel.SetPixel(0, 0, new Color(1f, 0.8f, 0.35f));
+        color = devices.Graphics.CreateTexture(pixel);
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        Vector3? pointed = input.MousePosition is Vector2 mouse ? camera.ScreenToGround(mouse, input.ScreenSize) : null;
+
+        if (input.WasPressed("menu-click") && pointed is Vector3 start && Vector3.Distance(start, place) < BoxSize)
+        {
+            isCarried = true;
+            oldPlace = place;
+        }
+
+        if (!isCarried)
+        {
+            return;
+        }
+
+        place = pointed ?? place;
+        bool isOnTable = MathF.Max(MathF.Abs(place.X), MathF.Abs(place.Z)) <= HalfTable;
+
+        // Losing the focus lets go of the button too, so ask for it first.
+        if (input.WasFocusLost || (input.WasReleased("menu-click") && !isOnTable))
+        {
+            place = oldPlace;
+            isCarried = false;
+        }
+        else if (input.WasReleased("menu-click"))
+        {
+            isCarried = false;
+        }
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.UseCamera(camera);
+        frame.Draw(new MeshInstance(box!, color!) { Position = place });
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        state.Add("place", new Vector2(place.X, place.Z));
+        state.Add("isCarried", isCarried);
+    }
+}
+```
+
+- `camera.ScreenToGround` finds the point below the mouse on level ground, where Y points up. Its last value is the height of the ground. For something that is carried above the table, use its own height, so that it stays below the mouse. `ScreenToWorld` is for flat games, in which everything has one Z.
+- While a mouse button is held, `input.MousePosition` goes on outside the window, with numbers below 0 or beyond `input.ScreenSize`. So something can be let go there, and the game has to say what happens then.
+- Pausing the game should bring back what is carried, as losing the focus does. Otherwise it is put down by letting go in the menu.
+- The size of the window can change, also between a recording and its playback. Always use `input.MousePosition` together with `input.ScreenSize`, and never compare it with fixed pixels.
+- Not everybody can drag. `games/CallASpade/src/Dragging` does the same with a click on the thing and another on its place, with keys and with a gamepad. It knows nothing about that game, but it is not part of the engine yet.
 
 ### Files that the player drags onto the window
 
@@ -2778,6 +2862,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
 - More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
+- Drag and drop as a finished part. [Carry something with the mouse](#carry-something-with-the-mouse) shows how to write a small one.
 - Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
@@ -2789,6 +2874,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
 - `games/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
 - `games/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
+- `games/CallASpade` is a card game on a 3D table that is not finished. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Dragging` picks things up and puts them down with the mouse, clicks, keys and a gamepad. `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. These parts can still change.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
