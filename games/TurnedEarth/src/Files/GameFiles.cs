@@ -7,7 +7,14 @@ namespace Shvlchck.Games.TurnedEarth.Files;
 
 /// <summary>Everything that the game reads from its data files, so that a key can read all of it again.</summary>
 internal sealed record GameFiles(
-    BattleSetup Battle, PointingFile Pointing, CameraFile Camera, LookFile Look, HudFile Hud, MenusFile Menus)
+    BattleSetup Battle,
+    PointingFile Pointing,
+    CameraFile Camera,
+    LookFile Look,
+    HudFile Hud,
+    MenusFile Menus,
+    PlanningFile Planning,
+    WatchingFile Watching)
 {
     /// <summary>Reads all files.</summary>
     /// <param name="data">The data of the game.</param>
@@ -20,6 +27,8 @@ internal sealed record GameFiles(
         GroundFile grounds = data.Read(GroundFile.FileName, GroundFile.Format);
         LookFile look = data.Read(LookFile.FileName, LookFile.Format);
         ThrowIfColorsAreMissing(look, pieces, grounds);
+        PlanningFile planning = data.Read(PlanningFile.FileName, PlanningFile.Format);
+        ThrowIfWeightsAreMissing(planning, pieces);
 
         battleName ??= data.Read(BattlesFile.FileName, BattlesFile.Format).First;
         BattleFile battle = data.Read(battleName, BattleFile.Format);
@@ -30,7 +39,9 @@ internal sealed record GameFiles(
             data.Read(CameraFile.FileName, CameraFile.Format),
             look,
             data.Read(HudFile.FileName, HudFile.Format),
-            data.Read(MenusFile.FileName, MenusFile.Format));
+            data.Read(MenusFile.FileName, MenusFile.Format),
+            planning,
+            data.Read(WatchingFile.FileName, WatchingFile.Format));
     }
 
     private static void ThrowIfWrong(PiecesFile pieces)
@@ -40,6 +51,17 @@ internal sealed record GameFiles(
         if (mistakes.Count > 0)
         {
             throw DataMistake.In(PiecesFile.FileName, mistakes);
+        }
+    }
+
+    private static void ThrowIfWeightsAreMissing(PlanningFile planning, PiecesFile pieces)
+    {
+        List<string> mistakes =
+            [.. pieces.Pieces.Keys.Except(planning.Pieces.Keys).Select(key => $"'pieces' has no entry for '{key}' of {PiecesFile.FileName}.")];
+
+        if (mistakes.Count > 0)
+        {
+            throw DataMistake.In(PlanningFile.FileName, mistakes);
         }
     }
 

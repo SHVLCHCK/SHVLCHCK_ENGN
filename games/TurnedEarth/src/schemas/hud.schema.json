@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 2
+      "const": 3
     },
     "font": {
       "description": "The font.",
@@ -239,6 +239,136 @@
     },
     "offer": {
       "description": "The panel that says what a press will do. {text} is one of the texts below.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The left edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "y": {
+          "description": "The top edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "width": {
+          "description": "The width. A longer text goes on in the next line, and the panel becomes higher.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 10000
+        },
+        "growsUp": {
+          "description": "True when the panel grows up from its place, and not down. Then 'y' is its lower edge.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "The text.",
+          "type": "string"
+        },
+        "style": {
+          "description": "The size and color of the text.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "growsUp",
+        "text",
+        "style"
+      ],
+      "additionalProperties": false
+    },
+    "history": {
+      "description": "The list of what happened in the turn of the computer. {lines} is one line for everything that the player saw.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The left edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "y": {
+          "description": "The top edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "width": {
+          "description": "The width. A longer text goes on in the next line, and the panel becomes higher.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 10000
+        },
+        "growsUp": {
+          "description": "True when the panel grows up from its place, and not down. Then 'y' is its lower edge.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "The text.",
+          "type": "string"
+        },
+        "style": {
+          "description": "The size and color of the text.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "growsUp",
+        "text",
+        "style"
+      ],
+      "additionalProperties": false
+    },
+    "plans": {
+      "description": "A panel for whoever makes the game. It shows the best plans of the computer in {plans}. No player ever sees it.",
       "type": "object",
       "properties": {
         "x": {
@@ -540,7 +670,49 @@
           "additionalProperties": false
         },
         "endTurn": {
-          "description": "Ends the turn of the whole side.",
+          "description": "Ends the turn of the whole side. In the turn of the computer it shows at once how that ends, and says 'skip' of the texts.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "What it says.",
+              "type": "string"
+            },
+            "x": {
+              "description": "The left edge.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "y": {
+              "description": "The top edge.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "width": {
+              "description": "The width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "description": "The height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "text",
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "history": {
+          "description": "Shows and hides the list of what happened in the turn of the computer.",
           "type": "object",
           "properties": {
             "text": {
@@ -632,6 +804,7 @@
         "special",
         "danger",
         "endTurn",
+        "history",
         "style",
         "color",
         "pointedColor",
@@ -895,6 +1068,85 @@
           ],
           "additionalProperties": false
         },
+        "watching": {
+          "description": "What the panels say about the turn of the computer.",
+          "type": "object",
+          "properties": {
+            "thinking": {
+              "description": "The computer thinks, and the player has seen nothing yet.",
+              "type": "string"
+            },
+            "goes": {
+              "description": "Somebody goes, and is still in sight afterwards. {who} is their name.",
+              "type": "string"
+            },
+            "comesIntoSight": {
+              "description": "Somebody comes out of the dark. {who} is their name.",
+              "type": "string"
+            },
+            "goesOutOfSight": {
+              "description": "Somebody goes into the dark. {who} is their name.",
+              "type": "string"
+            },
+            "passesBy": {
+              "description": "Somebody is seen only in the middle of their way. {who} is their name.",
+              "type": "string"
+            },
+            "strikesFromTheDark": {
+              "description": "Somebody whom nobody sees strikes. {whom} is whoever loses {hearts} of {left} hearts.",
+              "type": "string"
+            },
+            "digs": {
+              "description": "Somebody digs. {who} is their name.",
+              "type": "string"
+            },
+            "groundChanges": {
+              "description": "The ground changes, and the player does not see who does it.",
+              "type": "string"
+            },
+            "helps": {
+              "description": "Somebody helps a friend. {who} is their name, {whom} the name of the friend, and {special} how they help.",
+              "type": "string"
+            },
+            "helpsSomebody": {
+              "description": "Somebody helps a friend whom the player does not see. {who} is their name, and {special} how they help.",
+              "type": "string"
+            },
+            "isHelped": {
+              "description": "Somebody whom the player does not see helps {whom}.",
+              "type": "string"
+            },
+            "nothingSeen": {
+              "description": "The player saw nothing of the whole turn.",
+              "type": "string"
+            },
+            "skip": {
+              "description": "The text on the button that shows at once how the turn ends.",
+              "type": "string"
+            },
+            "fasterHint": {
+              "description": "How the player makes everything go faster.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "thinking",
+            "goes",
+            "comesIntoSight",
+            "goesOutOfSight",
+            "passesBy",
+            "strikesFromTheDark",
+            "digs",
+            "groundChanges",
+            "helps",
+            "helpsSomebody",
+            "isHelped",
+            "nothingSeen",
+            "skip",
+            "fasterHint"
+          ],
+          "additionalProperties": false
+        },
         "dataWasReadAgain": {
           "description": "The key that reads the data files again has worked.",
           "type": "string"
@@ -949,6 +1201,7 @@
         "confirm",
         "confirmEndOfTurn",
         "states",
+        "watching",
         "dataWasReadAgain",
         "battleBeganAgain",
         "noticeSeconds"
@@ -967,6 +1220,8 @@
     "somebody",
     "tile",
     "offer",
+    "history",
+    "plans",
     "notice",
     "buttons",
     "texts"

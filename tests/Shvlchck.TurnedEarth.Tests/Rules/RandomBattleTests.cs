@@ -99,7 +99,7 @@ public sealed class RandomBattleTests
             foreach (Side side in Enum.GetValues<Side>())
             {
                 Battle changed = battle.Copy();
-                Interlocked.Add(ref changes, ChangeWhatIsHidden(changed, side, new Random(number)));
+                Interlocked.Add(ref changes, RandomBattles.ChangeWhatIsHidden(changed, side, new Random(number)));
 
                 Assert.True(new SideView(battle, side).IsSameAs(new SideView(changed, side)), $"In battle {number}, the {side} noticed something.");
 
@@ -304,41 +304,6 @@ public sealed class RandomBattleTests
         return Enumerable.Range(0, view.Columns * view.Rows)
             .Select(index => new GridPlace(index % view.Columns, index / view.Columns))
             .All(tile => view.GetTile(tile).Earth == battle.GetEarth(tile));
-    }
-
-    /// <summary>Changes the ground where a side sees nothing, and whoever of the others it does not see.</summary>
-    /// <returns>How many things were changed.</returns>
-    private static int ChangeWhatIsHidden(Battle battle, Side side, Random random)
-    {
-        BattleMap map = battle.Setup.Map;
-        int changes = 0;
-
-        for (int index = 0; index < map.Columns * map.Rows; index++)
-        {
-            GridPlace tile = new(index % map.Columns, index / map.Columns);
-
-            // Nobody can change the tile that somebody wants to go back to without being seen there in the same turn.
-            bool isOldPlace = Enumerable.Range(0, battle.PieceCount).Any(
-                piece => new GridArea(battle.GetPiece(piece).PlaceBefore, battle.GetKind(piece).Size).Contains(tile));
-
-            if (!battle.Sees(side, tile) && !map.IsClosed(tile) && !battle.IsHole(tile) && !isOldPlace && random.Next(2) == 0)
-            {
-                battle.SetEarth(tile, (Earth)random.Next(-1, 2));
-                changes++;
-            }
-        }
-
-        for (int piece = 0; piece < battle.PieceCount; piece++)
-        {
-            if (battle.GetSide(piece) != side && battle.GetPiece(piece).IsHere && !battle.SeesPiece(side, piece))
-            {
-                battle.Change(piece, battle.GetPiece(piece) with { Hearts = random.Next(1, 9), TurnsDazed = random.Next(3), UsesLeft = random.Next(4) });
-                changes++;
-            }
-        }
-
-        battle.LookAround();
-        return changes;
     }
 
     private static List<string> DescribeWhatIsPossible(Battle battle)

@@ -84,6 +84,7 @@ internal sealed class SideView
         pieces = new SeenPiece[battle.PieceCount];
         arrivals = new SeenArrival[battle.Setup.Holes.Count];
         Numbers = battle.Setup.Numbers;
+        HasHiddenAreas = battle.Setup.HasHiddenAreas;
         Update(battle);
     }
 
@@ -101,6 +102,9 @@ internal sealed class SideView
 
     public Side? Winner { get; private set; }
 
+    /// <summary>True when each side knows only what it sees or has seen.</summary>
+    public bool HasHiddenAreas { get; }
+
     /// <summary>The numbers that count for everybody.</summary>
     public BattleNumbers Numbers { get; private set; }
 
@@ -109,6 +113,17 @@ internal sealed class SideView
 
     /// <summary>Whoever comes out of a hole at the beginning of the next round, unless somebody stands on it.</summary>
     public ReadOnlySpan<SeenArrival> Arrivals => arrivals.AsSpan(0, arrivalCount);
+
+    /// <summary>
+    /// Gives what a side knows about somebody while it sees them, such as in the middle of a way that ends out of its sight.
+    /// </summary>
+    public static SeenPiece Describe(Battle battle, int number, Side side)
+    {
+        PieceKind kind = battle.GetKind(number);
+        Side sideOfPiece = battle.GetSide(number);
+        PieceState state = battle.GetPiece(number);
+        return new SeenPiece(number, battle.Setup.Pieces[number].Name, kind, sideOfPiece, sideOfPiece == side ? state : HideFromOthers(state, kind));
+    }
 
     public bool Contains(GridPlace tile)
     {
@@ -229,19 +244,14 @@ internal sealed class SideView
 
         for (int number = 0; number < battle.PieceCount; number++)
         {
-            Side sideOfPiece = battle.GetSide(number);
-            PieceState state = battle.GetPiece(number);
-
-            if (sideOfPiece != Side && !battle.SeesPiece(Side, number))
+            if (battle.GetSide(number) != Side && !battle.SeesPiece(Side, number))
             {
                 continue;
             }
 
-            PieceKind kind = battle.GetKind(number);
-            state = sideOfPiece == Side ? state : HideFromOthers(state, kind);
-            pieces[pieceCount] = new SeenPiece(number, battle.Setup.Pieces[number].Name, kind, sideOfPiece, state);
+            pieces[pieceCount] = Describe(battle, number, Side);
 
-            if (state.IsHere)
+            if (pieces[pieceCount].State.IsHere)
             {
                 Occupy(pieces[pieceCount].Area, pieceCount);
             }

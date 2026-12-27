@@ -44,7 +44,8 @@ internal sealed class Battle
     /// <exception cref="ArgumentException">Thrown when the battle is impossible. The message lists the reasons.</exception>
     public Battle(BattleSetup setup)
     {
-        IReadOnlyList<string> mistakes = setup.FindMistakes();
+        // Whoever imagines a battle may know nobody of the other side.
+        IReadOnlyList<string> mistakes = setup.SideWithHiddenPeople is null ? setup.FindMistakes() : [];
 
         if (mistakes.Count > 0)
         {
@@ -131,6 +132,18 @@ internal sealed class Battle
         return earth[tile];
     }
 
+    /// <summary>
+    /// Finds the next tile that is not level, by its number. Most of the ground is level, so this is much faster than asking for
+    /// each tile.
+    /// </summary>
+    /// <param name="fromTile">The first number to look at.</param>
+    /// <returns>The number of the tile, or -1 when everything from there on is level.</returns>
+    public int FindNextDugTile(int fromTile)
+    {
+        int offset = earth.AsSpan(fromTile).IndexOfAnyExcept(Earth.Level);
+        return offset < 0 ? -1 : fromTile + offset;
+    }
+
     /// <summary>Says whether a tile, with a number of <see cref="BattleMap.GetIndex"/>, has a hole that is closed for good.</summary>
     public bool IsHoleClosed(int tile)
     {
@@ -211,6 +224,31 @@ internal sealed class Battle
         }
 
         return false;
+    }
+
+    /// <summary>Makes the situation that a side can imagine from what it knows.</summary>
+    /// <param name="setup">The map and the people as far as the side knows them, with <see cref="BattleSetup.SideWithHiddenPeople"/>.</param>
+    /// <param name="view">What the side knows.</param>
+    /// <param name="states">What the side knows of what changes about each of the people.</param>
+    public static Battle Imagine(BattleSetup setup, SideView view, IReadOnlyList<PieceState> states)
+    {
+        Battle battle = new(setup) { Turn = view.Turn, Round = view.Round };
+        battle.ImagineGround(view);
+        Array.Fill(battle.standing, (short)Nobody);
+
+        for (int piece = 0; piece < states.Count; piece++)
+        {
+            battle.pieces[piece] = states[piece];
+
+            if (states[piece].IsHere)
+            {
+                battle.Occupy(piece, piece);
+            }
+        }
+
+        Array.Fill(battle.hasToLook, true);
+        battle.LookAround();
+        return battle;
     }
 
     /// <summary>Makes a second situation that is the same now, and that can change without changing this one.</summary>
@@ -421,6 +459,20 @@ internal sealed class Battle
         }
     }
 
+    /// <summary>Takes over what a side knows of the ground. It takes for granted that the others know as much.</summary>
+    private void ImagineGround(SideView view)
+    {
+        for (int index = 0; index < earth.Length; index++)
+        {
+            SeenTile tile = view.GetTile(new GridPlace(index % view.Columns, index / view.Columns));
+            earth[index] = tile.Earth;
+            isHoleClosed[index] = tile.Hole == HoleKind.Closed;
+            TileMemory memory = new(IsSeen: false, tile.Sight != TileSight.Hidden, tile.Earth, isHoleClosed[index]);
+            memories[0].Remember(index, memory);
+            memories[1].Remember(index, memory);
+        }
+    }
+
     private void CloseHole(GridPlace hole)
     {
         isHoleClosed[Setup.Map.GetIndex(hole)] = true;
@@ -492,6 +544,11 @@ internal sealed class Battle
 
     private bool HasAnybody(Side side)
     {
+        if (side == Setup.SideWithHiddenPeople)
+        {
+            return true;
+        }
+
         for (int piece = 0; piece < pieces.Length; piece++)
         {
             if (!pieces[piece].IsOut && GetSide(piece) == side)

@@ -1,0 +1,235 @@
+// 261227_code
+// 261227_documentation
+using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Games.TurnedEarth.Rules;
+
+namespace Shvlchck.Games.TurnedEarth.Opponent;
+
+/// <summary>
+/// Says how good a situation is for a side, with a few simple questions that a person would ask too. How important each one is comes
+/// from <c>planning.json</c>.
+/// </summary>
+internal sealed class BattleJudge
+{
+    private readonly PieceWeights[] weights;
+    private readonly JudgeSettings settings;
+    private readonly WayTable ways;
+    private readonly StrikeTable strikes;
+
+    /// <summary>Where a side goes that knows nobody of the others, or null.</summary>
+    private readonly GridPlace? goal;
+
+    /// <summary>For each piece the tiles that they can strike in their next turn, or null when they cannot strike.</summary>
+    private readonly ulong[]?[] strikeTiles;
+
+    /// <summary>How much the blow of each piece counts, in percent.</summary>
+    private readonly int[] strikePercents;
+
+    /// <param name="start">The situation in which the turn begins.</param>
+    /// <param name="settings">The importance of everything.</param>
+    /// <param name="goal">Where a side goes that knows nobody of the others, or null.</param>
+    public BattleJudge(Battle start, JudgeSettings settings, GridPlace? goal)
+    {
+        this.settings = settings;
+        this.goal = goal;
+        weights = [.. start.Setup.Pieces.Select(piece => settings.Pieces[piece.Kind.Key])];
+        ways = new WayTable(start);
+        strikes = new StrikeTable(start.Setup);
+        strikeTiles = new ulong[]?[start.PieceCount];
+        strikePercents = new int[start.PieceCount];
+    }
+
+    /// <summary>Gives a number for what digging has made of the ground. It is 0 while everything is level.</summary>
+    public static ulong GetEarthKey(Battle battle)
+    {
+        ulong key = 0;
+
+        for (int tile = battle.FindNextDugTile(0); tile >= 0; tile = battle.FindNextDugTile(tile + 1))
+        {
+            key = SituationKey.Mix(key, ((ulong)tile << 2) + (ulong)(battle.GetEarth(tile) + 1) + 1);
+        }
+
+        return key;
+    }
+
+    /// <summary>Answers all questions about a situation.</summary>
+    public Judgment Judge(Battle battle, Side side)
+    {
+        FindStrikes(battle);
+        int standing = 0;
+        int hearts = 0;
+        int missedTurns = 0;
+        int ownDanger = 0;
+        int theirDanger = 0;
+        int wayToGoal = 0;
+        int together = 0;
+
+        for (int piece = 0; piece < battle.PieceCount; piece++)
+        {
+            PieceState state = battle.GetPiece(piece);
+
+            if (state.IsOut)
+            {
+                continue;
+            }
+
+            bool isOwn = battle.GetSide(piece) == side;
+            int sign = isOwn ? 1 : -1;
+            int percent = isOwn ? 100 : -settings.AttackPercent;
+            standing += weights[piece].Standing * percent / 100;
+            hearts += weights[piece].Heart * state.Hearts * percent / 100;
+
+            if (state.IsWaiting)
+            {
+                continue;
+            }
+
+            missedTurns -= sign * CountMissedTurns(battle, piece);
+            int danger = FindDanger(battle, piece);
+
+            if (!isOwn)
+            {
+                theirDanger += danger;
+                continue;
+            }
+
+            ownDanger -= danger;
+            wayToGoal -= weights[piece].StepToGoal * Math.Min(CountStepsToGoal(battle, piece), settings.FarthestSteps);
+            together += HasFriendNear(battle, piece) ? weights[piece].FriendNear : 0;
+        }
+
+        return new Judgment(standing, hearts, missedTurns, ownDanger, theirDanger, wayToGoal, together);
+    }
+
+    /// <summary>
+    /// Says who can strike next. While somebody of a side has finished already, its turn is under way, and the others are next.
+    /// </summary>
+    private static Side FindNextSide(Battle battle)
+    {
+        for (int piece = 0; piece < battle.PieceCount; piece++)
+        {
+            if (battle.GetSide(piece) == battle.Turn && battle.GetPiece(piece).IsFinished)
+            {
+                return battle.Turn.GetOther();
+            }
+        }
+
+        return battle.Turn;
+    }
+
+    /// <summary>Counts how many of a number of turns are left in the next turn of somebody.</summary>
+    private static int CountTurnsLeft(Battle battle, int piece, int turns)
+    {
+        // For whoever is finished, this turn counts as over.
+        return battle.GetPiece(piece).IsFinished && battle.GetSide(piece) == battle.Turn ? Math.Max(turns - 1, 0) : turns;
+    }
+
+    private int CountMissedTurns(Battle battle, int piece)
+    {
+        PieceState state = battle.GetPiece(piece);
+        int price = weights[piece].MissedTurn;
+        int lost = CountTurnsLeft(battle, piece, state.TurnsDazed) * price;
+        lost += CountTurnsLeft(battle, piece, state.TurnsHeld) * price / 2;
+
+        // Fewer steps count as a part of not being able to go.
+        int steps = Math.Max(battle.GetKind(piece).Steps, 1);
+        return lost + (Math.Min(state.StepsTaken, steps) * price / 2 / steps);
+    }
+
+    private void FindStrikes(Battle battle)
+    {
+        ulong earthKey = GetEarthKey(battle);
+        Side next = FindNextSide(battle);
+
+        for (int piece = 0; piece < battle.PieceCount; piece++)
+        {
+            PieceState state = battle.GetPiece(piece);
+
+            if (!state.IsHere || CountTurnsLeft(battle, piece, state.TurnsDazed) > 0)
+            {
+                strikeTiles[piece] = null;
+                continue;
+            }
+
+            Side side = battle.GetSide(piece);
+            bool isHeld = CountTurnsLeft(battle, piece, state.TurnsHeld) > 0;
+            int steps = isHeld ? 0 : Math.Max(battle.GetKind(piece).Steps - state.StepsTaken, 0);
+            strikeTiles[piece] = strikes.Find(battle, earthKey, piece, steps);
+
+            // Raiders whom nobody sees cannot strike in their next turn, but in the one after it.
+            bool comesUnseen = side == Side.Raiders && !battle.SeesPiece(Side.Villagers, piece);
+            strikePercents[piece] = side == next && !comesUnseen ? 100 : settings.LaterPercent;
+        }
+    }
+
+    /// <summary>Says how much of somebody the others could take in their next turn, as far as this piece cares about it.</summary>
+    private int FindDanger(Battle battle, int piece)
+    {
+        GridArea area = battle.GetArea(piece);
+        Side side = battle.GetSide(piece);
+        int heartsLeft = battle.GetPiece(piece).Hearts;
+        int danger = 0;
+
+        for (int other = 0; other < battle.PieceCount && heartsLeft > 0; other++)
+        {
+            if (strikeTiles[other] is not ulong[] tiles || battle.GetSide(other) == side || !strikes.Contains(tiles, area))
+            {
+                continue;
+            }
+
+            int lost = Math.Min(battle.GetKind(other).Blow.Hearts, heartsLeft);
+            heartsLeft -= lost;
+            danger += ((lost * weights[piece].Heart) + (heartsLeft == 0 ? weights[piece].Standing : 0)) * strikePercents[other] / 100;
+        }
+
+        return danger * weights[piece].CautionPercent / 100;
+    }
+
+    /// <summary>Counts the steps that are missing until somebody can strike in one turn.</summary>
+    private int CountStepsToGoal(Battle battle, int piece)
+    {
+        GridPlace place = battle.GetPiece(piece).Place;
+        PieceKind kind = battle.GetKind(piece);
+        int fewest = WayTable.NoWay;
+        bool knowsSomebody = false;
+
+        for (int other = 0; other < battle.PieceCount; other++)
+        {
+            if (battle.GetSide(other) == battle.GetSide(piece) || !battle.GetPiece(other).IsHere)
+            {
+                continue;
+            }
+
+            if (strikeTiles[piece] is ulong[] tiles && strikes.Contains(tiles, battle.GetArea(other)))
+            {
+                return 0;
+            }
+
+            knowsSomebody = true;
+            fewest = Math.Min(fewest, ways.GetSteps(place, battle.GetPiece(other).Place, kind.Size) - kind.Blow.Reach);
+        }
+
+        // Whoever is too far away to strike has at least one step to go.
+        return knowsSomebody ? Math.Max(fewest, 1)
+            : goal is GridPlace searched ? ways.GetSteps(place, searched, kind.Size)
+            : 0;
+    }
+
+    private bool HasFriendNear(Battle battle, int piece)
+    {
+        GridPlace place = battle.GetPiece(piece).Place;
+
+        for (int friend = 0; friend < battle.PieceCount; friend++)
+        {
+            if (friend != piece
+                && battle.GetSide(friend) == battle.GetSide(piece)
+                && battle.GetPiece(friend).IsHere
+                && battle.GetPiece(friend).Place.GetStepsTo(place) <= settings.NearSteps)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

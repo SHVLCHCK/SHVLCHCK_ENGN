@@ -41,6 +41,58 @@ internal static class RandomBattles
         }
     }
 
+    /// <summary>Plays the first commands of a battle, chosen by chance.</summary>
+    public static Battle Play(int number, int mostCommands)
+    {
+        Battle battle = new(Create(number));
+        BattleRules rules = new(battle.Setup);
+        List<BattleCommand> commands = [];
+        Random random = new(number);
+
+        for (int step = 0; step < mostCommands && battle.Winner is null; step++)
+        {
+            rules.ListCommands(battle, commands);
+            rules.Do(battle, commands[random.Next(commands.Count)]);
+        }
+
+        return battle;
+    }
+
+    /// <summary>Changes the ground where a side sees nothing, and whoever of the others it does not see.</summary>
+    /// <returns>How many things were changed.</returns>
+    public static int ChangeWhatIsHidden(Battle battle, Side side, Random random)
+    {
+        BattleMap map = battle.Setup.Map;
+        int changes = 0;
+
+        for (int index = 0; index < map.Columns * map.Rows; index++)
+        {
+            GridPlace tile = new(index % map.Columns, index / map.Columns);
+
+            // Nobody can change the tile that somebody wants to go back to without being seen there in the same turn.
+            bool isOldPlace = Enumerable.Range(0, battle.PieceCount).Any(
+                piece => new GridArea(battle.GetPiece(piece).PlaceBefore, battle.GetKind(piece).Size).Contains(tile));
+
+            if (!battle.Sees(side, tile) && !map.IsClosed(tile) && !battle.IsHole(tile) && !isOldPlace && random.Next(2) == 0)
+            {
+                battle.SetEarth(tile, (Earth)random.Next(-1, 2));
+                changes++;
+            }
+        }
+
+        for (int piece = 0; piece < battle.PieceCount; piece++)
+        {
+            if (battle.GetSide(piece) != side && battle.GetPiece(piece).IsHere && !battle.SeesPiece(side, piece))
+            {
+                battle.Change(piece, battle.GetPiece(piece) with { Hearts = random.Next(1, 9), TurnsDazed = random.Next(3), UsesLeft = random.Next(4) });
+                changes++;
+            }
+        }
+
+        battle.LookAround();
+        return changes;
+    }
+
     /// <summary>Makes a map with a share of closed tiles.</summary>
     public static BattleMap CreateMap(Random random)
     {

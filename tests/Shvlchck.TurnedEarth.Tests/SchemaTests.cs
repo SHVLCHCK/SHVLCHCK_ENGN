@@ -20,6 +20,8 @@ public sealed class SchemaTests
             (LookFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/menus.schema.json"),
             (PiecesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pieces.schema.json"),
-            (PointingFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pointing.schema.json"));
+            (PlanningFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/planning.schema.json"),
+            (PointingFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pointing.schema.json"),
+            (WatchingFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/watching.schema.json"));
     }
 }

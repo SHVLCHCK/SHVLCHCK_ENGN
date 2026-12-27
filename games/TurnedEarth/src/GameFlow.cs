@@ -2,6 +2,7 @@
 // 261227_documentation
 using System.Globalization;
 using Shvlchck.Games.TurnedEarth.Files;
+using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Menus;
 
@@ -23,8 +24,9 @@ internal sealed class GameFlow
     private int rounds;
 
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
-    public GameFlow(MenusFile menus, SettingsKeeper settings)
+    public GameFlow(MenusFile menus, SettingsKeeper settings, ComputerLevel level)
     {
+        Level = level;
         Settings = settings;
 
         // A mistake in a menu stops the game at the start, and not when the player gets there.
@@ -35,6 +37,9 @@ internal sealed class GameFlow
     public SettingsKeeper Settings { get; }
 
     public GameScreen Screen { get; private set; }
+
+    /// <summary>How well the computer plays. A change counts from its next turn on.</summary>
+    public ComputerLevel Level { get; private set; }
 
     /// <summary>The menu on the screen, or null while playing.</summary>
     public Menu<MenuAction>? Menu { get; private set; }
@@ -92,10 +97,12 @@ internal sealed class GameFlow
         Open(GameScreen.Playing);
     }
 
-    /// <summary>The text below the heading of the menu, with the number of rounds in it.</summary>
+    /// <summary>The text below the heading of the menu, with the number of rounds and the level in it.</summary>
     public string? GetNote()
     {
-        return Menu?.Screen.Note?.Replace("{rounds}", rounds.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        return Menu?.Screen.Note?
+            .Replace("{rounds}", rounds.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{level}", menus.Levels.GetName(Level), StringComparison.Ordinal);
     }
 
     private void StepMenu(Menu<MenuAction> menu, in MenuInput input)
@@ -115,6 +122,10 @@ internal sealed class GameFlow
             case MenuAction.BeginAgain:
                 IsNewBattleRequested = true;
                 ShowBattle();
+                break;
+
+            case MenuAction.ChangeLevel:
+                Level = Level == ComputerLevel.Hard ? ComputerLevel.Easy : Level + 1;
                 break;
 
             case MenuAction.Licenses:

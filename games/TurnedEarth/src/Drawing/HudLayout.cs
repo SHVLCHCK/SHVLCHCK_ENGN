@@ -15,6 +15,7 @@ internal enum HudAction
     Special,
     Danger,
     EndTurn,
+    History,
 }
 
 /// <summary>Knows where the buttons over the battle are, for drawing them and for the mouse.</summary>
@@ -28,6 +29,7 @@ internal sealed class HudLayout(HudFile hud)
         (HudAction.Special, hud.Buttons.Special),
         (HudAction.Danger, hud.Buttons.Danger),
         (HudAction.EndTurn, hud.Buttons.EndTurn),
+        (HudAction.History, hud.Buttons.History),
     ];
 
     /// <summary>Finds how the places in the file fit into a window.</summary>

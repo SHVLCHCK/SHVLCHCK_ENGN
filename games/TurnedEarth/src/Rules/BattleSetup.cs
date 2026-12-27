@@ -27,6 +27,12 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
     /// <summary>True when each side knows only what somebody of it sees or has seen. Otherwise everything is visible to both.</summary>
     public bool HasHiddenAreas { get; init; }
 
+    /// <summary>
+    /// The side that can have more people than are in <see cref="Pieces"/>, or null. Only a battle that somebody imagines has one,
+    /// because they cannot know who is still hidden. Such a side never loses.
+    /// </summary>
+    public Side? SideWithHiddenPeople { get; init; }
+
     /// <summary>Lists what makes a battle impossible, in words for whoever wrote its file.</summary>
     /// <returns>The mistakes. The list is empty when there are none.</returns>
     public IReadOnlyList<string> FindMistakes()

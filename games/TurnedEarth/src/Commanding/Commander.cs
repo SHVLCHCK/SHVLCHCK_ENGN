@@ -10,8 +10,9 @@ namespace Shvlchck.Games.TurnedEarth.Commanding;
 /// exactly what will happen, and confirm or take back. It knows nothing about keys, the mouse or the picture.
 /// </summary>
 /// <remarks>
-/// It serves whichever side has its turn, so two people can play at one computer, or one person both sides. Whatever it offers
-/// follows from what that side knows.
+/// Without a <see cref="Viewer"/> it serves whichever side has its turn, so two people can play at one computer, or one person both
+/// sides. With one, a person leads only this side, and the computer the other one. Then everything that is shown is always what this
+/// side knows, also in the turn of the others. Whatever it offers follows from what the side knows.
 /// </remarks>
 internal sealed class Commander
 {
@@ -20,6 +21,7 @@ internal sealed class Commander
     private readonly List<GridPlace> specialTiles = [];
     private readonly List<GridPlace> way = [];
     private readonly List<DoneCommand> done = [];
+    private readonly List<DoneCommand> happened = [];
     private readonly BattleRules rules;
     private readonly Confirming confirming;
     private readonly SideView villagersView;
@@ -33,9 +35,16 @@ internal sealed class Commander
     /// <summary>The tile that the player has chosen to dig up, or null.</summary>
     private GridPlace? tileToDigUp;
 
-    public Commander(Battle battle, Confirming confirming)
+    /// <summary>The round of what is in <see cref="Happened"/>.</summary>
+    private int roundOfHappened;
+
+    /// <param name="battle">The battle. It changes with the commands.</param>
+    /// <param name="confirming">What needs a second press.</param>
+    /// <param name="viewer">The only side that a person leads, or null when a person leads both.</param>
+    public Commander(Battle battle, Confirming confirming, Side? viewer = null)
     {
         Battle = battle;
+        Viewer = viewer;
         this.confirming = confirming;
         rules = new BattleRules(battle.Setup);
         trial = battle.Copy();
@@ -48,8 +57,14 @@ internal sealed class Commander
     /// <summary>The battle with everything in it, also what is hidden. The picture and the texts use <see cref="View"/>.</summary>
     public Battle Battle { get; }
 
-    /// <summary>What the side knows whose turn it is.</summary>
-    public SideView View => GetView(Battle.Turn);
+    /// <summary>The only side that a person leads, or null when a person leads whichever side has its turn.</summary>
+    public Side? Viewer { get; private set; }
+
+    /// <summary>True when a person leads the side whose turn it is.</summary>
+    public bool IsLed => Viewer is null || Viewer == Battle.Turn;
+
+    /// <summary>What the picture and the texts may show: what the <see cref="Viewer"/> knows, or else the side whose turn it is.</summary>
+    public SideView View => GetView(Viewer ?? Battle.Turn);
 
     /// <summary>Who is chosen, or <see cref="Battle.Nobody"/>.</summary>
     public int Chosen { get; private set; } = Battle.Nobody;
@@ -86,6 +101,11 @@ internal sealed class Commander
 
     /// <summary>What was done in the last step, in this order.</summary>
     public IReadOnlyList<DoneCommand> Done => done;
+
+    /// <summary>
+    /// What the watching side saw of the last turn that the computer led, in this order. It is there until the computer's next turn.
+    /// </summary>
+    public IReadOnlyList<DoneCommand> Happened => happened;
 
     /// <summary>True when the chosen one has gone and can go back.</summary>
     public bool CanTakeBack => Chosen != Battle.Nobody && rules.Check(Battle, BattleCommand.TakeBack(Chosen)) == Refusal.None;
@@ -126,6 +146,11 @@ internal sealed class Commander
         {
             GoBack();
         }
+        else if (!IsLed)
+        {
+            LookAt(input.Tile);
+            return;
+        }
         else if (input.IsEndTurnPressed)
         {
             EndTurn();
@@ -156,9 +181,47 @@ internal sealed class Commander
         return Enumerable.Range(0, Battle.PieceCount).Count(IsIdle);
     }
 
-    private SideView GetView(Side side)
+    /// <summary>Gives what a side knows. Only whoever leads the side may use it.</summary>
+    public SideView GetView(Side side)
     {
         return side == Side.Villagers ? villagersView : raidersView;
+    }
+
+    /// <summary>Lets a person lead only one side from now on, or both.</summary>
+    /// <param name="side">The only side that they lead, or null for both.</param>
+    public void SetViewer(Side? side)
+    {
+        Viewer = side;
+        Watched = Battle.Nobody;
+        Choose(Battle.Nobody);
+        FindDanger();
+        LookAt(null);
+    }
+
+    /// <summary>Does a command of the computer. The rules check it like one of a person.</summary>
+    /// <returns>What the watching side saw of it.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when a person leads the side, or when the rules do not allow it.</exception>
+    public DoneCommand DoForComputer(BattleCommand command)
+    {
+        if (IsLed)
+        {
+            throw new InvalidOperationException($"A person leads the {Battle.Turn} now, so the computer cannot do {command}.");
+        }
+
+        if (roundOfHappened != Battle.Round)
+        {
+            roundOfHappened = Battle.Round;
+            happened.Clear();
+        }
+
+        Do(command);
+
+        if (done[^1].IsSeen)
+        {
+            happened.Add(done[^1]);
+        }
+
+        return done[^1];
     }
 
     private bool IsIdle(int piece)
@@ -170,7 +233,7 @@ internal sealed class Commander
 
     private bool CanAct(int piece)
     {
-        return Battle.Winner is null && BattleRules.CheckPiece(Battle, piece) == Refusal.None;
+        return Battle.Winner is null && IsLed && BattleRules.CheckPiece(Battle, piece) == Refusal.None;
     }
 
     private bool CanStrikeSomebodyFrom(int piece, GridPlace place)
@@ -455,25 +518,14 @@ internal sealed class Commander
 
     private void Do(BattleCommand command)
     {
-        List<GridPlace> wentAlong = [];
-        BlowResult? blow = null;
         Side turn = Battle.Turn;
-
-        if (command.Kind == CommandKind.Go)
-        {
-            rules.FindWay(Battle, command.Piece, command.Place, wentAlong);
-        }
-        else if (command.Kind == CommandKind.Strike)
-        {
-            blow = Blows.Foresee(Battle, command.Piece, Battle.GetPiece(command.Piece).Place, command.Target);
-        }
-
+        DoneCommand witnessed = Witness.Describe(Battle, rules, command, Viewer ?? turn);
         rules.Do(Battle, command);
-        done.Add(new DoneCommand(command, wentAlong, blow));
+        done.Add(witnessed);
         villagersView.Update(Battle);
         raidersView.Update(Battle);
 
-        if (turn != Battle.Turn || View.FindPiece(Watched) is null)
+        if ((turn != Battle.Turn && Viewer is null) || View.FindPiece(Watched) is null)
         {
             Watched = Battle.Nobody;
         }
@@ -531,7 +583,7 @@ internal sealed class Commander
             return Offer.Nothing with { Kind = OfferKind.Choose, Piece = there.Number };
         }
 
-        if (there.Side == Battle.Turn)
+        if (there.Side == View.Side)
         {
             return Offer.Nothing;
         }

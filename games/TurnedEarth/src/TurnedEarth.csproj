@@ -3,6 +3,9 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Shvlchck.Games.TurnedEarth</RootNamespace>
+
+    <!-- The computer thinks about ten times slower without this, so that the picture would stutter while the game is developed. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
 
   <ItemGroup>

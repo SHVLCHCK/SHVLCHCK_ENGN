@@ -62,6 +62,37 @@ public sealed class FigurePlacesTests
         Assert.Equal(Vector2.Zero, figures.GetPlace(0, blend: 0f));
     }
 
+    [Fact]
+    public void WhoeverComesOutOfTheDarkBeginsAtTheFirstSeenTile()
+    {
+        FigurePlaces figures = new(battle);
+
+        // The first two places are hidden, so nothing may show how far away they were.
+        figures.Step(battle, [Go(4) with { HiddenOnWay = [true, true, false, false, false] }], distance: 0.5f);
+
+        Assert.Equal(new Vector2(2f, 0f), figures.GetPlace(0, blend: 0f));
+        Assert.Equal(new Vector2(2.5f, 0f), figures.GetPlace(0, blend: 1f));
+    }
+
+    [Fact]
+    public void WhoeverGoesIntoTheDarkIsGoneAfterTheLastSeenTile()
+    {
+        FigurePlaces figures = new(battle);
+        SeenPiece somebody = SideView.Describe(battle, 0, Side.Raiders);
+        figures.Step(battle, [Go(4) with { Actor = somebody, HiddenOnWay = [false, false, true, true, true] }], distance: 1f);
+        Assert.Equal(new Vector2(1f, 0f), figures.GetPlace(0, blend: 1f));
+
+        // They are still seen there for as long as a step takes.
+        figures.Step(battle, [], distance: 0.75f);
+        Assert.Equal(new Vector2(1f, 0f), figures.GetPlace(0, blend: 1f));
+        Assert.Equal(somebody, figures.FindOnTheWay(0));
+
+        figures.Step(battle, [], distance: 0.25f);
+        Assert.False(figures.IsAnybodyGoing);
+        Assert.Null(figures.FindOnTheWay(0));
+        Assert.Equal(new Vector2(4f, 0f), figures.GetPlace(0, blend: 0f));
+    }
+
     private static DoneCommand Go(int column)
     {
         GridPlace[] way = [.. Enumerable.Range(0, column + 1).Select(step => new GridPlace(step, 0))];

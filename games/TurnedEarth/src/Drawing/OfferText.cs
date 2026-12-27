@@ -83,9 +83,19 @@ internal static class OfferText
     private static string DescribeStrike(Commander commander, HudTexts texts)
     {
         Offer offer = commander.Offer;
-        BlowResult blow = offer.Blow;
         SeenPiece striker = commander.View.FindPiece(offer.Piece)!.Value;
         SeenPiece target = commander.View.FindPiece(offer.Target)!.Value;
+        string blow = DescribeBlow(striker, target, offer.Blow, texts);
+        return offer.Steps > 0 ? $"{DescribeWay(texts.GoFirst, commander, texts)} {blow}" : blow;
+    }
+
+    /// <summary>Describes everything that a blow does.</summary>
+    /// <param name="striker">Whoever strikes.</param>
+    /// <param name="target">Whoever is struck, as they were before.</param>
+    /// <param name="blow">What it does.</param>
+    /// <param name="texts">The texts of <c>hud.json</c>.</param>
+    public static string DescribeBlow(SeenPiece striker, SeenPiece target, BlowResult blow, HudTexts texts)
+    {
         List<string> sentences = [];
 
         void Add(bool isTrue, string text, int more = 0)
@@ -94,11 +104,6 @@ internal static class OfferText
             {
                 sentences.Add(Fill(text, ("who", striker.Name), ("whom", target.Name), ("more", more), ("steps", blow.StepsTaken)));
             }
-        }
-
-        if (offer.Steps > 0)
-        {
-            sentences.Add(DescribeWay(texts.GoFirst, commander, texts));
         }
 
         if (blow.StoppedBy != ChargeStop.Nothing)

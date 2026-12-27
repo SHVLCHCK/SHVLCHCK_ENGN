@@ -1,6 +1,6 @@
 # Turned Earth
 
-A small turn-based strategy game that is not finished yet. So far there is one small battle by night in plain colored shapes, and you lead both sides. There is no computer opponent and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
+A small turn-based strategy game that is not finished yet. So far there is one small battle by night in plain colored shapes, and you lead the villagers against the raiders of the computer. There is no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
 
 ## Start the game
 
@@ -24,24 +24,47 @@ The game is made for the mouse, and the keyboard and a gamepad can do everything
 | Choose the next or the previous one who can still do something | | Tab or Q | Shoulder buttons |
 | Let the chosen one do nothing more | **Finish** | F | Left face button |
 | End the turn of the whole side | **End turn** | E | Top button |
+| Make the raiders' turn faster | Hold the left button | Hold Enter or Space | Hold the bottom button |
+| Skip to the end of the raiders' turn | **Skip** | E | Top button |
+| Show what happened in the raiders' turn, or hide it again | **What happened** | H | Back button |
 | Move the view | Go to the edge of the window | W, A, S and D | Right stick |
 | Pause | | P, or Escape when nothing is left to undo | Start button |
 | Read the data files again | | F5 | |
+| Lead the raiders too, or give them back to the computer | | F6 | |
+| Show the best three plans of the computer | | F7 | |
 
-The game also pauses when you switch to another window. The pause menu can begin the battle again, switch to full screen and show the licenses. F5 is for making the game and does nothing in an exported one.
+The game also pauses when you switch to another window. The pause menu can begin the battle again, change how well the computer plays, switch to full screen and show the licenses. F5, F6 and F7 are for making the game and do nothing in an exported one. F7 also tells what is hidden.
 
 ## A turn
 
-1. **Click somebody** of the side that has its turn. The panel at the upper left says which one it is. Blue tiles show where they can go, and red ones whom they can strike.
+1. **Click one of the villagers.** The panel at the upper left says whose turn it is. Blue tiles show where they can go, and red ones whom they can strike.
 2. **Point at a tile.** Dots show the way, and the text at the bottom says exactly what a click will do: how many steps it takes, how many hearts a strike costs, and whether it pushes. White hearts are the ones that would be lost.
 3. **Click.** Going happens at once, because it can be taken back. A strike waits for a second click on the same tile, and so does a way that shows something hidden, because neither can be taken back.
-4. When everybody has struck or finished, the other side begins, and the view goes to one of them. **End turn** ends it earlier, and asks once more while somebody could still do something.
+4. When everybody has struck or finished, the raiders begin. **End turn** ends it earlier, and asks once more while somebody could still do something.
 
 You can click an enemy who is farther away but on a red tile. Then the chosen one goes to the nearest place first. To choose the side from which they strike, go there yourself.
 
 **To dig,** choose the heroine and then **Special**. Orange tiles can be dug up. Click one, and then an orange tile for the earth.
 
 **To see the danger,** press C. Everything pink can be struck by the others in sight in their next turn. A click on one of the others who is not on a red tile shows only theirs. Sometimes a pink tile is safe after all, because you do not know what they can see.
+
+## The raiders' turn
+
+The computer thinks for a moment and then plays its whole turn. The view goes to every raider that you see going or striking, and the text at the bottom says what they do. You can look around, but command nobody.
+
+- **Hold the left button or Enter** to make it faster. **Skip** shows at once how the turn ends.
+- **A list of what happened** opens afterwards. It goes away as soon as you choose something, and H brings it back.
+- **You see only what your villagers see.** Whoever comes out of the dark appears on the first tile that you see. Nothing tells you what happens in the dark, and the computer thinks for the same time in every turn of a battle with hidden areas.
+
+The pause menu has three levels. They change only how much the computer compares:
+
+| Level | What it does |
+|---|---|
+| Easy | Does what helps most right now, and does not think about your answer |
+| Normal | Imagines your best answer to its 8 best plans |
+| Hard | Imagines your best answer to its 30 best plans, and finds better answers |
+
+The raiders follow the same rules as you, on every level. They have no extra hearts or steps, know only what they see and remember, and have no luck.
 
 ## The rules
 
@@ -106,6 +129,8 @@ All numbers, texts and colors are in `games/TurnedEarth/src/data`. Change a file
 | `camera.json` | How much of the map is visible, and how fast the view moves |
 | `look.json` | Colors, letters and sizes of everything on the map |
 | `hud.json` | Texts, panels and buttons |
+| `planning.json` | The level at the start, how much each level compares, and what is important to each kind of raider: a rat dares more than a toad |
+| `watching.json` | How fast the raiders' turn is shown, and whether the list of what happened opens by itself |
 | `menus.json`, `input.json` | The menus, and the keys and buttons |
 
 This command checks the files without starting the game:

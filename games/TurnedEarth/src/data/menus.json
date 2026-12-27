@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/menus.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "style": {
     "font": "fonts/plain.json",
     "designWidth": 1280,
@@ -22,16 +22,19 @@
   "paused": {
     "heading": "Paused",
     "headingTop": 110,
+    "note": "The computer plays: {level}",
     "noteTop": 240,
     "itemsTop": 300,
     "items": [
       { "text": "Continue", "action": "continue" },
       { "text": "Begin this battle again", "action": "beginAgain" },
+      { "text": "Change how the computer plays", "action": "changeLevel" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
   },
+  "levels": { "easy": "easy", "normal": "normal", "hard": "hard" },
   "villagersWon": {
     "heading": "The villagers won",
     "headingTop": 110,

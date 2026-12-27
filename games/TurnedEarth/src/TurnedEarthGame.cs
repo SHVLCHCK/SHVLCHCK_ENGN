@@ -11,7 +11,7 @@ using Shvlchck.Menus;
 namespace Shvlchck.Games.TurnedEarth;
 
 /// <summary>
-/// Lead both sides of a small battle on a grid. This class connects the battle and the menus to the player and the picture.
+/// Lead the villagers through a small battle on a grid, against raiders that the computer leads. This class connects the battle and the menus to the player and the picture.
 /// </summary>
 internal sealed class TurnedEarthGame : Game
 {
@@ -19,6 +19,7 @@ internal sealed class TurnedEarthGame : Game
     private readonly string? battleName;
     private readonly bool isExported;
     private readonly SafePlayerFiles playerFiles;
+    private readonly RandomNumbers random;
     private GameFiles files;
     private GameDevices? devices;
     private Painters? painters;
@@ -36,13 +37,14 @@ internal sealed class TurnedEarthGame : Game
         this.battleName = battleName;
         data = start.Data;
         isExported = start.IsExported;
+        random = start.Random;
         files = GameFiles.Read(data, battleName);
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
-        Flow = new GameFlow(files.Menus, settings);
-        Desk = new BattleDesk(files);
+        Flow = new GameFlow(files.Menus, settings, files.Planning.Level);
+        Desk = BeginBattle(isComputerPlaying: true, arePlansShown: false);
     }
 
     /// <summary>The menus and the way into them.</summary>
@@ -67,9 +69,9 @@ internal sealed class TurnedEarthGame : Game
     {
         bool wasFullScreen = Settings.IsFullScreen;
 
-        if (!isExported && input.WasPressed("read-data-again"))
+        if (!isExported)
         {
-            ReadDataAgain();
+            StepDevelopmentKeys(input);
         }
 
         if (Flow.Step(ReadMenuInput(input)))
@@ -79,8 +81,10 @@ internal sealed class TurnedEarthGame : Game
 
         if (Flow.IsNewBattleRequested)
         {
-            Desk = new BattleDesk(files);
+            Desk = BeginBattle(Desk.Computer is not null, Desk.ArePlansShown);
         }
+
+        Desk.Level = Flow.Level;
 
         ApplyRequests(GetDevices().Window, wasFullScreen);
         Notice = Notice?.Step(time.StepSeconds);
@@ -103,7 +107,7 @@ internal sealed class TurnedEarthGame : Game
         }
         else
         {
-            loaded.Hud.Draw(frame, Desk.Commander, Desk.Pointer.Tile, Desk.PointedButton);
+            loaded.Hud.Draw(frame, Desk);
         }
 
         if (Notice is Notice notice)
@@ -117,10 +121,35 @@ internal sealed class TurnedEarthGame : Game
         state.Add("screen", Flow.Screen);
         Flow.Menu?.ReportState(state);
         state.Add("note", Flow.GetNote());
+        state.Add("level", Flow.Level);
         BattleReport.Add(state.AddGroup("battle"), Desk, files.Hud.Texts);
         state.Add("notice", Notice?.Text);
         state.Add("playerFileProblem", playerFiles.Problem);
         Settings.ReportState(state.AddGroup("settings"));
+    }
+
+    private BattleDesk BeginBattle(bool isComputerPlaying, bool arePlansShown)
+    {
+        return new BattleDesk(files, random, isComputerPlaying) { Level = Flow.Level, ArePlansShown = arePlansShown };
+    }
+
+    /// <summary>Plays the keys that only whoever makes the game has. An exported game has none of them.</summary>
+    private void StepDevelopmentKeys(InputState input)
+    {
+        if (input.WasPressed("read-data-again"))
+        {
+            ReadDataAgain();
+        }
+
+        if (input.WasPressed("lead-both-sides"))
+        {
+            Desk.SwitchWhoLeads();
+        }
+
+        if (input.WasPressed("show-plans"))
+        {
+            Desk.ArePlansShown = !Desk.ArePlansShown;
+        }
     }
 
     private void StepBattle(InputState input, float seconds)
@@ -128,7 +157,8 @@ internal sealed class TurnedEarthGame : Game
         Desk.Step(input, seconds);
         Battle battle = Desk.Commander.Battle;
 
-        if (battle.Winner is Side winner)
+        // The player sees the last command of the computer to its end first.
+        if (battle.Winner is Side winner && !Desk.IsWatching)
         {
             Flow.ShowWinner(winner, battle.Round);
         }

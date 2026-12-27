@@ -9,6 +9,7 @@ using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Drawing;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
 
@@ -24,7 +25,7 @@ public sealed class TurnedEarthGameTests
     [Fact]
     public void TheMouseLeadsBothSidesThroughATurn()
     {
-        using HeadlessGame<TurnedEarthGame> game = Start();
+        using HeadlessGame<TurnedEarthGame> game = StartLeadingBothSides();
         Click(game, new GridPlace(4, 7));
         Click(game, new GridPlace(8, 7));
         Assert.Equal(new GridPlace(8, 7), GetBattle(game).GetPiece(Heroine).Place);
@@ -49,7 +50,7 @@ public sealed class TurnedEarthGameTests
     [Fact]
     public void TheKeysLeadATurn()
     {
-        using HeadlessGame<TurnedEarthGame> game = Start();
+        using HeadlessGame<TurnedEarthGame> game = StartLeadingBothSides();
         game.Play("press next\npress next");
         Assert.Equal((Smith, new GridPlace(3, 6)), (game.Game.Desk.Commander.Chosen, game.Game.Desk.Pointer.Tile));
 
@@ -196,7 +197,7 @@ public sealed class TurnedEarthGameTests
         using (HeadlessGame<TurnedEarthGame> game = Start(playerFiles: playerFiles))
         {
             Assert.False(game.Game.Flow.Settings.Current.IsFullScreen);
-            game.Play("press pause\npress menu-down\npress menu-down\npress menu-select");
+            game.Play("press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-select");
         }
 
         using HeadlessGame<TurnedEarthGame> restarted = Start(playerFiles: playerFiles);
@@ -362,7 +363,7 @@ public sealed class TurnedEarthGameTests
     [Fact]
     public void WhenTheTurnChangesTheViewGoesToWhoeverIsNext()
     {
-        using HeadlessGame<TurnedEarthGame> game = Start();
+        using HeadlessGame<TurnedEarthGame> game = StartLeadingBothSides();
         Vector2 before = game.Game.Desk.View.Center;
 
         game.Play("press end-turn\npress end-turn\nwait 90 steps");
@@ -386,7 +387,7 @@ public sealed class TurnedEarthGameTests
             Point(game, new GridPlace(8, 7));
             Image going = game.TakeScreenshot();
             Click(game, new GridPlace(8, 7));
-            game.Play("press end-turn\npress end-turn");
+            game.Play("press lead-both-sides\npress end-turn\npress end-turn");
             Click(game, new GridPlace(12, 8));
             Click(game, new GridPlace(8, 7));
             Image striking = game.TakeScreenshot();
@@ -404,9 +405,210 @@ public sealed class TurnedEarthGameTests
         }
     }
 
+    [Fact]
+    public void TheComputerPlaysTheRaidersAndGivesTheTurnBack()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press end-turn\npress end-turn");
+        Assert.True(game.Game.Desk.IsWatching);
+
+        WaitForTheVillagers(game);
+
+        Assert.Equal((Side.Villagers, 2), (GetBattle(game).Turn, GetBattle(game).Round));
+        Assert.NotEqual(new GridPlace(12, 8), GetBattle(game).GetPiece(Rat).Place);
+        Assert.NotEmpty(game.Game.Desk.Commander.Happened);
+        Assert.True(game.Game.Desk.IsHistoryShown);
+
+        // The next click on the map closes the list, and the key opens it again.
+        Click(game, new GridPlace(4, 7));
+        Assert.False(game.Game.Desk.IsHistoryShown);
+        game.Play("press history");
+        Assert.True(game.Game.Desk.IsHistoryShown);
+        ClickButton(game, HudAction.History);
+        Assert.False(game.Game.Desk.IsHistoryShown);
+    }
+
+    [Fact]
+    public void ThePlayerCanMakeTheTurnFasterOrSkipIt()
+    {
+        long normal = CountStepsOfTheComputer("wait 1 step");
+        long faster = CountStepsOfTheComputer("wait 1 step", then: "hold choose for 1 step");
+        long skipped = CountStepsOfTheComputer("press end-turn");
+
+        Assert.True(faster < normal / 2, $"{faster} steps instead of {normal}.");
+        Assert.True(skipped < faster, $"{skipped} steps instead of {faster}.");
+    }
+
+    [Fact]
+    public void InTheTurnOfTheComputerNothingCanBeCommanded()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press end-turn\npress end-turn");
+        Vector2 center = game.Game.Desk.View.Center;
+
+        game.Play("press next\npress choose\npress finish\npress back\nhold view-right for 5 steps");
+
+        Assert.Equal(Battle.Nobody, game.Game.Desk.Commander.Chosen);
+        Assert.Equal(new GridPlace(4, 7), GetBattle(game).GetPiece(Heroine).Place);
+
+        // Looking around stays possible.
+        Assert.True(game.Game.Desk.View.Center.X > center.X);
+    }
+
+    /// <summary>Where areas are hidden, a shorter or longer time to think would tell how much the raiders see.</summary>
+    [Fact]
+    public void InTheDarkTheComputerAlwaysThinksForTheSameTime()
+    {
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+        PlanningFile planning = TestFiles.Night.Planning;
+        int expected = ComputerPlayer.CountSteps(planning.GetPlannerSettings(planning.Level), planning.SituationsPerStep);
+
+        for (int round = 0; round < 3; round++)
+        {
+            game.Play("press end-turn\npress end-turn");
+            int steps = 0;
+
+            while (game.Game.Desk.IsComputerThinking)
+            {
+                game.Play("wait 1 step");
+                steps++;
+            }
+
+            // A key press may take a step of the turn already.
+            Assert.InRange(steps, expected - 2, expected);
+            WaitForTheVillagers(game);
+        }
+    }
+
+    [Fact]
+    public void ByNightTheScreenNeverShowsMoreThanTheVillagersKnow()
+    {
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+
+        for (int round = 0; round < 3; round++)
+        {
+            game.Play("press end-turn\npress end-turn");
+
+            while (game.Game.Desk.IsWatching)
+            {
+                game.Play("wait 1 step");
+                Commander commander = game.Game.Desk.Commander;
+                Assert.Equal(Side.Villagers, commander.View.Side);
+                Assert.All(commander.Happened, done => Assert.True(done.IsSeen));
+
+                if (game.Game.Desk.IsComputerThinking)
+                {
+                    Assert.Equal(TestFiles.Game.Hud.Texts.Watching.Thinking, game.Game.Desk.DescribeNow(TestFiles.Game.Hud.Texts));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void ADevelopmentKeyShowsTheBestPlansAndTheReportHasThem()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press end-turn\npress end-turn");
+        WaitForTheVillagers(game);
+
+        game.Play("press show-plans");
+
+        Assert.True(game.Game.Desk.ArePlansShown);
+        using JsonDocument document = JsonDocument.Parse(game.GetState().ToJson());
+        JsonElement computer = document.RootElement.GetProperty("battle").GetProperty("computer");
+        Assert.True(computer.GetProperty("situations").GetInt32() > 0);
+        JsonElement[] plans = [.. computer.GetProperty("bestPlans").EnumerateArray()];
+        Assert.Equal(3, plans.Length);
+        Assert.All(plans, plan => Assert.Contains("WayToGoal", plan.GetProperty("reasons").GetString()));
+        Assert.Contains("Rat to", plans[0].GetProperty("commands").GetString());
+    }
+
+    [Fact]
+    public void AnExportedGameHasNoKeysForWhoeverMakesIt()
+    {
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, TestFiles.DayMap), isExported: true);
+
+        game.Play("press lead-both-sides\npress show-plans");
+
+        Assert.NotNull(game.Game.Desk.Computer);
+        Assert.False(game.Game.Desk.ArePlansShown);
+    }
+
+    [Fact]
+    public void ThePersonCanTakeTheRaidersAndGiveThemBack()
+    {
+        using HeadlessGame<TurnedEarthGame> game = StartLeadingBothSides();
+        game.Play("press end-turn\npress end-turn\nwait 60 steps");
+        Assert.Equal(Side.Raiders, GetBattle(game).Turn);
+
+        game.Play("press lead-both-sides");
+        WaitForTheVillagers(game);
+
+        Assert.Equal((Side.Villagers, 2), (GetBattle(game).Turn, GetBattle(game).Round));
+    }
+
+    [Fact]
+    public void TheLevelOfTheMenuStaysForTheNextBattleAndAfterReadingTheData()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press pause\npress menu-down\npress menu-down\npress menu-select\npress pause\nwait 1 step");
+        Assert.Equal(ComputerLevel.Hard, game.Game.Desk.Level);
+
+        game.Play("press read-data-again");
+        Assert.Equal(ComputerLevel.Hard, game.Game.Desk.Level);
+
+        game.Play("press pause\npress menu-down\npress menu-select");
+        Assert.Equal(ComputerLevel.Hard, game.Game.Desk.Level);
+    }
+
+    [Fact]
+    public void TheDataCanBeReadAgainInTheTurnOfTheComputer()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press end-turn\npress end-turn\nwait 5 steps\npress read-data-again");
+
+        WaitForTheVillagers(game);
+
+        Assert.Equal((Side.Villagers, 2), (GetBattle(game).Turn, GetBattle(game).Round));
+    }
+
+    /// <summary>Counts the steps of a whole turn of the computer.</summary>
+    /// <param name="first">What the player does at the beginning of it.</param>
+    /// <param name="then">What the player does in each step after that.</param>
+    private static long CountStepsOfTheComputer(string first, string then = "wait 1 step")
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press end-turn\npress end-turn");
+        long before = game.StepCount;
+        game.Play(first);
+
+        while (game.Game.Desk.IsWatching)
+        {
+            game.Play(then);
+        }
+
+        return game.StepCount - before;
+    }
+
+    private static void WaitForTheVillagers(HeadlessGame<TurnedEarthGame> game)
+    {
+        for (int step = 0; step < 3000 && (GetBattle(game).Turn == Side.Raiders || game.Game.Desk.IsWatching); step++)
+        {
+            game.Play("wait 1 step");
+        }
+    }
+
     private static HeadlessGame<TurnedEarthGame> Start(GameData? data = null, PlayerFiles? playerFiles = null)
     {
         return HeadlessGame.Start(start => new TurnedEarthGame(start, TestFiles.DayMap), data: data, playerFiles: playerFiles);
+    }
+
+    /// <summary>Lets one person lead the raiders too, with the development key.</summary>
+    private static HeadlessGame<TurnedEarthGame> StartLeadingBothSides()
+    {
+        HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press lead-both-sides");
+        return game;
     }
 
     /// <summary>The heroine stands beside the only one of the raiders, who has two hearts.</summary>

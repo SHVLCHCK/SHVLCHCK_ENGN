@@ -11,8 +11,8 @@ namespace Shvlchck.Games.TurnedEarth;
 
 /// <summary>Describes a battle for someone who cannot see the picture: who stands where, whose turn it is and what is possible.</summary>
 /// <remarks>
-/// It tells everything, also what the side whose turn it is cannot see. What that side knows is in <c>isSeen</c> of everybody and in
-/// <c>seenMap</c>.
+/// It tells everything, also what the player cannot see. What the picture shows is in <c>isSeen</c> of everybody and in
+/// <c>seenMap</c>. That is what the villagers know while the computer leads the raiders, and else what the side knows whose turn it is.
 /// </remarks>
 internal static class BattleReport
 {
@@ -29,7 +29,7 @@ internal static class BattleReport
         state.Add("round", battle.Round);
         state.Add("turn", battle.Turn);
         state.Add("winner", battle.Winner?.ToString().ToLowerInvariant());
-        state.AddList("pieces", Enumerable.Range(0, battle.PieceCount), (group, piece) => AddPiece(group, battle, piece, commands, texts.States));
+        state.AddList("pieces", Enumerable.Range(0, battle.PieceCount), (group, piece) => AddPiece(group, commander, piece, commands, texts.States));
         state.AddList("holes", battle.Setup.Holes, (group, hole) => AddHole(group, battle, hole));
         state.Add("pointsAt", desk.Pointer.Tile?.ToString());
         state.Add("chosen", GetName(battle, commander.Chosen));
@@ -38,15 +38,40 @@ internal static class BattleReport
         state.Add("isDangerShown", commander.IsDangerShown);
         state.Add("watched", GetName(battle, commander.Watched));
         state.Add("waitsForSecondPress", commander.Proposal is not null);
-        state.Add("nextPress", OfferText.Describe(commander, texts));
+        state.Add("nextPress", desk.DescribeNow(texts));
         state.AddList("map", DrawMap(battle, tile => DrawTile(battle, tile)), (group, row) => group.Add("row", row));
         state.AddList("seenMap", DrawMap(battle, tile => DrawSeenTile(commander.View, tile)), (group, row) => group.Add("row", row));
         state.AddList("dangerMap", DrawMap(battle, tile => commander.IsInDanger(tile) ? 'x' : '.'), (group, row) => group.Add("row", row));
         state.Add("viewCenter", desk.View.Center);
+        state.Add("isHistoryShown", desk.IsHistoryShown);
+        state.AddList(
+            "happened", WatchingText.ListHappened(commander.Happened, texts), (group, line) => group.Add("text", line));
+        AddComputer(state.AddGroup("computer"), desk);
     }
 
-    private static void AddPiece(GameState group, Battle battle, int piece, List<BattleCommand> commands, HudStates texts)
+    /// <summary>Tells how the computer thinks. Its best plans come with the reasons for the score of each.</summary>
+    private static void AddComputer(GameState group, BattleDesk desk)
     {
+        Battle battle = desk.Commander.Battle;
+        group.Add("isPlaying", desk.Computer is not null);
+        group.Add("hasTurn", desk.IsWatching);
+        group.Add("isThinking", desk.IsComputerThinking);
+        group.Add("level", desk.Level);
+        group.Add("situations", desk.Computer?.Situations ?? 0);
+        group.Add("planCount", desk.Computer?.PlanCount ?? 0);
+        group.AddList("bestPlans", desk.Computer?.Explanation ?? [], (entry, plan) =>
+        {
+            entry.Add("score", plan.Score);
+            entry.Add("isChosen", plan.IsChosen);
+            entry.Add("commands", PlanText.DescribeCommands(battle, plan.Commands));
+            entry.Add("answer", PlanText.DescribeCommands(battle, plan.Answer));
+            entry.Add("reasons", PlanText.DescribeReasons(plan.Reasons));
+        });
+    }
+
+    private static void AddPiece(GameState group, Commander commander, int piece, List<BattleCommand> commands, HudStates texts)
+    {
+        Battle battle = commander.Battle;
         PieceState pieceState = battle.GetPiece(piece);
         BattleCommand[] own = [.. commands.Where(command => command.Piece == piece)];
         group.Add("name", battle.Setup.Pieces[piece].Name);
@@ -57,7 +82,7 @@ internal static class BattleReport
         group.Add("hearts", pieceState.Hearts);
         group.Add("isOut", pieceState.IsOut);
         group.Add("waitsInHole", pieceState.IsWaiting);
-        group.Add("isSeen", battle.SeesPiece(battle.Turn, piece));
+        group.Add("isSeen", battle.SeesPiece(commander.View.Side, piece));
         group.Add("hasGone", pieceState.HasGone);
         group.Add("isFinished", pieceState.IsFinished);
         group.Add("states", string.Join(", ", StateText.ListStates(pieceState, texts)));

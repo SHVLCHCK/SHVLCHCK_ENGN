@@ -11,7 +11,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Games.TurnedEarth.Drawing;
 
 /// <summary>
-/// Draws the map, the marks on it and everybody in plain colored shapes, as the side knows them whose turn it is. What is drawn later
+/// Draws the map, the marks on it and everybody in plain colored shapes, as the side knows them that the player leads. What is drawn later
 /// covers what was drawn before.
 /// </summary>
 internal sealed class BattlePicture(LookFile look, HudStates texts, SpriteSheet shapes, Font font)
@@ -37,6 +37,8 @@ internal sealed class BattlePicture(LookFile look, HudStates texts, SpriteSheet 
                 DrawFigure(frame, commander, piece, figures.GetPlace(piece.Number, blend));
             }
         }
+
+        DrawWhoeverLeaves(frame, commander, figures, blend);
 
         foreach (SeenPiece piece in view.Pieces)
         {
@@ -198,6 +200,18 @@ internal sealed class BattlePicture(LookFile look, HudStates texts, SpriteSheet 
         {
             Vector2 middle = Vector2.Lerp(GetMiddle(from), GetMiddle(to), step / (float)steps);
             DrawRound(frame, middle, look.Marks.WayDotSize, look.Marks.Push);
+        }
+    }
+
+    /// <summary>Draws everybody who ends their way in the dark, as long as they are still on the part of it that is seen.</summary>
+    private void DrawWhoeverLeaves(Frame frame, Commander commander, FigurePlaces figures, float blend)
+    {
+        for (int number = 0; number < commander.Battle.PieceCount; number++)
+        {
+            if (figures.FindOnTheWay(number) is SeenPiece piece && commander.View.FindPiece(number) is null)
+            {
+                DrawFigure(frame, commander, piece, figures.GetPlace(number, blend));
+            }
         }
     }
 

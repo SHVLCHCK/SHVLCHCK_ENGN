@@ -11,7 +11,7 @@ internal sealed record HudFile
     public const string FileName = "hud.json";
 
     public static DataFormat<HudFile> Format { get; } = new(
-        "hud", version: 2, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
+        "hud", version: 3, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
 
     [DataValue("The font.", FileExtension = ".json")]
     public required string Font { get; init; }
@@ -41,6 +41,12 @@ internal sealed record HudFile
 
     [DataValue("The panel that says what a press will do. {text} is one of the texts below.")]
     public required HudPanel Offer { get; init; }
+
+    [DataValue("The list of what happened in the turn of the computer. {lines} is one line for everything that the player saw.")]
+    public required HudPanel History { get; init; }
+
+    [DataValue("A panel for whoever makes the game. It shows the best plans of the computer in {plans}. No player ever sees it.")]
+    public required HudPanel Plans { get; init; }
 
     [DataValue("The panel for whoever changes the data files. {text} is what it has to say.")]
     public required HudPanel Notice { get; init; }
@@ -89,8 +95,11 @@ internal sealed record HudButtons
     [DataValue("Shows and hides every tile that the others in sight can strike in their next turn.")]
     public required HudButton Danger { get; init; }
 
-    [DataValue("Ends the turn of the whole side.")]
+    [DataValue("Ends the turn of the whole side. In the turn of the computer it shows at once how that ends, and says 'skip' of the texts.")]
     public required HudButton EndTurn { get; init; }
+
+    [DataValue("Shows and hides the list of what happened in the turn of the computer.")]
+    public required HudButton History { get; init; }
 
     [DataValue("The size and color of their texts.")]
     public required TextStyle Style { get; init; }
@@ -241,6 +250,9 @@ internal sealed record HudTexts
     [DataValue("What the panels say about tiles and about what is wrong with somebody.")]
     public required HudStates States { get; init; }
 
+    [DataValue("What the panels say about the turn of the computer.")]
+    public required WatchingTexts Watching { get; init; }
+
     [DataValue("The key that reads the data files again has worked.")]
     public required string DataWasReadAgain { get; init; }
 
@@ -249,6 +261,52 @@ internal sealed record HudTexts
 
     [DataValue("How long these two stay on the screen.", Minimum = 0.1, Maximum = 60)]
     public required float NoticeSeconds { get; init; }
+}
+
+/// <summary>What the panels say about the turn of the computer.</summary>
+internal sealed record WatchingTexts
+{
+    [DataValue("The computer thinks, and the player has seen nothing yet.")]
+    public required string Thinking { get; init; }
+
+    [DataValue("Somebody goes, and is still in sight afterwards. {who} is their name.")]
+    public required string Goes { get; init; }
+
+    [DataValue("Somebody comes out of the dark. {who} is their name.")]
+    public required string ComesIntoSight { get; init; }
+
+    [DataValue("Somebody goes into the dark. {who} is their name.")]
+    public required string GoesOutOfSight { get; init; }
+
+    [DataValue("Somebody is seen only in the middle of their way. {who} is their name.")]
+    public required string PassesBy { get; init; }
+
+    [DataValue("Somebody whom nobody sees strikes. {whom} is whoever loses {hearts} of {left} hearts.")]
+    public required string StrikesFromTheDark { get; init; }
+
+    [DataValue("Somebody digs. {who} is their name.")]
+    public required string Digs { get; init; }
+
+    [DataValue("The ground changes, and the player does not see who does it.")]
+    public required string GroundChanges { get; init; }
+
+    [DataValue("Somebody helps a friend. {who} is their name, {whom} the name of the friend, and {special} how they help.")]
+    public required string Helps { get; init; }
+
+    [DataValue("Somebody helps a friend whom the player does not see. {who} is their name, and {special} how they help.")]
+    public required string HelpsSomebody { get; init; }
+
+    [DataValue("Somebody whom the player does not see helps {whom}.")]
+    public required string IsHelped { get; init; }
+
+    [DataValue("The player saw nothing of the whole turn.")]
+    public required string NothingSeen { get; init; }
+
+    [DataValue("The text on the button that shows at once how the turn ends.")]
+    public required string Skip { get; init; }
+
+    [DataValue("How the player makes everything go faster.")]
+    public required string FasterHint { get; init; }
 }
 
 /// <summary>What the panels say about tiles, and about what is wrong with somebody.</summary>

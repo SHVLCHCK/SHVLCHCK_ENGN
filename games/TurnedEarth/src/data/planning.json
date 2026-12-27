@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/planning.schema.json",
+  "formatVersion": 1,
+  "level": "normal",
+  "levels": {
+    "easy": { "plansKept": 4, "plansAnswered": 0, "answersKept": 1, "mostSituations": 12000 },
+    "normal": { "plansKept": 12, "plansAnswered": 8, "answersKept": 1, "mostSituations": 24000 },
+    "hard": { "plansKept": 40, "plansAnswered": 30, "answersKept": 3, "mostSituations": 60000 }
+  },
+  "situationsPerStep": 1000,
+  "almostEqual": 8,
+  "attackPercent": 125,
+  "laterPercent": 40,
+  "farthestSteps": 40,
+  "nearSteps": 3,
+  "pieces": {
+    "heroine": { "standing": 300, "heart": 60, "missedTurn": 120, "cautionPercent": 80, "stepToGoal": 3, "friendNear": 10 },
+    "smith": { "standing": 260, "heart": 60, "missedTurn": 120, "cautionPercent": 60, "stepToGoal": 4, "friendNear": 10 },
+    "beekeeper": { "standing": 260, "heart": 60, "missedTurn": 80, "cautionPercent": 90, "stepToGoal": 3, "friendNear": 10 },
+    "baker": { "standing": 220, "heart": 50, "missedTurn": 60, "cautionPercent": 80, "stepToGoal": 2, "friendNear": 15 },
+    "grandmother": { "standing": 220, "heart": 60, "missedTurn": 60, "cautionPercent": 100, "stepToGoal": 1, "friendNear": 20 },
+    "rat": { "standing": 160, "heart": 60, "missedTurn": 80, "cautionPercent": 25, "stepToGoal": 12, "friendNear": 25 },
+    "boar": { "standing": 260, "heart": 60, "missedTurn": 140, "cautionPercent": 30, "stepToGoal": 12, "friendNear": 10 },
+    "toad": { "standing": 200, "heart": 60, "missedTurn": 80, "cautionPercent": 60, "stepToGoal": 9, "friendNear": 30 }
+  }
+}

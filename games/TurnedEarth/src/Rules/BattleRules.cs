@@ -69,6 +69,17 @@ internal sealed class BattleRules
             throw new InvalidOperationException($"The rules do not allow {command}, because of {refusal}. Ask Check first.");
         }
 
+        DoAllowed(battle, command);
+    }
+
+    /// <summary>
+    /// Does what a command says, without checking it. The check of a way takes most of the time, so somebody who tries thousands of
+    /// commands uses this.
+    /// </summary>
+    /// <param name="battle">The situation.</param>
+    /// <param name="command">A command from <see cref="ListCommands"/>, or one that <see cref="Check"/> allows now.</param>
+    public static void DoAllowed(Battle battle, BattleCommand command)
+    {
         switch (command.Kind)
         {
             case CommandKind.Go:
@@ -187,7 +198,13 @@ internal sealed class BattleRules
     }
 
     /// <summary>Does something after which whoever did it is finished.</summary>
-    private static void DoLastThing(Battle battle, BattleCommand command)
+    /// <summary>
+    /// Does only what a command other than going does to people and to the ground. The one who does it is not finished afterwards, and
+    /// the turn never passes.
+    /// </summary>
+    /// <param name="battle">The situation.</param>
+    /// <param name="command">A command that is allowed now.</param>
+    public static void DoLastThing(Battle battle, BattleCommand command)
     {
         switch (command.Kind)
         {

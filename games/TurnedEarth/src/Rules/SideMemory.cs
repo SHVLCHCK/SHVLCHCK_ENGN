@@ -31,6 +31,12 @@ internal sealed class SideMemory(int tileCount)
         return tiles.AsSpan().SequenceEqual(other.tiles);
     }
 
+    /// <summary>Sets what the side remembers of a tile. Only a battle that somebody imagines begins with memories.</summary>
+    public void Remember(int tile, TileMemory memory)
+    {
+        tiles[tile] = memory;
+    }
+
     /// <summary>Lets everybody of a side look around, and remembers what they see.</summary>
     /// <returns>True when they see a tile that nobody of the side saw just before.</returns>
     public bool Look(Battle battle, Side side)

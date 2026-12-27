@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
@@ -15,18 +16,26 @@ namespace Shvlchck.Games.TurnedEarth.Drawing;
 internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet white, Font font)
 {
     /// <summary>Draws everything but a notice.</summary>
-    /// <param name="frame">The picture.</param>
-    /// <param name="commander">The battle and what is chosen.</param>
-    /// <param name="pointed">The tile that the player points at, or null.</param>
-    /// <param name="pointedButton">The button below the mouse, or null.</param>
-    public void Draw(Frame frame, Commander commander, GridPlace? pointed, HudAction? pointedButton)
+    public void Draw(Frame frame, BattleDesk desk)
     {
+        Commander commander = desk.Commander;
         SideView view = commander.View;
         DrawPanel(frame, hud.Turn, OfferText.Fill(
             hud.Turn.Text, ("side", view.Turn == Side.Villagers ? hud.Texts.Villagers : hud.Texts.Raiders), ("round", view.Round)));
-        DrawPanel(frame, hud.Offer, OfferText.Fill(hud.Offer.Text, ("text", OfferText.Describe(commander, hud.Texts))));
+        DrawPanel(frame, hud.Offer, OfferText.Fill(hud.Offer.Text, ("text", desk.DescribeNow(hud.Texts))));
 
-        if (pointed is GridPlace tile)
+        if (desk.IsHistoryShown)
+        {
+            string lines = string.Join('\n', WatchingText.ListHappened(commander.Happened, hud.Texts));
+            DrawPanel(frame, hud.History, OfferText.Fill(hud.History.Text, ("lines", lines)));
+        }
+
+        if (desk.ArePlansShown && desk.Computer is ComputerPlayer computer)
+        {
+            DrawPanel(frame, hud.Plans, OfferText.Fill(hud.Plans.Text, ("plans", PlanText.Describe(computer, commander.Battle))));
+        }
+
+        if (desk.Pointer.Tile is GridPlace tile)
         {
             DrawPanel(frame, hud.Tile, DescribeTile(commander, tile));
 
@@ -38,8 +47,10 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
 
         foreach ((HudAction action, HudButton button) in layout.Buttons)
         {
-            string text = OfferText.Fill(button.Text, ("special", GetSpecialName(commander)));
-            DrawButton(frame, button, text, isPointed: action == pointedButton, isUseful: IsUseful(commander, action));
+            string text = action == HudAction.EndTurn && desk.IsWatching
+                ? hud.Texts.Watching.Skip
+                : OfferText.Fill(button.Text, ("special", GetSpecialName(commander)));
+            DrawButton(frame, button, text, isPointed: action == desk.PointedButton, isUseful: IsUseful(desk, action));
         }
     }
 
@@ -51,13 +62,15 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
         DrawPanel(frame, hud.Notice, OfferText.Fill(hud.Notice.Text, ("text", drawable)));
     }
 
-    private static bool IsUseful(Commander commander, HudAction action)
+    private static bool IsUseful(BattleDesk desk, HudAction action)
     {
+        Commander commander = desk.Commander;
         return action switch
         {
             HudAction.TakeBack => commander.CanTakeBack,
             HudAction.Finish => commander.Chosen != Battle.Nobody,
             HudAction.Special => commander.CanUseSpecial,
+            HudAction.History => desk.Computer is not null,
             _ => true,
         };
     }
