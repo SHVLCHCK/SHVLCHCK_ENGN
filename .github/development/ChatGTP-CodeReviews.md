@@ -1,4 +1,4 @@
-## ChatGPT code review / documentation updates
+# ChatGPT code review / documentation updates
 
 Prior to development on a new x.x.**X**.x version of SHVLCHCK:
 
@@ -27,8 +27,8 @@ Review: everything that changed since version <X.X.X.X>
 Read AGENTS.md and then .github/agents/SHVLCHCK-Documentation.agent.md, and follow them. Add to and reorganize the documentation, starting with docs/man, and remove nothing. When you're done, list every file you changed and what you changed in it.
 ```
 
-4. Give Claude the markdown file ChatGPT generated.
+9. Give Claude the markdown file ChatGPT generated.
 
-5. Wait until Claude finishes the documentation update.
+10. Wait until Claude finishes the documentation update.
 
-6. Delete Copy `SHVLCHCK_ENGN_review/*`
+11. Delete Copy `SHVLCHCK_ENGN_review/*`
