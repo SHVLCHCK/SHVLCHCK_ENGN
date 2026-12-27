@@ -37,6 +37,9 @@ internal sealed record GameFiles(
     /// <summary>The sounds.</summary>
     public required SoundsFile Sounds { get; init; }
 
+    /// <summary>The music.</summary>
+    public required MusicFile Music { get; init; }
+
     /// <summary>The movements of everybody.</summary>
     public required FigureSheets Figures { get; init; }
 
@@ -56,7 +59,7 @@ internal sealed record GameFiles(
     /// <param name="data">The data of the game.</param>
     /// <param name="battleName">The file of the battle, or null for the first one in <c>battles.json</c>.</param>
     /// <param name="level">The level of the computer, which decides who is there, or null for the one in <c>planning.json</c>.</param>
-    /// <param name="before">What was read for the battle before, whose look, light, effects, story, sounds and movements stay, or null to read them too. Pictures take time.</param>
+    /// <param name="before">What was read for the battle before, whose look, light, effects, story, sounds, music and movements stay, or null to read them too. Pictures take time.</param>
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data, string? battleName = null, ComputerLevel? level = null, GameFiles? before = null)
     {
@@ -99,6 +102,7 @@ internal sealed record GameFiles(
             before?.Conversations ?? ConversationFile.LoadAll(data, story.ListConversations(), story.Box);
         SoundsFile sounds = before?.Sounds ?? data.Read(SoundsFile.FileName, SoundsFile.Format);
         ThrowIfWrong(SoundsFile.FileName, sounds.FindMistakes([.. everybody.Select(piece => piece.Key)]));
+        MusicFile music = before?.Music ?? data.Read(MusicFile.FileName, MusicFile.Format);
         battleName ??= battles.Battles[0];
         BattleFile battle = data.Read(battleName, BattleFile.Format);
 
@@ -118,6 +122,7 @@ internal sealed record GameFiles(
             Story = story,
             Conversations = conversations,
             Sounds = sounds,
+            Music = music,
             BattleName = battleName,
             Title = battle.Title,
             Figures = before?.Figures ?? FigureSheets.Read(data, look, pieces),

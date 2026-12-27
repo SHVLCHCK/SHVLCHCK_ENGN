@@ -3347,6 +3347,19 @@ Turned Earth can be played from its title to the end of its story, and can be qu
 
 ***
 
+### What step 62 settled
+
+Turned Earth has one song, `songs/turned-earth.song`, and `music.json` says how it follows the battle.
+
+- **`Playback/MusicPlayer.cs` follows the battle.** It asks for a state only when another one is needed. The raiders' music begins after `secondsBeforeRaiders` of their turn and stays for `leastSecondsOfRaiders`, so a short turn changes nothing.
+- **After a battle** the short tune plays over the planning state, and `End` is asked only when it is over. The title and the next battle begin the song again from its intro.
+- **The sounds `won` and `lost` play only without music.**
+- **Nothing new is in the engine.**
+
+**How it was checked:** with tests of which states and short tunes a recorded battle asks for. **Nobody has heard it in the game yet.**
+
+***
+
 ## The card game
 
 The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. **Nothing of it is built yet.**
@@ -5793,6 +5806,8 @@ Play the song that comes with this step, with a calm state while the player plan
 Done when tests show which states and stingers a recorded battle asks for, and csb can hear it on Windows. Tell csb what to listen for.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to hear it. `dotnet run --project games/TurnedEarth/src` plays it, and [What step 62 settled](#what-step-62-settled) says what later steps have to know.
+
 ### Step 63: Move shared code into the engine and release
 
 **Model:** `claude-opus-5-6`, because public names stay for every later game, and somebody has to judge what a card or board game needs · **Effort:** high, because it touches the engine, the game and the guide at once
@@ -5800,9 +5815,9 @@ Done when tests show which states and stingers a recorded battle asks for, and c
 ```text
 Do step 63 of the SHVLCHCK game engine: move what other games with turns can use into the engine, and release the strategy game.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" with "What step 56 settled", "Exporting a game" and "Rules for every step". The finished game is games/TurnedEarth. "What step 53 settled" shows how the last game did this. Ways, what can be seen from a tile (GridSight), clear straight lines (GridLine), choosing a tile and the view are in src/Grid, and the search of the computer player is in src/Planning. Both are free of the game already. What a side remembers (SideMemory, SideView) and DangerFinder know the rules and stay in the game. For ideas only, look at how others name such parts: D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding), D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM (MLEM\Pathfinding) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (core\math\a_star_grid_2d.h).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" with "What step 56 settled", "What step 62 settled", "Exporting a game" and "Rules for every step". The finished game is games/TurnedEarth. "What step 53 settled" shows how the last game did this. Ways, what can be seen from a tile (GridSight), clear straight lines (GridLine), choosing a tile and the view are in src/Grid, and the search of the computer player is in src/Planning. Both are free of the game already. What a side remembers (SideMemory, SideView) and DangerFinder know the rules and stay in the game. For ideas only, look at how others name such parts: D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding), D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM (MLEM\Pathfinding) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (core\math\a_star_grid_2d.h).
 
-csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The general half of the measuring program in games/TurnedEarth/balance moves too, as a tool beside the engine that no game carries: playing numbered games on several cores, saying how sure a share is, comparing two shares, and the table. csb wants it for a game that will be made for the public. The rules, the people, the badger, the battles, the test players and the questions about the battles stay in the game. Put the parts where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide, also for measuring. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. `LightClock`, `LightPainter` and `BattleEffects` know the places, marks and rules of this game and stay there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, and GroundLayout since step 60, so nothing of them has to move. Look at their names once more together with the others.
+csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The general half of the measuring program in games/TurnedEarth/balance moves too, as a tool beside the engine that no game carries: playing numbered games on several cores, saying how sure a share is, comparing two shares, and the table. csb wants it for a game that will be made for the public. The rules, the people, the badger, the battles, the test players and the questions about the battles stay in the game. Put the parts where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide, also for measuring. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. `LightClock`, `LightPainter`, `BattleEffects` and `Playback/MusicPlayer` know the places, marks and rules of this game and stay there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, and GroundLayout since step 60, so nothing of them has to move. Look at their names once more together with the others.
 
 Show that Turned Earth gives the same battles as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
 

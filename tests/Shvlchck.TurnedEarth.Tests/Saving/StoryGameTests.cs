@@ -150,8 +150,8 @@ public sealed class StoryGameTests
 
         using (HeadlessGame<TurnedEarthGame> game = Start(data: null, playerFiles))
         {
-            // Settings is the second line of a title without a saved game, and calm effects the third of the settings.
-            game.Play("press menu-down\npress menu-select\nwait 1 step\npress menu-down\npress menu-down\npress menu-select\nwait 1 step");
+            // Settings is the second line of a title without a saved game, and calm effects the fourth of the settings.
+            game.Play("press menu-down\npress menu-select\nwait 1 step\npress menu-down\npress menu-down\npress menu-down\npress menu-select\nwait 1 step");
             Assert.True(game.Game.Light.IsCalm);
             game.Play("press menu-back\nwait 1 step\npress menu-select\nwait 1 step\npress menu-down\npress menu-select\nwait 1 step");
             Assert.Equal(ComputerLevel.Hard, game.Game.Flow.Level);
@@ -234,7 +234,6 @@ public sealed class StoryGameTests
         SkipWhatIsSaid(game);
         WinWithOneBlow(game);
 
-        Assert.Contains(game.PlayedSounds, sound => sound.File == "sounds/won.wav");
         Assert.Contains(game.PlayedSounds, sound => sound.File == "sounds/menu-select.wav");
     }
 

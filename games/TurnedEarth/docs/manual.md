@@ -4,7 +4,7 @@
 
 </div>
 
-A small turn-based strategy game that is not finished yet. It has a story in [three battles](#the-three-battles), in which you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). There is no music yet. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
+A small turn-based strategy game that is not finished yet. It has a story in [three battles](#the-three-battles), in which you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). [The music](#the-music) follows the battle. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
 
 ## Start the game
 
@@ -48,9 +48,13 @@ The game begins at its title. **New game** asks how well the computer plays and 
 
 **Continue** goes on where you left off. The game saves by itself: which battles you have won, and the whole battle at the start of each round. So when you quit in the middle of a round, you begin that round again. It saves the level too, and a battle keeps the people that it began with. **Choose a battle** plays a battle that you have won once more. It does not take away what you have won.
 
-**Settings** has the volume of the sounds, full screen and **Calm effects**. Calm effects stop flames from flickering and the view from flashing and shaking, and they thin out what drifts.
+**Settings** has the volume of the sounds and of the music, full screen and **Calm effects**. Calm effects stop flames from flickering and the view from flashing and shaking, and they thin out what drifts.
 
 In the first battle, the game says one sentence about each rule when you first use it.
+
+### The music
+
+One song follows the battle. The menus and the talk before a battle have soft chords, planning adds a slow tune, and the raiders' turn brings drums and a bass. Against the badger it is darker. A short tune tells that a battle is won or lost, that the badger is there or stuck, and that a hole is closed. After a battle the song ends, and it begins again with the next one. With the music switched off, a battle that is won or lost makes a sound.
 
 What is saved lies in your own folder: `progress.json` and `saved-battle.json`. A damaged file never stops the game. It only forgets what it held.
 
@@ -248,6 +252,10 @@ The sounds are described as notes and noise in [`src/sounds`](../src/sounds), an
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- sounds games/TurnedEarth
 ```
+
+## Change the music
+
+The song is [`data/songs/turned-earth.song`](../src/data/songs/turned-earth.song), which the Soundtrack Editor opens when a copy of it ends in `.SHVLCHCK_SNDTRK_project`. [`music.json`](../src/data/music.json) says which state of the song belongs to what, which short tune plays for what, how loud it is, and for how long the raiders must have their turn before the music changes and how long their music stays.
 
 ## Change the game
 

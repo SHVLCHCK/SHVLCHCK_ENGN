@@ -25,6 +25,7 @@ public sealed class SchemaTests
             (LightingFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/lighting.schema.json"),
             (LookFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/menus.schema.json"),
+            (MusicFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/music.schema.json"),
             (PiecesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pieces.schema.json"),
             (PlanningFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/planning.schema.json"),
             (PointingFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pointing.schema.json"),

@@ -107,12 +107,12 @@ public sealed class GameFlowTests
         flow.ShowTitle();
         Press(flow, downPresses: 1);
         Assert.Equal(GameScreen.Settings, flow.Screen);
-        Assert.Equal(TestFiles.Game.Menus.Style.Off, flow.Menu!.Screen.Items[2].Value);
+        Assert.Equal(TestFiles.Game.Menus.Style.Off, flow.Menu!.Screen.Items[3].Value);
 
-        Press(flow, downPresses: 2);
+        Press(flow, downPresses: 3);
 
         Assert.True(flow.IsCalm);
-        Assert.Equal((2, TestFiles.Game.Menus.Style.On), (flow.Menu!.SelectedIndex, flow.Menu.Screen.Items[2].Value));
+        Assert.Equal((3, TestFiles.Game.Menus.Style.On), (flow.Menu!.SelectedIndex, flow.Menu.Screen.Items[3].Value));
     }
 
     [Fact]

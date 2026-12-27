@@ -90,7 +90,6 @@ The next game is Turned Earth, a small turn-based strategy game in the world of 
 | Step | What it will give |
 |---|---|
 | 61 | The story, menus and sounds |
-| 62 | Music |
 | 63 | A download, and more parts that any game can use |
 
 [The engine design](dev/Engine-Design.md#the-strategy-game) has the plan, and one for [the lighting and the effects](dev/Engine-Design.md#2d-lighting-and-screen-effects).

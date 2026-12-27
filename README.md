@@ -4,7 +4,7 @@
   <br>
   <br>
 
-[![Release 26.12.5.9](https://img.shields.io/badge/Release-26.12.5.9-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 26.12.5.10](https://img.shields.io/badge/Release-26.12.5.10-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 

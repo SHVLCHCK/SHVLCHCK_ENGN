@@ -14,6 +14,7 @@
     <ProjectReference Include="../../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <InternalsVisibleTo Include="Shvlchck.TurnedEarth.Tests" />

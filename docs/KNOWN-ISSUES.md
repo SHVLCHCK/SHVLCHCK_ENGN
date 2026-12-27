@@ -134,8 +134,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, three battles and no music.
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, and only three battles.
 - The lanterns shine through walls. The light of the three battles was judged only on saved pictures so far.
+- Nobody has judged its music in the game yet. It changes at the next bar, so up to 2.6 seconds after what caused it.
 - Nobody has listened to its sounds or read its conversations in the game yet. They were written and made without hearing them.
 - The effects were judged only on saved pictures so far.
 - People are two tiles tall. When two stand one above the other, the front one covers most of the other.

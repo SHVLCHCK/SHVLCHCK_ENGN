@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.5.9.
+This covers versions 26.12.0.1 to 26.12.5.10.
 
 | Version | What it brought |
 |---|---|
+| 26.12.5.10 | Turned Earth, still unfinished, has music that follows the battle: calm while you plan, with drums in the raiders' turn, a darker song against the badger, and short tunes for a battle won or lost. The settings have a volume for the music |
 | 26.12.5.9 | Turned Earth, still unfinished, can be played from its title to the end of its story: conversations before and after the battles, sounds, settings with calm effects, a choice of won battles, and saving that continues a battle at the start of its round. Conversations and scrolling lists of the engine can be used with the mouse |
 | 26.12.5.8 | Turned Earth, still unfinished, has earth that flies when she digs, dust, sparks, fireflies at the mill, and a view that shakes when the badger bursts up or gets stuck. The engine has a library for particles, which five games now share, and a view that shakes for every game |
 | 26.12.5.7 | Turned Earth, still unfinished, has light: a golden afternoon in the orchard, a blue night at the mill and a dark burrow, with lanterns, lit windows and a morning after a victory. The engine has darkness, lamps, glow, color moods, dark corners and flashes for every game |

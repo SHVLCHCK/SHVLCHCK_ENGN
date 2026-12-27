@@ -200,8 +200,8 @@ public sealed class TurnedEarthGameTests
         using (HeadlessGame<TurnedEarthGame> game = Start(playerFiles: playerFiles))
         {
             Assert.False(game.Game.Flow.Settings.Current.IsFullScreen);
-            // The settings are the fourth line of the pause menu, and full screen the second of the settings.
-            game.Play("press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-select\npress menu-down\npress menu-select");
+            // The settings are the fourth line of the pause menu, and full screen the third of the settings.
+            game.Play("press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-select\npress menu-down\npress menu-down\npress menu-select");
         }
 
         using HeadlessGame<TurnedEarthGame> restarted = Start(playerFiles: playerFiles);

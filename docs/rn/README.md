@@ -10,7 +10,7 @@
 
 | Release | Versions | Stage |
 |---|---|---|
-| [26.12](rn26.12.md) | 26.12.0.1 to 26.12.5.9 | Early development |
+| [26.12](rn26.12.md) | 26.12.0.1 to 26.12.5.10 | Early development |
 
 [The changelog](../CHANGELOG.md) lists what has changed.
 

@@ -188,7 +188,7 @@ internal sealed partial class TurnedEarthGame
     /// <param name="showResult">Shows the result. It is told whether this was the last battle of the story.</param>
     private void EndBattle(Side winner, Action<bool> showResult)
     {
-        SoundPlayerPlay(winner);
+        PlayEnd(winner);
 
         if (saves is null)
         {
@@ -210,8 +210,16 @@ internal sealed partial class TurnedEarthGame
         BeginTalk(files.Story.Battles.GetValueOrDefault(battleName)?.After, () => showResult(isLast));
     }
 
-    private void SoundPlayerPlay(Side winner)
+    /// <summary>The song has its own short tune, so the sound of the end is only for whoever has switched the music off.</summary>
+    private void PlayEnd(Side winner)
     {
+        Music.EndBattle(Desk, winner == Side.Villagers);
+
+        if (Settings.MusicVolume > 0)
+        {
+            return;
+        }
+
         if (winner == Side.Villagers)
         {
             GetPainters().Sounds.PlayWon();

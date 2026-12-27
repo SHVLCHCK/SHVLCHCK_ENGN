@@ -115,6 +115,10 @@
         "setting": "effectsVolume"
       },
       {
+        "text": "Music",
+        "setting": "musicVolume"
+      },
+      {
         "text": "Full screen",
         "setting": "fullScreen"
       },
