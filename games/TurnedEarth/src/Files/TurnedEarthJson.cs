@@ -8,6 +8,7 @@ namespace Shvlchck.Games.TurnedEarth.Files;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(BadgerFile))]
 [JsonSerializable(typeof(BattleFile))]
+[JsonSerializable(typeof(BattleSaveFile))]
 [JsonSerializable(typeof(BattlesFile))]
 [JsonSerializable(typeof(CameraFile))]
 [JsonSerializable(typeof(EffectsFile))]
@@ -20,6 +21,9 @@ namespace Shvlchck.Games.TurnedEarth.Files;
 [JsonSerializable(typeof(PiecesFile))]
 [JsonSerializable(typeof(PlanningFile))]
 [JsonSerializable(typeof(PointingFile))]
+[JsonSerializable(typeof(ProgressFile))]
+[JsonSerializable(typeof(SoundsFile))]
+[JsonSerializable(typeof(StoryFile))]
 [JsonSerializable(typeof(ThingPicturesFile))]
 [JsonSerializable(typeof(WatchingFile))]
 internal sealed partial class TurnedEarthJson : JsonSerializerContext;

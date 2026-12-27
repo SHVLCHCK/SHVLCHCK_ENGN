@@ -2,11 +2,13 @@
 // 261227_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.TurnedEarth.Drawing;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Opponent;
+using Shvlchck.Games.TurnedEarth.Playback;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
@@ -16,7 +18,7 @@ namespace Shvlchck.Games.TurnedEarth;
 /// <summary>
 /// Lead the villagers through a small battle on a grid, against raiders that the computer leads. This class connects the battle and the menus to the player and the picture.
 /// </summary>
-internal sealed class TurnedEarthGame : Game
+internal sealed partial class TurnedEarthGame : Game
 {
     private readonly GameData data;
     private readonly RecordedBattle? recorded;
@@ -39,18 +41,26 @@ internal sealed class TurnedEarthGame : Game
     private GameDevices? devices;
     private Painters? painters;
 
+    /// <summary>Begins at the title, with the story and everything that is saved.</summary>
     /// <param name="start">What the engine gives every game.</param>
     public TurnedEarthGame(GameStart start)
-        : this(start, battleName: null)
+        : this(start, battleName: null, recorded: null, hasStory: true)
     {
     }
 
+    /// <summary>Begins in a battle, without title, talk or saving. Tests and tools use it.</summary>
     /// <param name="start">What the engine gives every game.</param>
     /// <param name="battleName">The file of the battle to play, or null for the first one.</param>
     /// <param name="recorded">A battle that was played before and is only shown, or null.</param>
     internal TurnedEarthGame(GameStart start, string? battleName, RecordedBattle? recorded = null)
+        : this(start, battleName, recorded, hasStory: false)
+    {
+    }
+
+    private TurnedEarthGame(GameStart start, string? battleName, RecordedBattle? recorded, bool hasStory)
     {
         this.recorded = recorded;
+        stepsPerSecond = start.Data.ReadGameFile().StepsPerSecond;
         data = start.Data;
         isExported = start.IsExported;
         random = start.Random;
@@ -63,6 +73,11 @@ internal sealed class TurnedEarthGame : Game
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
         Flow = new GameFlow(files.Menus, settings, files.Planning.Level) { BattleTitle = files.Title };
         Desk = BeginBattle(isComputerPlaying: true, arePlansShown: false);
+
+        if (hasStory)
+        {
+            BeginStory();
+        }
     }
 
     /// <summary>The menus and the way into them.</summary>
@@ -108,6 +123,7 @@ internal sealed class TurnedEarthGame : Game
 
     protected override void Update(StepTime time, InputState input)
     {
+        mousePosition = input.MousePosition;
         bool wasFullScreen = Settings.IsFullScreen;
 
         if (!isExported)
@@ -115,16 +131,29 @@ internal sealed class TurnedEarthGame : Game
             StepDevelopmentKeys(input);
         }
 
+        bool wasCalm = Flow.IsCalm;
+        bool wasTalking = talk is not null;
         bool isPlayed = Flow.Step(ReadMenuInput(input));
+        ApplyCalm(wasCalm);
+        GetPainters().Sounds.Step(time.StepSeconds);
+        GetPainters().Sounds.PlayMenu(Flow.HasMovedInMenu, Flow.HasChosenInMenu);
 
         if (isPlayed)
         {
             StepBattle(input, time.StepSeconds);
         }
+        else if (wasTalking)
+        {
+            Talk(input);
+        }
 
         StepLight(isPlayed, time.StepSeconds);
+        ApplyStoryRequests();
         ApplyBattleRequests();
         Desk.Level = Flow.Level;
+        SaveStory();
+        StepRuleSentences(time.StepSeconds);
+        ApplyVolumes(GetDevices());
 
         ApplyRequests(GetDevices().Window, wasFullScreen);
         Notice = Notice?.Step(time.StepSeconds);
@@ -141,7 +170,12 @@ internal sealed class TurnedEarthGame : Game
         frame.ShakeView(Effects.GetShake(blend));
         loaded.Battle.Draw(frame, Desk, Light, Effects, blend, MoundPlace);
 
-        if (Flow.Menu is Menu<MenuAction> menu)
+        if (talk is ConversationBox box)
+        {
+            loaded.Talk.Draw(frame, box);
+            loaded.Hud.DrawExtraButton(frame, files.Story.Skip, mousePosition);
+        }
+        else if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.Menu.Draw(frame, menu, Flow.GetNote());
             loaded.Menu.DrawProblem(frame, playerFiles.Problem, files.Menus.PlayerFiles);
@@ -154,6 +188,10 @@ internal sealed class TurnedEarthGame : Game
         if (Notice is Notice notice)
         {
             loaded.Hud.DrawNotice(frame, notice.Text);
+        }
+        else if (RuleSentence is string sentence && Flow.Menu is null && talk is null)
+        {
+            loaded.Hud.DrawNotice(frame, sentence);
         }
     }
 
@@ -171,6 +209,7 @@ internal sealed class TurnedEarthGame : Game
         state.Add("particles", Effects.Cloud.Count);
         state.Add("isShaking", Effects.IsShaking);
         state.Add("playerFileProblem", playerFiles.Problem);
+        ReportStory(state);
         Settings.ReportState(state.AddGroup("settings"));
     }
 
@@ -210,7 +249,14 @@ internal sealed class TurnedEarthGame : Game
         }
         else if (Flow.IsNextBattleRequested)
         {
-            ChangeBattle(FindNextBattle());
+            if (saves is null)
+            {
+                ChangeBattle(FindNextBattle());
+            }
+            else
+            {
+                BeginStoryBattle(FindNextBattle());
+            }
         }
         else if (Flow.IsNewBattleRequested)
         {
@@ -251,21 +297,29 @@ internal sealed class TurnedEarthGame : Game
     }
 
     /// <summary>Begins a battle anew from its file. A mistake in a file leaves everything as it was.</summary>
-    private void ChangeBattle(string name)
+    /// <param name="name">The file of the battle.</param>
+    /// <param name="level">The level that decides who comes, or null for the one the player has chosen.</param>
+    /// <returns>True when the battle has begun.</returns>
+    private bool ChangeBattle(string name, ComputerLevel? level = null)
     {
         try
         {
-            GameFiles newFiles = ReadFiles(name, Flow.Level, before: files);
+            ComputerLevel whoComes = level ?? Flow.Level;
+            GameFiles newFiles = ReadFiles(name, whoComes, before: files);
             files = newFiles;
             painters?.Battle.GoTo(files);
             battleName = name;
-            builtLevel = Flow.Level;
+            builtLevel = whoComes;
+            savedRound = 0;
+            roundSeed = null;
             Flow.BattleTitle = files.Title;
             Desk = BeginBattle(Desk.Computer is not null, Desk.ArePlansShown);
+            return true;
         }
         catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
         {
             Notice = new Notice(exception.Message, IsMistake: true, SecondsLeft: 0f);
+            return false;
         }
     }
 
@@ -323,6 +377,7 @@ internal sealed class TurnedEarthGame : Game
     private void StepBattle(InputState input, float seconds)
     {
         Desk.Step(input, seconds);
+        GetPainters().Sounds.FollowBattle(Desk);
         Battle battle = Desk.Commander.Battle;
 
         if (battle.Winner is Side winner && !Desk.IsWatching)
@@ -369,13 +424,11 @@ internal sealed class TurnedEarthGame : Game
 
         BattleGoal? goal = battle.Setup.Goal;
         string protectedName = battle.Setup.Pieces.FirstOrDefault(piece => piece.Kind.Key == goal?.Protects)?.Name ?? "";
-        Flow.ShowWinner(
-            winner,
-            Math.Min(battle.Round, goal?.LastRound ?? battle.Round),
-            battle.End,
-            protectedName,
-            goal?.LastRound ?? 0,
-            winner == Side.Villagers ? files.Goal?.WonText : null);
+        int rounds = Math.Min(battle.Round, goal?.LastRound ?? battle.Round);
+        string? more = winner == Side.Villagers ? files.Goal?.WonText : null;
+        BattleEnd end = battle.End;
+        int lastRound = goal?.LastRound ?? 0;
+        EndBattle(winner, isLast => Flow.ShowWinner(winner, rounds, end, protectedName, lastRound, more, isLast));
     }
 
     /// <summary>Escape goes back in the battle first, and pauses only when there is nothing to go back from.</summary>
@@ -421,6 +474,7 @@ internal sealed class TurnedEarthGame : Game
             GetPainters().Dispose();
             painters = newPainters;
             files = newFiles;
+            savedRound = 0;
             Flow.BattleTitle = files.Title;
             Effects = new BattleEffects(files);
             Desk = recorded is null ? Desk.ContinueWith(files) : BeginBattle(isComputerPlaying: false, arePlansShown: false);
@@ -443,12 +497,16 @@ internal sealed class TurnedEarthGame : Game
         whitePixel.SetPixel(0, 0, Color.White);
         SpriteSheet white = new(graphics.CreateTexture(whitePixel), pixelsPerUnit: 1f);
         Font hudFont = Font.Load(data, newFiles.Hud.Font, graphics);
+        Font talkFont = Font.Load(data, newFiles.Story.Box.Font, graphics);
 
         return new Painters(
             white,
             new BattlePicture(data, newFiles, graphics),
             new HudPainter(newFiles.Hud, new HudLayout(newFiles.Hud), white, hudFont),
-            new MenuPainter(newFiles.Menus.Style, Font.Load(data, newFiles.Menus.Style.Font, graphics), graphics));
+            new MenuPainter(newFiles.Menus.Style, Font.Load(data, newFiles.Menus.Style.Font, graphics), graphics),
+            talkFont,
+            new ConversationPainter(newFiles.Story.Box, talkFont, graphics),
+            new SoundPlayer(data, newFiles.Sounds, GetDevices().Mixer));
     }
 
     private GameDevices GetDevices()
@@ -462,7 +520,8 @@ internal sealed class TurnedEarthGame : Game
     }
 
     /// <summary>What draws the game. It exists only after loading.</summary>
-    private sealed record Painters(SpriteSheet White, BattlePicture Battle, HudPainter Hud, MenuPainter Menu)
+    private sealed record Painters(
+        SpriteSheet White, BattlePicture Battle, HudPainter Hud, MenuPainter Menu, Font TalkFont, ConversationPainter Talk, SoundPlayer Sounds)
         : IDisposable
     {
         public void Dispose()
@@ -470,6 +529,7 @@ internal sealed class TurnedEarthGame : Game
             White.Texture.Dispose();
             Battle.Dispose();
             Menu.Dispose();
+            Talk.Dispose();
         }
     }
 }

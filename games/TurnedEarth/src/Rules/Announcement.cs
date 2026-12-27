@@ -1,10 +1,13 @@
 // 261227_code
 // 261227_documentation
+using System.Text.Json.Serialization;
+using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Grid;
 
 namespace Shvlchck.Games.TurnedEarth.Rules;
 
 /// <summary>What the badger can announce.</summary>
+[JsonConverter(typeof(DataEnumConverter<AnnouncedDeed>))]
 internal enum AnnouncedDeed : byte
 {
     /// <summary>It has announced nothing.</summary>

@@ -64,6 +64,91 @@ public sealed class GameFlowTests
         Assert.Equal((GameScreen.Paused, "The computer plays: normal"), (flow.Screen, flow.GetNote()));
     }
 
+    [Fact]
+    public void TheTitleOffersOnlyWhatThereIs()
+    {
+        GameFlow flow = Create(TestFiles.Game.Menus);
+        flow.ShowTitle();
+        Assert.Equal(
+            [MenuAction.NewGame, MenuAction.Settings, MenuAction.Licenses, MenuAction.Quit],
+            flow.Menu!.Screen.Items.Select(item => item.Action!.Value));
+
+        flow.CanContinue = true;
+        flow.WonBattles = ["The orchard"];
+        flow.ShowTitle();
+
+        Assert.Equal(
+            [MenuAction.ContinueSaved, MenuAction.NewGame, MenuAction.Battles, MenuAction.Settings, MenuAction.Licenses, MenuAction.Quit],
+            flow.Menu!.Screen.Items.Select(item => item.Action!.Value));
+    }
+
+    [Fact]
+    public void AWonBattleIsChosenByItsLineAndBackLeadsToWhereThePlayerCameFrom()
+    {
+        GameFlow flow = Create(TestFiles.Game.Menus);
+        flow.WonBattles = ["The orchard", "The mill"];
+        flow.Step(new MenuInput { IsPausePressed = true });
+
+        // Choosing a battle is the fourth line of the pause menu.
+        Press(flow, downPresses: 3);
+        Assert.Equal(GameScreen.Battles, flow.Screen);
+        flow.Step(new MenuInput { IsBackPressed = true });
+        Assert.Equal(GameScreen.Paused, flow.Screen);
+        Press(flow, downPresses: 3);
+        Press(flow, downPresses: 1);
+
+        Assert.Equal((1, GameScreen.Playing), (flow.ChosenBattle!.Value, flow.Screen));
+    }
+
+    [Fact]
+    public void CalmEffectsAreSwitchedInTheSettings()
+    {
+        GameFlow flow = Create(TestFiles.Game.Menus);
+        flow.ShowTitle();
+        Press(flow, downPresses: 1);
+        Assert.Equal(GameScreen.Settings, flow.Screen);
+        Assert.Equal(TestFiles.Game.Menus.Style.Off, flow.Menu!.Screen.Items[2].Value);
+
+        Press(flow, downPresses: 2);
+
+        Assert.True(flow.IsCalm);
+        Assert.Equal((2, TestFiles.Game.Menus.Style.On), (flow.Menu!.SelectedIndex, flow.Menu.Screen.Items[2].Value));
+    }
+
+    [Fact]
+    public void TheStoryCanBeBegunOnEachLevel()
+    {
+        GameFlow flow = Create(TestFiles.Game.Menus);
+        flow.ShowTitle();
+        Press(flow, downPresses: 0);
+        Assert.Equal(GameScreen.Difficulty, flow.Screen);
+
+        // The level in use is selected, which is normal.
+        Press(flow, downPresses: 1);
+
+        Assert.Equal((true, ComputerLevel.Hard, GameScreen.Playing), (flow.IsNewGameRequested, flow.Level, flow.Screen));
+    }
+
+    [Fact]
+    public void TheLastVictoryOfTheStoryShowsTheEnd()
+    {
+        GameFlow flow = Create(TestFiles.Game.Menus);
+
+        flow.ShowWinner(Side.Villagers, 4, isLast: true);
+
+        Assert.Equal((GameScreen.Ending, "The End"), (flow.Screen, flow.Menu?.Screen.Heading));
+    }
+
+    private static void Press(GameFlow flow, int downPresses)
+    {
+        for (int press = 0; press < downPresses; press++)
+        {
+            flow.Step(new MenuInput { IsDownPressed = true });
+        }
+
+        flow.Step(new MenuInput { IsSelectPressed = true });
+    }
+
     private static GameFlow Create(MenusFile menus)
     {
         using GameData data = GameData.OpenFolder(TestFiles.GameFolder);

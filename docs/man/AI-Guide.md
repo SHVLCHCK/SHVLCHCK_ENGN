@@ -901,7 +901,7 @@ internal sealed class MenuGame : Game
 
 ### A list that scrolls
 
-A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
+A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. For the mouse, `FindLine` says which line is at a place in the picture, and `Select` selects it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/bag-game/bag.json -->
 ```json
@@ -1493,6 +1493,7 @@ talkPainter!.Draw(frame, talk);
 
 - The box needs a font in the constructor of the game, to know where lines end. `Font.Load(data, style.Font, graphics: null)` gives one that can only measure.
 - The look of the box is a `ConversationStyle` in a data file. Copy the one in `village-game/village.json`.
+- For the mouse, give `ConversationInput` also `IsClickPressed`, `HasMouseMoved`, `Pointer` and `ScreenSize`. Then a click goes on, and moving and clicking choose an answer.
 - `HasNewWords` is true in steps in which the speaker could be heard. `ReportState` adds what is said to the state report.
 
 ### Save the game
@@ -1525,7 +1526,7 @@ slots.Save(0, memory, place);
 - Walkers have a box, and no other shape. There is no jumping over a gap, no floor above another one, and no ground that slows somebody down.
 - A way finder has one goal, and every tile takes equally long. It does not avoid water, enemies or other walkers.
 - `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
-- Conversations have no pictures of faces, no voices, no words in another color and no numbers in a text. The box is at the lower edge, and the mouse cannot choose an answer.
+- Conversations have no pictures of faces, no voices, no words in another color and no numbers in a text. The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
 - What somebody carries, quests, fights and enemies are not in the engine. `games/DeepSett` has them in its own folders.
 

@@ -30,6 +30,34 @@ internal sealed class SideNotes
     /// </summary>
     public IEnumerable<GridPlace> LastPlaces => lastPlaces.Values;
 
+    /// <summary>The round in which each tile was last seen, for saving.</summary>
+    public IReadOnlyList<int> LastSeenInRounds => lastSeenInRound;
+
+    /// <summary>Where each of the others was last seen, by their numbers, for saving.</summary>
+    public IReadOnlyDictionary<int, GridPlace> LastPlacesByNumber => lastPlaces;
+
+    /// <summary>Takes over what was saved, instead of what it has written down.</summary>
+    /// <exception cref="ArgumentException">Thrown when it was saved for another map.</exception>
+    public void Restore(IReadOnlyList<int> rounds, IEnumerable<KeyValuePair<int, GridPlace>> places)
+    {
+        if (rounds.Count != lastSeenInRound.Length)
+        {
+            throw new ArgumentException("The notes were saved for another map.", nameof(rounds));
+        }
+
+        for (int tile = 0; tile < rounds.Count; tile++)
+        {
+            lastSeenInRound[tile] = rounds[tile];
+        }
+
+        lastPlaces.Clear();
+
+        foreach ((int number, GridPlace place) in places)
+        {
+            lastPlaces[number] = place;
+        }
+    }
+
     /// <summary>Gives the round in which the side last saw a tile, or 0 when it never has.</summary>
     public int GetLastSeenInRound(GridPlace tile)
     {

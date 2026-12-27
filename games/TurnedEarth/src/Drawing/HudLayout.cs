@@ -44,16 +44,24 @@ internal sealed class HudLayout(HudFile hud)
     /// <returns>What the button does, or null when there is none.</returns>
     public HudAction? FindButton(Vector2 mouse, ScreenSize screen)
     {
-        Vector2 place = GetFit(screen).FromScreen(mouse);
-
         foreach ((HudAction action, HudButton button) in Buttons)
         {
-            if (place.X >= button.X && place.X < button.X + button.Width && place.Y >= button.Y && place.Y < button.Y + button.Height)
+            if (IsOnButton(button, mouse, screen))
             {
                 return action;
             }
         }
 
         return null;
+    }
+
+    /// <summary>Says whether the mouse is on a button.</summary>
+    /// <param name="button">The button.</param>
+    /// <param name="mouse">Where the mouse is, in pixels from the top left.</param>
+    /// <param name="screen">The size of the picture.</param>
+    public bool IsOnButton(HudButton button, Vector2 mouse, ScreenSize screen)
+    {
+        Vector2 place = GetFit(screen).FromScreen(mouse);
+        return place.X >= button.X && place.X < button.X + button.Width && place.Y >= button.Y && place.Y < button.Y + button.Height;
     }
 }

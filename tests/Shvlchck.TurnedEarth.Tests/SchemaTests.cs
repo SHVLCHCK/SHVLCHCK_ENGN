@@ -28,6 +28,8 @@ public sealed class SchemaTests
             (PiecesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pieces.schema.json"),
             (PlanningFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/planning.schema.json"),
             (PointingFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pointing.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/sounds.schema.json"),
+            (StoryFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/story.schema.json"),
             (ThingPicturesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/things.schema.json"),
             (WatchingFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/watching.schema.json"));
     }

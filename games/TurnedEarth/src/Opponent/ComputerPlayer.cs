@@ -11,8 +11,8 @@ internal sealed class ComputerPlayer : ITurnLeader
 {
     private readonly JudgeSettings judgeSettings;
     private readonly int situationsPerStep;
-    private readonly RandomNumbers random;
     private readonly SideNotes notes;
+    private RandomNumbers random;
     private ComputerTurn? turn;
     private int stepsLeft;
 
@@ -30,6 +30,15 @@ internal sealed class ComputerPlayer : ITurnLeader
     }
 
     public Side Side { get; }
+
+    /// <summary>What it has seen, for saving a battle.</summary>
+    public SideNotes Notes => notes;
+
+    /// <summary>Uses other random numbers from its next turn on, so that a battle that was saved goes on the same way.</summary>
+    public void UseRandom(RandomNumbers numbers)
+    {
+        random = numbers;
+    }
 
     /// <summary>True when the whole turn is thought through.</summary>
     public bool IsReady => turn is { IsDone: true } && stepsLeft <= 0;

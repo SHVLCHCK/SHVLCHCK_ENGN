@@ -4,7 +4,7 @@
 
 </div>
 
-A small turn-based strategy game that is not finished yet. So far there are [three battles](#the-three-battles) in plain colored shapes, and you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). There is no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
+A small turn-based strategy game that is not finished yet. It has a story in [three battles](#the-three-battles), in which you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). There is no music yet. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
 
 ## Start the game
 
@@ -32,17 +32,31 @@ The game is made for the mouse, and the keyboard and a gamepad can do everything
 | Skip to the end of the raiders' turn | **Skip** | E | Top button |
 | Show what happened in the raiders' turn, or hide it again | **What happened** | H | Back button |
 | Move the view | Go to the edge of the window | W, A, S and D | Right stick |
+| Go on in a conversation | Left button | Enter or Space | Bottom button |
+| Skip a whole conversation | Right button, or **Skip** | Escape or Backspace | Right face button |
 | Pause | | P, or Escape when nothing is left to undo | Start button |
 | Read the data files again | | F5 | |
 | Lead the raiders too, or give them back to the computer | | F6 | |
 | Show the best three plans of the computer | | F7 | |
 | Begin the battle against the badger, or leave it again | | F8 | |
 
-The game also pauses when you switch to another window. The pause menu can begin the battle again, change how well the computer plays, switch to full screen, go to the next battle and show the licenses. F5, F6, F7 and F8 are for making the game and do nothing in an exported one. F7 also tells what is hidden.
+The game also pauses when you switch to another window. The pause menu can begin the battle again, change how well the computer plays, choose a battle that you have won, open the settings, go back to the title and show the licenses. F5, F6, F7 and F8 are for making the game and do nothing in an exported one. F7 also tells what is hidden.
+
+## The story, the menus and saving
+
+The game begins at its title. **New game** asks how well the computer plays and begins with the orchard. Before and after each battle the villagers talk. Every conversation can be skipped, and the story ends after the burrow.
+
+**Continue** goes on where you left off. The game saves by itself: which battles you have won, and the whole battle at the start of each round. So when you quit in the middle of a round, you begin that round again. It saves the level too, and a battle keeps the people that it began with. **Choose a battle** plays a battle that you have won once more. It does not take away what you have won.
+
+**Settings** has the volume of the sounds, full screen and **Calm effects**. Calm effects stop flames from flickering and the view from flashing and shaking, and they thin out what drifts.
+
+In the first battle, the game says one sentence about each rule when you first use it.
+
+What is saved lies in your own folder: `progress.json` and `saved-battle.json`. A damaged file never stops the game. It only forgets what it held.
 
 ## The three battles
 
-The game begins with the orchard. After a victory, **Next battle** goes on, and the pause menu can do that at any time. The panel at the upper left says what the goal is and which round it is. **A battle is lost when the heroine is out**, when it is not done after its last round, or when all villagers are out.
+The story begins with the orchard. After a victory, **Next battle** goes on. The panel at the upper left says what the goal is and which round it is. **A battle is lost when the heroine is out**, when it is not done after its last round, or when all villagers are out.
 
 | Battle | What it is like | How you win | Rounds |
 |---|---|---|---|
@@ -224,6 +238,16 @@ Everything is in [`effects.json`](../src/data/effects.json). Change it, save it 
 | Change how it flies | `speed` to the sides, `upwardSpeed` and `gravity`. The heap is there when `throw` lands |
 | More or fewer fireflies | `perSecond` under `mill` in `drifts`, for 100 tiles |
 | Turn off everything that flies | `mostAtOnce` of 0 |
+
+## Change what is said and heard
+
+What the villagers say is in [`data/conversations`](../src/data/conversations), two files for each battle. [`story.json`](../src/data/story.json) says which belong to which battle, what the box looks like, where the **Skip** button is, and the sentence for each rule.
+
+The sounds are described as notes and noise in [`src/sounds`](../src/sounds), and a command makes the files of them. [`sounds.json`](../src/data/sounds/sounds.json) says which sound is heard when, how loud it is, and how deep or high each villager talks. After changing a description, run this in the folder of the repository:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/TurnedEarth
+```
 
 ## Change the game
 

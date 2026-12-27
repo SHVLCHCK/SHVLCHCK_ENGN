@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Diagnostics.CodeAnalysis;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -90,7 +90,7 @@ public sealed class ConversationBox
         ScrollingText before = Text;
         int lettersBefore = before.LettersShown;
 
-        if (!input.IsGoOnPressed)
+        if (!input.IsGoOnPressed && !input.IsClickPressed)
         {
             Text.Step();
         }
@@ -128,8 +128,17 @@ public sealed class ConversationBox
         stepsUntilChoosing = Math.Max(0, stepsUntilChoosing - 1);
         int steps = (input.IsDownPressed ? 1 : 0) - (input.IsUpPressed ? 1 : 0);
         SelectedChoice = (SelectedChoice + steps + Choices.Count) % Choices.Count;
+        int? pointed = ConversationLayout.FindChoice(style, Choices.Count, input);
 
-        if (input.IsGoOnPressed && stepsUntilChoosing == 0)
+        if (pointed is int row && (input.HasMouseMoved || input.IsClickPressed))
+        {
+            SelectedChoice = row;
+        }
+
+        // A click beside the choices does nothing, so that nobody chooses by accident.
+        bool isChoosing = input.IsGoOnPressed || (input.IsClickPressed && pointed is not null);
+
+        if (isChoosing && stepsUntilChoosing == 0)
         {
             conversation.Choose(SelectedChoice);
             ShowLine();

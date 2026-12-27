@@ -454,6 +454,43 @@ internal sealed class Battle
         return next;
     }
 
+    /// <summary>
+    /// Only for reading a saved battle: makes this one, which has just begun, into the one that was saved. The caller has checked that
+    /// everything fits the map.
+    /// </summary>
+    internal void Restore(SavedSituation saved)
+    {
+        Turn = saved.Turn;
+        Round = saved.Round;
+        GrainLeft = saved.GrainLeft;
+        Announced = saved.Announced;
+        LastDeed = saved.LastDeed;
+        Cloud = saved.Cloud;
+        saved.Pieces.CopyTo(pieces);
+        saved.Earth.CopyTo(earth);
+        saved.ClosedHoles.CopyTo(isHoleClosed);
+
+        for (int side = 0; side < SideCount; side++)
+        {
+            for (int tile = 0; tile < earth.Length; tile++)
+            {
+                memories[side].Remember(tile, saved.Memories[side][tile]);
+            }
+
+            hasToLook[side] = false;
+        }
+
+        Array.Fill(standing, (short)Nobody);
+
+        for (int piece = 0; piece < pieces.Length; piece++)
+        {
+            if (pieces[piece].IsHere)
+            {
+                Occupy(piece, piece);
+            }
+        }
+    }
+
     /// <summary>Only for the rules: puts somebody somewhere, and remembers that they went there.</summary>
     internal void Go(int piece, GridPlace place)
     {

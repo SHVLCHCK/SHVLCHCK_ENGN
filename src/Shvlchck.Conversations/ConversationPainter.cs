@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -46,7 +46,7 @@ public sealed class ConversationPainter : IDisposable
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(box);
         DesignFit fit = DesignFit.Create(style.DesignWidth, style.DesignHeight, frame.ScreenSize);
-        MenuBox panel = FindPanel();
+        MenuBox panel = ConversationLayout.FindPanel(style);
         boxes.Draw(frame, fit, panel, style.Panel);
         float textLeft = panel.Left + style.Margin;
         float top = panel.Top + style.Margin;
@@ -64,7 +64,7 @@ public sealed class ConversationPainter : IDisposable
 
         if (box.Choices.Count > 0)
         {
-            DrawChoices(frame, fit, box, panel);
+            DrawChoices(frame, fit, box);
         }
         else if (box.IsGoOnSignVisible)
         {
@@ -72,23 +72,14 @@ public sealed class ConversationPainter : IDisposable
         }
     }
 
-    /// <summary>Finds the box with the text, which always has the same size.</summary>
-    private MenuBox FindPanel()
-    {
-        float height = (2f * style.Margin) + style.Name.LineHeight + (style.VisibleLines * style.Text.LineHeight);
-        return new MenuBox((style.DesignWidth - style.Width) / 2f, style.DesignHeight - style.SpaceBelow - height, style.Width, height);
-    }
-
-    private void DrawChoices(Frame frame, in DesignFit fit, ConversationBox box, in MenuBox textPanel)
+    private void DrawChoices(Frame frame, in DesignFit fit, ConversationBox box)
     {
         ChoicesStyle choices = style.Choices;
-        float height = (2f * style.Margin) + (box.Choices.Count * choices.RowHeight);
-        MenuBox panel = new(textPanel.Right - choices.Width, textPanel.Top - choices.SpaceBelow - height, choices.Width, height);
-        boxes.Draw(frame, fit, panel, style.Panel);
+        boxes.Draw(frame, fit, ConversationLayout.FindChoicesPanel(style, box.Choices.Count), style.Panel);
 
         for (int index = 0; index < box.Choices.Count; index++)
         {
-            MenuBox row = new(panel.Left, panel.Top + style.Margin + (index * choices.RowHeight), panel.Width, choices.RowHeight);
+            MenuBox row = ConversationLayout.FindChoiceRow(style, box.Choices.Count, index);
             bool isSelected = index == box.SelectedChoice;
 
             if (isSelected)

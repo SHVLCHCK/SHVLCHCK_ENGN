@@ -69,7 +69,14 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
             ("title", title), ("side", side), ("round", Math.Min(view.Round, rules.LastRound)), ("last", rules.LastRound), ("goal", goalText));
     }
 
-    /// <summary>Draws a message to whoever changes the data files.</summary>
+    /// <summary>Draws a button that does not belong to the battle, such as the one that skips a conversation.</summary>
+    public void DrawExtraButton(Frame frame, HudButton button, Vector2? mouse)
+    {
+        bool isPointed = mouse is Vector2 pointer && layout.IsOnButton(button, pointer, frame.ScreenSize);
+        DrawButton(frame, button, button.Text, isPointed, isUseful: true);
+    }
+
+    /// <summary>Draws a message, such as a sentence about a rule or one to whoever changes the data files.</summary>
     public void DrawNotice(Frame frame, string text)
     {
         // The message can have characters of a file that the font does not have.

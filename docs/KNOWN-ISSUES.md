@@ -134,10 +134,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, three battles and no sound.
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, three battles and no music.
 - The lanterns shine through walls. The light of the three battles was judged only on saved pictures so far.
-- Flashes, flickering and shaking can be turned off only in the code, or in `lighting.json` and `effects.json`. Step 61 adds a setting.
-- The effects were judged only on saved pictures so far. When the badger bursts up, the flash covers the first moment of the flying earth.
+- Nobody has listened to its sounds or read its conversations in the game yet. They were written and made without hearing them.
+- The effects were judged only on saved pictures so far.
 - People are two tiles tall. When two stand one above the other, the front one covers most of the other.
 - The hearts are small, and the hearts of somebody who stands behind others can lie on their heads.
 - Raiders appear on a hole without climbing out, and a ditch is there as soon as the digging begins.
@@ -147,7 +147,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - It is a test for the engine, so its battles are balanced only roughly. In a quick look at 50 battles of each between two computers, the villagers won 82 of 100 in the orchard and in the burrow, and 94 in the mill. So the mill is probably too easy.
 - The computer opponent does not think of the player digging in its way, and it looks no farther than one answer of the player. Without anybody in sight, its raiders often arrive one after the other.
 - The giant honey badger is not very dangerous. It sometimes digs itself in on the same spot again and again.
-- Every battle can be begun from the pause menu, and nothing is remembered. Step 61 will keep what was won.
+- A battle is saved at the start of each round, so what was done in a round is lost when the game is closed in it. The list of what happened in the raiders’ turn is not saved.
 - A level that is chosen after somebody has acted changes who comes only when the battle begins again.
 - When only a few are left on both sides, the raiders sometimes keep their distance until round 12. After that everybody dares more in every round.
 - The level that is chosen in the pause menu is forgotten when the game closes. `planning.json` has the level that it starts with.

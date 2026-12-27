@@ -1,5 +1,7 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
+using System.Numerics;
+
 namespace Shvlchck.Menus;
 
 /// <summary>
@@ -9,7 +11,7 @@ namespace Shvlchck.Menus;
 /// <remarks>
 /// A menu whose lines are always the same is a <see cref="Menu{TAction}"/>. This is for lines that the game knows only while it runs, such
 /// as what a hero carries. It scrolls only as far as it must to keep the selected line in view. <see cref="ScrollingListPainter"/> draws
-/// it. The mouse cannot choose a line.
+/// it. For the mouse, <see cref="FindLine"/> says which line is below it, and <see cref="Select"/> selects that one.
 /// </remarks>
 public sealed class ScrollingList
 {
@@ -55,6 +57,45 @@ public sealed class ScrollingList
 
         Selected = (((Selected + lines) % Count) + Count) % Count;
         ScrollToSelected();
+    }
+
+    /// <summary>Selects a line, such as the one that the mouse points at.</summary>
+    /// <param name="line">Its number, where 0 is the first one.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when there is no such line.</exception>
+    public void Select(int line)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(line);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, Count);
+        Selected = line;
+        ScrollToSelected();
+    }
+
+    /// <summary>
+    /// Finds the line below the mouse, as <see cref="ScrollingListPainter"/> draws the list. On a row it is that line. On the bar at the
+    /// right edge it is the line that is as far down the whole list as the mouse is down the bar, so that a click there jumps there.
+    /// </summary>
+    /// <param name="place">Where the mouse is, from the top left corner of the list, in the unit of the design size.</param>
+    /// <param name="width">The width of the list with its bar, as given to <see cref="ScrollingListPainter.Draw"/>.</param>
+    /// <param name="style">The sizes of the rows and the bar.</param>
+    /// <returns>The number of the line, or null when the mouse is not on a line or the bar.</returns>
+    public int? FindLine(Vector2 place, float width, ScrollingListStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        float height = VisibleLines * style.RowHeight;
+
+        if (Count == 0 || place.X < 0f || place.X >= width || place.Y < 0f || place.Y >= height)
+        {
+            return null;
+        }
+
+        // The bar is only there when the list is longer than what shows.
+        if (place.X >= width - style.BarWidth && (HasMoreAbove || HasMoreBelow))
+        {
+            return Math.Min((int)(place.Y / height * Count), Count - 1);
+        }
+
+        int row = (int)(place.Y / style.RowHeight);
+        return place.X < width - (2f * style.BarWidth) && row < ShownCount ? FirstVisible + row : null;
     }
 
     /// <summary>Changes how many lines there are, such as after one was removed. The same number stays selected when it can.</summary>

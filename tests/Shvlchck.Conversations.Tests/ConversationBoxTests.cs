@@ -1,6 +1,8 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
+using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Menus;
 using static Shvlchck.Conversations.Tests.TestConversations;
 
 namespace Shvlchck.Conversations.Tests;
@@ -135,6 +137,62 @@ public sealed class ConversationBoxTests
         Assert.Contains("So?", json, StringComparison.Ordinal);
         Assert.Contains("Second", json, StringComparison.Ordinal);
         Assert.Single(json.Split("\"isSelected\": true").Skip(1));
+    }
+
+    [Fact]
+    public void AClickDoesWhatTheButtonDoes()
+    {
+        ConversationBox box = Open(Create("hello", ("hello", Say("end", "Good morning!", "Goodbye."))));
+
+        box.Step(new ConversationInput(IsGoOnPressed: false) { IsClickPressed = true });
+
+        Assert.Equal("Good morning!", box.Text.GetVisibleLine(0));
+    }
+
+    [Fact]
+    public void TheMouseSelectsAChoiceAndAClickChoosesIt()
+    {
+        ConversationBox box = Open(Question);
+        box.Step(GoOn);
+        Wait(box, Style.Typing.SecondsBeforeChoosing);
+
+        box.Step(Mouse(PlaceOfChoice(1), isClick: false));
+        Assert.Equal(1, box.SelectedChoice);
+
+        box.Step(Mouse(PlaceOfChoice(1), isClick: true));
+        box.Step(GoOn);
+        Assert.Equal("You chose the second.", box.Text.GetVisibleLine(0));
+    }
+
+    [Fact]
+    public void AClickBesideTheChoicesChoosesNothingAndAMouseThatRestsSelectsNothing()
+    {
+        ConversationBox box = Open(Question);
+        box.Step(GoOn);
+        Wait(box, Style.Typing.SecondsBeforeChoosing);
+        box.Step(Down);
+
+        box.Step(new ConversationInput(IsGoOnPressed: false) { Pointer = PlaceOfChoice(2), ScreenSize = Screen });
+        box.Step(Mouse(new Vector2(5f, 5f), isClick: true));
+
+        Assert.Equal((1, 3), (box.SelectedChoice, box.Choices.Count));
+    }
+
+    private static readonly ScreenSize Screen = new(1280, 720);
+
+    private static Vector2 PlaceOfChoice(int index)
+    {
+        // The same places that the painter draws to, in a window of the size that the box was designed for.
+        MenuBox row = ConversationLayout.FindChoiceRow(Style, count: 3, index);
+        return row.Center;
+    }
+
+    private static ConversationInput Mouse(Vector2 place, bool isClick)
+    {
+        return new ConversationInput(IsGoOnPressed: false)
+        {
+            Pointer = place, ScreenSize = Screen, HasMouseMoved = true, IsClickPressed = isClick,
+        };
     }
 
     private static ConversationBox Open(ConversationFile file)

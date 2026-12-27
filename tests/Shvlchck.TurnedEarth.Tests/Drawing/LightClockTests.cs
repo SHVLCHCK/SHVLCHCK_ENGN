@@ -98,7 +98,7 @@ public sealed class LightClockTests
     [Fact]
     public void ThePauseStopsTheFlames()
     {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, battleName: null));
         game.Play("wait 10 steps\npress pause");
         double seconds = game.Game.Light.Seconds;
         Assert.True(seconds > 0);

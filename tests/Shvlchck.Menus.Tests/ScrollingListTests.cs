@@ -1,10 +1,79 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
+using System.Numerics;
+using Shvlchck.Core;
+
 namespace Shvlchck.Menus.Tests;
 
 /// <summary>A list that can be longer than the screen.</summary>
 public sealed class ScrollingListTests
 {
+    private static readonly ScrollingListStyle Style = new()
+    {
+        VisibleLines = 3,
+        RowHeight = 40f,
+        RowMargin = 10f,
+        BarWidth = 10f,
+        Text = new TextStyle { LineHeight = 30f, Color = Color.White },
+        SelectedColor = Color.Black,
+        SelectedRowColor = Color.White,
+        BarColor = Color.White,
+        BarThumbColor = Color.Black,
+    };
+
+    [Fact]
+    public void TheMouseFindsTheLineBelowItAlsoInAScrolledList()
+    {
+        ScrollingList list = new(visibleLines: 3, count: 10);
+        list.Select(5);
+
+        int? line = list.FindLine(new Vector2(50f, 45f), width: 200f, Style);
+
+        Assert.Equal(4, line);
+        list.Select(line!.Value);
+        Assert.Equal((4, 3), (list.Selected, list.FirstVisible));
+    }
+
+    [Fact]
+    public void AClickOnTheBarJumpsAsFarDownTheList()
+    {
+        ScrollingList list = new(visibleLines: 3, count: 10);
+
+        int? line = list.FindLine(new Vector2(195f, 90f), width: 200f, Style);
+
+        Assert.Equal(7, line);
+    }
+
+    [Theory]
+    [InlineData(-1f, 10f)]
+    [InlineData(50f, -1f)]
+    [InlineData(50f, 121f)]
+    [InlineData(200f, 10f)]
+    [InlineData(185f, 10f)]
+    public void TheMouseBesideTheListFindsNothing(float x, float y)
+    {
+        ScrollingList list = new(visibleLines: 3, count: 10);
+
+        Assert.Null(list.FindLine(new Vector2(x, y), width: 200f, Style));
+    }
+
+    [Fact]
+    public void AShortListHasNoBarAndNoLineBelowItsLast()
+    {
+        ScrollingList list = new(visibleLines: 3, count: 1);
+
+        Assert.Null(list.FindLine(new Vector2(50f, 45f), width: 200f, Style));
+        Assert.Null(list.FindLine(new Vector2(195f, 10f), width: 200f, Style));
+    }
+
+    [Fact]
+    public void ALineThatDoesNotExistCannotBeSelected()
+    {
+        ScrollingList list = new(visibleLines: 3, count: 2);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => list.Select(2));
+    }
+
     [Fact]
     public void AListThatFitsDoesNotScroll()
     {

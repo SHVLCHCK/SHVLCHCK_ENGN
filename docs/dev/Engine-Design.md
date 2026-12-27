@@ -2676,7 +2676,7 @@ Conversations, saved games and scrolling lists are in the engine since step 46, 
 
 `WayFinder` in `Shvlchck.TopDown` is not enough for this. It leads animals that walk freely to one goal, and every tile counts the same. It stays as it is, for games like Deep Sett.
 
-The mouse is already there: `InputState.MousePosition`, clicks as actions, and `Camera.ScreenToWorld`, which finds the place on the map. The wheel is missing and is not needed. Step 54 uses them for a whole battle. Two things in the engine cannot be used with the mouse yet: conversations and scrolling lists. Step 61 needs both.
+The mouse is already there: `InputState.MousePosition`, clicks as actions, and `Camera.ScreenToWorld`, which finds the place on the map. The wheel is missing and is not needed. Step 54 uses them for a whole battle. Two things in the engine cannot be used with the mouse yet: conversations and scrolling lists. Step 61 added both.
 
 ### What is in the data files of the strategy game
 
@@ -3271,7 +3271,7 @@ A screen with 60 pictures a second leaves 16.7. Pixel art needs no smooth edges,
 **In Turned Earth**
 
 - **`lighting.json` has all values,** for each place in battle and after a victory. **Where lamps stand is in `look.json`,** as the lanterns and windows among the decorations of each battle. `battles/*.json` know nothing of light.
-- **`LightClock` counts the time of the light** in the steps of the game and is not part of the battle. **Its `IsCalm` is the one switch for calm effects.** It stops flickering and flashes, since step 60c also shaking and most of what drifts, and is off until step 61 adds it to the settings. The game has it as `Light`.
+- **`LightClock` counts the time of the light** in the steps of the game and is not part of the battle. **Its `IsCalm` is the one switch for calm effects.** It stops flickering and flashes, since step 60c also shaking and most of what drifts, and since step 61 it is in the settings. The game has it as `Light`.
 - **`LightPainter` says how much something shines:** marks fully and without a halo, people by `peopleShine`, lanterns and windows with a halo. The last layer with effects is `DrawLayer.Flying`.
 - **Hidden areas have a brightness of their own,** `unknown`, and take no light. Areas seen before stay gray, also by night.
 - **A lamp is lit only when its tile was seen.** A test compares pictures with and without a hidden lantern.
@@ -3319,11 +3319,31 @@ Five games share one kind of particle, and every game can let its view shake. Th
 
 **What looks poor**
 
-- When the badger bursts up, the flash covers the first moment of the flying earth.
+- When the badger bursts up, the flash covered the first moment of the flying earth. Step 61 made it weaker and shorter.
 - Dust in the burrow is easy to miss, because it is small and slow.
 - Earth that she throws straight up or down in the picture is partly hidden behind her.
 
 **How it was checked:** on saved pictures and with tests. The particles of the four older games were counted in each step before and after, and are the same. **csb has not judged the effects yet.**
+
+### What step 61 settled
+
+Turned Earth can be played from its title to the end of its story, and can be quit and continued.
+
+**In the engine**
+
+- **Conversations take the mouse.** `ConversationInput` has `IsClickPressed`, `HasMouseMoved`, `Pointer` and `ScreenSize`. A click goes on, and moving and clicking choose an answer. Deep Sett gives none of these, so it behaves as before.
+- **`ScrollingList` has `FindLine` and `Select`** for the mouse. A click on its bar jumps.
+
+**In Turned Earth**
+
+- **`TurnedEarthGame.Story.cs` has the story:** title, conversations, saving and rule sentences. The game can still begin in a battle without them, which tests and the measuring program do.
+- **`story.json` and `sounds/sounds.json`** say what is said and heard. The sounds are made from `src/sounds` with the `sounds` command.
+- **Two files are saved:** `progress.json` (won battles, level, calm effects) and `saved-battle.json`, the battle at the start of a round with its format number. `Saving/BattleSnapshot.cs` turns a battle into it and back. **Something new that can change in a battle belongs in there too**, besides the places that `Battle` names.
+- **The computer's random numbers begin anew from a seed at the start of each round,** and the next seed follows from it. So a continued battle goes on exactly as without stopping, which tests show from every round.
+- **A damaged or unfitting save never stops the game.** The battle then begins from its start.
+- **Sounds follow the picture,** so nothing is heard that the villagers cannot see.
+
+**How it was checked:** with tests, an automatic player from the title to the closing scene, and saved pictures. **Nobody has heard the sounds yet.**
 
 ***
 
@@ -4192,8 +4212,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [60. Draw the battles](#step-60-draw-the-battles) | Done | Villagers, raiders and the badger in pixel art | Opus 5.6 | medium | |
 | [60b. Light the night](#step-60b-light-the-night) | Done | The mill by night with lanterns, and a mood for each battle | Opus 5.6 | high | Nez, three.js, godot |
 | [60c. Share the particles](#step-60c-share-the-particles) | Done | Flying earth, dust, fireflies, and a badger that shakes the ground | Opus 5.6 | medium | Monogame-Extended, Nez |
-| [61. Add the story, menus and sounds](#step-61-add-the-story-menus-and-sounds) | Next | A complete game | Sonnet 5.6 | medium | |
-| [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Waiting | Music for planning, danger and the badger | Sonnet 5.6 | low | |
+| [61. Add the story, menus and sounds](#step-61-add-the-story-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | medium | |
+| [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Next | Music for planning, danger and the badger | Sonnet 5.6 | low | |
 | [63. Move shared code into the engine and release](#step-63-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game with turns | Opus 5.6 | high | Nez, MLEM, godot |
 | [64. Drag the cards](#step-64-drag-the-cards) | Waiting | Plain cards on a 3D table. csb plays both sides | Opus 5.6 | high | godot, boardgame.io |
 | [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Waiting | A game against the computer | Opus 5.6 | high | boardgame.io |
@@ -5757,6 +5777,8 @@ Tests continue a battle from every round and get the same end as without stoppin
 Done when csb can start, play, quit, continue and finish on Windows. Put all conversations into a file for csb to read, and tell csb which sounds to listen for.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to play it and listen. `dotnet run --project games/TurnedEarth/src` starts it, and [What step 61 settled](#what-step-61-settled) says what later steps have to know.
+
 ### Step 62: Let the music follow the battle
 
 **Model:** `claude-sonnet-5-6`, because three finished games show how · **Effort:** low, because it is one song, one data file and code that exists
@@ -5766,7 +5788,7 @@ Do step 62 of the SHVLCHCK game engine: music for the strategy game.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" and "Rules for every step". The game is games/TurnedEarth.
 
-Play the song that comes with this step, with a calm state while the player plans, a tense one in the raiders' turn, one for the battle against the badger, and stingers for a battle won and lost. A data file says which state is which. Change state only when it changes, and do not jump to and fro when a turn is short. BattleDesk.IsWatching says when the raiders have their turn, which ends within a second when the player sees nothing or skips it. MusicPlayer in games/Roadworks/src/Playback and in games/DeepSett/src/Playback shows how. If there is no song, use a copy of one that the repository already has, and say so.
+Play the song that comes with this step, with a calm state while the player plans, a tense one in the raiders' turn, one for the battle against the badger, and stingers for a battle won and lost. A data file says which state is which. Add a music volume to the settings (`Settings` of menus.json, with `"setting": "musicVolume"`; the game already sets the volume of the mixer). The title and the conversations can be silent or play the calm state. Change state only when it changes, and do not jump to and fro when a turn is short. BattleDesk.IsWatching says when the raiders have their turn, which ends within a second when the player sees nothing or skips it. MusicPlayer in games/Roadworks/src/Playback and in games/DeepSett/src/Playback shows how. If there is no song, use a copy of one that the repository already has, and say so.
 
 Done when tests show which states and stingers a recorded battle asks for, and csb can hear it on Windows. Tell csb what to listen for.
 ```

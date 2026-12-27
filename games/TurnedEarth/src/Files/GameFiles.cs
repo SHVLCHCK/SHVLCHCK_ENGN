@@ -1,5 +1,6 @@
 // 261227_code
 // 261227_documentation
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Animating;
 using Shvlchck.Games.TurnedEarth.Opponent;
@@ -27,6 +28,15 @@ internal sealed record GameFiles(
     /// <summary>The name of the battle for the player.</summary>
     public required string Title { get; init; }
 
+    /// <summary>What is said before and after the battles.</summary>
+    public required StoryFile Story { get; init; }
+
+    /// <summary>The conversations that <see cref="Story"/> names, by their file.</summary>
+    public required IReadOnlyDictionary<string, ConversationFile> Conversations { get; init; }
+
+    /// <summary>The sounds.</summary>
+    public required SoundsFile Sounds { get; init; }
+
     /// <summary>The movements of everybody.</summary>
     public required FigureSheets Figures { get; init; }
 
@@ -46,7 +56,7 @@ internal sealed record GameFiles(
     /// <param name="data">The data of the game.</param>
     /// <param name="battleName">The file of the battle, or null for the first one in <c>battles.json</c>.</param>
     /// <param name="level">The level of the computer, which decides who is there, or null for the one in <c>planning.json</c>.</param>
-    /// <param name="before">What was read for the battle before, whose look, light, effects and movements stay, or null to read them too. Pictures take time.</param>
+    /// <param name="before">What was read for the battle before, whose look, light, effects, story, sounds and movements stay, or null to read them too. Pictures take time.</param>
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data, string? battleName = null, ComputerLevel? level = null, GameFiles? before = null)
     {
@@ -83,6 +93,12 @@ internal sealed record GameFiles(
             }
         }
 
+        StoryFile story = before?.Story ?? data.Read(StoryFile.FileName, StoryFile.Format);
+        ThrowIfWrong(StoryFile.FileName, story.FindMistakes(battles.Battles));
+        IReadOnlyDictionary<string, ConversationFile> conversations =
+            before?.Conversations ?? ConversationFile.LoadAll(data, story.ListConversations(), story.Box);
+        SoundsFile sounds = before?.Sounds ?? data.Read(SoundsFile.FileName, SoundsFile.Format);
+        ThrowIfWrong(SoundsFile.FileName, sounds.FindMistakes([.. everybody.Select(piece => piece.Key)]));
         battleName ??= battles.Battles[0];
         BattleFile battle = data.Read(battleName, BattleFile.Format);
 
@@ -99,6 +115,9 @@ internal sealed record GameFiles(
             data.Read(WatchingFile.FileName, WatchingFile.Format))
         {
             Battles = battles,
+            Story = story,
+            Conversations = conversations,
+            Sounds = sounds,
             BattleName = battleName,
             Title = battle.Title,
             Figures = before?.Figures ?? FigureSheets.Read(data, look, pieces),

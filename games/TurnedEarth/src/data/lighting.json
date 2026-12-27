@@ -24,5 +24,5 @@
     "lantern-light": { "color": "#ffbc5c", "strength": 0.9, "reach": 4.5, "heightForWidth": 0.75, "below": 0.9, "halo": 1, "flicker": 0.25, "changesPerSecond": 3 },
     "window-light": { "color": "#ffc870", "strength": 0.8, "reach": 3, "heightForWidth": 0.75, "below": 0.8, "halo": 0.6, "flicker": 0, "changesPerSecond": 1 }
   },
-  "burstFlash": { "color": "#ffe0b0", "strength": 0.35, "seconds": 0.35 }
+  "burstFlash": { "color": "#ffe0b0", "strength": 0.25, "seconds": 0.2 }
 }

@@ -23,8 +23,8 @@ internal sealed class BattleDesk
     private const Side ComputerSide = Side.Raiders;
 
     private readonly GameFiles files;
-    private readonly RandomNumbers random;
     private readonly HudLayout layout;
+    private RandomNumbers random;
     private readonly float figureTilesPerSecond;
     private readonly float secondsToShowSide;
     private readonly RecordedLeader? recordedLeader;
@@ -42,6 +42,15 @@ internal sealed class BattleDesk
     /// <param name="isComputerPlaying">False when a person leads both sides.</param>
     public BattleDesk(GameFiles files, RandomNumbers random, bool isComputerPlaying = true)
         : this(files, random, isComputerPlaying, new Battle(files.Battle), files.Battle.Pieces[0].Start, GetMiddle(files.Battle.Pieces[0].Start))
+    {
+    }
+
+    /// <summary>Goes on with a battle that was saved at the start of a round. The computer leads the raiders.</summary>
+    /// <param name="files">What it is played with.</param>
+    /// <param name="random">The random numbers of the computer from this round on.</param>
+    /// <param name="battle">The battle as it was saved.</param>
+    public BattleDesk(GameFiles files, RandomNumbers random, Battle battle)
+        : this(files, random, isComputerPlaying: true, battle, FindFirstPlace(files, battle), GetMiddle(FindFirstPlace(files, battle)))
     {
     }
 
@@ -138,6 +147,13 @@ internal sealed class BattleDesk
         GridPlace pointedTile = Pointer.Tile ?? new GridPlace((int)View.Center.X, (int)View.Center.Y);
         Battle battle = Commander.Battle.ContinueWith(newFiles.Battle);
         return new BattleDesk(newFiles, random, isComputerPlaying, battle, pointedTile, View.Center) { Level = Level, ArePlansShown = ArePlansShown };
+    }
+
+    /// <summary>Uses random numbers that begin anew from a seed, so that a saved battle goes on as it would have.</summary>
+    public void SeedComputer(int seed)
+    {
+        random = new RandomNumbers(seed);
+        Computer?.UseRandom(random);
     }
 
     /// <summary>Lets one person lead both sides, or gives the raiders back to the computer. Its turn then begins with thinking.</summary>
@@ -323,6 +339,20 @@ internal sealed class BattleDesk
                 return;
             }
         }
+    }
+
+    /// <summary>Gives where to begin to look: somebody of the villagers who is still there.</summary>
+    private static GridPlace FindFirstPlace(GameFiles files, Battle battle)
+    {
+        for (int piece = 0; piece < battle.PieceCount; piece++)
+        {
+            if (battle.GetSide(piece) == Side.Villagers && battle.GetPiece(piece).IsHere)
+            {
+                return battle.GetPiece(piece).Place;
+            }
+        }
+
+        return files.Battle.Pieces[0].Start;
     }
 
     private static Vector2 GetMiddle(GridPlace tile)

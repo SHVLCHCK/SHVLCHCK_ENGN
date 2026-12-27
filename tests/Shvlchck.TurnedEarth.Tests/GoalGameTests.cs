@@ -37,24 +37,9 @@ public sealed class GoalGameTests
         """;
 
     [Fact]
-    public void TheMenuGoesThroughTheThreeBattlesAndBackToTheFirst()
-    {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
-        List<string> titles = [game.Game.Flow.BattleTitle];
-
-        for (int count = 0; count < 3; count++)
-        {
-            GoToNextBattle(game);
-            titles.Add(game.Game.Flow.BattleTitle);
-        }
-
-        Assert.Equal(["The orchard", "The mill", "The burrow", "The orchard"], titles);
-    }
-
-    [Fact]
     public void ALevelChosenBeforeAnybodyActsChangesWhoComes()
     {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, battleName: null));
         int onNormal = CountRaiders(game);
 
         game.Play("press pause\npress menu-down\npress menu-down\npress menu-select\npress pause\nwait 1 step");
@@ -66,7 +51,7 @@ public sealed class GoalGameTests
     [Fact]
     public void ALevelChosenInTheMiddleChangesWhoComesWhenTheBattleBeginsAgain()
     {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, battleName: null));
         int onNormal = CountRaiders(game);
         game.Play("press next\npress finish");
 
@@ -110,8 +95,7 @@ public sealed class GoalGameTests
     [Fact]
     public void TheGoalAndTheRoundsAreWrittenAndReported()
     {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
-        GoToNextBattle(game);
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, "battles/mill.json"));
         BattleDesk desk = game.Game.Desk;
 
         string panel = HudPainter.DescribeTurn(TestFiles.Game.Hud, desk.Commander.View, desk.Title, desk.Goal);
@@ -130,11 +114,6 @@ public sealed class GoalGameTests
         using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, battleName: null, recorded));
 
         Assert.Equal(("The burrow", TestFiles.Burrow.Goal), (game.Game.Desk.Title, game.Game.Desk.Goal));
-    }
-
-    private static void GoToNextBattle(HeadlessGame<TurnedEarthGame> game)
-    {
-        game.Play("press pause\npress menu-up\npress menu-up\npress menu-up\npress menu-select\nwait 1 step");
     }
 
     private static int CountRaiders(HeadlessGame<TurnedEarthGame> game)
