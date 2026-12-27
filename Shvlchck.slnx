@@ -34,6 +34,7 @@
     <Project Path="games/Spadework/src/Spadework.csproj" />
     <Project Path="games/DeepSett/art/DeepSett.Art.csproj" />
     <Project Path="games/DeepSett/src/DeepSett.csproj" />
+    <Project Path="games/Roadworks/src/Roadworks.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Shvlchck.Animation.Tests/Shvlchck.Animation.Tests.csproj" />
@@ -59,5 +60,6 @@
     <Project Path="tests/Shvlchck.TopDown.Tests/Shvlchck.TopDown.Tests.csproj" />
     <Project Path="tests/Shvlchck.Travel.Tests/Shvlchck.Travel.Tests.csproj" />
     <Project Path="tests/Shvlchck.DeepSett.Tests/Shvlchck.DeepSett.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Roadworks.Tests/Shvlchck.Roadworks.Tests.csproj" />
   </Folder>
 </Solution>

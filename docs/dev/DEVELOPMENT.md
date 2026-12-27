@@ -267,13 +267,13 @@ dotnet test --project tests/Shvlchck.Conversations.Tests
 
 ## Change the physics
 
-`src/Shvlchck.Physics` moves balls, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:
+`src/Shvlchck.Physics` moves balls and bodies, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Physics.Tests
 ```
 
-The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same.
+The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same. `Roadworks.txt` in the same folder shows it for bodies and for the car of Roadworks. It comes from `tests/Shvlchck.Roadworks.Tests`.
 
 ## Change a shader
 

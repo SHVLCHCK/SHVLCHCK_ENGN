@@ -43,6 +43,16 @@ public sealed class Surface
     {
         tree.FindOverlapping(area, found);
     }
+
+    /// <summary>Adds the numbers of the triangles that a straight line may meet. Their order is always the same.</summary>
+    /// <param name="start">One end of the line.</param>
+    /// <param name="end">The other end.</param>
+    /// <param name="margin">How far beside a triangle the line may be.</param>
+    /// <param name="found">The list to add to.</param>
+    internal void FindTrianglesOnLine(PreciseVector start, PreciseVector end, double margin, List<int> found)
+    {
+        tree.FindOnLine(start, end, margin, found);
+    }
 }
 
 /// <summary>A triangle that pushes only from its front, where its corners run counterclockwise.</summary>

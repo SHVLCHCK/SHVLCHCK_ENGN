@@ -1,0 +1,24 @@
+# Around the test area: the straight, over the edge of the banked curve, the fence, the rough ground and the hills.
+wait 20 steps
+hold throttle for 420 steps
+hold throttle and steer-right at 0.35 for 170 steps
+hold throttle for 60 steps
+hold brake for 70 steps
+hold throttle and steer-right for 90 steps
+hold throttle for 100 steps
+# Along the fence, and backward away from it.
+hold throttle and steer-left at 0.6 for 80 steps
+hold brake and steer-right for 120 steps
+hold throttle for 100 steps
+# Put back, and over the rough ground to the hills.
+press put-back
+hold throttle for 30 steps
+hold throttle and steer-left at 0.7 for 52 steps
+hold throttle for 190 steps
+hold throttle and steer-right at 0.6 for 75 steps
+hold throttle for 280 steps
+# Brake in a fast corner, so that the car slides.
+hold brake and steer-right for 40 steps
+hold throttle and steer-left for 60 steps
+hold throttle for 200 steps
+wait 240 steps

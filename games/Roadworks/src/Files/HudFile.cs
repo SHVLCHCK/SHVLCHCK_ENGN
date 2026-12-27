@@ -1,0 +1,60 @@
+// 261226_code
+// 261226_documentation
+using Shvlchck.Core;
+using Shvlchck.Graphics;
+
+namespace Shvlchck.Games.Roadworks.Files;
+
+/// <summary>The contents of <c>hud.json</c>: the text on the screen while driving.</summary>
+internal sealed record HudFile
+{
+    public const string FileName = "hud.json";
+
+    public static DataFormat<HudFile> Format { get; } = new(
+        "hud", version: 1, "The text on the screen while driving.", RoadworksJson.Default.HudFile);
+
+    [DataValue("The font of the text.", FileExtension = ".json")]
+    public required string Font { get; init; }
+
+    [DataValue("The color of the text.")]
+    public required Color TextColor { get; init; }
+
+    [DataValue("The color of the shadow under the text, which keeps it readable everywhere.")]
+    public required Color ShadowColor { get; init; }
+
+    [DataValue("The color of a message about a mistake in a data file.")]
+    public required Color MistakeColor { get; init; }
+
+    [DataValue("How high a line of small text is, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
+    public required float LineHeight { get; init; }
+
+    [DataValue("How high the speed is, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
+    public required float SpeedLineHeight { get; init; }
+
+    [DataValue("The speed. {speed} is replaced by the number.")]
+    public required string SpeedText { get; init; }
+
+    [DataValue(
+        "What the number shows when the car drives one meter per second: 2.23694 for miles per hour, and 3.6 for kilometers per hour.",
+        Minimum = 0.01,
+        Maximum = 100)]
+    public required float SpeedPerMeter { get; init; }
+
+    [DataValue("The gear. {gear} is replaced by its number.")]
+    public required string GearText { get; init; }
+
+    [DataValue("Shown instead of the gear while the car drives backward.")]
+    public required string ReverseText { get; init; }
+
+    [DataValue("The keys, below each other at the top left.")]
+    public required IReadOnlyList<string> Hints { get; init; }
+
+    [DataValue("How long the hints stay after the start.", Minimum = 0, Maximum = 3600)]
+    public required float HintSeconds { get; init; }
+
+    [DataValue("Shown after the development key has read the data files again.")]
+    public required string DataWasReadAgain { get; init; }
+
+    [DataValue("How long that message stays. A mistake stays until the files are right.", Minimum = 0, Maximum = 60)]
+    public required float NoticeSeconds { get; init; }
+}

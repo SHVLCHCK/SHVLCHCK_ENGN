@@ -1,0 +1,25 @@
+{
+  "$schema": "../schemas/hud.schema.json",
+  "formatVersion": 1,
+  "font": "fonts/plain.json",
+  "textColor": "#ffffff",
+  "shadowColor": "#00000099",
+  "mistakeColor": "#ffb3a3",
+  "lineHeight": 0.035,
+  "speedLineHeight": 0.09,
+  "speedText": "{speed} mph",
+  "speedPerMeter": 2.23694,
+  "gearText": "Gear {gear}",
+  "reverseText": "Reverse",
+  "hints": [
+    "Throttle: Up or W, right trigger",
+    "Brake and reverse: Down or S, left trigger",
+    "Steer: Left and Right or A and D, left stick",
+    "Put the car back: R, top button",
+    "Change the view: C, left button",
+    "Pause: Escape, Start button"
+  ],
+  "hintSeconds": 12,
+  "dataWasReadAgain": "The data files were read again.",
+  "noticeSeconds": 2
+}

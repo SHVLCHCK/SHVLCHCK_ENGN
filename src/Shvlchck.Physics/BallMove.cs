@@ -75,7 +75,7 @@ internal sealed class BallMove(Ball ball)
 
         if (surfaces.Count + movingSurfaces.Count > 1)
         {
-            RemoveCoveredPoints(rules.Seconds);
+            NearPointFinder.RemoveCovered(nearPoints, Ball.Radius, rules.Seconds);
         }
 
         if (grips.Length < nearPoints.Count)
@@ -268,37 +268,6 @@ internal sealed class BallMove(Ball ball)
 
         // Surfaces change their speed only at the start of a step, but the ball grips them during all of its moves.
         return change == PreciseVector.Zero ? change : (change / strength).LimitLength(grip * movesPerStep);
-    }
-
-    private void RemoveCoveredPoints(double seconds)
-    {
-        double tolerance = SurfaceBuilder.SeamTolerance * Ball.Radius;
-        int keptCount = 0;
-
-        for (int index = 0; index < nearPoints.Count; index++)
-        {
-            if (!IsCovered(nearPoints[index], tolerance, seconds))
-            {
-                // Only edges are covered, and only by triangles, so no point is needed again after it was removed.
-                (nearPoints[keptCount], nearPoints[index]) = (nearPoints[index], nearPoints[keptCount]);
-                keptCount++;
-            }
-        }
-
-        nearPoints.RemoveRange(keptCount, nearPoints.Count - keptCount);
-    }
-
-    private bool IsCovered(in NearPoint point, double tolerance, double seconds)
-    {
-        foreach (NearPoint other in nearPoints)
-        {
-            if (point.IsCoveredBy(other, tolerance, seconds))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void AddContacts()

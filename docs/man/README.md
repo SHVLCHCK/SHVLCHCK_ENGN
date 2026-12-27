@@ -187,7 +187,7 @@ dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
 
 The engine can move balls: they roll, slide, bounce, spin and push each other. The ground can have any shape made of triangles, with slopes, walls and gaps. Platforms carry balls, bumpers push them away, and areas notice them, for example at a finish. How a surface feels is a few numbers, which belong in a data file.
 
-Only balls move freely. There are no boxes that fall over, no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/MarbleRun/docs/manual.md) is a whole game made with it.
+A body is a thing that turns and that the game pushes at any place, such as a car. The game can also look along a line to see where the ground or a wall is. There are no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/MarbleRun/docs/manual.md) is a whole game made with it.
 
 ## Menus
 

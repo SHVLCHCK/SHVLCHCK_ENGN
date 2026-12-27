@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.3.10.
+This covers versions 26.12.0.1 to 26.12.4.0.
 
 | Version | What it brought |
 |---|---|
+| 26.12.4.0 | The start of Roadworks, an unfinished 3D racing game: a gray car to drive around a test area. The physics has bodies that turn and are pushed at several points, and can look along a line |
 | 26.12.3.10 | Deep Sett is finished and has a download and an icon. The engine has libraries for walking and finding a way seen from above, going between areas, saved games and conversations, and a list that scrolls |
 | 26.12.3.9 | Deep Sett, still unfinished, has music: a song for the village, the forest and the burrow that changes in a fight, with a volume setting. The engine can fade one piece of music into another |
 | 26.12.3.8 | Deep Sett, still unfinished, has sounds, dust and sparks, a volume setting and a screen at its end |
@@ -45,14 +46,15 @@ This covers versions 26.12.0.1 to 26.12.3.10.
 - Keyboard, mouse and gamepad input, with recording and playback. A game can read a file that the player drags onto its window. A game is told when its window loses focus, and the games with a pause open it.
 - Game data in JSON files with schemas and clear error messages, and settings and saves kept for each player.
 - Parts for 2D levels, seen from the side or from above: a camera that waits, looks ahead and stays inside the level, and backgrounds that repeat and scroll more slowly.
-- Optional libraries for tile maps that boxes move through, for animations from a picture with many frames, for menus, for the physics of balls and for songs of the Soundtrack Editor, which can change state and play stingers as the game goes on.
+- Optional libraries for tile maps that boxes move through, for animations from a picture with many frames, for menus, for the physics of balls and of bodies such as cars, and for songs of the Soundtrack Editor, which can change state and play stingers as the game goes on.
 - Running and testing games without a window, with scripted input, screenshots, state reports and sound checks.
 - Commands to set up, make, check, run, pack and export games, to make simple sounds from descriptions, and to write a song to a WAV file.
 - Games that are made in any folder of the computer and never change the engine, and a prompt that lets an AI model make one.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
 - The games Fixin' (formerly Breakout), Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
-- Deep Sett is an unfinished role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks, music that changes with the place and in a fight, and a screen at its end, and no download yet.
+- Deep Sett is a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks, music that changes with the place and in a fight, a screen at its end, and a download.
+- Roadworks is an unfinished 3D racing game. So far it has a gray car with springs, tires, gears and steering on a test area with hills, a banked curve, a ramp, walls and rough ground, and a camera that follows it. All of its numbers can be changed while it runs.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

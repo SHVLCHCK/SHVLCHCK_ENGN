@@ -13,6 +13,19 @@ internal static class NumberCheck
         return PreciseVector.From(value);
     }
 
+    /// <returns>The same direction with a length of 1.</returns>
+    public static PreciseVector ToExactDirection(Vector3 value, string name)
+    {
+        PreciseVector direction = ToExact(value, name);
+
+        if (direction.LengthSquared == 0.0)
+        {
+            throw new ArgumentException($"{name} is 0, so it points nowhere. Give a direction of any length above 0.", name);
+        }
+
+        return direction.Normalize();
+    }
+
     public static void ThrowIfNotFinite(Vector3 value, string name)
     {
         if (!(float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z)))

@@ -62,6 +62,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 44 | [Sounds](../games/DeepSett/docs/manual.md#sounds-and-effects), dust and sparks, a volume setting and a screen at the end of Deep Sett |
 | 45 | [Music](../games/DeepSett/docs/manual.md#music) for each place of Deep Sett, which changes in a fight, and a fade from one song to the next |
 | 46 | [Deep Sett](../games/DeepSett/docs/manual.md) as a download, and [parts for games seen from above](man/README.md#games-seen-from-above) that any game can use: walking, areas, saved games and conversations |
+| 47 | A gray car that [drives around a test area](../games/Roadworks/docs/manual.md) with hills, a banked curve, a ramp and walls, the first part of the racing game below |
 
 All of it was made and tried on Windows.
 
@@ -71,7 +72,6 @@ The next game is Roadworks, a 3D racing game with three courses of our own and n
 
 | Step | What it will give |
 |---|---|
-| 47 | A gray car on a test area with hills |
 | 48 | Three tracks with laps and a clock |
 | 49 | Three computer drivers, a countdown and places |
 | 50 | Cars, the hero, scenery and a sky |

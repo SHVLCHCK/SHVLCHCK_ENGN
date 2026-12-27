@@ -132,6 +132,30 @@ public sealed unsafe class InputDevicesTests : IDisposable
         Assert.Equal(0f, Read(InputControl.GamepadLeftStickDown));
     }
 
+    /// <summary>A trigger can be a pedal, because it says how far it is pressed.</summary>
+    [Fact]
+    public void ATriggerHasAStrengthAndIgnoresSmallMovements()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadRightTrigger);
+
+        gamepad.SetAxis(SdlGamepadAxis.RightTrigger, GetTriggerPlace(0.6f));
+        Assert.Equal(0.5f, Read(InputControl.GamepadRightTrigger), tolerance: 0.001f);
+        Assert.Equal(0f, Read(InputControl.GamepadLeftTrigger));
+
+        gamepad.SetAxis(SdlGamepadAxis.RightTrigger, GetTriggerPlace(0.15f));
+        Assert.Equal(0f, Read(InputControl.GamepadRightTrigger));
+
+        gamepad.SetAxis(SdlGamepadAxis.RightTrigger, short.MaxValue);
+        Assert.Equal(1f, Read(InputControl.GamepadRightTrigger));
+
+        // The trigger of a pretend gamepad goes from the lowest number to the highest one.
+        static short GetTriggerPlace(float share)
+        {
+            return (short)(short.MinValue + (share * ushort.MaxValue));
+        }
+    }
+
     /// <summary>The places are parts of the whole way, where Y points down.</summary>
     [Theory]
     [InlineData(0.15f, 0.1f, 0f, 0f)]

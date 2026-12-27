@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "hud",
+  "description": "The text on the screen while driving.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "font": {
+      "description": "The font of the text.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "textColor": {
+      "description": "The color of the text.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "shadowColor": {
+      "description": "The color of the shadow under the text, which keeps it readable everywhere.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "mistakeColor": {
+      "description": "The color of a message about a mistake in a data file.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
+    "lineHeight": {
+      "description": "How high a line of small text is, as a part of the height of the window.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.5
+    },
+    "speedLineHeight": {
+      "description": "How high the speed is, as a part of the height of the window.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.5
+    },
+    "speedText": {
+      "description": "The speed. {speed} is replaced by the number.",
+      "type": "string"
+    },
+    "speedPerMeter": {
+      "description": "What the number shows when the car drives one meter per second: 2.23694 for miles per hour, and 3.6 for kilometers per hour.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 100
+    },
+    "gearText": {
+      "description": "The gear. {gear} is replaced by its number.",
+      "type": "string"
+    },
+    "reverseText": {
+      "description": "Shown instead of the gear while the car drives backward.",
+      "type": "string"
+    },
+    "hints": {
+      "description": "The keys, below each other at the top left.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hintSeconds": {
+      "description": "How long the hints stay after the start.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3600
+    },
+    "dataWasReadAgain": {
+      "description": "Shown after the development key has read the data files again.",
+      "type": "string"
+    },
+    "noticeSeconds": {
+      "description": "How long that message stays. A mistake stays until the files are right.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    }
+  },
+  "required": [
+    "formatVersion",
+    "font",
+    "textColor",
+    "shadowColor",
+    "mistakeColor",
+    "lineHeight",
+    "speedLineHeight",
+    "speedText",
+    "speedPerMeter",
+    "gearText",
+    "reverseText",
+    "hints",
+    "hintSeconds",
+    "dataWasReadAgain",
+    "noticeSeconds"
+  ],
+  "additionalProperties": false
+}

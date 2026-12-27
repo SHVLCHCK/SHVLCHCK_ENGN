@@ -1353,7 +1353,7 @@ slots.Save(0, memory, place);
 
 ## Physics
 
-The library `Shvlchck.Physics` moves balls. They roll, slide, bounce, spin and push each other on a ground of any shape. Only balls move freely: there are no falling boxes, no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
+The library `Shvlchck.Physics` moves balls and bodies. Balls roll, slide, bounce, spin and push each other on a ground of any shape. [Bodies](#a-body-and-a-look-along-a-line) are things that turn and are pushed at several points, such as a car. There are no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
 
 <!-- from games/MarbleRun/src/MarbleRun.csproj -->
 ```xml
@@ -1368,7 +1368,11 @@ The library `Shvlchck.Physics` moves balls. They roll, slide, bounce, spin and p
 | `SurfaceMaterial` | How a surface feels: `Friction`, `RollingResistance` and `Bounciness`. It can be a property of your data files |
 | `MovingSurface` | A surface that your game moves, such as a platform |
 | `Area` | An upright box that notices balls and pushes nothing, such as a finish |
-| `Contact` | A push that a ball got from something, for sounds and sparks |
+| `Contact` | A push that a ball or a body got from something, for sounds and sparks |
+| `Body` | A thing that turns and that your game pushes at any place, such as a car. It touches only surfaces that never move |
+| `BodyShape` | The mass, the size and the balls of a body |
+| `BodyBall` | A ball that is a fixed part of a body. A body touches the ground and walls only with these |
+| `LineHit` | What `PhysicsWorld.LookAlong` found on a line: the place, the distance, the way that the surface faces and its material |
 
 The next examples are parts of one small class. In a real game its numbers belong in a data file.
 
@@ -1505,12 +1509,77 @@ frame.Draw(new MeshInstance(ball!, stripes!)
 });
 ```
 
+### A body and a look along a line
+
+A `Body` does nothing by itself but fall, turn and slide along the ground. Everything else comes from your game. This crate floats, because each corner looks down for the ground and pushes the crate away from it. The car of `games/Roadworks` stands on its wheels in the same way.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HoverWorld.cs -->
+```csharp
+// Four balls stand for a flat crate that is 2.6 wide and long and 0.6 high.
+private static readonly BodyShape CrateShape = new()
+{
+    Mass = CrateMass,
+    Size = new Vector3(2.6f, 0.6f, 2.6f),
+    Balls = [.. Corners.Select(corner => new BodyBall(corner, Radius: 0.3f))],
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HoverWorld.cs -->
+```csharp
+private float GetPush(Vector3 corner)
+{
+    Vector3 down = -Crate.GetDirection(Vector3.UnitY);
+
+    if (world.LookAlong(corner, down, LookDistance) is not LineHit hit)
+    {
+        return 0f;
+    }
+
+    float closeness = 1f - (hit.Distance / LookDistance);
+    float fallingSpeed = -Crate.GetVelocityAt(corner).Y;
+    float push = CrateMass * ((closeness * SpringPush) + (fallingSpeed * SpringCalming));
+
+    // Without the maximum, a corner that moves away quickly would be pulled back.
+    return MathF.Max(push, 0f);
+}
+```
+
+The world makes its step after the pushes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HoverWorld.cs -->
+```csharp
+public void Step(float seconds)
+{
+    // First all corners look, and then all of them push. Otherwise the second one would already feel the push of the first.
+    for (int index = 0; index < Corners.Length; index++)
+    {
+        pushes[index] = GetPush(Crate.GetPlace(Corners[index]));
+    }
+
+    for (int index = 0; index < Corners.Length; index++)
+    {
+        Crate.Shove(Vector3.UnitY * pushes[index] * seconds, Crate.GetPlace(Corners[index]));
+    }
+
+    world.Step(seconds);
+}
+```
+
+- A body has its own axes: X to its right, Y up and Z to its back, so its front is `(0, 0, -1)`. `GetPlace` and `GetDirection` turn a place or a direction in the body into one in the world, and `GetVelocityAt` says how fast a place on the body moves.
+- `Shove` changes the speed at once. It is a mass times a speed: a shove of `Mass * 3` through the middle makes the body 3 units per second faster. For a force that lasts, shove in every step with the force times the seconds.
+- `GetMassAt` says how heavy the body is for a shove at a place. A shove of that mass times 2 makes this place 2 units per second faster, which is how a tire can stop a car from sliding sideways.
+- `Size` is the box that decides how hard the body is to turn. `Balls` are what touches the ground. A thing that is thinner than the gap between two balls can get in there, so let them overlap.
+- `Roughness` and `Springiness` of the shape multiply the friction and the bounciness of what the body touches.
+- `LookAlong` sees surfaces from their front only, also moving ones, and no balls, bodies or areas. It is fast: Roadworks looks 16 times in each step for each car.
+- With springs, several small steps of the world in one step of the game are calmer than one long one. Then keep the position from before the first of them for drawing, because `PreviousPosition` belongs to the last small step.
+
 ### What the physics cannot do
 
+- Bodies go through each other, through balls, through moving surfaces and through areas. They touch only surfaces that never move.
 - Nothing can be removed from a world. For a new level, make a new `PhysicsWorld`.
 - Platforms go through the ground and through each other, and balls never push them.
 - It is made for some dozens of balls. A big heap of them takes much time and never lies completely still.
-- It cannot tell what is at a place or along a line.
+- It cannot tell what is inside a space. It can only look [along a line](#a-body-and-a-look-along-a-line), and that finds only surfaces.
 
 ## Data files
 
@@ -1868,7 +1937,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 
 Do not look for these. Write a small version in your game, or leave it out:
 
-- Physics for anything but [balls](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
+- Physics for anything but [balls and bodies on 3D ground](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
 - Scenes, entities, components, particles, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Inventories, quests, fights and enemies. `games/DeepSett` has some of its own.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
@@ -1882,6 +1951,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
+- `games/Roadworks` is not finished. It drives a car over 3D ground with a [body](#a-body-and-a-look-along-a-line) and four wheels that look down, in `src/Driving`. Its camera turns with the car, in `src/Cameras/ChaseCamera.cs`, and a key reads the data files again while it runs, in `src/RoadworksGame.cs`.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.

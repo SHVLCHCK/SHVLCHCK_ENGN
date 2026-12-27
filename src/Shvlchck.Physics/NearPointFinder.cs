@@ -53,6 +53,43 @@ internal sealed class NearPointFinder
         }
     }
 
+    /// <summary>
+    /// Removes the edges that another surface already keeps the ball away from. See <see cref="NearPoint.IsCoveredBy"/>.
+    /// </summary>
+    /// <param name="points">All places near one ball.</param>
+    /// <param name="radius">The radius of the ball.</param>
+    /// <param name="seconds">How long the ball moves.</param>
+    public static void RemoveCovered(List<NearPoint> points, double radius, double seconds)
+    {
+        double tolerance = SurfaceBuilder.SeamTolerance * radius;
+        int keptCount = 0;
+
+        for (int index = 0; index < points.Count; index++)
+        {
+            if (!IsCovered(points[index], points, tolerance, seconds))
+            {
+                // Only edges are covered, and only by triangles, so no point is needed again after it was removed.
+                (points[keptCount], points[index]) = (points[index], points[keptCount]);
+                keptCount++;
+            }
+        }
+
+        points.RemoveRange(keptCount, points.Count - keptCount);
+    }
+
+    private static bool IsCovered(in NearPoint point, List<NearPoint> others, double tolerance, double seconds)
+    {
+        foreach (NearPoint other in others)
+        {
+            if (point.IsCoveredBy(other, tolerance, seconds))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static void AddInside(
         Surface surface, in SurfaceTriangle triangle, PreciseVector center, double radius, double farthest, List<NearPoint> found)
     {

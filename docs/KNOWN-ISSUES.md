@@ -110,11 +110,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Physics
 
-- Only balls move freely. There are no boxes that fall over, people that walk, joints, vehicles or 2D physics.
+- Only balls, and bodies made of balls, move freely. There are no exact boxes, no people that walk, no joints and no 2D physics. The car of Roadworks is part of that game, and not of the engine yet.
+- Bodies touch only surfaces that never move. They go through balls, moving surfaces, areas and each other.
+- Something that is thinner than the gap between two balls of a body can get into the gap.
 - Platforms cannot turn, tilt or swing. They pass through the ground and through each other, and a ball never pushes them.
 - Nothing can be removed from a world. A new level needs a new one.
 - Areas are upright boxes that notice the center of a ball, not its edge.
-- A game cannot ask what is at a place or along a line.
+- A game can look along a line, but not ask what is inside a space. The line finds only surfaces, and no balls, bodies or areas.
 - A big heap of balls takes much time and never lies completely still.
 - Nobody has compared the results of Windows and a Mac yet.
 
@@ -127,7 +129,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Missing altogether
 
-Physics for anything but [balls](#physics), scenes and entities, particles, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
+Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, particles, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
 
 ***
 
