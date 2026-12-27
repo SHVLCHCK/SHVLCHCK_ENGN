@@ -4,7 +4,7 @@ using System.Numerics;
 using Shvlchck.Animation;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Animating;
 

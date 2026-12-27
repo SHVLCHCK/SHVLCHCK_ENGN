@@ -7,11 +7,12 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Menus;
 
 /// <summary>Draws menus on top of everything else. What is drawn later covers what was drawn before.</summary>
-public sealed class MenuPainter
+/// <remarks>It stays ready until the game ends. Dispose it only when the game makes another one, such as after reading its data again.</remarks>
+public sealed class MenuPainter : IDisposable
 {
     private readonly MenuStyle style;
     private readonly Font font;
-    private readonly SpriteSheet white;
+    private readonly PlainBoxes boxes;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
     /// <param name="style">The sizes and colors.</param>
@@ -24,10 +25,13 @@ public sealed class MenuPainter
         ArgumentNullException.ThrowIfNull(graphics);
         this.style = style;
         this.font = font;
+        boxes = new PlainBoxes(graphics);
+    }
 
-        Image pixel = new(1, 1);
-        pixel.SetPixel(0, 0, Color.White);
-        white = new SpriteSheet(graphics.CreateTexture(pixel), pixelsPerUnit: 1f);
+    /// <summary>Frees what it needs on the graphics card. The font stays.</summary>
+    public void Dispose()
+    {
+        boxes.Dispose();
     }
 
     /// <summary>Covers the game with the shade, and draws a menu on it.</summary>
@@ -44,7 +48,7 @@ public sealed class MenuPainter
         ArgumentNullException.ThrowIfNull(menu);
         MenuScreen<TAction> screen = menu.Screen;
         Vector2 wholeScreen = new(frame.ScreenSize.Width, frame.ScreenSize.Height);
-        DrawPixels(frame, wholeScreen / 2f, wholeScreen, style.Shade);
+        boxes.DrawPixels(frame, wholeScreen / 2f, wholeScreen, style.Shade);
         Write(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
 
         if ((note ?? screen.Note) is string shownNote)
@@ -85,7 +89,7 @@ public sealed class MenuPainter
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(textStyle);
-        MenuFit fit = MenuFit.Create(style, frame.ScreenSize);
+        DesignFit fit = DesignFit.Create(style.DesignWidth, style.DesignHeight, frame.ScreenSize);
 
         frame.DrawOnScreen(new Text(font, content)
         {
@@ -153,17 +157,6 @@ public sealed class MenuPainter
 
     private void DrawBox(Frame frame, MenuBox box, Color color)
     {
-        MenuFit fit = MenuFit.Create(style, frame.ScreenSize);
-        DrawPixels(frame, fit.ToScreen(box.Center), new Vector2(box.Width, box.Height) * fit.Scale, color);
-    }
-
-    private void DrawPixels(Frame frame, Vector2 center, Vector2 size, Color color)
-    {
-        frame.DrawOnScreen(new Sprite(white)
-        {
-            Position = new Vector3(center, 0f),
-            Size = size,
-            Tint = color,
-        });
+        boxes.Draw(frame, DesignFit.Create(style.DesignWidth, style.DesignHeight, frame.ScreenSize), box, color);
     }
 }

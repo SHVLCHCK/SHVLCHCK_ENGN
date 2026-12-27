@@ -1,7 +1,7 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
 
@@ -168,6 +168,6 @@ internal sealed class EnemyGroup
 
         // Two in the same place go to different sides, because their numbers are different.
         Vector2 toOneSide = new(enemy.Number % 2 == 0 ? 1f : -1f, 0f);
-        enemy.Walker.MakeRoom(Ground.GetDirection(enemy.Box.Middle - other.Middle, otherwise: toOneSide) * mostTiles);
+        enemy.Walker.MoveAside(Ground.GetDirection(enemy.Box.Middle - other.Middle, otherwise: toOneSide) * mostTiles);
     }
 }

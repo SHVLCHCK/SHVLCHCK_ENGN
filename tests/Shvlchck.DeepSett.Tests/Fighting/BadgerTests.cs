@@ -4,7 +4,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests.Fighting;
 

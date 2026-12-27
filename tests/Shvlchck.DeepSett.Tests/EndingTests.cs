@@ -3,7 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
-using Shvlchck.Games.DeepSett.Saving;
+using Shvlchck.SavedGames;
 
 namespace Shvlchck.DeepSett.Tests;
 
@@ -74,7 +74,7 @@ public sealed class EndingTests : IDisposable
 
     private SavedGame ReadSlot()
     {
-        return new SaveSlots(player, Playthrough.SlotCount, TextWriter.Null).Get(0)!;
+        return new SaveSlots(player, Playthrough.SlotCount, TextWriter.Null).GetGame(0)!;
     }
 
     private HeadlessGame<DeepSettGame> StartPlaying()

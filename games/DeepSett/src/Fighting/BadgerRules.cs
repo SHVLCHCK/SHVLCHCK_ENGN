@@ -3,7 +3,7 @@
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
 

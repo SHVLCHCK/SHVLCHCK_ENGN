@@ -1,10 +1,9 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Listing;
-using Shvlchck.Games.DeepSett.Talking;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 
@@ -15,9 +14,16 @@ namespace Shvlchck.Games.DeepSett.Items;
 /// <param name="quests">What the quest page says.</param>
 /// <param name="font">The font.</param>
 /// <param name="plainSquare">One white pixel, one unit large, which becomes the boxes.</param>
-internal sealed class InventoryPainter(InventoryFile file, QuestsFile quests, Font font, SpriteSheet plainSquare)
+/// <param name="graphics">The graphics card.</param>
+internal sealed class InventoryPainter(InventoryFile file, QuestsFile quests, Font font, SpriteSheet plainSquare, GraphicsDevice graphics)
+    : IDisposable
 {
-    private readonly ScrollingListPainter list = new(file.List, font, plainSquare);
+    private readonly ScrollingListPainter list = new(file.List, font, graphics);
+
+    public void Dispose()
+    {
+        list.Dispose();
+    }
 
     /// <param name="frame">The picture to draw on.</param>
     /// <param name="screen">The screen.</param>
@@ -69,11 +75,12 @@ internal sealed class InventoryPainter(InventoryFile file, QuestsFile quests, Fo
             return;
         }
 
-        Vector2 corner = fit.ToScreen(new Vector2(left, top));
         list.Draw(
             frame,
             screen.List,
-            new ScrollingListPlace(corner.X, corner.Y, width * fit.Scale, fit.Scale),
+            fit,
+            new Vector2(left, top),
+            width,
             index => screen.Held[index].Item.Name,
             index => screen.Held[index].Count > 1 ? $"x{screen.Held[index].Count}" : null);
 

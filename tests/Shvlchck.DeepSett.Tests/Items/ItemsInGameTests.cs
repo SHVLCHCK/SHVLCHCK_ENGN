@@ -1,13 +1,13 @@
 // 261226_code
 // 261226_documentation
 using Shvlchck.Core;
-using Shvlchck.DeepSett.Tests.Saving;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Items;
-using Shvlchck.Games.DeepSett.Saving;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.SavedGames;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests.Items;
 

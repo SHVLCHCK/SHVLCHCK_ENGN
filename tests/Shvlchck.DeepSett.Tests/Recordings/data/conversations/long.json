@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../games/DeepSett/src/schemas/conversation.schema.json",
+  "$schema": "../../../../../schemas/conversation.schema.json",
   "formatVersion": 1,
   "beginnings": [
     { "goTo": "hello" }

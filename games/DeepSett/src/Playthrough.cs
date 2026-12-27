@@ -1,11 +1,11 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
-using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Fighting;
+using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Items;
-using Shvlchck.Games.DeepSett.Saving;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.SavedGames;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett;
 
@@ -45,7 +45,7 @@ internal sealed class Playthrough
     {
         this.slots = slots;
         Slot = choice.Slot;
-        saved = choice.IsNew ? null : slots.Get(choice.Slot);
+        saved = choice.IsNew ? null : slots.GetGame(choice.Slot);
         Memory = CreateMemory();
     }
 
@@ -118,7 +118,7 @@ internal sealed class Playthrough
     /// <param name="walk">Her box, which must have room.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
     /// <param name="items">Everything that she can carry.</param>
-    public AreaBeginning Continue(string areaFileName, Area area, WalkFeel walk, int stepsPerSecond, ItemsFile items)
+    public AreaBeginning Continue(string areaFileName, Area area, WalkSettings walk, int stepsPerSecond, ItemsFile items)
     {
         // She can stand where a door was opened or a heap dug away.
         Area asSaved = area.Copy(Memory.GetTiles(areaFileName, Dug), Memory.GetTiles(areaFileName, Opened));
@@ -126,7 +126,7 @@ internal sealed class Playthrough
         return Arrive(areaFileName, place, items);
     }
 
-    private AreaPlace? FindSavedPlace(string areaFileName, Area area, WalkFeel walk, int stepsPerSecond)
+    private AreaPlace? FindSavedPlace(string areaFileName, Area area, WalkSettings walk, int stepsPerSecond)
     {
         if (saved is null || saved.AreaPath != areaFileName)
         {
@@ -135,7 +135,7 @@ internal sealed class Playthrough
 
         Vector2 feet = new(saved.X, saved.Y);
         Facing facing = Enum.TryParse(saved.Direction, out Facing savedFacing) && Enum.IsDefined(savedFacing) ? savedFacing : Facing.Down;
-        return new Walker(area.Map, walk, feet, stepsPerSecond).HasRoom ? new AreaPlace(feet, facing) : null;
+        return new Walker(area.Map, walk, feet, stepsPerSecond).IsFree ? new AreaPlace(feet, facing) : null;
     }
 
     private static string GetVisitedFact(string areaFileName)

@@ -2,11 +2,11 @@
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Drawing;
 

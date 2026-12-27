@@ -754,6 +754,60 @@ internal sealed class MenuGame : Game
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
 - In a script, use `press menu-down` and `press menu-select`.
 
+### A list that scrolls
+
+A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/bag-game/bag.json -->
+```json
+  "list": {
+    "visibleLines": 4,
+    "rowHeight": 60,
+    "rowMargin": 16,
+    "text": { "lineHeight": 44, "color": "#c9d1e6" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#4a5f99",
+    "barWidth": 12,
+    "barColor": "#2a3248",
+    "barThumbColor": "#ffd257"
+  }
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BagGame.cs -->
+```csharp
+list = new ScrollingList(style.VisibleLines, things.Count);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BagGame.cs -->
+```csharp
+painter = new ScrollingListPainter(style, Font.Load(data, "fonts/plain.json", devices.Graphics), devices.Graphics);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BagGame.cs -->
+```csharp
+if (menuInput.IsUpPressed || menuInput.IsDownPressed)
+{
+    list.MoveBy(menuInput.IsDownPressed ? 1 : -1);
+}
+else if (menuInput.IsSelectPressed && list.Count > 0)
+{
+    things.RemoveAt(list.Selected);
+    list.SetCount(things.Count);
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BagGame.cs -->
+```csharp
+// All sizes are for a picture of 1280 by 720, which fits itself into every window.
+DesignFit fit = DesignFit.Create(designWidth: 1280f, designHeight: 720f, frame.ScreenSize);
+painter!.Draw(frame, list, fit, place: new Vector2(340f, 200f), width: 600f, getName: line => things[line]);
+```
+
+- Call `SetCount` whenever a line is added or removed. Otherwise `getName` is asked for a line that is gone.
+- Give `Draw` a `getValue` for a second text at the right end, such as how many there are.
+- `DesignFit` is what menus use too: it fits a picture of a size that you choose into every window. Use it for every screen of your own. `ToScreen` gives the pixel of a place, `FromScreen` the place of a pixel, and `Scale` the size of one unit.
+- The list has no panel behind it and does not know the mouse.
+
 ## 2D levels
 
 Three parts help a game with levels that are larger than the window. Use only what you need:
@@ -882,35 +936,7 @@ if (!isFree)
 - After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
 - `games/Spadework/src/Platforming` has a character with everything that good jumps need, such as jumping a moment too late.
 
-Seen from above, nothing falls. Close the map on all sides, and move in both directions:
-
-<!-- from tests/Shvlchck.Samples.Tests/Guide/TopDownWalk.cs -->
-```csharp
-// Seen from above, the map needs a wall on all four sides.
-map.IsSolidAboveAndBelow = true;
-
-// The box is only around the feet, so the head can cover the wall behind.
-Walker = new TileBox(map, width: 0.6f, height: 0.4f, start);
-```
-
-<!-- from tests/Shvlchck.Samples.Tests/Guide/TopDownWalk.cs -->
-```csharp
-// Each direction on its own, so that somebody who walks against a wall at an angle goes on along it.
-Walker.MoveSideways(way.X, staysOnGround: false);
-
-if (way.Y > 0f)
-{
-    Walker.MoveUp(way.Y);
-}
-else
-{
-    Walker.MoveDown(-way.Y);
-}
-```
-
-Slopes and ledges are for the view from the side. Do not use them in such a map.
-
-Make `way` no longer than the speed allows, or walking diagonally is faster than walking straight: when its length is more than 1 before it is multiplied by the speed, divide it by its length. Draw things in the order of the lower edges of their boxes, the highest place first, so that whoever stands lower on the screen covers what is behind. `games/DeepSett` does both, and helps the player around corners.
+Slopes and ledges are for the view from the side. For a map that is seen from above, there is a [`Walker`](#walk-in-every-direction).
 
 ### An animation
 
@@ -1028,13 +1054,302 @@ background.Draw(frame, view, layer: -1);
 - `JumpTo` looks at another place right away, such as after a fall.
 - Seen from above, leave `isOnGround` out. The view then follows up and down as it does to the sides. Looking ahead works only to the sides, so set its `distance` to 0.
 
-### What these parts cannot do
+### What the parts for levels cannot do
 
 - Boxes do not notice each other. Compare their places yourself, such as for an enemy that touches the player.
 - There are no walls between two tiles, no ceilings with a slope, and no tiles that turn or have another size.
 - A map has one layer. Draw more of them from maps or marks of your own.
 - All frames of an animation sheet have the same size and are in one picture.
 - Backgrounds repeat only to the sides. Above them is the color that `frame.Clear` was given, so give it `Air`.
+
+## Games seen from above
+
+Four parts help a game in which somebody walks around, talks to people and goes from one area to the next, such as a role-playing game. They do not know each other, so use only what you need:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.TopDown` | Walks in every direction through a [tile map](#a-level-from-text), and finds the way around walls |
+| `Shvlchck.Travel` | Goes from one area to another, while the picture fades out and in |
+| `Shvlchck.Conversations` | Shows what people say, letter by letter, with answers to choose from |
+| `Shvlchck.SavedGames` | Keeps saved games in slots |
+
+Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchck.TileMaps`, and a menu needs `Shvlchck.Menus`:
+
+<!-- from games/DeepSett/src/DeepSett.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
+```
+
+<!-- from games/DeepSett/src/DeepSett.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
+```
+
+The next examples are parts of one small game. Its code is in the files that begin with `Village` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `village-game` there. `games/DeepSett` is a large one.
+
+### Walk in every direction
+
+Seen from above, nothing falls. Close the map on all sides, and use only the shapes `empty` and `solid` in it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageArea.cs -->
+```csharp
+// Seen from above, the map needs a wall on all four sides.
+Map = TileMap.Load(data, fileName, File.Map);
+Map.IsSolidAboveAndBelow = true;
+```
+
+How somebody walks is a `WalkSettings`, which can be a part of a data file of yours:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/village-game/village.json -->
+```json
+  "walk": {
+    "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+```
+
+A `Walker` speeds up, stops, slides along walls and gets around a corner that is only just in the way. Tell it in each step where the player steers:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+Vector2 steering = new(
+    input.GetStrength("move-right") - input.GetStrength("move-left"),
+    input.GetStrength("move-up") - input.GetStrength("move-down"));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageVisit.cs -->
+```csharp
+Walker.Step(steering, isSlow);
+```
+
+- `Feet` is the middle of the lower side of the box. The box is only around the feet, so the head can cover the wall behind.
+- For smooth drawing, use `Vector2.Lerp(walker.PreviousFeet, walker.Feet, frame.Blend)`. Draw everything in the order of its feet, the highest first, so that whoever is lower in the picture stands in front.
+- `Step` is for a player, `StepTo` for somebody who goes to a place by themselves, `StepWithoutTurning` for somebody who is busy, and `Glide` for a jump or a push. Call exactly one of them in each step, and `Step(Vector2.Zero)` for somebody who stands.
+- `Facing` is one of four sides, and `Velocity` has the exact direction. `WantedVelocity` says earlier whether somebody walks or stands.
+- A walker belongs to one map. To put somebody somewhere else, create another one there. `IsFree` is false when that place is inside a wall.
+- Walkers do not notice each other. Compare their places yourself, and call `MoveAside` for one that is too close.
+
+### Find the way around walls
+
+A `WayFinder` leads any number of walkers with the same box to one goal. This dog follows her:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageVisit.cs -->
+```csharp
+// The goal is the middle of her box, because her feet can be on the edge between two tiles.
+wayToHer.SetGoal(Walker.Feet + new Vector2(0f, boxHeight / 2f));
+bool isNear = Vector2.Distance(Dog.Feet, Walker.Feet) < DogDistance;
+
+if (!isNear && wayToHer.FindNextFeet(Dog.Feet) is Vector2 next)
+{
+    Dog.StepTo(next);
+}
+else
+{
+    // Without this step the dog would tremble in the picture, because its previous place would stay behind.
+    Dog.Step(Vector2.Zero);
+}
+```
+
+- `FindNextFeet` gives a place that can be reached in a straight line, or null when no way leads to the goal. `CountTilesLeft` says how far it is.
+- Give it the goal in every step when the goal moves. That costs little while the goal stays in the same tile.
+- After `SetShape` of the map, such as for a door that opens, call `UpdateAfterMapChange`.
+- It knows only walls, so it does not lead around other walkers. The box must be smaller than a tile.
+
+### Go from one area to another
+
+Each area is a file with a tile map. An exit has the mark of its tiles. It says to which file it leads, and at which mark somebody arrives there:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/village-game/areas/village.json -->
+```json
+  "exits": {
+    "road": { "leadsTo": "areas/meadow.json", "place": "from-village" }
+  },
+```
+
+In the C# record of the file, this is an `IReadOnlyDictionary<string, AreaExit>`. An `ExitWatcher` notices when somebody goes into an exit. Make a new one with the mark of the tile where somebody arrives, and give it the mark of the tile below the feet in each step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageVisit.cs -->
+```csharp
+exits = new ExitWatcher(area.File.Exits, area.GetMark(feet));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageVisit.cs -->
+```csharp
+return exits.Step(Area.GetMark(Walker.Feet));
+```
+
+When it returns an exit, begin an `AreaJourney`. It counts the steps while the picture is covered. Let nothing else move meanwhile:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+private void StepJourney(AreaJourney current)
+{
+    current.Step();
+
+    if (current.IsTimeToChangeArea)
+    {
+        visit = Arrive(current.Exit.LeadsTo, current.Exit.Place);
+    }
+
+    if (current.IsOver)
+    {
+        journey = null;
+    }
+}
+```
+
+Your game draws the cover, with the color of the `FadeSettings`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+frame.DrawOnScreen(new Sprite(square!)
+{
+    Position = new Vector3(size / 2f, 0f),
+    Size = size,
+    Tint = village.Fade.Color with { Alpha = journey.Cover },
+});
+```
+
+Let the game look for exits that lead nowhere when it starts. The message has all of them with their lines:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+ExitCheck.ThrowIfWrong(data, areas.Values.Select(area => area.Links));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageArea.cs -->
+```csharp
+public AreaLinks Links => new(FileName, File.Exits, [.. Map.Marks.Select(mark => mark.Name)]);
+```
+
+### Talk to people
+
+What somebody can say is a file of its own. This is the baker's:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/village-game/conversations/baker.json -->
+```json
+{
+  "$schema": "../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["has-bread"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "lines": [
+        { "who": "Baker", "says": "Good morning! The bread is still warm. Would you like some?" }
+      ],
+      "choices": [
+        { "text": "Yes, please.", "goTo": "bread" },
+        { "text": "Not today.", "goTo": "end" }
+      ]
+    },
+    "bread": {
+      "sets": ["has-bread"],
+      "lines": [{ "who": "Baker", "says": "Here you are. Do not let the dog have it." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Baker", "says": "How was the bread?" }],
+      "goTo": "end"
+    }
+  }
+}
+```
+
+- A **fact** is a name that is either set or not, such as `has-bread`. A part can set facts with `sets`. A beginning or a choice is only there when all facts in `needs` are set, and none in `unless`.
+- The first beginning that is open counts. The last one has no `needs` and no `unless`, so there always is one.
+- `goTo` names the next part, or `end`. A part has either `goTo` or up to three `choices`. The code must do everything else, such as putting the bread into a bag: look for the fact when the conversation is over.
+- The `$schema` line lets an editor and **check** find mistakes. The game finds the rest when it starts.
+
+Read all files at once. This finds answers that lead nowhere, conversations that never end, facts that nothing sets, and words that do not fit or that the font does not have. Facts that your code sets go into `otherFacts`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+conversations = ConversationFile.LoadAll(data, [BakerFile], village.Talk);
+```
+
+A `Conversation` follows a file, and a `ConversationBox` shows it. The facts can be anywhere, such as in the memory of a [saved game](#save-the-game):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+Conversation conversation = new(conversations[BakerFile], memory.HasFact, memory.AddFact);
+talk = new ConversationBox(conversation, village.Talk, measuringFont, stepsPerSecond);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+private void StepTalk(ConversationBox box, InputState input)
+{
+    box.Step(new ConversationInput(input.WasPressed("use"), input.WasPressed("move-up"), input.WasPressed("move-down")));
+
+    if (box.IsOver)
+    {
+        talk = null;
+    }
+}
+```
+
+Make the font and the painter in `Load`, and draw the box last:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+talkPainter = new ConversationPainter(
+    village.Talk, Font.Load(data, village.Talk.Font, devices.Graphics), devices.Graphics);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+talkPainter!.Draw(frame, talk);
+```
+
+- The box needs a font in the constructor of the game, to know where lines end. `Font.Load(data, style.Font, graphics: null)` gives one that can only measure.
+- The look of the box is a `ConversationStyle` in a data file. Copy the one in `village-game/village.json`.
+- `HasNewWords` is true in steps in which the speaker could be heard. `ReportState` adds what is said to the state report.
+
+### Save the game
+
+A `GameMemory` holds what a game must not forget: facts, whole numbers, and the tiles where something changed. `SaveSlots` writes it to the player's files, with the place where the player stood:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+slots = new SaveSlots(start.PlayerFiles, count: 1);
+SavedGame? saved = slots.GetGame(0);
+memory = saved is null ? new GameMemory() : new GameMemory(saved);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+Vector2 feet = visit.Walker.Feet;
+SavedPlace place = new(
+    visit.Area.File.Name, visit.Area.FileName, feet.X, feet.Y, Direction: visit.Walker.Facing.ToString());
+slots.Save(0, memory, place);
+```
+
+- The first slot is 0. `Newest` is the one that was saved last, and `FirstEmpty` one without a file. `GetState` says whether a slot is empty, used or unreadable.
+- `memory.SetNumber("coins", 12)` keeps a number, and `memory.SetTiles(areaFile, "dug", tiles)` keeps the tiles where something was dug. Only what is in the memory is saved.
+- A damaged file or a full disk never stops the game. `Problem` says what went wrong, and `MenuPainter.DrawProblem` shows it.
+- The next version of your game reads old saved games too, but an area can be gone or have a wall somewhere else. Look whether `Walker.IsFree` is true, and let the player begin at a safe place otherwise.
+- To show the slots in a menu, make its lines in code with `menus.Title with { Items = [...] }`.
+
+### What the parts for games seen from above cannot do
+
+- Walkers have a box, and no other shape. There is no jumping over a gap, no floor above another one, and no ground that slows somebody down.
+- A way finder has one goal, and every tile takes equally long. It does not avoid water, enemies or other walkers.
+- `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
+- Conversations have no pictures of faces, no voices, no words in another color and no numbers in a text. The box is at the lower edge, and the mouse cannot choose an answer.
+- A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
+- What somebody carries, quests, fights and enemies are not in the engine. `games/DeepSett` has them in its own folders.
 
 ## Physics
 
@@ -1271,7 +1586,7 @@ The engine has two records for parts of your own files. Use them as the type of 
 
 ## What is kept for the player
 
-`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. This keeps a best score:
+`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. For the saves of a role-playing game, see [Save the game](#save-the-game). This keeps a best score:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BestScore.cs -->
 ```csharp
@@ -1537,6 +1852,9 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | A ball flies away when the player pushes | `Push` and `Velocity` were mixed up. `Push` goes on in every step, and `Velocity` is changed once |
 | A platform jumps to the end of its way | `NextPosition` is the place after one step. Give it a place a little farther along in each step |
 | A character sinks into the ground or shakes on a slope | Move a `TileBox` through the map, and draw at its `BottomCenter`. Pass `IsOnGround` to `MoveSideways` |
+| Somebody who stands trembles, although nothing moves | Call `Step(Vector2.Zero)` of a `Walker` in every step in which it does nothing else |
+| Somebody goes back into the area that they came from | Give a new `ExitWatcher` the mark of the tile where they arrive |
+| Something from a saved game is gone | Only what is in the `GameMemory` is saved |
 | An animation stays at its first frame | `Play` begins it again. Call it only when the name changes |
 | A map is upside down in the code | Row 0 is the lowest row, which is the last line of the drawing |
 | `protected internal override` does not build | Write `protected override` |
@@ -1551,10 +1869,11 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 Do not look for these. Write a small version in your game, or leave it out:
 
 - Physics for anything but [balls](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
-- Scenes, entities, components, particles, and finding a way through a level.
+- Scenes, entities, components, particles, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
+- Inventories, quests, fights and enemies. `games/DeepSett` has some of its own.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
-- Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
+- Menus with columns or pages, lists that the mouse can choose from, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
@@ -1565,6 +1884,6 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
-- `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. Moving in every direction is in `src/Walking/Walker.cs`, with speeding up, stopping, sliding along walls and help around corners. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. `src/Walking/WayFinder.cs` finds the way around walls for any number of walkers. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. Exits, the fade and the search for exits that lead nowhere are in `src/Traveling`, and saved games with slots in `src/Saving`. Conversations are in `src/Talking`: `Conversation` follows a file, `ScrollingText` types it out, `TalkBox` puts both together without drawing, and `ConversationCheck` finds answers that lead nowhere, facts that nobody sets and letters that the font does not have. What is said is in `src/data/conversations`. A list that can be longer than the screen is in `src/Listing`: `ScrollingList` only counts which line is selected and which lines show, and `ScrollingListPainter` draws it. None of these folders knows the rest of the game. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
+- `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

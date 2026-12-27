@@ -1,8 +1,8 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
 
@@ -37,7 +37,7 @@ internal sealed class Hero
     /// <param name="times">How many steps make one second.</param>
     /// <param name="events">Where to note what happens.</param>
     public Hero(
-        TileMap map, WalkFeel walk, FightRules rules, FindingRules finding, AreaBeginning beginning, StepTimes times, FightEvents events)
+        TileMap map, WalkSettings walk, FightRules rules, FindingRules finding, AreaBeginning beginning, StepTimes times, FightEvents events)
     {
         this.rules = rules;
         this.finding = finding;

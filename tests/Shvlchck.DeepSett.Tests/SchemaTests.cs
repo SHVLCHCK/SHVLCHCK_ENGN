@@ -2,7 +2,6 @@
 // 261226_documentation
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Talking;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.DeepSett.Tests;
@@ -18,7 +17,6 @@ public sealed class SchemaTests
             (AreasFile.Format.CreateSchema(), "games/DeepSett/src/schemas/areas.schema.json"),
             (BadgerRules.Format.CreateSchema(), "games/DeepSett/src/schemas/badger.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/DeepSett/src/schemas/camera.schema.json"),
-            (ConversationFile.Format.CreateSchema(), "games/DeepSett/src/schemas/conversation.schema.json"),
             (EffectsFile.Format.CreateSchema(), "games/DeepSett/src/schemas/effects.schema.json"),
             (EnemiesFile.Format.CreateSchema(), "games/DeepSett/src/schemas/enemies.schema.json"),
             (FightFile.Format.CreateSchema(), "games/DeepSett/src/schemas/fight.schema.json"),

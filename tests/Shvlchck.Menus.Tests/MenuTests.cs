@@ -163,9 +163,9 @@ public sealed class MenuTests
     [InlineData(300, 400, 0.5f, 0f, 100f)]
     public void TheMenusFillTheScreenAndStayInTheMiddle(int width, int height, float scale, float left, float top)
     {
-        MenuFit fit = MenuFit.Create(TestMenus.Style, new ScreenSize(width, height));
+        DesignFit fit = DesignFit.Create(TestMenus.Style.DesignWidth, TestMenus.Style.DesignHeight, new ScreenSize(width, height));
 
-        Assert.Equal(new MenuFit(scale, new Vector2(left, top)), fit);
+        Assert.Equal(new DesignFit(scale, new Vector2(left, top)), fit);
         Assert.Equal(new Vector2(100f, 50f), fit.FromScreen(fit.ToScreen(new Vector2(100f, 50f))));
     }
 

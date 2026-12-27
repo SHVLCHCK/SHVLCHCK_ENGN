@@ -7,9 +7,9 @@ using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Traveling;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
+using Shvlchck.Travel;
 
 namespace Shvlchck.DeepSett.Tests;
 
@@ -283,7 +283,7 @@ internal sealed class Adventurer : IDisposable
     private bool CanReach(Vector2 place)
     {
         WayFinder way = new(Area.Map, Files.Rules.Walk.Box);
-        way.LeadTo(place);
+        way.SetGoal(place);
         return way.CountTilesLeft(Run.Hero.Feet) != WayFinder.NoWay;
     }
 
@@ -303,7 +303,7 @@ internal sealed class Adventurer : IDisposable
         }
 
         WayFinder way = new(Area.Map, Files.Rules.Walk.Box);
-        way.LeadTo(goal);
+        way.SetGoal(goal);
 
         for (int step = 0; step < MostStepsOfAWalk && !isThere(); step++)
         {

@@ -5,8 +5,8 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Tests.Shared;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests;
 

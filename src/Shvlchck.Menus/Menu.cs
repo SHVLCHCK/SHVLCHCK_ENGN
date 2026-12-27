@@ -69,7 +69,7 @@ public sealed class Menu<TAction>
     {
         int selectedBefore = SelectedIndex;
         PlayerSettings? settingsBefore = Settings?.Current;
-        Vector2? pointer = input.Pointer is Vector2 pixel ? MenuFit.Create(Style, input.ScreenSize).FromScreen(pixel) : null;
+        Vector2? pointer = input.Pointer is Vector2 pixel ? DesignFit.Create(Style.DesignWidth, Style.DesignHeight, input.ScreenSize).FromScreen(pixel) : null;
         int? pointedIndex = pointer is Vector2 place ? FindRow(place) : null;
         isDragging = isDragging && input.IsClickDown;
 

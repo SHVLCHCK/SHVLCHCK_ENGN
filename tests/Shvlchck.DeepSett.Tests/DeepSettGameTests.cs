@@ -5,9 +5,9 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests;
 

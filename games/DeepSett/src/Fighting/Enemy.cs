@@ -1,7 +1,7 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
 
@@ -55,10 +55,10 @@ internal abstract class Enemy
         this.rules = rules;
         this.wayToHero = wayToHero;
         Surroundings = surroundings;
-        homeFeet = wayToHero.GetFeetInTile(tile);
+        homeFeet = wayToHero.GetFeetInTile(tile.Column, tile.Row);
         Walker = new Walker(surroundings.Area.Map, rules.Walk, homeFeet, Times.StepsPerSecond);
         wayHome = new WayFinder(surroundings.Area.Map, rules.Walk.Box);
-        wayHome.LeadTo(Box.Middle);
+        wayHome.SetGoal(Box.Middle);
         HitsLeft = rules.MostHits;
         Aim = Facing.Down.GetDirection();
         stepsLeft = PickRest();
@@ -97,8 +97,8 @@ internal abstract class Enemy
     /// <summary>Finds its ways again, after something that was in the way is gone.</summary>
     public void CountWaysAgain()
     {
-        wayToHero.CountAgain();
-        wayHome.CountAgain();
+        wayToHero.UpdateAfterMapChange();
+        wayHome.UpdateAfterMapChange();
     }
 
     /// <summary>Gets how many steps are left until the attack, or null when it does not warn.</summary>
@@ -385,7 +385,7 @@ internal abstract class Enemy
             return;
         }
 
-        wayToHero.LeadTo(Surroundings.Hero.Box.Middle);
+        wayToHero.SetGoal(Surroundings.Hero.Box.Middle);
         bool wantsToAttack = stepsUntilAttack == 0 && Surroundings.IsAttackAllowed;
 
         if (wantsToAttack && distance <= rules.Attack.StartsWithinTiles && CanAttackReach())

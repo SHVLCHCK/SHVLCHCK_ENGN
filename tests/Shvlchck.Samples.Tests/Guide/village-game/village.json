@@ -1,0 +1,36 @@
+{
+  "formatVersion": 1,
+  "walk": {
+    "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+  "fade": { "color": "#0c0f12", "secondsToCover": 0.2, "secondsCovered": 0.1, "secondsToUncover": 0.25 },
+  "talk": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "width": 960,
+    "spaceBelow": 24,
+    "margin": 20,
+    "visibleLines": 3,
+    "panel": "#10141fe6",
+    "name": { "lineHeight": 38, "color": "#ffd257" },
+    "text": { "lineHeight": 38, "color": "#ffffff" },
+    "choices": {
+      "width": 560,
+      "spaceBelow": 12,
+      "rowHeight": 46,
+      "text": { "lineHeight": 36, "color": "#c9d1e6" },
+      "selectedColor": "#ffffff",
+      "selectedRowColor": "#4a5f99cc"
+    },
+    "goOnSign": { "width": 24, "color": "#ffd257", "secondsOfBlink": 0.4 },
+    "typing": { "lettersPerSecond": 45, "secondsAfterSentence": 0.2, "secondsPerScrolledLine": 0.08, "secondsBeforeChoosing": 0.25 }
+  }
+}

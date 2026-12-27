@@ -6,11 +6,13 @@
 
 A short role-playing game that is seen from above, about 20 minutes long. Something is digging under the village toward the Heartroot, which holds up the ground of the whole world. A woman takes her grandmother's advice and her good shovel, goes through the forest and down into a burrow, and drives off a giant honey badger. The game can be played from start to end. It has sounds, and music that follows the places and the fights.
 
-[The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says what the game will be.
+[The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says how the game came to be.
 
 ## Start the game
 
-There is no download yet. Run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To play it on Windows,** download [`DeepSett.zip`](../release/DeepSett.zip), unpack it and start `Deep Sett.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+
+**To work on it,** run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/DeepSett/src
@@ -364,7 +366,7 @@ Each villager has a file in [`conversations`](../src/data/conversations), and th
 
 ```json
 {
-  "$schema": "../../schemas/conversation.schema.json",
+  "$schema": "../../../../../schemas/conversation.schema.json",
   "formatVersion": 1,
   "beginnings": [
     { "needs": ["badger-driven-off"], "goTo": "after" },
@@ -470,20 +472,17 @@ Run the program after a change, as above, and press F5.
 
 | Folder | What is in it |
 |---|---|
-| `src/Walking` | How everybody walks and finds the way around walls. It knows nothing about the rest of the game, because it moves into the engine when the game is finished |
-| `src/Traveling` | Exits, the fade between two areas and the search for exits that lead nowhere. It moves into the engine too |
-| `src/Saving` | What a saved game contains, and the slots. It moves into the engine too |
-| `src/Talking` | Conversations, the box with the words, and the search for mistakes in them. It moves into the engine too |
 | `src/Items` | What she carries, the inventory, the quest page and their checks |
 | `src/Playback` | What is heard, and where dust flies. It only watches what happens |
-| `src/Listing` | A list that can be longer than the screen. It moves into the engine too |
 | `src/Playthrough.cs` | One game from beginning to end: what of this game is saved and how it goes on |
 | `src/Fighting` | The rules of a fight. They know nothing about keys and pictures, and list what happened in each step |
 | `src/Animating` | Which picture of her, the enemies, the villagers and the bird shows. It only watches what they do |
 | `src/Drawing` | The order in which things are drawn, and how the ground is put together |
 | `src/Files` | What the data files may contain |
-| `art` | The program that draws everything, and its text files |
+| `art` | The program that draws everything, also the icon, and its text files |
+
+Walking, going between areas, saved games, conversations and the scrolling list are in libraries of the engine, so any game can use them. [Games seen from above](../../../docs/man/AI-Guide.md#games-seen-from-above) in the guide shows how.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled), [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled), [how the adventure is put together](../../../docs/dev/Engine-Design.md#what-step-43-settled), [how it sounds](../../../docs/dev/Engine-Design.md#what-step-44-settled) and [how the music follows](../../../docs/dev/Engine-Design.md#what-step-45-settled).
+The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled), [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled), [how the adventure is put together](../../../docs/dev/Engine-Design.md#what-step-43-settled), [how it sounds](../../../docs/dev/Engine-Design.md#what-step-44-settled), [how the music follows](../../../docs/dev/Engine-Design.md#what-step-45-settled) and [what moved into the engine](../../../docs/dev/Engine-Design.md#what-step-46-settled).

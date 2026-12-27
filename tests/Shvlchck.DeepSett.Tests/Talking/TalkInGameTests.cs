@@ -1,15 +1,15 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
+using Shvlchck.Conversations;
 using Shvlchck.Core;
-using Shvlchck.DeepSett.Tests.Saving;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Saving;
-using Shvlchck.Games.DeepSett.Talking;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
+using Shvlchck.SavedGames;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests.Talking;
 
@@ -254,7 +254,7 @@ public sealed class TalkInGameTests : IDisposable
         game.Play("press use\npress use");
         Image line = game.TakeScreenshot();
 
-        Color nameColor = TestConversations.Style.Name.Color;
+        Color nameColor = folder.Data.Read(TalkFile.FileName, TalkFile.Format).Box.Name.Color;
         Assert.True(CountDifferentPixels(before, line, 0.75f, 1f) > line.Width * line.Height / 10);
         Assert.NotEqual(0, CountPixels(line, nameColor));
 
@@ -283,7 +283,7 @@ public sealed class TalkInGameTests : IDisposable
 
     private SavedGame ReadSlot()
     {
-        return new SaveSlots(player, Playthrough.SlotCount, TextWriter.Null).Get(0)!;
+        return new SaveSlots(player, Playthrough.SlotCount, TextWriter.Null).GetGame(0)!;
     }
 
     private static bool IsTalking(HeadlessGame<DeepSettGame> game)

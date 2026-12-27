@@ -1,11 +1,11 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Talking;
 
 namespace Shvlchck.DeepSett.Tests.Talking;
 
@@ -37,8 +37,8 @@ public sealed class RealConversationsTests
         {
             ConversationFile file = files.Conversations[villager];
             HashSet<string> facts = [];
-            string first = TestConversations.Begin(file, facts).Line!.Says;
-            Assert.NotEqual(first, TestConversations.Begin(file, facts).Line!.Says);
+            string first = Begin(file, facts).Line!.Says;
+            Assert.NotEqual(first, Begin(file, facts).Line!.Says);
         });
     }
 
@@ -49,8 +49,8 @@ public sealed class RealConversationsTests
         ConversationFile file = GameFiles.Read(data, stepsPerSecond: 60).Conversations["grandmother"];
         HashSet<string> facts = ["met-the-grandmother", "heard-the-story", "visited-forest-path"];
 
-        Assert.Contains("leaves in your hair", TestConversations.Begin(file, facts).Line!.Says, StringComparison.Ordinal);
-        Assert.DoesNotContain("leaves in your hair", TestConversations.Begin(file, facts).Line!.Says, StringComparison.Ordinal);
+        Assert.Contains("leaves in your hair", Begin(file, facts).Line!.Says, StringComparison.Ordinal);
+        Assert.DoesNotContain("leaves in your hair", Begin(file, facts).Line!.Says, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -90,8 +90,8 @@ public sealed class RealConversationsTests
         IReadOnlyDictionary<string, ConversationFile> conversations = GameFiles.Read(data, stepsPerSecond: 60).Conversations;
         HashSet<string> facts = ["heard-the-story"];
 
-        Assert.Contains("honey cake", TestConversations.Begin(conversations["baker"], facts).Line!.Says, StringComparison.Ordinal);
-        Assert.Contains("little bird", TestConversations.Begin(conversations["beekeeper"], facts).Line!.Says, StringComparison.Ordinal);
+        Assert.Contains("honey cake", Begin(conversations["baker"], facts).Line!.Says, StringComparison.Ordinal);
+        Assert.Contains("little bird", Begin(conversations["beekeeper"], facts).Line!.Says, StringComparison.Ordinal);
         Assert.Superset(new HashSet<string> { "baker-gave-a-cake", "told-about-the-bird" }, facts);
     }
 
@@ -112,7 +112,7 @@ public sealed class RealConversationsTests
         using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
         ConversationFile file = GameFiles.Read(data, stepsPerSecond: 60, area).Conversations[AreaMark.Honeyguide];
 
-        Assert.Contains(expected, TestConversations.Begin(file, [.. facts]).Line!.Says, StringComparison.Ordinal);
+        Assert.Contains(expected, Begin(file, [.. facts]).Line!.Says, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -122,5 +122,11 @@ public sealed class RealConversationsTests
             start => new DeepSettGame(start), playerFiles: PlayerFiles.InMemory(), isExported: true);
         game.Play("press menu-select");
         Assert.Contains("\"isTalking\": false", game.GetState().ToJson(), StringComparison.Ordinal);
+    }
+
+    /// <summary>Begins a conversation that uses a set of facts.</summary>
+    private static Conversation Begin(ConversationFile file, HashSet<string> facts)
+    {
+        return new Conversation(file, facts.Contains, fact => facts.Add(fact));
     }
 }

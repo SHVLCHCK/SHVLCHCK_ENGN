@@ -33,6 +33,8 @@ try
     File.WriteAllText(Path.Combine(dataFolder, "world", "grounds.json"), WorldText.Write(art.Grounds));
     File.WriteAllText(Path.Combine(dataFolder, "world", "things.json"), WorldText.Write(art.Things));
 
+    IconArt.Draw().SavePng(Path.Combine(dataFolder, "art", "icon.png"));
+
     Console.WriteLine($"Saved the pictures in {dataFolder}");
     return 0;
 

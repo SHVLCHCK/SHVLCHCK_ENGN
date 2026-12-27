@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.3.9.
+This covers versions 26.12.0.1 to 26.12.3.10.
 
 | Version | What it brought |
 |---|---|
+| 26.12.3.10 | Deep Sett is finished and has a download and an icon. The engine has libraries for walking and finding a way seen from above, going between areas, saved games and conversations, and a list that scrolls |
 | 26.12.3.9 | Deep Sett, still unfinished, has music: a song for the village, the forest and the burrow that changes in a fight, with a volume setting. The engine can fade one piece of music into another |
 | 26.12.3.8 | Deep Sett, still unfinished, has sounds, dust and sparks, a volume setting and a screen at its end |
 | 26.12.3.7 | Deep Sett, still unfinished, can be played from start to end: its story, people and conversations, six areas, two quests and a honeyguide that gives hints |

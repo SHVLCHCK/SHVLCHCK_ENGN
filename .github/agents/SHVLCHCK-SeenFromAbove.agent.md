@@ -1,0 +1,43 @@
+---
+description: Guides changes to the libraries for games seen from above, which are walking and finding a way, going between areas, saved games and conversations.
+---
+
+<!--
+  SHVLCHCK Seen From Above Agent
+  Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
+  Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
+  Last updated: 261226
+-->
+
+# SHVLCHCK Seen From Above Agent
+
+Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
+
+## Role and scope
+
+Own `src/Shvlchck.TopDown`, `src/Shvlchck.Travel`, `src/Shvlchck.SavedGames` and `src/Shvlchck.Conversations`, and the test project of each. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine, and with the [Game Data agent](SHVLCHCK-GameData.agent.md) for the formats of files. A game that only uses these libraries needs [the guide](../../docs/man/AI-Guide.md#games-seen-from-above) and not this file.
+
+Deep Sett proved them. [What step 35 settled](../../docs/dev/Engine-Design.md#what-step-35-settled) has the reasons for how somebody walks, [step 37](../../docs/dev/Engine-Design.md#what-step-37-settled) for the way finder, [step 39](../../docs/dev/Engine-Design.md#what-step-39-settled) for areas and saved games, [step 40](../../docs/dev/Engine-Design.md#what-step-40-settled) for conversations, and [step 46](../../docs/dev/Engine-Design.md#what-step-46-settled) for the libraries.
+
+## Boundaries
+
+- **None of the four knows another.** `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` only on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. `PublicApiTests` checks it. No other engine library depends on them.
+- **A game names each one in its project,** so that other games do not carry it.
+- **They know no story.** A fact, a mark and a kind of change are only names. Fights, items, quests and enemies belong in the game.
+- **They play no sound, load no area and open no window.** They say what happened, such as `HasNewWords`, and the game does the rest.
+
+## Rules to keep
+
+Each of these has tests.
+
+- **The same steps give the same result.** Everything counts steps and never looks at a clock. A walker's place comes from a `TileBox`, so it is made of whole numbers.
+- **Walking and finding a way make no garbage** after they were created.
+- **Every saved game that a released version wrote still loads.** The file of the first version in `GameMemoryTests` must never change. A change to the format needs a new version, and a way to read the old one.
+- **A damaged file or a full disk never stops a game.** The slot says that it is unreadable, and the file is kept.
+- **A conversation that passes the check can always be finished.** A new kind of way or condition needs its part in `ConversationWaysCheck`.
+- **The schema in `schemas/conversation.schema.json` comes from the C# records.** A test says how to save it again.
+- **Every mistake in a file has its file, line and column,** and all of them come at once.
+
+## Verification
+
+Run the tests of the library, `tests/Shvlchck.Samples.Tests` for the examples in the guide, and `tests/Shvlchck.DeepSett.Tests`. For a change to walking, compare `artifacts/recorded-runs/DeepSett.txt` and `DeepSett-fight.txt` from before and after, as [the development guide](../../docs/dev/DEVELOPMENT.md#change-the-parts-for-games-seen-from-above) says.

@@ -1,14 +1,14 @@
 // 261226_code
 // 261226_documentation
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Items;
-using Shvlchck.Games.DeepSett.Talking;
-using Shvlchck.Games.DeepSett.Traveling;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
+using Shvlchck.TopDown;
+using Shvlchck.Travel;
 
 namespace Shvlchck.Games.DeepSett;
 
@@ -42,7 +42,7 @@ internal sealed record GameFiles(
     /// <exception cref="ShvlchckException">Thrown when a file has a mistake. The message says where, and how to correct it.</exception>
     public static GameFiles Read(GameData data, int stepsPerSecond, string? areaFileName = null)
     {
-        WalkFeel walk = data.Read(WalkFile.FileName, WalkFile.Format);
+        WalkSettings walk = data.Read(WalkFile.FileName, WalkFile.Format);
         LookFile look = data.Read(LookFile.FileName, LookFile.Format);
         AreaPictures pictures = AreaPictures.Read(data, look);
         IReadOnlyList<string> areaFiles = AreasFile.Read(data).Areas;
@@ -170,19 +170,14 @@ internal sealed record GameFiles(
             AreaFile file = data.Read(fileName, AreaFile.Format);
             return new AreaLinks(fileName, file.Exits ?? new Dictionary<string, AreaExit>(), [.. file.ListPlaces().Select(place => place.Name)]);
         })];
-
-        if (ExitCheck.FindMistakes(data, areas, AreaFile.ExitsPath) is { Count: > 0 } mistakes)
-        {
-            string file = mistakes[0].FileName;
-            throw DataMistake.In(file, mistakes.Where(mistake => mistake.FileName == file).Select(mistake => mistake.Message));
-        }
+        ExitCheck.ThrowIfWrong(data, areas, AreaFile.ExitsPath);
     }
 
-    private static void CheckRoom(Area area, string areaFile, WalkFeel walk, int stepsPerSecond)
+    private static void CheckRoom(Area area, string areaFile, WalkSettings walk, int stepsPerSecond)
     {
         foreach ((string name, AreaPlace place) in area.Places)
         {
-            if (!new Walker(area.Map, walk, place.Feet, stepsPerSecond).HasRoom)
+            if (!new Walker(area.Map, walk, place.Feet, stepsPerSecond).IsFree)
             {
                 throw DataMistake.In(
                     WalkFile.FileName,

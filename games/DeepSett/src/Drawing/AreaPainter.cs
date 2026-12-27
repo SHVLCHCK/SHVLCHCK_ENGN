@@ -4,9 +4,9 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Drawing;
 

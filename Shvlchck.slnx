@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <Project Path="src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
+    <Project Path="src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
     <Project Path="src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <Project Path="src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <Project Path="src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
@@ -9,7 +10,10 @@
     <Project Path="src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <Project Path="src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <Project Path="src/Shvlchck.Platform/Shvlchck.Platform.csproj" />
+    <Project Path="src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <Project Path="src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <Project Path="src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+    <Project Path="src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
@@ -50,6 +54,10 @@
     <Project Path="tests/Shvlchck.Jukebox.Tests/Shvlchck.Jukebox.Tests.csproj" />
     <Project Path="tests/Shvlchck.Spadework.Tests/Shvlchck.Spadework.Tests.csproj" />
     <Project Path="tests/Shvlchck.TileMaps.Tests/Shvlchck.TileMaps.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Conversations.Tests/Shvlchck.Conversations.Tests.csproj" />
+    <Project Path="tests/Shvlchck.SavedGames.Tests/Shvlchck.SavedGames.Tests.csproj" />
+    <Project Path="tests/Shvlchck.TopDown.Tests/Shvlchck.TopDown.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Travel.Tests/Shvlchck.Travel.Tests.csproj" />
     <Project Path="tests/Shvlchck.DeepSett.Tests/Shvlchck.DeepSett.Tests.csproj" />
   </Folder>
 </Solution>

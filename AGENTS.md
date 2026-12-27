@@ -89,6 +89,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Engine runtime work: engine/game boundary, public API, main loop, per-frame performance, native resources | [SHVLCHCK-Development.agent.md](.github/agents/SHVLCHCK-Development.agent.md) |
 | Physics library: how balls move, its public API, accuracy, speed and identical results | [SHVLCHCK-Physics.agent.md](.github/agents/SHVLCHCK-Physics.agent.md) |
 | Tile map library: its map format, how boxes move through tiles, its public API and identical results | [SHVLCHCK-TileMaps.agent.md](.github/agents/SHVLCHCK-TileMaps.agent.md) |
+| Libraries for games seen from above: walking and finding a way, going between areas, saved games and conversations | [SHVLCHCK-SeenFromAbove.agent.md](.github/agents/SHVLCHCK-SeenFromAbove.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |

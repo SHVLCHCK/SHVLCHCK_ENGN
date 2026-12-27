@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "list": {
+    "visibleLines": 4,
+    "rowHeight": 60,
+    "rowMargin": 16,
+    "text": { "lineHeight": 44, "color": "#c9d1e6" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#4a5f99",
+    "barWidth": 12,
+    "barColor": "#2a3248",
+    "barThumbColor": "#ffd257"
+  }
+}

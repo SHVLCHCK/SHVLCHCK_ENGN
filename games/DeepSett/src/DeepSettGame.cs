@@ -3,6 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Shvlchck.Audio;
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett.Animating;
@@ -11,13 +12,12 @@ using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Items;
 using Shvlchck.Games.DeepSett.Playback;
-using Shvlchck.Games.DeepSett.Saving;
-using Shvlchck.Games.DeepSett.Talking;
-using Shvlchck.Games.DeepSett.Traveling;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.SavedGames;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
+using Shvlchck.Travel;
 
 namespace Shvlchck.Games.DeepSett;
 
@@ -46,7 +46,7 @@ internal sealed class DeepSettGame : Game
     private AreaJourney? journey;
 
     /// <summary>The conversation, while she talks to somebody.</summary>
-    private TalkBox? talk;
+    private ConversationBox? talk;
 
     /// <summary>The mark of whom she talks to, which decides the voice.</summary>
     private string talkingTo = string.Empty;
@@ -282,7 +282,7 @@ internal sealed class DeepSettGame : Game
         else if (talk is not null)
         {
             // Behind a menu, the words of both would be on top of each other.
-            loaded.Talk.Draw(frame, talk, stepsPerSecond);
+            loaded.Talk.Draw(frame, talk);
         }
         else
         {
@@ -543,14 +543,14 @@ internal sealed class DeepSettGame : Game
         }
     }
 
-    private TalkBox BeginTalk(VillagerPlace villager)
+    private ConversationBox BeginTalk(VillagerPlace villager)
     {
         talkingTo = villager.Mark;
         Conversation conversation = new(
             files.Conversations[villager.Mark],
             HasFact,
             SetFact);
-        return new TalkBox(conversation, files.Talk.Box, GetPainters().TalkFont, stepsPerSecond);
+        return new ConversationBox(conversation, files.Talk.Box, GetPainters().TalkFont, stepsPerSecond);
     }
 
     private bool HasFact(string fact)
@@ -644,11 +644,11 @@ internal sealed class DeepSettGame : Game
     }
 
     /// <summary>Goes on with the conversation. The enemies stand still meanwhile, so that nobody has to hurry with reading.</summary>
-    private void GoOnTalking(TalkBox current, InputState input)
+    private void GoOnTalking(ConversationBox current, InputState input)
     {
         int selectedBefore = current.SelectedChoice;
         bool hadChoices = current.Choices.Count > 0;
-        TalkInput talkInput = new(
+        ConversationInput talkInput = new(
             input.WasPressed("use") || input.WasPressed("menu-select"), input.WasPressed("menu-up"), input.WasPressed("menu-down"));
         current.Step(talkInput);
         PlayConversation(current, selectedBefore, hadChoices && talkInput.IsGoOnPressed);
@@ -668,7 +668,7 @@ internal sealed class DeepSettGame : Game
         }
     }
 
-    private void PlayConversation(TalkBox current, int selectedBefore, bool mayHaveChosen)
+    private void PlayConversation(ConversationBox current, int selectedBefore, bool mayHaveChosen)
     {
         SoundPlayer sounds = GetPainters().Sounds;
 
@@ -703,7 +703,7 @@ internal sealed class DeepSettGame : Game
     {
         current.Step();
 
-        if (current.IsAreaDue)
+        if (current.IsTimeToChangeArea)
         {
             Playthrough?.Remember(files.AreaFileName, Run);
             GoToArea(current.Exit.LeadsTo, () =>
@@ -889,7 +889,7 @@ internal sealed class DeepSettGame : Game
             StartRun(KeepWhatSheHasDone(new AreaBeginning(Hero.Feet, Hero.Walker.Facing)));
             Run.ReturnsTo = AreaBeginning.AtStartOf(Area);
 
-            if (!Hero.Walker.HasRoom)
+            if (!Hero.Walker.IsFree)
             {
                 // Her box has grown, or the area has changed around her.
                 StartRun();
@@ -1035,8 +1035,8 @@ internal sealed class DeepSettGame : Game
             new AnimationScreenPainter(from.Look.AnimationScreen, from.Look.View, hero, loaded.PlainSquare),
             new TextPainter(from.Look.Texts, from.Look.View, textFont, loaded.PlainSquare),
             new MenuPainter(from.Menus.Style, menuFont, loaded.Graphics),
-            new TalkBoxPainter(from.Talk.Box, talkFont, loaded.PlainSquare),
-            new InventoryPainter(from.Inventory, from.Quests, inventoryFont, loaded.PlainSquare),
+            new ConversationPainter(from.Talk.Box, talkFont, loaded.Graphics),
+            new InventoryPainter(from.Inventory, from.Quests, inventoryFont, loaded.PlainSquare, loaded.Graphics),
             new SoundPlayer(data, from.Sounds, loaded.Mixer, stepsPerSecond),
             textFont,
             menuFont,
@@ -1079,7 +1079,7 @@ internal sealed class DeepSettGame : Game
         AnimationScreenPainter AnimationScreen,
         TextPainter Texts,
         MenuPainter Menus,
-        TalkBoxPainter Talk,
+        ConversationPainter Talk,
         InventoryPainter Inventory,
         SoundPlayer Sounds,
         Font TextFont,
@@ -1094,6 +1094,9 @@ internal sealed class DeepSettGame : Game
             Hero.Dispose();
             Fighters.Dispose();
             Hits.Dispose();
+            Menus.Dispose();
+            Talk.Dispose();
+            Inventory.Dispose();
         }
     }
 }

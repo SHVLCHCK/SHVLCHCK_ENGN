@@ -15,6 +15,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Platforms](#platforms) |
 | [Making and testing games](#making-and-testing-games) |
 | [Drawing](#drawing) |
+| [Games seen from above](#games-seen-from-above) |
 | [Sound](#sound) |
 | [Input](#input) |
 | [Data and player files](#data-and-player-files) |
@@ -55,9 +56,17 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
-- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/DeepSett/docs/manual.md), which is not finished.
+- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/DeepSett/docs/manual.md).
 - Boxes in a tile map do not notice each other. A box that is wider than one tile works, but it rests on the highest ground below it, so on a slope its middle hangs in the air. A map has one layer, no walls between two tiles and no ceilings with a slope.
 - All frames of an animation sheet have the same size and are in one picture. Backgrounds repeat only to the sides, and `LevelCamera` looks ahead only to the sides.
+
+## Games seen from above
+
+- [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/DeepSett/docs/manual.md).
+- People who walk do not notice each other. There is no jumping over a gap, and no floor above another one.
+- Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
+- A conversation has no faces, voices or colors within a text, and cannot show a number such as a price. It has at most three choices, and the mouse cannot choose one.
+- A saved game holds facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
 
 ## Sound
 
@@ -95,7 +104,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Menus
 
-- A menu is one list of lines. There are no columns, pages, scrolling or text fields, so a long list does not fit.
+- A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls), which the mouse cannot use.
 - The only settings that a menu changes by itself are the two volumes and full screen.
 - When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
 

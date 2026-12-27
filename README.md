@@ -4,7 +4,7 @@
   <br>
   <br>
 
-[![Release 26.12.3.9](https://img.shields.io/badge/Release-26.12.3.9-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 26.12.3.10](https://img.shields.io/badge/Release-26.12.3.10-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
@@ -88,7 +88,7 @@ dotnet run --project engine -- export .
 | 2D and 3D rendering | Sprites, sprite sheets, basic meshes, bitmap text, orthographic and perspective cameras, and directional lighting and shadows |
 | Audio and music | Uncompressed WAV effects and looping music, separate volume controls, sound effects defined in JSON, and optional Soundtrack Editor song playback |
 | Game and player data | External assets, JSON schemas and validation, data packs, and separate storage for settings, high scores, and saves |
-| Optional libraries | Menus for title, pause, and settings screens, tile maps with 2D collisions, sprite animations, and 3D rolling-ball physics with collisions, moving platforms, bumpers, and triggers |
+| Optional libraries | Menus for title, pause, and settings screens, tile maps with 2D collisions, sprite animations, top-down movement with pathfinding, area transitions, saved games, conversations with choices, and 3D rolling-ball physics with collisions, moving platforms, bumpers, and triggers |
 | Developer tools | Game scaffolding, data checks, headless runs, and standalone export |
 
 ### Testing without a game window

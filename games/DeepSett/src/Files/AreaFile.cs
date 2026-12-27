@@ -1,9 +1,9 @@
 // 261226_code
 // 261226_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.DeepSett.Traveling;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
+using Shvlchck.Travel;
 
 namespace Shvlchck.Games.DeepSett.Files;
 

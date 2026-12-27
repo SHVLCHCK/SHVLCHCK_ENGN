@@ -3,7 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
 
@@ -12,7 +12,7 @@ namespace Shvlchck.Games.DeepSett.Fighting;
 /// <param name="Fight">How she fights.</param>
 /// <param name="Enemies">How the enemies behave.</param>
 /// <param name="Finding">How she digs and opens things.</param>
-internal sealed record RunRules(WalkFeel Walk, FightRules Fight, EnemyRules Enemies, FindingRules Finding)
+internal sealed record RunRules(WalkSettings Walk, FightRules Fight, EnemyRules Enemies, FindingRules Finding)
 {
     /// <summary>Gets how the giant honey badger fights.</summary>
     public required BadgerRules Badger { get; init; }

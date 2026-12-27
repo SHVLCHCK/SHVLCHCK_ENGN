@@ -1,5 +1,5 @@
 {
-  "$schema": "../../schemas/conversation.schema.json",
+  "$schema": "../../../../../schemas/conversation.schema.json",
   "formatVersion": 1,
   "beginnings": [
     { "needs": ["badger-driven-off"], "goTo": "after" },

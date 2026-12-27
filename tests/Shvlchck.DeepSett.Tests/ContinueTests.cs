@@ -2,12 +2,12 @@
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.DeepSett.Tests.Saving;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Saving;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.SavedGames;
+using Shvlchck.Tests.Shared;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests;
 
@@ -446,7 +446,7 @@ public sealed class ContinueTests : IDisposable
 
     private SavedGame? ReadSlot(int slot)
     {
-        return new SaveSlots(player, Playthrough.SlotCount, TextWriter.Null).Get(slot);
+        return new SaveSlots(player, Playthrough.SlotCount, TextWriter.Null).GetGame(slot);
     }
 
     private void Save(string area, float x, float y, string facing, int hitsLeft)

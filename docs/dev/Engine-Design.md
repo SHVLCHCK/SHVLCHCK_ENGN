@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 45 are done, and step 46 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 46 are done, and step 47 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
 
 | CONTENTS |
 |---|
@@ -79,7 +79,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | A small platformer, Spadework, comes after the jukebox | Decided | Platformers, metroidvanias and RPGs all need tile maps, a camera that scrolls and animated sprites |
 | The platformer's animated sprites, tile maps, 2D collisions and camera move into the engine when the game is finished | Done, step 33 | Later 2D games will use them |
 | A top-down RPG, Deep Sett, comes after the platformer | Decided | csb chose it. It needs saving in the middle of a game, conversations and scrolling lists, which other games can use later |
-| A 3D racing game, Roadworks, comes after Deep Sett | Decided on 2026-12-26 | csb chose it. It has three courses of our own, no real map data for now and no split screen. [The rest of its plan](#the-racing-game) is proposed |
+| A 3D racing game, Roadworks, comes after Deep Sett | Decided on 2026-12-26 | csb chose it. It has three courses of our own, no real map data for now and no split screen. On the same day csb agreed to start [the rest of its plan](#the-racing-game), which Claude proposed |
 | Games can also be made outside the engine's folder | Done, step 38b | Other people and other AI models can then use the engine without changing it |
 | Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
 
@@ -97,9 +97,13 @@ src/
   Shvlchck.Audio/       sounds, music, mixing
   Shvlchck.Music/       songs of the Soundtrack Editor, only for games that ask for them
   Shvlchck.Physics/     balls and what they touch, only for games that ask for it
-  Shvlchck.Menus/       menus and the player's settings, only for games that ask for them
+  Shvlchck.Menus/       menus, scrolling lists and the player's settings, only for games that ask for them
   Shvlchck.TileMaps/    levels made of tiles and boxes that move through them, only for games that ask for them
   Shvlchck.Animation/   pictures with many frames, only for games that ask for them
+  Shvlchck.TopDown/     walking and finding the way seen from above, only for games that ask for it
+  Shvlchck.Travel/      going from one area to another, only for games that ask for it
+  Shvlchck.SavedGames/  saved games in slots, only for games that ask for them
+  Shvlchck.Conversations/  conversations from data files, only for games that ask for them
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
   Shvlchck.Cli/         setup, new, check, run, sounds, song, pack, export and shaders commands
@@ -118,7 +122,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. A game with [a folder of its own](#what-step-38b-settled) has the same `src/`, `docs/` and `release/`, and its tests in `tests/`. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`, and nothing depends on it: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -514,7 +518,8 @@ Step 17 moved the menus from Breakout into the engine, when Marble Run needed th
 - **Which screen comes next stays in the game.** After the menus and settings had moved, what Breakout's `GameFlow` had in common with other games was one `switch` and the memory of where the settings were opened from. A class for that would be harder to understand than the code it saves.
 - **Settings** are in `PlayerSettings`, and `SettingsKeeper` keeps them for the player. A game ships those of a new player in `data/settings.json`. All games share `schemas/settings.schema.json`. Volumes go from 0 to 100, and their loudness is the square of that, so that a slider sounds even.
 - **`SafePlayerFiles` is in `Core`,** because a game without menus needs it too. A damaged file or a full disk gives a warning, and the game goes on.
-- **Not there yet:** columns, pages, scrolling, text fields and settings of a game's own.
+- **A list that scrolls** came with [step 46](#what-step-46-settled), as `ScrollingList` and `ScrollingListPainter`. It is not a menu: the game says what its lines are. `DesignFit` fits anything that a game draws on the screen into every window, as `MenuPainter` does.
+- **Not there yet:** columns, pages, text fields and settings of a game's own.
 
 ### Physics
 
@@ -1385,7 +1390,7 @@ Step 35 made Deep Sett with the `new` command on 2026-12-26, took the template's
 - **A box can have any width.** One that is wider than a tile rests on the highest ground below it, like a crate, and its corners never reach into a slope. On flat ground this is no difference. The rule for boxes up to one tile wide did not change, and neither did the recorded run of Spadework.
 - **A corner that is hit by exactly one subpixel is stepped over,** which is 1/512 of a tile. The rule for walking up slopes does it, also seen from above. Nobody can see it, and changing it would change Spadework, so it stays.
 
-**Walking** (`src/Walking` in the game, which knows nothing about the game and moves into the engine in step 46)
+**Walking** (first `src/Walking` in the game, and since [step 46](#what-step-46-settled) the library `Shvlchck.TopDown`)
 
 - **Speed is one arrow, not two numbers.** Steering is never longer than 1, so walking diagonally is exactly as fast as walking straight, and a stick that is pushed a little walks slowly.
 - **Getting going, stopping and turning around each have a time** in `walk.json`: 0.1, 0.07 and 0.05 seconds. The way within a step is calculated exactly, so the number of steps in a second does not change where she stops.
@@ -1484,7 +1489,7 @@ Step 37 built fighting into Deep Sett on 2026-12-26: the swing, the roll, hits, 
 - **The kinds need different answers.** A hit stops the leap of a rat. A boar ignores hits, but runs into walls and is then dazed. A toad keeps away, and its spit can be swept away.
 - **At most two attack at the same time,** whatever their number.
 
-**Finding the way** (`src/Walking/WayFinder.cs`, which moves into the engine with `Walker` in step 46)
+**Finding the way** (`WayFinder`, which moved into the engine with `Walker` in [step 46](#what-step-46-settled))
 
 - It counts from the goal outward how far each tile is away. One count leads all enemies of a kind, and it is made anew only when the hero enters another tile. Corners are cut wherever the straight way is free.
 - **A box may be at most 0.95 tiles wide and high.** A larger one can get stuck in gaps of one tile, which a test on random maps found. The badger is larger, so it needs open ground or a way of its own.
@@ -1584,7 +1589,7 @@ Step 38b let games live in any folder on 2026-12-26, without ever changing the e
 
 Step 39 connected the areas and made the game something that can be continued, on 2026-12-26. [The manual](../../games/DeepSett/docs/manual.md#saved-games) says how it works for a player.
 
-**Areas** (`src/Traveling` in the game, which knows nothing about the game and moves into the engine in step 46)
+**Areas** (first `src/Traveling` in the game, and since [step 46](#what-step-46-settled) the library `Shvlchck.Travel`)
 
 - **An exit is a mark in the map, and a place is one too.** The file of an area lists under `exits` where each one leads, as a file and the name of a place there, and under `places` to which side she looks when she arrives. Both lists are optional, so older files still work. The start of an area is always a place.
 - **All exits of all areas are checked before the game starts,** and a mistake is shown with file, line and column. `check` finds a missing file, and a test finds everything else for the real areas.
@@ -1592,7 +1597,7 @@ Step 39 connected the areas and made the game something that can be continued, o
 - **Everything stands still during the fade.** A pause stops it, and leaving for the title screen cancels it.
 - Walls end and paths go on at an exit in the outer edge, so that it can be seen. An exit near the lower edge needs one row of ground below it, because the wall there covers the lowest row.
 
-**Saved games** (`src/Saving`, which moves into the engine too)
+**Saved games** (first `src/Saving`, and since [step 46](#what-step-46-settled) the library `Shvlchck.SavedGames`)
 
 - **The format knows nothing about this game.** It has a place, numbers and facts with names, and for each area named lists of tiles. `Playthrough` in the game chooses the names: `hitsLeft`, `beaten`, `dug` and `opened`. A new kind of thing to remember needs no new format.
 - **`dug` and `opened` have their place in the files, but nothing fills them yet,** because she cannot dig or open anything before step 41.
@@ -1620,7 +1625,7 @@ Step 39 connected the areas and made the game something that can be continued, o
 
 ### What step 40 settled
 
-Step 40 let her talk to people, on 2026-12-26. [The manual](../../games/DeepSett/docs/manual.md#change-what-somebody-says) shows a conversation file and explains it. Everything is in `src/Talking`, which knows nothing about the game and moves into the engine in step 46.
+Step 40 let her talk to people, on 2026-12-26. [The manual](../../games/DeepSett/docs/manual.md#change-what-somebody-says) shows a conversation file and explains it. Everything was in `src/Talking`, which knew nothing about the game, and is the library `Shvlchck.Conversations` since [step 46](#what-step-46-settled).
 
 **The files**
 
@@ -1666,7 +1671,7 @@ The `check` command finds a missing file and everything that the schema says. Th
 
 ### What step 41 settled
 
-Step 41 let her carry things and follow quests, on 2026-12-26. [The manual](../../games/DeepSett/docs/manual.md#items-and-quests) shows the files and explains them. Items, the inventory and the quest page are in `src/Items`, and the scrolling list is in `src/Listing`, which knows nothing about the game and moves into the engine in step 46.
+Step 41 let her carry things and follow quests, on 2026-12-26. [The manual](../../games/DeepSett/docs/manual.md#items-and-quests) shows the files and explains them. Items, the inventory and the quest page are in `src/Items`, and the scrolling list was in `src/Listing`, which knew nothing about the game, and is in `Shvlchck.Menus` since [step 46](#what-step-46-settled).
 
 **The files**
 
@@ -1701,7 +1706,7 @@ The inventory opens with `I` or the back button of the gamepad, and everything s
 **What later steps have to know**
 
 - Since step 41, `Area` changes while she plays. `AreaRun.Source` is the area as its file has it, and `AreaRun.Area` a copy with what she dug and opened.
-- `WayFinder.CountAgain` has to be called after a tile became empty. `EnemyGroup.CountWaysAgain` does it for all enemies.
+- `WayFinder.CountAgain`, now `UpdateAfterMapChange`, has to be called after a tile became empty. `EnemyGroup.CountWaysAgain` does it for all enemies.
 - `Playthrough.ListOwnFacts` lists `visited-` and `found-` facts for the checks.
 - `tests/Shvlchck.DeepSett.Tests/Recordings/data` has its own empty `items.json` and `quests.json`.
 - `TestQuestTests` walks through both quests of the real game. Step 43 has to change it with the adventure.
@@ -1810,7 +1815,7 @@ Step 44 gave Deep Sett sounds, small effects, a volume setting and a screen at i
 **What later steps have to know**
 
 - Step 45 adds a line "Music" with the setting `musicVolume` beside "Sounds" in both menus, and sets `SoundMixer.MusicVolume`.
-- `AreaRun.HasOpened`, `HeroAnimator.Moments` and `TalkBox.HasNewWords` are what the sounds follow. `TalkBox` moves into the engine in step 46 with its new value.
+- `AreaRun.HasOpened`, `HeroAnimator.Moments` and `TalkBox.HasNewWords` are what the sounds follow. `TalkBox` moved into the engine in step 46 with its new value, and is `ConversationBox` there.
 
 ### What step 45 settled
 
@@ -1841,13 +1846,69 @@ Step 45 gave Deep Sett music, and the engine a fade from one piece of music to t
 
 **What later steps have to know**
 
-- The music stays in the game in step 46. `MusicPlayer` and `MoodChooser` in `src/Playback` are a pattern for step 52.
+- The music stayed in the game in step 46. `MusicPlayer` and `MoodChooser` in `src/Playback` are a pattern for step 52.
 - `QuestWatcher` in `src/Items` says when a quest has been finished.
 - The tests of a whole game take longer, because its songs are made while it plays, also without a window.
 
+### What step 46 settled
+
+Step 46 moved the reusable parts of Deep Sett into the engine on 2026-12-26, and released the game. [Games seen from above](../man/AI-Guide.md#games-seen-from-above) in the guide builds a small game with them, and [A list that scrolls](../man/AI-Guide.md#a-list-that-scrolls) shows the list. [A specialist file](../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) has the rules for changing them.
+
+**Where they went**
+
+| Part | Place | Depends on |
+|---|---|---|
+| Walking in every direction, and finding the way around walls | `Shvlchck.TopDown`, a new library | `Core` and `TileMaps` |
+| Exits, the way from one area to another, and the check for exits that lead nowhere | `Shvlchck.Travel`, a new library | `Core` |
+| Saved games with slots, and what a game remembers | `Shvlchck.SavedGames`, a new library | `Core` |
+| Conversations, scrolling text and the box that shows them | `Shvlchck.Conversations`, a new library | `Core`, `Graphics` and `Menus` |
+| Scrolling lists, and fitting a picture of a chosen size into every window (`DesignFit`) | `Shvlchck.Menus` | `Core` and `Graphics` |
+
+- **Four libraries and not one,** because a game can want each of them alone: saved games fit a platformer too, and conversations fit any game. None of the four knows another. A conversation gets two functions, one that asks for a fact and one that sets it, so it does not know where facts are kept.
+- **Travel does not know tile maps.** It gets the name of the place where somebody stands, so an area can be anything.
+- **Conversations know the menus,** because both have the same text style and fit into a window in the same way.
+- **The errors have numbers of their own:** `SHV10001` for an exit that leads nowhere and `SHV11001` for a conversation. Each lists all mistakes of all files at once. Before, the game reported those of the first file.
+- **The schema of conversations is in `schemas/`,** like the others of the engine. Areas have no schema in the engine, because what else is in an area belongs to the game.
+
+**What changed for other games to use them**
+
+- **Names for a reader who knows only the guide.** `WalkFeel` is now `WalkSettings`, `TalkBox` is `ConversationBox`, `LeadTo` is `SetGoal`, `CountAgain` is `UpdateAfterMapChange`, `HasRoom` is `IsFree` as in `TileBox`, `MakeRoom` is `MoveAside`, `IsAreaDue` is `IsTimeToChangeArea`, and `Get` of the slots is `GetGame`.
+- **`ConversationFile.LoadAll` reads and checks all conversations in one call.** Nobody can forget the check, and the font for measuring is its own business.
+- **Painters need only a style, a font and the graphics card.** The game no longer gives them a white square to draw boxes with. They can be disposed, and so can `MenuPainter`.
+- **What makes no sense is refused where it comes in,** with what to do: a map that is open at the top, a box that is too large for the way finder, a speed that is not a number, a slot that does not exist, a way finder that is asked before it has a goal.
+- **A saved place can be below 0,** for games without a tile map. Every older saved game still loads.
+- **The lines of a list have a margin of their own,** `rowMargin`. It was a number in the code.
+- **What only the engine needs is internal,** such as the checks, the formats and how a memory becomes a file.
+
+**What stayed in the game:** the inventory, quests, fighting, enemies, digging, how the world and the figures look, which conversation belongs to whom, when the game saves, and the music.
+
+**What these parts cannot do**
+
+- Walkers have a box, and do not notice each other. There is no jumping over a gap, and no floor above another one.
+- The way finder has one goal, knows only walls, and every tile takes equally long. A box must be smaller than a tile.
+- Travel only counts steps and compares names. The game loads the area and draws the cover.
+- Conversations have no faces, voices, colors within a text, or numbers in it. They have up to three choices, and the mouse cannot choose one. The box is always at the lower edge.
+- A saved game has facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
+- The mouse cannot choose a line of a list either.
+
+**Proof that nothing changed**
+
+- An automatic player's two runs through the whole of Deep Sett, a long one with everything there is to find and a short one, were played by the game from before and after the move. The reports are the same, and so are all pictures, byte for byte, with 22 of conversations and 6 of the inventory among them.
+- Fixin', Paddle Duel, Marble Run, Spadework, the jukebox and the Starter game were run before and after, too. Their reports and pictures are the same.
+
+**The download:** `Deep Sett.exe` has 24.2 MB, and its zip 13.7 MB. The icon, the badger looking out of its burrow, comes from the game's art program. The exported game was opened from an empty folder for a few seconds, without sound. It showed its title screen after less than half a second, loaded nothing from outside Windows, and ended 0.1 seconds after it was asked to close. A native build that can run without a window gave the same reports and pictures as the normal one in both runs through the whole game.
+
+**What later steps have to know**
+
+- A game names each library that it uses in its project. `Menus` comes with `Conversations`.
+- `DesignFit` is the way to draw something of one's own on the screen that fits every window, such as the speed display of step 51.
+- Step 53 can follow this step: libraries that do not know each other, a small game in the guide's tests, and recordings from before and after.
+
+**What only csb can say** is whether the names are easy to understand, how the game feels and sounds, and on a Mac whether the exported game starts at all.
+
 ## The honey badger RPG
 
-The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are [connected](#what-step-39-settled) since step 39. Since step 40 she [talks](#what-step-40-settled) to the villagers, and since step 41 she [carries things and follows quests](#what-step-41-settled). Since step 42 she can [fight the giant honey badger](#what-step-42-settled), and since step 43 [the whole story](#what-step-43-settled) can be played. Since step 45 it has [music](#what-step-45-settled).
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 built it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are [connected](#what-step-39-settled) since step 39. Since step 40 she [talks](#what-step-40-settled) to the villagers, and since step 41 she [carries things and follows quests](#what-step-41-settled). Since step 42 she can [fight the giant honey badger](#what-step-42-settled), and since step 43 [the whole story](#what-step-43-settled) can be played. Since step 45 it has [music](#what-step-45-settled), and since step 46 [a download](#what-step-46-settled).
 
 **Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
 
@@ -1920,17 +1981,17 @@ Step 33 already moved animated sprites, tile maps, moving a box through them and
 | Addition | Where it is built | Moves into the engine |
 |---|---|---|
 | Things in a tile map that are wider than one tile | Engine at once, in `TileBox` | Done in step 35 |
-| Moving freely in every direction | Game, on top of `TileBox`, in `src/Walking` | Step 46 |
-| Finding the way around walls | Game, `WayFinder` in `src/Walking` | Step 46 |
-| Moving between areas, with a fade | Game, in `src/Traveling` | Step 46 |
-| Saving in the middle of a game, with slots | Game, in `src/Saving` | Step 46 |
-| Conversations read from data | Game, in `src/Talking` | Step 46 |
-| Scrolling text | Game, `ScrollingText` in `src/Talking` | Step 46 |
-| Scrolling lists | Game, in `src/Listing` | Step 46, into the menus library |
+| Moving freely in every direction | Game, on top of `TileBox` | Done in step 46, `Walker` in `Shvlchck.TopDown` |
+| Finding the way around walls | Game | Done in step 46, `WayFinder` in `Shvlchck.TopDown` |
+| Moving between areas, with a fade | Game | Done in step 46, `Shvlchck.Travel` |
+| Saving in the middle of a game, with slots | Game | Done in step 46, `Shvlchck.SavedGames` |
+| Conversations read from data | Game | Done in step 46, `Shvlchck.Conversations` |
+| Scrolling text | Game | Done in step 46, `ScrollingText` in `Shvlchck.Conversations` |
+| Scrolling lists | Game | Done in step 46, `ScrollingList` in `Shvlchck.Menus` |
 | One song fading into another | Engine at once, because a game cannot do it | Done in step 45, in `SoundMixer` |
 | Inventory, quests, fighting, enemies | Game | Stays, until a second game needs it |
 
-By agreeing to this plan, csb agreed that later games will use the parts marked "Step 46".
+By agreeing to this plan, csb agreed that later games will use the parts that moved in step 46.
 
 **For the Soundtrack Editor rebuild:** the scrolling list and scrolling text are a start. The editor will still need typed text, tabs and file dialogs.
 
@@ -1990,7 +2051,7 @@ The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to
 | Real streets from OpenStreetMap | Not for now. [What is known about them](#real-streets-in-a-later-game) is kept |
 | Split screen for two players | Not in this game |
 
-**Everything else in this section and in steps 47 to 53 is proposed by Claude,** and csb can change it before step 47 starts.
+**Everything else in this section and in steps 47 to 53 was proposed by Claude.** On 2026-12-26 csb said that the steps through Roadworks may be done, so it is no longer only a proposal. csb can still change any of it.
 
 ### The race
 
@@ -2206,8 +2267,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [43. Build the adventure](#step-43-build-the-adventure) | Done | The whole game, start to end | Sonnet 5.6 | high | |
 | [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | medium | |
 | [45. Let the music follow](#step-45-let-the-music-follow) | Done | Music for each place and fight | Opus 5.6 | medium | Duack |
-| [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Next | A download, and parts any game can use | Opus 5.6 | high | |
-| [47. Drive](#step-47-drive) | Waiting | A gray car on a test area with hills | Opus 5.6 | high | joltphysics, box3d, jitterphysics2 |
+| [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Done | A download, and parts any game can use | Opus 5.6 | high | |
+| [47. Drive](#step-47-drive) | Next | A gray car on a test area with hills | Opus 5.6 | high | joltphysics, box3d, jitterphysics2 |
 | [48. Lay the tracks](#step-48-lay-the-tracks) | Waiting | Three tracks of our own with laps and a clock | Opus 5.6 | high | godot, three.js |
 | [49. Race](#step-49-race) | Waiting | Three computer drivers, countdown and places | Opus 5.6 | high | recastnavigation |
 | [50. Draw the racing world](#step-50-draw-the-racing-world) | Waiting | Cars, the hero, scenery and sky | Opus 5.6 | high | three.js |
@@ -3414,7 +3475,9 @@ csb agreed that later games will use these, so they move now: top-down movement 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should check on a Mac.
 ```
 
-Steps 47 to 53 are [the racing game](#the-racing-game). Their prompts are proposals until csb starts step 47.
+**Result:** done on 2026-12-26. Four new libraries and a scrolling list came from Deep Sett, which plays as before and has a download for Windows. [What step 46 settled](#what-step-46-settled) has the decisions. The exported game was started for a few seconds only, nobody has listened to it, and nothing was tried on a Mac.
+
+Steps 47 to 53 are [the racing game](#the-racing-game). csb agreed on 2026-12-26 that they may be done.
 
 ### Step 47: Drive
 
@@ -3487,7 +3550,7 @@ Do step 51 of the SHVLCHCK game engine: menus, sounds and finishing touches for 
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The racing game" and "Rules for every step". The game is games/Roadworks. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Sound\NAudio (src\NAudio.Core\Dsp\InterpolatingSampleReader.cs and WdlResampler.cs, for a looped sound that changes pitch cleanly).
 
-Build a title, choice of race or time trial, of track and of car color, pause, settings, licenses and results, with Shvlchck.Menus. Add a small map of the track and a speed display. Make sounds with the "sounds" command for the engine (following speed and gear), sliding, hits, other cars, the countdown and the finish, using sounds that go on and change.
+Build a title, choice of race or time trial, of track and of car color, pause, settings, licenses and results, with Shvlchck.Menus. Add a small map of the track and a speed display, which DesignFit from Shvlchck.Menus fits into every window. Make sounds with the "sounds" command for the engine (following speed and gear), sliding, hits, other cars, the countdown and the finish, using sounds that go on and change.
 
 Done when csb can start, race, quit and race again. Tell csb which sounds to listen for.
 ```

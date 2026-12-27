@@ -148,6 +148,17 @@ For a game with 2D levels, seen from the side or from above, the engine has four
 
 The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/Spadework/docs/manual.md) is a whole one. [Deep Sett](../../games/DeepSett/docs/manual.md), which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.
 
+### Games seen from above
+
+Four more libraries are for games such as Deep Sett, and none of them needs another:
+
+- **Walking,** `Shvlchck.TopDown`: somebody walks in every direction, slides along walls and helps itself around corners. Others find their way around walls to a goal.
+- **Areas,** `Shvlchck.Travel`: an exit leads to a place in another area, with a short fade. Exits that lead nowhere are found before the game starts.
+- **Saved games,** `Shvlchck.SavedGames`: slots that keep where the player was, and what the game wants to remember.
+- **Conversations,** `Shvlchck.Conversations`: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file.
+
+Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
+
 ## Input
 
 Code asks for actions, such as `move-left`, and never for keys. `data/input.json` connects each action to keys, mouse buttons and gamepad controls:
@@ -183,6 +194,8 @@ Only balls move freely. There are no boxes that fall over, no people that walk a
 The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, the volume of the sounds, or full screen. The menu changes and saves settings by itself.
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
+
+The same library has a list that scrolls, for things such as an inventory. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
 
 ## Sound
 

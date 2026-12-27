@@ -2,8 +2,8 @@
 // 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Files;
 
@@ -29,5 +29,5 @@ namespace Shvlchck.Games.DeepSett.Files;
 [JsonSerializable(typeof(TalkFile))]
 [JsonSerializable(typeof(ThingsFile))]
 [JsonSerializable(typeof(TravelFile))]
-[JsonSerializable(typeof(WalkFeel))]
+[JsonSerializable(typeof(WalkSettings))]
 internal sealed partial class DeepSettJson : JsonSerializerContext;

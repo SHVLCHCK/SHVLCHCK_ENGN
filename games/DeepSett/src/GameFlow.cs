@@ -4,8 +4,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Saving;
 using Shvlchck.Menus;
+using Shvlchck.SavedGames;
 
 namespace Shvlchck.Games.DeepSett;
 
@@ -298,7 +298,7 @@ internal sealed class GameFlow
         {
             SlotState.Empty => menus.Slots.Empty,
             SlotState.Unreadable => menus.Slots.Unreadable,
-            _ => slots.Get(slot)!.Title,
+            _ => slots.GetGame(slot)!.Title,
         };
     }
 

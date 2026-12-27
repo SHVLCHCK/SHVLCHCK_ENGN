@@ -252,6 +252,19 @@ dotnet test --project tests/Shvlchck.Animation.Tests
 
 The recorded run of Spadework shows whether a change alters how boxes move. Keep a copy of `artifacts/recorded-runs/Spadework.txt` before the change, run `dotnet test --project tests/Shvlchck.Spadework.Tests` after it, and compare. `DeepSett.txt`, `DeepSett-fight.txt` and `tests/Shvlchck.DeepSett.Tests` do the same for walking and fighting seen from above.
 
+## Change the parts for games seen from above
+
+Walking and finding a way (`src/Shvlchck.TopDown`), going between areas (`src/Shvlchck.Travel`), saved games (`src/Shvlchck.SavedGames`) and conversations (`src/Shvlchck.Conversations`) are four libraries that do not know each other. Only games that name them in their project carry them. [Games seen from above](../man/AI-Guide.md#games-seen-from-above) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.TopDown.Tests
+dotnet test --project tests/Shvlchck.Travel.Tests
+dotnet test --project tests/Shvlchck.SavedGames.Tests
+dotnet test --project tests/Shvlchck.Conversations.Tests
+```
+
+`DeepSett.txt` and `DeepSett-fight.txt` in `artifacts/recorded-runs` show whether a change alters how somebody walks. Compare them from before and after, as for the tile maps.
+
 ## Change the physics
 
 `src/Shvlchck.Physics` moves balls, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:

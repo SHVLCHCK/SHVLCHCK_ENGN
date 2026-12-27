@@ -16,6 +16,7 @@
   "list": {
     "visibleLines": 5,
     "rowHeight": 48,
+    "rowMargin": 12,
     "text": { "lineHeight": 36, "color": "#c9d1e6" },
     "selectedColor": "#ffffff",
     "selectedRowColor": "#4a5f99cc",

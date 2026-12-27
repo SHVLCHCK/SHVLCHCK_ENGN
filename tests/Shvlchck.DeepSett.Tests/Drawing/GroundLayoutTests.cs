@@ -3,8 +3,8 @@
 using Shvlchck.DeepSett.Tests.Fighting;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Drawing;
-using Shvlchck.Games.DeepSett.Traveling;
 using Shvlchck.TileMaps;
+using Shvlchck.Travel;
 
 namespace Shvlchck.DeepSett.Tests.Drawing;
 

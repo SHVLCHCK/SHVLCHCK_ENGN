@@ -1,8 +1,7 @@
 // 261226_code
 // 261226_documentation
+using Shvlchck.Conversations;
 using Shvlchck.Core;
-using Shvlchck.Games.DeepSett.Talking;
-using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.DeepSett.Files;
 
@@ -21,7 +20,7 @@ internal sealed record TalkFile
     public required IReadOnlyDictionary<string, string> Conversations { get; init; }
 
     [DataValue("The box with the words, and how fast they appear.")]
-    public required TalkBoxStyle Box { get; init; }
+    public required ConversationStyle Box { get; init; }
 
     /// <summary>Reads the file and checks it.</summary>
     /// <param name="data">The game's data.</param>
@@ -51,17 +50,6 @@ internal sealed record TalkFile
         IEnumerable<string> otherFacts,
         IEnumerable<string> hintFiles)
     {
-        // This font only measures, and does not need the graphics card.
-        Font font = Font.Load(data, Box.Font, graphics: null);
-
-        string[] files = [.. Conversations.Values.Concat(hintFiles).Distinct(StringComparer.Ordinal)];
-
-        if (new ConversationCheck(data, font, Box).FindMistakes(files, otherFacts) is { Count: > 0 } mistakes)
-        {
-            string file = mistakes[0].FileName;
-            throw DataMistake.In(file, mistakes.Where(mistake => mistake.FileName == file).Select(mistake => mistake.Message));
-        }
-
-        return files.ToDictionary(fileName => fileName, fileName => data.Read(fileName, ConversationFile.Format));
+        return ConversationFile.LoadAll(data, Conversations.Values.Concat(hintFiles), Box, otherFacts);
     }
 }
