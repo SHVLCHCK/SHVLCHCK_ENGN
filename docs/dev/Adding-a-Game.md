@@ -56,10 +56,11 @@ The game is listed in [the list of games](../../games/README.md) with its manual
 
 ## Review, documentation and push
 
-Before the next game starts, another AI model, so far ChatGPT, goes over the work in two rounds, each in a fresh copy of the repository:
+Before the next game starts, the work goes through three rounds:
 
-1. A [code review](../../.github/agents/SHVLCHCK-CodeReview.agent.md). It changes nothing and reports what it found, and Claude checks each finding and fixes what holds up.
-2. A [documentation round](../../.github/agents/SHVLCHCK-Documentation.agent.md), which adds to and reorganizes the documentation and removes nothing.
+1. A [code review](../../.github/agents/SHVLCHCK-CodeReview.agent.md) by another AI model, so far ChatGPT, in a fresh copy of the repository. It changes nothing and reports what it found, and Claude checks each finding and fixes what holds up.
+2. A [refactoring round](../../.github/agents/SHVLCHCK-Refactoring.agent.md), which cleans up one chunk of the repository without changing anything for a player. Claude or ChatGPT can do it.
+3. A [documentation round](../../.github/agents/SHVLCHCK-Documentation.agent.md) by another AI model, in a fresh copy, which adds to and reorganizes the documentation and removes nothing. It comes last, so that the documents describe the cleaned-up code.
 
 Then csb pushes, and the next game can start.
 

@@ -8,6 +8,18 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work. If something is missing, say so.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
+**Find your place again**
+
+| When you need to | Read |
+|---|---|
+| Start a project | [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
+| Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
+| Put something on screen | [Draw](#draw) · [Input](#input) · [Menus](#menus) · [Sound](#sound) |
+| Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
+| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
+| Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
+| Give the game to players | [Export](#export) · [Before you give it to players](Exporting.md#before-you-give-it-to-players) |
+
 ## Where the game is
 
 A game is in one of two places, and works the same in both:

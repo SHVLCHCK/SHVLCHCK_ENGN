@@ -6,6 +6,15 @@
 
 A small turn-based strategy game. It has a story in [three battles](#the-three-battles), in which you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). [The music](#the-music) follows the battle. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says how the game came to be.
 
+| CONTENTS | |
+|---|---|
+| First game | [Start](#start-the-game) · [Controls](#controls) · [Your first move in the orchard](#your-first-move-in-the-orchard) |
+| Story | [Menus and saving](#the-story-the-menus-and-saving) · [The music](#the-music) · [The three battles](#the-three-battles) |
+| A round | [A turn](#a-turn) · [The raiders' turn](#the-raiders-turn) · [The rules](#the-rules) |
+| On the map | [Who can do what](#who-can-do-what) · [Marks and signs](#what-the-marks-and-signs-mean) · [Digging](#digging) · [What each side sees](#what-each-side-sees) · [Holes](#holes) · [The giant honey badger](#the-giant-honey-badger) |
+| Change the picture | [How it looks](#change-how-it-looks) · [Light](#change-the-light) · [What flies](#change-what-flies) |
+| Change the game | [Words and sounds](#change-what-is-said-and-heard) · [Music](#change-the-music) · [Rules and battles](#change-the-game) |
+
 ## Start the game
 
 **To play it on Windows,** download [`TurnedEarth.zip`](../release/TurnedEarth.zip), unpack it and start `Turned Earth.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
@@ -44,11 +53,26 @@ The game is made for the mouse, and the keyboard and a gamepad can do everything
 
 The game also pauses when you switch to another window. The pause menu can begin the battle again, change how well the computer plays, choose a battle that you have won, open the settings, go back to the title and show the licenses. F5, F6, F7 and F8 are for making the game and do nothing in an exported one. F7 also tells what is hidden.
 
+## Your first move in the orchard
+
+If you already have a battle in progress, [read about saving](#the-story-the-menus-and-saving) before you start over. For a first game, choose **New game** and a level. After the conversation, find the heroine on the road between the smith and the beekeeper. A rat stands five tiles to her right. Try this before moving anyone else.
+
+1. Choose the heroine. Point at the road tile just to the left of the rat. The arrow runs four tiles along the road. Each costs one step, so she can reach it in one turn.
+2. Choose that tile. She is now beside the rat. Try **Take back** while she is still chosen. She returns to her starting tile. The orchard is in full view, so the move revealed nothing.
+3. Choose the heroine again if needed. This time choose the rat itself. The game offers to walk up to it and strike. Check the broken heart before you decide. Her shovel takes one of the rat's two hearts.
+4. Choose the rat again to strike, or press Backspace to cancel the offer. Once the blow lands, you cannot take it back.
+
+Press C to see where the raiders can strike before you move the smith and beekeeper. **Finish** ends one person's turn. **End turn** hands play to the raiders. If the game asks you to confirm, press E again to go ahead or Backspace to keep playing.
+
 ## The story, the menus and saving
 
 The game begins at its title. **New game** asks how well the computer plays and begins with the orchard. Before and after each battle the villagers talk. Every conversation can be skipped, and the story ends after the burrow.
 
 **Continue** goes on where you left off. The game saves by itself: which battles you have won, and the whole battle at the start of each round. So when you quit in the middle of a round, you begin that round again. It saves the level too, and a battle keeps the people that it began with. **Choose a battle** plays a battle that you have won once more. It does not take away what you have won.
+
+**Want to finish your current battle?** Use **Continue** first. The game keeps only one battle in progress. Starting a replay through **Choose a battle** replaces that save. Your list of victories stays with you.
+
+What is saved lies in your own folder: `progress.json` and `saved-battle.json`. A damaged file never stops the game. It only forgets what it held.
 
 **Settings** has the volume of the sounds and of the music, full screen and **Calm effects**. Calm effects stop flames from flickering and the view from flashing and shaking, and they thin out what drifts.
 
@@ -57,8 +81,6 @@ In the first battle, the game says one sentence about each rule when you first u
 ### The music
 
 One song follows the battle. The menus and the talk before a battle have soft chords, planning adds a slow tune, and the raiders' turn brings drums and a bass. Against the badger it is darker. A short tune tells that a battle is won or lost, that the badger is there or stuck, and that a hole is closed. After a battle the song ends, and it begins again with the next one. With the music switched off, a battle that is won or lost makes a sound.
-
-What is saved lies in your own folder: `progress.json` and `saved-battle.json`. A damaged file never stops the game. It only forgets what it held.
 
 ## The three battles
 

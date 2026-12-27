@@ -40,7 +40,7 @@ Leave these alone:
 
 - `docs/dev/Engine-Design.md`, `docs/dev/Inspiration.md`, `docs/dev/makingof/`, `docs/CHANGELOG.md` and `docs/rn/`
 - the version badge in the root `README.md`
-- everything in `games/TurnedEarth/`
+- everything in the folder of the game that is being built at the moment. Finished games are fine, Turned Earth included.
 - everything that is not a documentation page, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/`, and the templates in `tools/`
 - any file that already has changes that are not yours. Run `git status` before you start. `games/README.md` is often one of these.
 

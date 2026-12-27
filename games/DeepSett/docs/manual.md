@@ -8,6 +8,15 @@ A short role-playing game that is seen from above, about 20 minutes long. Someth
 
 [The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says how the game came to be.
 
+| CONTENTS | |
+|---|---|
+| Set out | [Start](#start-the-game) · [Controls](#controls) · [Talking](#talking) · [Saved games](#saved-games) |
+| Explore | [The areas](#the-areas) · [Fighting](#fighting) · [Items and quests](#items-and-quests) |
+| Spoilers | [The two quests](#the-two-quests) · [The giant honey badger](#the-giant-honey-badger) · [The end](#the-end) |
+| Change the rules | [Test area](#the-test-area) · [Fighting](#change-how-fighting-feels) · [Walking](#change-how-she-walks) · [Items and quests](#change-items-and-quests) |
+| Change the world | [An area](#change-an-area) · [Conversations](#change-what-somebody-says) · [Sounds and effects](#sounds-and-effects) · [Music](#music) |
+| Make the pictures | [Movements](#look-at-her-movements) · [Heroine](#how-she-is-drawn) · [World](#how-the-world-is-drawn) · [How it is made](#how-it-is-made) |
+
 ## Start the game
 
 **To play it on Windows,** download [`DeepSett.zip`](../release/DeepSett.zip), unpack it and start `Deep Sett.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.

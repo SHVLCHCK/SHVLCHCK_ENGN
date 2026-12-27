@@ -132,6 +132,8 @@ Without `--output`, the results are in `artifacts/runs/<Name>/`, which is emptie
 
 Besides 0 and 2, `run` returns 1 for a problem that is not in the game's code, such as a data file, 3 when the game's code failed or never finished, and 4 when the game does not build.
 
+To compare two runs, give each a different output folder. [Read the results of a run](Reading-a-Run.md) shows how to match a picture with the position and sounds the game reported at that step.
+
 ## pack
 
 Checks a game's data and puts it into one file in `artifacts/pack/`. `export` does this by itself, so you only need `pack` to look at the file.

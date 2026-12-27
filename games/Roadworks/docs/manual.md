@@ -8,6 +8,14 @@ A 3D racing game. You race against three computer drivers on three tracks, or dr
 
 [The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says how the game came to be.
 
+| CONTENTS | |
+|---|---|
+| Get in the car | [Start](#start-the-game) · [Controls](#controls) · [Menus](#the-menus) · [On the screen](#on-the-screen) |
+| Pick a drive | [Races](#races) · [Time trial](#time-trial) · [Tracks](#the-tracks) · [Test area](#the-test-area) |
+| Improve a lap | [How laps count](#laps) · [Driving](#driving) |
+| Change a race | [Track](#change-a-track) · [Scenery](#change-how-it-looks) · [Computer drivers](#make-the-drivers-easier-or-harder) · [Car](#change-how-the-car-drives) |
+| Listen | [Sounds](#sounds) · [Music](#music) · [Change a sound](#change-a-sound) |
+
 ## Start the game
 
 **To play it on Windows,** download [`Roadworks.zip`](../release/Roadworks.zip), unpack it and start `Roadworks.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.

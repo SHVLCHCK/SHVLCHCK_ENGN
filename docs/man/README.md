@@ -14,10 +14,16 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 |---|
 | [What you need](#what-you-need) |
 | [Your first game](#your-first-game) |
+| [Where a game can be](#where-a-game-can-be) |
+| [Find an example](#find-an-example) |
 | [How a game works](#how-a-game-works) |
 | [Drawing](#drawing) |
+| [2D levels](#2d-levels) |
+| [Games seen from above](#games-seen-from-above) |
 | [Input](#input) |
 | [Physics](#physics) |
+| [Cars and roads](#cars-and-roads) |
+| [Games with turns](#games-with-turns) |
 | [Menus](#menus) |
 | [Sound](#sound) |
 | [Text](#text) |
@@ -62,6 +68,8 @@ dotnet run --project src
 
 **3. Change something.** Open `src/data/rules.json` and make `playerSize` larger. Play again, and the ball is bigger. No code changed. The texts and colors of the menus are in `data/menus.json`.
 
+The code to change is in `src/`. `Match.cs` has the rules, `GameFlow.cs` says which screen follows which, `StarCatchGame.cs` connects both to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
+
 **4. Check the data.** A spelling mistake or a missing value is found without starting the game:
 
 ```sh
@@ -88,6 +96,8 @@ Then give it to the game:
 dotnet run --project engine -- run . --input play.txt --screenshots end
 ```
 
+[Read the results of a run](Reading-a-Run.md) follows the ball through this script. It shows which picture to open and how to tell whether the ball reached the edge.
+
 **6. Test it.** The new game brings its own tests:
 
 ```sh
@@ -95,8 +105,6 @@ dotnet test
 ```
 
 **7. Tell players who made it.** `src/data/game.json` has the title and the publisher. Write your own name there before anyone else plays the game, because their settings are kept in a folder with that name.
-
-The code to change is in `src/`. `Match.cs` has the rules, `GameFlow.cs` says which screen follows which, `StarCatchGame.cs` connects both to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
 
 ### Where a game can be
 
@@ -109,6 +117,20 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
 This makes the game in `games/StarCatch/` and its tests in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution. Add a row for it to [games/README.md](../../games/README.md), with links to `StarCatch/docs/manual.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do. Commands then run in the engine's folder and name the game, such as `dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch`. The other pages of this manual show commands in this way, and [the guide](AI-Guide.md#where-the-game-is) has a table with both.
+
+## Find an example
+
+Pick the part you want to try. The middle column shows how to build it. The last column shows how a player uses it in a finished game.
+
+| I want to | Start here | Try it in a game |
+|---|---|---|
+| Keep a high score | [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | [Fixin'](../../games/Breakout/docs/manual.md#bricks) |
+| Roll a ball down a slope | [A ball on a floor with a slope](AI-Guide.md#a-ball-on-a-floor-with-a-slope) | [Marble Run](../../games/MarbleRun/docs/manual.md#what-is-on-the-course) |
+| Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/Jukebox/docs/manual.md#play-your-own-songs) |
+| Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/Spadework/docs/manual.md#change-a-level) |
+| Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/DeepSett/docs/manual.md#change-what-somebody-says) |
+| Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/Roadworks/docs/manual.md#laps) |
+| Show where a villager can go | [Find everything within reach](AI-Guide.md#find-everything-within-reach) | [Turned Earth](../../games/TurnedEarth/docs/manual.md#your-first-move-in-the-orchard) |
 
 ## How a game works
 

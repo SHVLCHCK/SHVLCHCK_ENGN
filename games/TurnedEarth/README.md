@@ -6,6 +6,10 @@
 
 A small turn-based strategy game. It has a story with sounds and music, saving and three battles in pixel art, the orchard, the mill by night and the dark burrow, against raiders that the computer leads. The heroine digs ditches and throws up heaps, and four villagers help her against rats, boars, toads and, at the end, the giant honey badger.
 
+[Download Turned Earth for Windows](release/TurnedEarth.zip) and follow [the first move in the orchard](docs/manual.md#your-first-move-in-the-orchard). You can try the move, take it back and see what a strike would do before you commit to it.
+
+Returning to a battle? Check [what the game saves](docs/manual.md#the-story-the-menus-and-saving) before choosing another battle. For a sign you do not recognize, look up [the marks on the ground and above each person](docs/manual.md#what-the-marks-and-signs-mean).
+
 - [Manual](docs/manual.md)
 - [How fair are the battles?](docs/balance.md)
 - [Source code](src)
