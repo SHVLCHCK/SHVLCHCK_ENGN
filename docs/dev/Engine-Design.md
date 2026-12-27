@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 51 are done, and step 52 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), and since step 51 [menus and sounds](#what-step-51-settled).
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 52 are done, and step 53 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled).
 
 | CONTENTS |
 |---|
@@ -2055,7 +2055,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 
 ## The racing game
 
-The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Since step 47 there is [a car on a test area](#what-step-47-settled), since step 48 there are [three tracks with laps and a clock](#what-step-48-settled), since step 49 there are [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), and since step 51 it has [menus and sounds](#what-step-51-settled). [The manual](../../games/Roadworks/docs/manual.md) says how to drive it.
+The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Since step 47 there is [a car on a test area](#what-step-47-settled), since step 48 there are [three tracks with laps and a clock](#what-step-48-settled), since step 49 there are [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 it has [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). [The manual](../../games/Roadworks/docs/manual.md) says how to drive it.
 
 **The game is called Roadworks**, after the shovel hero's line of work. A web search on 2026-12-26 showed no racing game with this name. It was not a trademark search.
 
@@ -2133,7 +2133,7 @@ In step 47: bodies and looking along a line. In step 48: nothing. In step 49: bo
 
 ### The music for the racing game
 
-Optional until step 52: one racing song from the Soundtrack Editor, with a calm state for menus, a race state and a last-lap state. Until then a placeholder plays.
+One song in the format of the Soundtrack Editor, with a calm state for menus, a race state and a last-lap state. csb had not made one, and asked Claude on 2026-12-26 to write it. Step 52 put it into the game: see [what it settled](#what-step-52-settled).
 
 ### csb's part in the racing game
 
@@ -2419,6 +2419,17 @@ So the mixer did not change, and all other games sound as before. The reason is 
 
 **What only csb can say** is how the sounds sound, above all the engine after some minutes.
 
+### What step 52 settled
+
+Step 52 gave the game its music on 2026-12-27. csb asked Claude to write the song, after being told that it goes into the public repository. Claude chose everything below that the prompt of the step did not ask for.
+
+- **One song, `data/songs/roadworks.song`.** `data/music.json` says which of its states belongs to the menus, a drive and the last lap, how loud each is, and which short tunes play. States change at the next bar, so there is no fade between songs.
+- **A drive begins the song again with its intro,** also a time trial. The intro is 6 seconds and the countdown 3, so the tune comes in during the first seconds of a race. It waits for the next bar, which is up to 1.5 seconds.
+- **A short tune replaces a sound:** `levelUp` for a new best lap, `victory` for winning and `gameOver`, which is friendly, for arriving. Each lap has its sound as before. With the music at 0, the sounds play.
+- **After the finish the song ends with its outro,** and the engines go on behind the results. The title begins it again.
+- **Below the engine.** The song plays at half of its volume in a drive. By a rough calculation from the files, it is then about 6 decibels quieter than the player's engine at speed, and about as loud as it idles. Nobody has listened to it.
+- **A pause lowers the volume** and keeps the state.
+
 ### Real streets, in a later game
 
 Left out of this game by csb on 2026-12-26. Kept here so that it does not have to be looked up again. Checked that day; this is Claude's reading and not legal advice.
@@ -2552,8 +2563,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [49. Race](#step-49-race) | Done | Three computer drivers, countdown and places | Opus 5.6 | high | recastnavigation |
 | [50. Draw the racing world](#step-50-draw-the-racing-world) | Done | Cars, the hero, scenery and sky | Opus 5.6 | high | three.js |
 | [51. Add racing menus and sounds](#step-51-add-racing-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | medium | NAudio |
-| [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Next | Music for menus, race and last lap | Sonnet 5.6 | low | |
-| [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high | |
+| [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Done | Music for menus, race and last lap | Sonnet 5.6 | low | |
+| [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Next | A download, and parts any game can use | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -3871,7 +3882,7 @@ Do step 53 of the SHVLCHCK game engine: move what other games can use into the e
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
 
-Move the car (games/Roadworks/src/Driving, with HardestHits), the chase camera (src/Cameras, but not TitleCamera) and building a road from a middle line (src/Roads, which is free of the game already) into the engine, but not src/Racing, src/Scenery, src/Playback, src/Drawing and art, which stay in the game until a second one needs them, in libraries that only games which ask for them carry. Use names a reader of the guide would understand, add guide examples that the tests build, and show that Roadworks plays the same and every other game's pictures and recordings are unchanged. The game consists of two projects since step 50, src and art. Then export the game for Windows into games/Roadworks/release, with its manual and the file about the Mac version, check that the licenses are in the export, and add it to games/README.md.
+Move the car (games/Roadworks/src/Driving, with HardestHits), the chase camera (src/Cameras, but not TitleCamera) and building a road from a middle line (src/Roads, which is free of the game already) into the engine, but not src/Racing, src/Scenery, src/Playback, src/Drawing and art, which stay in the game until a second one needs them, in libraries that only games which ask for them carry. Use names a reader of the guide would understand, add guide examples that the tests build, and show that Roadworks plays the same and every other game's pictures and recordings are unchanged. The game consists of two projects since step 50, src and art. Then export the game for Windows into games/Roadworks/release, with its manual and the file about the Mac version, check that the licenses are in the export, and add it to games/README.md. Since step 52 the game also has a song: data/music.json names it, src/Playback/MusicPlayer.cs plays it and stays in the game, and the export must contain data/songs.
 
 Done when the download starts on Windows. In your report, say what csb should try in it and on a Mac.
 ```

@@ -1,6 +1,6 @@
 # Roadworks
 
-A 3D racing game that is not finished yet. You race against three computer drivers on three tracks, or drive alone against the clock. There is no music and no download. [The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says what comes next.
+A 3D racing game that is not finished yet. You race against three computer drivers on three tracks, or drive alone against the clock. There is no download. [The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says what comes next.
 
 ## Start the game
 
@@ -35,7 +35,7 @@ The triggers and the stick have a strength: the further you press, the more the 
 | Race | Choose a track, and [race](#races) on it |
 | Time trial | Choose a track, and [drive alone](#time-trial) |
 | Car color | Six colors. The car shows each one while you look at it. When you take the color of a driver, that driver gets another one |
-| Settings | How loud the sounds are, and full screen |
+| Settings | How loud the music and the sounds are, and full screen |
 | Licenses | Shows the licenses of what the game uses |
 | Quit | Ends the game |
 
@@ -226,6 +226,21 @@ How good the computer drivers are is in `src/data/drivers.json`. Change a number
 
 Behind the results, the engines are quieter. Other menus stop them.
 
+## Music
+
+One song plays all the time, and changes at the start of a bar:
+
+| Where | What is heard |
+|---|---|
+| Title and the menus that lead from it | Bass, chords and a soft running line, without drums or tune |
+| A drive | The song begins again with its intro. It builds up to the tune, with drums |
+| The last lap of a race | Fast hi-hats and the running line join |
+| Paused | The same, but quieter |
+| A new best lap | A short tune, in place of the sound for it |
+| The finish | A short tune for winning or arriving, in place of its sound. Then the song ends |
+
+With the music volume at 0, the sounds are heard in place of the short tunes. `data/music.json` says how loud the song is, which of its states belongs to what and which short tunes play, and F5 reads it again. To change the song itself, open a copy of `data/songs/roadworks.song` in the Soundtrack Editor.
+
 ## Change a sound
 
 **When only the loudness or the moment is wrong,** change `data/sounds/sounds.json` and press F5:
@@ -267,6 +282,7 @@ All numbers are in `src/data`. Change one in a text editor, save the file, and p
 | `hud.json` | The text, the speed display and the map on the screen. `speedPerMeter` and `speedUnit` change the speed to kilometers per hour |
 | `menus.json` | The texts and the order of all menus |
 | `car-colors.json` | [The colors of the cars](#change-how-it-looks) |
+| `music.json` and `songs` | [The song and how it follows the race](#music) |
 | `sounds/sounds.json` | [When and how loud each sound is](#change-a-sound) |
 
 These values of `car.json` change the feel the most:

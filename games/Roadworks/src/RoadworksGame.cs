@@ -34,6 +34,7 @@ internal sealed class RoadworksGame : Game
     private GameDevices? devices;
     private Painters? painters;
     private SoundPlayer? sounds;
+    private MusicPlayer? music;
 
     /// <summary>What moves only for the eye. A new drive needs new ones.</summary>
     private DriveEffects effects;
@@ -60,6 +61,9 @@ internal sealed class RoadworksGame : Game
         hintSecondsLeft = files.Hud.HintSeconds;
     }
 
+    /// <summary>The song. It exists only after loading.</summary>
+    internal MusicPlayer Music => music ?? throw new InvalidOperationException("The game is heard only after loading.");
+
     /// <summary>The menus and the way into them.</summary>
     public GameFlow Flow { get; }
 
@@ -85,6 +89,8 @@ internal sealed class RoadworksGame : Game
         white = gameDevices.Graphics.CreateTexture(whitePixel);
         painters = CreatePainters(files, Drive.Place);
         sounds = new SoundPlayer(data, files, gameDevices.Mixer, Drive);
+        music = new MusicPlayer(data, files.Music, gameDevices.Mixer);
+        gameDevices.Mixer.MusicVolume = Settings.MusicLoudness;
         gameDevices.Mixer.EffectsVolume = Settings.EffectsLoudness;
         gameDevices.Window.IsFullScreen = Settings.IsFullScreen;
     }
@@ -112,6 +118,8 @@ internal sealed class RoadworksGame : Game
         // A setting counts at once, so that the player hears it.
         GetDevices().Mixer.EffectsVolume = Settings.EffectsLoudness;
         GetSounds().Step(Flow, isDriving, Camera.RightOnScreen, time.StepSeconds);
+        GetDevices().Mixer.MusicVolume = Settings.MusicLoudness;
+        Music.Step(Flow.Screen, Flow.HasDrive, Drive.Race);
 
         // The window changes only when the player switches it, because it may refuse.
         if (Settings.IsFullScreen != wasFullScreen)
@@ -185,6 +193,7 @@ internal sealed class RoadworksGame : Game
         camera.Add("eye", Camera.Eye);
         camera.Add("target", Camera.Target);
         ReportSounds(state);
+        music?.ReportState(state.AddGroup("music"));
         state.Add("notice", Notice?.Text);
         state.Add("playerFileProblem", playerFiles.Problem);
         Settings.ReportState(state.AddGroup("settings"));
@@ -377,6 +386,7 @@ internal sealed class RoadworksGame : Game
         Drive = newDrive;
         effects = new DriveEffects(Drive, files);
         GetSounds().Follow(Drive);
+        Music.StartAgain();
         lapDone = null;
         ShowCarAtOnce();
     }
@@ -431,7 +441,11 @@ internal sealed class RoadworksGame : Game
             // The end of a race has a sound of its own.
             if (Drive.Race is not { Player.HasFinished: true })
             {
-                GetSounds().PlayLap(isBest);
+                // The tune of the song says it in place of the sound.
+                if (!isBest || !Music.TryPlayStinger(MusicMoment.BestLap, Settings.MusicLoudness))
+                {
+                    GetSounds().PlayLap(isBest);
+                }
             }
         }
     }
@@ -443,7 +457,13 @@ internal sealed class RoadworksGame : Game
             && race.Player.FinishSeconds is double raceSeconds
             && Flow.BestTimes.OfferRace(track.FileName, race.LapCount, raceSeconds);
         Flow.ShowResults(place, isNewBest);
-        GetSounds().PlayFinish(hasWon: place == 1);
+
+        if (!Music.TryPlayStinger(place == 1 ? MusicMoment.Win : MusicMoment.Finish, Settings.MusicLoudness))
+        {
+            GetSounds().PlayFinish(hasWon: place == 1);
+        }
+
+        Music.End();
     }
 
     /// <summary>The laps that the computer drives after the finish are not the player's.</summary>
@@ -480,11 +500,13 @@ internal sealed class RoadworksGame : Game
             Painters newPainters = CreatePainters(newFiles, newDrive.Place);
             newDrive.TakeOver(Drive);
             SoundPlayer newSounds = new(data, newFiles, GetDevices().Mixer, newDrive);
+            MusicPlayer newMusic = new(data, newFiles.Music, GetDevices().Mixer);
             Flow.UseFiles(newFiles);
             GetPainters().Dispose();
             GetSounds().Stop();
             painters = newPainters;
             sounds = newSounds;
+            music = newMusic;
             files = newFiles;
             Drive = newDrive;
 

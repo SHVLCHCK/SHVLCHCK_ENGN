@@ -22,7 +22,8 @@ internal sealed record GameFiles(
     BuggyFile Buggy,
     HudFile Hud,
     MenusFile Menus,
-    SoundsFile Sounds)
+    SoundsFile Sounds,
+    MusicFile Music)
 {
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data)
@@ -47,6 +48,7 @@ internal sealed record GameFiles(
             BuggyFile.Read(data),
             data.Read(HudFile.FileName, HudFile.Format),
             data.Read(MenusFile.FileName, MenusFile.Format),
-            SoundsFile.Read(data));
+            SoundsFile.Read(data),
+            data.Read(MusicFile.FileName, MusicFile.Format));
     }
 }

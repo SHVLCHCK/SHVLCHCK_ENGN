@@ -21,6 +21,7 @@ public sealed class SchemaTests
             (HudFile.Format.CreateSchema(), "games/Roadworks/src/schemas/hud.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Roadworks/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/Roadworks/src/schemas/menus.schema.json"),
+            (MusicFile.Format.CreateSchema(), "games/Roadworks/src/schemas/music.schema.json"),
             (RaceFile.Format.CreateSchema(), "games/Roadworks/src/schemas/race.schema.json"),
             (RoadsFile.Format.CreateSchema(), "games/Roadworks/src/schemas/roads.schema.json"),
             (RulesFile.Format.CreateSchema(), "games/Roadworks/src/schemas/rules.schema.json"),

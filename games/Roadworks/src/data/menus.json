@@ -95,6 +95,7 @@
     "noteTop": 200,
     "itemsTop": 265,
     "items": [
+      { "text": "Music", "setting": "musicVolume" },
       { "text": "Sounds", "setting": "effectsVolume" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Back", "action": "back" }

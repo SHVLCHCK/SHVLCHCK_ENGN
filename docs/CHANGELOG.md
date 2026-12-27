@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.4.4.
+This covers versions 26.12.0.1 to 26.12.4.5.
 
 | Version | What it brought |
 |---|---|
+| 26.12.4.5 | Roadworks, still unfinished, has music: a song with its own state for the menus, the race and the last lap, and short tunes for a new best lap and the finish. The settings have a volume for it |
 | 26.12.4.4 | Roadworks, still unfinished, has a title, menus, six car colors, results, best race times, a map of the track and a speed dial. It has sounds: engines that follow speed and gear, sliding tires, hits, the other cars, the countdown and the finish |
 | 26.12.4.3 | Roadworks, still unfinished, has its look: open buggies in four colors, the hero with ponytail and shovel at the wheel, trees, signs, houses, hills and dust on all three tracks. The engine can draw a sky and a haze in the distance |
 | 26.12.4.2 | Roadworks, still unfinished, has races of three laps against three computer drivers, with a countdown, places and a result list, besides the time trial. In the physics, bodies such as cars push each other |

@@ -105,7 +105,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Roadworks
 
-- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no music and no download.
+- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no download.
+- Nobody has listened to its song in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
 - Its models have plain colors and no fine pattern, because the engine has no smaller copies of textures for far things, and a fine pattern would flicker. Gravel, grass and the squares of the town look flat up close.
 - Trees and the windmill stand still, and wheels leave no marks on the road.
 - Every car has the same shape, and all three computer drivers wear the same clothes.
