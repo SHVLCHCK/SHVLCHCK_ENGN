@@ -64,7 +64,7 @@ The pause menu has three levels. They change only how much the computer compares
 | Normal | Imagines your best answer to its 8 best plans |
 | Hard | Imagines your best answer to its 30 best plans, and finds better answers |
 
-The raiders follow the same rules as you, on every level. They have no extra hearts or steps, know only what they see and remember, and have no luck.
+The raiders follow the same rules as you, on every level. They have no extra hearts or steps, know only what they see and remember, and have no luck. After round 12, everybody that the computer leads dares a little more in every round. So nobody can wait forever.
 
 ## The rules
 
@@ -80,13 +80,13 @@ The raiders follow the same rules as you, on every level. They have no extra hea
 
 | Who | Letters | Hearts | Steps | Strikes with | Special |
 |---|---|---|---|---|---|
-| Heroine | H | 5 | 4 | Shovel, 2 hearts | Digs |
+| Heroine | H | 5 | 4 | Shovel, 1 heart | Digs |
 | Smith | S | 6 | 3 | Hammer, 2 hearts, and pushes | |
 | Beekeeper | Be | 4 | 4 | Bees, up to 3 tiles far, 1 heart. Whoever was stung has 2 steps fewer in the next turn | |
 | Baker | Ba | 5 | 4 | Rolling pin, 1 heart | A honey cake gives a friend beside 2 hearts back. There are three |
 | Grandmother | G | 3 | 3 | Walking stick, 1 heart | Sees 7 tiles far. Her whistle lets a friend who is finished go again, every second round |
 | Rat | R | 2 | 5 | Bite, 1 heart, or 2 when another rat is beside the same person | |
-| Boar | Bo | 5 | 3 | Charges straight ahead up to 5 tiles, 2 hearts, and pushes | |
+| Boar | Bo | 4 | 3 | Charges straight ahead up to 5 tiles, 2 hearts, and pushes | |
 | Toad | T | 3 | 3 | Spits up to 3 tiles far, 1 heart | |
 
 A blue ring means a villager, and a red one a raider.
@@ -124,14 +124,17 @@ All numbers, texts and colors are in `games/TurnedEarth/src/data`. Change a file
 | `ground.json` | How many steps each kind of ground and a heap take, what hides, and what can be dug up |
 | `battles/test-night.json` | The map as a drawing made of text, who stands where, the holes, and who comes out of them in which round. To move somebody, move their letter. `hidesAreas` turns hidden areas on and off |
 | `battles/test-map.json` | A smaller battle by day |
+| `battles/test-mirror.json`, `battles/test-orchard.json` | The two battles by day on which [the balance](balance.md) is measured |
 | `battles.json` | Which battle is played |
 | `pointing.json` | What needs a second click, and how fast the chosen tile moves with the keys |
 | `camera.json` | How much of the map is visible, and how fast the view moves |
 | `look.json` | Colors, letters and sizes of everything on the map |
 | `hud.json` | Texts, panels and buttons |
-| `planning.json` | The level at the start, how much each level compares, and what is important to each kind of raider: a rat dares more than a toad |
+| `planning.json` | The level at the start, how much each level compares, what is important to each kind of raider, such as a rat that dares more than a toad, and after how many rounds everybody becomes bolder |
 | `watching.json` | How fast the raiders' turn is shown, and whether the list of what happened opens by itself |
 | `menus.json`, `input.json` | The menus, and the keys and buttons |
+
+[How fair are the battles?](balance.md) says how to measure what a change does.
 
 This command checks the files without starting the game:
 

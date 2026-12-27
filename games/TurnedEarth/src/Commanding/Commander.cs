@@ -60,8 +60,11 @@ internal sealed class Commander
     /// <summary>The only side that a person leads, or null when a person leads whichever side has its turn.</summary>
     public Side? Viewer { get; private set; }
 
+    /// <summary>True when nobody leads anybody, because a battle is shown that was played before.</summary>
+    public bool IsOnlyWatching { get; private set; }
+
     /// <summary>True when a person leads the side whose turn it is.</summary>
-    public bool IsLed => Viewer is null || Viewer == Battle.Turn;
+    public bool IsLed => !IsOnlyWatching && (Viewer is null || Viewer == Battle.Turn);
 
     /// <summary>What the picture and the texts may show: what the <see cref="Viewer"/> knows, or else the side whose turn it is.</summary>
     public SideView View => GetView(Viewer ?? Battle.Turn);
@@ -196,6 +199,13 @@ internal sealed class Commander
         Choose(Battle.Nobody);
         FindDanger();
         LookAt(null);
+    }
+
+    /// <summary>From now on a person leads nobody, and only watches what a side sees.</summary>
+    public void WatchOnly(Side side)
+    {
+        IsOnlyWatching = true;
+        SetViewer(side);
     }
 
     /// <summary>Does a command of the computer. The rules check it like one of a person.</summary>

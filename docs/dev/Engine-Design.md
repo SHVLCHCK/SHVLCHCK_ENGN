@@ -2574,17 +2574,17 @@ It begins with 12 hearts, which should mean that it has to get stuck three or fo
 
 #### Who can do what
 
-These numbers are a first guess. Steps 57 and 58 find the right ones, and all of them are in data files.
+Step 57 tried these numbers in many battles and changed two of them. All of them are in data files.
 
 | Who | Hearts | Steps | Strikes | Special |
 |---|---|---|---|---|
-| Heroine | 5 | 4 | Shovel, 2 hearts | Digs |
+| Heroine | 5 | 4 | Shovel, 1 heart | Digs |
 | Smith | 6 | 3 | Hammer, 2 hearts, and pushes | None. The strongest and the slowest |
 | Beekeeper | 4 | 4 | Bees, up to 3 tiles away, 1 heart | Whoever was stung has 2 steps fewer in the next turn |
 | Baker | 5 | 4 | Rolling pin, 1 heart | Honey cakes: give 2 hearts back to somebody beside. Three in a battle |
 | Grandmother | 3 | 3 | Walking stick, 1 heart | Sees 7 tiles far. Whistles, and one friend who is finished can go again, every second round |
 | Rat | 2 | 5 | Bites, 1 heart, or 2 when another rat is beside the same person | Fast, dangerous in groups |
-| Boar | 5 | 3 | Charges straight ahead up to 5 tiles, 2 hearts, and pushes | A ditch, a heap or a wall stops the charge. Then it is dazed: it misses its next turn and loses one heart more from each blow |
+| Boar | 4 | 3 | Charges straight ahead up to 5 tiles, 2 hearts, and pushes | A ditch, a heap or a wall stops the charge. Then it is dazed: it misses its next turn and loses one heart more from each blow |
 | Toad | 3 | 3 | Spits up to 3 tiles, 1 heart | Heaps stop the spit |
 
 The badger has [its own rules](#the-badger). The others do what they do in Deep Sett: rats leap, boars run into things and are dazed, toads keep away and spit. Whoever played it already knows them. The child of the village does not fight. It gives hints before a battle, as the honeyguide bird does in Deep Sett.
@@ -2630,7 +2630,7 @@ A program plays the battles against itself, without a window and without drawing
 | Careful | Plans like the raiders do on normal | Somebody who thinks |
 | Tricks | Only runs. Never digs. Hides behind heaps. Sends only the heroine | Somebody who looks for a trick that beats the game |
 
-**What the numbers should say.** They are targets to begin with, and csb's own games are more important than all of them.
+**What the numbers should say.** They are targets to begin with, and csb's own games are more important than all of them. Since 2026-12-27 they are only a guide: csb decided that Turned Earth does not need to be balanced, so a missed target is written down and not worked on.
 
 | Question | Target |
 |---|---|
@@ -2647,7 +2647,7 @@ A program plays the battles against itself, without a window and without drawing
 | Is it 10 to 15 minutes? | Most won battles take 8 to 14 rounds. How long a round takes a person, only csb can say |
 | Does it always end properly? | No battle is without an end, no move is against the rules, and the same number gives the same battle |
 
-With 1,000 battles, such a share is right to about 3 of 100. The full check plays thousands and can run overnight. The normal tests play only a few dozen, so that they take less than a minute.
+With 1,000 battles, such a share is right to about 3 of 100, and with 100 to about 10. The quick check plays 100 for each question and takes a few minutes. The normal tests play only a few dozen, so that they take less than a minute.
 
 **What this cannot say:** whether it is fun, whether a person sees what the computer sees, and how hard it feels. That needs csb.
 
@@ -2662,6 +2662,7 @@ Conversations, saved games and scrolling lists are in the engine since step 46, 
 | Choosing a tile with the mouse, keys or gamepad | Game | Step 63 |
 | A view that the player moves over the map | Game, a class of its own since step 54 | Step 63 |
 | A computer opponent that plans ahead, for any game with turns | Game, in `src/Planning` since step 56, without knowing what a rat or a badger is | Step 63 |
+| Playing many games without a window on several cores, saying how sure a share is, and the table of the results | Game, in `balance` since step 57 | Step 63, as a tool that no game carries |
 | Ground tiles that fit together at their edges, from Deep Sett | `GroundLayout` of Deep Sett, and now a second game needs it | Step 60 |
 | The programs that draw figures and landscapes, from Deep Sett | Deep Sett's `art` folder. What it shares with Spadework is in `tools/Shvlchck.PixelArt` already | Step 60, into `tools/Shvlchck.PixelArt`. No game carries them |
 | The rules, the people, the raiders, the badger, the battles, taking back moves, what each side remembers, the danger | Game | Stays, until a second game needs it |
@@ -2680,9 +2681,9 @@ The mouse is already there: `InputState.MousePosition`, clicks as actions, and `
 | `badger.json` | Its hearts, how far it charges, how long it is stuck, when it gets angrier, whom it calls, the stink cloud, and how it chooses |
 | `ground.json` | What each kind of tile costs, whether it hides, and whether it can be dug |
 | `battles.json` and `battles/*.json` | The order of the battles. For each: its map, who stands where, holes and when somebody comes out, the goal, the last round, and what differs on easy, normal and hard |
-| `planning.json` | How important each question is for each raider and for each villager, how many plans and answers each level compares, and the level at the start |
+| `planning.json` | How important each question is for each raider and for each villager, how many plans and answers each level compares, after how many rounds everybody dares more, and the level at the start |
 | `watching.json` | How fast the player watches the turn of the computer |
-| `fairness.json` | The targets of the table above |
+| `balance/data/fairness.json`, beside the game and not in it | The targets of the table above, and which battles measure them |
 | `pointing.json`, `camera.json`, `look.json`, `hud.json` | How choosing, moving the view, colors, the darkness of hidden areas, texts and buttons work |
 | `conversations/`, `menus.json`, `music.json`, `sounds` | As in Deep Sett |
 
@@ -2730,7 +2731,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once 
 | It is correct but not fun | It can be played with plain shapes after step 54 and against the computer after step 56, long before anything is drawn. The numbers are in data |
 | The computer is too good, too weak or plays strangely | Three levels, reasons that can be read, and csb's own games count more than the test players |
 | Digging is too strong or useless | Measured in step 57, with one test player that never digs and one that hides behind heaps |
-| The badger is a wall that nobody can hurt, or a clown that always falls into the ditch | Step 58 is only about the badger. Its announcements, its raiders and its hearts are balanced with the test players, and csb plays it before the art is made |
+| The badger is a wall that nobody can hurt, or a clown that always falls into the ditch | Step 58 is only about the badger. A few battles of the test players show whether it can be beaten and whether it is stuck now and then, and csb plays it before the art is made |
 | A piece of two by two tiles breaks rules made for one tile | Sizes are part of the rules since step 54, and random battles with people of one, two and three tiles test them |
 | Thinking takes too long | A fixed number of situations, spread over many steps. Step 56 measured at most 0.4 seconds of work on hard. Fewer plans are the way out |
 | The computer sees something hidden by mistake | Planning code cannot reach the battle, and a test checks it |
@@ -2896,7 +2897,7 @@ For this, more raiders than the battle has were put on its map: ten at once inst
 - It does not foresee that the heroine could dig in its way, and it sees no farther than one answer.
 - While its raiders see nobody, they often arrive one after the other instead of together.
 - When few are left on both sides, some battles between two computers had no winner after 60 rounds. Step 59 gives each battle a last round.
-- On `test-night`, two equal computers nearly always let the villagers win. That says more about the map than about the computer, and step 57 has the task to measure it.
+- On `test-night`, two equal computers nearly always let the villagers win. That says more about the map than about the computer.
 - The weights in `planning.json` were tried in a few dozen battles only.
 
 **How it was checked**
@@ -2906,6 +2907,68 @@ For this, more raiders than the battle has were put on its map: ten at once inst
 - In 1,500 random battles, whenever the player was told nothing, nothing that their side knows had changed. This test found three mistakes: a way that is taken back into sight, digging in the dark that the others notice, and a heap that a boar flattens in the dark.
 
 **What only csb can say** is whether the computer seems clever and fair, and whether its turn is shown too slowly or too quickly. Nobody has played it by hand.
+
+### What step 57 settled
+
+[A program](../../games/TurnedEarth/docs/balance.md) in `games/TurnedEarth/balance` lets the computer play battles against itself. While the step was running, csb decided that Turned Earth does not have to be balanced, because it is a way to bring features into the engine. So the search for better numbers stopped there, the large check was not finished, and the report comes from a quick check with 100 battles for each question.
+
+**The program**
+
+- `dotnet run --project games/TurnedEarth/balance` makes the report. `list`, `watch`, `save` and `pictures` work with a single battle, such as `orchard-careful 12`.
+- **The same number gives the same battle** on one core and on many. Each report plays 20 battles again to check it.
+- **The test players know only what their side sees.** A test changes hidden things and compares what they do.
+- **It says how sure each share is,** and marks a result as close when more battles could change the answer.
+- **It checked itself:** two equal players win equally often. With one heart more for the heroine, a player won 55 of 100 in 800 battles. In the quick check with only 100 battles it was 42, which shows how far off 100 battles can be.
+- A saved battle keeps the commands of both sides. It can still be watched after the computer plays differently, but not after the rules, the map or the people have changed. The error is `TURNEDEARTH2`.
+
+**The result**
+
+| Map | Question | Target | Result |
+|---|---|---|---|
+| Mirrored | Whoever begins wins | 45 to 55 | 49 |
+| Mirrored | Without the baker's cakes, the slowing sting, the whistle or the push, careful wins | fewer than 50 | 33, 28, 20 and 33 |
+| Mirrored | Without digging, careful wins | fewer than 50 | 47, close |
+| Orchard | Careful wins on normal | 75 to 90 | 82 |
+| Orchard | Careful wins on hard | at least 35 | 76 |
+| Orchard | Beginner wins on easy | at least 75 | 82 |
+| Orchard | Beginner wins on normal | 20 to 45 | 41 |
+| Orchard | Random wins on normal | at most 2 | 0 |
+| Orchard | Without digging, careful wins fewer by | at least 20 | 55 |
+| Orchard | Without the push, or the slowing sting, careful wins fewer by | more than 0 | 10 and 27 |
+| Orchard | Tricks, for 100 battles that careful wins: only runs, never digs, hides, sends only the heroine | at most 50 | 0, 33, 34 and 0 |
+| Orchard | Won battles that take 8 to 14 rounds | at least 50 | 71 |
+| Both | Without an end, against the rules, different when played again | 0 | 0 |
+
+**What came from the map, the rules or the weights**
+
+- **The end that never came was the weights.** Two careful people who are left go around each other, because whoever comes closer is struck first. Now everybody dares more after round 12 (`patientRounds` and `cautionLostEachRound` in `planning.json`), and whoever has lost all caution does not think about the answer. After that, no mirrored battle was without an end.
+- **The raiders who went around the villagers were the weights too.** They now care more about getting to somebody and less about danger.
+- **`test-night` was not measured again,** because balancing stopped before it. Its raiders come out of holes one after the other, so the map is the likely reason that the villagers nearly always win.
+- **Digging decides against boars, and hardly matters against rats and toads.** Against three boars, careful won 2 of 100 without digging instead of 40. The computer never charges into a ditch that it sees, so a ditch does not daze the boar but takes its charge away.
+- **Between equal sides digging is worth no more than a blow.** In about 15 kinds of the mirrored map, a player without it won 48 to 56 of 100. Villagers never fight villagers in the game, so nothing was changed for that.
+
+**What was tried,** one idea at a time, mostly with 200 to 400 battles for each number. The numbers are victories of 100 on the orchard map, unless something else is said.
+
+| Idea | What it did | Kept |
+|---|---|---|
+| The numbers of step 56, against two rats, a boar and a toad | Careful 70. Without digging still 56, and without the smith's push 73. In 53 of 200 battles the rounds ran out | |
+| A dazed boar loses two hearts more | Nothing changed at all. The computer sees every ditch and never charges into one | No |
+| The shovel takes 1 heart instead of 2 | Without digging, careful wins about 20 fewer instead of 14 | Yes |
+| The villagers want more to get to somebody (`stepToGoal` 3 to 8) | Careful 70 to 80, but beginner 44 to 61 | Yes |
+| One boar more | Careful 80 to 28 | No |
+| Three boars, and no rats and toads | Careful 40, and 2 without digging | Yes |
+| Boars with 4 hearts instead of 5 | Careful 40 to 62, and the smith's push is worth 10 | Yes |
+| A push against something costs 2 hearts | The push of the boars gains more than the smith's. Careful 80 to 78 | No |
+| The hammer slows down too | The push looks better (5 of 100), but beginner gains more than careful | No |
+| Raiders are less careful and want more to get to somebody | Fewer battles run out of rounds, and the last boar no longer goes away from everybody | Yes |
+| The villagers stay closer together (`friendNear` 10 to 60, two tiles) | Careful 69 to 77. Without staying together 57 | Yes |
+| Easy keeps 1 beginning of a turn instead of 4 | Beginner 58 to 30. Careful does not change | Yes |
+| Everybody dares more after some rounds | Battles that ran out of rounds: 31 to 18 of 300. On the mirrored map, those without an end: 0.9 to 0.2 of 100 | Yes, after round 12 |
+| Whoever has lost all caution does not think about the answer | No battle without an end is left on the mirrored map | Yes |
+| Twice as many situations, or 40 beginnings on normal | Not better than chance | No |
+| Mirrored maps with walls, more trees, more boars or none | Digging stays at 48 to 56 of 100. Some trees bring whoever begins from 39 to 49 | The trees |
+
+**New numbers:** the shovel takes 1 heart, and a boar has 4. `planning.json` is version 2.
 
 ***
 
@@ -3165,10 +3228,10 @@ A big honey pot in the middle, worth 8 to 10, was tried too. It decided the game
 | Does the hidden hand matter? | A player who secretly sees the other hand wins 81 of 100 against careful. So cheating would be a big help, and the computer must not do it |
 | Is there something to choose? | 13 possible moves for each card |
 | How long is it? | 29 turns, 8 treasures reached and 1 caved in. 3 of 16 are left over |
-| Can somebody come back? | Whoever leads at half time wins 81 of 100 games that are not a tie. That is the weakest number, and step 65 tries to improve it |
+| Can somebody come back? | Whoever leads at half time wins 81 of 100 games that are not a tie. That is the weakest number |
 | Do the guests' cards keep it fair? | Yes. With each of them, whoever begins wins 47 to 48. Careful wins 82 to 87 of 100 against beginner. The hammer and the honey cake make coming back a little easier |
 
-The program is not in the repository. Step 65 measures everything again with the real game.
+The program is not in the repository. Step 65 only takes a quick look with the real game.
 
 ### How the computer plays
 
@@ -3248,7 +3311,6 @@ The planned lamps need a flat camera, so they do not work on this table. Only pi
 | `treasures.json` | Depth, worth, name and picture of each treasure |
 | `guests.json` | The order of the evening, and for each guest their cards, how they play and which picture and talk belongs to them |
 | `planning.json` | How many turns and guesses are compared on each level, and how important each question is |
-| `fairness.json` | The targets of step 65 |
 | `dragging.json`, `motion.json`, `table.json` | How dragging feels, how cards move, and where everything lies on the table |
 | `conversations/`, `menus.json`, `music.json`, `sounds` | As in the other games |
 
@@ -3288,7 +3350,7 @@ No other card game's rules, cards or pictures are looked at.
 | Pixel art flickers on the tilted table | Tried with one card in step 64, solved in step 67. The way out is a camera from straight above for the cards |
 | The player loses a card while dragging | Letting go anywhere else, leaving the window, a pause and losing the window's focus all bring it back to the hand. Tests cover each |
 | Somebody without a mouse cannot play | Every step has to work with keys and gamepad too |
-| A leader at half time wins too often | Measured, with a target in step 65. A game is short, so the next one begins soon |
+| A leader at half time wins too often | The trial measured it. A game is short, so the next one begins soon |
 | It grows too large | Five guests, five special cards, nothing from "Not in this game". The lending neighbor is the first thing to go |
 
 ### After the card game
@@ -3358,7 +3420,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run all the tests, then run the program. Test without a window where possible. csb uses the PC during tests, so tell them first when a check needs the screen, mouse or keyboard. If something could not be checked, say so. A sound, or how a game feels, needs csb.
 6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
 7. Update this document: set the step's status, and correct any part of the design that turned out differently. When the step changes what `README.md`, `docs/man/README.md`, `docs/ROADMAP.md` or `docs/KNOWN-ISSUES.md` say, bring them up to date too. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
-8. Finish with a short report in plain words: what works now, the exact command to see it, what csb should look at, and anything csb must decide.
+8. Test thoroughly whatever concerns the engine as a whole, or other games and kinds of games. A single game gets tests for its rules, such as that nobody knows what is hidden, that every game ends and that the same number gives the same game, and one quick look at whether it can be played. Do not balance it with large simulations, and do not try numbers until a target is met. csb decided this on 2026-12-27, because these games are a way to bring features into the engine. Heavy balancing is for a game that is meant for the public, and csb says when that is so.
+9. Finish with a short report in plain words: what works now, the exact command to see it, what csb should look at, and anything csb must decide.
 
 ***
 
@@ -3424,9 +3487,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [54. Move on the grid](#step-54-move-on-the-grid) | Done | Colored pieces that go and strike on a grid with the mouse. csb plays both sides | Opus 5.6 | high | boardgame.io, Nez |
 | [55. Dig and hide](#step-55-dig-and-hide) | Done | Ditches, heaps, specials, hidden areas | Opus 5.6 | high | |
 | [56. Teach the computer to play](#step-56-teach-the-computer-to-play) | Done | A battle against the computer | Opus 5.6 | high | boardgame.io, Nez |
-| [57. Play thousands of battles](#step-57-play-thousands-of-battles) | Next | A table that says how fair the battles are | Opus 5.6 | high | boardgame.io |
-| [58. Bring in the badger](#step-58-bring-in-the-badger) | Waiting | A battle against the badger, in plain shapes | Opus 5.6 | high | |
-| [59. Build the three battles](#step-59-build-the-three-battles) | Waiting | Three battles to win, still in plain shapes | Sonnet 5.6 | high | |
+| [57. Play thousands of battles](#step-57-play-thousands-of-battles) | Done | A table that says how fair the battles are | Opus 5.6 | high | boardgame.io |
+| [58. Bring in the badger](#step-58-bring-in-the-badger) | Next | A battle against the badger, in plain shapes | Opus 5.6 | high | |
+| [59. Build the three battles](#step-59-build-the-three-battles) | Waiting | Three battles to win, still in plain shapes | Sonnet 5.6 | medium | |
 | [60. Draw the battles](#step-60-draw-the-battles) | Waiting | Villagers, raiders and the badger in pixel art | Opus 5.6 | medium | |
 | [60b. Light the night](#step-60b-light-the-night) | Waiting | The mill by night with lanterns, and a mood for each battle | Opus 5.6 | high | Nez, three.js, godot |
 | [60c. Share the particles](#step-60c-share-the-particles) | Waiting | Flying earth, dust, fireflies, and a badger that shakes the ground | Opus 5.6 | medium | Monogame-Extended, Nez |
@@ -3434,7 +3497,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Waiting | Music for planning, danger and the badger | Sonnet 5.6 | low | |
 | [63. Move shared code into the engine and release](#step-63-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game with turns | Opus 5.6 | high | Nez, MLEM, godot |
 | [64. Drag the cards](#step-64-drag-the-cards) | Waiting | Plain cards on a 3D table. csb plays both sides | Opus 5.6 | high | godot, boardgame.io |
-| [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Waiting | A game against the computer, and a table that says how fair it is | Opus 5.6 | high | boardgame.io |
+| [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Waiting | A game against the computer | Opus 5.6 | high | boardgame.io |
 | [66. Invite the guests](#step-66-invite-the-guests) | Waiting | The whole evening with five opponents, still plain | Sonnet 5.6 | medium | |
 | [67. Make the cards move](#step-67-make-the-cards-move) | Waiting | Cards that lift, tilt, turn over and land | Opus 5.6 | high | Apos.Tweens |
 | [68. Draw the table and the guests](#step-68-draw-the-table-and-the-guests) | Waiting | The finished look | Opus 5.6 | medium | |
@@ -4848,9 +4911,11 @@ Check the measurement itself: two equal players give an equal result, a player w
 Done when the report can be made with one command. In your report, show the table, the most surprising result, and five battles that csb should watch, with the command for each.
 ```
 
+**Result:** done on 2026-12-27. `dotnet run --project games/TurnedEarth/balance` plays 1,800 battles in about three minutes and says how fair they are. csb stopped the balancing during the step, because the game is a way to bring features into the engine. [What step 57 settled](#what-step-57-settled) has the results and what was tried.
+
 ### Step 58: Bring in the badger
 
-**Model:** `claude-opus-5-6`, because the badger has rules, a size and a way of choosing that nobody else has · **Effort:** high, because the last battle must never become impossible to win, and also not easy once somebody knows the trick
+**Model:** `claude-opus-5-6`, because the badger has rules, a size and a way of choosing that nobody else has · **Effort:** high, because the badger's rules meet everything that exists, and the last battle must never become impossible to win
 
 ```text
 Do step 58 of the SHVLCHCK game engine: the giant honey badger in the strategy game.
@@ -4865,14 +4930,14 @@ It chooses what to announce as "How the computer plays" says. It does not consid
 
 Tests cover each rule and the difficult moments: a ditch under only one half of it, a charge at a wall, at the edge and at somebody who cannot be pushed aside, somebody on each of the four tiles when it bursts up, two ditches at once, and a new stage while it is stuck. What happens is always what was announced. It is never pushed, never shares a tile and never stays in a wall. The ground where it was stuck can be dug again. From thousands of random situations in which the heroine still stands, and with raiders that do nothing, the careful player gets it stuck.
 
-Then use the measuring program with the targets for the badger, and change badger.json, one idea at a time, until they are met. Watch five won and five lost battles as pictures.
+Then add the den to the measuring program and play about 100 battles once, as a quick look: the badger can be beaten, it gets stuck in most won battles, without digging nobody wins, and every battle ends. Correct a rule or a number only if one of these is plainly wrong. Do not balance further, as "Rules for every step" says. Look at one won and one lost battle as pictures.
 
-Done when csb can fight it on Windows from a development key. In your report, show the table, say how often it was stuck in a won battle, and what a new player will not understand. Ask csb whether it is a worthy enemy.
+Done when csb can fight it on Windows from a development key. In your report, say how the quick look ended, how often it was stuck in a won battle, and what a new player will not understand. Ask csb whether it is a worthy enemy.
 ```
 
 ### Step 59: Build the three battles
 
-**Model:** `claude-sonnet-5-6`, because all rules and the measuring exist by then, and it built the levels of Spadework well · **Effort:** high, because maps, raiders and three levels of difficulty have to fit together, and many tries are needed
+**Model:** `claude-sonnet-5-6`, because all rules exist by then, and it built the levels of Spadework well · **Effort:** medium, because goals and last rounds are new rules, but nothing has to be balanced
 
 ```text
 Do step 59 of the SHVLCHCK game engine: build the three battles of the strategy game.
@@ -4881,9 +4946,9 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 Build the orchard, the mill and the burrow of "The three battles" on easy, normal and hard, still in plain shapes, with their goals, holes, last rounds and what is hidden. The orchard introduces one thing at a time: going, striking, digging, and what the raiders can reach. Each map has at least two good ways to win, soft ground in interesting places, and something for everybody to do. The badger's mound shows itself at the end of the orchard, it has dug the holes at the mill, and it waits in its den in the burrow, where every place it can charge or burst up from has ground that can be dug. Goals and rounds left are always visible. Everything is in the files of the battles. battles/test-night.json shows how a file names holes and says who comes out of them in which round. Until now battles.json names only the first battle, and a side loses only when nobody of it is left. BattleJudge knows only the way to somebody to strike, so a battle with another goal needs a question for it. The level is chosen in the pause menu since step 56, starts as planning.json says, and changes only how much the computer compares.
 
-check or tests find a map without a way to the goal, a piece in a wall, a hole that cannot be filled, and a place of the badger without ground that can be dug. Run the full check for all three battles and levels, and change maps, raiders and rounds until the targets are met. Change the numbers of the people only if a battle cannot be fixed otherwise, and then check all battles again. Watch at least three won and three lost battles of each map as pictures, and look for a side that waits, repeats itself or does something pointless.
+check or tests find a map without a way to the goal, a piece in a wall, a hole that cannot be filled, and a place of the badger without ground that can be dug. Tests also show that each goal and the last round work, and that every battle ends. Then play about 50 battles of each map on normal with the careful test player, once, as a quick look. Change a map, raiders or rounds only if a battle is nearly always won or nearly always lost. One more boar or toad costs the villagers about 25 to 50 of 100 victories, and one more rat about 10, so three villagers cannot stand against six to ten raiders at once. Do not balance further, as "Rules for every step" says. Look at one battle of each map as pictures, and look for a side that waits, repeats itself or does something pointless.
 
-Done when csb can play all three battles on Windows. In your report, show the table, the three maps, and how to move a raider. Ask csb to play on normal, and ask how many minutes each battle took and where it was too easy, too hard or boring.
+Done when csb can play all three battles on Windows. In your report, show the three maps, how the quick look ended, and how to move a raider. Ask csb to play on normal, and ask how many minutes each battle took and where it was too easy, too hard or boring.
 ```
 
 ### Step 60: Draw the battles
@@ -4983,7 +5048,7 @@ Do step 63 of the SHVLCHCK game engine: move what other games with turns can use
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" with "What step 56 settled", "Exporting a game" and "Rules for every step". The finished game is games/TurnedEarth. "What step 53 settled" shows how the last game did this. Ways, what can be seen from a tile (GridSight), clear straight lines (GridLine), choosing a tile and the view are in src/Grid, and the search of the computer player is in src/Planning. Both are free of the game already. What a side remembers (SideMemory, SideView) and DangerFinder know the rules and stay in the game. For ideas only, look at how others name such parts: D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding), D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM (MLEM\Pathfinding) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (core\math\a_star_grid_2d.h).
 
-csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The rules, the people, the badger, the battles and the measuring program stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, so nothing of them has to move. Look at their names once more together with the others.
+csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The general half of the measuring program in games/TurnedEarth/balance moves too, as a tool beside the engine that no game carries: playing numbered games on several cores, saying how sure a share is, comparing two shares, and the table. csb wants it for a game that will be made for the public. The rules, the people, the badger, the battles, the test players and the questions about the battles stay in the game. Put the parts where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide, also for measuring. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, so nothing of them has to move. Look at their names once more together with the others.
 
 Show that Turned Earth gives the same battles as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
 
@@ -5014,10 +5079,10 @@ Done when csb can play both sides on Windows with the mouse. In your report, giv
 
 ### Step 65: Teach the computer to play cards
 
-**Model:** `claude-opus-5-6`, because guessing hidden cards is new in the engine's search, and somebody has to judge what the measurements mean · **Effort:** high, because a computer that sees too much, or a wrong measurement, looks just like a right one
+**Model:** `claude-opus-5-6`, because guessing hidden cards is new in the engine's search, and it must never know what is hidden · **Effort:** high, because a computer that sees too much looks just like one that plays well
 
 ```text
-Do step 65 of the SHVLCHCK game engine: the computer opponent of the card game, and measuring whether the rules are fair.
+Do step 65 of the SHVLCHCK game engine: the computer opponent of the card game.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "What a trial already showed" and "How the computer plays", "What step 56 settled", "What step 57 settled", "What step 63 settled", "What step 64 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\ai).
 
@@ -5025,16 +5090,16 @@ Use the engine's search from Turned Earth. Add to it what this game needs: tryin
 
 Easy, normal and hard play like the beginner, the normal and the careful player in the plan. The limit is a number of situations and not a time. Thinking is spread over many steps and never makes the picture wait. The computer waits a short moment before it plays, and the player sees which card goes where and what it did. A development key and ReportState show the best three turns and the reasons.
 
-Then write a small program in games/CallASpade/balance that plays thousands of games on several processor cores without a window, as Turned Earth has one. Its table has a target in fairness.json, a result, and how sure it is, for: whoever begins wins 47 to 53 of 100 between equal players, with the rule for ties; careful wins 75 to 90 against beginner and 65 to 85 against normal; random wins at most 1; whoever leads at half time wins at most 80; at most 4 treasures are left over; a game has 24 to 34 turns; and every game ends. Measure it without special cards, with each of them, and with the badger's together with each neighbor's. Compare the results with the trial in the plan. If one is very different, find out which of the two is wrong. If a target is missed, change numbers in the data files, one idea at a time, and write down what you tried. Do not change a target to meet it.
+Do not balance the game and do not write a measuring program of its own, as "Rules for every step" says. Play about 100 games once with the measuring tool of step 63, as a quick look: every game ends, careful wins more often than beginner, random hardly ever wins, and whoever begins does not nearly always win. The trial in the plan has measured the rules already. If something is very different from it, look for a mistake.
 
 Tests show: hidden changes never change a turn; the same number gives the same game; and in small made-up situations it does the obvious right thing, such as taking a treasure it can reach, not making a hole cave in when it has another way, and not leaving a deep treasure one card away.
 
-Done when csb can play against the computer on Windows on all three levels. In your report, show the table and how long it thinks. Ask csb to play five games and to say whether it is fun, whether it seemed fair, and which rule was hard to understand. Say that this is the best moment to change the rules.
+Done when csb can play against the computer on Windows on all three levels. In your report, say how the quick look ended and how long it thinks. Ask csb to play a few games and to say whether it is fun, whether it seemed fair, and which rule was hard to understand. Say that this is the best moment to change the rules.
 ```
 
 ### Step 66: Invite the guests
 
-**Model:** `claude-sonnet-5-6`, because the rules, the cards and the measuring exist, and this puts them together in data files · **Effort:** medium, because five ways of playing have to feel different without anybody becoming too strong
+**Model:** `claude-sonnet-5-6`, because the rules and the cards exist, and this puts them together in data files · **Effort:** medium, because five ways of playing have to feel different
 
 ```text
 Do step 66 of the SHVLCHCK game engine: the evening with five opponents in the card game.
@@ -5045,11 +5110,11 @@ Build "The evening", still with plain cards: the baker, the beekeeper, the smith
 
 Save by itself who was beaten, won and lost games, and a running game after every turn, with the engine's saved games, so that somebody can quit and continue exactly there. Continuing must not show or change hidden cards. A damaged file never stops the game.
 
-Run the measuring program for every guest and level. The baker on easy is beaten by the beginner in at least half of the games, and the badger on hard is the strongest of all. Watch three games of each guest as text or pictures, and check that a person could tell them apart.
+Do not balance the guests, as "Rules for every step" says. Watch one game of each guest as text or pictures, and check that a person could tell them apart.
 
 Tests continue a game from every turn and get the same end as without stopping. An automatic player goes through the whole evening with keys, and once with the mouse.
 
-Done when csb can play the whole evening on Windows. In your report, show the table for the guests, and ask csb who was the most fun, who was boring, and how many minutes a game took.
+Done when csb can play the whole evening on Windows. In your report, ask csb who was the most fun, who was boring, and how many minutes a game took.
 ```
 
 ### Step 67: Make the cards move
@@ -5119,7 +5184,7 @@ Do step 70 of the SHVLCHCK game engine: move what other games can use into the e
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "Exporting a game" and "Rules for every step". The finished game is games/CallASpade. For ideas only, look at how D:\Repositories\SHVLCHCK_DEV\Engine\godot names such parts (scene\gui).
 
-csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way. The rules, the cards, the hand, the guests and the measuring program stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there, also for guessing what is hidden in the search of step 65.
+csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there, also for guessing what is hidden in the search of step 65.
 
 Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
 

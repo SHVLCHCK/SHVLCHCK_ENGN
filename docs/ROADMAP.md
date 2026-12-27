@@ -72,6 +72,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 54 | A small battle on a grid in which one person [leads both sides](../games/TurnedEarth/docs/manual.md) with the mouse, the first part of the strategy game below |
 | 55 | Ditches, heaps, special actions, raiders who come out of holes, and [hidden areas](../games/TurnedEarth/docs/manual.md#what-each-side-sees) in the strategy game |
 | 56 | A [computer opponent](../games/TurnedEarth/docs/manual.md#the-raiders-turn) that plans ahead, on three levels, in the strategy game |
+| 57 | A program that plays [thousands of battles](../games/TurnedEarth/docs/balance.md) of the strategy game against itself, and new numbers for its people |
 
 All of it was made and tried on Windows.
 
@@ -81,7 +82,6 @@ The next game is Turned Earth, a small turn-based strategy game in the world of 
 
 | Step | What it will give |
 |---|---|
-| 57 | A program that plays thousands of battles and says how fair they are |
 | 58 | The badger |
 | 59 | Three battles to win, on three levels of difficulty |
 | 60 | Pixel art |

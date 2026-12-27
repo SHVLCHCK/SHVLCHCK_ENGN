@@ -616,6 +616,7 @@ public sealed class TurnedEarthGameTests
     {
         folder.Replace("battles/test-map.json", "====H======.....==b=====", "====Hr=====.....========");
         folder.Replace("battles/test-map.json", "=..r...=..::..T", "=......=..::..T");
+        folder.Replace("pieces.json", "\"name\": \"Rat\", \"size\": 1, \"hearts\": 2", "\"name\": \"Rat\", \"size\": 1, \"hearts\": 1");
         HeadlessGame<TurnedEarthGame> game = Start(folder.Data);
         Click(game, new GridPlace(4, 7));
         Click(game, new GridPlace(5, 7));

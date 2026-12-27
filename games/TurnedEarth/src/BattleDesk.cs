@@ -26,6 +26,7 @@ internal sealed class BattleDesk
     private readonly HudLayout layout;
     private readonly float figureTilesPerSecond;
     private readonly float secondsToShowSide;
+    private readonly RecordedLeader? recordedLeader;
 
     /// <summary>While this is above 0, the view goes to somebody of the side whose turn has begun, and shows them in the middle.</summary>
     private float secondsLeftToShowSide;
@@ -41,6 +42,18 @@ internal sealed class BattleDesk
     public BattleDesk(GameFiles files, RandomNumbers random, bool isComputerPlaying = true)
         : this(files, random, isComputerPlaying, new Battle(files.Battle), files.Battle.Pieces[0].Start, GetMiddle(files.Battle.Pieces[0].Start))
     {
+    }
+
+    /// <summary>Shows a battle that was played before, as the villagers see it.</summary>
+    /// <param name="files">What it is shown with. The battle in it must be the one that was played.</param>
+    /// <param name="random">The random numbers of the game.</param>
+    /// <param name="recorded">What both sides did.</param>
+    public BattleDesk(GameFiles files, RandomNumbers random, RecordedBattle recorded)
+        : this(files, random, isComputerPlaying: false)
+    {
+        recordedLeader = new RecordedLeader(recorded);
+        watchedTurn = new WatchedTurn(recordedLeader, Commander, files.Watching);
+        Commander.WatchOnly(ComputerSide.GetOther());
     }
 
     private BattleDesk(GameFiles files, RandomNumbers random, bool isComputerPlaying, Battle battle, GridPlace pointedTile, Vector2 viewCenter)
@@ -75,6 +88,9 @@ internal sealed class BattleDesk
 
     /// <summary>True while the computer thinks about its turn.</summary>
     public bool IsComputerThinking => watchedTurn is { IsThinking: true };
+
+    /// <summary>True when a battle that was played before has been shown to its end.</summary>
+    public bool IsRecordingOver => recordedLeader is { IsOver: true } && !IsWatching;
 
     /// <summary>True while the list of what happened in the turn of the computer is shown.</summary>
     public bool IsHistoryShown { get; private set; }
@@ -113,6 +129,11 @@ internal sealed class BattleDesk
     /// <summary>Lets one person lead both sides, or gives the raiders back to the computer. Its turn then begins with thinking.</summary>
     public void SwitchWhoLeads()
     {
+        if (Commander.IsOnlyWatching)
+        {
+            return;
+        }
+
         if (Computer is null)
         {
             LetComputerPlay();
@@ -162,7 +183,7 @@ internal sealed class BattleDesk
             IsHistoryShown = !IsHistoryShown && Computer is not null;
         }
 
-        if (watchedTurn is { IsGoingOn: false } && !Commander.IsLed && Commander.Battle.Winner is null)
+        if (watchedTurn is { IsGoingOn: false } && !Commander.IsLed && Commander.Battle.Winner is null && !IsRecordingOver)
         {
             watchedTurn.Begin(files.Planning.GetPlannerSettings(Level));
             IsHistoryShown = false;
@@ -204,7 +225,7 @@ internal sealed class BattleDesk
         if (!turn.IsGoingOn)
         {
             // A person whose turn begins looks at what happened first, and then at their own people.
-            IsHistoryShown = files.Watching.OpensHistory && Commander.Happened.Count > 0;
+            IsHistoryShown = files.Watching.OpensHistory && Computer is not null && Commander.Happened.Count > 0;
             ShowSide();
         }
     }

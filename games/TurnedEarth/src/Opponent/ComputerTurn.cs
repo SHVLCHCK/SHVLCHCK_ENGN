@@ -30,6 +30,7 @@ internal sealed class ComputerTurn
     private readonly JudgeSettings judgeSettings;
     private readonly PlannerSettings plannerSettings;
     private readonly RandomNumbers random;
+    private readonly Habit? habit;
     private readonly List<BattleCommand> commands = [];
     private readonly int round;
     private SidePlanner? planner;
@@ -39,7 +40,9 @@ internal sealed class ComputerTurn
     /// <param name="judgeSettings">What is important to the side.</param>
     /// <param name="plannerSettings">How much it compares in the whole turn.</param>
     /// <param name="random">Chooses between plans that are almost equally good.</param>
-    public ComputerTurn(Battle battle, SideNotes notes, JudgeSettings judgeSettings, PlannerSettings plannerSettings, RandomNumbers random)
+    /// <param name="habit">What the side allows itself, or null for everything. The computer of the game never has one.</param>
+    public ComputerTurn(
+        Battle battle, SideNotes notes, JudgeSettings judgeSettings, PlannerSettings plannerSettings, RandomNumbers random, Habit? habit = null)
     {
         rehearsal = battle.Copy();
         rules = new BattleRules(battle.Setup);
@@ -49,6 +52,7 @@ internal sealed class ComputerTurn
         this.judgeSettings = judgeSettings;
         this.plannerSettings = plannerSettings;
         this.random = random;
+        this.habit = habit;
         IsDone = battle.Winner is not null;
     }
 
@@ -110,7 +114,7 @@ internal sealed class ComputerTurn
 
         PlanCount++;
         view.Update(rehearsal);
-        return new SidePlanner(view, notes, judgeSettings, plannerSettings with { MostSituations = most }, random);
+        return new SidePlanner(view, notes, judgeSettings, plannerSettings with { MostSituations = most }, random, habit);
     }
 
     /// <summary>Does the commands of a plan until it is over or something happens that it did not know about.</summary>

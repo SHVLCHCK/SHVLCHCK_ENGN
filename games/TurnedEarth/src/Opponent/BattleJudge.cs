@@ -22,6 +22,9 @@ internal sealed class BattleJudge
     /// <summary>For each piece the tiles that they can strike in their next turn, or null when they cannot strike.</summary>
     private readonly ulong[]?[] strikeTiles;
 
+    /// <summary>How much of its caution the own side still has in this round, in percent.</summary>
+    private readonly int cautionLeft;
+
     /// <summary>How much the blow of each piece counts, in percent.</summary>
     private readonly int[] strikePercents;
 
@@ -33,6 +36,7 @@ internal sealed class BattleJudge
         this.settings = settings;
         this.goal = goal;
         weights = [.. start.Setup.Pieces.Select(piece => settings.Pieces[piece.Kind.Key])];
+        cautionLeft = settings.GetCautionLeft(start.Round);
         ways = new WayTable(start);
         strikes = new StrikeTable(start.Setup);
         strikeTiles = new ulong[]?[start.PieceCount];
@@ -93,7 +97,7 @@ internal sealed class BattleJudge
                 continue;
             }
 
-            ownDanger -= danger;
+            ownDanger -= danger * cautionLeft / 100;
             wayToGoal -= weights[piece].StepToGoal * Math.Min(CountStepsToGoal(battle, piece), settings.FarthestSteps);
             together += HasFriendNear(battle, piece) ? weights[piece].FriendNear : 0;
         }

@@ -23,7 +23,9 @@ internal sealed class SidePlanner
     /// <param name="judgeSettings">What is important to it.</param>
     /// <param name="plannerSettings">How much it compares.</param>
     /// <param name="random">Chooses between plans that are almost equally good.</param>
-    public SidePlanner(SideView view, SideNotes notes, JudgeSettings judgeSettings, PlannerSettings plannerSettings, RandomNumbers random)
+    /// <param name="habit">What the side allows itself, or null for everything.</param>
+    public SidePlanner(
+        SideView view, SideNotes notes, JudgeSettings judgeSettings, PlannerSettings plannerSettings, RandomNumbers random, Habit? habit = null)
     {
         if (view.Turn != view.Side)
         {
@@ -33,8 +35,12 @@ internal sealed class SidePlanner
         side = view.Side;
         imagined = new ImaginedBattle(view);
         judge = new BattleJudge(imagined.Start, judgeSettings, SearchGoal.Find(imagined.Start, side, notes));
-        planner = new TurnPlanner<Battle, PieceAction>(new BattleTurnGame(imagined.Start, judge));
-        planner.Begin(imagined.Start, plannerSettings, random);
+        planner = new TurnPlanner<Battle, PieceAction>(new BattleTurnGame(imagined.Start, judge, habit));
+
+        // Whoever has lost all patience no longer thinks about the answer. Otherwise two who are left could wait for each other forever,
+        // because whoever comes closer is struck first.
+        bool isPatient = judgeSettings.GetCautionLeft(view.Round) > 0;
+        planner.Begin(imagined.Start, isPatient ? plannerSettings : plannerSettings with { PlansAnswered = 0 }, random);
     }
 
     public bool IsDone => planner.IsDone;

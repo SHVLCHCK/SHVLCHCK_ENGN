@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "level": {
       "description": "How well the computer plays when the game starts. The player can change it in the pause menu.",
@@ -179,6 +179,18 @@
       "minimum": 1,
       "maximum": 100
     },
+    "patientRounds": {
+      "description": "For how many rounds everybody is as careful as 'cautionPercent' says. Afterwards they dare more and more, so that every battle ends.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "cautionLostEachRound": {
+      "description": "How much of their caution everybody loses in each round after 'patientRounds', in percent. 0 never makes them bolder.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
     "pieces": {
       "description": "What is important to everybody, by the names in pieces.json. Only the relations between the numbers count. The villagers are here too, because the computer imagines what they answer.",
       "type": "object",
@@ -244,6 +256,8 @@
     "laterPercent",
     "farthestSteps",
     "nearSteps",
+    "patientRounds",
+    "cautionLostEachRound",
     "pieces"
   ],
   "additionalProperties": false

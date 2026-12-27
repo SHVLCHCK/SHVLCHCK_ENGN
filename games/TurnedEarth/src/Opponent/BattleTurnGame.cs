@@ -9,7 +9,8 @@ namespace Shvlchck.Games.TurnedEarth.Opponent;
 /// <summary>Explains a battle to the <see cref="TurnPlanner{TSituation, TMove}"/>. A move is everything that one piece does.</summary>
 /// <param name="start">The imagined situation in which the turn begins.</param>
 /// <param name="judge">Says how good a situation is.</param>
-internal sealed class BattleTurnGame(Battle start, BattleJudge judge) : ITurnGame<Battle, PieceAction>
+/// <param name="habit">What the side whose turn it is allows itself, or null for everything. It always imagines answers without one.</param>
+internal sealed class BattleTurnGame(Battle start, BattleJudge judge, Habit? habit = null) : ITurnGame<Battle, PieceAction>
 {
     private readonly BattleRules rules = new(start.Setup);
     private readonly List<GridPlace> places = [];
@@ -66,6 +67,11 @@ internal sealed class BattleTurnGame(Battle start, BattleJudge judge) : ITurnGam
             {
                 AddMovesFrom(situation, piece, place, isAnswer, moves);
             }
+        }
+
+        if (habit is not null && !isAnswer)
+        {
+            moves.RemoveAll(move => !habit(situation, move));
         }
     }
 

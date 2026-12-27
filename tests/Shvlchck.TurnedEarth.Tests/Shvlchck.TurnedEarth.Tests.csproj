@@ -4,6 +4,7 @@
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <!-- The data of the real game, for tests that change a file and read it again. -->
     <None Include="../../games/TurnedEarth/src/data/**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../games/TurnedEarth/balance/TurnedEarth.Balance.csproj" />
     <ProjectReference Include="../../games/TurnedEarth/src/TurnedEarth.csproj" />
   </ItemGroup>
 

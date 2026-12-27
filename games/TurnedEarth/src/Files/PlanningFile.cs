@@ -12,7 +12,7 @@ internal sealed record PlanningFile
     public const string FileName = "planning.json";
 
     public static DataFormat<PlanningFile> Format { get; } = new(
-        "planning", version: 1, "How the computer plans its turns.", TurnedEarthJson.Default.PlanningFile);
+        "planning", version: 2, "How the computer plans its turns.", TurnedEarthJson.Default.PlanningFile);
 
     [DataValue("How well the computer plays when the game starts. The player can change it in the pause menu.")]
     public required ComputerLevel Level { get; init; }
@@ -47,6 +47,15 @@ internal sealed record PlanningFile
     public required int NearSteps { get; init; }
 
     [DataValue(
+        "For how many rounds everybody is as careful as 'cautionPercent' says. Afterwards they dare more and more, so that every battle ends.",
+        Minimum = 0,
+        Maximum = 1000)]
+    public required int PatientRounds { get; init; }
+
+    [DataValue("How much of their caution everybody loses in each round after 'patientRounds', in percent. 0 never makes them bolder.", Minimum = 0, Maximum = 100)]
+    public required int CautionLostEachRound { get; init; }
+
+    [DataValue(
         "What is important to everybody, by the names in pieces.json. Only the relations between the numbers count. The villagers are here too, "
             + "because the computer imagines what they answer.")]
     public required IReadOnlyDictionary<string, WeightsEntry> Pieces { get; init; }
@@ -54,7 +63,13 @@ internal sealed record PlanningFile
     public JudgeSettings ToJudgeSettings()
     {
         return new JudgeSettings(
-            AttackPercent, LaterPercent, FarthestSteps, NearSteps, Pieces.ToDictionary(entry => entry.Key, entry => entry.Value.ToWeights()));
+            AttackPercent,
+            LaterPercent,
+            FarthestSteps,
+            NearSteps,
+            PatientRounds,
+            CautionLostEachRound,
+            Pieces.ToDictionary(entry => entry.Key, entry => entry.Value.ToWeights()));
     }
 
     /// <summary>Gives how much the computer compares on a level.</summary>

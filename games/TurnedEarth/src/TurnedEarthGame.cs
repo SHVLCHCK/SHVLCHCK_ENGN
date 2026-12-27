@@ -17,6 +17,7 @@ internal sealed class TurnedEarthGame : Game
 {
     private readonly GameData data;
     private readonly string? battleName;
+    private readonly RecordedBattle? recorded;
     private readonly bool isExported;
     private readonly SafePlayerFiles playerFiles;
     private readonly RandomNumbers random;
@@ -32,13 +33,15 @@ internal sealed class TurnedEarthGame : Game
 
     /// <param name="start">What the engine gives every game.</param>
     /// <param name="battleName">The file of the battle to play, or null for the first one.</param>
-    internal TurnedEarthGame(GameStart start, string? battleName)
+    /// <param name="recorded">A battle that was played before and is only shown, or null.</param>
+    internal TurnedEarthGame(GameStart start, string? battleName, RecordedBattle? recorded = null)
     {
         this.battleName = battleName;
+        this.recorded = recorded;
         data = start.Data;
         isExported = start.IsExported;
         random = start.Random;
-        files = GameFiles.Read(data, battleName);
+        files = ReadFiles();
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
@@ -128,8 +131,19 @@ internal sealed class TurnedEarthGame : Game
         Settings.ReportState(state.AddGroup("settings"));
     }
 
+    private GameFiles ReadFiles()
+    {
+        GameFiles read = GameFiles.Read(data, battleName);
+        return recorded is null ? read : read with { Battle = recorded.Setup };
+    }
+
     private BattleDesk BeginBattle(bool isComputerPlaying, bool arePlansShown)
     {
+        if (recorded is not null)
+        {
+            return new BattleDesk(files, random, recorded);
+        }
+
         return new BattleDesk(files, random, isComputerPlaying) { Level = Flow.Level, ArePlansShown = arePlansShown };
     }
 
@@ -161,6 +175,10 @@ internal sealed class TurnedEarthGame : Game
         if (battle.Winner is Side winner && !Desk.IsWatching)
         {
             Flow.ShowWinner(winner, battle.Round);
+        }
+        else if (Desk.IsRecordingOver && recorded is not null)
+        {
+            Notice = new Notice(recorded.EndText, IsMistake: false, files.Hud.Texts.NoticeSeconds);
         }
     }
 
@@ -200,14 +218,14 @@ internal sealed class TurnedEarthGame : Game
     {
         try
         {
-            GameFiles newFiles = GameFiles.Read(data, battleName);
+            GameFiles newFiles = ReadFiles();
             Painters newPainters = CreatePainters(newFiles);
             Flow.UseMenus(newFiles.Menus);
             bool goesOn = newFiles.Battle.CanTakeOver(files.Battle);
             GetPainters().Dispose();
             painters = newPainters;
             files = newFiles;
-            Desk = Desk.ContinueWith(files);
+            Desk = recorded is null ? Desk.ContinueWith(files) : BeginBattle(isComputerPlaying: false, arePlansShown: false);
             Notice = new Notice(
                 goesOn ? files.Hud.Texts.DataWasReadAgain : files.Hud.Texts.BattleBeganAgain,
                 IsMistake: false,

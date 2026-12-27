@@ -3,17 +3,16 @@
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Grid;
-using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
 
 namespace Shvlchck.Games.TurnedEarth;
 
 /// <summary>
-/// Shows a turn of the computer to the player: first it thinks, and then its commands come one after the other, with time to see each.
+/// Shows a turn of the computer to the player, or one of a battle that was played before: first it thinks, and then its commands come one after the other, with time to see each.
 /// </summary>
 /// <remarks>What the player does not see takes no time at all, so nobody can count from the pauses what happens in the dark.</remarks>
-internal sealed class WatchedTurn(ComputerPlayer computer, Commander commander, WatchingFile watching)
+internal sealed class WatchedTurn(ITurnLeader leader, Commander commander, WatchingFile watching)
 {
     private int nextCommand;
     private float secondsLeft;
@@ -22,7 +21,7 @@ internal sealed class WatchedTurn(ComputerPlayer computer, Commander commander, 
     /// <summary>True from the beginning of the turn until the player has seen the last command.</summary>
     public bool IsGoingOn { get; private set; }
 
-    public bool IsThinking => IsGoingOn && !computer.IsReady;
+    public bool IsThinking => IsGoingOn && !leader.IsReady;
 
     /// <summary>What the player sees now, or null when nothing was seen yet.</summary>
     public DoneCommand? Shown { get; private set; }
@@ -41,7 +40,7 @@ internal sealed class WatchedTurn(ComputerPlayer computer, Commander commander, 
         secondsLeft = 0f;
         Shown = null;
         PlaceToShow = null;
-        computer.BeginTurn(commander.Battle, settings);
+        leader.BeginTurn(commander.Battle, settings);
     }
 
     /// <summary>Plays one step.</summary>
@@ -55,9 +54,9 @@ internal sealed class WatchedTurn(ComputerPlayer computer, Commander commander, 
         isSkipped |= isSkipPressed;
         TilesPerSecond = isSkipped ? float.PositiveInfinity : watching.TilesPerSecond * factor;
 
-        if (!computer.IsReady)
+        if (!leader.IsReady)
         {
-            computer.Think();
+            leader.Think();
             return;
         }
 
@@ -75,9 +74,9 @@ internal sealed class WatchedTurn(ComputerPlayer computer, Commander commander, 
     /// <summary>Does the commands up to the next one that the player sees.</summary>
     private void ShowNext()
     {
-        while (nextCommand < computer.Commands.Count)
+        while (nextCommand < leader.Commands.Count)
         {
-            DoneCommand done = commander.DoForComputer(computer.Commands[nextCommand]);
+            DoneCommand done = commander.DoForComputer(leader.Commands[nextCommand]);
             nextCommand++;
 
             if (!done.IsSeen)

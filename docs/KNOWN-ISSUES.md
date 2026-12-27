@@ -132,12 +132,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, two small test battles in plain shapes and no sound.
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, four small test battles in plain shapes and no sound.
 - Nobody has played it by hand yet, so it is not known whether choosing with the mouse is quick enough.
 - The view cannot be made larger or smaller while playing, because the engine has no mouse wheel. `camera.json` has the size.
-- The test battle is not balanced. When the computer plays both sides of it, the villagers nearly always win.
+- It is a test for the engine, so its battles are balanced only roughly. When the computer plays both sides of the battle by night, the villagers nearly always win.
 - The computer opponent does not think of the player digging in its way, and it looks no farther than one answer of the player. Without anybody in sight, its raiders often arrive one after the other.
-- When only a few are left on both sides, the raiders sometimes keep their distance for many rounds.
+- When only a few are left on both sides, the raiders sometimes keep their distance until round 12. After that everybody dares more in every round.
 - The level that is chosen in the pause menu is forgotten when the game closes. `planning.json` has the level that it starts with.
 - The danger that the game marks is rather too much than too little. It does not know what the raiders can see, and takes unknown ground for easy ground. It is right for the first raider who does something, and a later one can reach more when the first has cleared the way.
 - The panels at the edges can cover people and tiles. Moving the view helps.

@@ -23,6 +23,24 @@ internal sealed record PieceWeights(int Standing, int Heart, int MissedTurn, int
 /// </param>
 /// <param name="FarthestSteps">More steps to the goal than this do not make a situation worse.</param>
 /// <param name="NearSteps">How many tiles away a friend counts as near.</param>
+/// <param name="PatientRounds">For how many rounds everybody is as careful as their <see cref="PieceWeights.CautionPercent"/> says.</param>
+/// <param name="CautionLostEachRound">
+/// How much of their caution they lose in each later round, in percent. Without this, a few careful people who are left could go around
+/// each other forever.
+/// </param>
 /// <param name="Pieces">The weights for each kind of piece, by its key.</param>
 internal sealed record JudgeSettings(
-    int AttackPercent, int LaterPercent, int FarthestSteps, int NearSteps, IReadOnlyDictionary<string, PieceWeights> Pieces);
+    int AttackPercent,
+    int LaterPercent,
+    int FarthestSteps,
+    int NearSteps,
+    int PatientRounds,
+    int CautionLostEachRound,
+    IReadOnlyDictionary<string, PieceWeights> Pieces)
+{
+    /// <summary>Says how much of their caution everybody of a side still has in a round, in percent.</summary>
+    public int GetCautionLeft(int round)
+    {
+        return Math.Clamp(100 - (Math.Max(round - PatientRounds, 0) * CautionLostEachRound), 0, 100);
+    }
+}

@@ -7,7 +7,7 @@ using Shvlchck.Games.TurnedEarth.Rules;
 namespace Shvlchck.Games.TurnedEarth.Opponent;
 
 /// <summary>Leads one side through a battle. It remembers what its side has seen, and thinks a little in each step of the game.</summary>
-internal sealed class ComputerPlayer
+internal sealed class ComputerPlayer : ITurnLeader
 {
     private readonly JudgeSettings judgeSettings;
     private readonly int situationsPerStep;
