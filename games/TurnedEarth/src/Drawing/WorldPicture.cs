@@ -9,12 +9,13 @@ namespace Shvlchck.Games.TurnedEarth.Drawing;
 
 /// <summary>
 /// A picture with many parts of the map on the graphics card, once in its colors and once in gray. The gray one is for tiles that nobody
-/// sees now. It is about as bright as the other, so that it does not look like night.
+/// sees now. It is about as bright as the other and keeps a part of that in the dark, so that it does not look like night.
 /// </summary>
 internal sealed class WorldPicture : IDisposable
 {
     private readonly SpriteSheet colored;
     private readonly SpriteSheet gray;
+    private readonly Glow glowOfGray;
     private readonly string fileName;
     private readonly ScreenSize size;
 
@@ -22,10 +23,12 @@ internal sealed class WorldPicture : IDisposable
     /// <param name="fileName">The file that names the picture, for the message when something is wrong.</param>
     /// <param name="picture">The picture.</param>
     /// <param name="pixelsPerTile">How many pixels of it a tile has.</param>
+    /// <param name="grayShines">How much of its brightness the gray one keeps in the dark, from 0 to 1.</param>
     /// <param name="graphics">The graphics card.</param>
     /// <exception cref="ShvlchckException">Thrown when the picture is missing.</exception>
-    public WorldPicture(GameData data, string fileName, string picture, int pixelsPerTile, GraphicsDevice graphics)
+    public WorldPicture(GameData data, string fileName, string picture, int pixelsPerTile, float grayShines, GraphicsDevice graphics)
     {
+        glowOfGray = new Glow(grayShines);
         this.fileName = fileName;
         Image image = Image.Load(data, picture);
         size = new ScreenSize(image.Width, image.Height);
@@ -50,7 +53,10 @@ internal sealed class WorldPicture : IDisposable
     /// <param name="layer">What it covers. See <see cref="DrawLayer"/>.</param>
     /// <param name="isGray">Whether it shows without its colors.</param>
     /// <param name="opacity">How much it covers what is behind it, from 0 to 1.</param>
-    public void Draw(Frame frame, PixelRegion region, Vector2 lowerLeft, int layer, bool isGray = false, float opacity = 1f)
+    /// <param name="glow">How much it shines when it is not gray.</param>
+    /// <param name="brightness">How bright it is before any light falls on it. 1 is as bright as the picture.</param>
+    public void Draw(
+        Frame frame, PixelRegion region, Vector2 lowerLeft, int layer, bool isGray = false, float opacity = 1f, Glow glow = default, float brightness = 1f)
     {
         Vector2 tiles = new Vector2(region.Width, region.Height) / colored.PixelsPerUnit;
         frame.Draw(new Sprite(isGray ? gray : colored)
@@ -59,7 +65,8 @@ internal sealed class WorldPicture : IDisposable
             Position = new Vector3(lowerLeft + (tiles / 2f), 0f),
             Size = tiles,
             Layer = layer,
-            Tint = Color.White with { Alpha = opacity },
+            Tint = new Color(brightness, brightness, brightness, opacity),
+            Glow = isGray ? glowOfGray : glow,
         });
     }
 

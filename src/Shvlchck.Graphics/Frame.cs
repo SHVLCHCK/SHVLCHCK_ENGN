@@ -52,6 +52,9 @@ public sealed class Frame
     /// <summary>The haze in the world, or null when the distance changes no color.</summary>
     internal HazePose? HazePose { get; private set; }
 
+    /// <summary>What happens to the colors of the world, or null when they stay as they are.</summary>
+    internal EffectsPose? EffectsPose { get; private set; }
+
     internal DrawList DrawList { get; } = new();
 
     /// <summary>What is drawn on top of the world. Here Y points up from the top of the screen, as in the world.</summary>
@@ -120,6 +123,29 @@ public sealed class Frame
         HazePose = new HazePose(haze);
     }
 
+    /// <summary>Changes the colors of the world: a light everywhere, <see cref="Lamp"/>s, glow, a mood, dark corners and a flash.</summary>
+    /// <remarks>
+    /// One set of effects counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last
+    /// one counts. Changing the effects afterwards has no effect on this picture.<br/>
+    /// Without this call, the picture is drawn without any extra work.
+    /// </remarks>
+    /// <param name="effects">The effects.</param>
+    public void UseEffects(WorldEffects effects)
+    {
+        ArgumentNullException.ThrowIfNull(effects);
+        EffectsPose = new EffectsPose(effects);
+    }
+
+    /// <summary>Lights the world around a place. The picture also needs <see cref="UseEffects"/> and a flat camera.</summary>
+    /// <param name="lamp">The lamp.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of its numbers is not possible.
+    /// </exception>
+    public void Draw(in Lamp lamp)
+    {
+        DrawList.Add(LampInstance.Create(lamp));
+    }
+
     /// <summary>Draws a sprite.</summary>
     /// <param name="sprite">The sprite to draw.</param>
     /// <exception cref="ArgumentException">
@@ -134,8 +160,9 @@ public sealed class Frame
     public void Draw(in Sprite sprite)
     {
         SpriteInstance instance = SpriteInstance.Create(sprite);
+        sprite.Glow.ThrowIfImpossible();
         ThrowIfUnusable(sprite.Sheet.Texture);
-        DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
+        DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer, sprite.Glow);
     }
 
     /// <summary>Draws a mesh.</summary>
@@ -220,13 +247,27 @@ public sealed class Frame
         LightPose = null;
         SkyPose = null;
         HazePose = null;
+        EffectsPose = null;
         ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();
         ScreenDrawList.Clear();
         freedCountAtStart = device?.FreedCount ?? 0;
     }
 
-    /// <summary>Notices a texture or mesh that was drawn on this picture and then freed. The engine asks after the game has drawn.</summary>
+    /// <summary>Notices mistakes that show only when the whole picture is known. The engine asks after the game has drawn.</summary>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the picture has lamps that cannot shine.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when something on this picture no longer exists.
+    /// </exception>
+    internal void ThrowIfWrong()
+    {
+        ThrowIfSomethingWasFreed();
+        ThrowIfLampsCannotShine();
+    }
+
+    /// <summary>Notices a texture or mesh that was drawn on this picture and then freed.</summary>
     /// <exception cref="ObjectDisposedException">
     /// Thrown when something on this picture no longer exists.
     /// </exception>
@@ -240,6 +281,28 @@ public sealed class Frame
 
         CheckForFreed(DrawList);
         CheckForFreed(ScreenDrawList);
+    }
+
+    private void ThrowIfLampsCannotShine()
+    {
+        if (DrawList.Lamps.IsEmpty)
+        {
+            return;
+        }
+
+        if (EffectsPose is null)
+        {
+            throw new InvalidOperationException(
+                "This picture has a lamp but no effects, so the lamp lights nothing. Call frame.UseEffects(effects), where "
+                    + "effects.LightColor says how dark the world is without lamps.");
+        }
+
+        if (CameraPose.Eye is not null)
+        {
+            throw new InvalidOperationException(
+                "Lamps work only with a flat camera, but this picture has a perspective one. Set the camera's View to CameraView.Flat, "
+                    + "or light the meshes with frame.UseLight(light). The other effects work with both cameras.");
+        }
     }
 
     private CameraPose CreateScreenPose(ScreenSize screenSize)

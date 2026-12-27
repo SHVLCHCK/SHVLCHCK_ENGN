@@ -31,10 +31,10 @@ public sealed class BattlePictureTests
     public void ANewBattleBringsItsOwnPlace()
     {
         using TemporaryGameFolder folder = new();
-        using Shot begun = new(folder, TestFiles.BurrowMap, "wait 60 steps");
-        using Shot switchedTo = new(folder, "battles/orchard.json", "press fight-the-badger\nwait 60 steps");
+        using Shot begun = new(folder, TestFiles.BurrowMap, "wait 60 steps", isCalm: true);
+        using Shot switchedTo = new(folder, "battles/orchard.json", "press fight-the-badger\nwait 60 steps", isCalm: true);
 
-        // Everybody stands a little differently, because one of them has begun a step later.
+        // Everybody stands a little differently, because one of them has begun a step later. Flames would differ everywhere.
         Assert.InRange(CountOtherPixels(begun.Picture, switchedTo.Picture), 0, begun.Picture.Width * begun.Picture.Height / 100);
     }
 
@@ -84,7 +84,7 @@ public sealed class BattlePictureTests
         Assert.All(named, name => Assert.Contains(name, things.Keys));
     }
 
-    private static int CountOtherPixels(Image first, Image second)
+    internal static int CountOtherPixels(Image first, Image second)
     {
         return (from y in Enumerable.Range(0, first.Height)
                 from x in Enumerable.Range(0, first.Width)
@@ -96,9 +96,10 @@ public sealed class BattlePictureTests
     {
         private readonly HeadlessGame<TurnedEarthGame> game;
 
-        public Shot(TemporaryGameFolder folder, string battle, string script)
+        public Shot(TemporaryGameFolder folder, string battle, string script, bool isCalm = false)
         {
             game = HeadlessGame.Start(start => new TurnedEarthGame(start, battle), canTakeScreenshots: true, data: folder.Data);
+            game.Game.Light.IsCalm = isCalm;
             game.Play(script);
             Picture = game.TakeScreenshot();
         }

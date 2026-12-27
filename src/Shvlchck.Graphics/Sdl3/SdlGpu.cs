@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Platform.Sdl3;
@@ -180,6 +180,14 @@ internal static unsafe partial class SdlGpu
         in SdlGpuColorTargetInfo colorTargets,
         uint colorTargetCount,
         in SdlGpuDepthStencilTargetInfo depthTarget);
+
+    /// <summary>The same function. Without a depth, the last value is null.</summary>
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_BeginGPURenderPass")]
+    public static partial SdlGpuRenderPass* BeginRenderPass(
+        SdlGpuCommandBuffer* commandBuffer,
+        in SdlGpuColorTargetInfo colorTargets,
+        uint colorTargetCount,
+        SdlGpuDepthStencilTargetInfo* depthTarget);
 
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_BindGPUGraphicsPipeline")]
     public static partial void BindPipeline(SdlGpuRenderPass* renderPass, SdlGpuPipeline* pipeline);

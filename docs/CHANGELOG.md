@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.5.6.
+This covers versions 26.12.0.1 to 26.12.5.7.
 
 | Version | What it brought |
 |---|---|
+| 26.12.5.7 | Turned Earth, still unfinished, has light: a golden afternoon in the orchard, a blue night at the mill and a dark burrow, with lanterns, lit windows and a morning after a victory. The engine has darkness, lamps, glow, color moods, dark corners and flashes for every game |
 | 26.12.5.6 | Turned Earth, still unfinished, is drawn in pixel art: its people and raiders with all their movements, the badger, three places, and every mark and sign. The engine can fit ground together at its edges for any game with a tile map |
 | 26.12.5.5 | Turned Earth, still unfinished, has its first three battles: the orchard, the mill and the burrow, each on three levels, with a goal, a last round and a way on to the next one |
 | 26.12.5.4 | Turned Earth, still unfinished, has the giant honey badger. It shows what it will do one round before, charges and bursts out of the ground, and can be hurt only while it is stuck in a ditch. A key begins a test battle against it |

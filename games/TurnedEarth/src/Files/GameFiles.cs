@@ -30,6 +30,9 @@ internal sealed record GameFiles(
     /// <summary>The movements of everybody.</summary>
     public required FigureSheets Figures { get; init; }
 
+    /// <summary>The light of all places.</summary>
+    public required LightingFile Lighting { get; init; }
+
     /// <summary>The mound that moves away when the villagers have won, or null.</summary>
     public MoundEntry? Mound { get; init; }
 
@@ -40,7 +43,7 @@ internal sealed record GameFiles(
     /// <param name="data">The data of the game.</param>
     /// <param name="battleName">The file of the battle, or null for the first one in <c>battles.json</c>.</param>
     /// <param name="level">The level of the computer, which decides who is there, or null for the one in <c>planning.json</c>.</param>
-    /// <param name="before">What was read for the battle before, whose look and movements stay, or null to read them too. Pictures take time.</param>
+    /// <param name="before">What was read for the battle before, whose look, light and movements stay, or null to read them too. Pictures take time.</param>
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data, string? battleName = null, ComputerLevel? level = null, GameFiles? before = null)
     {
@@ -56,6 +59,8 @@ internal sealed record GameFiles(
         LookChecks lookChecks = new(
             look, data.Read(GroundPicturesFile.FileName, GroundPicturesFile.Format), data.Read(ThingPicturesFile.FileName, ThingPicturesFile.Format));
         ThrowIfWrong(LookFile.FileName, lookChecks.FindMistakes(grounds));
+        LightingFile lighting = before?.Lighting ?? data.Read(LightingFile.FileName, LightingFile.Format);
+        ThrowIfWrong(LightingFile.FileName, lighting.FindMistakes(look));
         PlanningFile planning = data.Read(PlanningFile.FileName, PlanningFile.Format);
         ThrowIfWeightsAreMissing(planning, everybody);
 
@@ -92,6 +97,7 @@ internal sealed record GameFiles(
             BattleName = battleName,
             Title = battle.Title,
             Figures = before?.Figures ?? FigureSheets.Read(data, look, pieces),
+            Lighting = lighting,
             Mound = battle.MoundLeaves,
             Goal = battle.Goal,
         };

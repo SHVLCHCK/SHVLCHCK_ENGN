@@ -49,7 +49,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Drawing
 
 - No model files can be loaded.
-- There is one light, from one direction, and no lamps. Sprites and texts are not lit, and see-through models throw no shadow.
+- 3D shapes have one light, from one direction. See-through models throw no shadow.
+- [Lamps](man/AI-Guide.md#night-lamps-and-glow) need a flat camera. Walls do not stop their light, and they do not light one side of a sprite more than the other.
+- Night, lamps and glow have been tried on one computer with an NVIDIA card, and never on a Mac or a weak graphics card.
 - Shadows reach only so far around the place that the camera looks at. Behind that, they fade out.
 - The light and shadows have never been drawn on a Mac.
 - Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
@@ -132,7 +134,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, three battles and no sound. The mill and the burrow still look as by day.
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, three battles and no sound.
+- The lanterns shine through walls. The light of the three battles was judged only on saved pictures so far.
+- Flashes and flickering can be turned off only in the code. Step 61 adds a setting.
 - People are two tiles tall. When two stand one above the other, the front one covers most of the other.
 - The hearts are small, and the hearts of somebody who stands behind others can lie on their heads.
 - Raiders appear on a hole without climbing out, and a ditch and its heap are there as soon as the digging begins.

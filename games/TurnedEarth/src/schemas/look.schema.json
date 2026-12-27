@@ -104,7 +104,7 @@
                   "type": "string"
                 },
                 "light": {
-                  "description": "The part of it that will shine at night, such as the glass of a lantern. It is another name in world/things.json.",
+                  "description": "The part of it that shines, such as the glass of a lantern. It is another name in world/things.json, and lighting.json says how it shines.",
                   "type": "string"
                 },
                 "line": {

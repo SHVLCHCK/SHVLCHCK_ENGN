@@ -1,20 +1,16 @@
-// 261226_code
-// 261226_documentation
-using System.Runtime.InteropServices;
+// 261227_code
+// 261227_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>Holds the sprites of the current frame on the graphics card, and grows when it is too small.</summary>
+/// <summary>Holds the sprites of the current frame on the graphics card, in the order in which they are drawn.</summary>
 internal sealed unsafe class SpriteBuffer(GraphicsDevice device) : IDisposable
 {
-    private const int SmallestCapacity = 1024;
-
-    private int capacity;
-    private SdlGpuTransferBuffer* transferBuffer;
+    private readonly InstanceBuffer<SpriteInstance> buffer = new(device);
 
     /// <summary>The sprites in drawing order, or null before the first upload.</summary>
-    public SdlGpuBuffer* Handle { get; private set; }
+    public SdlGpuBuffer* Handle => buffer.Handle;
 
     /// <summary>Adds the command that copies the sprites to the graphics card. Do this before drawing starts.</summary>
     /// <param name="commandBuffer">The commands of the current frame.</param>
@@ -28,12 +24,7 @@ internal sealed unsafe class SpriteBuffer(GraphicsDevice device) : IDisposable
             return;
         }
 
-        EnsureCapacity(order.Length);
-        int length = order.Length * sizeof(SpriteInstance);
-
-        // Cycling gives other memory while the graphics card is still busy with the sprites of an earlier frame.
-        Span<SpriteInstance> memory =
-            MemoryMarshal.Cast<byte, SpriteInstance>(GpuUpload.Map(device, transferBuffer, length, cycle: true));
+        Span<SpriteInstance> memory = buffer.Map(order.Length);
 
         if (grid is PixelArtGrid pixelArtGrid)
         {
@@ -44,17 +35,12 @@ internal sealed unsafe class SpriteBuffer(GraphicsDevice device) : IDisposable
             Copy(list, order, memory);
         }
 
-        SdlGpu.UnmapTransferBuffer(device.Handle, transferBuffer);
-        GpuUpload.AddToBuffer(commandBuffer, transferBuffer, Handle, length, cycle: true);
+        buffer.Upload(commandBuffer, order.Length);
     }
 
     public void Dispose()
     {
-        SdlGpu.ReleaseBuffer(device.Handle, Handle);
-        SdlGpu.ReleaseTransferBuffer(device.Handle, transferBuffer);
-        Handle = null;
-        transferBuffer = null;
-        capacity = 0;
+        buffer.Dispose();
     }
 
     private static void Copy(DrawList list, ReadOnlySpan<int> order, Span<SpriteInstance> memory)
@@ -78,21 +64,5 @@ internal sealed unsafe class SpriteBuffer(GraphicsDevice device) : IDisposable
             int place = order[index];
             memory[index] = grid.Place(sprites[place], textures[place]);
         }
-    }
-
-    private void EnsureCapacity(int spriteCount)
-    {
-        if (spriteCount <= capacity)
-        {
-            return;
-        }
-
-        int newCapacity = Math.Max(spriteCount, Math.Max(SmallestCapacity, capacity * 2));
-        int length = checked(newCapacity * sizeof(SpriteInstance));
-
-        Dispose();
-        Handle = device.CreateBuffer(SdlGpuBufferUsages.Vertex, length);
-        transferBuffer = device.CreateTransferBuffer(SdlGpuTransferBufferUsage.Upload, length);
-        capacity = newCapacity;
     }
 }

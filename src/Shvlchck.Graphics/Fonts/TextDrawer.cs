@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using System.Text;
@@ -45,6 +45,7 @@ internal static class TextDrawer
                         x + (center.X * scale), top + (down * center.Y * scale), text.Position.Z),
                     Size = size * scale,
                     Tint = text.Color,
+                    Glow = text.Glow,
                     Layer = text.Layer,
                 };
                 DrawSprite(frame, sprite, isOnScreen);

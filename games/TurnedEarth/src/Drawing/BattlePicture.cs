@@ -32,6 +32,7 @@ internal sealed class BattlePicture : IDisposable
     private readonly FigurePainter figures;
     private readonly MarkPainter marks;
     private readonly SignPainter signs;
+    private readonly LightPainter light;
     private readonly DrawOrder<Standing> standing = new();
     private PlaceLook place;
     private IReadOnlyList<DecorationLook> decorations;
@@ -44,16 +45,19 @@ internal sealed class BattlePicture : IDisposable
     public BattlePicture(GameData data, GameFiles files, GraphicsDevice graphics)
     {
         look = files.Look;
-        ground = new GroundPainter(data, data.Read(GroundPicturesFile.FileName, GroundPicturesFile.Format), look, look.GetPlace(files.BattleName), graphics);
-        things = new ThingPainter(data, data.Read(ThingPicturesFile.FileName, ThingPicturesFile.Format), graphics);
-        figures = new FigurePainter(files.Figures, look.Figure, things, graphics);
+        float grayShines = files.Lighting.SeenBeforeShines;
+        ground = new GroundPainter(
+            data, data.Read(GroundPicturesFile.FileName, GroundPicturesFile.Format), look, look.GetPlace(files.BattleName), grayShines, graphics);
+        things = new ThingPainter(data, data.Read(ThingPicturesFile.FileName, ThingPicturesFile.Format), grayShines, graphics);
+        light = new LightPainter(files.Lighting, look.GetPlaceName(files.BattleName));
+        figures = new FigurePainter(files.Figures, look.Figure, things, light, graphics);
         marks = new MarkPainter(things);
         signs = new SignPainter(things, figures, look.Figure);
         GoTo(files);
     }
 
     /// <summary>Draws another battle from now on. All pictures stay as they are, so this takes no time.</summary>
-    /// <param name="files">The battle. Its look must be the one from before.</param>
+    /// <param name="files">The battle. Its look and its light must be the ones from before.</param>
     [MemberNotNull(nameof(place), nameof(decorations), nameof(tileMarks))]
     public void GoTo(GameFiles files)
     {
@@ -61,27 +65,30 @@ internal sealed class BattlePicture : IDisposable
         decorations = look.GetDecorations(files.BattleName);
         tileMarks = new TileMarks(files.Battle.Map.Columns, files.Battle.Map.Rows);
         ground.GoTo(place);
+        light.GoTo(look.GetPlaceName(files.BattleName));
     }
 
     /// <summary>Draws a battle. The camera must be in use already.</summary>
     /// <param name="frame">The picture.</param>
     /// <param name="desk">The battle and everything that is chosen in it.</param>
+    /// <param name="clock">How the light has changed.</param>
     /// <param name="blend">How far the drawn moment is between the last two steps.</param>
     /// <param name="mound">The middle of a mound that moves away, in tiles, or null.</param>
-    public void Draw(Frame frame, BattleDesk desk, float blend, Vector2? mound = null)
+    public void Draw(Frame frame, BattleDesk desk, LightClock clock, float blend, Vector2? mound = null)
     {
         Commander commander = desk.Commander;
         SideView view = commander.View;
         ground.Use(view);
         tileMarks.Update(commander, desk.Pointer.Tile);
         standing.Clear();
+        light.Use(frame, clock);
 
         DrawTiles(frame, view, desk.Acts.Seconds);
         DrawCloud(frame, commander, desk.Acts.Seconds);
         marks.DrawAnnounced(frame, view);
         DrawBurst(frame, view, desk.Acts.Seconds);
         marks.Draw(frame, commander, tileMarks, desk.Pointer.Tile);
-        AddDecorations(frame, view);
+        AddDecorations(frame, view, clock);
         AddFigures(desk, blend);
         DrawStanding(frame, view);
         DrawFlying(frame, desk.Acts);
@@ -106,6 +113,11 @@ internal sealed class BattlePicture : IDisposable
         return new Vector2(tile.Column, tile.Row);
     }
 
+    private static Vector2 GetCorner(GridPlace tile, DecorationLook decoration)
+    {
+        return GetCorner(tile) + new Vector2(decoration.Right ?? 0f, decoration.Up ?? 0f);
+    }
+
     private void DrawTiles(Frame frame, SideView view, float seconds)
     {
         int waterPicture = (int)(seconds * look.WaterPicturesPerSecond);
@@ -120,7 +132,7 @@ internal sealed class BattlePicture : IDisposable
 
                 if (seen.Ground is not GroundKind kind)
                 {
-                    things.Draw(frame, "unknown", GetCorner(tile), DrawLayer.Ground);
+                    things.DrawUnknown(frame, GetCorner(tile), light.UnknownBrightness);
                     continue;
                 }
 
@@ -227,10 +239,12 @@ internal sealed class BattlePicture : IDisposable
         figures.DrawMoving(frame, FigureSheets.Mound, moves, middle, seconds, isSeen ? DrawLayer.Marks : DrawLayer.MarksOfUnseen);
     }
 
-    private void AddDecorations(Frame frame, SideView view)
+    /// <summary>Adds what is there only for its look, and lights its lamps. A lamp that her side has never seen would betray itself.</summary>
+    private void AddDecorations(Frame frame, SideView view, LightClock clock)
     {
-        foreach (DecorationLook decoration in decorations)
+        for (int number = 0; number < decorations.Count; number++)
         {
+            DecorationLook decoration = decorations[number];
             GridPlace tile = new(decoration.Character - 1, view.Rows - decoration.Line);
             TileSight sight = view.GetTile(tile).Sight;
 
@@ -245,7 +259,8 @@ internal sealed class BattlePicture : IDisposable
                 continue;
             }
 
-            standing.Add(new Standing(StandingKind.Decoration, tile) { Decoration = decoration }, tile.Row);
+            Glow glow = decoration.Light is string lamp ? light.DrawLamp(frame, lamp, things.GetMiddle(lamp, GetCorner(tile, decoration)), number, clock) : default;
+            standing.Add(new Standing(StandingKind.Decoration, tile) { Decoration = decoration, Glow = glow }, tile.Row);
         }
     }
 
@@ -315,7 +330,7 @@ internal sealed class BattlePicture : IDisposable
                     break;
 
                 case StandingKind.Decoration:
-                    DrawDecoration(frame, item.Decoration!, item.Tile, isGray);
+                    DrawDecoration(frame, item.Decoration!, item.Tile, item.Glow, isGray);
                     break;
 
                 case StandingKind.Figure:
@@ -325,15 +340,16 @@ internal sealed class BattlePicture : IDisposable
         }
     }
 
-    private void DrawDecoration(Frame frame, DecorationLook decoration, GridPlace tile, bool isGray)
+    private void DrawDecoration(Frame frame, DecorationLook decoration, GridPlace tile, Glow glow, bool isGray)
     {
-        Vector2 corner = GetCorner(tile) + new Vector2(decoration.Right ?? 0f, decoration.Up ?? 0f);
+        Vector2 corner = GetCorner(tile, decoration);
         float opacity = FindOpacity(decoration.Thing, tile);
         things.Draw(frame, decoration.Thing, corner, DrawLayer.Standing, isGray, opacity);
 
-        if (decoration.Light is string light)
+        // A lamp burns on after they have gone, so it is not gray.
+        if (decoration.Light is string lamp)
         {
-            things.Draw(frame, light, corner, DrawLayer.Standing, isGray, opacity);
+            things.Draw(frame, lamp, corner, DrawLayer.Standing, opacity: opacity, glow: glow);
         }
     }
 
@@ -414,6 +430,9 @@ internal sealed class BattlePicture : IDisposable
         public string? Name { get; init; }
 
         public DecorationLook? Decoration { get; init; }
+
+        /// <summary>How the lamp of a decoration shines.</summary>
+        public Glow Glow { get; init; }
 
         public SeenPiece Piece { get; init; }
 

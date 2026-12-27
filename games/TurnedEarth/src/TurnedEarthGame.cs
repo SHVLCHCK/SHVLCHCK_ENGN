@@ -87,6 +87,9 @@ internal sealed class TurnedEarthGame : Game
         }
     }
 
+    /// <summary>How the light changes. Setting <see cref="LightClock.IsCalm"/> stops everything that flickers or flashes.</summary>
+    public LightClock Light { get; } = new();
+
     /// <summary>What the development key has to say, or null.</summary>
     public Notice? Notice { get; private set; }
 
@@ -113,6 +116,7 @@ internal sealed class TurnedEarthGame : Game
             StepBattle(input, time.StepSeconds);
         }
 
+        StepLight(time.StepSeconds);
         ApplyBattleRequests();
         Desk.Level = Flow.Level;
 
@@ -128,7 +132,7 @@ internal sealed class TurnedEarthGame : Game
         float blend = Flow.Screen == GameScreen.Playing ? frame.Blend : 1f;
         frame.Clear(files.Look.Background);
         frame.UseCamera(Desk.View.GetCamera(blend, frame.ScreenSize));
-        loaded.Battle.Draw(frame, Desk, blend, MoundPlace);
+        loaded.Battle.Draw(frame, Desk, Light, blend, MoundPlace);
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -156,6 +160,7 @@ internal sealed class TurnedEarthGame : Game
         state.Add("notice", Notice?.Text);
         state.Add("battleFile", battleName);
         state.Add("mound", MoundPlace is Vector2 place ? $"{place.X:0.0} {place.Y:0.0}" : null);
+        state.Add("wonLight", Light.WonShare);
         state.Add("playerFileProblem", playerFiles.Problem);
         Settings.ReportState(state.AddGroup("settings"));
     }
@@ -169,6 +174,7 @@ internal sealed class TurnedEarthGame : Game
     private BattleDesk BeginBattle(bool isComputerPlaying, bool arePlansShown)
     {
         moundSeconds = 0f;
+        Light.BeginBattle();
 
         if (recorded is not null)
         {
@@ -324,6 +330,18 @@ internal sealed class TurnedEarthGame : Game
         else if (Desk.IsRecordingOver && recorded is not null)
         {
             Notice = new Notice(recorded.EndText, IsMistake: false, files.Hud.Texts.NoticeSeconds);
+        }
+    }
+
+    /// <summary>
+    /// Behind the menu of a pause nothing moves. After the battle the light goes on changing, also behind the menu that says who has won.
+    /// </summary>
+    private void StepLight(float seconds)
+    {
+        if (Flow.Screen != GameScreen.Paused)
+        {
+            bool hasWon = Desk.Commander.Battle.Winner == Side.Villagers && !Desk.IsWatching && !Desk.IsAnybodyMoving;
+            Light.Step(files.Lighting, hasWon, Flow.Screen == GameScreen.Playing ? Desk.Commander.Done : [], seconds);
         }
     }
 

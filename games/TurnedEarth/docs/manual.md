@@ -46,7 +46,7 @@ The game begins with the orchard. After a victory, **Next battle** goes on, and 
 
 | Battle | What it is like | How you win | Rounds |
 |---|---|---|---|
-| The orchard | By day, everything visible. The heroine, the smith and the beekeeper | Drive off all raiders | 15 |
+| The orchard | Late in the afternoon, everything visible. The heroine, the smith and the beekeeper | Drive off all raiders | 15 |
 | The mill | By night. The baker joins. Raiders climb out of three holes and want the grain | Fill all three holes with earth, or keep some grain until the end | 10 |
 | The burrow | Narrow, dark ways into the large den. The grandmother joins | Drive off the badger. Its raiders then run too | 18 |
 
@@ -188,7 +188,27 @@ dotnet run -c Release --project games/TurnedEarth/art -- games/TurnedEarth
 
 **Move a lantern.** `decorations` of a battle in [`look.json`](../src/data/look.json) have the line and the character of the map, like the letters in its `rows`.
 
-The mill and the burrow look as by day. The next version of the game brings the night.
+## Change the light
+
+The orchard lies in the afternoon sun, the mill in a blue night, and the burrow is dark. Lanterns and windows give light. **Light is only a picture.** Everybody sees as far by night as by day, and standing near a lantern changes nothing. After a victory the light changes slowly, and at the mill the morning comes.
+
+Marks on the ground shine by themselves, so they are as clear by night as by day. A lantern in an area that was never seen is not drawn.
+
+Everything is in [`lighting.json`](../src/data/lighting.json). Change it, save it and press F5:
+
+| To do this | Change this |
+|---|---|
+| **Make the night darker or brighter** | `light` of `mill`, under `battle`. It is a color: `#000000` is black, and `#ffffff` is full daylight. `burrow` has its own |
+| Keep people easy to see in a darker night | `peopleShine`, from 0 to 1. More makes them brighter |
+| **Change a mood** | `tint` colors everything a little, `colorfulness` below 1 makes it paler, and `contrast` above 1 makes it harder. `darkCorners` goes from 0 to 1 |
+| Change the light after a victory | The same values under `won`, and `secondsToWonLight` |
+| Change all lanterns or windows | `lantern-light` or `window-light` under `lamps`: color, `strength`, `reach` in tiles and `flicker` |
+| Make areas that nobody has seen brighter or darker | `unknown` of the place |
+| Change the flash when the badger bursts up | `burstFlash`. A `strength` of 0 turns it off |
+
+**Move a lamp.** A lamp belongs to a lantern or a window, and moves with it. `decorations` of the battle in [`look.json`](../src/data/look.json) say in which line and at which character of the map each one stands.
+
+The game never flashes more than three times in one second.
 
 ## Change the game
 
@@ -205,6 +225,7 @@ All numbers and texts are in `games/TurnedEarth/src/data`. Change a file, save i
 | `battles.json` | The battles in their order, and which one F8 begins |
 | `pointing.json` | What needs a second click, and how fast the chosen tile moves with the keys |
 | `camera.json` | How much of the map is visible, and how fast the view moves |
+| `lighting.json` | [The light](#change-the-light) of each place, lanterns, windows and the flash |
 | `look.json` | Which pictures belong to each ground, person and battle, where lanterns and other decorations stand, and how fast everybody goes in the picture |
 | `hud.json` | Texts, panels and buttons |
 | `planning.json` | The level at the start, how much each level compares, what is important to each kind of raider, such as a rat that dares more than a toad, and after how many rounds everybody becomes bolder |

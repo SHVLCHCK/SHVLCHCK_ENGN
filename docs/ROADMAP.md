@@ -76,8 +76,11 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 58 | The [giant honey badger](../games/TurnedEarth/docs/manual.md#the-giant-honey-badger) in the strategy game, on a test map |
 | 59 | The [three battles](../games/TurnedEarth/docs/manual.md#the-three-battles) of the strategy game, on three levels |
 | 60 | The strategy game [in pixel art](../games/TurnedEarth/docs/manual.md#what-the-marks-and-signs-mean), and ground that fits together at its edges for every game with a tile map |
+| 60b | [Night, lamps, glow and color moods](man/AI-Guide.md#night-lamps-and-glow) for every game, and [the light](../games/TurnedEarth/docs/manual.md#change-the-light) of the three battles |
 
 All of it was made and tried on Windows.
+
+The order of the next games is settled: Turned Earth, Call a Spade, "Well, Spoken", and then Demo Scenes.
 
 ## Next: a strategy game
 
@@ -85,7 +88,6 @@ The next game is Turned Earth, a small turn-based strategy game in the world of 
 
 | Step | What it will give |
 |---|---|
-| 60b | Lamps, glow and color moods in the engine, first for a battle by night |
 | 60c | Particles for every game, and a view that shakes |
 | 61 | The story, menus and sounds |
 | 62 | Music |
@@ -124,6 +126,26 @@ Call a Spade is a short duel with rules of our own and one small deck that both 
 | 77 | A download, and parts for any game that tells a story |
 
 [The engine design](dev/Engine-Design.md#the-visual-novel) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+
+## After the games: Demo Scenes
+
+Demo Scenes is one program with three rooms, for 2D, 3D and sound. It shows the effects of the engine and their recipes. An effect is something the engine can do, such as rain. A recipe is a set of values for it, such as a drizzle or hard rain. It has no steps yet, and its plan will be added to the engine design later.
+
+Four rules say how it grows together with the games:
+
+1. **A game needs a new effect,** such as rain. The effect is added to the engine, the game uses it from there, and Demo Scenes is updated to use it too.
+2. **A game needs a new recipe,** such as a drizzle. The recipe is added to the game, and Demo Scenes is updated to include it.
+3. **A game needs an effect that exists.** It uses the one in the engine.
+4. **A game needs a recipe that exists.** It copies the recipe from Demo Scenes.
+
+## Ideas we are still thinking about
+
+Nothing here is decided.
+
+- **FixinRunPong:** new versions of Breakout, Marble Run and Paddle Duel in one program. The three originals stay as they are.
+- **A sequel to Roadworks.** Two things could come with it:
+  - Cars that look realistic. They would be made up and not real brands, and use the materials and reflections from Demo Scenes.
+  - Loading 3D models into the engine, which it cannot do today. Then the shape of a car can come from a model file. Later 3D games could use that too.
 
 ## To revisit
 

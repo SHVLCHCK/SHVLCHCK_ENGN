@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -20,6 +20,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
     private readonly HashSet<Mesh> meshes = [];
     private readonly SdlGpuSampler* smoothSampler;
     private readonly SdlGpuSampler* pixelatedSampler;
+    private readonly SdlGpuSampler* pictureSampler;
 
     /// <summary>False for a device that only pretends, so that a game can run on a computer without a graphics card.</summary>
     private readonly bool hasCard;
@@ -47,6 +48,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
         smoothSampler = CreateSampler(SdlGpuFilter.Linear);
         pixelatedSampler = CreateSampler(SdlGpuFilter.Nearest);
+        pictureSampler = CreateSampler(SdlGpuFilter.Linear, SdlGpuSamplerAddressMode.ClampToEdge);
     }
 
     /// <summary>The SDL device, or null after the device is disposed. A device that only pretends never has one.</summary>
@@ -156,6 +158,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
         SdlGpu.ReleaseSampler(Handle, smoothSampler);
         SdlGpu.ReleaseSampler(Handle, pixelatedSampler);
+        SdlGpu.ReleaseSampler(Handle, pictureSampler);
         SdlGpu.DestroyDevice(Handle);
         Handle = null;
     }
@@ -211,6 +214,12 @@ public sealed unsafe class GraphicsDevice : IDisposable
         return filter == TextureFilter.Pixelated ? pixelatedSampler : smoothSampler;
     }
 
+    /// <summary>Reads a picture that the graphics card has drawn, smoothly and without repeating it beyond its edges.</summary>
+    internal SdlGpuSampler* GetPictureSampler()
+    {
+        return pictureSampler;
+    }
+
     private static bool IsSeeThrough(Image image)
     {
         ReadOnlySpan<byte> pixels = image.Pixels;
@@ -232,17 +241,19 @@ public sealed unsafe class GraphicsDevice : IDisposable
         SdlGpu.ReleaseBuffer(Handle, mesh.IndexBuffer);
     }
 
-    private SdlGpuSampler* CreateSampler(SdlGpuFilter filter)
+    /// <param name="filter">How to read between two pixels.</param>
+    /// <param name="beyondEdges">Meshes may repeat a texture. Sprites never look outside their region, so it makes no difference to them.</param>
+    private SdlGpuSampler* CreateSampler(
+        SdlGpuFilter filter, SdlGpuSamplerAddressMode beyondEdges = SdlGpuSamplerAddressMode.Repeat)
     {
-        // Meshes may repeat a texture. Sprites never look outside their region, so it makes no difference to them.
         SdlGpuSamplerCreateInfo createInfo = new()
         {
             MinifyFilter = filter,
             MagnifyFilter = filter,
             MipmapMode = filter,
-            AddressModeU = SdlGpuSamplerAddressMode.Repeat,
-            AddressModeV = SdlGpuSamplerAddressMode.Repeat,
-            AddressModeW = SdlGpuSamplerAddressMode.Repeat,
+            AddressModeU = beyondEdges,
+            AddressModeV = beyondEdges,
+            AddressModeW = beyondEdges,
         };
 
         SdlGpuSampler* sampler = SdlGpu.CreateSampler(Handle, in createInfo);

@@ -37,9 +37,10 @@ internal sealed class GroundPainter : IDisposable
     /// <param name="file">Where everything is in the picture.</param>
     /// <param name="look">What the grounds look like.</param>
     /// <param name="firstPlace">The place of the first battle.</param>
+    /// <param name="grayShines">How much of its brightness something gray keeps in the dark, from 0 to 1.</param>
     /// <param name="graphics">The graphics card.</param>
     /// <exception cref="ShvlchckException">Thrown when the picture has a mistake.</exception>
-    public GroundPainter(GameData data, GroundPicturesFile file, LookFile look, PlaceLook firstPlace, GraphicsDevice graphics)
+    public GroundPainter(GameData data, GroundPicturesFile file, LookFile look, PlaceLook firstPlace, float grayShines, GraphicsDevice graphics)
     {
         this.file = file;
         this.look = look;
@@ -50,7 +51,7 @@ internal sealed class GroundPainter : IDisposable
         patternSize = patternTiles * tileSize;
         quarterSize = tileSize / HalvesPerTile;
         wallPixels = (int)MathF.Round(look.WallHeight * tileSize);
-        picture = new WorldPicture(data, GroundPicturesFile.FileName, file.Picture, tileSize, graphics);
+        picture = new WorldPicture(data, GroundPicturesFile.FileName, file.Picture, tileSize, grayShines, graphics);
         file.Places.Values.ToList().ForEach(CheckRegions);
         GoTo(firstPlace);
     }

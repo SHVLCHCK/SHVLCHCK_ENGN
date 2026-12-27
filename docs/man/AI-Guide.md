@@ -412,6 +412,45 @@ frame.UseHaze(haze);
 - `HasHaze = false` on a `MeshInstance` takes it out of the haze, such as a cloud or the sun.
 - The haze changes models, sprites and texts of the world, but nothing on the screen. A game that uses neither looks exactly as it would without them.
 
+### Night, lamps and glow
+
+`WorldEffects` changes the light of the whole world. Make it once, change it in `Update`, and give it to every picture:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NightGame.cs -->
+```csharp
+// Everything above layer 5 keeps its colors, such as hearts above people.
+private readonly WorldEffects effects = new() { LightColor = Night, DarkCorners = 0.3f, LastLayer = 5 };
+
+// A quarter of the light comes and goes, up to 3 times in one second.
+private readonly LampFlicker flame = new(amount: 0.25f, changesPerSecond: 3f);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NightGame.cs -->
+```csharp
+frame.UseCamera(camera);
+frame.UseEffects(effects);
+
+// The night makes the grass dark, except around the lantern.
+frame.Draw(new Sprite(white!) { Size = new Vector2(30f, 20f), Tint = new Color(0.4f, 0.6f, 0.3f) });
+
+// The lantern shines by itself with a halo, and its lamp lights what is around it.
+Color yellow = new(1f, 0.85f, 0.45f);
+frame.Draw(new Sprite(white!) { Size = new Vector2(0.4f, 0.6f), Layer = 1, Tint = yellow, Glow = new Glow(1f, Halo: 1f) });
+frame.Draw(new Lamp(Reach: 4f)
+{
+    Color = yellow,
+    Strength = 0.9f * flame.GetBrightness(seconds, lampNumber: 1),
+});
+```
+
+- **`LightColor`** is the light where no lamp shines. White changes nothing, and a dark blue is a night.
+- **A `Lamp`** lights only what is already there. Draw the lantern itself as a sprite. Lamps add up, shine through walls, and need `UseEffects` in the same picture and a camera with `CameraView.Flat`.
+- **`Glow`** of a `Sprite` or `Text` keeps its own brightness in the dark. With `Halo` it also gets a soft shine around it. Something in front covers it.
+- **`Mood`** changes all colors: a tint, how colorful, how much contrast. `ColorMood.Blend` goes from one to another. `DarkCorners` and `Flash` do what their names say.
+- **`LastLayer`** is the highest layer that is changed. Whatever is above it, and everything from `DrawOnScreen`, keeps its colors.
+- **Never flash more than three times in one second,** and let players turn flashes and flickering off. `LampFlicker` stays below that limit by itself.
+- Only sprites, models and texts of the world are changed. Everything but lamps also works with `CameraView.Perspective`. A game that uses none of this looks exactly as it would without it.
+
 ### Smooth edges
 
 The slanted edges of 3D shapes have small steps. Add `"smoothEdges": true` to `data/game.json` to smooth them, in the window and in screenshots. The graphics card then works harder. Without the value it is off, which suits 2D games.
@@ -2318,6 +2357,8 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
+| A lamp stops the game with an error | Call `UseEffects` in every picture with lamps, and use a flat camera |
+| Marks, bars or letters are too dark at night | Give them a `Glow`, put them above `LastLayer`, or use `DrawOnScreen` |
 | A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
 | A ball falls through the floor | The corners of the triangles run the wrong way around. Seen from above, they must run counterclockwise |
 | A ball flies away when the player pushes | `Push` and `Velocity` were mixed up. `Push` goes on in every step, and `Velocity` is changed once |
@@ -2347,7 +2388,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - Inventories, quests, fights and enemies. `games/DeepSett` has some of its own.
 - Turns, battles on a grid, ways where tiles take a different number of steps, what can be seen from a tile, and a computer opponent that plans ahead. `games/TurnedEarth` has its own.
 - Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
-- More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
+- More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
 - Menus with columns or pages, lists that the mouse can choose from, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.

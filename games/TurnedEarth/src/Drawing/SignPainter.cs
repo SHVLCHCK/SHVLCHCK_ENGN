@@ -11,7 +11,9 @@ namespace Shvlchck.Games.TurnedEarth.Drawing;
 internal sealed class SignPainter(ThingPainter things, FigurePainter figures, FigureLook look)
 {
     private const string Heart = "heart";
-    private const float SpaceBetweenSigns = 0.05f;
+
+    /// <summary>How far the lower edge of the hearts is above that of the tile, in tiles. It is below it, so that the ring shows.</summary>
+    private const float HeartsHeight = -0.1f;
 
     /// <summary>Finds the sign that stands over somebody, or null. When there are several, it is the worst one.</summary>
     public static string? FindState(PieceState state)
@@ -62,7 +64,7 @@ internal sealed class SignPainter(ThingPainter things, FigurePainter figures, Fi
         for (int heart = 0; heart < kind.Hearts; heart++)
         {
             string picture = heart >= left ? "heart-lost" : heart >= left - threatened ? "heart-threatened" : Heart;
-            things.DrawSign(frame, picture, new Vector2(firstX + (heart * distance), corner.Y + SpaceBetweenSigns + (heartWidth / 2f)));
+            things.DrawSign(frame, picture, new Vector2(firstX + (heart * distance), corner.Y + HeartsHeight + (heartWidth / 2f)));
         }
     }
 }

@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -237,7 +237,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
         // A blend of 1 shows the game exactly as the last step left it.
         frame.Begin(blend: 1f, screenSize);
         Game.Draw(frame);
-        frame.ThrowIfSomethingWasFreed();
+        frame.ThrowIfWrong();
     }
 
     private SoundMixer CreateMixer()

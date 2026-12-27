@@ -271,7 +271,7 @@ public sealed class GuideTests
         return string.Join('\n', code.ReplaceLineEndings("\n").Split('\n').Select(line => line.Trim())).Trim();
     }
 
-    private static GameData OpenStarterData()
+    internal static GameData OpenStarterData()
     {
         return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
     }

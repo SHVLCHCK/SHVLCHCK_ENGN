@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Rendering;
 
@@ -159,14 +159,98 @@ public sealed class DrawPlanTests
             frame.DrawList.Items.ToArray().Select(item => item.Kind));
     }
 
-    private void DrawSprite(SpriteSheet spriteSheet, float z = 0f, int layer = 0)
+    [Fact]
+    public void WithoutEffectsEverythingIsInOnePart()
     {
-        frame.Draw(new Sprite(spriteSheet) { Position = new Vector3(0f, 0f, z), Layer = layer });
+        frame.Draw(FakeGraphics.CreateMesh(layer: 0));
+        DrawSprite(sheet, layer: 1, glow: new Glow(1f, 1f));
+
+        Build();
+
+        Assert.Equal(new DrawPart(0, 2, DepthClearCount: 1), plan.MainPart);
+        Assert.Equal(0, plan.PartAboveEffects.BatchCount);
+        Assert.Equal(0, plan.PartWithGlow.BatchCount);
+        Assert.False(plan.HasHalo);
     }
 
-    private void Build()
+    [Fact]
+    public void LayersAboveTheEffectsStartAPartWithoutAnyDepth()
     {
-        plan.Build(frame.DrawList, frame.CameraPose);
+        frame.Draw(FakeGraphics.CreateMesh(layer: 3));
+        DrawSprite(sheet, layer: 3);
+        DrawSprite(sheet, layer: 4);
+        frame.Draw(FakeGraphics.CreateMesh(layer: 5));
+        DrawSprite(sheet, layer: 6);
+
+        Build(lastLayerWithEffects: 3);
+
+        Assert.Equal(new DrawPart(0, 2, DepthClearCount: 0), plan.MainPart);
+        Assert.Equal(new DrawPart(2, 3, DepthClearCount: 1), plan.PartAboveEffects);
+        Assert.False(plan.Batches[2].ClearsDepth);
+        Assert.True(plan.Batches[4].ClearsDepth);
+    }
+
+    [Fact]
+    public void AllLayersCanBeAboveTheEffects()
+    {
+        DrawSprite(sheet, layer: 0, glow: new Glow(1f, 1f));
+
+        Build(lastLayerWithEffects: -1);
+
+        Assert.Equal(0, plan.MainPart.BatchCount);
+        Assert.Equal(new DrawPart(0, 1, DepthClearCount: 0), plan.PartAboveEffects);
+        Assert.Equal(0, plan.PartWithGlow.BatchCount);
+        Assert.False(plan.HasHalo);
+    }
+
+    [Fact]
+    public void WhatIsBelowTheFirstLayerThatShinesIsNotDrawnTwice()
+    {
+        DrawSprite(sheet, layer: 0);
+        DrawSprite(otherSheet, layer: 1);
+        DrawSprite(sheet, layer: 1, glow: new Glow(1f));
+        DrawSprite(otherSheet, layer: 2);
+
+        Build(lastLayerWithEffects: int.MaxValue);
+
+        Assert.Equal(new DrawPart(1, 3, DepthClearCount: 0), plan.PartWithGlow);
+        Assert.False(plan.HasHalo);
+    }
+
+    [Fact]
+    public void EachSpriteKeepsItsOwnGlow()
+    {
+        DrawSprite(sheet);
+        DrawSprite(sheet);
+        Assert.Empty(frame.DrawList.Glows.ToArray());
+
+        DrawSprite(sheet, glow: new Glow(0.5f, 0.25f));
+        DrawSprite(sheet);
+
+        Assert.Equal([default, default, new Glow(0.5f, 0.25f), default], frame.DrawList.Glows.ToArray());
+        frame.DrawList.Clear();
+        Assert.Empty(frame.DrawList.Glows.ToArray());
+    }
+
+    [Theory]
+    [InlineData(0.5f, 1)]
+    [InlineData(24f, 1)]
+    [InlineData(25f, 2)]
+    [InlineData(100f, 4)]
+    [InlineData(100000f, 6)]
+    public void ALargerHaloIsBlurredOnASmallerPicture(float reach, int halvings)
+    {
+        Assert.Equal(halvings, BlurredHalo.CountHalvings(reach));
+    }
+
+    private void DrawSprite(SpriteSheet spriteSheet, float z = 0f, int layer = 0, Glow glow = default)
+    {
+        frame.Draw(new Sprite(spriteSheet) { Position = new Vector3(0f, 0f, z), Layer = layer, Glow = glow });
+    }
+
+    private void Build(int? lastLayerWithEffects = null)
+    {
+        plan.Build(frame.DrawList, frame.CameraPose, lastLayerWithEffects);
     }
 
     private DrawKind[] GetKinds()

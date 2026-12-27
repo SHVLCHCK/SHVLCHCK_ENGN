@@ -17,17 +17,20 @@ internal sealed class FigurePainter : IDisposable
     private readonly FigureSheets sheets;
     private readonly FigureLook look;
     private readonly ThingPainter things;
+    private readonly LightPainter light;
     private readonly Dictionary<string, AnimationPicture> pictures = [];
 
     /// <param name="sheets">The movements.</param>
     /// <param name="look">How everybody is drawn.</param>
     /// <param name="things">The pictures of the rings and shadows.</param>
+    /// <param name="light">How much everybody shines in the dark.</param>
     /// <param name="graphics">The graphics card.</param>
-    public FigurePainter(FigureSheets sheets, FigureLook look, ThingPainter things, GraphicsDevice graphics)
+    public FigurePainter(FigureSheets sheets, FigureLook look, ThingPainter things, LightPainter light, GraphicsDevice graphics)
     {
         this.sheets = sheets;
         this.look = look;
         this.things = things;
+        this.light = light;
 
         foreach ((string name, AnimationSheet sheet) in sheets.All)
         {
@@ -49,7 +52,12 @@ internal sealed class FigurePainter : IDisposable
 
         float brightness = isDone ? look.FinishedBrightness : 1f;
         Sprite sprite = pictures[sheets.GetFileName(piece.Kind)].CreateSprite(pose.Cell, GetFeet(piece.Kind.Size, ground));
-        frame.Draw(sprite with { Layer = DrawLayer.Standing, Tint = new Color(brightness, brightness, brightness, pose.Opacity) });
+        frame.Draw(sprite with
+        {
+            Layer = DrawLayer.Standing,
+            Tint = new Color(brightness, brightness, brightness, pose.Opacity),
+            Glow = light.People,
+        });
     }
 
     /// <summary>Draws something that flies.</summary>
@@ -71,7 +79,12 @@ internal sealed class FigurePainter : IDisposable
     {
         SpriteAnimation animation = sheets.All[sheet][movement];
         int picture = (int)(seconds * (animation.FramesPerSecond ?? 0f)) % animation.FrameCount;
-        frame.Draw(pictures[sheet].CreateSprite(animation.GetCell(picture), middle) with { Layer = layer, Tint = Color.White with { Alpha = opacity } });
+        frame.Draw(pictures[sheet].CreateSprite(animation.GetCell(picture), middle) with
+        {
+            Layer = layer,
+            Tint = Color.White with { Alpha = opacity },
+            Glow = light.People,
+        });
     }
 
     /// <summary>Draws the small picture of whoever comes out of a hole next.</summary>
@@ -99,12 +112,12 @@ internal sealed class FigurePainter : IDisposable
     {
         if (piece.Kind.Size > 1)
         {
-            things.Draw(frame, "ring-raider-corners-large", corner, DrawLayer.Marks, opacity: opacity);
+            things.Draw(frame, "ring-raider-corners-large", corner, DrawLayer.Marks, opacity: opacity, glow: LightPainter.Marks);
             return;
         }
 
         Vector2 feet = GetFeet(piece.Kind.Size, ground);
         things.DrawSign(frame, "shadow", feet, DrawLayer.Marks, opacity);
-        things.DrawSign(frame, piece.Side == Side.Villagers ? "ring-villager" : "ring-raider", feet, DrawLayer.Marks, opacity);
+        things.DrawSign(frame, piece.Side == Side.Villagers ? "ring-villager" : "ring-raider", feet, DrawLayer.Marks, opacity, LightPainter.Marks);
     }
 }

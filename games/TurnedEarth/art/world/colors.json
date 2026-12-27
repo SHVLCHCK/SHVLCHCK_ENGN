@@ -44,7 +44,6 @@
     "ditchSide": { "line": "#3a2413", "dark": "#6a4322", "middle": "#8a5a2f", "light": "#ab7a47" },
     "sackCloth": { "line": "#5c4526", "dark": "#a58350", "middle": "#c9a871", "light": "#e6cc9b" },
     "lamp": { "line": "#8a5a1d", "dark": "#e8a93a", "middle": "#ffd76a", "light": "#fff3bf" },
-    "daylight": { "line": "#4c7284", "dark": "#7fb0c2", "middle": "#a9d3de", "light": "#dff3f4" },
     "unknown": { "line": "#5b5f66", "dark": "#62666d", "middle": "#6c7077", "light": "#7f838a" },
     "hatch": { "line": "#e4e6ea59", "dark": "#e4e6ea59", "middle": "#e4e6ea59", "light": "#e4e6ea59" },
     "markReach": { "line": "#dff1ff", "dark": "#3f9bff70", "middle": "#3f9bff70", "light": "#9fd0ff" },

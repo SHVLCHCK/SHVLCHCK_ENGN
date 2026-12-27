@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics;
@@ -20,6 +20,16 @@ internal static class NumberCheck
         if (!float.IsFinite(value) || value < 0f)
         {
             throw new ArgumentOutOfRangeException(name, value, $"{name} must be an ordinary number of at least 0.");
+        }
+    }
+
+    /// <summary>For a share of something, from none of it to all of it.</summary>
+    public static void ThrowIfNotPart(float value, string name)
+    {
+        // This is false also for something that is not a number.
+        if (!(value >= 0f && value <= 1f))
+        {
+            throw new ArgumentOutOfRangeException(name, value, $"{name} must be a number from 0 to 1.");
         }
     }
 

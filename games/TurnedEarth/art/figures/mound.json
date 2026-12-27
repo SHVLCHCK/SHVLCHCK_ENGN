@@ -42,7 +42,7 @@
     { "name": "stone-1", "at": [10, 12, 9],
       "shape": {
         "layers": [
-          { "material": "moundStone", "balls": [{ "at": [0, 0, 0], "size": [3.6, 3.2, 4] }] }
+          { "material": "moundEarth", "balls": [{ "at": [0, 0, 0], "size": [3.6, 3.2, 4] }] }
         ],
         "pixels": []
       }
@@ -50,7 +50,7 @@
     { "name": "stone-2", "at": [-2, 15, -16],
       "shape": {
         "layers": [
-          { "material": "moundStone", "balls": [{ "at": [0, 0, 0], "size": [3, 2.8, 3.4] }] }
+          { "material": "moundEarth", "balls": [{ "at": [0, 0, 0], "size": [3, 2.8, 3.4] }] }
         ],
         "pixels": []
       }

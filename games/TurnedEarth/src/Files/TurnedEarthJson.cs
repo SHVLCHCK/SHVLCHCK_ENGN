@@ -13,6 +13,7 @@ namespace Shvlchck.Games.TurnedEarth.Files;
 [JsonSerializable(typeof(GroundFile))]
 [JsonSerializable(typeof(GroundPicturesFile))]
 [JsonSerializable(typeof(HudFile))]
+[JsonSerializable(typeof(LightingFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(PiecesFile))]

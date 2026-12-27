@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -27,6 +27,9 @@ public readonly record struct Text(Font Font, string Content)
 
     /// <summary>Gets the color. The font's pictures are multiplied by it, and a lower alpha fades the text.</summary>
     public Color Color { get; init; } = Color.White;
+
+    /// <summary>Gets how the text shines by itself in a dark world. It counts only for pictures with <see cref="WorldEffects"/>.</summary>
+    public Glow Glow { get; init; }
 
     /// <summary>Gets which part of each line is at the position.</summary>
     public TextAlignment Alignment { get; init; }

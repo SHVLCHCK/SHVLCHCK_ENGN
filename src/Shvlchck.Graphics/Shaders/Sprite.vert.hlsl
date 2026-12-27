@@ -20,6 +20,9 @@ struct SpriteInput
     float4 TextureArea : TEXCOORD3;
     float4 Tint : TEXCOORD4;
     uint Facing : TEXCOORD5;
+#ifdef HAS_GLOW
+    float2 Glow : TEXCOORD6; // From Glow.cs, in the same order.
+#endif
     uint CornerNumber : SV_VertexID;
 };
 
@@ -30,6 +33,9 @@ struct SpriteCorner
     float4 Tint : TEXCOORD2;
 #ifdef HAS_HAZE
     float3 WorldPosition : TEXCOORD3;
+#endif
+#ifdef HAS_GLOW
+    nointerpolation float2 Glow : TEXCOORD4;
 #endif
     float4 Position : SV_Position;
 };
@@ -58,6 +64,9 @@ SpriteCorner main(SpriteInput input)
     output.Tint = float4(input.Tint.rgb * input.Tint.a, input.Tint.a);
 #ifdef HAS_HAZE
     output.WorldPosition = position;
+#endif
+#ifdef HAS_GLOW
+    output.Glow = input.Glow;
 #endif
     return output;
 }

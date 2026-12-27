@@ -4,7 +4,7 @@
   <br>
   <br>
 
-[![Release 26.12.5.6](https://img.shields.io/badge/Release-26.12.5.6-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 26.12.5.7](https://img.shields.io/badge/Release-26.12.5.7-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
@@ -85,7 +85,7 @@ dotnet run --project engine -- export .
 | Area | Capabilities |
 | --- | --- |
 | Game loop and input | Fixed simulation steps, interpolated rendering, seeded randomness, and named keyboard, mouse, and gamepad actions with recording and playback |
-| 2D and 3D rendering | Sprites, sprite sheets, basic meshes, bitmap text, orthographic and perspective cameras, and directional lighting and shadows |
+| 2D and 3D rendering | Sprites, sprite sheets, basic meshes, bitmap text, orthographic and perspective cameras, directional lighting and shadows, and 2D lamps, glow and color moods |
 | Audio and music | Uncompressed WAV effects and looping music, separate volume controls, sound effects defined in JSON, and optional Soundtrack Editor song playback |
 | Game and player data | External assets, JSON schemas and validation, data packs, and separate storage for settings, high scores, and saves |
 | Optional libraries | Menus for title, pause, and settings screens, tile maps with 2D collisions, sprite animations, top-down movement with pathfinding, area transitions, saved games, conversations with choices, cars with springs and tires, a camera that follows them, roads built from a few points, and 3D physics for rolling balls and for bodies such as cars, with collisions, moving platforms, bumpers, triggers, and line checks |

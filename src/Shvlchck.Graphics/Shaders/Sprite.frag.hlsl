@@ -16,9 +16,12 @@ struct SpriteCorner
 #ifdef HAS_HAZE
     float3 WorldPosition : TEXCOORD3;
 #endif
+#ifdef HAS_GLOW
+    nointerpolation float2 Glow : TEXCOORD4; // How bright the sprite is by itself, and how strong its halo is.
+#endif
 };
 
-float4 main(SpriteCorner input) : SV_Target0
+float4 FindColor(SpriteCorner input)
 {
     // Stays half a pixel inside the region, so that smoothing never picks up a neighbor on the same sheet.
     float2 sheetSize;
@@ -37,3 +40,36 @@ float4 main(SpriteCorner input) : SV_Target0
 
     return color;
 }
+
+#ifdef HAS_GLOW
+
+#include "ColorScale.hlsli"
+
+// What does not shine still covers what is behind it, because the alpha stays the same.
+struct OwnLight
+{
+    float4 OwnColor : SV_Target0;
+    float4 Halo : SV_Target1;
+};
+
+OwnLight main(SpriteCorner input)
+{
+    float4 color = FindColor(input);
+
+    // The color must not be scaled by its alpha while it moves to the linear scale. The small number prevents a division by 0.
+    float3 light = ToLinear(color.rgb / max(color.a, 0.0001)) * color.a;
+
+    OwnLight output;
+    output.OwnColor = float4(color.rgb * input.Glow.x, color.a);
+    output.Halo = float4(light * input.Glow.y, color.a);
+    return output;
+}
+
+#else
+
+float4 main(SpriteCorner input) : SV_Target0
+{
+    return FindColor(input);
+}
+
+#endif

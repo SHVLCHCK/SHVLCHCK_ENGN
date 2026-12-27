@@ -644,7 +644,7 @@ public sealed class TurnedEarthGameTests
     }
 
     /// <summary>The heroine stands beside the only one of the raiders, who has two hearts.</summary>
-    private static HeadlessGame<TurnedEarthGame> StartWonBattle(TemporaryGameFolder folder)
+    internal static HeadlessGame<TurnedEarthGame> StartWonBattle(TemporaryGameFolder folder)
     {
         folder.Replace("battles/test-map.json", "====H======.....==b=====", "====Hr=====.....========");
         folder.Replace("battles/test-map.json", "=..r...=..::..T", "=......=..::..T");

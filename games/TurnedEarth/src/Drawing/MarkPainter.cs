@@ -10,7 +10,7 @@ namespace Shvlchck.Games.TurnedEarth.Drawing;
 
 /// <summary>
 /// Marks tiles: where somebody can go and whom they can strike, the arrow of the way, the danger and what the badger does next. Every mark
-/// has a shape of its own, so nobody has to tell them apart by their color.
+/// has a shape of its own, so nobody has to tell them apart by their color. All of them stay as bright at night as by day.
 /// </summary>
 internal sealed class MarkPainter(ThingPainter things)
 {
@@ -52,7 +52,7 @@ internal sealed class MarkPainter(ThingPainter things)
             if (view.Contains(tile))
             {
                 bool isKnown = view.GetTile(tile).Sight == TileSight.Seen;
-                things.Draw(frame, "mark-announced", new Vector2(tile.Column, tile.Row), isKnown ? DrawLayer.Marks : DrawLayer.MarksOfUnseen);
+                things.Draw(frame, "mark-announced", new Vector2(tile.Column, tile.Row), isKnown ? DrawLayer.Marks : DrawLayer.MarksOfUnseen, glow: LightPainter.Marks);
             }
         }
     }
@@ -69,12 +69,12 @@ internal sealed class MarkPainter(ThingPainter things)
 
                 if (marks.IsInReach(column, row))
                 {
-                    things.Draw(frame, "mark-reach", new Vector2(column, row), DrawLayer.Marks);
+                    things.Draw(frame, "mark-reach", new Vector2(column, row), DrawLayer.Marks, glow: LightPainter.Marks);
                 }
 
                 if (commander.IsInDanger(tile) && view.GetTile(tile).Sight != TileSight.Hidden)
                 {
-                    things.Draw(frame, "mark-danger", new Vector2(column, row), DrawLayer.Marks);
+                    things.Draw(frame, "mark-danger", new Vector2(column, row), DrawLayer.Marks, glow: LightPainter.Marks);
                 }
             }
         }
@@ -135,7 +135,7 @@ internal sealed class MarkPainter(ThingPainter things)
     {
         if (WayPictures.Find(before, place, after) is string picture)
         {
-            things.Draw(frame, picture, new Vector2(place.Column, place.Row) + new Vector2((piece.Kind.Size - 1) / 2f), DrawLayer.Marks);
+            things.Draw(frame, picture, new Vector2(place.Column, place.Row) + new Vector2((piece.Kind.Size - 1) / 2f), DrawLayer.Marks, glow: LightPainter.Marks);
         }
     }
 
@@ -168,7 +168,7 @@ internal sealed class MarkPainter(ThingPainter things)
     {
         // There is a picture for one tile and one for four.
         string name = area.Size == 1 ? picture : GetLargeName(picture);
-        things.Draw(frame, name, new Vector2(area.Place.Column, area.Place.Row), layer);
+        things.Draw(frame, name, new Vector2(area.Place.Column, area.Place.Row), layer, glow: LightPainter.Marks);
     }
 
     private static string GetLargeName(string picture)

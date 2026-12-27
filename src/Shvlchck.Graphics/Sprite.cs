@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -9,7 +9,10 @@ namespace Shvlchck.Graphics;
 /// A flat picture. Draw it in the world with <see cref="Frame.Draw(in Sprite)"/>, or on the screen with
 /// <see cref="Frame.DrawOnScreen(in Sprite)"/>.
 /// </summary>
-/// <remarks>Light changes only meshes. A sprite always has its own colors, and <see cref="Tint"/> can make it darker.</remarks>
+/// <remarks>
+/// A <see cref="Light"/> changes only meshes. A sprite gets darker with its <see cref="Tint"/>, or in a picture with
+/// <see cref="WorldEffects"/>.
+/// </remarks>
 /// <param name="Sheet">The sheet that the picture comes from.</param>
 public readonly record struct Sprite(SpriteSheet Sheet)
 {
@@ -35,6 +38,9 @@ public readonly record struct Sprite(SpriteSheet Sheet)
 
     /// <summary>Gets the color that the picture is multiplied by. White changes nothing, and a lower alpha fades it.</summary>
     public Color Tint { get; init; } = Color.White;
+
+    /// <summary>Gets how the sprite shines by itself in a dark world. It counts only for pictures with <see cref="WorldEffects"/>.</summary>
+    public Glow Glow { get; init; }
 
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>
     public int Layer { get; init; }

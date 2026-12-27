@@ -18,6 +18,8 @@ cbuffer Lighting : register(b0, space3)
     float Unused2;
 };
 
+#include "ColorScale.hlsli"
+
 #ifdef HAS_HAZE
 #include "Haze.hlsli"
 #endif
@@ -34,21 +36,6 @@ struct LitCorner
 
 // Shadows start to fade at this part of their distance.
 static const float FadeStart = 0.9;
-
-// The colors in textures are sRGB, a scale made for the eye. Light can only be added up and multiplied on a linear scale.
-float3 ToLinear(float3 color)
-{
-    float3 dark = color / 12.92;
-    float3 bright = pow((max(color, 0.04045) + 0.055) / 1.055, 2.4);
-    return lerp(bright, dark, step(color, 0.04045));
-}
-
-float3 FromLinear(float3 color)
-{
-    float3 dark = color * 12.92;
-    float3 bright = (1.055 * pow(max(color, 0.0031308), 1.0 / 2.4)) - 0.055;
-    return lerp(bright, dark, step(color, 0.0031308));
-}
 
 // Gives how much of the light with a direction arrives: 0 in a shadow and 1 outside.
 float FindLightThatArrives(float3 worldPosition, float3 normal, float facing)

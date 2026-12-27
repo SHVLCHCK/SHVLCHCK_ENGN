@@ -15,11 +15,12 @@ internal sealed class ThingPainter : IDisposable
 
     /// <param name="data">The game's data.</param>
     /// <param name="file">Where everything is in the picture.</param>
+    /// <param name="grayShines">How much of its brightness something gray keeps in the dark, from 0 to 1.</param>
     /// <param name="graphics">The graphics card.</param>
     /// <exception cref="ShvlchckException">Thrown when the picture has a mistake.</exception>
-    public ThingPainter(GameData data, ThingPicturesFile file, GraphicsDevice graphics)
+    public ThingPainter(GameData data, ThingPicturesFile file, float grayShines, GraphicsDevice graphics)
     {
-        picture = new WorldPicture(data, ThingPicturesFile.FileName, file.Picture, file.PixelsPerTile, graphics);
+        picture = new WorldPicture(data, ThingPicturesFile.FileName, file.Picture, file.PixelsPerTile, grayShines, graphics);
 
         foreach ((string name, ThingPicture thing) in file.Things)
         {
@@ -36,23 +37,40 @@ internal sealed class ThingPainter : IDisposable
         return things[name].Size;
     }
 
+    /// <summary>Gives the middle of a picture in tiles.</summary>
+    /// <param name="name">What it is.</param>
+    /// <param name="corner">The lower left corner of the ground that it covers.</param>
+    public Vector2 GetMiddle(string name, Vector2 corner)
+    {
+        ReadyThing thing = things[name];
+        return corner + thing.ToLowerLeft + (thing.Size / 2f);
+    }
+
     /// <param name="frame">The frame. It already uses the camera.</param>
     /// <param name="name">What it is.</param>
     /// <param name="corner">The lower left corner of the ground that it covers, in tiles.</param>
     /// <param name="layer">What it covers. See <see cref="DrawLayer"/>.</param>
     /// <param name="isGray">Whether nobody sees it now.</param>
     /// <param name="opacity">How much it covers what is behind it, from 0 to 1.</param>
-    public void Draw(Frame frame, string name, Vector2 corner, int layer, bool isGray = false, float opacity = 1f)
+    /// <param name="glow">How much it shines when it is not gray.</param>
+    public void Draw(Frame frame, string name, Vector2 corner, int layer, bool isGray = false, float opacity = 1f, Glow glow = default)
     {
         ReadyThing thing = things[name];
-        picture.Draw(frame, thing.Region, corner + thing.ToLowerLeft, layer, isGray, opacity);
+        picture.Draw(frame, thing.Region, corner + thing.ToLowerLeft, layer, isGray, opacity, glow);
+    }
+
+    /// <summary>Draws the pattern of a tile that nobody has seen. No light falls on it.</summary>
+    public void DrawUnknown(Frame frame, Vector2 corner, float brightness)
+    {
+        ReadyThing thing = things["unknown"];
+        picture.Draw(frame, thing.Region, corner + thing.ToLowerLeft, DrawLayer.Ground, glow: LightPainter.Marks, brightness: brightness);
     }
 
     /// <summary>Draws a sign with its middle at a place.</summary>
-    public void DrawSign(Frame frame, string name, Vector2 middle, int layer = DrawLayer.Signs, float opacity = 1f)
+    public void DrawSign(Frame frame, string name, Vector2 middle, int layer = DrawLayer.Signs, float opacity = 1f, Glow glow = default)
     {
         ReadyThing thing = things[name];
-        picture.Draw(frame, thing.Region, middle - (thing.Size / 2f), layer, opacity: opacity);
+        picture.Draw(frame, thing.Region, middle - (thing.Size / 2f), layer, opacity: opacity, glow: glow);
     }
 
     public void Dispose()

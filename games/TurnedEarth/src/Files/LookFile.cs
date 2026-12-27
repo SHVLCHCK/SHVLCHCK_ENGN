@@ -50,11 +50,18 @@ internal sealed record LookFile
     [DataValue("How everybody is drawn.")]
     public required FigureLook Figure { get; init; }
 
+    /// <summary>Gives the name of the place where a battle is.</summary>
+    /// <param name="battleName">The file of the battle.</param>
+    public string GetPlaceName(string battleName)
+    {
+        return Battles.TryGetValue(battleName, out BattleLook? battle) ? battle.Place : UsualPlace;
+    }
+
     /// <summary>Gives the look of the place where a battle is.</summary>
     /// <param name="battleName">The file of the battle.</param>
     public PlaceLook GetPlace(string battleName)
     {
-        return Places[Battles.TryGetValue(battleName, out BattleLook? battle) ? battle.Place : UsualPlace];
+        return Places[GetPlaceName(battleName)];
     }
 
     /// <summary>Lists what stands or hangs in a battle only for its look.</summary>
@@ -94,7 +101,7 @@ internal sealed record DecorationLook
     [DataValue("Its name in world/things.json.")]
     public required string Thing { get; init; }
 
-    [DataValue("The part of it that will shine at night, such as the glass of a lantern. It is another name in world/things.json.")]
+    [DataValue("The part of it that shines, such as the glass of a lantern. It is another name in world/things.json, and lighting.json says how it shines.")]
     public string? Light { get; init; }
 
     [DataValue("The line of its tile in the drawing of the map. The upper one is 1.", Minimum = 1, Maximum = 200)]
