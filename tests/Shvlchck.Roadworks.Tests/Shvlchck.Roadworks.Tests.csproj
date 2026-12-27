@@ -8,6 +8,9 @@
     <None Include="../../games/Roadworks/src/data/game.json;../../games/Roadworks/src/data/input.json;../../games/Roadworks/src/data/look.json;../../games/Roadworks/src/data/scenery.json;../../games/Roadworks/src/data/buggy.json;../../games/Roadworks/src/data/camera.json;../../games/Roadworks/src/data/hud.json;../../games/Roadworks/src/data/menus.json;../../games/Roadworks/src/data/roads.json;../../games/Roadworks/src/data/rules.json;../../games/Roadworks/src/data/race.json;../../games/Roadworks/src/data/drivers.json;../../games/Roadworks/src/data/car-colors.json;../../games/Roadworks/src/data/settings.json;../../games/Roadworks/src/data/music.json"
           Link="Recordings/data/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/Roadworks/src/data/art/*"
+          Link="Recordings/data/art/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/Roadworks/src/data/fonts/*"
           Link="Recordings/data/fonts/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
@@ -17,9 +20,14 @@
     <None Include="../../games/Roadworks/src/data/sounds/*"
           Link="Recordings/data/sounds/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
+    <!-- The icon is drawn again by a test, from the shapes of the game. -->
+    <None Include="../../games/Roadworks/src/data/art/icon.png" Link="Pictures/Icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/RoadPlans.cs" Link="RoadPlans.cs" />
+    <Compile Include="../Shared/SavedPicture.cs" Link="SavedPicture.cs" />
     <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
     <Compile Include="../Shared/Spectrum.cs" Link="Spectrum.cs" />
     <ProjectReference Include="../../games/Roadworks/src/Roadworks.csproj" />

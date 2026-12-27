@@ -1383,7 +1383,7 @@ slots.Save(0, memory, place);
 
 ## Physics
 
-The library `Shvlchck.Physics` moves balls and bodies. Balls roll, slide, bounce, spin and push each other on a ground of any shape. [Bodies](#a-body-and-a-look-along-a-line) are things that turn and are pushed at several points, such as a car. There are no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
+The library `Shvlchck.Physics` moves balls and bodies. Balls roll, slide, bounce, spin and push each other on a ground of any shape. [Bodies](#a-body-and-a-look-along-a-line) are things that turn and are pushed at several points. [Cars](#cars-and-roads) are made with them. There are no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
 
 <!-- from games/MarbleRun/src/MarbleRun.csproj -->
 ```xml
@@ -1399,7 +1399,7 @@ The library `Shvlchck.Physics` moves balls and bodies. Balls roll, slide, bounce
 | `MovingSurface` | A surface that your game moves, such as a platform |
 | `Area` | An upright box that notices balls and pushes nothing, such as a finish |
 | `Contact` | A push that a ball or a body got from something, for sounds and sparks |
-| `Body` | A thing that turns and that your game pushes at any place, such as a car. It touches surfaces that never move, and other bodies |
+| `Body` | A thing that turns and that your game pushes at any place, such as a sled. It touches surfaces that never move, and other bodies. For cars there is [a library](#cars-and-roads) |
 | `BodyShape` | The mass, the size, the balls and the bars of a body |
 | `BodyBall` | A ball that is a fixed part of a body. A body touches the ground and walls only with these |
 | `BodyBar` | A ball that was pulled along a line, such as the side of a car. Only other bodies touch it |
@@ -1601,7 +1601,7 @@ public void Step(float seconds)
 - `GetMassAt` says how heavy the body is for a shove at a place. A shove of that mass times 2 makes this place 2 units per second faster, which is how a tire can stop a car from sliding sideways.
 - `Size` is the box that decides how hard the body is to turn. `Balls` are what touches the ground. A thing that is thinner than the gap between two balls can get in there, so let them overlap.
 - `Roughness` and `Springiness` of the shape multiply the friction and the bounciness of what the body touches.
-- `LookAlong` sees surfaces from their front only, also moving ones, and no balls, bodies or areas. It is fast: Roadworks looks 16 times in each step for each car.
+- `LookAlong` sees surfaces from their front only, also moving ones, and no balls, bodies or areas. It is fast: a car of `Shvlchck.Cars` looks four times in each small step, once for each wheel.
 - Computer drivers and other opponents use the same `Body` and the same pushes as the player. `games/Roadworks/src/Racing` has drivers that only steer and use the pedals.
 - With springs, several small steps of the world in one step of the game are calmer than one long one. Then keep the position from before the first of them for drawing, because `PreviousPosition` belongs to the last small step.
 
@@ -1674,6 +1674,281 @@ public static float GetHardestHit(Body sled)
 - Platforms go through the ground and through each other, and balls never push them.
 - It is made for some dozens of balls. A big heap of them takes much time and never lies completely still.
 - It cannot tell what is inside a space. It can only look [along a line](#a-body-and-a-look-along-a-line), and that finds only surfaces.
+
+## Cars and roads
+
+Three parts help a game in which somebody drives. They do not know each other, so use only what you need:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.Cars` | A car with four wheels, springs, gears, brakes and tires that can slide. It moves in a world of the [physics](#physics) |
+| `Shvlchck.ChaseCameras` | A camera that stays behind something that turns, such as a car, and never goes through a wall |
+| `Shvlchck.Roads` | Builds a road, the land beside it, walls and buildings from a few points, and says where on the road something is |
+
+Each needs a line in the `.csproj` file, and so does the physics:
+
+<!-- from games/Roadworks/src/Roadworks.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
+```
+
+<!-- from games/Roadworks/src/Roadworks.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
+```
+
+The next examples are parts of one small game with a road that goes around, a car of boxes and laps. Its code is in the files that begin with `Drive` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `drive-game` there. `games/Roadworks` is a large one.
+
+### A road from a few points
+
+A road is a line of points that goes around once and comes back to the first one. Between them it is straight, and each point is a corner. Its `radius` says how round it is, and without one it is as round as its neighbors allow. This is a `RoadPlan`, which can be the type of a property in your data file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/drive-game/drive.json -->
+```json
+"road": {
+  "surface": "asphalt",
+  "edgeSurface": "curb",
+  "groundSurface": "grass",
+  "points": [
+    { "name": "start", "x": 0, "z": 10, "height": 0, "width": 10 },
+    { "name": "hill", "x": 0, "z": -60, "height": 5, "width": 10 },
+    { "name": "far", "x": 90, "z": -90, "height": 5, "width": 10, "radius": 25 },
+    { "name": "home", "x": 90, "z": 60, "height": 0, "width": 12 },
+    { "name": "near", "x": 0, "z": 60, "height": 0, "width": 10 }
+  ],
+  "stretches": [{ "from": "hill", "to": "far", "leftWall": true }],
+  "hills": [{ "x": -70, "z": -60, "radius": 50, "height": 12 }],
+  "buildings": [
+    {
+      "height": 7,
+      "surface": "brick",
+      "outline": [{ "x": 30, "z": 0 }, { "x": 30, "z": -20 }, { "x": 55, "z": -20 }, { "x": 55, "z": 0 }]
+    }
+  ]
+}
+```
+
+`stretches` give a part of the road another surface or walls, `hills` raise the land beside it, and `buildings` stand on it. What a surface such as `grass` is, only your game knows. `RoadBuildSettings` has the sizes that all roads of a game share, such as how high a wall is. Look for mistakes when you read the file, because a road can be impossible, such as a corner that is too tight:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveFile.cs -->
+```csharp
+public static DriveFile Load(GameData data)
+{
+    DriveFile file = data.Read(FileName, Format);
+    IReadOnlyList<string> mistakes = RoadBuilder.FindMistakes(file.Road, file.Building, [.. file.Surfaces.Keys]);
+
+    if (mistakes.Count > 0)
+    {
+        throw new ShvlchckException("DRIVE1", $"{FileName}: {string.Join(Environment.NewLine, mistakes)}");
+    }
+
+    return file;
+}
+```
+
+`RoadBuilder.Build` makes the land once, when a track begins:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+world = new PhysicsWorld { Gravity = new Vector3(0f, -file.Gravity, 0f) };
+Land = RoadBuilder.Build(file.Road, file.Building);
+world.Add(BuildSurface(Land.Ground));
+world.Add(BuildSurface(Land.Walls));
+```
+
+It gives triangles with the names of their surfaces. Put the same ones into the physics and into a mesh, so the wheels stand on what the player sees:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+private Surface BuildSurface(IEnumerable<LandTriangle> triangles)
+{
+    SurfaceBuilder builder = new();
+
+    foreach (LandTriangle triangle in triangles)
+    {
+        builder.AddTriangle(triangle.First, triangle.Second, triangle.Third, file.Surfaces[triangle.Surface].Feel);
+    }
+
+    return builder.Build();
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+private MeshData CreateLandMesh()
+{
+    List<MeshVertex> corners = [];
+
+    foreach (LandTriangle triangle in world.Land.Ground.Concat(world.Land.Walls))
+    {
+        Color color = Color.Blend(file.Surfaces[triangle.Surface].Color, Color.Black, triangle.IsDark ? 0.15f : 0f);
+        corners.Add(new MeshVertex(triangle.First, Vector2.Zero, color));
+        corners.Add(new MeshVertex(triangle.Second, Vector2.Zero, color));
+        corners.Add(new MeshVertex(triangle.Third, Vector2.Zero, color));
+    }
+
+    return new MeshData([.. corners], [.. Enumerable.Range(0, corners.Count)]);
+}
+```
+
+- Give the points in the order in which the cars drive. Each corner needs room for its radius on both sides.
+- `Land.Ground` is the road, its edges and the fields as one piece without a gap. `Land.Walls` is everything that stands on it. `Land.Fields`, `Land.Strip`, `Land.RoadWalls`, `Land.Buildings` and `Land.Fence` are the parts, when each should look different.
+- `IsDark` is true for every second piece of a road's edges and walls, for a pattern that shows the speed.
+- The land ends at a fence. Below `Land.LowestHeight` there is nothing, so a car that is there has fallen out of the world.
+- A road is a line without crossings and without bridges, and always goes around.
+
+### Where on the road something is
+
+`Land.Line` is the middle of the road. Places on it are distances in units from the first point. This puts the car on the middle of the road, and turns it the way that the road goes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+private void PutCarOnRoad(float distance)
+{
+    RoadPlace place = Land.Line.GetPlace(distance);
+    Car.StandAt(new StandingPlace(place.Middle, Land.Line.GetRotation(distance)));
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+public void PutBack()
+{
+    PutCarOnRoad(Land.Line.FindNearest(Car.Body.Position).Place.Distance);
+    Camera.JumpTo(Car.Body.Position, Car.Forward);
+}
+```
+
+Gates across the road find out whether a lap was really driven. This makes some at even distances:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+gates = RoadGate.CreateEvenly(Land.Line, firstDistance: 0f, file.Gates, reachBeside: 3f);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+private void CountLap(Vector3 before, Vector3 after)
+{
+    if (!gates[nextGate].IsCrossed(before, after, out _))
+    {
+        return;
+    }
+
+    if (nextGate == 0)
+    {
+        Laps++;
+    }
+
+    nextGate = (nextGate + 1) % gates.Count;
+}
+```
+
+- `IsCrossed` gives the share of the step at which the gate was passed, so a clock can be more exact than one step.
+- `FindNearest` gives the place on the middle line and how far to the right of it something is. `IsOnRoad` says whether that is still on the road.
+- `GetWayAhead` is how far it is from one place to another in the direction of driving, also past the first point. `GetPlace` takes any distance, also one that is longer than the road.
+- `Land.GetDistanceOf("hill")` finds a point of the plan by its name.
+- A computer driver looks at `GetPlace` a little ahead and steers there. `DriveAlong` in `DriveGameTests.cs` is one in four lines, and `games/Roadworks/src/Racing` has better ones.
+
+### A car
+
+Everything about how a car drives is in one data file. Its schema is `schemas/car.schema.json`, and `tests/Shvlchck.Samples.Tests/Guide/drive-game/car.json` is a car to begin with. This reads it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+carSettings = CarSettings.Load(start.Data, "car.json");
+```
+
+Several small steps of the physics in one step of the game keep the springs calm. Call `BeginStep` once, and then `Drive` before each small step of the world:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+private void StepCar(CarControls controls, float seconds)
+{
+    float smallStep = seconds / file.SmallSteps;
+    Car.BeginStep();
+    hits.Clear();
+
+    for (int step = 0; step < file.SmallSteps; step++)
+    {
+        Car.Drive(controls, smallStep);
+        world.Step(smallStep);
+        hits.Add(Car.Body.Contacts);
+    }
+}
+```
+
+What the player presses becomes `CarControls`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+CarControls controls = new(
+    Throttle: input.GetStrength("move-up"),
+    Brake: input.GetStrength("move-down"),
+    Steering: input.GetStrength("move-right") - input.GetStrength("move-left"));
+world.Step(controls, time.StepSeconds);
+```
+
+Draw the car between its last two places, and each wheel where its spring holds it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+private void DrawCar(Frame frame)
+{
+    Car car = world.Car;
+    Vector3 position = Vector3.Lerp(car.PreviousPosition, car.Body.Position, frame.Blend);
+    Quaternion rotation = Quaternion.Slerp(car.PreviousRotation, car.Body.Rotation, frame.Blend);
+    frame.Draw(new MeshInstance(box!, white!) { Position = position, Rotation = rotation, Tint = BoxColor });
+
+    foreach (Wheel each in car.Wheels)
+    {
+        frame.Draw(new MeshInstance(wheel!, white!)
+        {
+            Position = position + Vector3.Transform(each.PlaceInCar, rotation),
+            Rotation = rotation * each.RotationInCar,
+            Tint = WheelColor,
+        });
+    }
+}
+```
+
+- The brake also drives backward when the car stands. There is no button for the gears, because the car changes them itself.
+- With several cars, call `BeginStep` for all, then in each small step `Drive` for all and `Step` of the world once. They [push each other](#bodies-that-push-each-other).
+- `HardestHits` keeps the hardest hit on a wall, on the ground and on other bodies over all small steps of one step. Use it for sounds, sparks and a shaking camera.
+- `Wheels` say what each wheel does: `Ground` is the surface below it, and `Slip` is how much of the speed goes sideways. Above the `slidingSlip` of the tires it slides, for smoke and a squeal. `Gear`, `ForwardSpeed` and `IsPulling` are for the sound of the engine.
+- To try other numbers while the game runs, read the file again, make a new `Car` in a new world, and call `ContinueFrom` with the old one.
+- What the wheels stand on decides the grip: the `Friction` of its material is multiplied with the grip of the tires, and `RollingResistance` slows the car down.
+- Useful changes: more `rearGrip` than `frontGrip` is calmer, and less makes the rear come around. A smaller `slidingGrip` makes slides longer.
+
+### A camera behind the car
+
+The numbers of the camera are a `ChaseCameraSettings` in your data file. Follow in each step, after the car has moved:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+Camera.Follow(Car.Body.Position, Car.Forward, Car.Body.Velocity, world, seconds);
+```
+
+In `Draw`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+frame.UseCamera(world.Camera.GetCamera(frame.Blend));
+```
+
+- It gets the world of the physics to look for walls between the car and itself, and comes closer when there is one.
+- `JumpTo` is for a car that was put somewhere else. `ChangeView` takes other settings at once, for a key that changes the view.
+- The bigger `secondsToTurn` is, the more the player sees of a slide. `lookAlongWay` turns the camera to where the car really goes.
+- To put any camera somewhere and let it look at a point, use `Camera.LookFrom`.
+
+### What the parts for cars and roads cannot do
+
+- A car has four wheels, and the front ones steer. There are no motorcycles, trucks with trailers, handbrakes or damage, and nobody can change the gears by hand.
+- Wheels stand on surfaces that never move. They do not stand on a moving platform or on another car.
+- Roads have no crossings, bridges, tunnels, forks or loose ends, and do not lean in corners.
+- Races, computer drivers, a map, trees beside the road, engine sounds and the picture of a road with its lines are not in the engine. `games/Roadworks` has them in its own folders.
 
 ## Data files
 
@@ -2017,6 +2292,9 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | A character sinks into the ground or shakes on a slope | Move a `TileBox` through the map, and draw at its `BottomCenter`. Pass `IsOnGround` to `MoveSideways` |
 | Somebody who stands trembles, although nothing moves | Call `Step(Vector2.Zero)` of a `Walker` in every step in which it does nothing else |
 | Somebody goes back into the area that they came from | Give a new `ExitWatcher` the mark of the tile where they arrive |
+| A car shakes, or jumps when it lands | Make several small steps of the world in each step, and call `Drive` before each one of them |
+| A car is drawn in jerks, although it drives well | Call `BeginStep` once in each step of the game, before the small steps |
+| A road has a mistake that names two points | Put them farther apart, or give their corners a smaller `radius` |
 | Something from a saved game is gone | Only what is in the `GameMemory` is saved |
 | An animation stays at its first frame | `Play` begins it again. Call it only when the name changes |
 | A map is upside down in the code | Row 0 is the lowest row, which is the last line of the drawing |
@@ -2034,6 +2312,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - Physics for anything but [balls and bodies on 3D ground](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
 - Scenes, entities, components, particles, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Inventories, quests, fights and enemies. `games/DeepSett` has some of its own.
+- Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
 - More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
 - Menus with columns or pages, lists that the mouse can choose from, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
@@ -2045,7 +2324,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
-- `games/Roadworks` is not finished. It drives a car over 3D ground with a [body](#a-body-and-a-look-along-a-line) and four wheels that look down, in `src/Driving`. Its camera turns with the car, in `src/Cameras/ChaseCamera.cs`, and a key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Roads` builds a road, its walls and the ground beside it from a line of points, without a hole, and `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `src/Driving/HardestHits.cs` collects what a body hit over several small steps of the physics. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
+- `games/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.

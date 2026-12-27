@@ -1,6 +1,7 @@
 // 261227_code
 // 261227_documentation
 using System.Numerics;
+using Shvlchck.Cars;
 using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Games.Roadworks.Racing;
@@ -157,7 +158,7 @@ internal sealed class Drive
         }
         else if (hasSameShape)
         {
-            Car.TakeOver(other.Car);
+            Car.ContinueFrom(other.Car);
             putBackCount = other.PutBackCount;
 
             if (Laps is not null && other.Laps is not null)
@@ -186,7 +187,7 @@ internal sealed class Drive
         {
             for (int index = 0; index < cars.Length; index++)
             {
-                cars[index].Push(controlsOfCars[index], smallStep);
+                cars[index].Drive(controlsOfCars[index], smallStep);
             }
 
             World.Step(smallStep);

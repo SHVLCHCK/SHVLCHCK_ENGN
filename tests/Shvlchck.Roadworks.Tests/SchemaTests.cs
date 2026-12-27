@@ -16,7 +16,6 @@ public sealed class SchemaTests
             (BuggyFile.Format.CreateSchema(), "games/Roadworks/src/schemas/buggy.schema.json"),
             (CamerasFile.Format.CreateSchema(), "games/Roadworks/src/schemas/camera.schema.json"),
             (CarColorsFile.Format.CreateSchema(), "games/Roadworks/src/schemas/car-colors.schema.json"),
-            (CarFile.Format.CreateSchema(), "games/Roadworks/src/schemas/car.schema.json"),
             (DriversFile.Format.CreateSchema(), "games/Roadworks/src/schemas/drivers.schema.json"),
             (HudFile.Format.CreateSchema(), "games/Roadworks/src/schemas/hud.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Roadworks/src/schemas/look.schema.json"),

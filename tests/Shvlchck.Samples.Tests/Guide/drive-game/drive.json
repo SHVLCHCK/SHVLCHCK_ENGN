@@ -1,0 +1,59 @@
+{
+  "formatVersion": 1,
+  "gravity": 15,
+  "smallSteps": 4,
+  "gates": 4,
+  "road": {
+    "surface": "asphalt",
+    "edgeSurface": "curb",
+    "groundSurface": "grass",
+    "points": [
+      { "name": "start", "x": 0, "z": 10, "height": 0, "width": 10 },
+      { "name": "hill", "x": 0, "z": -60, "height": 5, "width": 10 },
+      { "name": "far", "x": 90, "z": -90, "height": 5, "width": 10, "radius": 25 },
+      { "name": "home", "x": 90, "z": 60, "height": 0, "width": 12 },
+      { "name": "near", "x": 0, "z": 60, "height": 0, "width": 10 }
+    ],
+    "stretches": [{ "from": "hill", "to": "far", "leftWall": true }],
+    "hills": [{ "x": -70, "z": -60, "radius": 50, "height": 12 }],
+    "buildings": [
+      {
+        "height": 7,
+        "surface": "brick",
+        "outline": [{ "x": 30, "z": 0 }, { "x": 30, "z": -20 }, { "x": 55, "z": -20 }, { "x": 55, "z": 0 }]
+      }
+    ]
+  },
+  "building": {
+    "pieceLength": 2,
+    "edgeWidth": 1,
+    "leastInnerRadius": 4,
+    "leastGap": 6,
+    "steepestSlope": 0.25,
+    "wallHeight": 0.9,
+    "wallThickness": 0.4,
+    "wallSurface": "brick",
+    "wallDepth": 3,
+    "fieldSize": 8,
+    "landMargin": 40,
+    "hillDistance": 30,
+    "fenceHeight": 2,
+    "fenceSurface": "brick"
+  },
+  "surfaces": {
+    "asphalt": { "color": "#6b6e74", "feel": { "friction": 1, "rollingResistance": 0.01, "bounciness": 0.1 } },
+    "curb": { "color": "#e0ddd2", "feel": { "friction": 0.9, "rollingResistance": 0.02, "bounciness": 0.1 } },
+    "grass": { "color": "#7fa35a", "feel": { "friction": 0.55, "rollingResistance": 0.12, "bounciness": 0.1 } },
+    "brick": { "color": "#a8674f", "feel": { "friction": 0.3, "rollingResistance": 0, "bounciness": 0.3 } }
+  },
+  "camera": {
+    "distance": 6,
+    "distancePerSpeed": 0.05,
+    "height": 2,
+    "lookAbove": 1,
+    "degreesOfView": 60,
+    "secondsToTurn": 0.2,
+    "secondsToRise": 0.15,
+    "lookAlongWay": 0.4
+  }
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <None Include="Data/**" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
+  </ItemGroup>
+
+</Project>

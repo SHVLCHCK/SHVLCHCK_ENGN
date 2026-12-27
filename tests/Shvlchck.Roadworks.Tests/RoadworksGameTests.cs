@@ -1,17 +1,17 @@
 // 261227_code
 // 261227_documentation
 using System.Numerics;
+using Shvlchck.Cars;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Roadworks;
 using Shvlchck.Games.Roadworks.Area;
 using Shvlchck.Games.Roadworks.Drawing;
 using Shvlchck.Games.Roadworks.Drawing.Instruments;
-using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
-using Shvlchck.Games.Roadworks.Roads;
 using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
+using Shvlchck.Roads;
 using Shvlchck.Roadworks.Tests.Tracks;
 
 namespace Shvlchck.Roadworks.Tests;
@@ -69,13 +69,13 @@ public sealed class RoadworksGameTests
     {
         using HeadlessGame<RoadworksGame> game = StartInTestArea();
         Vector3 start = game.Game.Drive.Car.Body.Position;
-        Vector3 eye = game.Game.Camera.Eye;
+        Vector3 eye = game.Game.Camera.Position;
         game.Play("hold throttle and steer-right for 200 steps");
 
         game.Play("hold put-back for 1 step");
 
         Assert.Equal(start, game.Game.Drive.Car.Body.Position);
-        Assert.Equal(eye, game.Game.Camera.Eye);
+        Assert.Equal(eye, game.Game.Camera.Position);
         Assert.Equal(0f, game.Game.Drive.Car.ForwardSpeed);
     }
 
@@ -234,7 +234,7 @@ public sealed class RoadworksGameTests
         Assert.Equal(GameScreen.Driving, game.Game.Flow.Screen);
         Track track = Assert.IsType<Track>(game.Game.Drive.Place);
         Assert.Equal(TestFiles.Game.Tracks[1].FileName, track.FileName);
-        Assert.True(Vector3.Distance(game.Game.Camera.Eye, game.Game.Drive.Car.Body.Position) < 15f);
+        Assert.True(Vector3.Distance(game.Game.Camera.Position, game.Game.Drive.Car.Body.Position) < 15f);
 
         game.Play(MenuScripts.OpenOtherTracks);
         Assert.Equal(GameScreen.TimeTrialTracks, game.Game.Flow.Screen);
@@ -441,7 +441,7 @@ public sealed class RoadworksGameTests
 
     private static float GetCameraDistance(HeadlessGame<RoadworksGame> game)
     {
-        return Vector3.Distance(game.Game.Camera.Eye, game.Game.Drive.Car.Body.Position);
+        return Vector3.Distance(game.Game.Camera.Position, game.Game.Drive.Car.Body.Position);
     }
 
     private static void AssertShowsSomething(Image picture)

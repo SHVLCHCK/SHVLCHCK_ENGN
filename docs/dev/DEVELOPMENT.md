@@ -174,6 +174,12 @@ The icon of the jukebox has a program too, which shares the drawing code of Marb
 dotnet run --project games/Jukebox/art -- games/Jukebox/src/data/art
 ```
 
+The icon of Roadworks is a picture of its buggy, taken with the game's own shapes. After a change to the buggy, a test fails and names the file with the new picture. Look at it, and copy it to `games/Roadworks/src/data/art/icon.png`:
+
+```sh
+dotnet test --project tests/Shvlchck.Roadworks.Tests
+```
+
 The hero of Spadework is a puppet in text files, in `games/Spadework/art/hero`. The creatures and everything to touch are in `games/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose:
 
 ```sh
@@ -273,7 +279,19 @@ dotnet test --project tests/Shvlchck.Conversations.Tests
 dotnet test --project tests/Shvlchck.Physics.Tests
 ```
 
-The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same. `Roadworks.txt` in the same folder shows it for bodies and for the car of Roadworks. It comes from `tests/Shvlchck.Roadworks.Tests`. `Roadworks-tracks.txt` shows it for the tracks: an automatic driver on each of them for 30 seconds. `Roadworks-race.txt` shows it for bodies that push each other: four cars in the first 30 seconds of a race. Both also change when the car, a track or a computer driver is changed on purpose.
+The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same. `Roadworks.txt` in the same folder shows it for bodies and for cars. It comes from `tests/Shvlchck.Roadworks.Tests`. `Roadworks-tracks.txt` shows it for the tracks: an automatic driver on each of them for 30 seconds. `Roadworks-race.txt` shows it for bodies that push each other: four cars in the first 30 seconds of a race. Both also change when the car, a track or a computer driver is changed on purpose.
+
+## Change the parts for cars and roads
+
+Cars (`src/Shvlchck.Cars`), the camera behind them (`src/Shvlchck.ChaseCameras`) and roads (`src/Shvlchck.Roads`) are three libraries that do not know each other. Only games that name them in their project carry them. [Cars and roads](../man/AI-Guide.md#cars-and-roads) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Driving.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Cars.Tests
+dotnet test --project tests/Shvlchck.ChaseCameras.Tests
+dotnet test --project tests/Shvlchck.Roads.Tests
+```
+
+`Roadworks.txt`, `Roadworks-tracks.txt` and `Roadworks-race.txt` in `artifacts/recorded-runs` show whether a change alters how a car drives or how a road is built. Compare them from before and after, as for the physics.
 
 ## Change a shader
 

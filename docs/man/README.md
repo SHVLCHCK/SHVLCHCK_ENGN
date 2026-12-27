@@ -189,6 +189,16 @@ The engine can move balls: they roll, slide, bounce, spin and push each other. T
 
 A body is a thing that turns and that the game pushes at any place, such as a car. Bodies push each other. The game can also look along a line to see where the ground or a wall is. There are no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/MarbleRun/docs/manual.md) is a whole game made with it.
 
+### Cars and roads
+
+Three more libraries are for games such as Roadworks, and none of them needs another:
+
+- **Cars,** `Shvlchck.Cars`: a car with springs, gears, brakes and tires that can slide, on any ground of the physics. How it drives is one data file.
+- **A camera behind a car,** `Shvlchck.ChaseCameras`: it turns with the car, stays back a little when the car slides, and never goes through a wall.
+- **Roads,** `Shvlchck.Roads`: a list of points becomes a road with edges, walls, hills and buildings beside it. It also says where on the road a car is, for laps and computer drivers.
+
+[Cars and roads](AI-Guide.md#cars-and-roads) builds a small driving game with all three, and [Roadworks](../../games/Roadworks/docs/manual.md) is a whole racing game.
+
 ## Menus
 
 The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, the volume of the sounds, or full screen. The menu changes and saves settings by itself.

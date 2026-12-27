@@ -1,10 +1,14 @@
 # Roadworks
 
-A 3D racing game that is not finished yet. You race against three computer drivers on three tracks, or drive alone against the clock. There is no download. [The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says what comes next.
+A 3D racing game. You race against three computer drivers on three tracks, or drive alone against the clock.
+
+[The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says how the game came to be.
 
 ## Start the game
 
-There is no download yet. Run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To play it on Windows,** download [`Roadworks.zip`](../release/Roadworks.zip), unpack it and start `Roadworks.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+
+**To work on it,** run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/Roadworks/src

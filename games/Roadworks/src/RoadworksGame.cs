@@ -1,6 +1,8 @@
 // 261227_code
 // 261227_documentation
 using System.Numerics;
+using Shvlchck.Cars;
+using Shvlchck.ChaseCameras;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Roadworks.Area;
@@ -190,7 +192,7 @@ internal sealed class RoadworksGame : Game
         ReportRace(state);
         GameState camera = state.AddGroup("camera");
         camera.Add("view", viewIndex + 1);
-        camera.Add("eye", Camera.Eye);
+        camera.Add("eye", Camera.Position);
         camera.Add("target", Camera.Target);
         ReportSounds(state);
         music?.ReportState(state.AddGroup("music"));
@@ -398,7 +400,7 @@ internal sealed class RoadworksGame : Game
         if (input.WasPressed("change-view"))
         {
             viewIndex = (viewIndex + 1) % files.Cameras.Views.Count;
-            Camera.UseSettings(files.Cameras.Views[viewIndex], Drive.Car.Body.Position);
+            Camera.ChangeView(files.Cameras.Views[viewIndex], Drive.Car.Body.Position);
         }
 
         if (input.WasPressed("put-back"))
@@ -517,7 +519,7 @@ internal sealed class RoadworksGame : Game
 
             effects = new DriveEffects(Drive, files);
             viewIndex = Math.Min(viewIndex, files.Cameras.Views.Count - 1);
-            Camera.UseSettings(files.Cameras.Views[viewIndex], Drive.Car.Body.Position);
+            Camera.ChangeView(files.Cameras.Views[viewIndex], Drive.Car.Body.Position);
             Notice = new Notice(files.Hud.DataWasReadAgain, IsMistake: false, files.Hud.NoticeSeconds);
         }
         catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)

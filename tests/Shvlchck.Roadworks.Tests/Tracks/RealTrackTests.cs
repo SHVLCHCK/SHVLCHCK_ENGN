@@ -2,12 +2,12 @@
 // 261227_documentation
 using System.Globalization;
 using System.Numerics;
+using Shvlchck.Cars;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks;
-using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
-using Shvlchck.Games.Roadworks.Roads;
 using Shvlchck.Games.Roadworks.Tracks;
+using Shvlchck.Roads;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Roadworks.Tests.Tracks;
@@ -89,6 +89,18 @@ public sealed class RealTrackTests
         }
     }
 
+    /// <summary>A road with a hole in the ground is not built at all.</summary>
+    [Theory]
+    [MemberData(nameof(TrackNames))]
+    public void TheGroundFacesUpEverywhere(string fileName)
+    {
+        Assert.All(Tracks[fileName].Land.Ground, triangle =>
+        {
+            Vector3 facing = Vector3.Normalize(Vector3.Cross(triangle.Second - triangle.First, triangle.Third - triangle.First));
+            Assert.True(facing.Y > 0.3f, $"The ground at {triangle.First} is too steep.");
+        });
+    }
+
     /// <summary>
     /// Presses the pedals and steers without any sense for a minute, on every part of each track. No car may fall through the
     /// ground, or through a wall or a building.
@@ -98,11 +110,6 @@ public sealed class RealTrackTests
     public void WildDrivingNeverFallsOutOfTheWorld(string fileName)
     {
         Track track = Tracks[fileName];
-        IReadOnlyList<ExactPoint>[] buildings =
-        [
-            .. (TestFiles.Game.Tracks.Single(entry => entry.FileName == fileName).File.Road.Buildings ?? [])
-                .Select(building => Outline.Prepare(building.Outline)),
-        ];
 
         Parallel.For(0, 12, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(Environment.ProcessorCount / 2, 1) }, number =>
         {
@@ -122,8 +129,8 @@ public sealed class RealTrackTests
                 drive.Step(controls, StepSeconds);
                 Vector3 position = drive.Car.Body.Position;
                 Assert.True(position.Y > track.LowestHeight, $"Car {number} is below the ground at {position}.");
-                FlatVector flat = new(position.X, position.Z);
-                Assert.DoesNotContain(buildings, building => position.Y < 5f && Outline.GetDistance(building, flat) == 0.0);
+                Vector2 flat = new(position.X, position.Z);
+                Assert.DoesNotContain(track.Land.Buildings, building => position.Y < 5f && building.Contains(flat));
             }
 
             Assert.Equal(0, drive.PutBackCount);

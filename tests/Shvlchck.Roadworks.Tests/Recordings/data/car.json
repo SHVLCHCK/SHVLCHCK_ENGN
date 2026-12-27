@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../games/Roadworks/src/schemas/car.schema.json",
+  "$schema": "../../../../schemas/car.schema.json",
   "formatVersion": 1,
   "chassis": {
     "mass": 900,

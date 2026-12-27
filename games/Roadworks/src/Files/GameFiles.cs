@@ -1,7 +1,7 @@
 // 261227_code
 // 261226_documentation
+using Shvlchck.Cars;
 using Shvlchck.Core;
-using Shvlchck.Games.Roadworks.Driving;
 
 namespace Shvlchck.Games.Roadworks.Files;
 
@@ -25,6 +25,8 @@ internal sealed record GameFiles(
     SoundsFile Sounds,
     MusicFile Music)
 {
+    public const string CarFileName = "car.json";
+
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data)
     {
@@ -33,7 +35,7 @@ internal sealed record GameFiles(
         LookFile look = LookFile.Read(data);
         SceneryFile scenery = SceneryFile.Read(data);
         return new GameFiles(
-            CarFile.Read(data),
+            CarSettings.Load(data, CarFileName),
             data.Read(WorldFile.FileName, WorldFile.Format),
             data.Read(RulesFile.FileName, RulesFile.Format),
             RaceFile.Read(data, drivers),

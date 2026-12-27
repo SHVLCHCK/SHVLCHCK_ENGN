@@ -1,14 +1,17 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Reflection;
 using Shvlchck.Animation;
 using Shvlchck.Audio;
+using Shvlchck.Cars;
+using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 using Shvlchck.Music;
 using Shvlchck.Physics;
+using Shvlchck.Roads;
 using Shvlchck.SavedGames;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
@@ -36,6 +39,9 @@ public sealed class PublicApiTests
     private static readonly Assembly TravelLibrary = typeof(AreaJourney).Assembly;
     private static readonly Assembly SavedGamesLibrary = typeof(SaveSlots).Assembly;
     private static readonly Assembly ConversationsLibrary = typeof(Conversation).Assembly;
+    private static readonly Assembly CarsLibrary = typeof(Car).Assembly;
+    private static readonly Assembly ChaseCamerasLibrary = typeof(ChaseCamera).Assembly;
+    private static readonly Assembly RoadsLibrary = typeof(RoadBuilder).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -50,6 +56,7 @@ public sealed class PublicApiTests
         [
             CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
+            CarsLibrary, ChaseCamerasLibrary, RoadsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -82,6 +89,9 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TravelLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(SavedGamesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Menus"], GetEngineReferences(ConversationsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Physics"], GetEngineReferences(CarsLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(ChaseCamerasLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
     }
 
     private static IEnumerable<string> GetEngineReferences(Assembly library)

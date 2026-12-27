@@ -5,9 +5,9 @@ using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Area;
 using Shvlchck.Games.Roadworks.Drawing;
 using Shvlchck.Games.Roadworks.Files;
-using Shvlchck.Games.Roadworks.Roads;
 using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
+using Shvlchck.Roads;
 using Shvlchck.Roadworks.Tests.Racing;
 
 namespace Shvlchck.Roadworks.Tests;
@@ -65,7 +65,6 @@ public sealed class DrawingTests
         Assert.Contains(Look.Markings.Lines, colors);
         Assert.Contains(Roads.Surfaces["curb"].LightColor, colors);
         Assert.Contains(Roads.Surfaces["curb"].DarkColor, colors);
-        RoadStretches stretches = new(TestFiles.Game.Tracks[1].File.Road, track.Line);
         Assert.All(vertices.Chunk(3).Where(triangle => triangle.All(vertex => vertex.Color == Look.Markings.Lines)), triangle =>
         {
             Vector3 middle = (triangle[0].Position + triangle[1].Position + triangle[2].Position) / 3f;
@@ -73,7 +72,7 @@ public sealed class DrawingTests
 
             // A piece of road with a border between two surfaces has the look of one of them.
             float piece = Roads.Building.PieceLength;
-            Assert.Contains("asphalt", new[] { stretches.GetSurfaceAt(distance - piece), stretches.GetSurfaceAt(distance + piece) });
+            Assert.Contains("asphalt", new[] { track.Land.GetSurfaceAt(distance - piece), track.Land.GetSurfaceAt(distance + piece) });
         });
     }
 

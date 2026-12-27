@@ -2,7 +2,7 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Audio;
-using Shvlchck.Games.Roadworks.Driving;
+using Shvlchck.Cars;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Games.Roadworks.Racing;
 
@@ -28,7 +28,7 @@ internal sealed class CarSounds
     /// <param name="cars">How many cars there are, with the player's.</param>
     /// <param name="mixer">What plays the sounds.</param>
     /// <param name="load">Gives the sound of an entry.</param>
-    public CarSounds(SoundsFile file, EngineSettings gears, int cars, SoundMixer mixer, Func<SoundEntry, Sound> load)
+    public CarSounds(SoundsFile file, CarEngineSettings gears, int cars, SoundMixer mixer, Func<SoundEntry, Sound> load)
     {
         this.file = file;
         revs = [.. Enumerable.Range(0, cars).Select(_ => new EngineRevs(file.Engine, gears))];

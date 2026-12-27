@@ -13,9 +13,6 @@ namespace Shvlchck.Roadworks.Tests;
 public sealed class DataMistakeTests
 {
     [Theory]
-    [InlineData("car.json", "\"slidingSlip\": 0.5", "\"slidingSlip\": 0.1", "'tires.slidingSlip'")]
-    [InlineData("car.json", "\"shiftDownAt\": 0.6", "\"shiftDownAt\": 0.9", "'engine.shiftDownAt'")]
-    [InlineData("car.json", "\"topSpeed\": 25", "\"topSpeed\": 12", "'engine.gears[1].topSpeed'")]
     [InlineData("drivers.json", "\"color\": \"green\"", "\"color\": \"plaid\"", "no color with the name 'plaid'")]
     [InlineData("car-colors.json", "\"id\": \"white\"", "\"id\": \"yellow\"", "'yellow' is in the list more than once")]
     [InlineData("sounds/sounds.json", "\"fullSlip\": 0.45", "\"fullSlip\": 0.1", "'tires.fullSlip'")]
@@ -31,6 +28,20 @@ public sealed class DataMistakeTests
         Assert.Equal("ROADWORKS1", exception.Code);
         Assert.Contains(fileName, exception.Message, StringComparison.Ordinal);
         Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>The engine checks the car.</summary>
+    [Fact]
+    public void ACarWithNumbersThatDoNotFitTogetherIsRefused()
+    {
+        using TemporaryGameFolder folder = new();
+        folder.Replace("car.json", "\"slidingSlip\": 0.5", "\"slidingSlip\": 0.1");
+        using GameData data = GameData.OpenFolder(folder.Path);
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => GameFiles.Read(data));
+
+        Assert.Equal("SHV12001", exception.Code);
+        Assert.Contains("car.json, line", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -20,6 +20,8 @@ internal sealed class GuideGameData : IDisposable
     }
 
     public GameData Data { get; }
+
+    public string FolderPath => folder.FullName;
 
     public void Dispose()
     {

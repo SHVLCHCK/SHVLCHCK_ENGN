@@ -2,7 +2,7 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Audio;
-using Shvlchck.Games.Roadworks.Driving;
+using Shvlchck.Cars;
 using Shvlchck.Games.Roadworks.Files;
 
 namespace Shvlchck.Games.Roadworks.Playback;
@@ -12,7 +12,7 @@ internal sealed class HitSounds(HitSettings settings, SoundMixer mixer, Func<Sou
 {
     private readonly KindOfHit[] kinds =
     [
-        new(HitKind.Car, settings.Car, load(settings.Car)),
+        new(HitKind.OtherBody, settings.Car, load(settings.Car)),
         new(HitKind.Wall, settings.Wall, load(settings.Wall)),
         new(HitKind.Ground, settings.Ground, load(settings.Ground)),
     ];

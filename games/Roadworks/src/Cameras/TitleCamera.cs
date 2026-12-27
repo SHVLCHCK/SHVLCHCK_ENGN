@@ -38,7 +38,8 @@ internal sealed class TitleCamera
         // Seen from the camera, this is the direction to the left.
         Vector3 toLeft = new(-toCamera.Z, 0f, toCamera.X);
         Vector3 target = car + (toLeft * settings.LookBeside) + (Vector3.UnitY * settings.LookAbove);
-        CameraPlacing.Place(camera, eye, target, settings.DegreesOfView);
+        camera.FieldOfView = float.DegreesToRadians(settings.DegreesOfView);
+        camera.LookFrom(eye, target);
         return camera;
     }
 }

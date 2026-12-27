@@ -1,9 +1,9 @@
 // 261227_code
 // 261227_documentation
 using System.Numerics;
+using Shvlchck.Cars;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Art;
-using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Effects;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Graphics;
@@ -83,9 +83,7 @@ internal sealed class CarPicture : IDisposable
         for (int index = 0; index < car.Wheels.Count; index++)
         {
             Wheel drawnWheel = car.Wheels[index];
-            Quaternion turned = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -MathF.Atan(drawnWheel.Turn));
-            Quaternion rolled = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -drawnWheel.RolledAngle);
-            Draw(frame, wheel, body.Add(drawnWheel.PlaceInCar, turned * rolled), Color.White);
+            Draw(frame, wheel, body.Add(drawnWheel.PlaceInCar, drawnWheel.RotationInCar), Color.White);
         }
 
         DrawDriver(frame, meshes, body, motion.GetPose(blend), color);

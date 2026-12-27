@@ -19,6 +19,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Sound](#sound) |
 | [Input](#input) |
 | [Data and player files](#data-and-player-files) |
+| [Roadworks](#roadworks) |
+| [Cars and roads](#cars-and-roads) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -105,8 +107,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Roadworks
 
-- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no download.
-- Nobody has listened to its song in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
+- Nobody has listened to the song of [Roadworks](../games/Roadworks/docs/manual.md) in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
 - Its models have plain colors and no fine pattern, because the engine has no smaller copies of textures for far things, and a fine pattern would flicker. Gravel, grass and the squares of the town look flat up close.
 - Trees and the windmill stand still, and wheels leave no marks on the road.
 - Every car has the same shape, and all three computer drivers wear the same clothes.
@@ -120,6 +121,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A best lap stays when its track is changed, also when it can no longer be reached.
 - A car that jumps over the fence around the land falls and is put back on the road.
 
+## Cars and roads
+
+- [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in one game, [Roadworks](../games/Roadworks/docs/manual.md). Nobody has said yet how its car feels to drive.
+- A car has four wheels, and its front wheels steer. There is no handbrake, no damage and no way to change gears by hand.
+- Wheels stand only on ground that never moves, and not on platforms or other cars.
+- A road always goes around once. It has no crossings, bridges, forks or loose ends, and its corners do not lean.
+- The camera behind a car looks for walls, but not for other cars, so one can be in the way.
+
 ## Menus
 
 - A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls), which the mouse cannot use.
@@ -128,7 +137,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Physics
 
-- Only balls, and bodies made of balls, move freely. There are no exact boxes, no people that walk, no joints and no 2D physics. The car of Roadworks is part of that game, and not of the engine yet.
+- Only balls, and bodies made of balls, move freely. There are no exact boxes, no people that walk, no joints and no 2D physics. Cars are in [a library of their own](#cars-and-roads).
 - Bodies touch only surfaces that never move, and each other. They go through balls, moving surfaces and areas.
 - Two bodies touch with bars and balls and not with their exact shape. A small part that sticks out goes through the other body.
 - Something that is thinner than the gap between two balls of a body can get into the gap.

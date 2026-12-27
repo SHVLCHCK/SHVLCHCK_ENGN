@@ -1,5 +1,6 @@
 // 261227_code
 // 261227_documentation
+using Shvlchck.Cars;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Area;
 using Shvlchck.Games.Roadworks.Art;

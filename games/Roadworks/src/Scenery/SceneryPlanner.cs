@@ -4,7 +4,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Art;
 using Shvlchck.Games.Roadworks.Files;
-using Shvlchck.Games.Roadworks.Roads;
+using Shvlchck.Roads;
 
 namespace Shvlchck.Games.Roadworks.Scenery;
 
@@ -26,7 +26,6 @@ internal sealed class SceneryPlanner
 
     private readonly Land land;
     private readonly SceneryPlan plan;
-    private readonly RoadStretches stretches;
     private readonly RoadPlan road;
     private readonly SceneryFile file;
     private readonly GroundFinder ground;
@@ -46,7 +45,6 @@ internal sealed class SceneryPlanner
         this.file = file;
         this.ground = ground;
         this.backdrop = backdrop;
-        stretches = new RoadStretches(road, land.Line);
         sight = new SightLines(land.Line);
         random = new RandomNumbers(plan.Seed);
     }
@@ -114,8 +112,8 @@ internal sealed class SceneryPlanner
     {
         foreach (ThingRow row in plan.Rows ?? [])
         {
-            float from = row.From is null ? 0f : stretches.GetDistanceOf(row.From);
-            float length = row.To is null ? land.Line.Length : land.Line.GetWayAhead(from, stretches.GetDistanceOf(row.To));
+            float from = row.From is null ? 0f : land.GetDistanceOf(row.From);
+            float length = row.To is null ? land.Line.Length : land.Line.GetWayAhead(from, land.GetDistanceOf(row.To));
             int count = (int)(length / row.Gap);
 
             for (int number = 0; number < count; number++)
@@ -250,8 +248,7 @@ internal sealed class SceneryPlanner
 
     private float? GetHeightOfBuildingAt(Vector2 place)
     {
-        FlatVector flat = new(place.X, place.Y);
-        return land.Buildings.FirstOrDefault(building => Outline.GetDistance(building.Corners, flat) <= 0.0)?.Ground;
+        return land.Buildings.FirstOrDefault(building => building.Contains(place))?.Ground;
     }
 
     private bool IsFree(Vector2 place, float radius)

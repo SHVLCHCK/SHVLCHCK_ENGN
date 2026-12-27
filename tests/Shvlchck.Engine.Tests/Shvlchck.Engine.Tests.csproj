@@ -19,6 +19,9 @@
     <ProjectReference Include="../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
     <ProjectReference Include="../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
   </ItemGroup>
 
 </Project>

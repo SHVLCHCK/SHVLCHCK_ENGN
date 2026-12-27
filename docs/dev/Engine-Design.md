@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 52 are done, and step 53 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled).
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 53 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too.
 
 | CONTENTS |
 |---|
@@ -104,6 +104,9 @@ src/
   Shvlchck.Travel/      going from one area to another, only for games that ask for it
   Shvlchck.SavedGames/  saved games in slots, only for games that ask for them
   Shvlchck.Conversations/  conversations from data files, only for games that ask for them
+  Shvlchck.Cars/        cars with wheels, springs and gears, only for games that ask for them
+  Shvlchck.ChaseCameras/  a camera behind a car, only for games that ask for it
+  Shvlchck.Roads/       roads and land from a few points, only for games that ask for them
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
   Shvlchck.Cli/         setup, new, check, run, sounds, song, pack, export and shaders commands
@@ -122,7 +125,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. A game with [a folder of its own](#what-step-38b-settled) has the same `src/`, `docs/` and `release/`, and its tests in `tests/`. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -2055,7 +2058,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 
 ## The racing game
 
-The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Since step 47 there is [a car on a test area](#what-step-47-settled), since step 48 there are [three tracks with laps and a clock](#what-step-48-settled), since step 49 there are [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 it has [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). [The manual](../../games/Roadworks/docs/manual.md) says how to drive it.
+The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Since step 47 there is [a car on a test area](#what-step-47-settled), since step 48 there are [three tracks with laps and a clock](#what-step-48-settled), since step 49 there are [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 it has [menus and sounds](#what-step-51-settled), since step 52 [music](#what-step-52-settled), and since step 53 [a download](#what-step-53-settled). [The manual](../../games/Roadworks/docs/manual.md) says how to drive it.
 
 **The game is called Roadworks**, after the shovel hero's line of work. A web search on 2026-12-26 showed no racing game with this name. It was not a trademark search.
 
@@ -2102,8 +2105,8 @@ The car follows the usual method of arcade racers. [What step 47 settled](#what-
 | Looking along a line for the ground, fast, on a large surface | Engine, in `Shvlchck.Physics`. Done in step 47 |
 | A body that turns and is pushed at several points | Engine, in `Shvlchck.Physics`. Done in step 47 |
 | Bodies that push each other | Engine, in `Shvlchck.Physics`. Done in step 49 |
-| Engine, gears, steering, tire grip | Game, done in step 47. Moves to the engine in step 53 |
-| A camera that turns with what it follows | Game, done in step 47. Moves in step 53 |
+| Engine, gears, steering, tire grip | Game, done in step 47. In `Shvlchck.Cars` since step 53 |
+| A camera that turns with what it follows | Game, done in step 47. In `Shvlchck.ChaseCameras` since step 53 |
 | Sky and haze in the distance | Engine at once, because games cannot add shaders. Done in step 50 |
 | Smaller copies of textures for far things | Not built. Step 50 uses plain colors, and the road does not flicker |
 
@@ -2129,7 +2132,7 @@ They drive the same car with the same physics, using only steering and pedals. E
 
 ### What the engine gains from the racing game
 
-In step 47: bodies and looking along a line. In step 48: nothing. In step 49: bodies that push each other. In step 50: a sky and a haze. In step 51: nothing. In step 53: the car (engine, gears, wheels, grip), the chase camera, and roads built from a middle line (`games/Roadworks/src/Roads`). Laps, computer drivers and buildings stay in the game until a second game needs them. csb has not been asked yet whether later games will use these parts.
+In step 47: bodies and looking along a line. In step 48: nothing. In step 49: bodies that push each other. In step 50: a sky and a haze. In step 51: nothing. In [step 53](#what-step-53-settled): the car (engine, gears, wheels, grip), the chase camera, and roads built from a middle line. Laps, computer drivers and scenery stay in the game until a second game needs them. csb has not been asked yet whether later games will use these parts.
 
 ### The music for the racing game
 
@@ -2177,7 +2180,7 @@ Step 47 built the driving on 2026-12-26. [The manual](../../games/Roadworks/docs
 - **Balls did not change.** The two recorded runs of Marble Run are the same in every digit.
 - **Gamepad triggers already gave a strength,** so nothing was added to the input. A test shows it now.
 
-**The car** (`src/Driving`, which knows nothing about the area, the camera or the keys)
+**The car** (first `src/Driving` in the game, and since [step 53](#what-step-53-settled) the library `Shvlchck.Cars`)
 
 - **A wheel is a look down from the car,** no thing of its own. Its spring is described by swings per second and by how quickly they calm down, so a change of the weight does not change how the car sits.
 - **A tire has one limit for steering, braking and driving together,** which grows with how hard the spring presses it down. Its grip rises with the slip, is best at 0.12, and falls to 85% in a slide.
@@ -2216,7 +2219,7 @@ Step 48 built three tracks, laps and the clock on 2026-12-26 and 2026-12-27. Cla
 | Ridge Road | 1,418 meters | 63 seconds | Hilly: 35 meters up and down again, with a stretch of gravel |
 | Old Town | 1,018 meters | 59 seconds | Tight corners between 37 buildings, with a stretch of cobbles |
 
-**Roads** (`src/Roads`, which knows nothing about cars, laps, this game or its files)
+**Roads** (first `src/Roads` in the game, and since [step 53](#what-step-53-settled) the library `Shvlchck.Roads`)
 
 - **A point is a corner between two straights, rounded with a part of a circle.** So a straight is exactly straight, a corner has the radius that the file says, and the place at any distance follows from a calculation. A curve through all points would swing where nobody expects it.
 - **Heights and widths change smoothly between the points and never go past them.** The top of a hill is where its point is.
@@ -2367,7 +2370,7 @@ That is with smooth edges, which the game now has. A screen with 60 pictures a s
 
 - `DriveEffects` has everything that moves only for the eye. `RoadworksGame` makes a new one with each drive and steps it after the cars.
 - `Track.Scenery` lists what stands beside the road. `Track` needs `scenery.json` and the `backdrop` of `look.json` too.
-- `src/Roads` is still free of the game. `Land` now gives the road, the fields, the walls and each building separately.
+- `Land` now gives the road, the fields, the walls and each building separately.
 - `art` is a second project of the game. The download has to be tried with it.
 
 **What only csb can say** is whether it looks good, above all the hero, and whether the speed can still be felt.
@@ -2415,7 +2418,7 @@ So the mixer did not change, and all other games sound as before. The reason is 
 - `GameFlow` knows which screen is shown, whether there is a drive (`HasDrive`) and whether it is a race. It has no window, car or sound. `RoadworksGame` starts drives when it asks for one.
 - `SoundPlayer` is made again when the files are read again, and stops its loops then. It gets each lap and the finish from `RoadworksGame`.
 - The settings have a line for the sounds only. The volume of the music is in the player's file already.
-- `EngineRevs`, `ChangingSound` and `HardestHits` need nothing of the race, but `CarSounds` does.
+- `EngineRevs` and `ChangingSound` need nothing of the race, but `CarSounds` does.
 
 **What only csb can say** is how the sounds sound, above all the engine after some minutes.
 
@@ -2429,6 +2432,52 @@ Step 52 gave the game its music on 2026-12-27. csb asked Claude to write the son
 - **After the finish the song ends with its outro,** and the engines go on behind the results. The title begins it again.
 - **Below the engine.** The song plays at half of its volume in a drive. By a rough calculation from the files, it is then about 6 decibels quieter than the player's engine at speed, and about as loud as it idles. Nobody has listened to it.
 - **A pause lowers the volume** and keeps the state.
+
+### What step 53 settled
+
+Step 53 moved the reusable parts of Roadworks into the engine on 2026-12-27, and released the game. [Cars and roads](../man/AI-Guide.md#cars-and-roads) in the guide builds a small driving game with them, and [a specialist file](../../.github/agents/SHVLCHCK-Driving.agent.md) has the rules for changing them.
+
+**Where they went**
+
+| Part | Place | Depends on |
+|---|---|---|
+| The car: wheels, springs, tires, engine, gears, brakes, steering and balance, and the hardest hits | `Shvlchck.Cars`, a new library | `Core` and `Physics` |
+| The camera behind something that turns | `Shvlchck.ChaseCameras`, a new library | `Core`, `Graphics` and `Physics` |
+| Roads and the land beside them from a line of points, places on a road, and gates across it | `Shvlchck.Roads`, a new library | `Core` |
+| Putting any camera somewhere and letting it look at a point (`Camera.LookFrom`) | `Shvlchck.Graphics` | |
+
+- **Three libraries and not one,** because a game can want each of them alone. A camera behind a boat needs no car, and a road can be made for people who walk. None of them knows another.
+- **Not in `Shvlchck.Graphics`:** the chase camera looks for walls with the physics, and a game without physics should not carry it.
+- **Not in `Shvlchck.Physics`:** a car only pushes a `Body`, so the marble game does not carry wheels and gears.
+- **Plain buildings and hills moved with the roads,** although the plan said that buildings stay. They are part of the same ground without a hole, and cannot be taken out of it. How they look stays in the game.
+- **The errors have numbers of their own:** `SHV12001` for a car whose numbers do not fit together, with its line and column, and `SHV13001` for a road that cannot be built.
+- **The schema of a car is in `schemas/`.** A road has none in the engine, because what else is in a track belongs to the game. `RoadPlan` can be the type of a property in a game's own file.
+
+**What changed for other games to use them**
+
+- **Names for a reader who knows only the guide.** `Push` of the car is now `Drive`, `TakeOver` is `ContinueFrom`, `Eye` of the camera is `Position`, `UseSettings` is `ChangeView`, `LandBuilder` is `RoadBuilder`, `Building` is `RoadBuilding`, and `HitKind.Car` is `HitKind.OtherBody`.
+- **`CarSettings.Load` reads and checks a car in one call.** Settings made in code are checked by the car itself, and a test compares its limits with those of the schema.
+- **`RoadBuilder.FindMistakes` lists all mistakes of a road,** so a game can add the name of its file. `Build` refuses a road that has any.
+- **`Land` answers questions that the game had to work out before:** where a named point is, what the road is made of at a distance, and which corners a building has.
+- **What makes no sense is refused where it comes in,** such as a throttle above 1 or a step of no time.
+- **What only the engine needs is internal,** such as the gearbox, the net of triangles and the search for holes.
+
+**What stayed in the game:** races, laps, computer drivers, scenery, effects, sounds, music, menus, all pictures, the models, and the camera of the title.
+
+**What these parts cannot do**
+
+- A car has four wheels, the front ones steer, and it changes gears by itself. No handbrake and no damage. Wheels stand only on surfaces that never move.
+- A road goes around once, without crossings, bridges, forks or loose ends, and does not lean in corners.
+- The camera does not see other cars.
+
+**Proof that nothing changed**
+
+- Eighteen runs of eleven games and test programs were played before and after the move, six of them of Roadworks on its test area and all three tracks. All state reports are the same, and so are 100 of 105 pictures. In five pictures of races, up to 43 pixels differ by 1 of 255 in a color. Two runs of the version from before differ in the same way, because the graphics card rounds a little differently each time.
+- The recorded runs of Roadworks, Marble Run, Spadework and Deep Sett are the same in every digit.
+
+**The download:** `Roadworks.exe` has 19.5 MB, and its zip 8.9 MB. The exported game was opened from an empty folder for a few seconds, without sound. Its window came up after less than a second and showed the title, loaded nothing from outside Windows, and closed 0.1 seconds after it was asked to. The licenses and the song are inside. The icon is a picture of the buggy, taken by a test with the shapes of the game, so it cannot get out of date without somebody noticing.
+
+**What only csb can say** is how the car feels, whether the computer drivers are fun, how the engines and the song sound together, whether the names are easy to understand, and on a Mac whether the exported game starts at all.
 
 ### Real streets, in a later game
 
@@ -2564,7 +2613,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [50. Draw the racing world](#step-50-draw-the-racing-world) | Done | Cars, the hero, scenery and sky | Opus 5.6 | high | three.js |
 | [51. Add racing menus and sounds](#step-51-add-racing-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | medium | NAudio |
 | [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Done | Music for menus, race and last lap | Sonnet 5.6 | low | |
-| [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Next | A download, and parts any game can use | Opus 5.6 | high | |
+| [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Done | A download, and parts any game can use | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -3886,6 +3935,8 @@ Move the car (games/Roadworks/src/Driving, with HardestHits), the chase camera (
 
 Done when the download starts on Windows. In your report, say what csb should try in it and on a Mac.
 ```
+
+**Result:** done on 2026-12-27. Three new libraries came from Roadworks, which plays as before and has a download for Windows. [What step 53 settled](#what-step-53-settled) has the decisions. The exported game was started for a few seconds only, nobody has driven or listened to it, and nothing was tried on a Mac.
 
 ### Not in a step yet
 

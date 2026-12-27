@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -122,6 +122,42 @@ public sealed class Camera
             field = value;
         }
     } = MathF.PI / 4f;
+
+    /// <summary>
+    /// Puts a camera with a perspective view somewhere, and lets it look at a point. It sets <see cref="Target"/>,
+    /// <see cref="ViewHeight"/> and <see cref="Rotation"/> for that.
+    /// </summary>
+    /// <remarks>
+    /// Set <see cref="FieldOfView"/> before it. Leave <see cref="MinimumViewWidth"/> at null, because it moves the camera back in a
+    /// narrow window. A flat view is not anywhere, so it only looks in the same direction.
+    /// </remarks>
+    /// <param name="position">Where the camera is.</param>
+    /// <param name="target">The point in the middle of the picture.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when both are the same place, or when a part of one is not an ordinary number.
+    /// </exception>
+    public void LookFrom(Vector3 position, Vector3 target)
+    {
+        NumberCheck.ThrowIfNotFinite(position, nameof(position));
+        NumberCheck.ThrowIfNotFinite(target, nameof(target));
+        Vector3 way = target - position;
+        float distance = way.Length();
+
+        if (distance < 0.000001f)
+        {
+            throw new ArgumentException($"The camera cannot be at its target {target}. Put one of them somewhere else.", nameof(target));
+        }
+
+        Vector3 direction = way / distance;
+
+        // Straight down, no side is ahead. Then the far side is at the top of the picture.
+        float around = direction is { X: 0f, Z: 0f } ? 0f : MathF.Atan2(-direction.X, -direction.Z);
+
+        // A camera is placed by its target and by how much it shows there. This height puts it at the position.
+        ViewHeight = 2f * distance * MathF.Tan(FieldOfView / 2f);
+        Target = target;
+        Rotation = Quaternion.CreateFromYawPitchRoll(around, MathF.Asin(Math.Clamp(direction.Y, -1f, 1f)), 0f);
+    }
 
     /// <summary>Finds where a point of the world is on the screen.</summary>
     /// <param name="position">The point in the world.</param>

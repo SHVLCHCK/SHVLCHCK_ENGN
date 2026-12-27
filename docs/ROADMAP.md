@@ -68,18 +68,13 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 50 | [The look of the racing game](../games/Roadworks/docs/manual.md#change-how-it-looks): buggies, the hero, scenery on three tracks and dust, and [a sky and a haze](man/AI-Guide.md#sky-and-haze) that any 3D game can use |
 | 51 | [Menus and sounds](../games/Roadworks/docs/manual.md) for the racing game: a title, car colors, results, best race times, a map, a speed dial, and engines that can be heard |
 | 52 | [Music](../games/Roadworks/docs/manual.md#music) for the racing game that follows the menus, the race and the last lap |
+| 53 | [Roadworks](../games/Roadworks/docs/manual.md) as a download, and [parts for games with cars](man/README.md#cars-and-roads) that any game can use: cars, a camera behind them, and roads from a few points |
 
 All of it was made and tried on Windows.
 
-## Next: a racing game
+## Next
 
-The next game is Roadworks, a 3D racing game with three courses of our own and no split screen. It can be played from the title to the results, with sounds and music. A download is missing.
-
-| Step | What it will give |
-|---|---|
-| 53 | A download, and more parts that any game can use |
-
-[The engine design](dev/Engine-Design.md#the-racing-game) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+All steps of the plan so far are done. The engine design [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 ## To revisit
 

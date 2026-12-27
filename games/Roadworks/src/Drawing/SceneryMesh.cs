@@ -4,10 +4,10 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Art;
 using Shvlchck.Games.Roadworks.Files;
-using Shvlchck.Games.Roadworks.Roads;
 using Shvlchck.Games.Roadworks.Scenery;
 using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
+using Shvlchck.Roads;
 
 namespace Shvlchck.Games.Roadworks.Drawing;
 
@@ -69,10 +69,7 @@ internal static class SceneryMesh
 
     private static HousePlace GetHousePlace(StandingBuilding building, RoadLine line)
     {
-        Vector2[] corners =
-        [
-            .. building.Corners.Select(corner => corner.ToFlat()).Select(corner => new Vector2((float)corner.X, (float)corner.Z)),
-        ];
+        Vector2[] corners = [.. building.Corners];
         Vector2 middle = corners.Aggregate(Vector2.Add) / corners.Length;
         Vector3 street = line.FindNearest(new Vector3(middle.X, 0f, middle.Y)).Place.Middle;
         return new HousePlace(corners, building.Bottom, building.Ground, building.Top, new Vector2(street.X, street.Z));

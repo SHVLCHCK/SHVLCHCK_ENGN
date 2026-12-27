@@ -1,10 +1,10 @@
 // 261227_code
 // 261227_documentation
+using Shvlchck.Cars;
 using Shvlchck.Core;
-using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
-using Shvlchck.Games.Roadworks.Roads;
 using Shvlchck.Games.Roadworks.Tracks;
+using Shvlchck.Roads;
 
 namespace Shvlchck.Games.Roadworks.Racing;
 
@@ -75,7 +75,7 @@ internal sealed class Racer(string name, Color color, bool isPlayer, Car car, Co
     /// <summary>Goes on where the same racer of another race is now.</summary>
     public void TakeOver(Racer other)
     {
-        Car.TakeOver(other.Car);
+        Car.ContinueFrom(other.Car);
         Laps.TakeOver(other.Laps);
         FinishSeconds = other.FinishSeconds;
         PutBackCount = other.PutBackCount;

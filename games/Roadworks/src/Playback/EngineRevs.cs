@@ -1,6 +1,6 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.Roadworks.Driving;
+using Shvlchck.Cars;
 using Shvlchck.Games.Roadworks.Files;
 
 namespace Shvlchck.Games.Roadworks.Playback;
@@ -10,7 +10,7 @@ namespace Shvlchck.Games.Roadworks.Playback;
 /// </summary>
 /// <param name="settings">How the engine sounds.</param>
 /// <param name="gears">The gears of the car.</param>
-internal sealed class EngineRevs(EngineSounds settings, EngineSettings gears)
+internal sealed class EngineRevs(EngineSounds settings, CarEngineSettings gears)
 {
     /// <summary>From 0 for an engine that stands still to 1 for the top speed of a gear.</summary>
     public float Revs { get; private set; } = settings.IdleRevs;
