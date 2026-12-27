@@ -61,4 +61,5 @@ internal sealed class BattleMap
 /// <param name="Steps">How many steps it takes to enter it, or <see cref="GridWays.Closed"/>.</param>
 /// <param name="Hides">True when nobody can see or throw past it.</param>
 /// <param name="IsSoft">True when it can be dug up.</param>
-internal sealed record GroundKind(string Key, string Name, int Steps, bool Hides = false, bool IsSoft = false);
+/// <param name="IsGrain">True for the sacks of grain that raiders want.</param>
+internal sealed record GroundKind(string Key, string Name, int Steps, bool Hides = false, bool IsSoft = false, bool IsGrain = false);

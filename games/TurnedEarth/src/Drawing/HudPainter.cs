@@ -20,8 +20,7 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
     {
         Commander commander = desk.Commander;
         SideView view = commander.View;
-        DrawPanel(frame, hud.Turn, OfferText.Fill(
-            hud.Turn.Text, ("side", view.Turn == Side.Villagers ? hud.Texts.Villagers : hud.Texts.Raiders), ("round", view.Round)));
+        DrawPanel(frame, hud.Turn, DescribeTurn(hud, view, desk.Title, desk.Goal));
         DrawPanel(frame, hud.Offer, OfferText.Fill(hud.Offer.Text, ("text", desk.DescribeNow(hud.Texts))));
 
         if (desk.IsHistoryShown)
@@ -52,6 +51,22 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
                 : OfferText.Fill(button.Text, ("special", GetSpecialName(commander)));
             DrawButton(frame, button, text, isPointed: action == desk.PointedButton, isUseful: IsUseful(desk, action));
         }
+    }
+
+    /// <summary>Says whose turn it is, and in a battle with a goal what it is and how many rounds are left.</summary>
+    public static string DescribeTurn(HudFile hud, SideView view, string title, GoalEntry? goal)
+    {
+        string side = view.Turn == Side.Villagers ? hud.Texts.Villagers : hud.Texts.Raiders;
+
+        if (goal is null || view.Goal is not BattleGoal rules)
+        {
+            return OfferText.Fill(hud.Turn.Text, ("side", side), ("round", view.Round));
+        }
+
+        string goalText = OfferText.Fill(goal.Text, ("holes", rules.HoleCount - view.ClosedHoles), ("sacks", view.GrainLeft));
+        return OfferText.Fill(
+            hud.Texts.GoalPanel,
+            ("title", title), ("side", side), ("round", Math.Min(view.Round, rules.LastRound)), ("last", rules.LastRound), ("goal", goalText));
     }
 
     /// <summary>Draws a message to whoever changes the data files.</summary>

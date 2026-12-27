@@ -28,13 +28,16 @@ internal enum Question
 
     /// <summary>What will come of what the badger has announced, and who stands in its stink cloud?</summary>
     Badger,
+
+    /// <summary>Who has won, and what of the goal of the battle is reached: the grain and the holes.</summary>
+    Goal,
 }
 
 /// <summary>The answers to all questions about a situation. The sum of them says how good it is.</summary>
 internal readonly record struct Judgment(
-    int Standing, int Hearts, int MissedTurns, int OwnDanger, int TheirDanger, int WayToGoal, int Together, int Badger)
+    int Standing, int Hearts, int MissedTurns, int OwnDanger, int TheirDanger, int WayToGoal, int Together, int Badger, int Goal)
 {
-    public int Total => Standing + Hearts + MissedTurns + OwnDanger + TheirDanger + WayToGoal + Together + Badger;
+    public int Total => Standing + Hearts + MissedTurns + OwnDanger + TheirDanger + WayToGoal + Together + Badger + Goal;
 
     public int this[Question question] => question switch
     {
@@ -46,6 +49,7 @@ internal readonly record struct Judgment(
         Question.WayToGoal => WayToGoal,
         Question.Together => Together,
         Question.Badger => Badger,
+        Question.Goal => Goal,
         _ => throw new ArgumentOutOfRangeException(nameof(question), question, "There is no such question."),
     };
 
@@ -60,6 +64,7 @@ internal readonly record struct Judgment(
             judgment.TheirDanger - other.TheirDanger,
             judgment.WayToGoal - other.WayToGoal,
             judgment.Together - other.Together,
-            judgment.Badger - other.Badger);
+            judgment.Badger - other.Badger,
+            judgment.Goal - other.Goal);
     }
 }

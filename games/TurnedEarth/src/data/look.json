@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/look.schema.json",
-  "formatVersion": 3,
+  "formatVersion": 4,
   "picture": "art/parts.png",
   "roundPart": { "x": 4, "y": 4, "width": 120, "height": 120 },
   "squarePart": { "x": 132, "y": 4, "width": 120, "height": 120 },
@@ -12,9 +12,11 @@
     "grass": "#5a7f4c",
     "field": "#8a7a35",
     "rough": "#6b6a4a",
+    "earth": "#6a5138",
     "water": "#2f5f8f",
     "wall": "#3b3a42",
-    "tree": "#24452c"
+    "tree": "#24452c",
+    "grain": "#c99a3c"
   },
   "pieces": {
     "heroine": { "color": "#ffd257", "letters": "H" },
@@ -39,7 +41,8 @@
     "holeEdge": "#7d6a58",
     "holeBottom": "#0c0a0c",
     "holeClosed": "#6e5a44",
-    "arrivalColor": "#ff7a66"
+    "arrivalColor": "#ff7a66",
+    "moundSize": 2.6
   },
   "figure": {
     "shapeSize": 0.7,

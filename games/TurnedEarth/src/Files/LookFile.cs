@@ -12,7 +12,7 @@ internal sealed record LookFile
     public const string FileName = "look.json";
 
     public static DataFormat<LookFile> Format { get; } = new(
-        "look", version: 3, "The shapes and colors of the battles.", TurnedEarthJson.Default.LookFile);
+        "look", version: 4, "The shapes and colors of the battles.", TurnedEarthJson.Default.LookFile);
 
     [DataValue("The picture that holds the shapes. They are gray or white, and get their color here.", FileExtension = ".png")]
     public required string Picture { get; init; }
@@ -93,6 +93,9 @@ internal sealed record EarthLook
 
     [DataValue("The color of the letters of whoever comes out of a hole next.")]
     public required Color ArrivalColor { get; init; }
+
+    [DataValue("How wide the mound is that moves away after a battle, in tiles.", Minimum = 0.5f, Maximum = 10)]
+    public required float MoundSize { get; init; }
 }
 
 /// <summary>How somebody is drawn. Sizes are shares of the tiles that they stand on.</summary>

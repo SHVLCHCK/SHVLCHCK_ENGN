@@ -58,5 +58,11 @@ internal sealed record DoneEndOfTurn(SeenPiece? WhoClimbsOut, bool LeavesCloud, 
 {
     public static DoneEndOfTurn Nothing { get; } = new(null, LeavesCloud: false, []);
 
-    public bool IsAnything => WhoClimbsOut is not null || InCloud.Count > 0;
+    /// <summary>How many sacks of grain the raiders took. Both sides know how much grain there is.</summary>
+    public int SacksTaken { get; init; }
+
+    /// <summary>How many sacks of grain are left afterwards.</summary>
+    public int SacksLeft { get; init; }
+
+    public bool IsAnything => WhoClimbsOut is not null || InCloud.Count > 0 || SacksTaken > 0;
 }

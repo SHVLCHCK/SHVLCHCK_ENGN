@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 4
+      "const": 5
     },
     "font": {
       "description": "The font.",
@@ -824,6 +824,10 @@
           "description": "The name of the raiders' side.",
           "type": "string"
         },
+        "goalPanel": {
+          "description": "The panel that says whose turn it is, in a battle with a goal. {title} is the name of the battle, {side} the side, {round} the round, {last} the last round, and {goal} the text of the goal.",
+          "type": "string"
+        },
         "chooseSomebody": {
           "description": "Nobody is chosen, and there is nothing to choose at this tile.",
           "type": "string"
@@ -968,6 +972,10 @@
           "description": "What the panels say about tiles and about what is wrong with somebody.",
           "type": "object",
           "properties": {
+            "grain": {
+              "description": "The panel about the tile says this for sacks of grain.",
+              "type": "string"
+            },
             "noSpecial": {
               "description": "What {special} is when somebody has none, or when nobody is chosen.",
               "type": "string"
@@ -1066,6 +1074,7 @@
             }
           },
           "required": [
+            "grain",
             "noSpecial",
             "specialWithUses",
             "specialLater",
@@ -1152,6 +1161,10 @@
             "fasterHint": {
               "description": "How the player makes everything go faster.",
               "type": "string"
+            },
+            "grainTaken": {
+              "description": "Raiders took sacks of grain at the end of their turn. {sacks} is how many, and {left} how many are left.",
+              "type": "string"
             }
           },
           "required": [
@@ -1168,7 +1181,8 @@
             "isHelped",
             "nothingSeen",
             "skip",
-            "fasterHint"
+            "fasterHint",
+            "grainTaken"
           ],
           "additionalProperties": false
         },
@@ -1289,6 +1303,7 @@
       "required": [
         "villagers",
         "raiders",
+        "goalPanel",
         "chooseSomebody",
         "chooseTile",
         "nothingLeft",

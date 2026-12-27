@@ -29,6 +29,8 @@ internal static class BattleReport
         state.Add("round", battle.Round);
         state.Add("turn", battle.Turn);
         state.Add("winner", battle.Winner?.ToString().ToLowerInvariant());
+        state.Add("end", battle.End);
+        AddGoal(state, desk);
         state.AddList("pieces", Enumerable.Range(0, battle.PieceCount), (group, piece) => AddPiece(group, commander, piece, commands, texts.States));
         state.AddList("holes", battle.Setup.Holes, (group, hole) => AddHole(group, battle, hole));
         AddBadger(state, battle, texts);
@@ -48,6 +50,24 @@ internal static class BattleReport
         state.AddList(
             "happened", WatchingText.ListHappened(commander.Happened, texts), (group, line) => group.Add("text", line));
         AddComputer(state.AddGroup("computer"), desk);
+    }
+
+    /// <summary>Tells what the battle is about. A battle without a goal has nothing of this.</summary>
+    private static void AddGoal(GameState state, BattleDesk desk)
+    {
+        Battle battle = desk.Commander.Battle;
+
+        if (battle.Setup.Goal is not BattleGoal goal)
+        {
+            return;
+        }
+
+        GameState group = state.AddGroup("goal");
+        group.Add("title", desk.Title);
+        group.Add("kind", goal.Kind);
+        group.Add("lastRound", goal.LastRound);
+        group.Add("holesOpen", goal.HoleCount - desk.Commander.View.ClosedHoles);
+        group.Add("sacks", battle.GrainLeft);
     }
 
     /// <summary>Tells how the computer thinks. Its best plans come with the reasons for the score of each.</summary>

@@ -2,6 +2,7 @@
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 
 namespace Shvlchck.Games.TurnedEarth.Files;
@@ -15,12 +16,21 @@ internal static class BattleReader
     /// <param name="pieces">What everybody but the badger can do.</param>
     /// <param name="badger">What the badger can do.</param>
     /// <param name="grounds">The kinds of ground.</param>
+    /// <param name="level">The level of the computer, which decides who is there.</param>
     /// <exception cref="ShvlchckException">Thrown when the battle is impossible. The message lists all mistakes.</exception>
-    public static BattleSetup Read(string fileName, BattleFile file, PiecesFile pieces, BadgerFile badger, GroundFile grounds)
+    public static BattleSetup Read(
+        string fileName, BattleFile file, PiecesFile pieces, BadgerFile badger, GroundFile grounds,
+        ComputerLevel level = ComputerLevel.Normal)
     {
         Dictionary<string, PieceKind> kinds = pieces.Pieces.ToDictionary(piece => piece.Key, piece => piece.Value.ToKind(piece.Key));
         kinds.Add(BadgerFile.Key, badger.ToKind());
-        List<string> mistakes = [.. FindMistakesInLegend(file, kinds.Keys, grounds), .. FindMistakesInRows(file), .. FindMistakesInHoles(file, kinds.Keys)];
+        List<string> mistakes =
+        [
+            .. FindMistakesInLegend(file, kinds.Keys, grounds),
+            .. FindMistakesInRows(file),
+            .. FindMistakesInHoles(file, kinds.Keys),
+            .. FindMistakesInGoal(file, kinds.Keys, grounds),
+        ];
 
         if (HasBadger(file) && !HasHole(file) && badger.Stages.Any(stage => stage.Calls is { Count: > 0 }))
         {
@@ -32,12 +42,19 @@ internal static class BattleReader
             Dictionary<string, GridPlace> holes = ReadHoles(file);
             BattleNumbers numbers = new(
                 pieces.HeartsForPushAgainst, pieces.HeartsForDaze, pieces.TurnsDazed, pieces.TurnsHeld, grounds.HeapSteps);
-            BattleSetup setup = new(ReadMap(file, grounds), GiveNames(ReadPieces(file, kinds, badger, holes)), numbers)
+            BattleMap map = ReadMap(file, grounds);
+            BattleSetup setup = new(map, GiveNames(ReadPieces(file, kinds, badger, holes, level)), numbers)
             {
                 Holes = [.. holes.Values],
                 HasHiddenAreas = file.HidesAreas,
+                Goal = ReadGoal(file, map, holes.Count),
             };
             mistakes.AddRange(setup.FindMistakes());
+
+            if (mistakes.Count == 0)
+            {
+                mistakes.AddRange(BattleChecks.FindMistakes(setup, file, level));
+            }
 
             if (mistakes.Count == 0)
             {
@@ -46,6 +63,51 @@ internal static class BattleReader
         }
 
         throw DataMistake.In(fileName, mistakes);
+    }
+
+    private static IEnumerable<string> FindMistakesInGoal(BattleFile file, ICollection<string> pieces, GroundFile grounds)
+    {
+        if (file.Goal is not GoalEntry goal)
+        {
+            yield break;
+        }
+
+        if (goal.Protects is string protects && !pieces.Contains(protects))
+        {
+            yield return $"'goal' protects somebody unknown: {DataMistake.DescribeUnknown("piece", protects, pieces)}";
+        }
+
+        bool hasGrain = file.Legend.Values.Any(tile => grounds.Grounds.TryGetValue(tile.Ground, out GroundEntry? ground) && ground.IsGrain == true);
+
+        if (goal.Kind == GoalKind.KeepTheGrain && (goal.Sacks is null || !hasGrain || !HasHole(file)))
+        {
+            yield return "A 'goal' of keepTheGrain needs 'sacks', tiles of grain on the map and holes.";
+        }
+    }
+
+    private static BattleGoal? ReadGoal(BattleFile file, BattleMap map, int holeCount)
+    {
+        return file.Goal is not GoalEntry goal
+            ? null
+            : new BattleGoal(goal.Kind, goal.LastRound)
+            {
+                Protects = goal.Protects,
+                Sacks = goal.Kind == GoalKind.KeepTheGrain ? goal.Sacks ?? 0 : 0,
+                Grain =
+                [
+                    .. from row in Enumerable.Range(0, map.Rows)
+                       from column in Enumerable.Range(0, map.Columns)
+                       let tile = new GridPlace(column, row)
+                       where map.GetGround(tile).IsGrain
+                       select tile,
+                ],
+                HoleCount = goal.Kind == GoalKind.KeepTheGrain ? holeCount : 0,
+            };
+    }
+
+    private static bool IsOnLevel(IReadOnlyList<ComputerLevel>? levels, ComputerLevel level)
+    {
+        return levels is null || levels.Contains(level);
     }
 
     private static bool HasBadger(BattleFile file)
@@ -181,19 +243,19 @@ internal static class BattleReader
     /// Lists everybody in the order in which one reads the drawing, and then whoever comes later. The villagers are first.
     /// </summary>
     private static List<BattlePiece> ReadPieces(
-        BattleFile file, Dictionary<string, PieceKind> kinds, BadgerFile badger, Dictionary<string, GridPlace> holes)
+        BattleFile file, Dictionary<string, PieceKind> kinds, BadgerFile badger, Dictionary<string, GridPlace> holes, ComputerLevel level)
     {
         List<BattlePiece> found = [];
 
         foreach ((GridPlace place, BattleTileEntry tile) in ReadTiles(file))
         {
-            if (tile is { Piece: string key, Side: Side side })
+            if (tile is { Piece: string key, Side: Side side } && IsOnLevel(tile.Levels, level))
             {
                 found.Add(new BattlePiece(kinds[key].Name, kinds[key], side, place));
             }
         }
 
-        foreach (ArrivalEntry arrival in file.Arrivals ?? [])
+        foreach (ArrivalEntry arrival in (file.Arrivals ?? []).Where(arrival => IsOnLevel(arrival.Levels, level)))
         {
             PieceKind kind = kinds[arrival.Piece];
             found.Add(new BattlePiece(kind.Name, kind, arrival.Side, holes[arrival.Hole], arrival.Round));

@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 2
+      "const": 3
     },
     "style": {
       "description": "The sizes and colors that all menus share.",
@@ -226,7 +226,7 @@
       "additionalProperties": false
     },
     "paused": {
-      "description": "The pause menu. {level} in its note is replaced by how well the computer plays now.",
+      "description": "The pause menu. In its note, {battle} is replaced by the name of the battle, and {level} by how well the computer plays now.",
       "type": "object",
       "properties": {
         "heading": {
@@ -266,7 +266,8 @@
                   "beginAgain",
                   "changeLevel",
                   "licenses",
-                  "quit"
+                  "quit",
+                  "nextBattle"
                 ]
               },
               "setting": {
@@ -329,7 +330,7 @@
       "additionalProperties": false
     },
     "villagersWon": {
-      "description": "The screen after a battle that the villagers won. {rounds} in its note is replaced by the number of rounds.",
+      "description": "The screen after a battle that the villagers won. In its note, {reason} is replaced by why, and {rounds} by the number of rounds.",
       "type": "object",
       "properties": {
         "heading": {
@@ -369,7 +370,8 @@
                   "beginAgain",
                   "changeLevel",
                   "licenses",
-                  "quit"
+                  "quit",
+                  "nextBattle"
                 ]
               },
               "setting": {
@@ -408,7 +410,7 @@
       "additionalProperties": false
     },
     "raidersWon": {
-      "description": "The screen after a battle that the raiders won. {rounds} in its note is replaced by the number of rounds.",
+      "description": "The screen after a battle that the raiders won. In its note, {reason} is replaced by why, and {rounds} by the number of rounds.",
       "type": "object",
       "properties": {
         "heading": {
@@ -448,7 +450,8 @@
                   "beginAgain",
                   "changeLevel",
                   "licenses",
-                  "quit"
+                  "quit",
+                  "nextBattle"
                 ]
               },
               "setting": {
@@ -485,6 +488,54 @@
         "itemsTop"
       ],
       "additionalProperties": false
+    },
+    "endings": {
+      "description": "Why a battle is over, for {reason}.",
+      "type": "object",
+      "properties": {
+        "raidersDrivenOff": {
+          "description": "No raider is left.",
+          "type": "string"
+        },
+        "villagersGone": {
+          "description": "No villager is left.",
+          "type": "string"
+        },
+        "protectedIsOut": {
+          "description": "Somebody is out who had to stay. {who} is their name.",
+          "type": "string"
+        },
+        "roundsRanOut": {
+          "description": "The last round is over. {last} is its number.",
+          "type": "string"
+        },
+        "holesClosed": {
+          "description": "Every hole is closed.",
+          "type": "string"
+        },
+        "grainKept": {
+          "description": "The grain has lasted until the last round. {last} is its number.",
+          "type": "string"
+        },
+        "grainGone": {
+          "description": "The grain is gone.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "raidersDrivenOff",
+        "villagersGone",
+        "protectedIsOut",
+        "roundsRanOut",
+        "holesClosed",
+        "grainKept",
+        "grainGone"
+      ],
+      "additionalProperties": false
+    },
+    "levelAfterBeginning": {
+      "description": "Told at the top after the level of the computer was changed in the middle of a battle.",
+      "type": "string"
     },
     "playerFiles": {
       "description": "What the menus say when the player's settings are damaged or cannot be saved.",
@@ -545,6 +596,8 @@
     "levels",
     "villagersWon",
     "raidersWon",
+    "endings",
+    "levelAfterBeginning",
     "playerFiles"
   ],
   "additionalProperties": false

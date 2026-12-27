@@ -77,6 +77,12 @@ internal sealed class BattleDesk
 
     public Commander Commander { get; }
 
+    /// <summary>The name of the battle.</summary>
+    public string Title => files.Title;
+
+    /// <summary>What the player reads about the goal, or null in a battle without one.</summary>
+    public GoalEntry? Goal => files.Goal;
+
     /// <summary>Who leads the raiders, or null when a person leads both sides.</summary>
     public ComputerPlayer? Computer { get; private set; }
 

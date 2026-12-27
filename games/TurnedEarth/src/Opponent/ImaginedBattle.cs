@@ -26,6 +26,7 @@ internal sealed class ImaginedBattle
         {
             Holes = [.. AllTiles(view).Where(tile => view.GetTile(tile).Hole != HoleKind.None)],
             HasHiddenAreas = view.HasHiddenAreas,
+            Goal = view.Goal,
 
             // Where everything is visible, nobody can be hidden but in a hole, and a hole shows nobody before the round comes.
             SideWithHiddenPeople = view.Side.GetOther(),

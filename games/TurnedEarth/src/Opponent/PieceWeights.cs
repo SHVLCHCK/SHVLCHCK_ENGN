@@ -13,6 +13,17 @@ namespace Shvlchck.Games.TurnedEarth.Opponent;
 /// <param name="FriendNear">What it is worth to have a friend near.</param>
 internal sealed record PieceWeights(int Standing, int Heart, int MissedTurn, int CautionPercent, int StepToGoal, int FriendNear);
 
+/// <summary>How important the goal of a battle is.</summary>
+/// <param name="Won">What it is worth that the battle is won.</param>
+/// <param name="Sack">What it costs the villagers that a sack of grain is gone, and what it is worth to the raiders.</param>
+/// <param name="HoleClosed">What it is worth to the villagers that a hole is closed.</param>
+/// <param name="StepToGrain">What each step costs that a raider is from the grain.</param>
+/// <param name="StepToHole">What each step costs that whoever digs is from the next open hole.</param>
+internal sealed record GoalWeights(int Won, int Sack, int HoleClosed, int StepToGrain, int StepToHole)
+{
+    public static GoalWeights None { get; } = new(0, 0, 0, 0, 0);
+}
+
 /// <summary>How the computer judges a situation.</summary>
 /// <param name="AttackPercent">
 /// How much the others count, in percent, compared with the own side. With 100 an even exchange of blows is worth nothing, so both
@@ -38,6 +49,9 @@ internal sealed record JudgeSettings(
     int CautionLostEachRound,
     IReadOnlyDictionary<string, PieceWeights> Pieces)
 {
+    /// <summary>How important the goal of a battle is. A test without goals needs none.</summary>
+    public GoalWeights Goal { get; init; } = GoalWeights.None;
+
     /// <summary>Says how much of their caution everybody of a side still has in a round, in percent.</summary>
     public int GetCautionLeft(int round)
     {

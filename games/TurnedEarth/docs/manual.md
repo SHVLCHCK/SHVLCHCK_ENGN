@@ -4,7 +4,7 @@
 
 </div>
 
-A small turn-based strategy game that is not finished yet. So far there is one small battle by night in plain colored shapes, and you lead the villagers against the raiders of the computer. F8 begins a test battle against [the giant honey badger](#the-giant-honey-badger). There is no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
+A small turn-based strategy game that is not finished yet. So far there are [three battles](#the-three-battles) in plain colored shapes, and you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). There is no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
 
 ## Start the game
 
@@ -38,7 +38,19 @@ The game is made for the mouse, and the keyboard and a gamepad can do everything
 | Show the best three plans of the computer | | F7 | |
 | Begin the battle against the badger, or leave it again | | F8 | |
 
-The game also pauses when you switch to another window. The pause menu can begin the battle again, change how well the computer plays, switch to full screen and show the licenses. F5, F6, F7 and F8 are for making the game and do nothing in an exported one. F7 also tells what is hidden.
+The game also pauses when you switch to another window. The pause menu can begin the battle again, change how well the computer plays, switch to full screen, go to the next battle and show the licenses. F5, F6, F7 and F8 are for making the game and do nothing in an exported one. F7 also tells what is hidden.
+
+## The three battles
+
+The game begins with the orchard. After a victory, **Next battle** goes on, and the pause menu can do that at any time. The panel at the upper left says what the goal is and which round it is. **A battle is lost when the heroine is out**, when it is not done after its last round, or when all villagers are out.
+
+| Battle | What it is like | How you win | Rounds |
+|---|---|---|---|
+| The orchard | By day, everything visible. The heroine, the smith and the beekeeper | Drive off all raiders | 15 |
+| The mill | By night. The baker joins. Raiders climb out of three holes and want the grain | Fill all three holes with earth, or keep some grain until the end | 10 |
+| The burrow | Narrow, dark ways into the large den. The grandmother joins | Drive off the badger. Its raiders then run too | 18 |
+
+**Grain.** A raider that ends its turn beside the sacks takes one, unless it is dazed, stuck or came unseen. There are eight sacks, and both sides know where they are.
 
 ## A turn
 
@@ -61,7 +73,7 @@ The computer thinks for a moment and then plays its whole turn. The view goes to
 - **A list of what happened** opens afterwards. It goes away as soon as you choose something, and H brings it back.
 - **You see only what your villagers see.** Whoever comes out of the dark appears on the first tile that you see. Nothing tells you what happens in the dark, and the computer thinks for the same time in every turn of a battle with hidden areas.
 
-The pause menu has three levels. They change only how much the computer compares:
+The pause menu has three levels. They change who comes and how much the computer compares, never the rules:
 
 | Level | What it does |
 |---|---|
@@ -147,12 +159,11 @@ All numbers, texts and colors are in `games/TurnedEarth/src/data`. Change a file
 |---|---|
 | `pieces.json` | Hearts, steps, sight, strikes and specials of everybody, what a push against something costs, and how long somebody is dazed or stuck |
 | `ground.json` | How many steps each kind of ground and a heap take, what hides, and what can be dug up |
-| `battles/test-night.json` | The map as a drawing made of text, who stands where, the holes, and who comes out of them in which round. To move somebody, move their letter. `hidesAreas` turns hidden areas on and off |
-| `battles/test-map.json` | A smaller battle by day |
-| `battles/test-den.json` | The battle against the badger. Whoever it calls comes out of its holes |
+| `battles/orchard.json`, `battles/mill.json`, `battles/burrow.json` | The three battles. `rows` is the map as a drawing made of text, and `legend` says what each letter is. **To move a raider, move its letter in `rows`.** `goal` has the goal, the last round and the sacks, `arrivals` says who comes out of which hole in which round, `levels` leaves somebody or something out on a level, and `hidesAreas` turns hidden areas on and off |
+| `battles/test-night.json`, `battles/test-map.json`, `battles/test-den.json` | Small maps for tests |
 | `badger.json` | Everything about the badger: its hearts, how far it goes, what it takes, when it gets angrier, whom it calls, its cloud, and how the computer chooses for it |
 | `battles/test-mirror.json`, `battles/test-orchard.json` | The two battles by day on which [the balance](balance.md) is measured |
-| `battles.json` | Which battle is played, and which one F8 begins |
+| `battles.json` | The battles in their order, and which one F8 begins |
 | `pointing.json` | What needs a second click, and how fast the chosen tile moves with the keys |
 | `camera.json` | How much of the map is visible, and how fast the view moves |
 | `look.json` | Colors, letters and sizes of everything on the map |

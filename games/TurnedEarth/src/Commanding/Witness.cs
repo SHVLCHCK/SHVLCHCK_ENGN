@@ -21,7 +21,8 @@ internal static class Witness
         BlowResult? blow = command.Kind == CommandKind.Strike
             ? Blows.Foresee(battle, command.Piece, battle.GetPiece(command.Piece).Place, command.Target)
             : null;
-        DoneEndOfTurn endOfTurn = battle.Setup.Badger == Battle.Nobody ? DoneEndOfTurn.Nothing : DescribeEndOfTurn(battle, rules, command, side);
+        bool canEndOfTurnMatter = battle.Setup.Badger != Battle.Nobody || battle.Setup.Goal is { Kind: GoalKind.KeepTheGrain };
+        DoneEndOfTurn endOfTurn = canEndOfTurnMatter ? DescribeEndOfTurn(battle, rules, command, side) : DoneEndOfTurn.Nothing;
 
         if (command.Piece == Battle.Nobody)
         {
@@ -100,8 +101,15 @@ internal static class Witness
                select (seen.Value, lost),
         ];
         int badger = battle.Setup.Badger;
-        bool climbsOut = before.GetPiece(badger).IsStuck && !after.GetPiece(badger).IsStuck && !after.GetPiece(badger).IsOut;
-        return new DoneEndOfTurn(climbsOut ? SideView.Describe(before, badger, side) : null, climbsOut && after.Cloud != before.Cloud, inCloud);
+        bool climbsOut = badger != Battle.Nobody
+            && before.GetPiece(badger).IsStuck
+            && !after.GetPiece(badger).IsStuck
+            && !after.GetPiece(badger).IsOut;
+        return new DoneEndOfTurn(climbsOut ? SideView.Describe(before, badger, side) : null, climbsOut && after.Cloud != before.Cloud, inCloud)
+        {
+            SacksTaken = before.GrainLeft - after.GrainLeft,
+            SacksLeft = after.GrainLeft,
+        };
     }
 
     private static SeenPiece? DescribeIfSeen(Battle battle, int piece, Side side)

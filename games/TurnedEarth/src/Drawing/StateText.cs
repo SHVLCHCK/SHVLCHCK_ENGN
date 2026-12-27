@@ -92,6 +92,11 @@ internal static class StateText
         SideView view = commander.View;
         SeenTile tile = view.GetTile(place);
 
+        if (tile.Ground is { IsGrain: true })
+        {
+            yield return texts.Grain;
+        }
+
         if (tile.Earth == Earth.Ditch)
         {
             yield return texts.InDitch;

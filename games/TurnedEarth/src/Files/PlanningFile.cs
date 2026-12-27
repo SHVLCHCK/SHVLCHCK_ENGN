@@ -12,7 +12,7 @@ internal sealed record PlanningFile
     public const string FileName = "planning.json";
 
     public static DataFormat<PlanningFile> Format { get; } = new(
-        "planning", version: 2, "How the computer plans its turns.", TurnedEarthJson.Default.PlanningFile);
+        "planning", version: 3, "How the computer plans its turns.", TurnedEarthJson.Default.PlanningFile);
 
     [DataValue("How well the computer plays when the game starts. The player can change it in the pause menu.")]
     public required ComputerLevel Level { get; init; }
@@ -60,6 +60,9 @@ internal sealed record PlanningFile
             + "because the computer imagines what they answer.")]
     public required IReadOnlyDictionary<string, WeightsEntry> Pieces { get; init; }
 
+    [DataValue("What is important about the goal of a battle, for whichever side plans.")]
+    public required GoalWeightsEntry Goals { get; init; }
+
     public JudgeSettings ToJudgeSettings()
     {
         return new JudgeSettings(
@@ -69,7 +72,10 @@ internal sealed record PlanningFile
             NearSteps,
             PatientRounds,
             CautionLostEachRound,
-            Pieces.ToDictionary(entry => entry.Key, entry => entry.Value.ToWeights()));
+            Pieces.ToDictionary(entry => entry.Key, entry => entry.Value.ToWeights()))
+        {
+            Goal = new GoalWeights(Goals.Won, Goals.Sack, Goals.HoleClosed, Goals.StepToGrain, Goals.StepToHole),
+        };
     }
 
     /// <summary>Gives how much the computer compares on a level.</summary>
@@ -85,6 +91,25 @@ internal sealed record PlanningFile
 
         return new PlannerSettings(entry.PlansKept, entry.PlansAnswered, entry.AnswersKept, entry.MostSituations, AlmostEqual);
     }
+}
+
+/// <summary>What is important about the goal of a battle.</summary>
+internal sealed record GoalWeightsEntry
+{
+    [DataValue("What it is worth that the battle is won.", Minimum = 0, Maximum = 100_000)]
+    public required int Won { get; init; }
+
+    [DataValue("What a sack of grain that is gone costs the villagers, and is worth to the raiders.", Minimum = 0, Maximum = 10_000)]
+    public required int Sack { get; init; }
+
+    [DataValue("What a closed hole is worth to the villagers.", Minimum = 0, Maximum = 10_000)]
+    public required int HoleClosed { get; init; }
+
+    [DataValue("What each step costs that a raider is from the grain.", Minimum = 0, Maximum = 10_000)]
+    public required int StepToGrain { get; init; }
+
+    [DataValue("What each step costs that whoever digs is from the next open hole.", Minimum = 0, Maximum = 10_000)]
+    public required int StepToHole { get; init; }
 }
 
 /// <summary>The three levels.</summary>

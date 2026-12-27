@@ -41,6 +41,10 @@
           "isSoft": {
             "description": "True when such a tile can be dug up.",
             "type": "boolean"
+          },
+          "isGrain": {
+            "description": "True for sacks of grain. A raider that ends its turn beside them takes one, in a battle whose goal is to keep the grain.",
+            "type": "boolean"
           }
         },
         "required": [

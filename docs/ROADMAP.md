@@ -74,6 +74,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 56 | A [computer opponent](../games/TurnedEarth/docs/manual.md#the-raiders-turn) that plans ahead, on three levels, in the strategy game |
 | 57 | A program that plays [thousands of battles](../games/TurnedEarth/docs/balance.md) of the strategy game against itself, and new numbers for its people |
 | 58 | The [giant honey badger](../games/TurnedEarth/docs/manual.md#the-giant-honey-badger) in the strategy game, on a test map |
+| 59 | The [three battles](../games/TurnedEarth/docs/manual.md#the-three-battles) of the strategy game, on three levels |
 
 All of it was made and tried on Windows.
 
@@ -83,7 +84,6 @@ The next game is Turned Earth, a small turn-based strategy game in the world of 
 
 | Step | What it will give |
 |---|---|
-| 59 | Three battles to win, on three levels of difficulty |
 | 60 | Pixel art |
 | 60b | Lamps, glow and color moods in the engine, first for a battle by night |
 | 60c | Particles for every game, and a view that shakes |

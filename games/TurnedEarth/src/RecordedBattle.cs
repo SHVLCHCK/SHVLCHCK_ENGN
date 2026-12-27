@@ -8,4 +8,8 @@ namespace Shvlchck.Games.TurnedEarth;
 /// <param name="Setup">What it began with.</param>
 /// <param name="Commands">Everything that both sides did.</param>
 /// <param name="EndText">What the player reads when it is over and nobody has won.</param>
-internal sealed record RecordedBattle(BattleSetup Setup, IReadOnlyList<BattleCommand> Commands, string EndText);
+internal sealed record RecordedBattle(BattleSetup Setup, IReadOnlyList<BattleCommand> Commands, string EndText)
+{
+    /// <summary>The file that the battle began with, for its name and goal, or null for the first battle of the game.</summary>
+    public string? BattleFile { get; init; }
+}

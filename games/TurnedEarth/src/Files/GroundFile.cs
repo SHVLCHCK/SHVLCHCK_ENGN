@@ -39,8 +39,11 @@ internal sealed record GroundEntry
     [DataValue("True when such a tile can be dug up.")]
     public required bool IsSoft { get; init; }
 
+    [DataValue("True for sacks of grain. A raider that ends its turn beside them takes one, in a battle whose goal is to keep the grain.")]
+    public bool? IsGrain { get; init; }
+
     public GroundKind ToKind(string key)
     {
-        return new GroundKind(key, Name, Steps ?? GridWays.Closed, Hides, IsSoft);
+        return new GroundKind(key, Name, Steps ?? GridWays.Closed, Hides, IsSoft, IsGrain ?? false);
     }
 }

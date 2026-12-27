@@ -102,6 +102,18 @@ internal sealed class SideView
 
     public Side? Winner { get; private set; }
 
+    /// <summary>Why the battle is over, or <see cref="BattleEnd.None"/>.</summary>
+    public BattleEnd End { get; private set; }
+
+    /// <summary>How many sacks of grain are left. Both sides know it.</summary>
+    public int GrainLeft { get; private set; }
+
+    /// <summary>How many holes are closed, as far as the side knows.</summary>
+    public int ClosedHoles { get; private set; }
+
+    /// <summary>What the battle is about, or null.</summary>
+    public BattleGoal? Goal { get; private set; }
+
     /// <summary>True when each side knows only what it sees or has seen.</summary>
     public bool HasHiddenAreas { get; }
 
@@ -191,11 +203,15 @@ internal sealed class SideView
         Turn = battle.Turn;
         Round = battle.Round;
         Winner = battle.Winner;
+        End = battle.End;
+        GrainLeft = battle.GrainLeft;
+        Goal = battle.Setup.Goal;
         Numbers = battle.Setup.Numbers;
         Announced = battle.Announced;
         LastDeed = battle.LastDeed;
         Cloud = battle.Cloud.LastRound >= battle.Round ? battle.Cloud : default;
         UpdateTiles(battle);
+        ClosedHoles = CountClosedHoles();
         UpdatePieces(battle);
         UpdateArrivals(battle);
     }
@@ -207,6 +223,7 @@ internal sealed class SideView
             && Turn == other.Turn
             && Round == other.Round
             && Winner == other.Winner
+            && GrainLeft == other.GrainLeft
             && Numbers == other.Numbers
             && Announced == other.Announced
             && LastDeed == other.LastDeed
@@ -301,6 +318,19 @@ internal sealed class SideView
                 arrivalCount++;
             }
         }
+    }
+
+    /// <summary>A loop, because a query would make garbage.</summary>
+    private int CountClosedHoles()
+    {
+        int closed = 0;
+
+        for (int index = 0; index < tiles.Length; index++)
+        {
+            closed += tiles[index].Hole == HoleKind.Closed ? 1 : 0;
+        }
+
+        return closed;
     }
 
     private int GetIndex(GridPlace tile)

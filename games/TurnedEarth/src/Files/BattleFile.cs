@@ -1,6 +1,7 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Core;
+using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 
 namespace Shvlchck.Games.TurnedEarth.Files;
@@ -28,6 +29,56 @@ internal sealed record BattleFile
 
     [DataValue("Who comes out of the holes, and when. Leave it out when nobody does.")]
     public IReadOnlyList<ArrivalEntry>? Arrivals { get; init; }
+
+    [DataValue("What the battle is about. Without it, it goes on until one side has nobody left, which is for tests.")]
+    public GoalEntry? Goal { get; init; }
+
+    [DataValue("A mound that moves away under the grass when the villagers have won. Leave it out when there is none.")]
+    public MoundEntry? MoundLeaves { get; init; }
+}
+
+/// <summary>What a battle is about.</summary>
+internal sealed record GoalEntry
+{
+    [DataValue(
+        "driveOffRaiders: the villagers win when no raider is left. keepTheGrain: they win when every hole is closed, or when grain is "
+            + "still there after the last round.")]
+    public required GoalKind Kind { get; init; }
+
+    [DataValue("The battle is over after this round.", Minimum = 1, Maximum = 1000)]
+    public required int LastRound { get; init; }
+
+    [DataValue("The name of somebody in pieces.json. When they are out, the battle is lost. Leave it out for nobody.")]
+    public string? Protects { get; init; }
+
+    [DataValue("How many sacks of grain there are, for keepTheGrain.", Minimum = 1, Maximum = 1000)]
+    public int? Sacks { get; init; }
+
+    [DataValue(
+        "What the player reads about the goal. {holes} is how many holes are still open, and {sacks} how many sacks of grain are left.")]
+    public required string Text { get; init; }
+
+    [DataValue("A sentence more for the screen after the villagers have won. Leave it out for none.")]
+    public string? WonText { get; init; }
+}
+
+/// <summary>The way that a mound moves, counted like the drawing of 'rows'.</summary>
+internal sealed record MoundEntry
+{
+    [DataValue("The line of 'rows' where it begins, counted from 1.", Minimum = 1, Maximum = 1000)]
+    public required int FromLine { get; init; }
+
+    [DataValue("The character of that line where it begins, counted from 1.", Minimum = 1, Maximum = 1000)]
+    public required int FromCharacter { get; init; }
+
+    [DataValue("The line of 'rows' where it goes.", Minimum = 1, Maximum = 1000)]
+    public required int ToLine { get; init; }
+
+    [DataValue("The character of that line where it goes.", Minimum = 1, Maximum = 1000)]
+    public required int ToCharacter { get; init; }
+
+    [DataValue("How long it takes, in seconds.", Minimum = 0.1f, Maximum = 30)]
+    public required float Seconds { get; init; }
 }
 
 /// <summary>What a character in the drawing of a battle means.</summary>
@@ -48,6 +99,9 @@ internal sealed record BattleTileEntry
         "The name of a hole on the tile, for 'arrivals'. Any name is fine, but only one tile of the map can have it. "
             + "Leave it out when there is no hole.")]
     public string? Hole { get; init; }
+
+    [DataValue("The levels of the computer on which they are there, such as hard. Leave it out for all levels.")]
+    public IReadOnlyList<ComputerLevel>? Levels { get; init; }
 }
 
 /// <summary>Somebody who comes out of a hole during a battle.</summary>
@@ -68,4 +122,7 @@ internal sealed record ArrivalEntry
 
     [DataValue("Whose side they are on.")]
     public required Side Side { get; init; }
+
+    [DataValue("The levels of the computer on which they come, such as hard. Leave it out for all levels.")]
+    public IReadOnlyList<ComputerLevel>? Levels { get; init; }
 }

@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 2
+      "const": 3
     },
     "level": {
       "description": "How well the computer plays when the game starts. The player can change it in the pause menu.",
@@ -244,6 +244,50 @@
         ],
         "additionalProperties": false
       }
+    },
+    "goals": {
+      "description": "What is important about the goal of a battle, for whichever side plans.",
+      "type": "object",
+      "properties": {
+        "won": {
+          "description": "What it is worth that the battle is won.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "sack": {
+          "description": "What a sack of grain that is gone costs the villagers, and is worth to the raiders.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "holeClosed": {
+          "description": "What a closed hole is worth to the villagers.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "stepToGrain": {
+          "description": "What each step costs that a raider is from the grain.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "stepToHole": {
+          "description": "What each step costs that whoever digs is from the next open hole.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "won",
+        "sack",
+        "holeClosed",
+        "stepToGrain",
+        "stepToHole"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -258,7 +302,8 @@
     "nearSteps",
     "patientRounds",
     "cautionLostEachRound",
-    "pieces"
+    "pieces",
+    "goals"
   ],
   "additionalProperties": false
 }

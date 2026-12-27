@@ -167,7 +167,7 @@ public sealed class TurnedEarthGameTests
 
         Assert.Equal(GameScreen.BattleOver, game.Game.Flow.Screen);
         Assert.Equal("The villagers won", game.Game.Flow.Menu?.Screen.Heading);
-        Assert.Equal("Rounds: 1", game.Game.Flow.GetNote());
+        Assert.Equal("All raiders are driven off.\nRounds: 1", game.Game.Flow.GetNote());
 
         game.Play("press menu-select");
 
@@ -313,13 +313,12 @@ public sealed class TurnedEarthGameTests
     }
 
     /// <summary>
-    /// The heroine digs with the keys and shows the danger, and then the raiders see only what they know. This is the battle that
-    /// the game begins with.
+    /// The heroine digs with the keys and shows the danger, and then the raiders see only what they know.
     /// </summary>
     [Fact]
     public void ByNightTheKeysDigAndTheReportSaysWhatIsHidden()
     {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, TestFiles.NightMap));
         Battle battle = GetBattle(game);
         Assert.True(battle.Setup.HasHiddenAreas);
 
@@ -459,7 +458,7 @@ public sealed class TurnedEarthGameTests
     [Fact]
     public void InTheDarkTheComputerAlwaysThinksForTheSameTime()
     {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, TestFiles.NightMap));
         PlanningFile planning = TestFiles.Night.Planning;
         int expected = ComputerPlayer.CountSteps(planning.GetPlannerSettings(planning.Level), planning.SituationsPerStep);
 
@@ -483,7 +482,7 @@ public sealed class TurnedEarthGameTests
     [Fact]
     public void ByNightTheScreenNeverShowsMoreThanTheVillagersKnow()
     {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, TestFiles.NightMap));
 
         for (int round = 0; round < 3; round++)
         {
@@ -664,7 +663,7 @@ public sealed class TurnedEarthGameTests
         game.Play(MoveMouseTo(tile, game.Game.Desk.View));
     }
 
-    private static void Click(HeadlessGame<TurnedEarthGame> game, GridPlace tile)
+    internal static void Click(HeadlessGame<TurnedEarthGame> game, GridPlace tile)
     {
         game.Play($"{MoveMouseTo(tile, game.Game.Desk.View)}\npress click");
     }

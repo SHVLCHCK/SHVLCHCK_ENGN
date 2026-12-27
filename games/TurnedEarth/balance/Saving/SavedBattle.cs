@@ -46,6 +46,9 @@ internal static class SavedBattle
             commands.Add(command);
         }
 
-        return new RecordedBattle(setup, commands, $"The last round is over. This was {contest.Name} {file.Number}.");
+        return new RecordedBattle(setup, commands, $"The last round is over. This was {contest.Name} {file.Number}.")
+        {
+            BattleFile = contest.Battle.File,
+        };
     }
 }

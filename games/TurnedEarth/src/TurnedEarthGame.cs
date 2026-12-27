@@ -1,9 +1,11 @@
 // 261227_code
 // 261227_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.TurnedEarth.Drawing;
 using Shvlchck.Games.TurnedEarth.Files;
+using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
@@ -16,15 +18,23 @@ namespace Shvlchck.Games.TurnedEarth;
 internal sealed class TurnedEarthGame : Game
 {
     private readonly GameData data;
-    private readonly string? firstBattleName;
     private readonly RecordedBattle? recorded;
     private readonly bool isExported;
     private readonly SafePlayerFiles playerFiles;
     private readonly RandomNumbers random;
     private GameFiles files;
 
-    /// <summary>The file of the battle that goes on, or null for the first one. A development key changes it.</summary>
-    private string? battleName;
+    /// <summary>The file of the battle that goes on.</summary>
+    private string battleName;
+
+    /// <summary>The level that decided who is in the battle of <see cref="files"/>.</summary>
+    private ComputerLevel builtLevel;
+
+    /// <summary>The battle from before the development key began the one against the badger, or null.</summary>
+    private string? battleBeforeBadger;
+
+    /// <summary>For how long the mound has been moving away. It is 0 until a battle with one is won.</summary>
+    private float moundSeconds;
     private GameDevices? devices;
     private Painters? painters;
 
@@ -39,18 +49,18 @@ internal sealed class TurnedEarthGame : Game
     /// <param name="recorded">A battle that was played before and is only shown, or null.</param>
     internal TurnedEarthGame(GameStart start, string? battleName, RecordedBattle? recorded = null)
     {
-        this.battleName = battleName;
-        firstBattleName = battleName;
         this.recorded = recorded;
         data = start.Data;
         isExported = start.IsExported;
         random = start.Random;
-        files = ReadFiles(battleName);
+        files = ReadFiles(recorded?.BattleFile ?? battleName, level: null);
+        this.battleName = files.BattleName;
+        builtLevel = files.Planning.Level;
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
-        Flow = new GameFlow(files.Menus, settings, files.Planning.Level);
+        Flow = new GameFlow(files.Menus, settings, files.Planning.Level) { BattleTitle = files.Title };
         Desk = BeginBattle(isComputerPlaying: true, arePlansShown: false);
     }
 
@@ -59,6 +69,23 @@ internal sealed class TurnedEarthGame : Game
 
     /// <summary>The battle and what the player needs to lead it.</summary>
     public BattleDesk Desk { get; private set; }
+
+    /// <summary>Where the mound is that is moving away, in tiles, or null while none moves.</summary>
+    public Vector2? MoundPlace
+    {
+        get
+        {
+            if (files.Mound is not MoundEntry mound || moundSeconds <= 0f || moundSeconds >= mound.Seconds)
+            {
+                return null;
+            }
+
+            return Vector2.Lerp(
+                GetMoundPlace(mound.FromLine, mound.FromCharacter),
+                GetMoundPlace(mound.ToLine, mound.ToCharacter),
+                moundSeconds / mound.Seconds);
+        }
+    }
 
     /// <summary>What the development key has to say, or null.</summary>
     public Notice? Notice { get; private set; }
@@ -86,11 +113,7 @@ internal sealed class TurnedEarthGame : Game
             StepBattle(input, time.StepSeconds);
         }
 
-        if (Flow.IsNewBattleRequested)
-        {
-            Desk = BeginBattle(Desk.Computer is not null, Desk.ArePlansShown);
-        }
-
+        ApplyBattleRequests();
         Desk.Level = Flow.Level;
 
         ApplyRequests(GetDevices().Window, wasFullScreen);
@@ -105,7 +128,7 @@ internal sealed class TurnedEarthGame : Game
         float blend = Flow.Screen == GameScreen.Playing ? frame.Blend : 1f;
         frame.Clear(files.Look.Background);
         frame.UseCamera(Desk.View.GetCamera(blend, frame.ScreenSize));
-        loaded.Battle.Draw(frame, Desk.Commander, Desk.Figures, Desk.Pointer.Tile, blend);
+        loaded.Battle.Draw(frame, Desk.Commander, Desk.Figures, Desk.Pointer.Tile, blend, MoundPlace);
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -131,24 +154,106 @@ internal sealed class TurnedEarthGame : Game
         state.Add("level", Flow.Level);
         BattleReport.Add(state.AddGroup("battle"), Desk, files.Hud.Texts);
         state.Add("notice", Notice?.Text);
+        state.Add("battleFile", battleName);
+        state.Add("mound", MoundPlace is Vector2 place ? $"{place.X:0.0} {place.Y:0.0}" : null);
         state.Add("playerFileProblem", playerFiles.Problem);
         Settings.ReportState(state.AddGroup("settings"));
     }
 
-    private GameFiles ReadFiles(string? name)
+    private GameFiles ReadFiles(string? name, ComputerLevel? level)
     {
-        GameFiles read = GameFiles.Read(data, name);
+        GameFiles read = GameFiles.Read(data, name, level);
         return recorded is null ? read : read with { Battle = recorded.Setup };
     }
 
     private BattleDesk BeginBattle(bool isComputerPlaying, bool arePlansShown)
     {
+        moundSeconds = 0f;
+
         if (recorded is not null)
         {
             return new BattleDesk(files, random, recorded);
         }
 
         return new BattleDesk(files, random, isComputerPlaying) { Level = Flow.Level, ArePlansShown = arePlansShown };
+    }
+
+    /// <summary>
+    /// Begins a battle again or goes on to the next one, when the menu asked for it. A change of the level changes who comes, so a
+    /// battle in which nobody has done anything yet begins with whoever comes on that level.
+    /// </summary>
+    private void ApplyBattleRequests()
+    {
+        if (recorded is not null)
+        {
+            if (Flow.IsNewBattleRequested || Flow.IsNextBattleRequested)
+            {
+                Desk = BeginBattle(Desk.Computer is not null, Desk.ArePlansShown);
+            }
+        }
+        else if (Flow.IsNextBattleRequested)
+        {
+            ChangeBattle(FindNextBattle());
+        }
+        else if (Flow.IsNewBattleRequested)
+        {
+            if (Flow.Level == builtLevel)
+            {
+                Desk = BeginBattle(Desk.Computer is not null, Desk.ArePlansShown);
+            }
+            else
+            {
+                ChangeBattle(battleName);
+            }
+        }
+        else if (Desk.Level != Flow.Level && Flow.Level != builtLevel)
+        {
+            BuildForNewLevel();
+        }
+    }
+
+    private void BuildForNewLevel()
+    {
+        Battle battle = Desk.Commander.Battle;
+
+        if (battle.IsSameAs(new Battle(battle.Setup)))
+        {
+            ChangeBattle(battleName);
+            return;
+        }
+
+        // The battle gets the new people when it begins again.
+        Notice = new Notice(files.Menus.LevelAfterBeginning, IsMistake: false, files.Hud.Texts.NoticeSeconds);
+    }
+
+    private string FindNextBattle()
+    {
+        IReadOnlyList<string> battles = files.Battles.Battles;
+        int current = battles.ToList().IndexOf(battleName);
+        return battles[(current + 1) % battles.Count];
+    }
+
+    /// <summary>Begins a battle anew from its file. A mistake in a file leaves everything as it was.</summary>
+    private void ChangeBattle(string name)
+    {
+        try
+        {
+            GameFiles newFiles = ReadFiles(name, Flow.Level);
+            files = newFiles;
+            battleName = name;
+            builtLevel = Flow.Level;
+            Flow.BattleTitle = files.Title;
+            Desk = BeginBattle(Desk.Computer is not null, Desk.ArePlansShown);
+        }
+        catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
+        {
+            Notice = new Notice(exception.Message, IsMistake: true, SecondsLeft: 0f);
+        }
+    }
+
+    private Vector2 GetMoundPlace(int line, int character)
+    {
+        return new Vector2(character - 0.5f, files.Battle.Map.Rows - line + 0.5f);
     }
 
     /// <summary>Plays the keys that only whoever makes the game has. An exported game has none of them.</summary>
@@ -181,10 +286,15 @@ internal sealed class TurnedEarthGame : Game
         try
         {
             string badger = data.Read(BattlesFile.FileName, BattlesFile.Format).Badger;
-            string? next = battleName == badger ? firstBattleName : badger;
-            files = ReadFiles(next);
-            battleName = next;
-            Desk = BeginBattle(Desk.Computer is not null, Desk.ArePlansShown);
+
+            if (battleName == badger)
+            {
+                ChangeBattle(battleBeforeBadger ?? files.Battles.Battles[0]);
+                return;
+            }
+
+            battleBeforeBadger = battleName;
+            ChangeBattle(badger);
         }
         catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
         {
@@ -200,12 +310,32 @@ internal sealed class TurnedEarthGame : Game
         // The player sees the last command of the computer to its end first.
         if (battle.Winner is Side winner && !Desk.IsWatching)
         {
-            Flow.ShowWinner(winner, battle.Round);
+            ShowEnd(winner, battle, seconds);
         }
         else if (Desk.IsRecordingOver && recorded is not null)
         {
             Notice = new Notice(recorded.EndText, IsMistake: false, files.Hud.Texts.NoticeSeconds);
         }
+    }
+
+    /// <summary>Says who has won and why, after the mound of a battle with one has moved away.</summary>
+    private void ShowEnd(Side winner, Battle battle, float seconds)
+    {
+        if (winner == Side.Villagers && files.Mound is MoundEntry mound && moundSeconds < mound.Seconds)
+        {
+            moundSeconds += seconds;
+            return;
+        }
+
+        BattleGoal? goal = battle.Setup.Goal;
+        string protectedName = battle.Setup.Pieces.FirstOrDefault(piece => piece.Kind.Key == goal?.Protects)?.Name ?? "";
+        Flow.ShowWinner(
+            winner,
+            Math.Min(battle.Round, goal?.LastRound ?? battle.Round),
+            battle.End,
+            protectedName,
+            goal?.LastRound ?? 0,
+            winner == Side.Villagers ? files.Goal?.WonText : null);
     }
 
     /// <summary>Escape goes back in the battle first, and pauses only when there is nothing to go back from.</summary>
@@ -244,13 +374,14 @@ internal sealed class TurnedEarthGame : Game
     {
         try
         {
-            GameFiles newFiles = ReadFiles(battleName);
+            GameFiles newFiles = ReadFiles(battleName, builtLevel);
             Painters newPainters = CreatePainters(newFiles);
             Flow.UseMenus(newFiles.Menus);
             bool goesOn = newFiles.Battle.CanTakeOver(files.Battle);
             GetPainters().Dispose();
             painters = newPainters;
             files = newFiles;
+            Flow.BattleTitle = files.Title;
             Desk = recorded is null ? Desk.ContinueWith(files) : BeginBattle(isComputerPlaying: false, arePlansShown: false);
             Notice = new Notice(
                 goesOn ? files.Hud.Texts.DataWasReadAgain : files.Hud.Texts.BattleBeganAgain,

@@ -11,7 +11,7 @@ internal sealed record HudFile
     public const string FileName = "hud.json";
 
     public static DataFormat<HudFile> Format { get; } = new(
-        "hud", version: 4, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
+        "hud", version: 5, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
 
     [DataValue("The font.", FileExtension = ".json")]
     public required string Font { get; init; }
@@ -141,6 +141,11 @@ internal sealed record HudTexts
 
     [DataValue("The name of the raiders' side.")]
     public required string Raiders { get; init; }
+
+    [DataValue(
+        "The panel that says whose turn it is, in a battle with a goal. {title} is the name of the battle, {side} the side, {round} the "
+            + "round, {last} the last round, and {goal} the text of the goal.")]
+    public required string GoalPanel { get; init; }
 
     [DataValue("Nobody is chosen, and there is nothing to choose at this tile.")]
     public required string ChooseSomebody { get; init; }
@@ -310,6 +315,9 @@ internal sealed record WatchingTexts
 
     [DataValue("How the player makes everything go faster.")]
     public required string FasterHint { get; init; }
+
+    [DataValue("Raiders took sacks of grain at the end of their turn. {sacks} is how many, and {left} how many are left.")]
+    public required string GrainTaken { get; init; }
 }
 
 /// <summary>What the panels say about the badger.</summary>
@@ -375,6 +383,9 @@ internal sealed record BadgerTexts
 /// <summary>What the panels say about tiles, and about what is wrong with somebody.</summary>
 internal sealed record HudStates
 {
+    [DataValue("The panel about the tile says this for sacks of grain.")]
+    public required string Grain { get; init; }
+
     [DataValue("What {special} is when somebody has none, or when nobody is chosen.")]
     public required string NoSpecial { get; init; }
 

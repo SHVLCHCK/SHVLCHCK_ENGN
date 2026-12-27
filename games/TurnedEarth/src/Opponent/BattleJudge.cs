@@ -102,7 +102,105 @@ internal sealed class BattleJudge
             together += HasFriendNear(battle, piece) ? weights[piece].FriendNear : 0;
         }
 
-        return new Judgment(standing, hearts, missedTurns, ownDanger, theirDanger, wayToGoal, together, JudgeBadger(battle, side));
+        return new Judgment(
+            standing, hearts, missedTurns, ownDanger, theirDanger, wayToGoal, together, JudgeBadger(battle, side), JudgeGoal(battle, side));
+    }
+
+    /// <summary>
+    /// Says how far the battle's goal is: who has won, how much grain is gone or about to go, which holes are closed, and how far the
+    /// raiders are from the grain and whoever digs from the next hole.
+    /// </summary>
+    private int JudgeGoal(Battle battle, Side side)
+    {
+        if (battle.Setup.Goal is not BattleGoal goal)
+        {
+            return 0;
+        }
+
+        GoalWeights worth = settings.Goal;
+
+        if (battle.Winner is Side winner)
+        {
+            return winner == side ? worth.Won : -worth.Won;
+        }
+
+        if (goal.Kind != GoalKind.KeepTheGrain)
+        {
+            return 0;
+        }
+
+        int sacksTaken = goal.Sacks - battle.GrainLeft;
+        int steps = 0;
+
+        for (int piece = 0; piece < battle.PieceCount; piece++)
+        {
+            if (!battle.GetPiece(piece).IsHere)
+            {
+                continue;
+            }
+
+            if (battle.GetSide(piece) == Side.Raiders)
+            {
+                sacksTaken += battle.TakesGrain(piece) ? 1 : 0;
+                steps += side == Side.Raiders ? CountStepsBeside(battle, piece, goal.Grain) * worth.StepToGrain : 0;
+            }
+            else if (side == Side.Villagers && battle.GetKind(piece).Special?.Kind == SpecialKind.Dig)
+            {
+                steps += CountStepsToOpenHole(battle, piece) * worth.StepToHole;
+            }
+        }
+
+        int forVillagers = (battle.CountClosedHoles() * worth.HoleClosed) - (sacksTaken * worth.Sack);
+        return (side == Side.Villagers ? forVillagers : -forVillagers) - steps;
+    }
+
+    private int CountStepsToOpenHole(Battle battle, int piece)
+    {
+        int fewest = WayTable.NoWay;
+
+        for (int index = 0; index < battle.Setup.Holes.Count; index++)
+        {
+            GridPlace hole = battle.Setup.Holes[index];
+
+            if (battle.HasOpenHole(hole))
+            {
+                fewest = Math.Min(fewest, CountStepsBeside(battle, piece, hole));
+            }
+        }
+
+        return fewest == WayTable.NoWay ? 0 : Math.Min(fewest, settings.FarthestSteps);
+    }
+
+    private int CountStepsBeside(Battle battle, int piece, IReadOnlyList<GridPlace> tiles)
+    {
+        int fewest = WayTable.NoWay;
+
+        for (int index = 0; index < tiles.Count; index++)
+        {
+            fewest = Math.Min(fewest, CountStepsBeside(battle, piece, tiles[index]));
+        }
+
+        return Math.Min(fewest, settings.FarthestSteps);
+    }
+
+    /// <summary>Counts the steps to the nearest of the tiles beside one.</summary>
+    private int CountStepsBeside(Battle battle, int piece, GridPlace tile)
+    {
+        GridArea target = new(tile, Size: 1);
+        GridPlace place = battle.GetPiece(piece).Place;
+        int fewest = WayTable.NoWay;
+
+        for (int index = 0; index < target.BesideCount; index++)
+        {
+            GridPlace beside = target.GetBeside(index);
+
+            if (!battle.Setup.Map.IsClosed(beside))
+            {
+                fewest = Math.Min(fewest, ways.GetSteps(place, beside, battle.GetKind(piece).Size));
+            }
+        }
+
+        return fewest;
     }
 
     /// <summary>

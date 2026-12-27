@@ -10,11 +10,11 @@ internal sealed record BattlesFile
     public const string FileName = "battles.json";
 
     public static DataFormat<BattlesFile> Format { get; } = new(
-        "battles", version: 2, "The battles of the game.", TurnedEarthJson.Default.BattlesFile);
+        "battles", version: 3, "The battles of the game.", TurnedEarthJson.Default.BattlesFile);
 
-    [DataValue("The file of the battle with which the game begins.", FileExtension = ".json")]
-    public required string First { get; init; }
+    [DataValue("The files of the battles, in the order in which they are played. The game begins with the first one.")]
+    public required IReadOnlyList<string> Battles { get; init; }
 
-    [DataValue("The file of the battle that a development key begins, to try the badger. No player ever sees it.", FileExtension = ".json")]
+    [DataValue("The file of the battle that a development key begins, to try the badger.", FileExtension = ".json")]
     public required string Badger { get; init; }
 }

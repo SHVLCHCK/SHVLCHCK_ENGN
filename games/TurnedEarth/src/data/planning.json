@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/planning.schema.json",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "level": "normal",
   "levels": {
     "easy": { "plansKept": 1, "plansAnswered": 0, "answersKept": 1, "mostSituations": 12000 },
@@ -15,6 +15,7 @@
   "nearSteps": 2,
   "patientRounds": 12,
   "cautionLostEachRound": 10,
+  "goals": { "won": 5000, "sack": 150, "holeClosed": 200, "stepToGrain": 30, "stepToHole": 10 },
   "pieces": {
     "heroine": { "standing": 300, "heart": 60, "missedTurn": 120, "cautionPercent": 80, "stepToGoal": 8, "friendNear": 60 },
     "smith": { "standing": 260, "heart": 60, "missedTurn": 120, "cautionPercent": 60, "stepToGoal": 8, "friendNear": 60 },

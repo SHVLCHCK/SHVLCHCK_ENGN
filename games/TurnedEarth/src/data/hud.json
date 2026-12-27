@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/hud.schema.json",
-  "formatVersion": 4,
+  "formatVersion": 5,
   "font": "fonts/plain.json",
   "designWidth": 1280,
   "designHeight": 720,
@@ -27,7 +27,7 @@
     "style": { "lineHeight": 26, "color": "#ffffff" }
   },
   "history": {
-    "x": 20, "y": 110, "width": 440, "growsUp": false,
+    "x": 20, "y": 270, "width": 440, "growsUp": false,
     "text": "What happened:\n{lines}",
     "style": { "lineHeight": 24, "color": "#e4e8f2" }
   },
@@ -56,6 +56,7 @@
   "texts": {
     "villagers": "Villagers",
     "raiders": "Raiders",
+    "goalPanel": "{title}\n{side}\nRound {round} of {last}\n{goal}",
     "chooseSomebody": "Choose somebody.",
     "chooseTile": "{who}: choose a blue tile to go to, or somebody on a red one to strike.",
     "nothingLeft": "{who} can strike nobody from here. Choose somebody else, take the way back, or end the turn.",
@@ -92,6 +93,7 @@
     "confirm": "Press again to do it.",
     "confirmEndOfTurn": "{count} can still do something. Press \"End turn\" again to end the turn.",
     "states": {
+      "grain": "Sacks of grain. A raider that ends its turn beside them takes one.",
       "noSpecial": "none",
       "specialWithUses": "{special}, {uses} left",
       "specialLater": "{special}, again in round {round}",
@@ -151,7 +153,8 @@
       "isHelped": "Somebody helps {whom}.",
       "nothingSeen": "You saw nothing of what the raiders did.",
       "skip": "Skip",
-      "fasterHint": "Hold Enter or the mouse button to make it faster."
+      "fasterHint": "Hold Enter or the mouse button to make it faster.",
+      "grainTaken": "Sacks of grain carried off: {sacks}. Sacks left: {left}."
     },
     "dataWasReadAgain": "The data files were read again.",
     "battleBeganAgain": "The map or its people have changed, so the battle began again.",

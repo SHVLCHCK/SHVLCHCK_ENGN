@@ -15,6 +15,7 @@ internal static class SituationKey
     {
         ulong key = Mix(BattleJudge.GetEarthKey(battle), ((ulong)battle.Round << 1) + (ulong)battle.Turn);
 
+        key = Mix(key, (ulong)battle.GrainLeft);
         key = Mix(key, Pack(battle.Announced));
         key = Mix(key, Pack(battle.LastDeed));
         key = Mix(key, Pack(battle.Cloud.Area.Place.Column, battle.Cloud.Area.Place.Row, battle.Cloud.LastRound, 0));

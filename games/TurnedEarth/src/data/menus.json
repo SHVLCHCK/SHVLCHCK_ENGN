@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/menus.schema.json",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "style": {
     "font": "fonts/plain.json",
     "designWidth": 1280,
@@ -22,7 +22,7 @@
   "paused": {
     "heading": "Paused",
     "headingTop": 110,
-    "note": "The computer plays: {level}",
+    "note": "{battle}\nThe computer plays: {level}",
     "noteTop": 240,
     "itemsTop": 300,
     "items": [
@@ -30,6 +30,7 @@
       { "text": "Begin this battle again", "action": "beginAgain" },
       { "text": "Change how the computer plays", "action": "changeLevel" },
       { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Go to the next battle", "action": "nextBattle" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
@@ -38,10 +39,11 @@
   "villagersWon": {
     "heading": "The villagers won",
     "headingTop": 110,
-    "note": "Rounds: {rounds}",
+    "note": "{reason}\nRounds: {rounds}",
     "noteTop": 240,
-    "itemsTop": 320,
+    "itemsTop": 420,
     "items": [
+      { "text": "Next battle", "action": "nextBattle" },
       { "text": "Play again", "action": "beginAgain" },
       { "text": "Quit", "action": "quit" }
     ]
@@ -49,14 +51,24 @@
   "raidersWon": {
     "heading": "The raiders won",
     "headingTop": 110,
-    "note": "Rounds: {rounds}",
+    "note": "{reason}\nRounds: {rounds}",
     "noteTop": 240,
-    "itemsTop": 320,
+    "itemsTop": 420,
     "items": [
       { "text": "Play again", "action": "beginAgain" },
       { "text": "Quit", "action": "quit" }
     ]
   },
+  "endings": {
+    "raidersDrivenOff": "All raiders are driven off.",
+    "villagersGone": "All villagers are out.",
+    "protectedIsOut": "{who} is out, so the battle is lost.",
+    "roundsRanOut": "It was not done after {last} rounds.",
+    "holesClosed": "All three holes are filled with earth.",
+    "grainKept": "The grain lasted for {last} rounds.",
+    "grainGone": "The grain is gone."
+  },
+  "levelAfterBeginning": "Who comes changes when the battle begins again.",
   "playerFiles": {
     "unreadable": "Your settings are damaged, so new ones were started.",
     "notSaved": "Your settings could not be saved.",

@@ -44,6 +44,17 @@
           "hole": {
             "description": "The name of a hole on the tile, for 'arrivals'. Any name is fine, but only one tile of the map can have it. Leave it out when there is no hole.",
             "type": "string"
+          },
+          "levels": {
+            "description": "The levels of the computer on which they are there, such as hard. Leave it out for all levels.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "easy",
+                "normal",
+                "hard"
+              ]
+            }
           }
         },
         "required": [
@@ -85,6 +96,17 @@
               "villagers",
               "raiders"
             ]
+          },
+          "levels": {
+            "description": "The levels of the computer on which they come, such as hard. Leave it out for all levels.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "easy",
+                "normal",
+                "hard"
+              ]
+            }
           }
         },
         "required": [
@@ -95,6 +117,93 @@
         ],
         "additionalProperties": false
       }
+    },
+    "goal": {
+      "description": "What the battle is about. Without it, it goes on until one side has nobody left, which is for tests.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "driveOffRaiders: the villagers win when no raider is left. keepTheGrain: they win when every hole is closed, or when grain is still there after the last round.",
+          "enum": [
+            "driveOffRaiders",
+            "keepTheGrain"
+          ]
+        },
+        "lastRound": {
+          "description": "The battle is over after this round.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "protects": {
+          "description": "The name of somebody in pieces.json. When they are out, the battle is lost. Leave it out for nobody.",
+          "type": "string"
+        },
+        "sacks": {
+          "description": "How many sacks of grain there are, for keepTheGrain.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "text": {
+          "description": "What the player reads about the goal. {holes} is how many holes are still open, and {sacks} how many sacks of grain are left.",
+          "type": "string"
+        },
+        "wonText": {
+          "description": "A sentence more for the screen after the villagers have won. Leave it out for none.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "lastRound",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "moundLeaves": {
+      "description": "A mound that moves away under the grass when the villagers have won. Leave it out when there is none.",
+      "type": "object",
+      "properties": {
+        "fromLine": {
+          "description": "The line of 'rows' where it begins, counted from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "fromCharacter": {
+          "description": "The character of that line where it begins, counted from 1.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "toLine": {
+          "description": "The line of 'rows' where it goes.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "toCharacter": {
+          "description": "The character of that line where it goes.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "seconds": {
+          "description": "How long it takes, in seconds.",
+          "type": "number",
+          "minimum": 0.10000000149011612,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "fromLine",
+        "fromCharacter",
+        "toLine",
+        "toCharacter",
+        "seconds"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

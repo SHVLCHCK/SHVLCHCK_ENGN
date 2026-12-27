@@ -22,7 +22,8 @@ internal sealed class BattlePicture(LookFile look, HudStates texts, SpriteSheet 
     /// <param name="figures">Where everybody is in the picture.</param>
     /// <param name="pointed">The tile that the player points at, or null.</param>
     /// <param name="blend">How far the drawn moment is between the last two steps.</param>
-    public void Draw(Frame frame, Commander commander, FigurePlaces figures, GridPlace? pointed, float blend)
+    /// <param name="mound">The middle of a mound that moves away, in tiles, or null.</param>
+    public void Draw(Frame frame, Commander commander, FigurePlaces figures, GridPlace? pointed, float blend, Vector2? mound = null)
     {
         SideView view = commander.View;
         DrawGround(frame, view);
@@ -52,6 +53,12 @@ internal sealed class BattlePicture(LookFile look, HudStates texts, SpriteSheet 
 
         DrawWay(frame, commander);
         DrawFrames(frame, commander, pointed);
+
+        if (mound is Vector2 middle)
+        {
+            DrawRound(frame, middle, look.Earth.MoundSize, look.Earth.HeapFoot);
+            DrawRound(frame, middle, look.Earth.MoundSize * look.Earth.MiddleSize, look.Earth.HeapTop);
+        }
     }
 
     private static Vector2 GetMiddle(GridArea area)

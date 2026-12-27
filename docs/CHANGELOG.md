@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.5.4.
+This covers versions 26.12.0.1 to 26.12.5.5.
 
 | Version | What it brought |
 |---|---|
+| 26.12.5.5 | Turned Earth, still unfinished, has its first three battles: the orchard, the mill and the burrow, each on three levels, with a goal, a last round and a way on to the next one |
 | 26.12.5.4 | Turned Earth, still unfinished, has the giant honey badger. It shows what it will do one round before, charges and bursts out of the ground, and can be hurt only while it is stuck in a ditch. A key begins a test battle against it |
 | 26.12.5.3 | Turned Earth, still unfinished, has new numbers for its people and raiders that make digging matter. They come from thousands of battles that the computer played against itself. Everybody dares more in long battles, so that no battle goes on forever. A program measures how fair the battles are, and saves, shows and takes pictures of each one |
 | 26.12.5.2 | Turned Earth, still unfinished, has a computer opponent that leads the raiders on three levels. It knows only what the raiders see. The player watches their turn, can speed it up or skip it, and can read afterwards what happened |
@@ -66,7 +67,7 @@ This covers versions 26.12.0.1 to 26.12.5.4.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
 - Deep Sett is a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks, music that changes with the place and in a fight, a screen at its end, and a download.
 - Roadworks is an unfinished 3D racing game. So far a car with springs, tires, gears and steering races against three computer drivers, or drives alone against the clock, on three plain tracks: an easy one, a hilly one and one through a town. Checkpoints stop shortcuts, and the best lap on each track is kept. There is also a test area with hills, a banked curve, a ramp, walls and rough ground. All of its numbers and tracks can be changed while it runs.
-- Turned Earth is an unfinished turn-based strategy game. So far it is one battle by night on a grid of tiles in plain shapes, in which you lead the villagers against raiders of the computer. The heroine digs ditches and throws up heaps, four villagers help her in their own ways, raiders come out of holes, and each side sees only what is near its own people. The game shows exactly what each blow will do, and a way can be taken back.
+- Turned Earth is an unfinished turn-based strategy game. So far it is three battles on a grid of tiles in plain shapes, in which you lead the villagers against raiders of the computer. The heroine digs ditches and throws up heaps, four villagers help her in their own ways, raiders come out of holes, and each side sees only what is near its own people. The game shows exactly what each blow will do, and a way can be taken back.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

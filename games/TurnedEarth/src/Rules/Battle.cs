@@ -69,6 +69,8 @@ internal sealed class Battle
             }
         }
 
+        GrainLeft = setup.Goal?.Sacks ?? 0;
+        RememberTheGoal();
         Array.Fill(hasToLook, true);
         LookAround();
     }
@@ -82,6 +84,9 @@ internal sealed class Battle
     public int Round { get; private set; } = 1;
 
     public int PieceCount => pieces.Length;
+
+    /// <summary>How many sacks of grain are left. Both sides know it.</summary>
+    public int GrainLeft { get; private set; }
 
     /// <summary>What the badger will do next, or nothing. Both sides know it.</summary>
     public Announcement Announced { get; private set; }
@@ -100,9 +105,91 @@ internal sealed class Battle
     /// badger is driven off, all others of its side run after it.
     /// </summary>
     public Side? Winner =>
-        !HasAnybody(Side.Raiders) ? Side.Villagers
-        : !HasAnybody(Side.Villagers) ? Side.Raiders
-        : null;
+        End switch
+        {
+            BattleEnd.None => null,
+            BattleEnd.RaidersDrivenOff or BattleEnd.HolesClosed or BattleEnd.GrainKept => Side.Villagers,
+            _ => Side.Raiders,
+        };
+
+    /// <summary>Why the battle is over, or <see cref="BattleEnd.None"/> while it goes on.</summary>
+    public BattleEnd End
+    {
+        get
+        {
+            if (Setup.Goal is { Protects: string protects } && IsAnyOut(protects))
+            {
+                return BattleEnd.ProtectedIsOut;
+            }
+
+            if (!HasAnybody(Side.Raiders))
+            {
+                return BattleEnd.RaidersDrivenOff;
+            }
+
+            if (!HasAnybody(Side.Villagers))
+            {
+                return BattleEnd.VillagersGone;
+            }
+
+            if (Setup.Goal is not BattleGoal goal)
+            {
+                return BattleEnd.None;
+            }
+
+            if (goal.Kind == GoalKind.DriveOffRaiders)
+            {
+                return Round > goal.LastRound ? BattleEnd.RoundsRanOut : BattleEnd.None;
+            }
+
+            return GrainLeft <= 0 ? BattleEnd.GrainGone
+                : goal.HoleCount > 0 && CountClosedHoles() >= goal.HoleCount ? BattleEnd.HolesClosed
+                : Round > goal.LastRound ? BattleEnd.GrainKept
+                : BattleEnd.None;
+        }
+    }
+
+    /// <summary>Counts the holes that earth has closed for good.</summary>
+    public int CountClosedHoles()
+    {
+        int closed = 0;
+
+        for (int index = 0; index < Setup.Holes.Count; index++)
+        {
+            closed += isHoleClosed[Setup.Map.GetIndex(Setup.Holes[index])] ? 1 : 0;
+        }
+
+        return closed;
+    }
+
+    /// <summary>Says whether a raider would take a sack of grain now, if its turn ended here.</summary>
+    public bool TakesGrain(int piece)
+    {
+        PieceState state = pieces[piece];
+
+        if (Setup.Goal is not { Kind: GoalKind.KeepTheGrain } goal
+            || GetSide(piece) != Side.Raiders
+            || !state.IsHere
+            || state.IsDazed
+            || state.IsStuck
+            || state.CameUnseen
+            || piece == Setup.Badger)
+        {
+            return false;
+        }
+
+        GridArea area = GetArea(piece);
+
+        for (int index = 0; index < goal.Grain.Count; index++)
+        {
+            if (area.FindSideOf(new GridArea(goal.Grain[index], Size: 1)) is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Gives what changes about somebody.</summary>
     public PieceState GetPiece(int piece)
@@ -271,6 +358,7 @@ internal sealed class Battle
             Announced = view.Announced,
             LastDeed = view.LastDeed,
             Cloud = view.Cloud,
+            GrainLeft = view.GrainLeft,
         };
         battle.ImagineGround(view);
         Array.Fill(battle.standing, (short)Nobody);
@@ -309,6 +397,7 @@ internal sealed class Battle
         other.pieces.AsSpan().CopyTo(pieces);
         CopyGroundTo(this, other);
         CopyBadgerTo(this, other);
+        GrainLeft = other.GrainLeft;
         Turn = other.Turn;
         Round = other.Round;
     }
@@ -319,6 +408,7 @@ internal sealed class Battle
         return ReferenceEquals(Setup, other.Setup)
             && Turn == other.Turn
             && Round == other.Round
+            && GrainLeft == other.GrainLeft
             && Announced == other.Announced
             && LastDeed == other.LastDeed
             && Cloud == other.Cloud
@@ -343,6 +433,9 @@ internal sealed class Battle
         }
 
         Battle next = new(newSetup) { Turn = Turn, Round = Round };
+
+        // Whatever was taken stays taken, also when the number of sacks has changed.
+        next.GrainLeft = Math.Max((newSetup.Goal?.Sacks ?? 0) - ((Setup.Goal?.Sacks ?? 0) - GrainLeft), 0);
         CopyGroundTo(next, this);
         CopyBadgerTo(next, this);
 
@@ -468,6 +561,11 @@ internal sealed class Battle
     {
         LoseHeartsInCloud();
 
+        if (Turn == Side.Raiders)
+        {
+            TakeGrain();
+        }
+
         for (int piece = 0; piece < pieces.Length; piece++)
         {
             if (GetSide(piece) == Turn)
@@ -510,6 +608,46 @@ internal sealed class Battle
         }
 
         return uncoversSomething;
+    }
+
+    private void TakeGrain()
+    {
+        for (int piece = 0; piece < pieces.Length && GrainLeft > 0; piece++)
+        {
+            if (TakesGrain(piece))
+            {
+                GrainLeft--;
+            }
+        }
+    }
+
+    /// <summary>Lets both sides know from the start where the holes and the grain are, which the battle is about.</summary>
+    private void RememberTheGoal()
+    {
+        if (Setup.Goal is not { Kind: GoalKind.KeepTheGrain } goal)
+        {
+            return;
+        }
+
+        foreach (GridPlace tile in Setup.Holes.Concat(goal.Grain))
+        {
+            TileMemory memory = new(IsSeen: false, WasSeen: true, Earth.Level, IsHoleClosed: false);
+            memories[0].Remember(Setup.Map.GetIndex(tile), memory);
+            memories[1].Remember(Setup.Map.GetIndex(tile), memory);
+        }
+    }
+
+    private bool IsAnyOut(string kind)
+    {
+        for (int piece = 0; piece < pieces.Length; piece++)
+        {
+            if (pieces[piece].IsOut && Setup.Pieces[piece].Kind.Key == kind)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static PieceState CreateState(BattlePiece piece)

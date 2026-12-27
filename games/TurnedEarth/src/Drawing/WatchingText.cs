@@ -66,6 +66,11 @@ internal static class WatchingText
         {
             yield return texts.Badger.LeavesCloud;
         }
+
+        if (end.SacksTaken > 0)
+        {
+            yield return OfferText.Fill(texts.Watching.GrainTaken, ("sacks", end.SacksTaken), ("left", end.SacksLeft));
+        }
     }
 
     private static string DescribeDeed(DoneCommand done, HudTexts texts)

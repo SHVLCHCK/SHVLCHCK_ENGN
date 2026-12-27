@@ -22,6 +22,7 @@ internal sealed class GameFlow
     private MenusFile menus;
     private Side winner;
     private int rounds;
+    private string reason = "";
 
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
     public GameFlow(MenusFile menus, SettingsKeeper settings, ComputerLevel level)
@@ -47,6 +48,12 @@ internal sealed class GameFlow
     /// <summary>True when the player asked in the last step for the battle to begin again.</summary>
     public bool IsNewBattleRequested { get; private set; }
 
+    /// <summary>True when the player asked in the last step for the next battle.</summary>
+    public bool IsNextBattleRequested { get; private set; }
+
+    /// <summary>The name of the battle, for the menus.</summary>
+    public string BattleTitle { get; set; } = "";
+
     /// <summary>True when the player asked for the licenses in the last step.</summary>
     public bool AreLicensesRequested { get; private set; }
 
@@ -66,6 +73,7 @@ internal sealed class GameFlow
     public bool Step(in MenuInput input)
     {
         IsNewBattleRequested = false;
+        IsNextBattleRequested = false;
         AreLicensesRequested = false;
 
         if (Menu is not null)
@@ -84,8 +92,19 @@ internal sealed class GameFlow
     }
 
     /// <summary>Shows who has won.</summary>
-    public void ShowWinner(Side side, int roundCount)
+    /// <param name="side">The winner.</param>
+    /// <param name="roundCount">How many rounds it took.</param>
+    /// <param name="why">Why the battle is over, or <see cref="BattleEnd.None"/> when nothing is to be said.</param>
+    /// <param name="protectedName">The name of whoever had to stay, for the text.</param>
+    /// <param name="lastRound">The last round of the battle, for the text.</param>
+    /// <param name="more">A sentence more, or null.</param>
+    public void ShowWinner(
+        Side side, int roundCount, BattleEnd why = BattleEnd.None, string protectedName = "", int lastRound = 0, string? more = null)
     {
+        reason = menus.Endings.GetText(why)
+            .Replace("{who}", protectedName, StringComparison.Ordinal)
+            .Replace("{last}", lastRound.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        reason = more is null ? reason : $"{reason} {more}";
         winner = side;
         rounds = roundCount;
         Open(GameScreen.BattleOver);
@@ -102,7 +121,10 @@ internal sealed class GameFlow
     {
         return Menu?.Screen.Note?
             .Replace("{rounds}", rounds.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
-            .Replace("{level}", menus.Levels.GetName(Level), StringComparison.Ordinal);
+            .Replace("{level}", menus.Levels.GetName(Level), StringComparison.Ordinal)
+            .Replace("{battle}", BattleTitle, StringComparison.Ordinal)
+            .Replace("{reason}", reason, StringComparison.Ordinal)
+            .Trim('\n');
     }
 
     private void StepMenu(Menu<MenuAction> menu, in MenuInput input)
@@ -121,6 +143,11 @@ internal sealed class GameFlow
 
             case MenuAction.BeginAgain:
                 IsNewBattleRequested = true;
+                ShowBattle();
+                break;
+
+            case MenuAction.NextBattle:
+                IsNextBattleRequested = true;
                 ShowBattle();
                 break;
 

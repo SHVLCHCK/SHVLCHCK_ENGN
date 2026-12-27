@@ -24,6 +24,9 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
     /// <summary>The tiles with a hole that somebody can come out of.</summary>
     public IReadOnlyList<GridPlace> Holes { get; init; } = [];
 
+    /// <summary>What the battle is about, or null when only losing everybody ends it, as in a test.</summary>
+    public BattleGoal? Goal { get; init; }
+
     /// <summary>Everybody, in the order of their numbers.</summary>
     public IReadOnlyList<BattlePiece> Pieces
     {
@@ -115,8 +118,15 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
             && Map.Rows == old.Map.Rows
             && HasHiddenAreas == old.HasHiddenAreas
             && Holes.SequenceEqual(old.Holes)
+            && HasSameGoal(old)
             && AllTiles().All(tile => Map.IsClosed(tile) == old.Map.IsClosed(tile))
             && Pieces.Select(DescribeStart).SequenceEqual(old.Pieces.Select(DescribeStart));
+    }
+
+    private bool HasSameGoal(BattleSetup old)
+    {
+        return (Goal, old.Goal) is (null, null)
+            || (Goal is not null && old.Goal is not null && Goal.Kind == old.Goal.Kind && Goal.Grain.SequenceEqual(old.Goal.Grain));
     }
 
     private static (string Kind, int Size, Side Side, GridPlace Start, int? ComesInRound, int? CalledInStage) DescribeStart(BattlePiece piece)

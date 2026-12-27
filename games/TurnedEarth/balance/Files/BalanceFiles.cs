@@ -26,11 +26,14 @@ internal sealed record BalanceFiles(FairnessFile Fairness, MeasuredBattle Mirror
         ThrowIfWrong(FairnessFile.FileName, fairness.FindMistakes());
         GameFiles mirrorFiles = GameFiles.Read(gameData, fairness.Mirror.File);
         ThrowIfWrong(fairness.Mirror.File, StartVariation.FindMistakesInMirror(mirrorFiles.Battle));
-        MeasuredBattle mirror = new(MirrorName, mirrorFiles.Battle, fairness.Mirror.LastRound, IsMirrored: true);
+        MeasuredBattle mirror = new(MirrorName, mirrorFiles.Battle, fairness.Mirror.LastRound, IsMirrored: true) { File = fairness.Mirror.File };
         MeasuredBattle[] battles =
         [
             .. fairness.Battles.Select(battle =>
-                new MeasuredBattle(battle.Key, GameFiles.Read(gameData, battle.Value.File).Battle, battle.Value.LastRound, IsMirrored: false)),
+                new MeasuredBattle(battle.Key, GameFiles.Read(gameData, battle.Value.File).Battle, battle.Value.LastRound, IsMirrored: false)
+                {
+                    File = battle.Value.File,
+                }),
         ];
         return new BalanceFiles(fairness, mirror, battles, new TestPlayers(mirrorFiles.Planning, fairness.Tricks));
     }
