@@ -3269,6 +3269,8 @@ A made-up night scene with 1,600 sprites, 7 lamps, marks and people that shine, 
 
 A screen with 60 pictures a second leaves 16.7. Pixel art needs no smooth edges, so Turned Earth pays only the first kind. With smooth edges the effects also need a lot of the card's memory, because everything is kept four times. It has not been tried on a weak graphics card, or on a Mac.
 
+Since 26.12.5.14 the last step, which puts the effects on the picture, keeps only one sample when no layer is above `LastLayer`, because nothing is left to smooth. In a scene of 200 sprites at 2560 by 1440 with smooth edges, that takes dark corners alone from 0.18 to 0.15, and with glowing sprites from 0.35 to 0.31. The whole computer then used about 180 MB less of the card's memory. The table above was not measured again.
+
 **For whoever measures next:** release a fence of SDL only after its picture is finished. The first measurement released it earlier, and the graphics card stopped with an error as soon as its memory was nearly full. The engine always waits. Close other games first, because they change the times.
 
 **In Turned Earth**

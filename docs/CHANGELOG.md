@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.5.13.
+This covers versions 26.12.0.1 to 26.12.5.14.
 
 | Version | What it brought |
 |---|---|
+| 26.12.5.14 | The first round of cleaning up the code between two games, for everything that draws. Games load their pictures in a little more than half the time, and effects together with smooth edges need less time and memory. No picture changes |
 | 26.12.5.13 | Documentation is easier to find your way in: contents tables, links to examples in finished games, a first move in Turned Earth and a new page that shows how to read the results of a run |
 | 26.12.5.12 | Fixes after a code review. A damaged save of Turned Earth no longer stops the game some turns later. Animations keep the right frame and all their moments when one step goes on into the next ones, and a longer one goes on where a shorter one ended. `new` gives a name such as StarterKit the right title |
 | 26.12.5.11 | Turned Earth is finished and has a download and an icon. The engine has a library for games on a grid, with ways, sight, pointing at tiles and a view over a map, and one for a computer opponent in any game with turns. A new tool plays games many times and says how sure the result is |
