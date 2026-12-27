@@ -37,12 +37,14 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | o3de | Very large 3D engine built from optional modules ("Gems") over a core library: event bus, jobs, serialization, render hardware layer | `Code/Framework/AzCore/AzCore/` (`EBus/`, `Task/`, `Serialization/`), `Gems/` (`Atom/`, `PhysX/`) | C++ | Apache-2.0 or MIT, your choice; third-party parts differ |
 | Babylon.js | Web 3D rendering, post-processing, and glTF loading | `packages/dev/core/src/Rendering/`, `packages/dev/postProcesses/`, `packages/dev/loaders/src/glTF/` | TypeScript | Apache-2.0 (see `NOTICE.md`) |
 | boardgame.io | Turn-based game state, moves, phases, and multiplayer state synchronization | `src/core/`, `src/master/`, `src/plugins/`, `examples/` | TypeScript, JavaScript | MIT |
+| DOOM-3-BFG | A shipped 3D game engine: a job system, save games, recorded demos, particles and effects described in text files, stencil shadows | `neo/framework/`, `neo/renderer/`, `neo/idlib/` | C++ | GPL-3.0 with additional terms (see `COPYING.txt` and `README.txt`). No game data |
 | DGEngine | Diablo-style game data and resource parsing, with a reusable engine core | `DGEngine.core/src/`, `src/Parser/`, `src/Resources/` | C++ | zlib without Diablo format support, GPL-3.0 with it (see `LICENSE.txt`) |
 | Fyrox | A Rust engine with separate packages for scene graphs, animation, UI, and resources | `ARCHITECTURE.md`, `fyrox-impl/src/scene/`, `fyrox-graph/`, `fyrox-animation/`, `fyrox-resource/` | Rust | MIT |
 | GDevelop | Visual events, reusable game behaviours, and a runtime that executes editor-authored games | `Core/`, `GDJS/Runtime/`, `Extensions/`, `newIDE/` | C++, JavaScript, TypeScript | MIT for the core, runtime, editor, and extensions (see `LICENSE.md`) |
 | horizon | Voxel world storage and multiplayer architecture in a Rust rewrite of Minecraft | `crates/horizon-chunk-store/`, `crates/horizon-client-render/`, `crates/horizon-server/` | Rust | LGPL-3.0-or-later for original work. Earlier contributions remain available under MIT (see `THIRD_PARTY_NOTICES.md`) |
 | openage | RTS pathfinding, event-driven simulation, and conversion of original game data | `libopenage/pathfinding/`, `libopenage/event/`, `libopenage/gamestate/`, `openage/convert/` | C++, Python | GPL-3.0-or-later by default (see `copying.md` for exceptions). Original game assets are separate |
 | OpenDiablo2 | Isometric maps, inventory and item data, and action RPG screen organization in a Go reimplementation | `d2core/d2map/`, `d2core/d2inventory/`, `d2core/d2item/`, `d2game/d2gamescreen/` | Go | GPL-3.0 (see `LICENSE`) |
+| Quake-III-Arena | A classic 3D engine: bots that find their way through areas, recorded demos, level compiler with curved surfaces | `code/botlib/`, `code/game/`, `code/qcommon/`, `q3map/` | C | GPL-2.0 or later (see `COPYING.txt`; some files have other terms, named in `README.txt`). No game data |
 | raylib | Small, code-first game library with examples for graphics, input, audio, and windowing | `src/rcore.c`, `examples/core/`, `examples/shapes/`, `examples/audio/` | C | zlib |
 | RPGCreator | In-development MonoGame RPG toolkit with an editor, entity components, and separate player and plugin projects | `RPGCreator.Core/ECS/`, `RPGCreator.UI/`, `RPGCreator.Player/`, `RPGCreator.SDK/` | C# | Apache-2.0 (see `NOTICE.md`) |
 | scummvm | Point-and-click adventure engines with shared graphics and platform services. Runs on original game data | `engines/scumm/`, `graphics/`, `backends/` | C++ | GPL-3.0-or-later for core code (see `COPYING` and `LICENSES/`) |
@@ -54,7 +56,7 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 
 | Project | Useful for | Look in | Language | Licence |
 |---|---|---|---|---|
-| SDL_gpu_examples | Small SDL3 GPU programs for render passes, vertex buffers, stencil tests, and compute shaders | `Examples/BasicTriangle.c`, `Examples/BasicStencil.c`, `Examples/BasicCompute.c`, `Content/Shaders/Source/` | C, HLSL | zlib |
+| SDL_gpu_examples | Small SDL3 GPU programs for render passes, vertex buffers, stencil tests, mipmaps, bloom and compute shaders | `Examples/BasicTriangle.c`, `Examples/GenerateMipmaps.c`, `Examples/BasicStencil.c`, `Examples/BasicCompute.c`, `Content/Shaders/Source/` | C, HLSL | zlib |
 
 ## Extension (libraries that extend a framework)
 
@@ -88,7 +90,7 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 |---|---|---|---|---|
 | NAudio | Deep audio library: mixing, resampling, DSP and effects, file formats, device output (Windows, Linux) | `src/NAudio.Core/`, `src/NAudio.Wasapi/`, `src/NAudio.Sampler/` | C# | MIT |
 | Duack | Game audio layer: crossfades, ducking, buses, playlists, voice limits, 2D positional sound | `src/Duack/` (`BusMixer.cs`, `DuckMixer.cs`, `MusicManager.cs`, `SfxManager.cs`) | C# | MIT |
-| firing-order | Synthesizing vehicle sounds in real time from cylinder firing order, exhaust pipe reflections, and microphone position | `firing-order.cpp` (Engine, Pipe, Studio) | C++ | MIT |
+| firing-order | Synthesizing vehicle sounds in real time from cylinder firing order, exhaust pipe reflections, and microphone position. Since 1.4.0 a game can include it, give it the engine speed and throttle, and get samples without an allocation | `firing-order.cpp` (Engine, Pipe, Studio), `README.md` (use in your own program) | C++ | MIT |
 | MonoSound | Loading many audio formats, streaming, sound filters ported from SoLoud | `Audio/`, `Streaming/`, `Filters/`, `XACT/` | C# | MIT; some files are MonoGame's under Ms-PL |
 
 ## SpriteAndAnimation
@@ -158,6 +160,9 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | Visual game authoring | GDevelop, RPGCreator, SimplexRpgEngine |
 | 2D level editing and JSON export | ldtk |
 | Turn-based games | boardgame.io |
+| Card games, hidden information | boardgame.io |
+| Drag and drop | godot (`scene/gui/`, `scene/main/viewport.cpp`) |
+| Smaller copies of textures | SDL_gpu_examples |
 | RPGs and adventure games | DGEngine, OpenDiablo2, RPGCreator, scummvm, veloren |
 | Branching dialogue | YarnSpinner |
 | Strategy simulation and pathfinding | openage |

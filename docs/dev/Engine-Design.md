@@ -3408,7 +3408,7 @@ Step 63 moved the reusable parts of Turned Earth out of the game on 2026-12-27, 
 
 ## The card game
 
-The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. **Nothing of it is built yet.**
+The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. **Nothing of it is built yet.** The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
 
 ### What csb decided about the card game
 
@@ -3463,7 +3463,7 @@ If she loses, the opponent says something, and she can try again at once. Losing
 1. **The table.** There are four holes. Beside each lies a treasure card, open for both to see, with its depth (7 to 13) and what it is worth (2 to 5 honey, more for deeper ones).
 2. **The deck.** 36 digging cards: the numbers 1 to 6, for three tools (shovel, pick, hoe), two of each. Added to them are 3 heaps and the 3 cards of the opponent.
 3. **The hand.** Both hold four cards that the other one cannot see.
-4. **A turn.** Put one card into any hole. It becomes that much deeper. Then draw until you hold four again.
+4. **A turn.** Put one card into any hole. It becomes that much deeper. When your turn is over, draw until you hold four again.
 5. **Exactly right:** when the hole reaches the depth of the treasure, you take it.
 6. **Too deep:** the hole caves in, and the other one takes the treasure.
 7. In both cases the next treasure comes to that place, and its hole begins at 0.
@@ -3531,7 +3531,7 @@ It must not feel instant or slow. It answers after a short pause that looks like
 
 #### What it expects of Turned Earth's opponent
 
-Step 56 built Turned Earth's computer player, and step 63 moved its search into the engine, as [`Shvlchck.TurnPlanning`](#what-step-63-settled). The search does all that this plan expects. It
+Step 56 built Turned Earth's computer player, and step 63 moved its search into the engine, as [`Shvlchck.TurnPlanning`](#what-step-63-settled). The search turned out as this plan expected. It
 
 - knows nothing about grids, people or battles, and works with any situation, list of moves and way of judging,
 - imagines the best answer of the other side,
@@ -3551,32 +3551,36 @@ csb decided on the mix. This is how it is planned:
 - **Fluid, and never in the way.** A new drag or click finishes every movement that is still running.
 - **Easy to read.** The number is large, and each tool has its own shape as well as its own color, also for people who see red and green alike.
 
-**What the engine cannot do yet for this,** according to the design document after step 53:
+**What the engine cannot do yet for this,** checked in its code on 2026-12-27:
 
 | Missing | What the plan does |
 |---|---|
 | The engine's sharp pixel art works only with a flat camera. On a tilted card, fine pixels could flicker | Step 64 puts one real card on the table first, so that csb sees it early. Step 67 solves it: smooth edges, smaller copies of pictures for things that are farther away, and card pictures made for the size at which they are seen |
-| There are no lamps, only one light | The evening is a warm light from one side that changes a little like a fire. A hearth is painted. Real lamps are not part of this plan |
+| The lamps of step 60b need a flat camera | The evening is the one light of the 3D world, warm and from one side. `LampFlicker.GetBrightness` lets its strength change like a fire. The hearth is painted |
 | Sprites are not lit | The people are painted for the evening. Cards are 3D shapes, so they are lit |
+| `ScreenToWorld` finds the point below the mouse only on a plane of one Z. A table lies flat, with Y up, as particles need it | Step 64 adds to the engine the point on a level plane at a given height |
+| Pictures have no smaller copies for things that are farther away | Step 67 adds them |
+| The soft movement of the cameras, `SmoothedValue`, can only be used inside the engine | Step 67 opens it instead of writing a second one |
+| Input says when a button is pressed, not when it is let go | Step 64 adds it. SDL already keeps hold of the mouse while a button is down, also outside the window, and step 64 checks it |
 
 **Help from Turned Earth.** [Steps 60b and 60c](#2d-lighting-and-screen-effects) bring glow, color moods, dark corners, flashes and one library for particles. The card game uses them:
 
 | Effect | In the card game | Step |
 |---|---|---|
 | Particles | The earth that flies when somebody digs | 67 |
-| Calm effects | One setting together with the calm movements | 67 |
+| Calm effects | One setting of the game together with the calm movements. The engine has no switch of its own: Turned Earth keeps it in its `LightClock` | 67 |
 | Glow | The hearth, a candle and the honey. Only sprites and texts can glow, not 3D shapes, so a card itself cannot | 68 |
 | Color moods and dark corners | A warm evening that changes a little like a fire | 68 |
 
-The planned lamps need a flat camera, so they do not work on this table. Only pictures can glow, not the 3D cards. If a card should glow while it can be played, step 67 adds that. Step 64 checks what was really built, and the game must also look good without all of it.
+The planned lamps need a flat camera, so they do not work on this table. Only pictures can glow, not the 3D cards. If a card should glow while it can be played, step 67 adds that. All of this was built as planned, and the game must also look good without it. The engine also has two things that the plan did not count on: menus and conversations work with the mouse, and Turned Earth already has small pixel art of the baker, the beekeeper, the smith, grandmother and the badger.
 
 ### What the engine gains from the card game
 
 | New | Where it is built | Moves into the engine |
 |---|---|---|
 | Drag and drop: picking something up, carrying it, places that accept it or not, letting go, going back. With the mouse, and in the same way with click, keys and gamepad | Step 64, in the game | Step 70 |
-| Knowing that a button was let go, and keeping hold of the mouse when it leaves the window during a drag | Step 64, in the engine | At once, as it belongs to input |
-| Movements that follow a goal softly and can change their mind on the way, for places, turns and sizes | Step 67, in the game | Step 70 |
+| Knowing that a button was let go, and finding the point on a level table below the mouse | Step 64, in the engine | At once |
+| Movements that follow a goal softly and can change their mind on the way, for places, turns and sizes, built on the `SmoothedValue` of the cameras | Step 67, in the game | Step 70 |
 | Smaller copies of pictures for things that are farther away | Step 67, in the engine | At once, and only for games that turn it on |
 | Guessing what is hidden, in the search of the computer player | Step 65, in the engine's search | At once |
 | Cards: a hand that spreads out, piles, shuffling, turning over | In the game | Stays, until a second card game needs it |
@@ -3610,13 +3614,14 @@ One song from the Soundtrack Editor, needed before step 69: a calm state for the
 
 ### Ideas from other projects for the card game
 
-Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once they are used. The folders and licenses are from the reference catalog and the plan of Turned Earth. Nobody has studied their code for this plan.
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once they are used. The folders and licenses are from the [reference catalog](Reference-Catalog.md). Only file names and short descriptions were read for this plan.
 
 | Source | License | What to look for |
 |---|---|---|
-| `Engine\boardgame.io` | MIT | How each player gets only what they may know, and how a computer player uses the rules of any game |
-| `SpriteAndAnimation\Apos.Tweens` | MIT | How a movement gets a new goal while it is running |
-| `Engine\godot` | MIT | Which questions its drag and drop asks: may this be dropped here, and what happens if not |
+| `Engine\boardgame.io` (`src\core\player-view.ts`, `src\ai`) | MIT | How each player gets only what they may know, and how a computer player uses the rules of any game |
+| `SpriteAndAnimation\Apos.Tweens` (`Source\EasedValue.cs`, `Source\RetargetTween.cs`) | MIT | How a movement gets a new goal while it is running |
+| `Engine\godot` (`scene\gui\control.h`, `scene\main\viewport.cpp`) | MIT | Which questions its drag and drop asks: may this be dropped here, and what happens if not |
+| `Examples\SDL_gpu_examples` (`Examples\GenerateMipmaps.c`) | zlib | How SDL makes the smaller copies of a picture |
 
 No other card game's rules, cards or pictures are looked at.
 
@@ -4277,7 +4282,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [64. Drag the cards](#step-64-drag-the-cards) | Next | Plain cards on a 3D table. csb plays both sides | Opus 5.6 | high | godot, boardgame.io |
 | [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Waiting | A game against the computer | Opus 5.6 | high | boardgame.io |
 | [66. Invite the guests](#step-66-invite-the-guests) | Waiting | The whole evening with five opponents, still plain | Sonnet 5.6 | medium | |
-| [67. Make the cards move](#step-67-make-the-cards-move) | Waiting | Cards that lift, tilt, turn over and land | Opus 5.6 | high | Apos.Tweens |
+| [67. Make the cards move](#step-67-make-the-cards-move) | Waiting | Cards that lift, tilt, turn over and land | Opus 5.6 | high | Apos.Tweens, SDL_gpu_examples |
 | [68. Draw the table and the guests](#step-68-draw-the-table-and-the-guests) | Waiting | The finished look | Opus 5.6 | medium | |
 | [69. Add the story, menus, sounds and music](#step-69-add-the-story-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
 | [70. Move shared code into the engine and release](#step-70-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that drags things | Opus 5.6 | high | godot |
@@ -5881,13 +5886,13 @@ Do step 64 of the SHVLCHCK game engine: start the card game with its rules and w
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "What step 63 settled", "Input", "Drawing 2D and 3D together", "Light and shadows" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\gui, for the questions that drag and drop asks) and D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\core, for giving each player only what they may know).
 
-First compare "The card game" with how Turned Earth ended and with what the engine can do now, above all with the glow, moods and particles of steps 60b and 60c ("What step 60b settled": glow works with a perspective camera, but only on sprites and texts, and lamps need a flat one), and correct the plan where something turned out differently.
+"The card game" was compared with the engine on 2026-12-27, above all "What the engine cannot do yet". Correct what still turns out differently. Raise the version to 26.12.6.0, as csb wants for a new game.
 
-Create the game games/CallASpade with the "new" command, with the title Call a Spade. Build all 11 rules of "The rules in plain words" and the five special cards of "The evening" in a part of their own that knows nothing about drawing, input and time. A game is one situation that can be copied quickly without making garbage. Everything that changes it is a command, and the rules answer which commands are allowed and what each one will do. Rules use whole numbers only. The only chance is the shuffling at the start, from a number that ReportState shows. SideView, or a better name, is what one side may know, and never contains the other hand or the order of the deck.
+Create the game games/CallASpade with the "new" command, with the title Call a Spade. Build all 11 rules of "The rules in plain words" and the five special cards of "The evening" in a part of their own that knows nothing about drawing, input and time. A game is one situation that can be copied quickly without making garbage. Everything that changes it is a command, and the rules answer which commands are allowed and what each one will do. Rules use whole numbers only. The only chance is the shuffling at the start, from a number that ReportState shows. Cards are drawn when a turn is over, so the cards of one turn come from one hand of four. SideView, or a better name, is what one side may know, and never contains the other hand or the order of the deck.
 
-Show a plain table in 3D with a perspective camera from slightly above, one light and shadows: four holes that get deeper, treasures, both hands, the deck, honey. Cards are thin 3D shapes with a large number and the shape of their tool. One person plays both sides, and a key hides the hand of the side that waits. Give one card a real pixel art picture, so that csb can see how it looks on the tilted table, and say honestly whether it flickers.
+Show a plain table in 3D with a perspective camera from slightly above, one light and shadows: four holes that get deeper, treasures, both hands, the deck, honey. The table lies flat, with Y up. Cards are thin 3D shapes with a large number and the shape of their tool, and a picture of their own on each side, so make them with MeshData rather than CreateBox. One person plays both sides, and a key hides the hand of the side that waits. Give one card a real pixel art picture, so that csb can see how it looks on the tilted table, and say honestly whether it flickers.
 
-A card can be dragged with the mouse into a hole. While it is above a hole, the game shows what it will do: the new depth, yours, caves in, or one more card. Letting go anywhere else, leaving the window, a pause and losing the focus bring it back to the hand. Clicking a card and then a hole does the same as dragging, and so do keys and a gamepad. Add to the engine's input what is missing for this, such as knowing that a button was let go and keeping hold of the mouse outside the window during a drag, without changing other games. Check what recordings keep about the place of the mouse, so that a recorded drag plays the same in a window of another size. Dragging itself knows nothing about cards, because it moves into the engine in step 70. All values are in data files, and a development key reads them again.
+A card can be dragged with the mouse into a hole. While it is above a hole, the game shows what it will do: the new depth, yours, caves in, or one more card. Letting go anywhere else, leaving the window, a pause and losing the focus bring it back to the hand. Clicking a card and then a hole does the same as dragging, and so do keys and a gamepad. Add to the engine what is missing for this, without changing other games: knowing that a button was let go (InputState has only WasPressed and IsDown), and finding the point below the mouse on a level plane (Camera.ScreenToWorld takes only a Z). SDL should keep hold of the mouse outside the window by itself while a button is down; check it on Windows. Use input.MousePosition with input.ScreenSize, which recordings keep, so that a recorded drag plays the same in a window of another size. Dragging itself knows nothing about cards, because it moves into the engine in step 70. All values are in data files, and a development key reads them again.
 
 Tests cover each rule and each special card, and every way in which a drag can end. Thousands of random games without a window check that every card is in exactly one place, that every game ends, that a copy never changes its original, that the preview is always what happens, and that the same number and commands give the same game.
 
@@ -5903,7 +5908,7 @@ Do step 65 of the SHVLCHCK game engine: the computer opponent of the card game.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "What a trial already showed" and "How the computer plays", "What step 56 settled", "What step 57 settled", "What step 63 settled", "What step 64 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\ai).
 
-Use the engine's search, Shvlchck.TurnPlanning, and read .github/agents/SHVLCHCK-Turns.agent.md before you change it. Add to it what this game needs: trying a turn against several guesses of what is hidden, and taking the average. This must know nothing about cards, and Turned Earth must play the same battles as before. If the search does not fit, say why, and build a small one in the game. The planner gets only what its side may know, and gives the same commands as a player. A turn can be several cards long, because of the rule of the same tool.
+Use the engine's search, Shvlchck.TurnPlanning, and read .github/agents/SHVLCHCK-Turns.agent.md before you change it. It fits: it takes one situation, puts turns of several moves together and then imagines the answer to the best of them. Add to it what this game needs: trying a turn against several guesses of what is hidden, and taking the average, where the answer is imagined now. This must know nothing about cards, and Turned Earth must play the same battles as before. If the search does not fit, say why, and build a small one in the game. The planner gets only what its side may know, and gives the same commands as a player. A turn can be several cards long, because of the rule of the same tool. After the spectacles the computer knows the other hand for the rest of the turn, so it plans again then. Its strength for each level can be TurnPlannerSettings in planning.json.
 
 Easy, normal and hard play like the beginner, the normal and the careful player in the plan. The limit is a number of situations and not a time. Thinking is spread over many steps and never makes the picture wait. The computer waits a short moment before it plays, and the player sees which card goes where and what it did. A development key and ReportState show the best three turns and the reasons.
 
@@ -5925,7 +5930,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 Build "The evening", still with plain cards: the baker, the beekeeper, the smith, grandmother and the badger, each with their three cards and their own way of playing in guests.json. The game against the baker introduces the rules one at a time, with one short sentence when each is needed for the first time, and its first deck is chosen so that this works. The game says openly that this one deck is prepared. Before the badger, the player chooses a neighbor who lends three cards. After a lost game, the player can try again at once. Afterwards there are free games against anybody, with any level and any guest's cards. A page shows which cards are still out, and after a game both hands and the rest of the deck can be looked at.
 
-Save by itself who was beaten, won and lost games, and a running game after every turn, with the engine's saved games, so that somebody can quit and continue exactly there. Continuing must not show or change hidden cards. A damaged file never stops the game.
+Save by itself who was beaten, won and lost games, and a running game after every turn, with Shvlchck.SavedGames, so that somebody can quit and continue exactly there. Continuing must not show or change hidden cards. A damaged file never stops the game.
 
 Do not balance the guests, as "Rules for every step" says. Watch one game of each guest as text or pictures, and check that a person could tell them apart.
 
@@ -5941,11 +5946,11 @@ Done when csb can play the whole evening on Windows. In your report, ask csb who
 ```text
 Do step 67 of the SHVLCHCK game engine: fluid movement and clear pictures for the cards.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "Drawing 2D and 3D together", "Light and shadows", "Smooth edges", "Pixel art", "What step 64 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\SpriteAndAnimation\Apos.Tweens (Source, for a movement that gets a new goal while it runs).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "Drawing 2D and 3D together", "Light and shadows", "Smooth edges", "Pixel art", "What step 64 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\SpriteAndAnimation\Apos.Tweens (Source\EasedValue.cs and Source\RetargetTween.cs, for a movement that gets a new goal while it runs) and D:\Repositories\SHVLCHCK_DEV\Examples\SDL_gpu_examples (Examples\GenerateMipmaps.c).
 
-Make the cards feel like things. A card lifts when the mouse is over it, follows the hand softly, tilts with the movement, casts a shadow that shows how high it is, falls into a hole, and slides back when it is not accepted. Cards are dealt, drawn, spread out in the hand and turned over. Earth flies when somebody digs, with the engine's particles if step 60c built them, a hole caves in, and a treasure goes to whoever gets it. The computer's cards move in the same way, and turn over in the air. Movements that follow a goal and can change it on the way know nothing about cards, because they move into the engine in step 70. How fast and how strong is in motion.json.
+Make the cards feel like things. A card lifts when the mouse is over it, follows the hand softly, tilts with the movement, casts a shadow that shows how high it is, falls into a hole, and slides back when it is not accepted. Cards are dealt, drawn, spread out in the hand and turned over. Earth flies when somebody digs, with Shvlchck.Particles and its view for a 3D space, a hole caves in, and a treasure goes to whoever gets it. The computer's cards move in the same way, and turn over in the air. Movements that follow a goal and can change it on the way know nothing about cards, because they move into the engine in step 70. Shvlchck.Graphics already has such a movement for its cameras, SmoothedValue, which only the engine can use: open it instead of writing a second one. How fast and how strong is in motion.json.
 
-No movement makes the player wait: a new drag or click finishes what is still running. Movement never decides what happens in the rules, and a game without a window gives the same result. A setting makes movements short and calm, for people who do not like them. If the engine has a switch for calm effects, it is the same setting.
+No movement makes the player wait: a new drag or click finishes what is still running. Movement never decides what happens in the rules, and a game without a window gives the same result. A setting makes movements short and calm, for people who do not like them. The same setting stops shaking, flashes and the flickering of the fire. The engine has no switch of its own for that.
 
 Then make pixel art on tilted cards clear and steady. Use smooth edges, add smaller copies of pictures for things that are farther away to the engine, only for pictures that ask for it, and choose the size of the card pictures so that a pixel of the art is about a whole number of pixels of the window at 1280 by 720, 1920 by 1080 and 2560 by 1440. If this is not good enough, compare it with a camera that looks more steeply down, and show csb both.
 
@@ -5961,11 +5966,11 @@ Done when csb can play on Windows with cards that move. In your report, attach a
 ```text
 Do step 68 of the SHVLCHCK game engine: give the card game its look.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "What step 60 settled", "What step 67 settled", "Pixel art" and "Rules for every step". The game is games/CallASpade. tools/Shvlchck.PixelArt draws figures and landscapes.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "What step 60 settled", "What step 67 settled", "Pixel art" and "Rules for every step". The game is games/CallASpade. tools/Shvlchck.PixelArt draws figures and landscapes, and games/TurnedEarth/art already draws the baker, the beekeeper, the smith, grandmother and the badger at a small size.
 
-Draw pixel art pictures for all cards: six numbers for each of three tools, the heap, the five special cards, the treasures and the back. The number is the first thing one sees, and each tool has its own shape as well as its own color. Make the table, the tray of earth with its four holes and depth scales, and a corner of grandmother's room on a winter evening, with a painted hearth, a window with snow, and a shelf with honey jars. The light is warm, comes from one side, and changes a little like a fire. If step 60b built glow, color moods and dark corners, use them for the hearth, a candle, the honey and the evening, and never where they make a card harder to read. Its lamps do not work with a perspective camera.
+Draw pixel art pictures for all cards: six numbers for each of three tools, the heap, the five special cards, the treasures and the back. The number is the first thing one sees, and each tool has its own shape as well as its own color. Make the table, the tray of earth with its four holes and depth scales, and a corner of grandmother's room on a winter evening, with a painted hearth, a window with snow, and a shelf with honey jars. The light is warm, comes from one side, and changes a little like a fire. Use the glow, color moods and dark corners of step 60b for the hearth, a candle, the honey and the evening, and never where they make a card harder to read. Glow works only on sprites and texts, and lamps do not work with a perspective camera, so the warm light is the one light of the 3D world, which LampFlicker.GetBrightness can move.
 
-Draw the baker, the beekeeper, the smith, grandmother and the giant honey badger behind the table, from the chest up and much larger than in Deep Sett, but clearly the same as there. Each has a calm movement while waiting, and shows thinking, being pleased, being shocked, winning and losing, with fluid changes. The badger is too large for its chair and holds its cards in its claws. A face never tells what is in the hidden hand: it reacts only to what is on the table, and a test checks it.
+Draw the baker, the beekeeper, the smith, grandmother and the giant honey badger behind the table, from the chest up and much larger than in Deep Sett, but clearly the same people as there and in Turned Earth. Each has a calm movement while waiting, and shows thinking, being pleased, being shocked, winning and losing, with fluid changes. The badger is too large for its chair and holds its cards in its claws. A face never tells what is in the hidden hand: it reacts only to what is on the table, and a test checks it.
 
 Everything can be read in every window shape and by people who see red and green alike. Rules and recordings do not change, and no picture of another game changes.
 
@@ -5981,7 +5986,7 @@ Do step 69 of the SHVLCHCK game engine: story, menus, sounds and music for the c
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "What step 61 settled", "What step 66 settled", "Menus", "Sound and text" and "Rules for every step". The game is games/CallASpade.
 
-Tell the story with the engine's conversations: the badger at the door, grandmother's rule that nobody fights under her roof, a few warm and short lines before and after each game, and a closing scene. The badger stays an opponent and is a proud and bad loser. During a game, the guests say one short line now and then about what everybody can see, never often, never twice in a row, and never about hidden cards. Everything can be skipped, and the lines during a game can be turned off. Build a title, new evening, continue, free game, pause with "give up this game", settings with the calm movements, a page with the rules, licenses, won and lost, with Shvlchck.Menus.
+Tell the story with the engine's conversations, which take the mouse since step 61: the badger at the door, grandmother's rule that nobody fights under her roof, a few warm and short lines before and after each game, and a closing scene. The badger stays an opponent and is a proud and bad loser. During a game, the guests say one short line now and then about what everybody can see, never often, never twice in a row, and never about hidden cards. Everything can be skipped, and the lines during a game can be turned off. Build a title, new evening, continue, free game, pause with "give up this game", settings with the calm movements, a page with the rules, licenses, won and lost, with Shvlchck.Menus.
 
 Make sounds with the "sounds" command: a card picked up, moved, put down and turned over, shuffling, digging by depth, a treasure, a cave-in, a heap, each special card, one more card, won and lost. Card sounds are heard very often, so make several of each and keep them soft.
 
@@ -6001,7 +6006,7 @@ Do step 70 of the SHVLCHCK game engine: move what other games can use into the e
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "Exporting a game" and "Rules for every step". The finished game is games/CallASpade. For ideas only, look at how D:\Repositories\SHVLCHCK_DEV\Engine\godot names such parts (scene\gui).
 
-csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there, also for guessing what is hidden in the search of step 65.
+csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way, together with the SmoothedValue that they are built on. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there, also for guessing what is hidden in the search of step 65.
 
 Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
 
