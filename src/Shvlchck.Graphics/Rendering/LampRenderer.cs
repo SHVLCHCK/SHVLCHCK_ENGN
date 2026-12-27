@@ -14,8 +14,7 @@ internal sealed unsafe class LampRenderer(GraphicsDevice device) : IDisposable
     private const uint CornersPerLamp = 4;
 
     private readonly InstanceBuffer<LampInstance> buffer = new(device);
-    private readonly ResizableTexture picture = new(
-        device, LightFormat, SdlGpuTextureUsages.ColorTarget | SdlGpuTextureUsages.Sampler, SdlGpuSampleCount.One);
+    private readonly ResizableTexture picture = ResizableTexture.CreatePicture(device, LightFormat);
 
     private readonly SdlGpuPipeline* pipeline = PipelineFactory.CreateForLamps(device, new PipelineSettings("Lamp", "Lamp")
     {

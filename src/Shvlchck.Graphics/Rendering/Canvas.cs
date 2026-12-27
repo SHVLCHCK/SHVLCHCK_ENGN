@@ -27,10 +27,14 @@ internal sealed unsafe class Canvas : IDisposable
     public Canvas(
         GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount, bool hasSecondPicture = false)
     {
+        SampleCount = sampleCount;
         depths = new ResizableTexture(device, DepthFormat, SdlGpuTextureUsages.DepthStencilTarget, sampleCount);
         picture = new CanvasPicture(device, targetFormat, sampleCount);
         secondPicture = hasSecondPicture ? new CanvasPicture(device, targetFormat, sampleCount) : null;
     }
+
+    /// <summary>How many samples it keeps for each pixel.</summary>
+    public SdlGpuSampleCount SampleCount { get; }
 
     /// <summary>Gets ready to draw on another picture. Do this before the first pass.</summary>
     public void Prepare(SdlGpuTexture* target, ScreenSize size)

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
 
@@ -38,7 +38,13 @@ internal readonly record struct PackedColor(byte Red, byte Green, byte Blue, byt
     /// <summary>Scales the color by its alpha, which is what the shaders and the blending expect.</summary>
     public PackedColor Premultiply()
     {
-        return new PackedColor(ScaleByAlpha(Red), ScaleByAlpha(Green), ScaleByAlpha(Blue), Alpha);
+        // Most pixels of a picture are solid or empty, and those need no calculation. That makes loading much faster.
+        return Alpha switch
+        {
+            byte.MaxValue => this,
+            0 => default,
+            _ => new PackedColor(ScaleByAlpha(Red), ScaleByAlpha(Green), ScaleByAlpha(Blue), Alpha),
+        };
     }
 
     /// <summary>Undoes <see cref="Premultiply"/>, as far as the rounding allows.</summary>

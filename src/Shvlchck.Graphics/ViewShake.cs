@@ -83,8 +83,7 @@ public sealed class ViewShake
 
         float time = moment * ChangesPerSecond;
         int change = (int)time;
-        float way = time - change;
-        float smoothWay = way * way * (3f - (2f * way));
+        float smoothWay = SteadyNoise.Soften(time - change);
         return Vector2.Lerp(FindSide(change), FindSide(change + 1), smoothWay) * strengthNow;
     }
 

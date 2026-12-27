@@ -14,4 +14,10 @@ internal static class SteadyNoise
         bits ^= bits >> 32;
         return (uint)bits / (float)uint.MaxValue;
     }
+
+    /// <summary>Changes an even way from one number to the next, from 0 to 1, into one that begins and ends slowly.</summary>
+    public static float Soften(float way)
+    {
+        return way * way * (3f - (2f * way));
+    }
 }

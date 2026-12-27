@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Core;
 
@@ -31,6 +31,21 @@ public sealed class PackedColorTests
         Assert.Equal(new PackedColor(128, 64, 0, 128), new PackedColor(255, 128, 0, 128).Premultiply());
         Assert.Equal(new PackedColor(9, 8, 7, 255), new PackedColor(9, 8, 7, 255).Premultiply());
         Assert.Equal(new PackedColor(0, 0, 0, 0), new PackedColor(9, 8, 7, 0).Premultiply());
+    }
+
+    [Fact]
+    public void EveryPartIsScaledToTheNearestStepForEveryAlpha()
+    {
+        for (int alpha = 0; alpha <= byte.MaxValue; alpha++)
+        {
+            for (int value = 0; value <= byte.MaxValue; value++)
+            {
+                byte scaled = (byte)Math.Round(value * alpha / 255.0);
+                PackedColor color = new((byte)value, 0, 255, (byte)alpha);
+
+                Assert.Equal(new PackedColor(scaled, 0, (byte)alpha, (byte)alpha), color.Premultiply());
+            }
+        }
     }
 
     [Fact]

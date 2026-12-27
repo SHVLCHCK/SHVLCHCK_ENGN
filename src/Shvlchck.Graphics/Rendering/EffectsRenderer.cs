@@ -12,11 +12,15 @@ internal sealed unsafe class EffectsRenderer : IDisposable
     private const uint PictureCount = 4;
 
     private readonly GraphicsDevice device;
+    private readonly SdlGpuTextureFormat targetFormat;
     private readonly SdlGpuSampleCount sampleCount;
     private readonly ResizableTexture world;
     private readonly Texture nothing;
     private readonly LampRenderer lampRenderer;
     private readonly SdlGpuPipeline* pipeline;
+
+    /// <summary>For a canvas that smooths the edges of the layers above the effects, or null before the first one.</summary>
+    private SdlGpuPipeline* smoothPipeline;
     private GlowRenderer? glowRenderer;
 
     /// <param name="device">The device to draw with.</param>
@@ -25,22 +29,15 @@ internal sealed unsafe class EffectsRenderer : IDisposable
     public EffectsRenderer(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount)
     {
         this.device = device;
+        this.targetFormat = targetFormat;
         this.sampleCount = sampleCount;
-        world = new ResizableTexture(
-            device, targetFormat, SdlGpuTextureUsages.ColorTarget | SdlGpuTextureUsages.Sampler, SdlGpuSampleCount.One);
+        world = ResizableTexture.CreatePicture(device, targetFormat);
         WorldCanvas = new Canvas(device, targetFormat, sampleCount);
         lampRenderer = new LampRenderer(device);
 
         // One black pixel without color stands for a picture that this frame does not need.
         nothing = device.CreateTexture(new Image(1, 1));
-        pipeline = PipelineFactory.CreateForWholePicture(device, new PipelineSettings("WholePicture", "Effects")
-        {
-            FragmentUniformBufferCount = 1,
-            SamplerCount = PictureCount,
-            ColorFormat = targetFormat,
-            DepthFormat = Canvas.DepthFormat,
-            SampleCount = sampleCount,
-        });
+        pipeline = CreatePipeline(SdlGpuSampleCount.One);
     }
 
     /// <summary>Where the world is drawn in its own colors.</summary>
@@ -83,12 +80,21 @@ internal sealed unsafe class EffectsRenderer : IDisposable
     }
 
     /// <summary>Puts everything together, behind what will be drawn next.</summary>
+    /// <param name="commandBuffer">Where the commands go.</param>
+    /// <param name="renderPass">The first pass on the canvas.</param>
+    /// <param name="canvas">Where the result goes.</param>
+    /// <param name="effects">What happens to the colors.</param>
+    /// <param name="pictures">What <see cref="DrawPictures"/> gave.</param>
     public void DrawResult(
-        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in EffectsPose effects, in EffectsPictures pictures)
+        SdlGpuCommandBuffer* commandBuffer,
+        SdlGpuRenderPass* renderPass,
+        Canvas canvas,
+        in EffectsPose effects,
+        in EffectsPictures pictures)
     {
         EffectsUniforms uniforms = EffectsUniforms.From(effects);
         SdlGpu.PushFragmentUniformData(commandBuffer, slot: 0, &uniforms, (uint)sizeof(EffectsUniforms));
-        SdlGpu.BindPipeline(renderPass, pipeline);
+        SdlGpu.BindPipeline(renderPass, GetPipeline(canvas));
 
         // The colors must stay on their pixels, but light is soft and has fewer of them.
         SdlGpuSampler* exact = device.GetSampler(TextureFilter.Pixelated);
@@ -103,10 +109,38 @@ internal sealed unsafe class EffectsRenderer : IDisposable
     public void Dispose()
     {
         glowRenderer?.Dispose();
+        SdlGpu.ReleasePipeline(device.Handle, smoothPipeline);
         SdlGpu.ReleasePipeline(device.Handle, pipeline);
         nothing.Dispose();
         lampRenderer.Dispose();
         WorldCanvas.Dispose();
         world.Dispose();
+    }
+
+    private SdlGpuPipeline* GetPipeline(Canvas canvas)
+    {
+        if (canvas.SampleCount == SdlGpuSampleCount.One)
+        {
+            return pipeline;
+        }
+
+        if (smoothPipeline == null)
+        {
+            smoothPipeline = CreatePipeline(canvas.SampleCount);
+        }
+
+        return smoothPipeline;
+    }
+
+    private SdlGpuPipeline* CreatePipeline(SdlGpuSampleCount canvasSampleCount)
+    {
+        return PipelineFactory.CreateForWholePicture(device, new PipelineSettings("WholePicture", "Effects")
+        {
+            FragmentUniformBufferCount = 1,
+            SamplerCount = PictureCount,
+            ColorFormat = targetFormat,
+            DepthFormat = Canvas.DepthFormat,
+            SampleCount = canvasSampleCount,
+        });
     }
 }

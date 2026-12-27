@@ -52,8 +52,7 @@ public readonly record struct LampFlicker
         // Each lamp begins at another moment, so that they do not all turn at the same time.
         double time = (seconds * ChangesPerSecond) + SteadyNoise.FindNumber(lampNumber, 0);
         long change = (long)Math.Floor(time);
-        float way = (float)(time - change);
-        float smoothWay = way * way * (3f - (2f * way));
+        float smoothWay = SteadyNoise.Soften((float)(time - change));
         float missing = float.Lerp(SteadyNoise.FindNumber(lampNumber, change), SteadyNoise.FindNumber(lampNumber, change + 1), smoothWay);
         return 1f - (Amount * missing);
     }

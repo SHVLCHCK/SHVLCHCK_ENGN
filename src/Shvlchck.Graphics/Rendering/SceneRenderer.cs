@@ -55,7 +55,6 @@ internal sealed unsafe class SceneRenderer : IDisposable
     {
         worldPlan.Build(frame.DrawList, frame.CameraPose, frame.EffectsPose?.LastLayer);
         screenPlan.Build(frame.ScreenDrawList, frame.ScreenPose);
-        worldCanvas.Prepare(target, targetSize);
         worldSprites.Upload(commandBuffer, frame.DrawList, worldPlan.SpriteOrder, frame.CameraPose.Grid);
         screenSprites.Upload(commandBuffer, frame.ScreenDrawList, screenPlan.SpriteOrder, grid: null);
 
@@ -64,10 +63,11 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
         if (frame.EffectsPose is EffectsPose effects)
         {
-            DrawWorldWithEffects(commandBuffer, targetSize, frame, effects, world, worldLight);
+            DrawWorldWithEffects(commandBuffer, target, targetSize, frame, effects, world, worldLight);
         }
         else
         {
+            worldCanvas.Prepare(target, targetSize);
             DrawWorld(commandBuffer, worldCanvas, targetSize, frame, world, worldLight);
         }
 
@@ -120,6 +120,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     /// <summary>Draws the world on a picture of its own, puts that on the target with its effects, and draws the other layers there.</summary>
     private void DrawWorldWithEffects(
         SdlGpuCommandBuffer* commandBuffer,
+        SdlGpuTexture* target,
         ScreenSize targetSize,
         Frame frame,
         in EffectsPose effects,
@@ -133,11 +134,14 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The camera and the haze are still in the places where the shaders look for them.
         EffectsPictures pictures = effectsRenderer.DrawPictures(commandBuffer, world, frame, targetSize, HasHaze(frame));
 
+        // Without such layers no edges are left to smooth. Then the canvas for the screen saves the memory and the time for samples.
         DrawPart part = worldPlan.PartAboveEffects;
-        SdlGpuRenderPass* renderPass = worldCanvas.BeginFirstPass(
+        Canvas canvas = part.BatchCount > 0 ? worldCanvas : screenCanvas;
+        canvas.Prepare(target, targetSize);
+        SdlGpuRenderPass* renderPass = canvas.BeginFirstPass(
             commandBuffer, Color.Black, isLast: part.DepthClearCount == 0);
-        effectsRenderer.DrawResult(commandBuffer, renderPass, effects, pictures);
-        DrawWorldPart(commandBuffer, renderPass, worldCanvas, targetSize, frame, world, part, worldLight);
+        effectsRenderer.DrawResult(commandBuffer, renderPass, canvas, effects, pictures);
+        DrawWorldPart(commandBuffer, renderPass, canvas, targetSize, frame, world, part, worldLight);
     }
 
     /// <summary>Draws a part of the world and ends the pass.</summary>

@@ -31,10 +31,10 @@ internal sealed unsafe class BlurredHalo : IDisposable
 
         for (int index = 0; index < smallerPictures.Length; index++)
         {
-            smallerPictures[index] = CreatePicture();
+            smallerPictures[index] = ResizableTexture.CreatePicture(device, LampRenderer.LightFormat);
         }
 
-        blurredAcross = CreatePicture();
+        blurredAcross = ResizableTexture.CreatePicture(device, LampRenderer.LightFormat);
         PipelineSettings settings = new("WholePicture", "Shrink")
         {
             SamplerCount = 1,
@@ -113,14 +113,5 @@ internal sealed unsafe class BlurredHalo : IDisposable
         PicturePass.BindPicture(renderPass, slot: 0, source, device.GetPictureSampler());
         PicturePass.DrawWholePicture(renderPass);
         SdlGpu.EndRenderPass(renderPass);
-    }
-
-    private ResizableTexture CreatePicture()
-    {
-        return new ResizableTexture(
-            device,
-            LampRenderer.LightFormat,
-            SdlGpuTextureUsages.ColorTarget | SdlGpuTextureUsages.Sampler,
-            SdlGpuSampleCount.One);
     }
 }

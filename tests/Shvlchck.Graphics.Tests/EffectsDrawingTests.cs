@@ -289,6 +289,28 @@ public sealed class EffectsDrawingTests : IDisposable
         }
     }
 
+    /// <summary>The effects go to another canvas when nothing is above them, so a frame must not see what the last one left there.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LayersAboveTheEffectsCanComeAndGo(bool hasSmoothEdges)
+    {
+        ImageRenderer reused = hasSmoothEdges ? smooth : renderer;
+        SetStrongEffects();
+
+        foreach (int? lastLayer in new int?[] { null, 0, null, 1, 0, null })
+        {
+            StartFrame();
+            DrawMixedWorld(CameraView.Flat);
+            DrawSprite(Orange, Vector3.Zero, 10f, new Glow(0.5f, 1f));
+            effects.LastLayer = lastLayer;
+            frame.UseEffects(effects);
+
+            using ImageRenderer fresh = new(device, new ScreenSize(Size, Size), new EdgeSmoothing(hasSmoothEdges, warnings));
+            Assert.Equal(fresh.Draw(frame).Pixels.ToArray(), reused.Draw(frame).Pixels.ToArray());
+        }
+    }
+
     [Fact]
     public void ThePixelsOfTheArtKeepTheirHardEdges()
     {

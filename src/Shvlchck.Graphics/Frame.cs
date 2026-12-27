@@ -181,7 +181,7 @@ public sealed class Frame
     {
         SpriteInstance instance = SpriteInstance.Create(sprite);
         sprite.Glow.ThrowIfImpossible();
-        ThrowIfUnusable(sprite.Sheet.Texture);
+        DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
         DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer, sprite.Glow);
     }
 
@@ -198,9 +198,9 @@ public sealed class Frame
     /// </exception>
     public void Draw(in MeshInstance mesh)
     {
-        CheckMesh(mesh);
-        ThrowIfUnusable(mesh.Mesh);
-        ThrowIfUnusable(mesh.Texture);
+        DrawableCheck.ThrowIfWrong(mesh);
+        DrawableCheck.ThrowIfUnusable(mesh.Mesh, device);
+        DrawableCheck.ThrowIfUnusable(mesh.Texture, device);
         DrawList.Add(mesh);
     }
 
@@ -237,7 +237,7 @@ public sealed class Frame
     public void DrawOnScreen(in Sprite sprite)
     {
         SpriteInstance instance = SpriteInstance.Create(sprite);
-        ThrowIfUnusable(sprite.Sheet.Texture);
+        DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
         instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
         instance.Center.Y = -instance.Center.Y;
         ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
@@ -300,8 +300,8 @@ public sealed class Frame
             return;
         }
 
-        CheckForFreed(DrawList);
-        CheckForFreed(ScreenDrawList);
+        DrawableCheck.ThrowIfSomethingWasFreed(DrawList);
+        DrawableCheck.ThrowIfSomethingWasFreed(ScreenDrawList);
     }
 
     private void ThrowIfLampsCannotShine()
@@ -331,84 +331,5 @@ public sealed class Frame
         screenCamera.Target = new Vector3(screenSize.Width / 2f, -screenSize.Height / 2f, 0f);
         screenCamera.ViewHeight = screenSize.Height;
         return new CameraPose(screenCamera, screenSize.AspectRatio);
-    }
-
-    private static void CheckMesh(in MeshInstance mesh)
-    {
-        if (mesh.Mesh is null || mesh.Texture is null)
-        {
-            throw new ArgumentException(
-                "The mesh instance has no mesh or no texture. Create it with new MeshInstance(mesh, texture).", nameof(mesh));
-        }
-
-        NumberCheck.ThrowIfNotFinite(mesh.Position, nameof(mesh.Position));
-        NumberCheck.ThrowIfNotFinite(mesh.Scale, nameof(mesh.Scale));
-        NumberCheck.ThrowIfNotRotation(mesh.Rotation, nameof(mesh.Rotation));
-
-        if (mesh.Scale.X < 0f || mesh.Scale.Y < 0f || mesh.Scale.Z < 0f)
-        {
-            throw new ArgumentException(
-                $"The scale is {mesh.Scale}, but no part of it can be below 0, because that turns a mesh inside out.",
-                nameof(mesh));
-        }
-    }
-
-    private static void CheckForFreed(DrawList list)
-    {
-        const string Remedy = "It was freed after it was drawn on this picture. Free it in the game's Update method instead.";
-
-        foreach (Texture texture in list.SpriteTextures)
-        {
-            ThrowIfFreed(texture, Remedy);
-        }
-
-        foreach (MeshInstance mesh in list.Meshes)
-        {
-            ThrowIfFreed(mesh.Mesh, Remedy);
-            ThrowIfFreed(mesh.Texture, Remedy);
-        }
-    }
-
-    private static void ThrowIfFreed(Texture texture, string remedy)
-    {
-        if (texture.IsFreed)
-        {
-            throw CreateFreedError(nameof(Texture), $"This {texture.Width} by {texture.Height} texture", remedy);
-        }
-    }
-
-    private static void ThrowIfFreed(Mesh mesh, string remedy)
-    {
-        if (mesh.IsFreed)
-        {
-            throw CreateFreedError(nameof(Mesh), $"This mesh with {mesh.IndexCount / 3} triangles", remedy);
-        }
-    }
-
-    private static ObjectDisposedException CreateFreedError(string type, string description, string remedy)
-    {
-        return new ObjectDisposedException(type, $"{description} no longer exists. {remedy}");
-    }
-
-    private void ThrowIfUnusable(Texture texture)
-    {
-        ThrowIfFromAnotherDevice(texture.Device);
-        ThrowIfFreed(texture, "The game called Dispose on it. Free a texture only when nothing draws it anymore.");
-    }
-
-    private void ThrowIfUnusable(Mesh mesh)
-    {
-        ThrowIfFromAnotherDevice(mesh.Device);
-        ThrowIfFreed(mesh, "The game called Dispose on it. Free a mesh only when nothing draws it anymore.");
-    }
-
-    private void ThrowIfFromAnotherDevice(GraphicsDevice owner)
-    {
-        if (owner != device)
-        {
-            throw new InvalidOperationException(
-                "This texture or mesh was made with another GraphicsDevice. Make textures and meshes in the game's Load "
-                    + "method, which runs again each time the game starts.");
-        }
     }
 }

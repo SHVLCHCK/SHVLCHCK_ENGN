@@ -27,8 +27,8 @@ internal sealed unsafe class GlowRenderer : IDisposable
     {
         this.device = device;
         this.sampleCount = sampleCount;
-        ownColors = CreatePicture();
-        halos = CreatePicture();
+        ownColors = ResizableTexture.CreatePicture(device, Format);
+        halos = ResizableTexture.CreatePicture(device, Format);
         canvas = new Canvas(device, Format, sampleCount, hasSecondPicture: true);
         plainPipelines = new GlowPipelines(device, Format, sampleCount, hasHaze: false);
         glows = new InstanceBuffer<Glow>(device);
@@ -91,11 +91,5 @@ internal sealed unsafe class GlowRenderer : IDisposable
         }
 
         glows.Upload(commandBuffer, order.Length);
-    }
-
-    private ResizableTexture CreatePicture()
-    {
-        return new ResizableTexture(
-            device, Format, SdlGpuTextureUsages.ColorTarget | SdlGpuTextureUsages.Sampler, SdlGpuSampleCount.One);
     }
 }

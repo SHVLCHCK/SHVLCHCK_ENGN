@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -18,6 +18,13 @@ internal sealed unsafe class ResizableTexture(
 
     /// <summary>The texture, or null before the first use.</summary>
     public SdlGpuTexture* Handle { get; private set; }
+
+    /// <summary>Describes a texture that one pass draws on and another one reads.</summary>
+    public static ResizableTexture CreatePicture(GraphicsDevice device, SdlGpuTextureFormat format)
+    {
+        return new ResizableTexture(
+            device, format, SdlGpuTextureUsages.ColorTarget | SdlGpuTextureUsages.Sampler, SdlGpuSampleCount.One);
+    }
 
     /// <summary>Makes the texture as large as the picture, which changes when the player resizes the window.</summary>
     public void Resize(ScreenSize newSize)

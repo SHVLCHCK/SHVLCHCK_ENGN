@@ -9,7 +9,6 @@ namespace Shvlchck.Graphics.Rendering;
 internal sealed unsafe class SkyRenderer : IDisposable
 {
     private const uint UniformSlot = 0;
-    private const uint CornerCount = 3;
 
     private readonly GraphicsDevice device;
     private readonly SdlGpuPipeline* pipeline;
@@ -39,7 +38,7 @@ internal sealed unsafe class SkyRenderer : IDisposable
         SdlGpu.PushVertexUniformData(commandBuffer, UniformSlot, &view, (uint)sizeof(SkyViewUniforms));
         SdlGpu.PushFragmentUniformData(commandBuffer, UniformSlot, &colors, (uint)sizeof(SkyUniforms));
         SdlGpu.BindPipeline(renderPass, pipeline);
-        SdlGpu.DrawPrimitives(renderPass, CornerCount, instanceCount: 1, firstVertex: 0, firstInstance: 0);
+        PicturePass.DrawWholePicture(renderPass);
     }
 
     public void Dispose()
