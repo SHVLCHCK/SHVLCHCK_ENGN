@@ -4,8 +4,6 @@
 
 </div>
 
-# Jukebox
-
 Listen to songs that were made with the Soundtrack Editor.
 
 - [Manual](docs/manual.md)

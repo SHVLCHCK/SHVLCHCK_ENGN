@@ -4,8 +4,6 @@
 
 </div>
 
-# Many Sprites
-
 A test program that moves 20,000 dots around, to measure how fast the engine draws.
 
 - [Manual](docs/manual.md)

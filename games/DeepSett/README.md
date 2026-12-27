@@ -4,8 +4,6 @@
 
 </div>
 
-# Deep Sett
-
 The start of a role-playing game that is seen from above.
 
 - [Manual](docs/manual.md)

@@ -4,8 +4,6 @@
 
 </div>
 
-# Window
-
 A test program that opens a window and slowly changes its color.
 
 - [Manual](docs/manual.md)

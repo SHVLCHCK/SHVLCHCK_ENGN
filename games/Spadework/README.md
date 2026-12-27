@@ -4,8 +4,6 @@
 
 </div>
 
-# Spadework
-
 A small 2D platformer about a woman with a shovel.
 
 - [Manual](docs/manual.md)

@@ -4,8 +4,6 @@
 
 </div>
 
-# Mixed Scene
-
 A test program that shows flat pictures and a 3D model in one world.
 
 - [Manual](docs/manual.md)

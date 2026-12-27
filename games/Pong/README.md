@@ -4,8 +4,6 @@
 
 </div>
 
-# Paddle Duel
-
 Play table tennis against the computer.
 
 - [Manual](docs/manual.md)

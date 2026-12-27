@@ -4,8 +4,6 @@
 
 </div>
 
-# Starter
-
 A small game to start your own from.
 
 - [Manual](docs/manual.md)
