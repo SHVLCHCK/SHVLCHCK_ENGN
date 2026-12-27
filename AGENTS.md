@@ -93,6 +93,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Libraries for games with cars: how a car drives, the camera behind it, and building roads and land from points | [SHVLCHCK-Driving.agent.md](.github/agents/SHVLCHCK-Driving.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
+| Planning or starting a new game that adds features to the engine: what must happen first, for every model | [SHVLCHCK-NewGame.agent.md](.github/agents/SHVLCHCK-NewGame.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |
 | Exporting games: single-file builds, data packs, signing, Windows and Apple Silicon | [SHVLCHCK-Export.agent.md](.github/agents/SHVLCHCK-Export.agent.md) |
 | Documentation-only work next to the engine's steps, now done by ChatGPT. Work on the engine, its documents included, does not follow this one | [SHVLCHCK-Documentation.agent.md](.github/agents/SHVLCHCK-Documentation.agent.md) |
