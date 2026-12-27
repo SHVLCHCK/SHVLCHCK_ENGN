@@ -273,7 +273,7 @@ dotnet test --project tests/Shvlchck.Conversations.Tests
 dotnet test --project tests/Shvlchck.Physics.Tests
 ```
 
-The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same. `Roadworks.txt` in the same folder shows it for bodies and for the car of Roadworks. It comes from `tests/Shvlchck.Roadworks.Tests`.
+The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same. `Roadworks.txt` in the same folder shows it for bodies and for the car of Roadworks. It comes from `tests/Shvlchck.Roadworks.Tests`. `Roadworks-tracks.txt` shows it for the tracks: an automatic driver on each of them for 30 seconds. It also changes when the car or a track is changed on purpose.
 
 ## Change a shader
 

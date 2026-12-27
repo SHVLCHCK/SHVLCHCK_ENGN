@@ -1,6 +1,6 @@
 # Roadworks
 
-A 3D racing game that is not finished yet. So far there is one gray car on a gray area with hills, a banked curve, a ramp, walls and rough ground, to find out how driving should feel.
+A 3D racing game that is not finished yet. So far one gray car drives laps against the clock on three plain tracks: an easy one, a hilly one and one through a town. There is also a test area to try the car in.
 
 - [Manual](docs/manual.md)
 - [Source code](src)

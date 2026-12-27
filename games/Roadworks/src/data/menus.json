@@ -21,17 +21,31 @@
   },
   "paused": {
     "heading": "Paused",
-    "headingTop": 110,
-    "noteTop": 240,
-    "itemsTop": 290,
+    "headingTop": 90,
+    "noteTop": 200,
+    "itemsTop": 235,
     "items": [
       { "text": "Continue", "action": "continue" },
       { "text": "Put the car back", "action": "putBack" },
+      { "text": "Start again", "action": "startAgain" },
+      { "text": "Choose a track", "action": "tracks" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
   },
+  "tracks": {
+    "heading": "Tracks",
+    "headingTop": 90,
+    "noteTop": 200,
+    "itemsTop": 265,
+    "note": "Your best laps are on the right.",
+    "items": [
+      { "text": "Back", "action": "back" }
+    ]
+  },
+  "testArea": "Test area",
+  "noBestTime": "-",
   "playerFiles": {
     "unreadable": "Your settings are damaged, so new ones were started.",
     "notSaved": "Your settings could not be saved.",

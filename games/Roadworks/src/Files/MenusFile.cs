@@ -12,6 +12,13 @@ internal enum MenuAction
 {
     Continue,
     PutBack,
+    StartAgain,
+    Tracks,
+
+    /// <summary>Starts the track of the same line. The game adds these lines by itself.</summary>
+    StartTrack,
+
+    Back,
     Licenses,
     Quit,
 }
@@ -29,6 +36,15 @@ internal sealed record MenusFile
 
     [DataValue("The pause menu.")]
     public required MenuScreen<MenuAction> Paused { get; init; }
+
+    [DataValue("The choice of a track. The game puts a line for each track above these lines, with its best time.")]
+    public required MenuScreen<MenuAction> Tracks { get; init; }
+
+    [DataValue("The line for the test area, below the tracks.")]
+    public required string TestArea { get; init; }
+
+    [DataValue("Shown beside a track that has no best time yet.")]
+    public required string NoBestTime { get; init; }
 
     [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]
     public required PlayerFileTexts PlayerFiles { get; init; }

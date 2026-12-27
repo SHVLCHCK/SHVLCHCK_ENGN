@@ -68,6 +68,63 @@
       "description": "Shown instead of the gear while the car drives backward.",
       "type": "string"
     },
+    "clockLineHeight": {
+      "description": "How high the lap clock is, as a part of the height of the window.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.5
+    },
+    "lapText": {
+      "description": "The lap, above the clock at the top right. {lap} is replaced by its number.",
+      "type": "string"
+    },
+    "beforeLapText": {
+      "description": "Shown there until the car drives over the start line.",
+      "type": "string"
+    },
+    "lastLapText": {
+      "description": "The last lap, below the clock. {time} is replaced by its time.",
+      "type": "string"
+    },
+    "bestLapText": {
+      "description": "The best lap on this track, below the clock. {time} is replaced by its time.",
+      "type": "string"
+    },
+    "messageLineHeight": {
+      "description": "How high the messages in the middle are, as a part of the height of the window.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.5
+    },
+    "lapDoneText": {
+      "description": "The message after a lap. {time} is replaced by its time.",
+      "type": "string"
+    },
+    "newBestLapText": {
+      "description": "The message after a lap that was the best one on this track. {time} is replaced by its time.",
+      "type": "string"
+    },
+    "lapDoneSeconds": {
+      "description": "How long the message after a lap stays.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "wrongWayText": {
+      "description": "The message when the car drives against the direction of the road.",
+      "type": "string"
+    },
+    "missedCheckpointText": {
+      "description": "The message when the car missed a checkpoint. It stays until the car has gone through it.",
+      "type": "string"
+    },
+    "warningColor": {
+      "description": "The color of these two messages.",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+      "format": "color-hex"
+    },
     "hints": {
       "description": "The keys, below each other at the top left.",
       "type": "array",
@@ -104,6 +161,18 @@
     "speedPerMeter",
     "gearText",
     "reverseText",
+    "clockLineHeight",
+    "lapText",
+    "beforeLapText",
+    "lastLapText",
+    "bestLapText",
+    "messageLineHeight",
+    "lapDoneText",
+    "newBestLapText",
+    "lapDoneSeconds",
+    "wrongWayText",
+    "missedCheckpointText",
+    "warningColor",
     "hints",
     "hintSeconds",
     "dataWasReadAgain",

@@ -7,6 +7,8 @@
   "lightRoughGround": "#77736e",
   "darkRoughGround": "#6a6661",
   "walls": "#d3d5d8",
+  "startLineLight": "#f4f4f2",
+  "startLineDark": "#26282c",
   "light": {
     "right": -0.5,
     "up": 1,

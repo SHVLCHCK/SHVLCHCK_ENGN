@@ -1,28 +1,35 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Games.Roadworks.Area;
 using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Roadworks.Drawing;
 
-/// <summary>The meshes of the test area and of the car, made from what the data files say.</summary>
+/// <summary>The meshes of the place to drive in and of the car, made from what the data files say.</summary>
 internal sealed class WorldPicture : IDisposable
 {
     private readonly LookFile look;
     private readonly Texture white;
-    private readonly Mesh area;
+    private readonly Mesh place;
+
+    /// <summary>The start line, or null where there is none.</summary>
+    private readonly Mesh? startLine;
+
     private readonly Mesh box;
     private readonly Mesh wheel;
     private readonly Light light;
 
-    public WorldPicture(GraphicsDevice graphics, Texture white, TestDrive drive, GameFiles files)
+    public WorldPicture(GraphicsDevice graphics, Texture white, IDrivingPlace drivingPlace, GameFiles files)
     {
         this.white = white;
         look = files.Look;
-        area = graphics.CreateMesh(AreaMesh.Create(drive.Area.Triangles, look));
+        place = graphics.CreateMesh(CreatePlaceMesh(drivingPlace, files));
+        startLine = drivingPlace is Track track ? graphics.CreateMesh(StartLineMesh.Create(track, look)) : null;
         box = graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
         wheel = graphics.CreateMesh(WheelMesh.Create(files.Car.Wheels.Radius, look.Wheels));
         light = CreateLight(look.Light);
@@ -33,7 +40,8 @@ internal sealed class WorldPicture : IDisposable
     public void Dispose()
     {
         IsDisposed = true;
-        area.Dispose();
+        place.Dispose();
+        startLine?.Dispose();
         box.Dispose();
         wheel.Dispose();
     }
@@ -41,7 +49,12 @@ internal sealed class WorldPicture : IDisposable
     public void Draw(Frame frame, Car car, float blend)
     {
         frame.UseLight(light);
-        frame.Draw(new MeshInstance(area, white));
+        frame.Draw(new MeshInstance(place, white));
+
+        if (startLine is not null)
+        {
+            frame.Draw(new MeshInstance(startLine, white));
+        }
 
         Vector3 position = Vector3.Lerp(car.PreviousPosition, car.Body.Position, blend);
         Quaternion rotation = Quaternion.Slerp(car.PreviousRotation, car.Body.Rotation, blend);
@@ -67,6 +80,16 @@ internal sealed class WorldPicture : IDisposable
                 Rotation = rotation * turned * rolled,
             });
         }
+    }
+
+    private static MeshData CreatePlaceMesh(IDrivingPlace drivingPlace, GameFiles files)
+    {
+        return drivingPlace switch
+        {
+            Track track => LandMesh.Create(track.Land, files.Roads.Surfaces),
+            TestArea area => AreaMesh.Create(area.Triangles, files.Look),
+            _ => throw new ArgumentException("This kind of place has no picture.", nameof(drivingPlace)),
+        };
     }
 
     private static Light CreateLight(LightLook look)

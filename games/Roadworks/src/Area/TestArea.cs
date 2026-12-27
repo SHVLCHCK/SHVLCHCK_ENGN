@@ -1,13 +1,14 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
+using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Physics;
 
 namespace Shvlchck.Games.Roadworks.Area;
 
 /// <summary>The gray area to try the car in: flat ground, hills, a banked curve, ramps, walls and rough ground.</summary>
-internal sealed class TestArea
+internal sealed class TestArea : IDrivingPlace
 {
     /// <summary>How far walls reach into the ground, so that no gap shows below them on a slope.</summary>
     private const float WallDepth = 2f;
@@ -46,6 +47,13 @@ internal sealed class TestArea
 
     public Quaternion StartRotation =>
         Quaternion.CreateFromAxisAngle(Vector3.UnitY, float.DegreesToRadians(file.Start.DegreesAround));
+
+    public StandingPlace Start => new(StartPlace, StartRotation);
+
+    public bool HasSameShapeAs(IDrivingPlace other)
+    {
+        return other is TestArea area && triangles.SequenceEqual(area.triangles);
+    }
 
     /// <summary>The highest corner of the fields around a place. A car that is put there is never in the ground.</summary>
     private float GetHighestAround(float x, float z)

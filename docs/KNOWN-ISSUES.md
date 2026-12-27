@@ -102,6 +102,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Nobody has listened to [the songs](../games/DeepSett/docs/manual.md#music) of Deep Sett yet, neither alone nor in the game. For two seconds after a change of place, two songs with different speeds are heard together. A song that goes on after a while can still have the drums of a fight for up to one bar. An item, a hit and resting have a sound and a short tune at once.
 - A game cannot list or delete the player's files, or read a very large file in parts.
 
+## Roadworks
+
+- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no other cars, no sounds and no scenery, and its look is plain.
+- Nobody has driven its tracks yet. An automatic driver finishes them in the tests, which does not show whether they are fun.
+- Its roads have no bridges and no crossings, and their corners do not lean.
+- A best lap stays when its track is changed, also when it can no longer be reached.
+- A car that jumps over the fence around the land falls and is put back on the road.
+
 ## Menus
 
 - A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls), which the mouse cannot use.

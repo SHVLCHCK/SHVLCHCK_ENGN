@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -30,6 +30,12 @@ internal sealed record LookFile
 
     [DataValue("The color of the walls and the fence.")]
     public required Color Walls { get; init; }
+
+    [DataValue("The color of the light squares of the start line.")]
+    public required Color StartLineLight { get; init; }
+
+    [DataValue("The color of its dark squares.")]
+    public required Color StartLineDark { get; init; }
 
     [DataValue("The light on everything.")]
     public required LightLook Light { get; init; }

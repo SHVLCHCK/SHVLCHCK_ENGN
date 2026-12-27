@@ -4,15 +4,22 @@ using System.Globalization;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Roadworks.Drawing;
 
-/// <summary>Draws the text on the screen: the speed and the gear at the bottom right, and the keys at the top left.</summary>
+/// <summary>
+/// Draws the text on the screen: the speed and the gear at the bottom right, the laps at the top right, the keys at the top left and
+/// messages in the middle.
+/// </summary>
 internal sealed class Hud(HudFile file, Font font)
 {
     /// <summary>How far the shadow is from its text, as a part of the height of a line.</summary>
     private const float ShadowShare = 0.07f;
+
+    /// <summary>How far down the messages are, as a part of the height of the window.</summary>
+    private const float MessageShare = 0.24f;
 
     /// <summary>The words for the speed. Backward counts like forward.</summary>
     public static string GetSpeedText(HudFile file, float forwardSpeed)
@@ -26,6 +33,66 @@ internal sealed class Hud(HudFile file, Font font)
         return gear == 0
             ? file.ReverseText
             : file.GearText.Replace("{gear}", gear.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
+    /// <summary>Puts a time into one of the texts of the file.</summary>
+    public static string PutTimeInto(string text, double seconds)
+    {
+        return text.Replace("{time}", ClockText.Format(seconds), StringComparison.Ordinal);
+    }
+
+    /// <summary>The message about the laps that matters most now, or null when there is none.</summary>
+    /// <param name="file">The texts.</param>
+    /// <param name="laps">The laps.</param>
+    /// <param name="lapDone">The message about the last lap, as long as it is shown.</param>
+    public static (string Text, bool IsWarning)? GetMessage(HudFile file, LapRun laps, string? lapDone)
+    {
+        if (laps.HasMissedGate)
+        {
+            return (file.MissedCheckpointText, true);
+        }
+
+        if (laps.IsWrongWay)
+        {
+            return (file.WrongWayText, true);
+        }
+
+        return lapDone is null ? null : (lapDone, false);
+    }
+
+    /// <summary>Draws the lap and its clock at the top right, and a message in the middle.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="laps">The laps.</param>
+    /// <param name="bestSeconds">The best lap on this track, or null when there is none.</param>
+    /// <param name="lapDone">The message about the last lap, as long as it is shown.</param>
+    public void DrawLaps(Frame frame, LapRun laps, double? bestSeconds, string? lapDone)
+    {
+        (float width, float height) = (frame.ScreenSize.Width, frame.ScreenSize.Height);
+        float lineHeight = height * file.LineHeight;
+        float clockLineHeight = height * file.ClockLineHeight;
+        Vector2 place = new(width - lineHeight, lineHeight);
+        string lap = laps.LapNumber.ToString(CultureInfo.InvariantCulture);
+        string lapText = laps.LapNumber == 0 ? file.BeforeLapText : file.LapText.Replace("{lap}", lap, StringComparison.Ordinal);
+        DrawText(frame, lapText, place, lineHeight, TextAlignment.Right, file.TextColor);
+        place.Y += lineHeight;
+        DrawText(frame, ClockText.Format(laps.LapSeconds), place, clockLineHeight, TextAlignment.Right, file.TextColor);
+        place.Y += clockLineHeight;
+
+        foreach ((string text, double? seconds) in new[] { (file.LastLapText, laps.LastLapSeconds), (file.BestLapText, bestSeconds) })
+        {
+            if (seconds is double time)
+            {
+                DrawText(frame, PutTimeInto(text, time), place, lineHeight, TextAlignment.Right, file.TextColor);
+                place.Y += lineHeight;
+            }
+        }
+
+        if (GetMessage(file, laps, lapDone) is (string message, bool isWarning))
+        {
+            Vector2 middle = new(width / 2f, height * MessageShare);
+            Color color = isWarning ? file.WarningColor : file.TextColor;
+            DrawText(frame, message, middle, height * file.MessageLineHeight, TextAlignment.Center, color);
+        }
     }
 
     /// <param name="frame">The picture.</param>

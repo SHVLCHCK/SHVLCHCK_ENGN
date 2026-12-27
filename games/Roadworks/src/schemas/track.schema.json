@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "track",
+  "description": "A track to drive laps on. One unit is one meter.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "name": {
+      "description": "The name on the screen.",
+      "type": "string"
+    },
+    "start": {
+      "description": "Where the start line is.",
+      "type": "object",
+      "properties": {
+        "after": {
+          "description": "The name of a point of the road.",
+          "type": "string"
+        },
+        "meters": {
+          "description": "How far after this point the line is, along the road.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "after",
+        "meters"
+      ],
+      "additionalProperties": false
+    },
+    "checkpoints": {
+      "description": "How many checkpoints there are, evenly spaced along the road. The start line is the first one. A lap counts only when the car went through all of them in order, so use more of them where a shortcut is possible.",
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 100
+    },
+    "road": {
+      "description": "The road and the land beside it.",
+      "type": "object",
+      "properties": {
+        "surface": {
+          "description": "What the road is made of, where no stretch says something else. It is the name of a surface.",
+          "type": "string"
+        },
+        "edgeSurface": {
+          "description": "What the two edges beside the road are made of. It is the name of a surface.",
+          "type": "string"
+        },
+        "groundSurface": {
+          "description": "What the ground beside the road is made of. It is the name of a surface.",
+          "type": "string"
+        },
+        "points": {
+          "description": "The line down the middle of the road, in the direction of driving. The last point leads back to the first one. The road goes straight from corner to corner, and each corner is rounded.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "A name of your choice, so that stretches and the start can refer to the point. Mistakes are reported with it too.",
+                "type": "string"
+              },
+              "x": {
+                "description": "Its place to the right.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "z": {
+                "description": "Its place to the near side.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "height": {
+                "description": "How high the road is here. Between two points it rises or falls smoothly.",
+                "type": "number",
+                "minimum": -500,
+                "maximum": 500
+              },
+              "width": {
+                "description": "How wide the road is here, without its edges. Between two points it changes smoothly.",
+                "type": "number",
+                "minimum": 3,
+                "maximum": 60
+              },
+              "radius": {
+                "description": "How round the corner is: the radius of the middle line. A large one makes a fast corner. Left out, the corner is as round as half of the way to the closer neighbor allows, which turns many points in a row into one smooth curve.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5000
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "height",
+              "width"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "stretches": {
+          "description": "Parts of the road with a wall or with another surface. Where two of them overlap, the later one counts for the surface.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The name of the point where it begins, in the direction of driving.",
+                "type": "string"
+              },
+              "to": {
+                "description": "The name of the point where it ends.",
+                "type": "string"
+              },
+              "surface": {
+                "description": "What the road is made of here. It is the name of a surface. Left out, it is the same as for the whole road.",
+                "type": "string"
+              },
+              "leftWall": {
+                "description": "Whether a wall stands along the left edge. Left out, there is none.",
+                "type": "boolean"
+              },
+              "rightWall": {
+                "description": "Whether a wall stands along the right edge. Left out, there is none.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "hills": {
+          "description": "Hills and hollows beside the road. The ground is as high as the road close to it, and rises to a hill from there.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "Its middle to the right.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "z": {
+                "description": "Its middle to the near side.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "radius": {
+                "description": "How far it reaches.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 5000
+              },
+              "height": {
+                "description": "How much higher the ground is in its middle. Below 0, it is a hollow.",
+                "type": "number",
+                "minimum": -200,
+                "maximum": 200
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "radius",
+              "height"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "buildings": {
+          "description": "The buildings. They must not stand on the road or its edges.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "height": {
+                "description": "How high its roof is above the highest ground below it.",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 500
+              },
+              "surface": {
+                "description": "What it is made of. It is the name of a surface.",
+                "type": "string"
+              },
+              "outline": {
+                "description": "Its corners in order, seen from above. The last one leads back to the first one.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "description": "Its place to the right.",
+                      "type": "number",
+                      "minimum": -5000,
+                      "maximum": 5000
+                    },
+                    "z": {
+                      "description": "Its place to the near side.",
+                      "type": "number",
+                      "minimum": -5000,
+                      "maximum": 5000
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "z"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "height",
+              "surface",
+              "outline"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "surface",
+        "edgeSurface",
+        "groundSurface",
+        "points"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "name",
+    "start",
+    "checkpoints",
+    "road"
+  ],
+  "additionalProperties": false
+}

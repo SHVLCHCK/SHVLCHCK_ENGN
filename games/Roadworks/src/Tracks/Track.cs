@@ -1,0 +1,94 @@
+// 261227_code
+// 261227_documentation
+using System.Numerics;
+using Shvlchck.Games.Roadworks.Driving;
+using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Games.Roadworks.Roads;
+using Shvlchck.Physics;
+
+namespace Shvlchck.Games.Roadworks.Tracks;
+
+/// <summary>A road to drive laps on, with its start line and its checkpoints.</summary>
+internal sealed class Track : IDrivingPlace
+{
+    private readonly float startDistance;
+
+    /// <param name="entry">The track. <see cref="TrackReader"/> has found no mistake in it.</param>
+    /// <param name="roads">How to build it.</param>
+    /// <param name="rules">The rules for laps.</param>
+    /// <exception cref="Core.ShvlchckException">Thrown when the ground would have a hole.</exception>
+    public Track(TrackEntry entry, RoadsFile roads, RulesFile rules)
+    {
+        FileName = entry.FileName;
+        Name = entry.File.Name;
+        Land = BuildLand(entry, roads);
+        Surfaces = [CreateSurface(Land.Ground, roads), CreateSurface(Land.Walls, roads)];
+
+        RoadStretches stretches = new(entry.File.Road, Land.Line);
+        float lineDistance = stretches.GetDistanceOf(entry.File.Start.After) + entry.File.Start.Meters;
+        Gates = RoadGate.CreateEvenly(Land.Line, lineDistance, entry.File.Checkpoints, rules.CheckpointReach);
+        startDistance = lineDistance - rules.StartDistance;
+    }
+
+    public string FileName { get; }
+
+    /// <summary>The name on the screen.</summary>
+    public string Name { get; }
+
+    public Land Land { get; }
+
+    public RoadLine Line => Land.Line;
+
+    /// <summary>The checkpoints in the order of driving. The first one is the start line.</summary>
+    public IReadOnlyList<RoadGate> Gates { get; }
+
+    /// <summary>The ground with the road, and everything that stands on it, for the physics.</summary>
+    public IReadOnlyList<Surface> Surfaces { get; }
+
+    public float LowestHeight => Land.LowestHeight;
+
+    public StandingPlace Start => GetStandingPlace(startDistance);
+
+    /// <summary>Gives a place in the middle of the road where a car can stand, in the direction of driving.</summary>
+    /// <param name="distance">How far it is along the road.</param>
+    public StandingPlace GetStandingPlace(float distance)
+    {
+        RoadPlace place = Line.GetPlace(distance);
+        float rise = Line.GetPlace(distance + 1f).Middle.Y - Line.GetPlace(distance - 1f).Middle.Y;
+        Quaternion around = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(-place.Forward.X, -place.Forward.Z));
+        Quaternion upward = Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.Atan(rise / 2f));
+        return new StandingPlace(place.Middle, around * upward);
+    }
+
+    public bool HasSameShapeAs(IDrivingPlace other)
+    {
+        return other is Track track
+            && Gates.SequenceEqual(track.Gates)
+            && Land.Ground.SequenceEqual(track.Land.Ground)
+            && Land.Walls.SequenceEqual(track.Land.Walls);
+    }
+
+    private static Land BuildLand(TrackEntry entry, RoadsFile roads)
+    {
+        try
+        {
+            return LandBuilder.Build(entry.File.Road, roads.Building);
+        }
+        catch (InvalidOperationException exception)
+        {
+            throw DataMistake.In(entry.FileName, exception.Message);
+        }
+    }
+
+    private static Surface CreateSurface(IReadOnlyList<LandTriangle> triangles, RoadsFile roads)
+    {
+        SurfaceBuilder builder = new();
+
+        foreach (LandTriangle triangle in triangles)
+        {
+            builder.AddTriangle(triangle.First, triangle.Second, triangle.Third, roads.Surfaces[triangle.Surface].Material);
+        }
+
+        return builder.Build();
+    }
+}

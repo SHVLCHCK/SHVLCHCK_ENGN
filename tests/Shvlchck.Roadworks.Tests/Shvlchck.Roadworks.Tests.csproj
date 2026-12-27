@@ -5,7 +5,7 @@
     <None Include="../../games/Roadworks/src/data/**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
     <!-- A recorded drive, and copies of the data files that it was made with. The other files never change a drive. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/Roadworks/src/data/game.json;../../games/Roadworks/src/data/input.json;../../games/Roadworks/src/data/look.json;../../games/Roadworks/src/data/camera.json;../../games/Roadworks/src/data/hud.json;../../games/Roadworks/src/data/menus.json;../../games/Roadworks/src/data/settings.json"
+    <None Include="../../games/Roadworks/src/data/game.json;../../games/Roadworks/src/data/input.json;../../games/Roadworks/src/data/look.json;../../games/Roadworks/src/data/camera.json;../../games/Roadworks/src/data/hud.json;../../games/Roadworks/src/data/menus.json;../../games/Roadworks/src/data/roads.json;../../games/Roadworks/src/data/rules.json;../../games/Roadworks/src/data/settings.json"
           Link="Recordings/data/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/Roadworks/src/data/fonts/*"

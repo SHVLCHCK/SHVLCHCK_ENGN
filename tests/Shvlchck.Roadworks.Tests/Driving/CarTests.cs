@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.Roadworks.Driving;
@@ -219,7 +219,7 @@ public sealed class CarTests
         Vector3 start = lab.Car.Body.Position;
         lab.Run(200, new CarControls(1f, 0f, 1f));
 
-        lab.Drive.PutBackForPlayer();
+        lab.Drive.PutBack();
 
         Assert.Equal(start, lab.Car.Body.Position);
         Assert.Equal(start, lab.Car.PreviousPosition);
@@ -246,7 +246,7 @@ public sealed class CarTests
     {
         CarLab lab = new(TestFiles.Game.Area);
         lab.Run(600, new CarControls(1f, 0f, 0.1f));
-        lab.Drive.PutBackForPlayer();
+        lab.Drive.PutBack();
         long before = GC.GetAllocatedBytesForCurrentThread();
 
         for (int step = 0; step < 600; step++)

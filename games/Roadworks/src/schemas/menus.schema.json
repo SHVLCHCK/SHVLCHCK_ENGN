@@ -264,6 +264,10 @@
                 "enum": [
                   "continue",
                   "putBack",
+                  "startAgain",
+                  "tracks",
+                  "startTrack",
+                  "back",
                   "licenses",
                   "quit"
                 ]
@@ -302,6 +306,96 @@
         "itemsTop"
       ],
       "additionalProperties": false
+    },
+    "tracks": {
+      "description": "The choice of a track. The game puts a line for each track above these lines, with its best time.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "continue",
+                  "putBack",
+                  "startAgain",
+                  "tracks",
+                  "startTrack",
+                  "back",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "testArea": {
+      "description": "The line for the test area, below the tracks.",
+      "type": "string"
+    },
+    "noBestTime": {
+      "description": "Shown beside a track that has no best time yet.",
+      "type": "string"
     },
     "playerFiles": {
       "description": "What the menus say when the player's settings are damaged or cannot be saved.",
@@ -359,6 +453,9 @@
     "formatVersion",
     "style",
     "paused",
+    "tracks",
+    "testArea",
+    "noBestTime",
     "playerFiles"
   ],
   "additionalProperties": false

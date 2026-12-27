@@ -14,4 +14,9 @@ namespace Shvlchck.Games.Roadworks.Files;
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(HudFile))]
 [JsonSerializable(typeof(MenusFile))]
+[JsonSerializable(typeof(TracksFile))]
+[JsonSerializable(typeof(TrackFile))]
+[JsonSerializable(typeof(RoadsFile))]
+[JsonSerializable(typeof(RulesFile))]
+[JsonSerializable(typeof(BestTimesFile))]
 internal sealed partial class RoadworksJson : JsonSerializerContext;

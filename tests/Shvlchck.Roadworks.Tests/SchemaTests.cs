@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Tests.Shared;
@@ -18,6 +18,10 @@ public sealed class SchemaTests
             (HudFile.Format.CreateSchema(), "games/Roadworks/src/schemas/hud.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Roadworks/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/Roadworks/src/schemas/menus.schema.json"),
+            (RoadsFile.Format.CreateSchema(), "games/Roadworks/src/schemas/roads.schema.json"),
+            (RulesFile.Format.CreateSchema(), "games/Roadworks/src/schemas/rules.schema.json"),
+            (TrackFile.Format.CreateSchema(), "games/Roadworks/src/schemas/track.schema.json"),
+            (TracksFile.Format.CreateSchema(), "games/Roadworks/src/schemas/tracks.schema.json"),
             (WorldFile.Format.CreateSchema(), "games/Roadworks/src/schemas/world.schema.json"));
     }
 }

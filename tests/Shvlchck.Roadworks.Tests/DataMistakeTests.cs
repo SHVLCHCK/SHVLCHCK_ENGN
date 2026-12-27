@@ -1,6 +1,8 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Core;
+using Shvlchck.Engine;
+using Shvlchck.Games.Roadworks;
 using Shvlchck.Games.Roadworks.Files;
 
 namespace Shvlchck.Roadworks.Tests;
@@ -23,6 +25,41 @@ public sealed class DataMistakeTests
         Assert.Equal("ROADWORKS1", exception.Code);
         Assert.Contains(fileName, exception.Message, StringComparison.Ordinal);
         Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("tracks/old-town.json", "\"width\": 10, \"radius\": 15", "\"width\": 10, \"radius\": 5", "point 'fountain' is too tight")]
+    [InlineData("tracks/meadow-loop.json", "\"after\": \"gate\"", "\"after\": \"nowhere\"", "The start needs a point with the name 'nowhere'")]
+    [InlineData("tracks/ridge-road.json", "\"surface\": \"gravel\"", "\"surface\": \"lava\"", "no surface with the name 'lava'")]
+    [InlineData("tracks.json", "tracks/ridge-road.json", "tracks/meadow-loop.json", "more than once")]
+    [InlineData("roads.json", "\"fenceSurface\": \"concrete\"", "\"fenceSurface\": \"lava\"", "no surface with the name 'lava'")]
+    [InlineData("menus.json", "\"action\": \"back\"", "\"action\": \"startTrack\"", "Use 'tracks' to open")]
+    public void AMistakeInATrackIsFoundWhenTheGameStarts(string fileName, string oldText, string newText, string expected)
+    {
+        using TemporaryGameFolder folder = new();
+        folder.Replace(fileName, oldText, newText);
+        using GameData data = GameData.OpenFolder(folder.Path);
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(
+            () => HeadlessGame.Start(start => new RoadworksGame(start), data: data).Dispose());
+
+        Assert.Equal("ROADWORKS1", exception.Code);
+        Assert.Contains(fileName, exception.Message, StringComparison.Ordinal);
+        Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AllMistakesOfATrackAreInOneMessage()
+    {
+        using TemporaryGameFolder folder = new();
+        folder.Replace("tracks/old-town.json", "\"after\": \"market\"", "\"after\": \"nowhere\"");
+        folder.Replace("tracks/old-town.json", "\"width\": 10, \"radius\": 15", "\"width\": 10, \"radius\": 5");
+        using GameData data = GameData.OpenFolder(folder.Path);
+
+        string message = Assert.Throws<ShvlchckException>(() => GameFiles.Read(data)).Message;
+
+        Assert.Contains("'fountain' is too tight", message, StringComparison.Ordinal);
+        Assert.Contains("The start needs a point", message, StringComparison.Ordinal);
     }
 
     [Fact]

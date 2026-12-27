@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.Roadworks;
@@ -35,10 +35,10 @@ internal sealed class CarLab
 
     public CarLab(TestArea area, CarSettings? car = null)
     {
-        Drive = new TestDrive(car ?? TestFiles.Game.Car, TestFiles.Game.World, area);
+        Drive = new Drive(car ?? TestFiles.Game.Car, TestFiles.Game.World, TestFiles.Game.Rules, area);
     }
 
-    public TestDrive Drive { get; }
+    public Drive Drive { get; }
 
     public Car Car => Drive.Car;
 
