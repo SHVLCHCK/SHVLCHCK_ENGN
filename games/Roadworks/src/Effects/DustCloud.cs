@@ -35,8 +35,7 @@ internal sealed class DustCloud
     private readonly DustLook look;
     private readonly DustPuff[] puffs;
 
-    /// <summary>What each ground looks like. The physics gives back the same object that the track gave to it.</summary>
-    private readonly Dictionary<SurfaceMaterial, RoadSurface> surfaces = new(ReferenceEqualityComparer.Instance);
+    private readonly SurfaceFinder surfaces;
 
     /// <summary>Its own, because the numbers of the race must stay the same with and without dust.</summary>
     private readonly RandomNumbers random = new(Seed);
@@ -45,11 +44,7 @@ internal sealed class DustCloud
     {
         this.look = look;
         puffs = new DustPuff[look.Most];
-
-        foreach (RoadSurface surface in roads.Surfaces.Values)
-        {
-            surfaces[surface.Material] = surface;
-        }
+        surfaces = new SurfaceFinder(roads);
     }
 
     /// <summary>All puffs that there are now.</summary>
@@ -109,7 +104,7 @@ internal sealed class DustCloud
     {
         float speedShare = MathF.Min(speed / look.FullSpeed, 1f);
 
-        if (surfaces.TryGetValue(ground, out RoadSurface? surface) && surface.DustColor is Color dust)
+        if (surfaces.Find(ground)?.DustColor is Color dust)
         {
             return (dust, MathF.Min(speedShare * (0.35f + (slip * SlipStrength)), 1f));
         }

@@ -80,6 +80,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - That a song sounds exactly as in the editor was checked only on Windows.
 - The `sounds` command cannot write loop points, so its tunes repeat as a whole.
 - The sounds of Marble Run were made from descriptions by an AI model that cannot hear. A person has to judge them.
+- A sound with high tones gets false ones when it is played at a higher pitch. Sounds that change their pitch a lot should have few tones above about 2,000 vibrations in a second.
 
 ## Input
 
@@ -104,14 +105,16 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Roadworks
 
-- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no title, no sounds and no music.
+- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no music and no download.
 - Its models have plain colors and no fine pattern, because the engine has no smaller copies of textures for far things, and a fine pattern would flicker. Gravel, grass and the squares of the town look flat up close.
 - Trees and the windmill stand still, and wheels leave no marks on the road.
 - Every car has the same shape, and all three computer drivers wear the same clothes.
 - Small things beside the road, such as posts, signs, cones, lamps and bushes, can be driven through.
 - Nobody has raced in it yet. The computer drivers finish every race in the tests, which does not show whether they are fun, too easy or too hard.
 - The computer drivers make no mistakes by themselves. They do not block, and do not make room for a faster car behind them.
-- The best laps are kept, but not the times of whole races.
+- [Its sounds](../games/Roadworks/docs/manual.md#sounds) were made from descriptions by an AI model that cannot hear, and nobody has listened to them yet. The engine is made of plain tones, so it can sound more like an organ than like a car.
+- The three other cars share one engine sound at different pitches, and only the player's car can be heard sliding and hitting something.
+- Best race times are kept for each number of laps. The track list shows only those for the number that `race.json` has now.
 - Its roads have no bridges and no crossings, and their corners do not lean.
 - A best lap stays when its track is changed, also when it can no longer be reached.
 - A car that jumps over the fence around the land falls and is put back on the road.

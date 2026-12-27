@@ -15,6 +15,7 @@ public sealed class SchemaTests
             (AreaFile.Format.CreateSchema(), "games/Roadworks/src/schemas/area.schema.json"),
             (BuggyFile.Format.CreateSchema(), "games/Roadworks/src/schemas/buggy.schema.json"),
             (CamerasFile.Format.CreateSchema(), "games/Roadworks/src/schemas/camera.schema.json"),
+            (CarColorsFile.Format.CreateSchema(), "games/Roadworks/src/schemas/car-colors.schema.json"),
             (CarFile.Format.CreateSchema(), "games/Roadworks/src/schemas/car.schema.json"),
             (DriversFile.Format.CreateSchema(), "games/Roadworks/src/schemas/drivers.schema.json"),
             (HudFile.Format.CreateSchema(), "games/Roadworks/src/schemas/hud.schema.json"),
@@ -24,6 +25,7 @@ public sealed class SchemaTests
             (RoadsFile.Format.CreateSchema(), "games/Roadworks/src/schemas/roads.schema.json"),
             (RulesFile.Format.CreateSchema(), "games/Roadworks/src/schemas/rules.schema.json"),
             (SceneryFile.Format.CreateSchema(), "games/Roadworks/src/schemas/scenery.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/Roadworks/src/schemas/sounds.schema.json"),
             (TrackFile.Format.CreateSchema(), "games/Roadworks/src/schemas/track.schema.json"),
             (TracksFile.Format.CreateSchema(), "games/Roadworks/src/schemas/tracks.schema.json"),
             (WorldFile.Format.CreateSchema(), "games/Roadworks/src/schemas/world.schema.json"));

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Core;
@@ -104,6 +104,9 @@ public sealed class RecordedDriveTests
         public RecordedDrive()
         {
             game = HeadlessGame.Start(start => new RoadworksGame(start), data: data);
+
+            // The data has no track, so the test area is the first line for a time trial. The recording begins after this.
+            game.Play(MenuScripts.OpenTimeTrialTracks + "\nhold menu-select for 1 step");
         }
 
         public Car Car => game.Game.Drive.Car;

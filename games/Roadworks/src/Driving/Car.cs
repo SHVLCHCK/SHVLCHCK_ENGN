@@ -79,6 +79,9 @@ internal sealed class Car
     /// <summary>The gear from 1, or 0 while the car drives backward.</summary>
     public int Gear => gearbox.Gear;
 
+    /// <summary>Whether the engine pulls. It does not without the throttle, and for a moment while a gear changes.</summary>
+    public bool IsPulling => gearbox.Pull != 0f;
+
     /// <summary>Where the steering wheel is, from -1 for the left to 1 for the right.</summary>
     public float Steering => steering.Position;
 

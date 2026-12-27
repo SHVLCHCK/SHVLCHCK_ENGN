@@ -11,8 +11,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Games.Roadworks.Drawing;
 
 /// <summary>
-/// Draws the text on the screen: the speed and the gear at the bottom right, the laps at the top right, the keys at the top left and
-/// messages in the middle.
+/// Draws the text on the screen: the laps at the top right, the keys at the top left and messages in the middle.
 /// </summary>
 /// <param name="file">The texts, sizes and colors.</param>
 /// <param name="writer">Writes the text.</param>
@@ -20,20 +19,6 @@ internal sealed class Hud(HudFile file, HudText writer)
 {
     /// <summary>How far down the messages are, as a part of the height of the window.</summary>
     private const float MessageShare = 0.24f;
-
-    /// <summary>The words for the speed. Backward counts like forward.</summary>
-    public static string GetSpeedText(HudFile file, float forwardSpeed)
-    {
-        string number = MathF.Round(MathF.Abs(forwardSpeed) * file.SpeedPerMeter).ToString("0", CultureInfo.InvariantCulture);
-        return file.SpeedText.Replace("{speed}", number, StringComparison.Ordinal);
-    }
-
-    public static string GetGearText(HudFile file, int gear)
-    {
-        return gear == 0
-            ? file.ReverseText
-            : file.GearText.Replace("{gear}", gear.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
-    }
 
     /// <summary>Puts a time into one of the texts of the file.</summary>
     public static string PutTimeInto(string text, double seconds)
@@ -76,8 +61,9 @@ internal sealed class Hud(HudFile file, HudText writer)
     public void DrawLaps(Frame frame, LapRun laps, Race? race, double? bestSeconds, string? lapDone)
     {
         (float width, float height) = (frame.ScreenSize.Width, frame.ScreenSize.Height);
-        float lineHeight = height * file.LineHeight;
-        float clockLineHeight = height * file.ClockLineHeight;
+        float textHeight = HudFile.GetTextHeight(frame.ScreenSize);
+        float lineHeight = textHeight * file.LineHeight;
+        float clockLineHeight = textHeight * file.ClockLineHeight;
         Vector2 place = new(width - lineHeight, lineHeight);
 
         if (race is not null)
@@ -105,25 +91,16 @@ internal sealed class Hud(HudFile file, HudText writer)
         {
             Vector2 middle = new(width / 2f, height * MessageShare);
             Color color = isWarning ? file.WarningColor : file.TextColor;
-            DrawText(frame, message, middle, height * file.MessageLineHeight, TextAlignment.Center, color);
+            DrawText(frame, message, middle, textHeight * file.MessageLineHeight, TextAlignment.Center, color);
         }
     }
 
-    /// <param name="frame">The picture.</param>
-    /// <param name="forwardSpeed">How fast the car drives.</param>
-    /// <param name="gear">The gear, or 0 for backward.</param>
-    /// <param name="showsHints">Whether the keys are shown.</param>
-    public void Draw(Frame frame, float forwardSpeed, int gear, bool showsHints)
+    /// <summary>Draws the keys at the top left.</summary>
+    public void DrawHints(Frame frame)
     {
-        (float width, float height) = (frame.ScreenSize.Width, frame.ScreenSize.Height);
-        float lineHeight = height * file.LineHeight;
-        float speedLineHeight = height * file.SpeedLineHeight;
-        float right = width - lineHeight;
-        float speedTop = height - speedLineHeight - lineHeight;
-        DrawText(frame, GetSpeedText(file, forwardSpeed), new Vector2(right, speedTop), speedLineHeight, TextAlignment.Right, file.TextColor);
-        DrawText(frame, GetGearText(file, gear), new Vector2(right, speedTop - lineHeight), lineHeight, TextAlignment.Right, file.TextColor);
+        float lineHeight = HudFile.GetTextHeight(frame.ScreenSize) * file.LineHeight;
 
-        for (int index = 0; showsHints && index < file.Hints.Count; index++)
+        for (int index = 0; index < file.Hints.Count; index++)
         {
             DrawText(frame, file.Hints[index], new Vector2(lineHeight, lineHeight * (index + 1)), lineHeight, TextAlignment.Left, file.TextColor);
         }
@@ -132,7 +109,7 @@ internal sealed class Hud(HudFile file, HudText writer)
     /// <summary>Draws a message at the bottom left, such as that the data files were read again.</summary>
     public void DrawNotice(Frame frame, string text, bool isMistake)
     {
-        float lineHeight = frame.ScreenSize.Height * file.LineHeight;
+        float lineHeight = HudFile.GetTextHeight(frame.ScreenSize) * file.LineHeight;
         Color color = isMistake ? file.MistakeColor : file.TextColor;
         float wrapWidth = frame.ScreenSize.Width * 0.6f;
         int lines = writer.CountLines(text, lineHeight, wrapWidth);

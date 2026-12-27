@@ -71,14 +71,27 @@ internal sealed class Drive
     /// <summary>The player's car.</summary>
     public Car Car => cars[0];
 
+    /// <summary>What the player did in the last step, also when the car did not listen, such as in the countdown.</summary>
+    public CarControls PlayerControls { get; private set; }
+
+    /// <summary>What the player's car hit in the last step.</summary>
+    public HardestHits Hits { get; } = new();
+
     /// <summary>How often the player's car was put back, whether by the player or because it fell out of the world.</summary>
     public int PutBackCount => Race?.Player.PutBackCount ?? putBackCount;
+
+    /// <summary>What the driver of a car did in the last step. The player's car is the first one, and the others have the order of the racers.</summary>
+    public CarControls GetControls(int index)
+    {
+        return controlsOfCars[index];
+    }
 
     /// <summary>Plays one step of the game.</summary>
     /// <param name="controls">What the player does.</param>
     /// <param name="seconds">How long the step is.</param>
     public void Step(in CarControls controls, float seconds)
     {
+        PlayerControls = controls;
         controlsOfCars[0] = controls;
         Race?.Decide(controls, controlsOfCars, seconds);
         Move(seconds);
@@ -167,6 +180,8 @@ internal sealed class Drive
             car.BeginStep();
         }
 
+        Hits.Clear();
+
         for (int step = 0; step < world.SmallSteps; step++)
         {
             for (int index = 0; index < cars.Length; index++)
@@ -175,6 +190,7 @@ internal sealed class Drive
             }
 
             World.Step(smallStep);
+            Hits.Add(Car.Body.Contacts);
         }
     }
 

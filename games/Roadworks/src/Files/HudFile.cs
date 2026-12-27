@@ -2,16 +2,30 @@
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Roadworks.Files;
 
-/// <summary>The contents of <c>hud.json</c>: the text on the screen while driving.</summary>
+/// <summary>The contents of <c>hud.json</c>: the text and the instruments on the screen while driving.</summary>
 internal sealed record HudFile
 {
     public const string FileName = "hud.json";
 
+    /// <summary>The size of the picture that the sizes of the dial and the map are for. In every window they take the same share.</summary>
+    public const float DesignWidth = 1280f;
+    public const float DesignHeight = 720f;
+
+    /// <summary>
+    /// Gives the height that all text sizes are a part of. It is the height of the window, or less in a narrow window, where the texts
+    /// from the left and from the right would meet.
+    /// </summary>
+    public static float GetTextHeight(ScreenSize screen)
+    {
+        return DesignFit.Create(DesignWidth, DesignHeight, screen).Scale * DesignHeight;
+    }
+
     public static DataFormat<HudFile> Format { get; } = new(
-        "hud", version: 1, "The text on the screen while driving.", RoadworksJson.Default.HudFile);
+        "hud", version: 2, "The text and the instruments on the screen while driving.", RoadworksJson.Default.HudFile);
 
     [DataValue("The font of the text.", FileExtension = ".json")]
     public required string Font { get; init; }
@@ -25,17 +39,14 @@ internal sealed record HudFile
     [DataValue("The color of a message about a mistake in a data file.")]
     public required Color MistakeColor { get; init; }
 
-    [DataValue("How high a line of small text is, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
+    [DataValue("How high a line of small text is, as a part of the height of a window that is 16 wide and 9 high. A narrower one has smaller text.", Minimum = 0.01, Maximum = 0.5)]
     public required float LineHeight { get; init; }
 
-    [DataValue("How high the speed is, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
-    public required float SpeedLineHeight { get; init; }
-
-    [DataValue("The speed. {speed} is replaced by the number.")]
-    public required string SpeedText { get; init; }
+    [DataValue("The unit of the speed, below its number.")]
+    public required string SpeedUnit { get; init; }
 
     [DataValue(
-        "What the number shows when the car drives one meter per second: 2.23694 for miles per hour, and 3.6 for kilometers per hour.",
+        "What the speed shows when the car drives one meter per second: 2.23694 for miles per hour, and 3.6 for kilometers per hour.",
         Minimum = 0.01,
         Maximum = 100)]
     public required float SpeedPerMeter { get; init; }
@@ -46,7 +57,13 @@ internal sealed record HudFile
     [DataValue("Shown instead of the gear while the car drives backward.")]
     public required string ReverseText { get; init; }
 
-    [DataValue("How high the lap clock is, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
+    [DataValue("The round speed display at the bottom right.")]
+    public required DialSettings Dial { get; init; }
+
+    [DataValue("The map of the track at the bottom left.")]
+    public required TrackMapSettings Map { get; init; }
+
+    [DataValue("How high the lap clock is, as a part of the height of a window that is 16 wide and 9 high. A narrower one has smaller text.", Minimum = 0.01, Maximum = 0.5)]
     public required float ClockLineHeight { get; init; }
 
     [DataValue("The lap, above the clock at the top right. {lap} is replaced by its number.")]
@@ -61,7 +78,7 @@ internal sealed record HudFile
     [DataValue("The best lap on this track, below the clock. {time} is replaced by its time.")]
     public required string BestLapText { get; init; }
 
-    [DataValue("How high the messages in the middle are, as a part of the height of the window.", Minimum = 0.01, Maximum = 0.5)]
+    [DataValue("How high the messages in the middle are, as a part of the height of a window that is 16 wide and 9 high. A narrower one has smaller text.", Minimum = 0.01, Maximum = 0.5)]
     public required float MessageLineHeight { get; init; }
 
     [DataValue("The message after a lap. {time} is replaced by its time.")]

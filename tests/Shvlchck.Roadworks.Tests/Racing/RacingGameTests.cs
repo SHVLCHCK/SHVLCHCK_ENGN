@@ -15,13 +15,11 @@ namespace Shvlchck.Roadworks.Tests.Racing;
 /// <summary>Plays races through the keys, the menus and the screen of the real game.</summary>
 public sealed class RacingGameTests
 {
-    /// <summary>The fourth line of the pause menu.</summary>
-    private const string OpenRaceTracks = "press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-select";
-
     [Fact]
-    public void TheGameStartsWithTheCountdownOfARace()
+    public void ARaceStartsWithACountdown()
     {
         using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start));
+        MenuScripts.GoToRace(game);
         Race race = game.Game.Drive.Race!;
         Vector3 start = game.Game.Drive.Car.Body.Position;
         Assert.Equal("3", RaceHud.GetCountdownText(TestFiles.Game.Hud, race));
@@ -47,7 +45,7 @@ public sealed class RacingGameTests
     {
         using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start));
 
-        game.Play(OpenRaceTracks);
+        game.Play(MenuScripts.OpenRaceTracks);
         Assert.Equal(GameScreen.RaceTracks, game.Game.Flow.Screen);
 
         // The three tracks and the way back, but no test area.
@@ -71,6 +69,7 @@ public sealed class RacingGameTests
         folder.Replace("race.json", "\"laps\": 3", "\"laps\": 1");
         using GameData data = GameData.OpenFolder(folder.Path);
         using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start), data: data);
+        MenuScripts.GoToRace(game);
         Race race = game.Game.Drive.Race!;
         AutoDriver driver = new((Track)game.Game.Drive.Place, game.Game.Drive.Car);
 
@@ -80,12 +79,15 @@ public sealed class RacingGameTests
         }
 
         double seconds = race.Player.FinishSeconds!.Value;
-        ResultLine own = RaceHud.GetResults(TestFiles.Game.Hud, race).Single(line => line.IsPlayer);
+        ResultRow own = ResultRow.CreateAll(TestFiles.Game.Menus.ResultList, race).Single(line => line.IsPlayer);
+        Assert.Equal(GameScreen.Results, game.Game.Flow.Screen);
+        Assert.Equal(seconds, game.Game.Flow.BestTimes.GetRace(TestFiles.Game.Tracks[0].FileName, laps: 1));
+        Assert.Contains(ClockText.Format(seconds), game.Game.Flow.GetNote(), StringComparison.Ordinal);
         Assert.Equal(ClockText.Format(seconds), own.Time);
         Assert.Equal($"{race.GetPlaceOf(race.Player)}  You", own.Name);
 
         // The race is a little longer than its only lap, because the cars start behind the line.
-        double? best = game.Game.Flow.BestTimes.Get(TestFiles.Game.Tracks[0].FileName);
+        double? best = game.Game.Flow.BestTimes.GetLap(TestFiles.Game.Tracks[0].FileName);
         Assert.InRange(seconds - best!.Value, 0.5, 6.0);
         Assert.Contains("\"finishSeconds\": ", game.GetState().ToJson(), StringComparison.Ordinal);
 
@@ -98,12 +100,46 @@ public sealed class RacingGameTests
         Assert.False(game.Game.Drive.Race!.HasStarted);
     }
 
+    /// <summary>What a player does on an ordinary evening: start, race, go back to the title, and race again in another color.</summary>
+    [Fact]
+    public void APlayerCanStartRaceQuitAndRaceAgain()
+    {
+        using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start));
+        Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
+        Assert.Null(game.Game.Drive.Race);
+        Vector3 parked = game.Game.Drive.Car.Body.Position;
+
+        MenuScripts.GoToRace(game);
+        game.Play("hold throttle for 400 steps");
+        Race first = game.Game.Drive.Race!;
+        Assert.True(first.HasStarted);
+
+        game.Play(MenuScripts.GoToTitle + "\nwait 5 steps");
+        Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
+        Assert.Null(game.Game.Drive.Race);
+        Assert.Equal(parked, game.Game.Drive.Car.Body.Position);
+
+        // The third color is that of the second driver, who gets another one.
+        game.Play(MenuScripts.OpenColors + "\npress menu-down\npress menu-down\npress menu-select\npress menu-up\npress menu-up");
+        MenuScripts.GoToRace(game);
+        Race second = game.Game.Drive.Race!;
+        Assert.NotSame(first, second);
+        Assert.False(second.HasStarted);
+        Assert.Equal(TestFiles.Game.Colors.Colors[2].Color, second.Player.Color);
+        Assert.Equal(second.Racers.Count, second.Racers.Select(racer => racer.Color).Distinct().Count());
+
+        game.Play("hold throttle for 400 steps");
+        Assert.True(second.HasStarted);
+        Assert.False(game.IsClosed);
+    }
+
     [Fact]
     public void NewNumbersOfTheDriversCountAtOnceAndNewDriversStartTheRaceAgain()
     {
         using TemporaryGameFolder folder = new();
         using GameData data = GameData.OpenFolder(folder.Path);
         using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start), data: data);
+        MenuScripts.GoToRace(game);
         game.Play("wait 600 steps");
         Race before = game.Game.Drive.Race!;
         Vector3[] places = [.. before.Racers.Select(racer => racer.Car.Body.Position)];
@@ -129,7 +165,7 @@ public sealed class RacingGameTests
 
         Assert.Equal("Place 4 of 4", RaceHud.GetPlaceText(TestFiles.Game.Hud, lab.Race));
         Assert.Equal("Lap 1 of 3", RaceHud.GetLapText(TestFiles.Game.Hud, lab.Race));
-        Assert.Equal("You are number 4", RaceHud.GetResultHeading(TestFiles.Game.Hud, lab.Race));
-        Assert.All(RaceHud.GetResults(TestFiles.Game.Hud, lab.Race), line => Assert.Equal("Still driving", line.Time));
+        Assert.All(
+            ResultRow.CreateAll(TestFiles.Game.Menus.ResultList, lab.Race), line => Assert.Equal("Still driving", line.Time));
     }
 }

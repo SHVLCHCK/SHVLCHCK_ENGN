@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/menus.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "style": {
     "font": "fonts/plain.json",
     "designWidth": 1280,
@@ -19,28 +19,43 @@
     "on": "On",
     "off": "Off"
   },
+  "lightShade": "#10141f70",
+  "narrowRowWidth": 340,
+  "title": {
+    "heading": "Roadworks",
+    "headingTop": 70,
+    "noteTop": 185,
+    "itemsTop": 250,
+    "note": "Three tracks, three rivals and a small open car",
+    "items": [
+      { "text": "Race", "action": "race" },
+      { "text": "Time trial", "action": "timeTrial" },
+      { "text": "Car color", "action": "colors" },
+      { "text": "Settings", "action": "settings" },
+      { "text": "Licenses", "action": "licenses" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
   "paused": {
     "heading": "Paused",
     "headingTop": 90,
     "noteTop": 200,
-    "itemsTop": 212,
+    "itemsTop": 235,
     "items": [
       { "text": "Continue", "action": "continue" },
       { "text": "Put the car back", "action": "putBack" },
       { "text": "Start again", "action": "startAgain" },
-      { "text": "Race", "action": "race" },
-      { "text": "Time trial", "action": "timeTrial" },
-      { "text": "Full screen", "setting": "fullScreen" },
-      { "text": "Licenses", "action": "licenses" },
-      { "text": "Quit", "action": "quit" }
+      { "text": "Another track", "action": "otherTrack" },
+      { "text": "Settings", "action": "settings" },
+      { "text": "Title screen", "action": "title" }
     ]
   },
   "raceTracks": {
     "heading": "Race",
     "headingTop": 90,
     "noteTop": 200,
-    "itemsTop": 265,
-    "note": "You against three drivers. Your best laps are on the right.",
+    "itemsTop": 315,
+    "note": "You against three drivers",
     "items": [
       { "text": "Back", "action": "back" }
     ]
@@ -49,14 +64,66 @@
     "heading": "Time trial",
     "headingTop": 90,
     "noteTop": 200,
-    "itemsTop": 265,
-    "note": "You alone against your best lap.",
+    "itemsTop": 315,
+    "note": "You alone against your best lap",
     "items": [
       { "text": "Back", "action": "back" }
     ]
   },
+  "bestTimes": {
+    "raceHeading": "Best race",
+    "lapHeading": "Best lap",
+    "headingStyle": { "lineHeight": 28, "color": "#ffd257" },
+    "distance": 160,
+    "none": "-"
+  },
   "testArea": "Test area",
-  "noBestTime": "-",
+  "colors": {
+    "heading": "Car color",
+    "headingTop": 70,
+    "noteTop": 185,
+    "itemsTop": 250,
+    "note": "A driver who has your color gets another one",
+    "items": [
+      { "text": "Back", "action": "back" }
+    ]
+  },
+  "colorFieldWidth": 72,
+  "settings": {
+    "heading": "Settings",
+    "headingTop": 90,
+    "noteTop": 200,
+    "itemsTop": 265,
+    "items": [
+      { "text": "Sounds", "setting": "effectsVolume" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Back", "action": "back" }
+    ]
+  },
+  "results": {
+    "heading": "You are number {place}",
+    "headingTop": 50,
+    "noteTop": 165,
+    "itemsTop": 465,
+    "note": "Your best race here: {best}",
+    "items": [
+      { "text": "Race again", "action": "startAgain" },
+      { "text": "Another track", "action": "otherTrack" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "resultList": {
+    "won": "You won",
+    "newBest": "Your new best race here: {best}",
+    "row": "{place}  {name}",
+    "stillDriving": "Still driving",
+    "top": 235,
+    "rowHeight": 50,
+    "width": 640,
+    "text": { "lineHeight": 38, "color": "#ffffff" },
+    "playerColor": "#ffd257",
+    "secondsBeforeMenu": 1
+  },
   "playerFiles": {
     "unreadable": "Your settings are damaged, so new ones were started.",
     "notSaved": "Your settings could not be saved.",

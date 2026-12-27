@@ -3,6 +3,7 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks;
+using Shvlchck.Games.Roadworks.Colors;
 using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Games.Roadworks.Racing;
@@ -25,7 +26,10 @@ internal sealed class RaceLab
     public RaceLab(string fileName, int seed = 1, DriversFile? drivers = null, RaceFile? rules = null)
     {
         Track = Tracks[fileName];
-        RaceSetup setup = new(rules ?? TestFiles.Game.Race, drivers ?? TestFiles.Game.Drivers, new RandomNumbers(seed));
+        DriversFile file = drivers ?? TestFiles.Game.Drivers;
+        IReadOnlyList<CarColor> colors = TestFiles.Game.Colors.Colors;
+        RaceSetup setup = new(
+            rules ?? TestFiles.Game.Race, file, CarColors.Share(colors, colors[0], file.Drivers), new RandomNumbers(seed));
         Drive = new Drive(TestFiles.Game.Car, TestFiles.Game.World, TestFiles.Game.Rules, Track, setup);
         player = new AutoDriver(Track, Drive.Car);
     }

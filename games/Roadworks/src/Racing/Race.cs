@@ -12,8 +12,9 @@ namespace Shvlchck.Games.Roadworks.Racing;
 /// <summary>What makes a drive a race.</summary>
 /// <param name="Rules">The rules of the race.</param>
 /// <param name="Drivers">The computer drivers.</param>
+/// <param name="Colors">The color of the player's car and then of each driver's.</param>
 /// <param name="Random">Where the small differences between two races come from. The same seed gives the same race.</param>
-internal sealed record RaceSetup(RaceFile Rules, DriversFile Drivers, RandomNumbers Random);
+internal sealed record RaceSetup(RaceFile Rules, DriversFile Drivers, IReadOnlyList<Color> Colors, RandomNumbers Random);
 
 /// <summary>A race of the player against the computer drivers: the countdown, the places and the finish.</summary>
 internal sealed class Race
@@ -41,9 +42,9 @@ internal sealed class Race
         DriverSettings chauffeur = file.Drivers[0] with { StartDelay = 0f };
         racers =
         [
-            new Racer(rules.PlayerName, rules.PlayerColor, isPlayer: true, new Car(car, world), CreateDriver(chauffeur), track, lapRules),
-            .. file.Drivers.Select(driver => new Racer(
-                driver.Name, driver.Color, isPlayer: false, new Car(car, world), CreateDriver(driver), track, lapRules)),
+            new Racer(rules.PlayerName, setup.Colors[0], isPlayer: true, new Car(car, world), CreateDriver(chauffeur), track, lapRules),
+            .. file.Drivers.Select((driver, index) => new Racer(
+                driver.Name, setup.Colors[index + 1], isPlayer: false, new Car(car, world), CreateDriver(driver), track, lapRules)),
         ];
         order = [.. racers.Skip(1)];
         order = [.. order[..(rules.PlayerStartPlace - 1)], racers[0], .. order[(rules.PlayerStartPlace - 1)..]];

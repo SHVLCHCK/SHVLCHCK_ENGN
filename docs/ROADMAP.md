@@ -66,16 +66,16 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 48 | [Three tracks](../games/Roadworks/docs/manual.md#the-tracks) for it, with laps, a clock, checkpoints and best laps |
 | 49 | [Races](../games/Roadworks/docs/manual.md#races) against three computer drivers, with a countdown, places and results. Things such as cars push each other |
 | 50 | [The look of the racing game](../games/Roadworks/docs/manual.md#change-how-it-looks): buggies, the hero, scenery on three tracks and dust, and [a sky and a haze](man/AI-Guide.md#sky-and-haze) that any 3D game can use |
+| 51 | [Menus and sounds](../games/Roadworks/docs/manual.md) for the racing game: a title, car colors, results, best race times, a map, a speed dial, and engines that can be heard |
 
 All of it was made and tried on Windows.
 
 ## Next: a racing game
 
-The next game is Roadworks, a 3D racing game with three courses of our own and no split screen. Its tracks and cars are finished, and races against computer drivers can be driven already.
+The next game is Roadworks, a 3D racing game with three courses of our own and no split screen. It can be played from the title to the results, with sounds. Music and a download are missing.
 
 | Step | What it will give |
 |---|---|
-| 51 | Menus and sounds |
 | 52 | Music for the menus, the race and the last lap |
 | 53 | A download, and more parts that any game can use |
 

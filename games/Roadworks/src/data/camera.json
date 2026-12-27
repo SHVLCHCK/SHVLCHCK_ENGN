@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/camera.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "views": [
     {
       "distance": 6.5,
@@ -22,5 +22,15 @@
       "secondsToRise": 0.05,
       "lookAlongWay": 0.25
     }
-  ]
+  ],
+  "title": {
+    "distance": 7,
+    "height": 1.1,
+    "degrees": 32,
+    "swayDegrees": 14,
+    "swaySeconds": 40,
+    "degreesOfView": 45,
+    "lookBeside": 2.45,
+    "lookAbove": 0.9
+  }
 }

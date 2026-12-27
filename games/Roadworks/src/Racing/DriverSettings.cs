@@ -10,8 +10,8 @@ internal sealed record DriverSettings
     [DataValue("The name in the result list.")]
     public required string Name { get; init; }
 
-    [DataValue("The color of the car.")]
-    public required Color Color { get; init; }
+    [DataValue("The color of the car, as the 'id' of a color in car-colors.json. When the player takes it, the driver gets another one.")]
+    public required string Color { get; init; }
 
     [DataValue(
         "How fast it dares to drive through corners: the push to the side in meters per second and second, on a road with the friction 1. "

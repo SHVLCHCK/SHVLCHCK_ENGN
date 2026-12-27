@@ -11,7 +11,7 @@ internal sealed record DriversFile
     public const string FileName = "drivers.json";
 
     public static DataFormat<DriversFile> Format { get; } = new(
-        "drivers", version: 1, "The computer drivers. This file makes a race easier or harder.", RoadworksJson.Default.DriversFile);
+        "drivers", version: 2, "The computer drivers. This file makes a race easier or harder.", RoadworksJson.Default.DriversFile);
 
     [DataValue("The drivers of a race besides the player, from the front of the start to the back.")]
     public required IReadOnlyList<DriverSettings> Drivers { get; init; }

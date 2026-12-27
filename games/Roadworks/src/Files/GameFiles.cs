@@ -12,6 +12,7 @@ internal sealed record GameFiles(
     RulesFile Rules,
     RaceFile Race,
     DriversFile Drivers,
+    CarColorsFile Colors,
     RoadsFile Roads,
     IReadOnlyList<TrackEntry> Tracks,
     AreaFile Area,
@@ -20,7 +21,8 @@ internal sealed record GameFiles(
     SceneryFile Scenery,
     BuggyFile Buggy,
     HudFile Hud,
-    MenusFile Menus)
+    MenusFile Menus,
+    SoundsFile Sounds)
 {
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data)
@@ -35,6 +37,7 @@ internal sealed record GameFiles(
             data.Read(RulesFile.FileName, RulesFile.Format),
             RaceFile.Read(data, drivers),
             drivers,
+            CarColorsFile.Read(data, drivers),
             roads,
             TrackReader.Read(data, roads, look, scenery),
             data.Read(AreaFile.FileName, AreaFile.Format),
@@ -43,6 +46,7 @@ internal sealed record GameFiles(
             scenery,
             BuggyFile.Read(data),
             data.Read(HudFile.FileName, HudFile.Format),
-            data.Read(MenusFile.FileName, MenusFile.Format));
+            data.Read(MenusFile.FileName, MenusFile.Format),
+            SoundsFile.Read(data));
     }
 }

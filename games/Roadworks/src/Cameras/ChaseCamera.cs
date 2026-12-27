@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
@@ -36,6 +36,9 @@ internal sealed class ChaseCamera
 
     /// <summary>The place in the middle of the picture.</summary>
     public Vector3 Target => current.Target;
+
+    /// <summary>The flat direction that is right on the screen, with the length 1.</summary>
+    public Vector3 RightOnScreen => new(-Heading.Z, 0f, Heading.X);
 
     /// <summary>Where the camera itself is.</summary>
     public Vector3 Eye => current.Eye;
@@ -88,17 +91,7 @@ internal sealed class ChaseCamera
     public Camera GetCamera(float blend)
     {
         Vector3 target = Vector3.Lerp(previous.Target, current.Target, blend);
-        Vector3 way = target - Vector3.Lerp(previous.Eye, current.Eye, blend);
-        float length = way.Length();
-        Vector3 direction = way / length;
-        float fieldOfView = float.DegreesToRadians(settings.DegreesOfView);
-        camera.FieldOfView = fieldOfView;
-
-        // The engine places a camera by its target and by how much it shows there. This height puts it at the eye.
-        camera.ViewHeight = 2f * length * MathF.Tan(fieldOfView / 2f);
-        camera.Target = target;
-        camera.Rotation = Quaternion.CreateFromYawPitchRoll(
-            MathF.Atan2(-direction.X, -direction.Z), MathF.Asin(Math.Clamp(direction.Y, -1f, 1f)), 0f);
+        CameraPlacing.Place(camera, Vector3.Lerp(previous.Eye, current.Eye, blend), target, settings.DegreesOfView);
         return camera;
     }
 

@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/drivers.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "drivers": [
     {
       "name": "Odette",
-      "color": "#4d9a5c",
+      "color": "green",
       "cornering": 6.4,
       "braking": 5.5,
       "topSpeed": 38,
@@ -14,7 +14,7 @@
     },
     {
       "name": "Bram",
-      "color": "#3f74b8",
+      "color": "blue",
       "cornering": 7.4,
       "braking": 6.2,
       "topSpeed": 40,
@@ -24,7 +24,7 @@
     },
     {
       "name": "Hazel",
-      "color": "#c8453b",
+      "color": "red",
       "cornering": 8.6,
       "braking": 7,
       "topSpeed": 42,

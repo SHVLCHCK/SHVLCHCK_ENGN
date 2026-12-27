@@ -10,7 +10,7 @@ internal sealed record RaceFile
     public const string FileName = "race.json";
 
     public static DataFormat<RaceFile> Format { get; } = new(
-        "race", version: 1, "The rules of a race.", RoadworksJson.Default.RaceFile);
+        "race", version: 2, "The rules of a race.", RoadworksJson.Default.RaceFile);
 
     [DataValue("How many laps a race has.", Minimum = 1, Maximum = 100)]
     public required int Laps { get; init; }
@@ -32,9 +32,6 @@ internal sealed record RaceFile
 
     [DataValue("The player's name in the result list.")]
     public required string PlayerName { get; init; }
-
-    [DataValue("The color of the player's car, also without a race.")]
-    public required Color PlayerColor { get; init; }
 
     /// <summary>Finds the mistakes that the schema cannot express.</summary>
     /// <param name="data">The data of the game.</param>

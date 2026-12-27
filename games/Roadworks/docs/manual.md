@@ -1,6 +1,6 @@
 # Roadworks
 
-A 3D racing game that is not finished yet. So far you race against three computer drivers on three tracks, or drive alone against the clock. There is no title, no sound and no music. [The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says what comes next.
+A 3D racing game that is not finished yet. You race against three computer drivers on three tracks, or drive alone against the clock. There is no music and no download. [The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says what comes next.
 
 ## Start the game
 
@@ -20,28 +20,48 @@ dotnet run --project games/Roadworks/src
 | Put the car back on the road | R | Top button |
 | Change between the far and the close view | C | Left button |
 | Pause | Escape or P | Start button |
-| Race again after the finish | Enter or Space | Bottom button |
 | Choose a line of the menu | Up and down arrow keys, W and S, or the mouse | Left stick or direction buttons |
 | Do what the line says | Enter, Space or a click | Bottom button or Start button |
+| Change a volume | Left and right arrow keys, A and D, or the mouse | Left stick or direction buttons |
+| Go back | Escape | Right button |
 | Read the data files again | F5 | |
 
 The triggers and the stick have a strength: the further you press, the more the car does. The game also pauses when you switch to another window. F5 is for making the game and does nothing in an exported one.
 
+## The menus
+
+| Line of the title | What it does |
+|---|---|
+| Race | Choose a track, and [race](#races) on it |
+| Time trial | Choose a track, and [drive alone](#time-trial) |
+| Car color | Six colors. The car shows each one while you look at it. When you take the color of a driver, that driver gets another one |
+| Settings | How loud the sounds are, and full screen |
+| Licenses | Shows the licenses of what the game uses |
+| Quit | Ends the game |
+
+The lists of tracks show your best race and your best lap on each one. The pause menu can put the car back, start again, and lead to another track, the settings and the title. The game keeps your color, your settings and your best times.
+
+## On the screen
+
+- **Top right:** your place, the lap, the clock, and your last and best lap.
+- **Bottom right:** the speed and the gear. The orange marks are for high speed.
+- **Bottom left:** a map of the track with every car as a dot in its color. Yours is larger, with a white edge. The short orange line is the start. The map never turns.
+- **Top left:** the keys, for the first seconds.
+
 ## Races
 
-The game starts with a race on Meadow Loop. "Race" in the pause menu starts one on any of the three tracks.
-
-- A race has three laps against Odette in green, Bram in blue and Hazel in red. Your car is yellow and starts at the back.
+- A race has three laps against Odette in green, Bram in blue and Hazel in red. Your car starts at the back.
 - The cars wait until the countdown is over. You can already steer.
 - Your place and your lap are at the top right. The place follows how far each car has come on the road, so a shortcut does not help.
 - All cars are the same. The drivers only steer and use the pedals, as you do. They see you, and go around you when you are slower.
 - Cars push each other when they touch. They cannot break.
-- After the finish, a list shows the places and times, and the others go on driving until they arrive. Your car drives on by itself. Enter starts the next race.
+- After the finish, a list shows the places and times, and the others go on driving until they arrive. Your car drives on by itself. Then you can race again, choose another track or go to the title. The menu waits for one second, so that a key you still hold does nothing.
 - "Start again" in the pause menu begins the race again. Your best lap also counts when you drive it in a race.
+- The game keeps your best time for a whole race on each track. Races with another number of laps have their own best time.
 
 ## Time trial
 
-"Time trial" in the pause menu starts a drive alone against your best lap. There is no countdown and no end. It also has [the test area](#the-test-area).
+"Time trial" on the title starts a drive alone against your best lap. There is no countdown and no end. It also has [the test area](#the-test-area).
 
 ## Laps
 
@@ -49,7 +69,7 @@ The game starts with a race on Meadow Loop. "Race" in the pause menu starts one 
 - A lap counts only when you go through all checkpoints in order. You cannot see them. They are spread along the road and reach a little beside it, so sliding over the edge is fine and a shortcut is not. When you miss one, the game says so until you go back to it.
 - R puts the car back to where it left the road, and to the start before the first lap. The clock goes on. When another car stands there, yours goes a little farther back.
 - "Start again" in the pause menu begins at the start with a new clock.
-- The game keeps your best lap on each track. "Race" and "Time trial" in the pause menu show them.
+- The game keeps your best lap on each track.
 
 ## The tracks
 
@@ -73,7 +93,7 @@ Trees, haystacks, large rocks, barriers, stalls, the fountain, the windmill and 
 
 ## The test area
 
-It is the last track of "Time trial", to try the car in. There are no laps. It is 300 meters wide and long, with a fence around it. The car starts at the near side.
+It is the last line of "Time trial", to try the car in. There are no laps. It is 300 meters wide and long, with a fence around it. The car starts at the near side.
 
 | Where | What there is |
 |---|---|
@@ -130,8 +150,8 @@ All colors and sizes are in files. A color is written as `"#e8b93c"`: two digits
 
 | What | File | Where in it |
 |---|---|---|
-| Your car | `race.json` | `playerColor` |
-| The car and helmet of a computer driver | `drivers.json` | `color` |
+| The colors that cars can have | `car-colors.json` | `colors`. There must be one for each car, and the first one is yours until you choose |
+| Which of them a computer driver has | `drivers.json` | `color`, the `id` of a color. The helmet has it too |
 | Bars, seat, engine, stripe, lights and wheels of all cars | `buggy.json` | `colors` and `wheels` |
 | The hero's shirt, hair, ponytail band and shovel | `buggy.json` | `hero` |
 | The clothes of the computer drivers | `buggy.json` | `others` |
@@ -142,6 +162,8 @@ All colors and sizes are in files. A color is written as `"#e8b93c"`: two digits
 | Sky, sunlight, clouds and haze | `look.json` | `skies` |
 | Fields, hills and mountains in the distance | `look.json` | `backdrop` |
 | Lines on the road and the start line | `look.json` | `markings` |
+| The speed display and the map | `hud.json` | `dial` and `map` |
+| The menus | `menus.json` | `style`, and `lightShade` for how dark the picture behind the title is |
 
 These values change more than a color:
 
@@ -187,7 +209,42 @@ How good the computer drivers are is in `src/data/drivers.json`. Change a number
 - `habits` has what all of them do in the same way, such as how much room they leave beside another car.
 - You can add drivers to the list or take some away. Then the race starts over.
 
-`race.json` has the number of laps, the length of the countdown, your place at the start, your name and the color of your car.
+`race.json` has the number of laps, the length of the countdown, your place at the start and your name.
+
+## Sounds
+
+| Sound | When |
+|---|---|
+| Your engine | Always while you drive. It rises with the speed in each gear, and drops with a new gear. On the throttle a rougher sound joins it. During the countdown, the throttle already lets it turn faster |
+| The other engines | Up to 90 meters away, louder when they are close, and on the side where they are. They are a little higher when they come closer and lower when they drive away |
+| Tires | Squeal when they slide on a hard road. On grass and gravel they rumble, louder with more speed |
+| Hits | One sound each for a car, a wall and the ground, louder and deeper for a hard hit, and on the side of the hit |
+| Countdown | A tone for each number, and a higher one for the start |
+| Lap | A short sound for each lap, and a brighter one for a new best lap |
+| Finish | One tune when you arrive, and another one when you win |
+| Menus | One sound for moving, and one for choosing |
+
+Behind the results, the engines are quieter. Other menus stop them.
+
+## Change a sound
+
+**When only the loudness or the moment is wrong,** change `data/sounds/sounds.json` and press F5:
+
+| Value | What it does |
+|---|---|
+| `volume` of a sound | How loud it is |
+| `lowestPitch` and `highestPitch` in `engine` | How deep and how high the engine gets |
+| `farthestDistance` in `otherCars` | From how far away the others can be heard |
+| `smallestSlip` in `tires` | How much a tire has to slide before it squeals |
+| `weakestHit` in `hits` | How hard a hit has to be to make a sound |
+
+**When the sound itself is wrong,** change its description in `src/sounds`, such as `engine.json`. It says which tones it is made of, how high they are, how long they last and how they fade. Then make the sounds again:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/Roadworks
+```
+
+Keep the tones of the engines low. High ones get false tones when the engine turns fast, and a test reports them.
 
 ## Change how the car drives
 
@@ -203,11 +260,14 @@ All numbers are in `src/data`. Change one in a text editor, save the file, and p
 | `roads.json` | How all roads are built, and the grip, colors and dust of asphalt, grass, walls and the rest |
 | `rules.json` | Where the car starts, how far checkpoints reach, and when the wrong way is noticed |
 | `area.json` | The test area: the ground, the hills, the walls and what they are made of |
-| `camera.json` | The two views. You can add more |
+| `camera.json` | The two views, and the one behind the title. You can add more views |
 | `look.json` | [Skies, haze, light, distance, road lines and dust](#change-how-it-looks) |
 | `scenery.json` | [Trees, signs, houses and the arch](#change-how-it-looks) |
 | `buggy.json` | [The shape and colors of the cars and drivers](#change-how-it-looks) |
-| `hud.json` | The text on the screen. `speedPerMeter` changes the speed to kilometers per hour |
+| `hud.json` | The text, the speed display and the map on the screen. `speedPerMeter` and `speedUnit` change the speed to kilometers per hour |
+| `menus.json` | The texts and the order of all menus |
+| `car-colors.json` | [The colors of the cars](#change-how-it-looks) |
+| `sounds/sounds.json` | [When and how loud each sound is](#change-a-sound) |
 
 These values of `car.json` change the feel the most:
 

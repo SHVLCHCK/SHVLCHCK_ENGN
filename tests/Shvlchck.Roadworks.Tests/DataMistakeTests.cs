@@ -16,6 +16,10 @@ public sealed class DataMistakeTests
     [InlineData("car.json", "\"slidingSlip\": 0.5", "\"slidingSlip\": 0.1", "'tires.slidingSlip'")]
     [InlineData("car.json", "\"shiftDownAt\": 0.6", "\"shiftDownAt\": 0.9", "'engine.shiftDownAt'")]
     [InlineData("car.json", "\"topSpeed\": 25", "\"topSpeed\": 12", "'engine.gears[1].topSpeed'")]
+    [InlineData("drivers.json", "\"color\": \"green\"", "\"color\": \"plaid\"", "no color with the name 'plaid'")]
+    [InlineData("car-colors.json", "\"id\": \"white\"", "\"id\": \"yellow\"", "'yellow' is in the list more than once")]
+    [InlineData("sounds/sounds.json", "\"fullSlip\": 0.45", "\"fullSlip\": 0.1", "'tires.fullSlip'")]
+    [InlineData("sounds/sounds.json", "\"strongestHit\": 9", "\"strongestHit\": 0.5", "'hits.strongestHit'")]
     public void TwoValuesThatDoNotFitTogetherAreRefused(string fileName, string oldText, string newText, string expected)
     {
         using TemporaryGameFolder folder = new();
@@ -45,6 +49,24 @@ public sealed class DataMistakeTests
         Assert.Contains("'drivers' is empty", Assert.Throws<ShvlchckException>(() => GameFiles.Read(data)).Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ThereMustBeAColorForEveryCar()
+    {
+        using TemporaryGameFolder folder = new();
+        string path = Path.Combine(folder.Path, "car-colors.json");
+        string[] lines = File.ReadAllLines(path);
+        File.WriteAllLines(path, lines.Where(line => !line.Contains("yellow", StringComparison.Ordinal)
+            && !line.Contains("white", StringComparison.Ordinal)).Select(line => line.Replace("purple", "violet", StringComparison.Ordinal)));
+        using GameData data = GameData.OpenFolder(folder.Path);
+        Assert.Equal(4, GameFiles.Read(data).Colors.Colors.Count);
+
+        lines = File.ReadAllLines(path);
+        File.WriteAllLines(path, [.. lines.Where(line => !line.Contains("violet", StringComparison.Ordinal))
+            .Select(line => line.Contains("\"red\"", StringComparison.Ordinal) ? line.TrimEnd(',') : line)]);
+        string message = Assert.Throws<ShvlchckException>(() => GameFiles.Read(data)).Message;
+        Assert.Contains("There are 3 colors", message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("tracks/old-town.json", "\"width\": 10, \"radius\": 15", "\"width\": 10, \"radius\": 5", "point 'fountain' is too tight")]
     [InlineData("tracks/meadow-loop.json", "\"after\": \"gate\"", "\"after\": \"nowhere\"", "The start needs a point with the name 'nowhere'")]
@@ -56,7 +78,7 @@ public sealed class DataMistakeTests
     [InlineData("tracks/meadow-loop.json", "\"kinds\": [ \"hay-bale\" ]", "\"kinds\": []", "an empty list of kinds")]
     [InlineData("tracks.json", "tracks/ridge-road.json", "tracks/meadow-loop.json", "more than once")]
     [InlineData("roads.json", "\"fenceSurface\": \"concrete\"", "\"fenceSurface\": \"lava\"", "no surface with the name 'lava'")]
-    [InlineData("menus.json", "\"text\": \"Back\", \"action\": \"back\"", "\"text\": \"Back\", \"action\": \"startTrack\"", "Use 'race' or 'timeTrial'")]
+    [InlineData("menus.json", "\"text\": \"Back\", \"action\": \"back\"", "\"text\": \"Back\", \"action\": \"startTrack\"", "Use 'race', 'timeTrial' or 'colors'")]
     public void AMistakeInATrackIsFoundWhenTheGameStarts(string fileName, string oldText, string newText, string expected)
     {
         using TemporaryGameFolder folder = new();
@@ -104,9 +126,14 @@ public sealed class DataMistakeTests
     public void ACameraWithoutAViewIsRefused()
     {
         using TemporaryGameFolder folder = new();
-        File.WriteAllText(Path.Combine(folder.Path, "camera.json"), "{ \"formatVersion\": 1, \"views\": [] }");
+        string cameras = File.ReadAllText(Path.Combine(folder.Path, "camera.json"));
+        int start = cameras.IndexOf('[', StringComparison.Ordinal) + 1;
+        int end = cameras.IndexOf(']', StringComparison.Ordinal);
+        File.WriteAllText(Path.Combine(folder.Path, "camera.json"), cameras.Remove(start, end - start));
         using GameData data = GameData.OpenFolder(folder.Path);
 
-        Assert.Equal("ROADWORKS1", Assert.Throws<ShvlchckException>(() => GameFiles.Read(data)).Code);
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => GameFiles.Read(data));
+        Assert.Equal("ROADWORKS1", exception.Code);
+        Assert.Contains("'views' is empty", exception.Message, StringComparison.Ordinal);
     }
 }

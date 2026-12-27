@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "hud",
-  "description": "The text on the screen while driving.",
+  "description": "The text and the instruments on the screen while driving.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "font": {
       "description": "The font of the text.",
@@ -39,23 +39,17 @@
       "format": "color-hex"
     },
     "lineHeight": {
-      "description": "How high a line of small text is, as a part of the height of the window.",
+      "description": "How high a line of small text is, as a part of the height of a window that is 16 wide and 9 high. A narrower one has smaller text.",
       "type": "number",
       "minimum": 0.01,
       "maximum": 0.5
     },
-    "speedLineHeight": {
-      "description": "How high the speed is, as a part of the height of the window.",
-      "type": "number",
-      "minimum": 0.01,
-      "maximum": 0.5
-    },
-    "speedText": {
-      "description": "The speed. {speed} is replaced by the number.",
+    "speedUnit": {
+      "description": "The unit of the speed, below its number.",
       "type": "string"
     },
     "speedPerMeter": {
-      "description": "What the number shows when the car drives one meter per second: 2.23694 for miles per hour, and 3.6 for kilometers per hour.",
+      "description": "What the speed shows when the car drives one meter per second: 2.23694 for miles per hour, and 3.6 for kilometers per hour.",
       "type": "number",
       "minimum": 0.01,
       "maximum": 100
@@ -68,8 +62,181 @@
       "description": "Shown instead of the gear while the car drives backward.",
       "type": "string"
     },
+    "dial": {
+      "description": "The round speed display at the bottom right.",
+      "type": "object",
+      "properties": {
+        "radius": {
+          "description": "Its radius, in a picture that is 1280 wide and 720 high. In every window it takes the same share.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 360
+        },
+        "margin": {
+          "description": "The space between it and the edges of the window.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "mostSpeed": {
+          "description": "The speed at its last mark, in the unit of the number.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "markStep": {
+          "description": "How much speed is between two long marks.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "highSpeed": {
+          "description": "From this speed on, the marks have the color for high speeds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "faceColor": {
+          "description": "The color of the disc.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "markColor": {
+          "description": "The color of the marks.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "highMarkColor": {
+          "description": "The color of the marks at high speeds.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "needleColor": {
+          "description": "The color of the needle.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "numberLineHeight": {
+          "description": "How high the number is.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 360
+        },
+        "smallLineHeight": {
+          "description": "How high the unit and the gear are.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 360
+        }
+      },
+      "required": [
+        "radius",
+        "margin",
+        "mostSpeed",
+        "markStep",
+        "highSpeed",
+        "faceColor",
+        "markColor",
+        "highMarkColor",
+        "needleColor",
+        "numberLineHeight",
+        "smallLineHeight"
+      ],
+      "additionalProperties": false
+    },
+    "map": {
+      "description": "The map of the track at the bottom left.",
+      "type": "object",
+      "properties": {
+        "size": {
+          "description": "Its longer side, in a picture that is 1280 wide and 720 high. In every window it takes the same share.",
+          "type": "number",
+          "minimum": 20,
+          "maximum": 700
+        },
+        "margin": {
+          "description": "The space between it and the edges of the window.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "roadWidth": {
+          "description": "How wide the road is on it.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 50
+        },
+        "edgeWidth": {
+          "description": "How wide the dark edge on each side of the road is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "roadColor": {
+          "description": "The color of the road.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "edgeColor": {
+          "description": "The color of its edge, which keeps it visible in front of bright places.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "startColor": {
+          "description": "The color of the start line.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "carSize": {
+          "description": "The size of a car.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "playerSize": {
+          "description": "The size of the player's car, which is drawn on top of the others.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "playerRingColor": {
+          "description": "The color of the ring around the player's car.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "size",
+        "margin",
+        "roadWidth",
+        "edgeWidth",
+        "roadColor",
+        "edgeColor",
+        "startColor",
+        "carSize",
+        "playerSize",
+        "playerRingColor"
+      ],
+      "additionalProperties": false
+    },
     "clockLineHeight": {
-      "description": "How high the lap clock is, as a part of the height of the window.",
+      "description": "How high the lap clock is, as a part of the height of a window that is 16 wide and 9 high. A narrower one has smaller text.",
       "type": "number",
       "minimum": 0.01,
       "maximum": 0.5
@@ -91,7 +258,7 @@
       "type": "string"
     },
     "messageLineHeight": {
-      "description": "How high the messages in the middle are, as a part of the height of the window.",
+      "description": "How high the messages in the middle are, as a part of the height of a window that is 16 wide and 9 high. A narrower one has smaller text.",
       "type": "number",
       "minimum": 0.01,
       "maximum": 0.5
@@ -138,7 +305,7 @@
           "type": "string"
         },
         "countdownLineHeight": {
-          "description": "How high the number of the countdown is, as a part of the height of the window.",
+          "description": "How high the number of the countdown is, as a part of the height of a window that is 16 wide and 9 high. A narrower one has smaller text.",
           "type": "number",
           "minimum": 0.01,
           "maximum": 0.8
@@ -154,44 +321,11 @@
           "maximum": 60
         },
         "highlightColor": {
-          "description": "The color of the countdown and the start, and of the player's line in the result list.",
+          "description": "The color of the countdown and the start.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
-        },
-        "wonText": {
-          "description": "The heading of the result list when the player won.",
-          "type": "string"
-        },
-        "finishedText": {
-          "description": "The heading of the result list otherwise. {place} is replaced by the player's place.",
-          "type": "string"
-        },
-        "resultText": {
-          "description": "A line of the result list. {place} and {name} are replaced. The time is at the right end.",
-          "type": "string"
-        },
-        "stillDrivingText": {
-          "description": "Shown in place of the time of a driver who is not at the finish yet.",
-          "type": "string"
-        },
-        "resultWidth": {
-          "description": "How wide the result list is, as a part of the height of the window.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 3
-        },
-        "resultShade": {
-          "description": "The color behind the result list.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "resultHint": {
-          "description": "The keys, below the result list.",
-          "type": "string"
         }
       },
       "required": [
@@ -200,14 +334,7 @@
         "countdownLineHeight",
         "goText",
         "goSeconds",
-        "highlightColor",
-        "wonText",
-        "finishedText",
-        "resultText",
-        "stillDrivingText",
-        "resultWidth",
-        "resultShade",
-        "resultHint"
+        "highlightColor"
       ],
       "additionalProperties": false
     },
@@ -242,11 +369,12 @@
     "shadowColor",
     "mistakeColor",
     "lineHeight",
-    "speedLineHeight",
-    "speedText",
+    "speedUnit",
     "speedPerMeter",
     "gearText",
     "reverseText",
+    "dial",
+    "map",
     "clockLineHeight",
     "lapText",
     "beforeLapText",
