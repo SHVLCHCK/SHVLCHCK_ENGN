@@ -61,6 +61,27 @@ public readonly record struct Text(Font Font, string Content)
         return new Vector2(width, lineCount * Font.LineHeight) * Scale;
     }
 
+    /// <summary>Gives the lines as they are drawn, such as for a text that appears bit by bit without a word that jumps to the next line.</summary>
+    /// <returns>The lines from top to bottom, without the line breaks and the spaces where a line was wrapped. There is always at least one.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the font or content is missing, or a size is not an ordinary number above 0.
+    /// </exception>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the font does not have one of the characters.
+    /// </exception>
+    public IReadOnlyList<string> SplitIntoLines()
+    {
+        ThrowIfImpossible();
+        List<string> lines = [];
+
+        foreach (TextLine line in GetLines())
+        {
+            lines.Add(Content.Substring(line.Start, line.Length));
+        }
+
+        return lines;
+    }
+
     /// <summary>How much larger the text is than in the font's picture.</summary>
     internal float Scale => LineHeight / Font.LineHeight;
 

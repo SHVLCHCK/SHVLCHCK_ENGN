@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../games/DeepSett/src/schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["met-somebody"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["met-somebody"],
+      "lines": [{ "who": "Somebody", "says": "Hello." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Somebody", "says": "Hello again." }],
+      "goTo": "end"
+    }
+  }
+}

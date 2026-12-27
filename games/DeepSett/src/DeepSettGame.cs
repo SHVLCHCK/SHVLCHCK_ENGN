@@ -7,6 +7,7 @@ using Shvlchck.Games.DeepSett.Drawing;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Saving;
+using Shvlchck.Games.DeepSett.Talking;
 using Shvlchck.Games.DeepSett.Traveling;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
@@ -33,6 +34,9 @@ internal sealed class DeepSettGame : Game
 
     /// <summary>The way to another area, while the picture is covered and comes back.</summary>
     private AreaJourney? journey;
+
+    /// <summary>The conversation, while she talks to somebody.</summary>
+    private TalkBox? talk;
 
     /// <summary>Whether anything could move in the last step. Behind a menu everything stands still, and for a moment after a blow.</summary>
     private bool isMoving;
@@ -133,7 +137,7 @@ internal sealed class DeepSettGame : Game
         {
             loaded.Texts.DrawLines(frame, loaded.AnimationScreen.GetTitle(AnimationScreen), files.Look.AnimationScreen.Help);
         }
-        else if (Flow.Menu is null)
+        else if (Flow.Menu is null && talk is null)
         {
             DrawWordsOfGame(frame, loaded.Texts);
         }
@@ -144,6 +148,10 @@ internal sealed class DeepSettGame : Game
         if (Hero.Action == HeroAction.Beaten)
         {
             texts.DrawLines(frame, files.Look.Texts.Beaten);
+        }
+        else if (Run.CanTalkTo is not null)
+        {
+            texts.DrawLines(frame, files.Look.Texts.CanTalk);
         }
         else if (Run.CanRest)
         {
@@ -181,6 +189,11 @@ internal sealed class DeepSettGame : Game
         {
             loaded.Menus.Draw(frame, menu);
             DrawProblemWithFiles(frame, loaded.Menus);
+        }
+        else if (talk is not null)
+        {
+            // Behind a menu, the words of both would be on top of each other.
+            loaded.Talk.Draw(frame, talk, stepsPerSecond);
         }
         else
         {
@@ -248,6 +261,9 @@ internal sealed class DeepSettGame : Game
         state.Add("animationScreen", AnimationScreen?.Viewer.Name);
         state.Add("notice", Notice?.Text);
         FightReport.Add(state, Run);
+        state.Add("isTalking", talk is not null);
+        talk?.ReportState(state.AddGroup("talk"));
+        state.AddList("facts", Playthrough?.Memory.Facts ?? [], (group, fact) => group.Add("name", fact));
         state.Add("playerFileProblem", playerFiles.Problem);
         state.Add("saveProblem", slots.Problem);
         Flow.Settings.Current.ReportState(state.AddGroup("settings"));
@@ -264,6 +280,12 @@ internal sealed class DeepSettGame : Game
             // Nothing can hurt her while nobody sees it.
             isMoving = false;
             GoOnWithJourney(journey);
+        }
+
+        if (isMoving && talk is not null)
+        {
+            isMoving = false;
+            GoOnTalking(talk, input);
         }
 
         if (isMoving)
@@ -294,11 +316,42 @@ internal sealed class DeepSettGame : Game
             Save();
         }
 
-        FindWayOut();
+        if (Run.TalksTo is VillagerPlace villager)
+        {
+            talk = BeginTalk(villager);
+        }
+        else
+        {
+            FindWayOut();
+        }
 
         Animator.Step(Hero.Walker, Hero.Moment);
         AreaAnimator.Step(Run);
         camera.Follow(Hero.Feet, screen);
+    }
+
+    private TalkBox BeginTalk(VillagerPlace villager)
+    {
+        Conversation conversation = new(
+            files.Conversations[villager.Mark],
+            fact => Playthrough?.Memory.HasFact(fact) ?? false,
+            fact => Playthrough?.Memory.AddFact(fact));
+        return new TalkBox(conversation, files.Talk.Box, GetPainters().TalkFont, stepsPerSecond);
+    }
+
+    /// <summary>Goes on with the conversation. The enemies stand still meanwhile, so that nobody has to hurry with reading.</summary>
+    private void GoOnTalking(TalkBox current, InputState input)
+    {
+        current.Step(new TalkInput(
+            input.WasPressed("use") || input.WasPressed("menu-select"), input.WasPressed("menu-up"), input.WasPressed("menu-down")));
+        Animator.Step(Hero.Walker, Hero.Moment);
+        AreaAnimator.StepBystanders(Hero.Feet);
+        camera.Follow(Hero.Feet, input.ScreenSize);
+
+        if (current.IsOver)
+        {
+            talk = null;
+        }
     }
 
     /// <summary>Somebody who is thrown into an exit leaves only when she can walk again.</summary>
@@ -560,6 +613,7 @@ internal sealed class DeepSettGame : Game
     private void StartRun(AreaBeginning? beginning = null)
     {
         Run = new AreaRun(Area, files.Rules, random, stepsPerSecond, beginning);
+        talk = null;
         CreateAnimators();
         exits = CreateExitWatcher();
         Camera view = new() { ViewHeight = files.Look.View.TilesHigh, MinimumViewWidth = files.Look.View.TilesWide };
@@ -588,6 +642,7 @@ internal sealed class DeepSettGame : Game
         // The fonts come first, because they can fail. A font stays when it is still the same one.
         Font textFont = LoadFont(from.Look.Texts.Font, files.Look.Texts.Font, painters?.TextFont, loaded.Graphics);
         Font menuFont = LoadFont(from.Menus.Style.Font, files.Menus.Style.Font, painters?.MenuFont, loaded.Graphics);
+        Font talkFont = LoadFont(from.Talk.Box.Font, files.Talk.Box.Font, painters?.TalkFont, loaded.Graphics);
 
         HeroPicture hero = new(from.HeroAnimations, from.Look.HeroShadow, pixelsPerTile, loaded.Graphics);
         FighterPainter fighters = new(
@@ -604,8 +659,10 @@ internal sealed class DeepSettGame : Game
             new AnimationScreenPainter(from.Look.AnimationScreen, from.Look.View, hero, loaded.PlainSquare),
             new TextPainter(from.Look.Texts, from.Look.View, textFont, loaded.PlainSquare),
             new MenuPainter(from.Menus.Style, menuFont, loaded.Graphics),
+            new TalkBoxPainter(from.Talk.Box, talkFont, loaded.PlainSquare),
             textFont,
-            menuFont);
+            menuFont,
+            talkFont);
     }
 
     private Font LoadFont(string name, string loadedName, Font? loadedFont, GraphicsDevice graphics)
@@ -642,8 +699,10 @@ internal sealed class DeepSettGame : Game
         AnimationScreenPainter AnimationScreen,
         TextPainter Texts,
         MenuPainter Menus,
+        TalkBoxPainter Talk,
         Font TextFont,
-        Font MenuFont)
+        Font MenuFont,
+        Font TalkFont)
     {
         /// <summary>Frees the pictures. The fonts stay, because the next painters can use them too.</summary>
         public void DisposePictures()

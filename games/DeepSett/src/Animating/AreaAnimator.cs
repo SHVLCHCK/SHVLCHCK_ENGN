@@ -50,21 +50,28 @@ internal sealed class AreaAnimator
     /// <summary>Follows a step of the run.</summary>
     public void Step(AreaRun run)
     {
-        steps++;
-
         for (int index = 0; index < run.Enemies.All.Count; index++)
         {
             Get(run.Enemies.All[index]).Step(run.Enemies.All[index]);
         }
 
+        StepBystanders(run.Hero.Feet);
+    }
+
+    /// <summary>Goes on by one step while the enemies stand still. Those who are only to look at go on.</summary>
+    /// <param name="hero">Where the hero stands.</param>
+    public void StepBystanders(Vector2 hero)
+    {
+        steps++;
+
         for (int index = 0; index < Villagers.Count; index++)
         {
-            Villagers[index].Step(run.Hero.Feet);
+            Villagers[index].Step(hero);
         }
 
         for (int index = 0; index < Honeyguides.Count; index++)
         {
-            Honeyguides[index].Step(run.Hero.Feet);
+            Honeyguides[index].Step(hero);
         }
     }
 

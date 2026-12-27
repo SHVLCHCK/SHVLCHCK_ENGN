@@ -1,0 +1,125 @@
+namespace Shvlchck.Games.DeepSett.Talking;
+
+/// <summary>
+/// A text that appears letter by letter in a space of a few lines. When the space is full it waits, and then scrolls up line by line.
+/// </summary>
+internal sealed class ScrollingText
+{
+    private readonly IReadOnlyList<string> lines;
+    private readonly int visibleLines;
+    private readonly TypingSpeed speed;
+    private readonly float stepSeconds;
+
+    /// <summary>The next letter to appear: its line and its place there. All letters before it are visible or scrolled away.</summary>
+    private int nextLine;
+    private int nextLetter;
+
+    /// <summary>The line that will be at the top when the text has scrolled.</summary>
+    private int wantedFirstLine;
+
+    private float secondsUntilNext;
+
+    /// <param name="lines">The whole text, already split into lines that fit.</param>
+    /// <param name="visibleLines">For how many lines there is space.</param>
+    /// <param name="speed">How fast it goes.</param>
+    /// <param name="stepsPerSecond">How many steps make one second.</param>
+    public ScrollingText(IReadOnlyList<string> lines, int visibleLines, TypingSpeed speed, int stepsPerSecond)
+    {
+        this.lines = lines;
+        this.visibleLines = visibleLines;
+        this.speed = speed;
+        stepSeconds = 1f / stepsPerSecond;
+        secondsUntilNext = 1f / speed.LettersPerSecond;
+        SkipEmptyLines();
+    }
+
+    /// <summary>Gets the number of the line at the top, where 0 is the first one of the text.</summary>
+    public int FirstLine { get; private set; }
+
+    public bool IsScrolling => FirstLine < wantedFirstLine;
+
+    /// <summary>Gets whether the whole text has appeared.</summary>
+    public bool IsComplete => nextLine == lines.Count;
+
+    /// <summary>Gets whether the space is full and more text follows.</summary>
+    public bool IsWaiting => !IsComplete && !IsScrolling && nextLine >= FirstLine + visibleLines;
+
+    /// <summary>Gives what is visible of a line now.</summary>
+    /// <param name="place">Its place, where 0 is the line at the top.</param>
+    public string GetVisibleLine(int place)
+    {
+        int line = FirstLine + place;
+        return line < nextLine ? lines[line]
+            : line == nextLine && !IsComplete ? lines[line][..nextLetter]
+            : string.Empty;
+    }
+
+    /// <summary>Goes on by one step.</summary>
+    public void Step()
+    {
+        if (IsComplete || IsWaiting)
+        {
+            return;
+        }
+
+        secondsUntilNext -= stepSeconds;
+
+        while (secondsUntilNext <= 0f && !IsComplete && !IsWaiting)
+        {
+            if (IsScrolling)
+            {
+                FirstLine++;
+                secondsUntilNext += speed.SecondsPerScrolledLine;
+            }
+            else
+            {
+                secondsUntilNext += ShowNextLetter();
+            }
+        }
+    }
+
+    /// <summary>Does what the button is for: it shows everything that fits at once, or scrolls on when all of that is visible.</summary>
+    public void GoOn()
+    {
+        if (IsWaiting)
+        {
+            // The last lines stay full, so what was read last is still there.
+            wantedFirstLine = Math.Min(FirstLine + visibleLines, lines.Count - visibleLines);
+            secondsUntilNext = speed.SecondsPerScrolledLine;
+            return;
+        }
+
+        FirstLine = wantedFirstLine;
+
+        while (!IsComplete && !IsWaiting)
+        {
+            ShowNextLetter();
+        }
+
+        secondsUntilNext = 0f;
+    }
+
+    /// <summary>Shows one more letter.</summary>
+    /// <returns>How long to wait until the next one, in seconds.</returns>
+    private float ShowNextLetter()
+    {
+        string line = lines[nextLine];
+        char letter = line[nextLetter];
+
+        // Some characters, such as emojis, are made of two that must never be apart.
+        nextLetter += char.IsHighSurrogate(letter) && nextLetter + 1 < line.Length ? 2 : 1;
+        bool isEndOfWord = nextLetter == line.Length || line[nextLetter] == ' ';
+        SkipEmptyLines();
+        return (1f / speed.LettersPerSecond) + (isEndOfWord && letter is ('.' or '!' or '?') ? speed.SecondsAfterSentence : 0f);
+    }
+
+    /// <summary>Goes to the next line that still has a letter to show, or to the end.</summary>
+    private void SkipEmptyLines()
+    {
+        while (nextLine < lines.Count && nextLetter >= lines[nextLine].Length)
+        {
+            nextLine++;
+            nextLetter = 0;
+        }
+    }
+}

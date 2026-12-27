@@ -127,6 +127,15 @@ internal sealed class Hero
         events.Add(FightEventKind.Rested, Feet);
     }
 
+    /// <summary>Stands still at once and turns to a place, to talk to somebody there.</summary>
+    public void StopAndLookAt(Vector2 place)
+    {
+        Walker.Glide(Vector2.Zero);
+        Walker.TurnTo(place - Box.Middle);
+        swingRememberedFor = 0;
+        rollRememberedFor = 0;
+    }
+
     /// <summary>Takes an attack that touches her.</summary>
     /// <param name="direction">Where it pushes her. It is one tile long.</param>
     /// <param name="knockBack">How far it pushes her.</param>

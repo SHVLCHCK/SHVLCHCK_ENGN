@@ -1,0 +1,44 @@
+{
+  "$schema": "../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["met-the-baker", "heard-of-the-beehives"], "goTo": "honey" },
+    { "needs": ["met-the-baker"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["met-the-baker"],
+      "lines": [
+        { "who": "Baker", "says": "Good morning! You are up early." },
+        { "who": "Baker", "says": "There is no bread today. I have flour, but the well gives hardly any water." }
+      ],
+      "choices": [
+        { "text": "What is wrong with the well?", "goTo": "well" },
+        { "text": "I have to go.", "goTo": "goodbye" }
+      ]
+    },
+    "well": {
+      "lines": [
+        { "who": "Baker", "says": "It sinks a little every day. At night I hear something scratch down there." },
+        { "who": "Baker", "says": "Ask the beekeeper. Strange things happen over there too." }
+      ],
+      "goTo": "end"
+    },
+    "goodbye": {
+      "lines": [{ "who": "Baker", "says": "Watch your step. The ground is not what it was." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Baker", "says": "Still no water, and still no bread. Have you been to the beekeeper, by the pond?" }],
+      "goTo": "end"
+    },
+    "honey": {
+      "lines": [
+        { "who": "Baker", "says": "The beehives too? Then it is not only my well." },
+        { "who": "Baker", "says": "No water and no honey. Soon I will be a baker of nothing." }
+      ],
+      "goTo": "end"
+    }
+  }
+}

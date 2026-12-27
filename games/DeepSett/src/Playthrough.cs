@@ -23,6 +23,9 @@ internal sealed class Playthrough
     /// <summary>The tiles with something that she has opened.</summary>
     public const string Opened = "opened";
 
+    /// <summary>A fact begins with this when it says that she has been in an area. The name of the area's file follows.</summary>
+    private const string VisitedPrefix = "visited-";
+
     private readonly SaveSlots slots;
     private SavedGame? saved;
 
@@ -45,9 +48,17 @@ internal sealed class Playthrough
     /// <summary>Gets the file of the area where the game goes on, or null for a new game.</summary>
     public string? SavedArea => saved?.AreaPath;
 
-    /// <summary>Remembers how many hits she has left, and whom she has beaten in an area.</summary>
+    /// <summary>Lists the facts that the game itself sets. Conversations set all others.</summary>
+    /// <param name="areaFileNames">The files of all areas.</param>
+    public static IEnumerable<string> ListOwnFacts(IEnumerable<string> areaFileNames)
+    {
+        return areaFileNames.Select(GetVisitedFact);
+    }
+
+    /// <summary>Remembers that she was in an area, whom she has beaten there, and how many hits she has left.</summary>
     public void Remember(string areaFileName, AreaRun run)
     {
+        Memory.AddFact(GetVisitedFact(areaFileName));
         Memory.SetNumber(HitsLeft, run.Hero.HitsLeft);
         Memory.SetTiles(areaFileName, Beaten, run.Enemies.ListBeatenHomes());
     }
@@ -99,6 +110,11 @@ internal sealed class Playthrough
         Vector2 feet = new(saved.X, saved.Y);
         Facing facing = Enum.TryParse(saved.Direction, out Facing savedFacing) && Enum.IsDefined(savedFacing) ? savedFacing : Facing.Down;
         return new Walker(area.Map, walk, feet, stepsPerSecond).HasRoom ? new AreaPlace(feet, facing) : null;
+    }
+
+    private static string GetVisitedFact(string areaFileName)
+    {
+        return VisitedPrefix + Path.GetFileNameWithoutExtension(areaFileName);
     }
 
     private GameMemory CreateMemory()

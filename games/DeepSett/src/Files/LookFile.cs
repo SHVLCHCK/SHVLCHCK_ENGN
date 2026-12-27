@@ -337,6 +337,9 @@ internal sealed record TextsLook
     [DataValue("The words that show beside a campfire where she can rest.")]
     public required string CanRest { get; init; }
 
+    [DataValue("The words that show beside a villager to whom she can talk.")]
+    public required string CanTalk { get; init; }
+
     [DataValue("The notice after she rested.")]
     public required string Rested { get; init; }
 

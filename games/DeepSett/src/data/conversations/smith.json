@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["met-the-smith"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["met-the-smith"],
+      "lines": [
+        { "who": "Smith", "says": "Let me see that shovel. Hm. Good iron." },
+        { "who": "Smith", "says": "Swing it at whatever comes too close. And when something rushes at you, roll away." }
+      ],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Smith", "says": "Come back when the shovel is blunt. It will be, if you go down there." }],
+      "goTo": "end"
+    }
+  }
+}

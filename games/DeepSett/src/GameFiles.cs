@@ -2,6 +2,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
+using Shvlchck.Games.DeepSett.Talking;
 using Shvlchck.Games.DeepSett.Traveling;
 using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
@@ -15,6 +16,8 @@ internal sealed record GameFiles(
     LookFile Look,
     MenusFile Menus,
     TravelFile Travel,
+    TalkFile Talk,
+    IReadOnlyDictionary<string, ConversationFile> Conversations,
     AreaPictures Pictures,
     string FirstAreaFileName,
     string AreaFileName,
@@ -40,14 +43,22 @@ internal sealed record GameFiles(
         CheckRoom(area, areaFiles[areaIndex], walk, stepsPerSecond);
         CheckAnimationScreen(look.AnimationScreen);
         TravelFile travel = data.Read(TravelFile.FileName, TravelFile.Format);
+        TalkFile talk = TalkFile.Read(data, pictures.Villagers);
         HeroFile hero = data.Read(HeroFile.FileName, HeroFile.Format);
+        RunRules rules = new(walk, data.Read(FightFile.FileName, FightFile.Format), EnemiesFile.Read(data))
+        {
+            RestsWithinTiles = travel.RestsWithinTiles,
+            TalksWithinTiles = talk.StartsWithinTiles,
+        };
 
         return new GameFiles(
-            new RunRules(walk, data.Read(FightFile.FileName, FightFile.Format), EnemiesFile.Read(data)) { RestsWithinTiles = travel.RestsWithinTiles },
+            rules,
             data.Read(CameraFile.FileName, CameraFile.Format),
             look,
             data.Read(MenusFile.FileName, MenusFile.Format),
             travel,
+            talk,
+            talk.ReadConversations(data, Playthrough.ListOwnFacts(areaFiles)),
             pictures,
             areaFiles[0],
             areaFiles[areaIndex],

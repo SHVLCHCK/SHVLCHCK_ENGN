@@ -1290,6 +1290,10 @@
           "description": "The words that show beside a campfire where she can rest.",
           "type": "string"
         },
+        "canTalk": {
+          "description": "The words that show beside a villager to whom she can talk.",
+          "type": "string"
+        },
         "rested": {
           "description": "The notice after she rested.",
           "type": "string"
@@ -1317,6 +1321,7 @@
         "beaten",
         "allEnemiesBeaten",
         "canRest",
+        "canTalk",
         "rested",
         "dataWasReadAgain",
         "noticeSeconds"

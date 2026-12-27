@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["met-the-child"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["met-the-child"],
+      "lines": [{ "who": "Child", "says": "Is that a real shovel? Can you dig all the way through?" }],
+      "choices": [
+        { "text": "Through what?", "goTo": "world" },
+        { "text": "Of course I can.", "goTo": "brave" }
+      ]
+    },
+    "world": {
+      "lines": [{ "who": "Child", "says": "Through the world! Somebody already began. There are holes everywhere." }],
+      "goTo": "end"
+    },
+    "brave": {
+      "lines": [{ "who": "Child", "says": "I knew it! Then you can go and see who makes all the holes." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Child", "says": "I put my ear to the ground. It goes scratch, scratch, scratch." }],
+      "goTo": "end"
+    }
+  }
+}

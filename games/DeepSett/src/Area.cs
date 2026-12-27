@@ -47,7 +47,7 @@ internal sealed class Area
             .Select(mark => new EnemyHome(AreaMark.Enemies[mark.Name], (mark.Column, mark.Row)))];
         campfires = [.. map.Marks
             .Where(mark => mark.Name == AreaMark.Campfire)
-            .Select(mark => GroundBox.Around(mark.BottomCenter + new Vector2(0f, 0.5f), size: 1f))];
+            .Select(GetTile)];
         Places = new Dictionary<string, AreaPlace> { [AreaMark.Start] = new(start, Facing.Down) };
     }
 
@@ -69,6 +69,9 @@ internal sealed class Area
 
     /// <summary>Gets where somebody can arrive, by name. The start is always one of these places.</summary>
     public IReadOnlyDictionary<string, AreaPlace> Places { get; init; }
+
+    /// <summary>Gets the villagers who live here, in the order of the map.</summary>
+    public IReadOnlyList<VillagerPlace> Villagers { get; init; } = [];
 
     /// <summary>Reads an area and checks what its marks mean.</summary>
     /// <param name="data">The game's data.</param>
@@ -96,7 +99,15 @@ internal sealed class Area
         {
             Exits = file.Exits ?? new Dictionary<string, AreaExit>(),
             Places = places,
+            Villagers = [.. map.Marks
+                .Where(mark => pictures.Villagers.Contains(mark.Name))
+                .Select(mark => new VillagerPlace(mark.Name, GetTile(mark)))],
         };
+    }
+
+    private static GroundBox GetTile(TileMark mark)
+    {
+        return GroundBox.Around(mark.BottomCenter + new Vector2(0f, 0.5f), size: 1f);
     }
 
     /// <summary>Gives the mark of the tile below a place, or null when it has none or is outside the area.</summary>
@@ -139,6 +150,29 @@ internal sealed class Area
         }
 
         return false;
+    }
+
+    /// <summary>Finds the villager who is nearest to a box, or null when none is near.</summary>
+    /// <param name="box">The ground that somebody covers.</param>
+    /// <param name="tiles">How far away the tile of the villager may be.</param>
+    public VillagerPlace? FindVillagerNear(in GroundBox box, float tiles)
+    {
+        VillagerPlace? nearest = null;
+        float shortest = float.PositiveInfinity;
+
+        for (int index = 0; index < Villagers.Count; index++)
+        {
+            VillagerPlace villager = Villagers[index];
+            float distance = Fighting.Ground.GetLength(villager.Tile.Middle - box.Middle);
+
+            if (distance < shortest && villager.Tile.Grow(tiles).Overlaps(box))
+            {
+                nearest = villager;
+                shortest = distance;
+            }
+        }
+
+        return nearest;
     }
 
     /// <summary>Says whether any part of a box is in a high tile.</summary>

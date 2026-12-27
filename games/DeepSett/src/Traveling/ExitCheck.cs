@@ -58,10 +58,10 @@ internal static class ExitCheck
                 + $"{ListNames(target.Places)}.");
     }
 
-    /// <summary>Names with a dot cannot be a part of a path, so for them it is the line of the exit.</summary>
+    /// <summary>Names with a dot or a bracket cannot be a part of a path, so for them it is the line of the exit.</summary>
     private static FilePlace FindPlace(byte[] file, string exitsPath, string exit, string property)
     {
-        return exit.Contains('.', StringComparison.Ordinal)
+        return exit.AsSpan().IndexOfAny('.', '[') >= 0
             ? JsonPlaceFinder.FindName(file, exitsPath, exit)
             : JsonPlaceFinder.FindValue(file, $"{exitsPath}.{exit}.{property}");
     }

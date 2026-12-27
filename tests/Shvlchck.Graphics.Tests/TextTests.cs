@@ -45,6 +45,15 @@ public sealed class TextTests
         Assert.Equal(expected.Split('|'), GetLines(CreateText(content) with { WrapWidth = wrapWidth }));
     }
 
+    [Theory]
+    [InlineData("aa bb\ncc dd", 45f, "aa bb|cc dd")]
+    [InlineData("aa bb cc\n", 44f, "aa|bb|cc|")]
+    [InlineData("", 20f, "")]
+    public void ATextCanBeSplitIntoTheLinesThatAreDrawn(string content, float wrapWidth, string expected)
+    {
+        Assert.Equal(expected.Split('|'), (CreateText(content) with { WrapWidth = wrapWidth }).SplitIntoLines());
+    }
+
     [Fact]
     public void TheWrapWidthIsMeasuredAtTheSizeOfTheText()
     {

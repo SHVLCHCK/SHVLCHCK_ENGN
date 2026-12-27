@@ -39,6 +39,37 @@ public sealed class JsonPlaceFinderTests
     }
 
     [Theory]
+    [InlineData("rows[1]", 7, 12)]
+    [InlineData("rooms[0].doors[1].key", 3, 45)]
+    [InlineData("rooms[1].grid[1][0]", 4, 25)]
+    [InlineData("a[b]", 5, 11)]
+    public void AnItemOfAListIsFoundByItsNumber(string path, int line, int column)
+    {
+        byte[] file = Encoding.UTF8.GetBytes(
+            """
+            {
+              "rooms": [
+                { "doors": [{ "key": "gold" }, { "key": "tin" }] },
+                { "grid": [[1, 2], [3, 4]] }],
+              "a[b]": 1,
+              "rows": [
+                "abc", "def"
+              ]
+            }
+            """);
+
+        Assert.Equal(new FilePlace(line, column), JsonPlaceFinder.FindValue(file, path));
+    }
+
+    [Theory]
+    [InlineData("rows[2]")]
+    [InlineData("doors[0]")]
+    public void AnItemThatIsNotThereIsNamed(string path)
+    {
+        Assert.Contains($"'{path[..^3]}'", Assert.Throws<ArgumentException>(() => JsonPlaceFinder.FindValue(File, path)).Message);
+    }
+
+    [Theory]
     [InlineData(0, 2, 5, 8)]
     [InlineData(1, 0, 6, 6)]
     [InlineData(1, 1, 6, 7)]

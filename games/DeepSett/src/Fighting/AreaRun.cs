@@ -13,6 +13,9 @@ internal sealed record RunRules(WalkFeel Walk, FightRules Fight, EnemyRules Enem
 {
     /// <summary>Gets how far from a campfire she can rest, in tiles.</summary>
     public float RestsWithinTiles { get; init; }
+
+    /// <summary>Gets how far from a villager she can talk, in tiles.</summary>
+    public float TalksWithinTiles { get; init; }
 }
 
 /// <summary>
@@ -68,8 +71,19 @@ internal sealed class AreaRun
     /// <summary>Gets whether she rested in the last step.</summary>
     public bool HasRested { get; private set; }
 
-    /// <summary>Gets whether she can rest now: she is beside a campfire, and nobody is after her.</summary>
-    public bool CanRest => Hero.Action == HeroAction.Walk && !Enemies.IsAnyoneAfterHero && Area.IsCampfireNear(Hero.Box, rules.RestsWithinTiles);
+    /// <summary>Gets the villager to whom she began to talk in the last step, or null.</summary>
+    public VillagerPlace? TalksTo { get; private set; }
+
+    /// <summary>Gets the villager to whom she can talk now, or null: she is beside one, and nobody is after her.</summary>
+    public VillagerPlace? CanTalkTo => HasTime ? Area.FindVillagerNear(Hero.Box, rules.TalksWithinTiles) : null;
+
+    /// <summary>
+    /// Gets whether she can rest now: she is beside a campfire, and nobody is after her. The same button is for talking, so a villager
+    /// beside her comes first.
+    /// </summary>
+    public bool CanRest => HasTime && Area.IsCampfireNear(Hero.Box, rules.RestsWithinTiles) && CanTalkTo is null;
+
+    private bool HasTime => Hero.Action == HeroAction.Walk && !Enemies.IsAnyoneAfterHero;
 
     /// <summary>Gets whether the last enemy is gone, and there was one when she came.</summary>
     public bool AreAllBeaten => hadEnemies && Enemies.All.Count == 0;
@@ -80,6 +94,7 @@ internal sealed class AreaRun
         Events.BeginStep();
         HasStartedAgain = false;
         HasRested = false;
+        TalksTo = null;
         StoodStill = stepsOfImpactLeft > 0;
 
         if (StoodStill)
@@ -107,7 +122,20 @@ internal sealed class AreaRun
             stepsOfImpactLeft = times.Count(rules.Fight.SecondsOfImpact);
         }
 
-        if (input.IsUsePressed && CanRest)
+        if (input.IsUsePressed)
+        {
+            UseWhatIsNear();
+        }
+    }
+
+    private void UseWhatIsNear()
+    {
+        if (CanTalkTo is VillagerPlace villager)
+        {
+            TalksTo = villager;
+            Hero.StopAndLookAt(villager.Tile.Middle);
+        }
+        else if (CanRest)
         {
             Rest();
         }

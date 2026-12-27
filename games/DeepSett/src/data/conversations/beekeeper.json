@@ -1,0 +1,42 @@
+{
+  "$schema": "../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["heard-of-the-beehives"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["heard-of-the-beehives"],
+      "lines": [
+        { "who": "Beekeeper", "says": "Shh. I am counting." },
+        { "who": "Beekeeper", "says": "Five. Last week there were nine beehives. Nobody carried them away. In the morning there was only a hole." }
+      ],
+      "choices": [
+        { "text": "How deep was the hole?", "goTo": "hole" },
+        { "text": "The baker sent me.", "needs": ["met-the-baker"], "goTo": "baker" },
+        { "text": "Good luck with counting.", "goTo": "luck" }
+      ]
+    },
+    "hole": {
+      "lines": [
+        { "who": "Beekeeper", "says": "I dropped a stone into it and listened. I am still listening." }
+      ],
+      "goTo": "end"
+    },
+    "baker": {
+      "lines": [
+        { "who": "Beekeeper", "says": "Then tell the baker that there is no honey either. Something below us is hungry." }
+      ],
+      "goTo": "end"
+    },
+    "luck": {
+      "lines": [{ "who": "Beekeeper", "says": "Thank you. One, two... Oh, now I have to begin again." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Beekeeper", "says": "Still five. I count them every hour, so that they know somebody cares." }],
+      "goTo": "end"
+    }
+  }
+}

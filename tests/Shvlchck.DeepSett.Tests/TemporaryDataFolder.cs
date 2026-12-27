@@ -40,8 +40,8 @@ internal sealed class TemporaryDataFolder : IDisposable
     }
 
     /// <summary>
-    /// Makes a game with two areas. In both, <c>E</c> is the exit to the place <c>A</c> in the other one, and <c>F</c> is a campfire. All
-    /// other characters are those of the test area.
+    /// Makes a game with two areas. In both, <c>E</c> is the exit to the place <c>A</c> in the other one, and <c>F</c> is a campfire,
+    /// <c>1</c> the beekeeper and <c>2</c> the baker. All other characters are those of the test area.
     /// </summary>
     /// <param name="first">The rows of <c>areas/first.json</c>, where the game begins.</param>
     /// <param name="second">The rows of <c>areas/second.json</c>.</param>
@@ -77,6 +77,8 @@ internal sealed class TemporaryDataFolder : IDisposable
                   "E": { "shape": "empty", "mark": "way-out" },
                   "A": { "shape": "empty", "mark": "arrival" },
                   "F": { "shape": "solid", "mark": "campfire" },
+                  "1": { "shape": "solid", "mark": "beekeeper" },
+                  "2": { "shape": "solid", "mark": "baker" },
                   "T": { "shape": "solid", "mark": "tree" },
                   "r": { "shape": "empty", "mark": "rat" },
                   "b": { "shape": "empty", "mark": "boar" }

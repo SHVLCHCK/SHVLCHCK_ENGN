@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 39 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs and fights in a village, a forest and a burrow in pixel art, and the game can be saved and continued. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 40 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs and fights in a village, a forest and a burrow in pixel art and talks to villagers, and the game can be saved and continued. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
 
 | CONTENTS |
 |---|
@@ -1618,9 +1618,55 @@ Step 39 connected the areas and made the game something that can be continued, o
 - **The button to rest is the action `use`** (E, or the top button). Talking and opening should use it too, so only one of them may be possible at a time.
 - The names of areas and exits, and the tiles of enemies, are in saved games. Once players have some, moving an enemy brings it back once.
 
+### What step 40 settled
+
+Step 40 let her talk to people, on 2026-12-26. [The manual](../../games/DeepSett/docs/manual.md#change-what-somebody-says) shows a conversation file and explains it. Everything is in `src/Talking`, which knows nothing about the game and moves into the engine in step 46.
+
+**The files**
+
+- **A conversation is one JSON file** with named parts. A part has lines, and then either up to three choices or one way on. `end` stops talking, and is always written, so that a forgotten way is a mistake and not an end.
+- **It begins at the first beginning whose facts are right.** That is how somebody says new things afterwards.
+- **`needs` and `unless`** ask whether facts are set, for a beginning or a choice, and `sets` sets facts as soon as a part begins. There is nothing else, and no calculating. For anything cleverer, C# sets a fact and the file asks for it.
+- **The game sets `visited-forest` and the like** for each area where she has been. `Playthrough.ListOwnFacts` lists these facts for the check.
+- **`talk.json`** says who says what, how near she must be, how the box looks and how fast the words appear.
+
+**The check**
+
+All conversations are checked together before the game starts and after F5, and a mistake is shown with file, line and column:
+
+- an answer or a way that leads to a part that is not there, and a part that nobody can reach,
+- a conversation from which there might be no way out, or without any answer left, whatever the facts are,
+- a fact that is asked for and never set,
+- a letter that the font cannot draw, and a name or an answer that is too long for its line,
+- a villager without a conversation.
+
+The `check` command finds a missing file and everything that the schema says. The rest needs the game or its tests, because the command does not know what a conversation means.
+
+**Talking**
+
+- **The action `use`** talks, rests and reads on. A person comes before a campfire. Nobody talks while an enemy is after her.
+- **The rules stand still meanwhile,** so nobody has to hurry with reading. The villagers, the bird and the water go on moving.
+- **Answers show only after the whole text,** and not in the first quarter of a second, because somebody who presses the button to read on would choose one by accident.
+- **A long text scrolls line by line,** and the last lines stay full.
+- **What was said is saved with the next save,** and is forgotten when she is beaten before it, like all facts.
+
+**Where it is not perfect yet**
+
+- The box covers the lower part of the picture, and three answers cover a part of the middle. Somebody who stands near the lower edge of an area can be behind it.
+- Whoever goes on pressing the button after the end begins the next conversation.
+- The mouse does nothing in a conversation. There is no sound yet, which step 44 adds.
+- The font has only the characters of an English keyboard.
+
+**What later steps have to know**
+
+- A conversation cannot give an item. It sets a fact, and C# does the rest. Facts that C# sets have to be in `Playthrough.ListOwnFacts`.
+- `AreaRun.UseWhatIsNear` decides what the button does. Opening things belongs there too.
+- `tests/Shvlchck.DeepSett.Tests/Recordings/data` has its own short conversations, so that new texts do not break the tests.
+- Names of facts are in saved games. Renaming one makes people forget.
+
 ## The honey badger RPG
 
-The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are not connected yet.
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are [connected](#what-step-39-settled) since step 39. Since step 40 she [talks](#what-step-40-settled) to the villagers.
 
 **Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
 
@@ -1697,8 +1743,9 @@ Step 33 already moved animated sprites, tile maps, moving a box through them and
 | Finding the way around walls | Game, `WayFinder` in `src/Walking` | Step 46 |
 | Moving between areas, with a fade | Game, in `src/Traveling` | Step 46 |
 | Saving in the middle of a game, with slots | Game, in `src/Saving` | Step 46 |
-| Conversations read from data | Game | Step 46 |
-| Scrolling lists and scrolling text | Game | Step 46, into the menus library |
+| Conversations read from data | Game, in `src/Talking` | Step 46 |
+| Scrolling text | Game, `ScrollingText` in `src/Talking` | Step 46 |
+| Scrolling lists | Game | Step 46, into the menus library |
 | One song fading into another | Engine at once, because a game cannot do it | Step 45 |
 | Inventory, quests, fighting, enemies | Game | Stays, until a second game needs it |
 
@@ -1972,8 +2019,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [38. Draw the world](#step-38-draw-the-world) | Done | Village, forest, burrow, people and enemies | Opus 5.6 | medium | |
 | [38b. Make games outside the engine's folder](#step-38b-make-games-outside-the-engines-folder) | Done | A game in a folder of its own that uses the engine | Opus 5.6 | high | |
 | [39. Travel and save](#step-39-travel-and-save) | Done | Several areas, and a game you can continue | Opus 5.6 | high | Nez, ldtk |
-| [40. Talk](#step-40-talk) | Next | Conversations with choices | Opus 5.6 | high | YarnSpinner |
-| [41. Carry items and quests](#step-41-carry-items-and-quests) | Waiting | Item list, quest page, digging things up | Sonnet 5.6 | high | Gum, Myra |
+| [40. Talk](#step-40-talk) | Done | Conversations with choices | Opus 5.6 | high | YarnSpinner |
+| [41. Carry items and quests](#step-41-carry-items-and-quests) | Next | Item list, quest page, digging things up | Sonnet 5.6 | high | Gum, Myra |
 | [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | high | |
 | [43. Build the adventure](#step-43-build-the-adventure) | Waiting | The whole game, start to end | Sonnet 5.6 | high | |
 | [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | |
@@ -3086,6 +3133,8 @@ A conversation is a small JSON file that a person can read: who speaks, what the
 Done when csb can talk to two villagers who say new things afterwards. In your report, show a short conversation file and how to change a line.
 ```
 
+**Result:** done on 2026-12-26. All five villagers can be talked to, answers can be chosen, and each villager says something new afterwards. The baker and the beekeeper also know about each other. [What step 40 settled](#what-step-40-settled) has the decisions, and [the manual](../../games/DeepSett/docs/manual.md#change-what-somebody-says) shows a conversation file and how to change a line. The texts are only a first try, which step 43 replaces. It was tried without a window, and not with a gamepad or on a Mac.
+
 ### Step 41: Carry items and quests
 
 **Model:** `claude-sonnet-5-6`, because the prompt says exactly what to build, and saving and talking exist by then · **Effort:** high, because quest things can be found in any order, and none may get a quest stuck
@@ -3093,9 +3142,9 @@ Done when csb can talk to two villagers who say new things afterwards. In your r
 ```text
 Do step 41 of the SHVLCHCK game engine: items and quests.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. For ideas only, look at lists that scroll with a gamepad in D:\Repositories\SHVLCHCK_DEV\UserInterface\Gum (MonoGameGum\Forms\Controls\ScrollViewer.cs and ListBox.cs) and D:\Repositories\SHVLCHCK_DEV\UserInterface\Myra (src\Myra\Graphics2D\UI\Selectors\ListView.cs).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "What step 40 settled", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. For ideas only, look at lists that scroll with a gamepad in D:\Repositories\SHVLCHCK_DEV\UserInterface\Gum (MonoGameGum\Forms\Controls\ScrollViewer.cs and ListBox.cs) and D:\Repositories\SHVLCHCK_DEV\UserInterface\Myra (src\Myra\Graphics2D\UI\Selectors\ListView.cs).
 
-Items (keys and quest things, honey cakes that heal, golden combs that add a hit) are described in data. She finds them by digging soft ground, opening chests and talking. An inventory screen has a scrolling list; a quest page says what to do next, for one main quest and one side quest. Doors can need a key. Everything is saved: saved games already have a place for tiles that were dug or opened, for numbers and for facts, and nothing fills the first two yet. She digs for the first time in this step, so ways that open must also be found by WayFinder. Being beaten goes back to the last save, so nothing found may get lost for good. Keep the scrolling list free of anything about this game.
+Items (keys and quest things, honey cakes that heal, golden combs that add a hit) are described in data. She finds them by digging soft ground, opening chests and talking: a conversation can only set a fact, so C# gives the item when the fact is new. Facts that C# sets must be listed in Playthrough.ListOwnFacts, or the check of the conversations calls them a mistake. Opening uses the action "use" as talking and resting do, in AreaRun.UseWhatIsNear. An inventory screen has a scrolling list; a quest page says what to do next, for one main quest and one side quest. Doors can need a key. Everything is saved: saved games already have a place for tiles that were dug or opened, for numbers and for facts, and nothing fills the first two yet. She digs for the first time in this step, so ways that open must also be found by WayFinder. Being beaten goes back to the last save, so nothing found may get lost for good. Keep the scrolling list free of anything about this game.
 
 Tests cover each rule, including a list longer than the screen and quest things found in any order.
 
@@ -3125,7 +3174,7 @@ Done when csb can fight it on Windows from a development key. Ask csb whether it
 ```text
 Do step 43 of the SHVLCHCK game engine: build the whole adventure.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett and has every piece in test areas. Its village, forest and burrow are already connected.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "What step 40 settled", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett and has every piece in test areas. Its village, forest and burrow are already connected, and its five villagers have short conversations in src/data/conversations, which you replace.
 
 Build the village, two or three forest areas, the burrow and the badger's chamber, with the story, people, conversations, both quests and the honeyguide's hints, for about 20 minutes of play. Teach each thing somewhere safe first. Write plain, warm and short lines. An automatic player in the tests finishes the game from the start, with and without the side quest.
 
@@ -3141,7 +3190,7 @@ Do step 44 of the SHVLCHCK game engine: menus, sounds and finishing touches for 
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
 
-The title, continuing, new games in three slots, pause and licenses exist since step 39. Look at them again, and add settings for the volume and an ending, with Shvlchck.Menus. Make sounds with the "sounds" command for steps, swings, hits, rolls, digging, items, talking and the badger, and add small effects such as dust. Texts, volumes, colors and timings are in data files.
+The title, continuing, new games in three slots, pause and licenses exist since step 39. Look at them again, and add settings for the volume and an ending, with Shvlchck.Menus. Make sounds with the "sounds" command for steps, swings, hits, rolls, digging, items, talking (TalkBox in src/Talking knows when words appear) and the badger, and add small effects such as dust. Texts, volumes, colors and timings are in data files.
 
 Done when csb can start, play, quit, continue and finish. Tell csb which sounds to listen for.
 ```
@@ -3167,9 +3216,9 @@ Done when tests show which songs, states and stingers a recorded game asks for, 
 ```text
 Do step 46 of the SHVLCHCK game engine: move the RPG's reusable parts into the engine, and release the game.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "The honey badger RPG", "Exporting a game" and "Rules for every step". The finished game is games/DeepSett.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "What step 40 settled", "The honey badger RPG", "Exporting a game" and "Rules for every step". The finished game is games/DeepSett.
 
-csb agreed that later games will use these, so they move now: top-down movement (src/Walking), moving between areas (src/Traveling), saved games with slots (src/Saving), conversations, and scrolling lists and text (into Shvlchck.Menus). Inventory, quests, fighting and enemies stay in the game. Keep dependencies one way, so that a game carries only what it uses. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. The game plays as before, and other games are unchanged. Bring the documents up to date, give the game an icon and export it for Windows.
+csb agreed that later games will use these, so they move now: top-down movement (src/Walking), moving between areas (src/Traveling), saved games with slots (src/Saving), conversations with their scrolling text (src/Talking, which uses Shvlchck.Menus), and scrolling lists (into Shvlchck.Menus). Inventory, quests, fighting and enemies stay in the game. Keep dependencies one way, so that a game carries only what it uses. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. The game plays as before, and other games are unchanged. Bring the documents up to date, give the game an icon and export it for Windows.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should check on a Mac.
 ```

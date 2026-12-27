@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace Shvlchck.Core;
 
@@ -8,7 +10,7 @@ namespace Shvlchck.Core;
 /// Read the file with <see cref="GameData.Read"/> first, so that it is known to be right as JSON and to have what is looked for.
 /// Then pass the result of <see cref="GameData.ReadBytes"/> for the same file.
 /// </remarks>
-public static class JsonPlaceFinder
+public static partial class JsonPlaceFinder
 {
     /// <summary>A character that is written as a backslash and four digits, such as <c>\u0041</c>.</summary>
     private const int LengthOfCodeEscape = 6;
@@ -52,7 +54,10 @@ public static class JsonPlaceFinder
 
     /// <summary>Finds the beginning of a value.</summary>
     /// <param name="file">The contents of the file.</param>
-    /// <param name="path">The names that lead to the value, with dots between them, such as <c>map.rows</c>.</param>
+    /// <param name="path">
+    /// The names that lead to the value, with dots between them, such as <c>map.rows</c>. A number in brackets is an item of a list,
+    /// counted from 0, such as <c>doors[2].key</c>.
+    /// </param>
     /// <returns>The place of its first character.</returns>
     public static FilePlace FindValue(ReadOnlySpan<byte> file, string path)
     {
@@ -65,13 +70,49 @@ public static class JsonPlaceFinder
         Utf8JsonReader reader = new(json);
         reader.Read();
 
-        foreach (string name in path.Split('.'))
+        foreach (string step in path.Split('.'))
         {
+            (string name, int[] items) = SplitStep(step);
             MoveToName(ref reader, name);
             reader.Read();
+
+            foreach (int item in items)
+            {
+                MoveToItem(ref reader, name, item);
+            }
         }
 
         return reader;
+    }
+
+    /// <summary>Takes a step such as <c>rows[2][0]</c> apart. Brackets without a number belong to the name.</summary>
+    private static (string Name, int[] Items) SplitStep(string step)
+    {
+        Match match = ListStep().Match(step);
+        return match.Success
+            ? (match.Groups["name"].Value, [.. match.Groups["item"].Captures.Select(item => int.Parse(item.ValueSpan, CultureInfo.InvariantCulture))])
+            : (step, []);
+    }
+
+    [GeneratedRegex(@"^(?<name>.+?)(\[(?<item>[0-9]{1,9})\])+$", RegexOptions.CultureInvariant)]
+    private static partial Regex ListStep();
+
+    private static void MoveToItem(ref Utf8JsonReader reader, string listName, int item)
+    {
+        if (reader.TokenType == JsonTokenType.StartArray)
+        {
+            for (int index = 0; reader.Read() && reader.TokenType != JsonTokenType.EndArray; index++)
+            {
+                if (index == item)
+                {
+                    return;
+                }
+
+                reader.Skip();
+            }
+        }
+
+        throw new ArgumentException($"The list '{listName}' in the file has no item {item}. The first one is 0.", nameof(item));
     }
 
     private static void MoveToName(ref Utf8JsonReader reader, string name)

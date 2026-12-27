@@ -1,0 +1,44 @@
+{
+  "$schema": "../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["visited-forest"], "unless": ["told-about-the-forest"], "goTo": "forest" },
+    { "needs": ["met-the-grandmother"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["met-the-grandmother"],
+      "lines": [
+        {
+          "who": "Grandmother",
+          "says": "Look at my field, child. In spring it was as flat as a table. Then one corner sank, and then the next one. My grandmother told me about a house below the hills, with more rooms than anybody can count. Its owners always kept it in good order. If the ground falls in now, then somebody down there has stopped taking care of it."
+        }
+      ],
+      "choices": [
+        { "text": "Who lives down there?", "goTo": "owners" },
+        { "text": "I will be careful.", "goTo": "careful" }
+      ]
+    },
+    "owners": {
+      "lines": [{ "who": "Grandmother", "says": "Badgers, she said. Large ones. We children laughed, but she did not." }],
+      "goTo": "end"
+    },
+    "careful": {
+      "lines": [{ "who": "Grandmother", "says": "Careful is good. Curious is better." }],
+      "goTo": "end"
+    },
+    "forest": {
+      "sets": ["met-the-grandmother", "told-about-the-forest"],
+      "lines": [
+        { "who": "Grandmother", "says": "There are leaves in your hair. So you have been to the forest." },
+        { "who": "Grandmother", "says": "When I was small, we picked berries there. The animals were never angry with us." }
+      ],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Grandmother", "says": "Go on, child. My field will not get flat again by itself." }],
+      "goTo": "end"
+    }
+  }
+}

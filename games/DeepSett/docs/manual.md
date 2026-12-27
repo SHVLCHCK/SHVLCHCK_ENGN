@@ -4,7 +4,7 @@
 
 </div>
 
-The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The game saves by itself and can be continued. There is no story yet, and there are no sounds.
+The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. She can talk to five villagers. The game saves by itself and can be continued. There is no real story yet, and there are no sounds.
 
 [The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says what the game will be.
 
@@ -24,7 +24,9 @@ dotnet run --project games/DeepSett/src
 | Walk | Hold Shift as well | Push the stick only a little |
 | Swing the shovel | X or J | Left button |
 | Roll | Space or K | Bottom or right button |
-| Rest at a campfire | E | Top button |
+| Talk to somebody, or rest at a campfire | E | Top button |
+| Read on, or give the selected answer | E, Enter or Space | Top button, bottom button |
+| Select an answer | Up and down arrow keys, or W and S | Left stick or direction buttons |
 | Pause | Escape or P | Start button |
 | Choose a line of a menu | Up and down arrow keys, W and S, or the mouse | Left stick or direction buttons |
 | Do what the line says | Enter, Space or a click | Bottom button or Start button |
@@ -55,6 +57,19 @@ No enemy hurts her just by touching her. Each one shows a yellow sign first, and
 
 At most two of them attack at the same time. They find their way around walls, and give up when she is far away. When all are beaten, the game says so. Whoever is beaten stays beaten, also when she comes back later.
 
+## Talking
+
+Go close to a villager and press E, or the top button of a gamepad. She turns to them, and a box shows what they say.
+
+- **The words appear one after the other.** Press the button to see all of them at once, and again to read on.
+- **A yellow triangle** says that the button leads on. A long text then scrolls, and its last lines stay full.
+- **Answers** show when the whole text is there. Select one and press the button. For a quarter of a second none can be given, so that nobody chooses one by accident.
+- **Villagers remember** what was said and say something else the next time. Some also know whom she talked to, or where she has been.
+
+Enemies stand still while she talks. She cannot talk while one is after her. Beside a villager and a campfire at once, she talks. What was said is saved the next time that the game saves, and not at once.
+
+What they say now is only a first try. The real story comes later.
+
 ## Saved games
 
 The game saves by itself, in one of three slots:
@@ -65,7 +80,7 @@ The game saves by itself, in one of three slots:
 
 **To rest,** go close to a campfire and press E, or the top button of a gamepad. She gets all hits back. She cannot rest while an enemy is after her.
 
-**What is saved:** where she is and where she looks, how many hits she has left, and whom she has beaten. The files also have room for places where she dug, things that she opened and facts that she learned, which later versions will use.
+**What is saved:** where she is and where she looks, how many hits she has left, whom she has beaten, what was said and in which areas she has been. The files also have room for places where she dug and things that she opened, which later versions will use.
 
 **When you quit or go to the title screen,** everything since the last save is lost. The same happens when she is beaten, but then she gets all hits back.
 
@@ -81,7 +96,7 @@ The game begins in the village. The path at its right edge leads to the forest. 
 
 | Area | What to see there |
 |---|---|
-| Village | Houses, a well, beehives, fences, a pond and two fields. A beekeeper, a baker, a smith, a child and a grandmother turn to her and talk with their hands when she comes near. Nobody says anything yet. No enemies |
+| Village | Houses, a well, beehives, fences, a pond and two fields. A beekeeper, a baker, a smith, a child and a grandmother turn to her when she comes near, and she can [talk](#talking) to them. The baker is between the two houses at the top, and the beekeeper at the beehives on the right. No enemies |
 | Forest | Old and young trees, a pond, cliffs, logs and mushrooms, with rats, boars and toads |
 | Burrow | Dark earth, pillars, roots, bones and glowing mushrooms, with more enemies closer together |
 | Test area | The first area, for trying out how she walks and fights |
@@ -197,6 +212,45 @@ Each file in [`areas`](../src/data/areas) is a drawing made of text, with one ch
 - **A campfire** is `F`.
 - **A new area** is a new file, listed in [`areas.json`](../src/data/areas.json). The game begins in the first one of that list.
 
+## Change what somebody says
+
+Each villager has a file in [`conversations`](../src/data/conversations). This is the one of the smith:
+
+```json
+{
+  "$schema": "../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["met-the-smith"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "sets": ["met-the-smith"],
+      "lines": [
+        { "who": "Smith", "says": "Let me see that shovel. Hm. Good iron." },
+        { "who": "Smith", "says": "Swing it at whatever comes too close. And when something rushes at you, roll away." }
+      ],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Smith", "says": "Come back when the shovel is blunt. It will be, if you go down there." }],
+      "goTo": "end"
+    }
+  }
+}
+```
+
+**To change a line,** change the words after `says`, save the file and press F5 in the game. F5 also begins the area again where she stands, and what was said stays remembered. Begin a new game to hear the first words again.
+
+- **`beginnings`** says where the conversation begins. The first one whose facts are right counts. The last one asks for nothing.
+- **`parts`** have names of your own, with lowercase letters, digits and hyphens. After the last line, `goTo` names the next part, or `end` to stop talking.
+- **For answers,** write `choices` in place of `goTo`: one to three, such as `{ "text": "I have to go.", "goTo": "end" }`. At least one must always be possible.
+- **A fact** is a name that the game remembers. `sets` in a part sets it. `needs` in a beginning or an answer asks for it, and `unless` closes the way once it is set. The game itself sets `visited-village`, `visited-forest` and so on, for each area where she has been.
+- **When something is wrong,** the game says in which file, line and column: an answer that leads nowhere, a part that nobody ever hears, a conversation that never ends, a fact that nothing sets, or a letter that the font cannot draw. It only has the letters, digits and signs of an English keyboard.
+
+Who says what, how close she must be, how the box looks and how fast the words appear is in [`talk.json`](../src/data/talk.json). `lettersPerSecond` is 45 now. Try 25 to 80.
+
 ## How she is drawn
 
 Nobody drew her pictures one by one. She is a puppet with round parts, described in text files in [`games/DeepSett/art/hero`](../art/hero), and a program draws every picture from every side:
@@ -248,6 +302,7 @@ Run the program after a change, as above, and press F5.
 | `src/Walking` | How everybody walks and finds the way around walls. It knows nothing about the rest of the game, because it moves into the engine when the game is finished |
 | `src/Traveling` | Exits, the fade between two areas and the search for exits that lead nowhere. It moves into the engine too |
 | `src/Saving` | What a saved game contains, and the slots. It moves into the engine too |
+| `src/Talking` | Conversations, the box with the words, and the search for mistakes in them. It moves into the engine too |
 | `src/Playthrough.cs` | One game from beginning to end: what of this game is saved and how it goes on |
 | `src/Fighting` | The rules of a fight. They know nothing about keys and pictures, and list what happened in each step |
 | `src/Animating` | Which picture of her, the enemies, the villagers and the bird shows. It only watches what they do |
@@ -257,4 +312,4 @@ Run the program after a change, as above, and press F5.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled) and [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled).
+The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled) and [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled).
