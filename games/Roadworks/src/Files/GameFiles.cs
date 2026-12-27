@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Driving;
@@ -10,6 +10,8 @@ internal sealed record GameFiles(
     CarSettings Car,
     WorldFile World,
     RulesFile Rules,
+    RaceFile Race,
+    DriversFile Drivers,
     RoadsFile Roads,
     IReadOnlyList<TrackEntry> Tracks,
     AreaFile Area,
@@ -22,10 +24,13 @@ internal sealed record GameFiles(
     public static GameFiles Read(GameData data)
     {
         RoadsFile roads = data.Read(RoadsFile.FileName, RoadsFile.Format);
+        DriversFile drivers = DriversFile.Read(data);
         return new GameFiles(
             CarFile.Read(data),
             data.Read(WorldFile.FileName, WorldFile.Format),
             data.Read(RulesFile.FileName, RulesFile.Format),
+            RaceFile.Read(data, drivers),
+            drivers,
             roads,
             TrackReader.Read(data, roads),
             data.Read(AreaFile.FileName, AreaFile.Format),

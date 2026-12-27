@@ -18,13 +18,16 @@ namespace Shvlchck.Roadworks.Tests;
 /// <summary>Plays the real game with its real data, without a window.</summary>
 public sealed class RoadworksGameTests
 {
-    /// <summary>The fourth line of the pause menu.</summary>
-    private const string OpenTracks = "press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-select";
+    /// <summary>The fourth and the fifth line of the pause menu.</summary>
+    private const string OpenRaceTracks = "press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-select";
+    private const string OpenTracks =
+        "press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-select";
 
     [Fact]
-    public void TheGameStartsWithDriving()
+    public void ATimeTrialStartsWithDrivingAlone()
     {
         using HeadlessGame<RoadworksGame> game = Start();
+        Assert.Null(game.Game.Drive.Race);
 
         game.Play("hold throttle for 120 steps");
 
@@ -169,6 +172,7 @@ public sealed class RoadworksGameTests
         using TemporaryGameFolder folder = new();
         using GameData data = GameData.OpenFolder(folder.Path);
         using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start), data: data);
+        GoToTimeTrial(game);
         game.Play("hold throttle for 120 steps");
         Vector3 position = game.Game.Drive.Car.Body.Position;
         float speed = game.Game.Drive.Car.ForwardSpeed;
@@ -191,6 +195,7 @@ public sealed class RoadworksGameTests
         using TemporaryGameFolder folder = new();
         using GameData data = GameData.OpenFolder(folder.Path);
         using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start), data: data);
+        GoToTimeTrial(game);
         Drive before = game.Game.Drive;
 
         folder.Replace("car.json", "\"mass\": 900", "\"mass\": -5");
@@ -234,7 +239,7 @@ public sealed class RoadworksGameTests
         Assert.True(Vector3.Distance(game.Game.Camera.Eye, game.Game.Drive.Car.Body.Position) < 15f);
 
         game.Play(OpenTracks);
-        Assert.Equal(GameScreen.Tracks, game.Game.Flow.Screen);
+        Assert.Equal(GameScreen.TimeTrialTracks, game.Game.Flow.Screen);
         Assert.Equal(1, game.Game.Flow.Menu!.SelectedIndex);
 
         game.Play("press menu-back");
@@ -265,6 +270,7 @@ public sealed class RoadworksGameTests
 
         using (HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start), playerFiles: playerFiles))
         {
+            GoToTimeTrial(game);
             AutoDriver driver = new((Track)game.Game.Drive.Place, game.Game.Drive.Car);
 
             for (int step = 0; step < 60 * 150 && game.Game.Drive.Laps!.LapNumber < 2; step++)
@@ -315,6 +321,7 @@ public sealed class RoadworksGameTests
         using TemporaryGameFolder folder = new();
         using GameData data = GameData.OpenFolder(folder.Path);
         using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start), data: data);
+        GoToTimeTrial(game);
         game.Play("hold throttle for 200 steps");
         float length = ((Track)game.Game.Drive.Place).Line.Length;
 
@@ -339,6 +346,7 @@ public sealed class RoadworksGameTests
         using TemporaryGameFolder folder = new();
         using GameData data = GameData.OpenFolder(folder.Path);
         using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start), data: data);
+        GoToTimeTrial(game);
         game.Play(OpenTracks + "\npress menu-down\npress menu-select");
 
         folder.Replace("tracks.json", "\"tracks/ridge-road.json\",", string.Empty);
@@ -358,6 +366,10 @@ public sealed class RoadworksGameTests
             using HeadlessGame<RoadworksGame> game = HeadlessGame.Start(
                 start => new RoadworksGame(start), canTakeScreenshots: true);
             Image start = game.TakeScreenshot();
+            game.Play(OpenRaceTracks);
+            Image raceTracks = game.TakeScreenshot();
+            game.Play("press menu-back\npress menu-back");
+            GoToTimeTrial(game);
             game.Play("hold throttle for 200 steps");
             Image driving = game.TakeScreenshot();
             game.Play("press change-view");
@@ -371,7 +383,7 @@ public sealed class RoadworksGameTests
             GoToTestArea(game);
             Image area = game.TakeScreenshot();
 
-            Assert.All([start, driving, close, notice, paused, tracks, area], AssertShowsSomething);
+            Assert.All([start, raceTracks, driving, close, notice, paused, tracks, area], AssertShowsSomething);
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
@@ -379,9 +391,19 @@ public sealed class RoadworksGameTests
         }
     }
 
+    /// <summary>Starts a time trial on the first track, where the car is alone and drives at once.</summary>
     private static HeadlessGame<RoadworksGame> Start()
     {
-        return HeadlessGame.Start(start => new RoadworksGame(start));
+        HeadlessGame<RoadworksGame> game = HeadlessGame.Start(start => new RoadworksGame(start));
+        GoToTimeTrial(game);
+        return game;
+    }
+
+    private static void GoToTimeTrial(HeadlessGame<RoadworksGame> game)
+    {
+        game.Play(OpenTracks + "\nhold menu-select for 1 step\nwait 1 step");
+        game.Game.Drive.StartAgain();
+        game.Game.Camera.JumpTo(game.Game.Drive.Car.Body.Position, game.Game.Drive.Car.Forward);
     }
 
     private static HeadlessGame<RoadworksGame> StartInTestArea()
@@ -394,7 +416,7 @@ public sealed class RoadworksGameTests
     /// <summary>Chooses the line below the last track.</summary>
     private static void GoToTestArea(HeadlessGame<RoadworksGame> game)
     {
-        if (game.Game.Flow.Screen != GameScreen.Tracks)
+        if (game.Game.Flow.Screen != GameScreen.TimeTrialTracks)
         {
             game.Play(OpenTracks);
         }

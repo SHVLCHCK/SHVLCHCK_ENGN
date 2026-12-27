@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -81,6 +81,9 @@ internal sealed record HudFile
 
     [DataValue("The color of these two messages.")]
     public required Color WarningColor { get; init; }
+
+    [DataValue("What the screen says in a race besides all this.")]
+    public required RaceHudTexts Race { get; init; }
 
     [DataValue("The keys, below each other at the top left.")]
     public required IReadOnlyList<string> Hints { get; init; }

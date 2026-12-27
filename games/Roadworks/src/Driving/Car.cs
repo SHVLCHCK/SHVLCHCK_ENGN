@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Physics;
 
@@ -40,6 +40,7 @@ internal sealed class Car
             Mass = chassis.Mass,
             Size = new Vector3(chassis.Width, chassis.Height, chassis.Length),
             Balls = [.. chassis.Balls.Select(ball => new BodyBall(new Vector3(ball.Right, ball.Up, ball.Back), ball.Radius))],
+            Bars = [.. chassis.Bars.Select(bar => new BodyBar(GetPlace(bar.Start), GetPlace(bar.End), bar.Radius))],
             Roughness = chassis.Roughness,
             Springiness = chassis.Springiness,
         };
@@ -107,6 +108,21 @@ internal sealed class Car
         BeginStep();
     }
 
+    /// <summary>Puts the car on the ground at once. There it stands still.</summary>
+    public void StandAt(StandingPlace place)
+    {
+        Vector3 up = Vector3.Transform(Vector3.UnitY, place.Rotation);
+        PlaceAt(place.Ground + (up * GetStandingHeight()), place.Rotation);
+    }
+
+    /// <summary>Goes on where another car is now, just as fast.</summary>
+    public void TakeOver(Car other)
+    {
+        PlaceAt(other.Body.Position, other.Body.Rotation);
+        Body.Velocity = other.Body.Velocity;
+        Body.Spin = other.Body.Spin;
+    }
+
     /// <summary>Remembers where the car is, for smooth drawing. Call it once at the start of each step of the game.</summary>
     public void BeginStep()
     {
@@ -165,6 +181,11 @@ internal sealed class Car
     {
         float share = settings.Brakes.AirDrag * Directions.GetLength(Body.Velocity) * seconds;
         Body.Velocity *= 1f - MathF.Min(share, 1f);
+    }
+
+    private static Vector3 GetPlace(ChassisPoint point)
+    {
+        return new Vector3(point.Right, point.Up, point.Back);
     }
 
     private Wheel CreateWheel(float toRight, bool isFront)

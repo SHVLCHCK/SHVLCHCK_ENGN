@@ -30,6 +30,18 @@
       "minimum": 0,
       "maximum": 1000
     },
+    "carFriction": {
+      "description": "How strongly two cars rub along each other. 0 slides freely.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "carBounciness": {
+      "description": "How much two cars bounce off each other. 0 does not bounce, and 1 bounces back as fast as the hit was.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
     "fallDepth": {
       "description": "How far below the lowest ground a car falls before it returns to the start.",
       "type": "number",
@@ -42,6 +54,8 @@
     "gravity",
     "smallSteps",
     "slowestBounce",
+    "carFriction",
+    "carBounciness",
     "fallDepth"
   ],
   "additionalProperties": false

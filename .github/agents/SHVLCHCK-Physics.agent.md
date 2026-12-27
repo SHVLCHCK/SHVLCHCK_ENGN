@@ -6,7 +6,7 @@ description: Guides changes to the physics library, such as how balls and bodies
   SHVLCHCK Physics Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261226
+  Last updated: 261227
 -->
 
 # SHVLCHCK Physics Agent
@@ -17,13 +17,13 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own `src/Shvlchck.Physics` and `tests/Shvlchck.Physics.Tests`. Use this file with the [Development agent](SHVLCHCK-Development.agent.md), which has the rules for all of the engine. A game that only uses the physics needs [the guide](../../docs/man/AI-Guide.md#physics) and not this file.
 
-The marble game proved this library, and [What step 13 settled](../../docs/dev/Engine-Design.md#what-step-13-settled) and [What step 14 settled](../../docs/dev/Engine-Design.md#what-step-14-settled) have the reasons behind its design. Read both before changing how something moves. The racing game added bodies and the look along a line, and [What step 47 settled](../../docs/dev/Engine-Design.md#what-step-47-settled) has the reasons for those.
+The marble game proved this library, and [What step 13 settled](../../docs/dev/Engine-Design.md#what-step-13-settled) and [What step 14 settled](../../docs/dev/Engine-Design.md#what-step-14-settled) have the reasons behind its design. Read both before changing how something moves. The racing game added bodies and the look along a line, and [What step 47 settled](../../docs/dev/Engine-Design.md#what-step-47-settled) has the reasons for those. Races added bodies that push each other, and [What step 49 settled](../../docs/dev/Engine-Design.md#what-step-49-settled) has the reasons.
 
 ## Boundaries
 
 - The library depends on `Shvlchck.Core` and on nothing else. It never draws, plays a sound, reads a file, asks for the time or knows a game.
 - No other engine library depends on it. A game names it in its own project, so that other games do not carry it.
-- It knows balls, bodies made of balls, surfaces made of triangles, surfaces that a game moves, areas, and looking along a line. Wheels, engines and steering belong to a game. Add another shape or ability only when a game needs it, and ask the user first, because each one touches everything else.
+- It knows balls, bodies made of balls and bars, surfaces made of triangles, surfaces that a game moves, areas, and looking along a line. Wheels, engines and steering belong to a game. Add another shape or ability only when a game needs it, and ask the user first, because each one touches everything else.
 - Turning game data into surfaces stays in the game.
 
 ## Public API
@@ -40,9 +40,11 @@ Keep these true. Each one has tests.
 
 - **A ball never gets inside a surface and never passes through it,** at any speed that `Ball` allows.
 - **The same holds for every ball of a body,** except that it may be inside by a few hundredths of a unit for a moment, because it turns on a curve.
+- **A body never gets through another one,** at any speed that `Body` allows. Bars may be inside each other by a few hundredths of a unit for a moment.
+- **A body that is close to no other one moves as if it were alone,** the same in every digit.
 - **A look along a line never slips through a seam,** and finds the same as a look at every triangle.
 - **A ball never feels a seam** between two triangles that share an edge and lie flat, also between the ground and a platform that is level with it.
-- **Nothing gains energy by itself.** After each small move, a ball or a group of balls has at most the energy from before, plus what gravity, a push, a platform or a bumper gave.
+- **Nothing gains energy by itself.** After each small move, a ball, a group of balls or a group of bodies has at most the energy from before, plus what gravity, a push, a platform or a bumper gave.
 - **A platform never crushes a ball.** It waits, and says so in `MovedShare`.
 - **The same steps give the same result, digit for digit.** Never depend on the order of a hash table, on threads, on time or on random numbers.
 - **Windows and Mac should agree.** Use `PreciseVector` and `PreciseRotation`, and from `Math` only what is rounded exactly, such as the square root. Never use sine, cosine, `float.Lerp`, `Vector3.Transform`, `Vector3.Reflect`, `Vector3.Lerp`, fused operations or code for one kind of processor. A test looks for the most likely ones in the source. Do not promise equal results until someone has compared them on a real Mac.

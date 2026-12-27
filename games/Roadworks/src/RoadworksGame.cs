@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -8,6 +8,7 @@ using Shvlchck.Games.Roadworks.Cameras;
 using Shvlchck.Games.Roadworks.Drawing;
 using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Games.Roadworks.Racing;
 using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
@@ -15,14 +16,15 @@ using Shvlchck.Menus;
 namespace Shvlchck.Games.Roadworks;
 
 /// <summary>
-/// Drive a car around tracks against the clock, or in a gray test area. This class connects the car, the laps, the camera and the menus
-/// to the player and the picture.
+/// Race against three computer drivers, or drive alone against the clock or in a gray test area. This class connects the cars, the
+/// laps, the camera and the menus to the player and the picture.
 /// </summary>
 internal sealed class RoadworksGame : Game
 {
     private readonly GameData data;
     private readonly bool isExported;
     private readonly SafePlayerFiles playerFiles;
+    private readonly RandomNumbers random;
     private GameFiles files;
     private Texture? white;
     private GameDevices? devices;
@@ -37,13 +39,14 @@ internal sealed class RoadworksGame : Game
     {
         data = start.Data;
         isExported = start.IsExported;
+        random = start.Random;
         files = GameFiles.Read(data);
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
         Flow = new GameFlow(files.Menus, files.Tracks, settings, new BestTimes(playerFiles));
-        Drive = CreateDrive(files, Flow.PlaceIndex);
+        Drive = CreateDrive(files, CreatePlace(files, Flow.PlaceIndex));
         Camera = new ChaseCamera(files.Cameras.Views[0], Drive.Car.Body.Position, Drive.Car.Forward);
         hintSecondsLeft = files.Hud.HintSeconds;
     }
@@ -51,7 +54,7 @@ internal sealed class RoadworksGame : Game
     /// <summary>The menus and the way into them.</summary>
     public GameFlow Flow { get; }
 
-    /// <summary>The car, and the track or the area that it drives in.</summary>
+    /// <summary>The cars, and the track or the area that they drive in.</summary>
     public Drive Drive { get; private set; }
 
     public ChaseCamera Camera { get; }
@@ -116,7 +119,7 @@ internal sealed class RoadworksGame : Game
         float blend = Flow.Screen == GameScreen.Driving ? frame.Blend : 1f;
         frame.Clear(files.Look.Background);
         frame.UseCamera(Camera.GetCamera(blend));
-        loaded.World.Draw(frame, Drive.Car, blend);
+        loaded.World.Draw(frame, Drive, files.Race.PlayerColor, blend);
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -125,12 +128,7 @@ internal sealed class RoadworksGame : Game
         }
         else
         {
-            loaded.Hud.Draw(frame, Drive.Car.ForwardSpeed, Drive.Car.Gear, showsHints: hintSecondsLeft > 0f);
-
-            if (Drive.Laps is LapRun laps)
-            {
-                loaded.Hud.DrawLaps(frame, laps, GetBestSeconds(), lapDone?.Text);
-            }
+            DrawHud(frame, loaded);
         }
 
         if (Notice is Notice notice)
@@ -156,6 +154,7 @@ internal sealed class RoadworksGame : Game
         carState.Add("touchesWithBody", car.Body.Contacts.Count > 0);
         state.Add("putBackCount", Drive.PutBackCount);
         ReportLaps(state);
+        ReportRace(state);
         GameState camera = state.AddGroup("camera");
         camera.Add("view", viewIndex + 1);
         camera.Add("eye", Camera.Eye);
@@ -171,12 +170,56 @@ internal sealed class RoadworksGame : Game
             input.GetStrength("throttle"), input.GetStrength("brake"), input.GetStrength("steer-right") - input.GetStrength("steer-left"));
     }
 
-    private static Drive CreateDrive(GameFiles files, int placeIndex)
+    private static IDrivingPlace CreatePlace(GameFiles files, int placeIndex)
     {
-        IDrivingPlace place = placeIndex < files.Tracks.Count
+        return placeIndex < files.Tracks.Count
             ? new Track(files.Tracks[placeIndex], files.Roads, files.Rules)
             : new TestArea(files.Area);
-        return new Drive(files.Car, files.World, files.Rules, place);
+    }
+
+    /// <summary>In the test area there is nothing to race for.</summary>
+    private Drive CreateDrive(GameFiles newFiles, IDrivingPlace place)
+    {
+        RaceSetup? race = Flow.IsRace && place is Track ? new RaceSetup(newFiles.Race, newFiles.Drivers, random) : null;
+        return new Drive(newFiles.Car, newFiles.World, newFiles.Rules, place, race);
+    }
+
+    /// <summary>The countdown and the result list are on top. Under the result list, nothing else matters any more.</summary>
+    private void DrawHud(Frame frame, Painters loaded)
+    {
+        bool hasFinished = Drive.Race is { Player.HasFinished: true };
+        loaded.Hud.Draw(frame, Drive.Car.ForwardSpeed, Drive.Car.Gear, showsHints: hintSecondsLeft > 0f && !hasFinished);
+
+        if (Drive.Laps is LapRun laps && !hasFinished)
+        {
+            loaded.Hud.DrawLaps(frame, laps, Drive.Race, GetBestSeconds(), lapDone?.Text);
+        }
+
+        if (Drive.Race is Race race)
+        {
+            loaded.RaceHud.Draw(frame, race);
+        }
+    }
+
+    private void ReportRace(GameState state)
+    {
+        if (Drive.Race is Race race)
+        {
+            GameState group = state.AddGroup("race");
+            group.Add("secondsUntilStart", MathF.Max(race.SecondsUntilStart, 0f));
+            group.Add("place", race.GetPlaceOf(race.Player));
+            group.Add("laps", race.LapCount);
+            group.AddList("order", race.Order, (item, racer) =>
+            {
+                item.Add("name", racer.Name);
+                item.Add("lap", racer.Laps.LapNumber);
+                item.Add("progress", racer.Laps.Progress);
+                item.Add("position", racer.Car.Body.Position);
+                item.Add("speed", racer.Car.ForwardSpeed);
+                item.Add("putBackCount", racer.PutBackCount);
+                AddTime(item, "finishSeconds", racer.FinishSeconds);
+            });
+        }
     }
 
     private void ReportLaps(GameState state)
@@ -227,16 +270,30 @@ internal sealed class RoadworksGame : Game
 
         if (Flow.IsStartAgainRequested)
         {
-            Drive.StartAgain();
-            lapDone = null;
-            ShowCarAtOnce();
+            StartAgain();
         }
+    }
+
+    /// <summary>Goes back to the start on the same track. A race begins with its countdown again.</summary>
+    private void StartAgain()
+    {
+        if (Drive.Race is null)
+        {
+            Drive.StartAgain();
+        }
+        else
+        {
+            Drive = CreateDrive(files, Drive.Place);
+        }
+
+        lapDone = null;
+        ShowCarAtOnce();
     }
 
     /// <summary>Leaves this track, and starts on the one that the player chose.</summary>
     private void GoToPlace()
     {
-        Drive = CreateDrive(files, Flow.PlaceIndex);
+        Drive = CreateDrive(files, CreatePlace(files, Flow.PlaceIndex));
         lapDone = null;
         GetPainters().Dispose();
         painters = CreatePainters(files, Drive.Place);
@@ -251,6 +308,15 @@ internal sealed class RoadworksGame : Game
         {
             viewIndex = (viewIndex + 1) % files.Cameras.Views.Count;
             Camera.UseSettings(files.Cameras.Views[viewIndex], Drive.Car.Body.Position);
+        }
+
+        // After the finish, the computer drives the player's car.
+        bool hasFinished = Drive.Race is { Player.HasFinished: true };
+
+        if (hasFinished && input.WasPressed("menu-select"))
+        {
+            StartAgain();
+            return;
         }
 
         if (input.WasPressed("put-back"))
@@ -276,7 +342,7 @@ internal sealed class RoadworksGame : Game
     {
         lapDone = lapDone?.Step(seconds);
 
-        if (Drive.Place is Track track && Drive.Laps is { HasFinishedLap: true, LastLapSeconds: double lapSeconds })
+        if (Drive.Place is Track track && Drive.Laps is { HasFinishedLap: true, LastLapSeconds: double lapSeconds } && IsLapOfPlayer())
         {
             bool isBest = Flow.BestTimes.Offer(track.FileName, lapSeconds);
             string text = Hud.PutTimeInto(isBest ? files.Hud.NewBestLapText : files.Hud.LapDoneText, lapSeconds);
@@ -284,10 +350,20 @@ internal sealed class RoadworksGame : Game
         }
     }
 
+    /// <summary>The laps that the computer drives after the finish are not the player's.</summary>
+    private bool IsLapOfPlayer()
+    {
+        return Drive.Race is not Race race || race.Player.Laps.LapNumber <= race.LapCount + 1;
+    }
+
+    /// <summary>Before the start and after the finish of a race, the car stays where it is.</summary>
     private void PutCarBack()
     {
-        Drive.PutBack();
-        ShowCarAtOnce();
+        if (Drive.Race is null or { HasStarted: true, Player.HasFinished: false })
+        {
+            Drive.PutBack();
+            ShowCarAtOnce();
+        }
     }
 
     private void ShowCarAtOnce()
@@ -296,15 +372,15 @@ internal sealed class RoadworksGame : Game
     }
 
     /// <summary>
-    /// Uses the numbers that are in the files now. The car stays where it is. If the track has changed, the car goes to the closest place
-    /// on the new road. A mistake in a file leaves everything as it was.
+    /// Uses the numbers that are in the files now. The cars stay where they are. If the track has changed, the car goes to the closest
+    /// place on the new road, and a race starts over. A mistake in a file leaves everything as it was.
     /// </summary>
     private void ReadDataAgain()
     {
         try
         {
             GameFiles newFiles = GameFiles.Read(data);
-            Drive newDrive = CreateDrive(newFiles, Flow.FindPlace(newFiles.Tracks));
+            Drive newDrive = CreateDrive(newFiles, CreatePlace(newFiles, Flow.FindPlace(newFiles.Tracks)));
             Painters newPainters = CreatePainters(newFiles, newDrive.Place);
             Flow.UseFiles(newFiles.Menus, newFiles.Tracks);
             newDrive.TakeOver(Drive);
@@ -326,9 +402,11 @@ internal sealed class RoadworksGame : Game
     private Painters CreatePainters(GameFiles newFiles, IDrivingPlace place)
     {
         GraphicsDevice graphics = GetDevices().Graphics;
+        HudText writer = new(Font.Load(data, newFiles.Hud.Font, graphics), newFiles.Hud.ShadowColor);
         return new Painters(
             new WorldPicture(graphics, white!, place, newFiles),
-            new Hud(newFiles.Hud, Font.Load(data, newFiles.Hud.Font, graphics)),
+            new Hud(newFiles.Hud, writer),
+            new RaceHud(newFiles.Hud, writer, new SpriteSheet(white!, pixelsPerUnit: 1f)),
             new MenuPainter(newFiles.Menus.Style, Font.Load(data, newFiles.Menus.Style.Font, graphics), graphics));
     }
 
@@ -343,7 +421,7 @@ internal sealed class RoadworksGame : Game
     }
 
     /// <summary>What draws the game. It exists only after loading.</summary>
-    private sealed record Painters(WorldPicture World, Hud Hud, MenuPainter Menu) : IDisposable
+    private sealed record Painters(WorldPicture World, Hud Hud, RaceHud RaceHud, MenuPainter Menu) : IDisposable
     {
         public void Dispose()
         {

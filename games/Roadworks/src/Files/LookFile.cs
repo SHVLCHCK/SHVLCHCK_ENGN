@@ -93,8 +93,8 @@ internal sealed record CarBox
     [DataValue("Its length.", Minimum = 0.01, Maximum = 20)]
     public required float Length { get; init; }
 
-    [DataValue("Its color.")]
-    public required Color Color { get; init; }
+    [DataValue("Its color. Without one, it has the color of the driver's car.")]
+    public Color? Color { get; init; }
 }
 
 /// <summary>How the wheels look. Their radius comes from the car.</summary>

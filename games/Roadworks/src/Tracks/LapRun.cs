@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Games.Roadworks.Roads;
@@ -17,6 +17,24 @@ internal sealed class LapRun(Track track, RulesFile rules)
 
     /// <summary>How long this lap has taken so far.</summary>
     public double LapSeconds => state.LapNumber == 0 ? 0.0 : state.Seconds - state.LapStartSeconds;
+
+    /// <summary>When the car last drove over the start line, in seconds since the run began. It is exact, also within a step.</summary>
+    public double LineSeconds => state.LapStartSeconds;
+
+    /// <summary>
+    /// How far the car has come since it first drove over the start line, in meters along the road. Before that, it is below 0.
+    /// </summary>
+    /// <remarks>It grows only on the road, and not after a missed checkpoint. So no shortcut brings a car ahead of others.</remarks>
+    public float Progress
+    {
+        get
+        {
+            float line = track.Gates[0].Place.Distance;
+            return state.LapNumber == 0
+                ? -track.Line.GetWayAhead(state.ReturnDistance, line)
+                : ((state.LapNumber - 1) * track.Line.Length) + track.Line.GetWayAhead(line, state.ReturnDistance);
+        }
+    }
 
     /// <summary>The time of the last lap that counted, or null when there is none.</summary>
     public double? LastLapSeconds => state.LastLapSeconds;

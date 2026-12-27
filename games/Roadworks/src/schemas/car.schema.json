@@ -97,6 +97,87 @@
             ],
             "additionalProperties": false
           }
+        },
+        "bars": {
+          "description": "The bars that touch other cars. A bar is a ball that was pulled along a line, so two cars slide along each other without catching. Without any, cars touch each other with their balls.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "description": "Where the middle of one end is.",
+                "type": "object",
+                "properties": {
+                  "right": {
+                    "description": "How far it is to the right. Below 0, it is to the left.",
+                    "type": "number",
+                    "minimum": -20,
+                    "maximum": 20
+                  },
+                  "up": {
+                    "description": "How far it is up. Below 0, it is down.",
+                    "type": "number",
+                    "minimum": -20,
+                    "maximum": 20
+                  },
+                  "back": {
+                    "description": "How far it is to the back. Below 0, it is to the front.",
+                    "type": "number",
+                    "minimum": -20,
+                    "maximum": 20
+                  }
+                },
+                "required": [
+                  "right",
+                  "up",
+                  "back"
+                ],
+                "additionalProperties": false
+              },
+              "end": {
+                "description": "Where the middle of the other end is.",
+                "type": "object",
+                "properties": {
+                  "right": {
+                    "description": "How far it is to the right. Below 0, it is to the left.",
+                    "type": "number",
+                    "minimum": -20,
+                    "maximum": 20
+                  },
+                  "up": {
+                    "description": "How far it is up. Below 0, it is down.",
+                    "type": "number",
+                    "minimum": -20,
+                    "maximum": 20
+                  },
+                  "back": {
+                    "description": "How far it is to the back. Below 0, it is to the front.",
+                    "type": "number",
+                    "minimum": -20,
+                    "maximum": 20
+                  }
+                },
+                "required": [
+                  "right",
+                  "up",
+                  "back"
+                ],
+                "additionalProperties": false
+              },
+              "radius": {
+                "description": "Its radius.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "radius"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -107,7 +188,8 @@
         "roughness",
         "springiness",
         "highestSpeed",
-        "balls"
+        "balls",
+        "bars"
       ],
       "additionalProperties": false
     },

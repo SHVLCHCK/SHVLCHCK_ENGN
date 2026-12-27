@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.4.1.
+This covers versions 26.12.0.1 to 26.12.4.2.
 
 | Version | What it brought |
 |---|---|
+| 26.12.4.2 | Roadworks, still unfinished, has races of three laps against three computer drivers, with a countdown, places and a result list, besides the time trial. In the physics, bodies such as cars push each other |
 | 26.12.4.1 | Roadworks, still unfinished, has three tracks to drive laps on: a lap clock, checkpoints, a notice for the wrong way, best laps and a choice of tracks. A corner can be moved while the game runs |
 | 26.12.4.0 | The start of Roadworks, an unfinished 3D racing game: a gray car to drive around a test area. The physics has bodies that turn and are pushed at several points, and can look along a line |
 | 26.12.3.10 | Deep Sett is finished and has a download and an icon. The engine has libraries for walking and finding a way seen from above, going between areas, saved games and conversations, and a list that scrolls |
@@ -55,7 +56,7 @@ This covers versions 26.12.0.1 to 26.12.4.1.
 - The games Fixin' (formerly Breakout), Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
 - Deep Sett is a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks, music that changes with the place and in a fight, a screen at its end, and a download.
-- Roadworks is an unfinished 3D racing game. So far one gray car with springs, tires, gears and steering drives laps against the clock on three tracks: an easy one, a hilly one and one through a town. Checkpoints stop shortcuts, and the best lap on each track is kept. There is also a test area with hills, a banked curve, a ramp, walls and rough ground. All of its numbers and tracks can be changed while it runs.
+- Roadworks is an unfinished 3D racing game. So far a car with springs, tires, gears and steering races against three computer drivers, or drives alone against the clock, on three plain tracks: an easy one, a hilly one and one through a town. Checkpoints stop shortcuts, and the best lap on each track is kept. There is also a test area with hills, a banked curve, a ramp, walls and rough ground. All of its numbers and tracks can be changed while it runs.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

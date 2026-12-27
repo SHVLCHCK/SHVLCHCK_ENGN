@@ -11,7 +11,8 @@ namespace Shvlchck.Games.Roadworks.Tracks;
 /// <summary>A road to drive laps on, with its start line and its checkpoints.</summary>
 internal sealed class Track : IDrivingPlace
 {
-    private readonly float startDistance;
+    private readonly RoadStretches stretches;
+    private readonly RoadsFile roads;
 
     /// <param name="entry">The track. <see cref="TrackReader"/> has found no mistake in it.</param>
     /// <param name="roads">How to build it.</param>
@@ -19,15 +20,16 @@ internal sealed class Track : IDrivingPlace
     /// <exception cref="Core.ShvlchckException">Thrown when the ground would have a hole.</exception>
     public Track(TrackEntry entry, RoadsFile roads, RulesFile rules)
     {
+        this.roads = roads;
         FileName = entry.FileName;
         Name = entry.File.Name;
         Land = BuildLand(entry, roads);
         Surfaces = [CreateSurface(Land.Ground, roads), CreateSurface(Land.Walls, roads)];
 
-        RoadStretches stretches = new(entry.File.Road, Land.Line);
+        stretches = new RoadStretches(entry.File.Road, Land.Line);
         float lineDistance = stretches.GetDistanceOf(entry.File.Start.After) + entry.File.Start.Meters;
         Gates = RoadGate.CreateEvenly(Land.Line, lineDistance, entry.File.Checkpoints, rules.CheckpointReach);
-        startDistance = lineDistance - rules.StartDistance;
+        StartDistance = lineDistance - rules.StartDistance;
     }
 
     public string FileName { get; }
@@ -47,17 +49,27 @@ internal sealed class Track : IDrivingPlace
 
     public float LowestHeight => Land.LowestHeight;
 
-    public StandingPlace Start => GetStandingPlace(startDistance);
+    public StandingPlace Start => GetStandingPlace(StartDistance);
 
-    /// <summary>Gives a place in the middle of the road where a car can stand, in the direction of driving.</summary>
+    /// <summary>How far along the road the start is. The start line is a little ahead of it.</summary>
+    public float StartDistance { get; }
+
+    /// <summary>How well tires hold on the road itself at a distance.</summary>
+    public float GetFrictionAt(float distance)
+    {
+        return roads.Surfaces[stretches.GetSurfaceAt(distance)].Material.Friction;
+    }
+
+    /// <summary>Gives a place on the road where a car can stand, in the direction of driving.</summary>
     /// <param name="distance">How far it is along the road.</param>
-    public StandingPlace GetStandingPlace(float distance)
+    /// <param name="toRight">How far it is to the right of the middle of the road. Below 0, it is to the left.</param>
+    public StandingPlace GetStandingPlace(float distance, float toRight = 0f)
     {
         RoadPlace place = Line.GetPlace(distance);
         float rise = Line.GetPlace(distance + 1f).Middle.Y - Line.GetPlace(distance - 1f).Middle.Y;
         Quaternion around = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(-place.Forward.X, -place.Forward.Z));
         Quaternion upward = Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.Atan(rise / 2f));
-        return new StandingPlace(place.Middle, around * upward);
+        return new StandingPlace(place.Middle + (place.ToRight * toRight), around * upward);
     }
 
     public bool HasSameShapeAs(IDrivingPlace other)

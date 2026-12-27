@@ -23,6 +23,21 @@
   "wrongWayText": "Wrong way",
   "missedCheckpointText": "You missed a checkpoint. Press R.",
   "warningColor": "#ffd257",
+  "race": {
+    "placeText": "Place {place} of {cars}",
+    "lapText": "Lap {lap} of {laps}",
+    "countdownLineHeight": 0.22,
+    "goText": "Go",
+    "goSeconds": 1,
+    "highlightColor": "#ffd257",
+    "wonText": "You won",
+    "finishedText": "You are number {place}",
+    "resultText": "{place}  {name}",
+    "stillDrivingText": "Still driving",
+    "resultWidth": 0.95,
+    "resultShade": "#10141fb0",
+    "resultHint": "Race again: Enter, bottom button    Menu: Escape"
+  },
   "hints": [
     "Throttle: Up or W, right trigger",
     "Brake and reverse: Down or S, left trigger",

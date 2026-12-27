@@ -1369,9 +1369,10 @@ The library `Shvlchck.Physics` moves balls and bodies. Balls roll, slide, bounce
 | `MovingSurface` | A surface that your game moves, such as a platform |
 | `Area` | An upright box that notices balls and pushes nothing, such as a finish |
 | `Contact` | A push that a ball or a body got from something, for sounds and sparks |
-| `Body` | A thing that turns and that your game pushes at any place, such as a car. It touches only surfaces that never move |
-| `BodyShape` | The mass, the size and the balls of a body |
+| `Body` | A thing that turns and that your game pushes at any place, such as a car. It touches surfaces that never move, and other bodies |
+| `BodyShape` | The mass, the size, the balls and the bars of a body |
 | `BodyBall` | A ball that is a fixed part of a body. A body touches the ground and walls only with these |
+| `BodyBar` | A ball that was pulled along a line, such as the side of a car. Only other bodies touch it |
 | `LineHit` | What `PhysicsWorld.LookAlong` found on a line: the place, the distance, the way that the surface faces and its material |
 
 The next examples are parts of one small class. In a real game its numbers belong in a data file.
@@ -1571,11 +1572,74 @@ public void Step(float seconds)
 - `Size` is the box that decides how hard the body is to turn. `Balls` are what touches the ground. A thing that is thinner than the gap between two balls can get in there, so let them overlap.
 - `Roughness` and `Springiness` of the shape multiply the friction and the bounciness of what the body touches.
 - `LookAlong` sees surfaces from their front only, also moving ones, and no balls, bodies or areas. It is fast: Roadworks looks 16 times in each step for each car.
+- Computer drivers and other opponents use the same `Body` and the same pushes as the player. `games/Roadworks/src/Racing` has drivers that only steer and use the pedals.
 - With springs, several small steps of the world in one step of the game are calmer than one long one. Then keep the position from before the first of them for drawing, because `PreviousPosition` belongs to the last small step.
+
+### Bodies that push each other
+
+Bodies in the same world push each other when they touch, and a heavy one pushes harder. Nothing has to be turned on. Give each long side a `BodyBar`, so that two bodies slide along each other. Without bars they touch with their balls, which catch on each other:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BumpWorld.cs -->
+```csharp
+// Balls for the ground, and a bar along each side for other sleds.
+private static readonly BodyShape SledShape = new()
+{
+    Mass = 100f,
+    Size = new Vector3(1.8f, 0.6f, 3f),
+    Balls =
+    [
+        new BodyBall(new Vector3(-Side, 0f, -End), 0.3f), new BodyBall(new Vector3(Side, 0f, -End), 0.3f),
+        new BodyBall(new Vector3(-Side, 0f, End), 0.3f), new BodyBall(new Vector3(Side, 0f, End), 0.3f),
+    ],
+    Bars =
+    [
+        new BodyBar(new Vector3(-Side, 0f, -End), new Vector3(-Side, 0f, End), 0.3f),
+        new BodyBar(new Vector3(Side, 0f, -End), new Vector3(Side, 0f, End), 0.3f),
+        new BodyBar(new Vector3(-Side, 0f, -End), new Vector3(Side, 0f, -End), 0.3f),
+        new BodyBar(new Vector3(-Side, 0f, End), new Vector3(Side, 0f, End), 0.3f),
+    ],
+    Roughness = 0.1f,
+};
+```
+
+The world says how much bodies bounce off each other and how strongly they rub:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BumpWorld.cs -->
+```csharp
+private readonly PhysicsWorld world = new()
+{
+    Gravity = new Vector3(0f, -20f, 0f),
+    BodyBounciness = 0.3f,
+    BodyFriction = 0.2f,
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BumpWorld.cs -->
+```csharp
+// For the sound of a hit. The ground is in the list too, but it has no other body.
+public static float GetHardestHit(Body sled)
+{
+    float hardest = 0f;
+
+    foreach (Contact contact in sled.Contacts)
+    {
+        if (contact.OtherBody is not null)
+        {
+            hardest = MathF.Max(hardest, contact.Strength);
+        }
+    }
+
+    return hardest;
+}
+```
+
+- `Contacts` has only the pushes of the last step of the world. With several small steps in one step of the game, look after each of them, or you miss the short hits.
+- Bars inside each other at the start are pushed apart gently. Still, put bodies where there is room.
+- A look along a line does not see bodies. Your game knows where they are.
 
 ### What the physics cannot do
 
-- Bodies go through each other, through balls, through moving surfaces and through areas. They touch only surfaces that never move.
+- Bodies go through balls, through moving surfaces and through areas. They touch only surfaces that never move, and each other.
 - Nothing can be removed from a world. For a new level, make a new `PhysicsWorld`.
 - Platforms go through the ground and through each other, and balls never push them.
 - It is made for some dozens of balls. A big heap of them takes much time and never lies completely still.
@@ -1951,7 +2015,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
-- `games/Roadworks` is not finished. It drives a car over 3D ground with a [body](#a-body-and-a-look-along-a-line) and four wheels that look down, in `src/Driving`. Its camera turns with the car, in `src/Cameras/ChaseCamera.cs`, and a key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Roads` builds a road, its walls and the ground beside it from a line of points, without a hole, and `src/Tracks` has laps with a clock, checkpoints and best times.
+- `games/Roadworks` is not finished. It drives a car over 3D ground with a [body](#a-body-and-a-look-along-a-line) and four wheels that look down, in `src/Driving`. Its camera turns with the car, in `src/Cameras/ChaseCamera.cs`, and a key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Roads` builds a road, its walls and the ground beside it from a line of points, without a hole, and `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.

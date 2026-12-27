@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
@@ -12,7 +12,7 @@ public sealed record BodyShape
 
     /// <summary>
     /// Gets the size of a solid box that is as hard to turn as the body. X goes from left to right, Y from bottom to top and Z from
-    /// front to back. It touches nothing: only <see cref="Balls"/> do.
+    /// front to back. It touches nothing: only <see cref="Balls"/> and <see cref="Bars"/> do.
     /// </summary>
     public required Vector3 Size { get; init; }
 
@@ -21,6 +21,12 @@ public sealed record BodyShape
     /// almost touch each other along each side that can hit something.
     /// </summary>
     public required IReadOnlyList<BodyBall> Balls { get; init; }
+
+    /// <summary>
+    /// Gets the bars that other bodies touch, such as one along each side of a car. Surfaces do not notice them. Without any, other
+    /// bodies touch the balls, and can catch on the gaps between them.
+    /// </summary>
+    public IReadOnlyList<BodyBar> Bars { get; init; } = [];
 
     /// <summary>
     /// Gets how rough the body is. The friction of the surface is multiplied by it, so 0 slides along everything, and 1 feels the
@@ -53,6 +59,15 @@ public sealed record BodyShape
         {
             NumberCheck.ThrowIfNotFinite(ball.Position, nameof(Balls));
             NumberCheck.ThrowIfNotAboveZero(ball.Radius, nameof(Balls));
+        }
+
+        ArgumentNullException.ThrowIfNull(Bars);
+
+        foreach (BodyBar bar in Bars)
+        {
+            NumberCheck.ThrowIfNotFinite(bar.Start, nameof(Bars));
+            NumberCheck.ThrowIfNotFinite(bar.End, nameof(Bars));
+            NumberCheck.ThrowIfNotAboveZero(bar.Radius, nameof(Bars));
         }
     }
 }

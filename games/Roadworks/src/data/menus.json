@@ -23,23 +23,34 @@
     "heading": "Paused",
     "headingTop": 90,
     "noteTop": 200,
-    "itemsTop": 235,
+    "itemsTop": 212,
     "items": [
       { "text": "Continue", "action": "continue" },
       { "text": "Put the car back", "action": "putBack" },
       { "text": "Start again", "action": "startAgain" },
-      { "text": "Choose a track", "action": "tracks" },
+      { "text": "Race", "action": "race" },
+      { "text": "Time trial", "action": "timeTrial" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
   },
-  "tracks": {
-    "heading": "Tracks",
+  "raceTracks": {
+    "heading": "Race",
     "headingTop": 90,
     "noteTop": 200,
     "itemsTop": 265,
-    "note": "Your best laps are on the right.",
+    "note": "You against three drivers. Your best laps are on the right.",
+    "items": [
+      { "text": "Back", "action": "back" }
+    ]
+  },
+  "timeTrialTracks": {
+    "heading": "Time trial",
+    "headingTop": 90,
+    "noteTop": 200,
+    "itemsTop": 265,
+    "note": "You alone against your best lap.",
     "items": [
       { "text": "Back", "action": "back" }
     ]

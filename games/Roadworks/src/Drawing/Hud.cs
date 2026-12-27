@@ -1,9 +1,10 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Games.Roadworks.Racing;
 using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
 
@@ -13,11 +14,10 @@ namespace Shvlchck.Games.Roadworks.Drawing;
 /// Draws the text on the screen: the speed and the gear at the bottom right, the laps at the top right, the keys at the top left and
 /// messages in the middle.
 /// </summary>
-internal sealed class Hud(HudFile file, Font font)
+/// <param name="file">The texts, sizes and colors.</param>
+/// <param name="writer">Writes the text.</param>
+internal sealed class Hud(HudFile file, HudText writer)
 {
-    /// <summary>How far the shadow is from its text, as a part of the height of a line.</summary>
-    private const float ShadowShare = 0.07f;
-
     /// <summary>How far down the messages are, as a part of the height of the window.</summary>
     private const float MessageShare = 0.24f;
 
@@ -60,19 +60,33 @@ internal sealed class Hud(HudFile file, Font font)
         return lapDone is null ? null : (lapDone, false);
     }
 
+    /// <summary>The words for the lap while driving alone.</summary>
+    public static string GetLapText(HudFile file, LapRun laps)
+    {
+        string lap = laps.LapNumber.ToString(CultureInfo.InvariantCulture);
+        return laps.LapNumber == 0 ? file.BeforeLapText : file.LapText.Replace("{lap}", lap, StringComparison.Ordinal);
+    }
+
     /// <summary>Draws the lap and its clock at the top right, and a message in the middle.</summary>
     /// <param name="frame">The picture.</param>
     /// <param name="laps">The laps.</param>
+    /// <param name="race">The race, or null when the player drives alone.</param>
     /// <param name="bestSeconds">The best lap on this track, or null when there is none.</param>
     /// <param name="lapDone">The message about the last lap, as long as it is shown.</param>
-    public void DrawLaps(Frame frame, LapRun laps, double? bestSeconds, string? lapDone)
+    public void DrawLaps(Frame frame, LapRun laps, Race? race, double? bestSeconds, string? lapDone)
     {
         (float width, float height) = (frame.ScreenSize.Width, frame.ScreenSize.Height);
         float lineHeight = height * file.LineHeight;
         float clockLineHeight = height * file.ClockLineHeight;
         Vector2 place = new(width - lineHeight, lineHeight);
-        string lap = laps.LapNumber.ToString(CultureInfo.InvariantCulture);
-        string lapText = laps.LapNumber == 0 ? file.BeforeLapText : file.LapText.Replace("{lap}", lap, StringComparison.Ordinal);
+
+        if (race is not null)
+        {
+            DrawText(frame, RaceHud.GetPlaceText(file, race), place, clockLineHeight, TextAlignment.Right, file.TextColor);
+            place.Y += clockLineHeight;
+        }
+
+        string lapText = race is null ? GetLapText(file, laps) : RaceHud.GetLapText(file, race);
         DrawText(frame, lapText, place, lineHeight, TextAlignment.Right, file.TextColor);
         place.Y += lineHeight;
         DrawText(frame, ClockText.Format(laps.LapSeconds), place, clockLineHeight, TextAlignment.Right, file.TextColor);
@@ -121,7 +135,7 @@ internal sealed class Hud(HudFile file, Font font)
         float lineHeight = frame.ScreenSize.Height * file.LineHeight;
         Color color = isMistake ? file.MistakeColor : file.TextColor;
         float wrapWidth = frame.ScreenSize.Width * 0.6f;
-        int lines = new Text(font, text) { LineHeight = lineHeight, WrapWidth = wrapWidth }.SplitIntoLines().Count;
+        int lines = writer.CountLines(text, lineHeight, wrapWidth);
         Vector2 place = new(lineHeight, frame.ScreenSize.Height - (lineHeight * (lines + 1)));
         DrawText(frame, text, place, lineHeight, TextAlignment.Left, color, wrapWidth);
     }
@@ -129,15 +143,6 @@ internal sealed class Hud(HudFile file, Font font)
     private void DrawText(
         Frame frame, string content, Vector2 place, float lineHeight, TextAlignment alignment, Color color, float? wrapWidth = null)
     {
-        Text text = new(font, content)
-        {
-            LineHeight = lineHeight,
-            Alignment = alignment,
-            WrapWidth = wrapWidth,
-            Position = new Vector3(place + new Vector2(lineHeight * ShadowShare), 0f),
-            Color = file.ShadowColor,
-        };
-        frame.DrawOnScreen(text);
-        frame.DrawOnScreen(text with { Position = new Vector3(place, 0f), Color = color });
+        writer.Draw(frame, content, place, lineHeight, alignment, color, wrapWidth);
     }
 }

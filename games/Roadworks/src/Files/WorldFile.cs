@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.Roadworks.Files;
@@ -25,6 +25,12 @@ internal sealed record WorldFile
 
     [DataValue("The slowest hit, in meters per second, that makes a car bounce.", Minimum = 0, Maximum = 1000)]
     public required float SlowestBounce { get; init; }
+
+    [DataValue("How strongly two cars rub along each other. 0 slides freely.", Minimum = 0, Maximum = 10)]
+    public required float CarFriction { get; init; }
+
+    [DataValue("How much two cars bounce off each other. 0 does not bounce, and 1 bounces back as fast as the hit was.", Minimum = 0, Maximum = 1)]
+    public required float CarBounciness { get; init; }
 
     [DataValue("How far below the lowest ground a car falls before it returns to the start.", Minimum = 0, Maximum = 1000)]
     public required float FallDepth { get; init; }

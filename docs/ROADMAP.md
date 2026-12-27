@@ -64,16 +64,16 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 46 | [Deep Sett](../games/DeepSett/docs/manual.md) as a download, and [parts for games seen from above](man/README.md#games-seen-from-above) that any game can use: walking, areas, saved games and conversations |
 | 47 | A gray car that [drives around a test area](../games/Roadworks/docs/manual.md) with hills, a banked curve, a ramp and walls, the first part of the racing game below |
 | 48 | [Three tracks](../games/Roadworks/docs/manual.md#the-tracks) for it, with laps, a clock, checkpoints and best laps |
+| 49 | [Races](../games/Roadworks/docs/manual.md#races) against three computer drivers, with a countdown, places and results. Things such as cars push each other |
 
 All of it was made and tried on Windows.
 
 ## Next: a racing game
 
-The next game is Roadworks, a 3D racing game with three courses of our own and no split screen. Its car and its tracks can be driven already.
+The next game is Roadworks, a 3D racing game with three courses of our own and no split screen. Races against computer drivers can be driven already.
 
 | Step | What it will give |
 |---|---|
-| 49 | Three computer drivers, a countdown and places |
 | 50 | Cars, the hero, scenery and a sky |
 | 51 | Menus and sounds |
 | 52 | Music for the menus, the race and the last lap |

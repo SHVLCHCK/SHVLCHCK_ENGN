@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 48 are done, and step 49 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), and since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 49 are done, and step 50 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, and since step 49 it [races against three computer drivers](#what-step-49-settled).
 
 | CONTENTS |
 |---|
@@ -2043,7 +2043,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 
 ## The racing game
 
-The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Since step 47 there is [one gray car on a test area](#what-step-47-settled), and since step 48 there are [three tracks with laps and a clock](#what-step-48-settled). [The manual](../../games/Roadworks/docs/manual.md) says how to drive it.
+The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Since step 47 there is [a car on a test area](#what-step-47-settled), since step 48 there are [three tracks with laps and a clock](#what-step-48-settled), and since step 49 there are [races against three computer drivers](#what-step-49-settled). [The manual](../../games/Roadworks/docs/manual.md) says how to drive it.
 
 **The game is called Roadworks**, after the shovel hero's line of work. A web search on 2026-12-26 showed no racing game with this name. It was not a trademark search.
 
@@ -2083,13 +2083,13 @@ The car follows the usual method of arcade racers. [What step 47 settled](#what-
 - The car is one body with four wheels that are not separate objects. Each wheel looks straight down for the ground.
 - A spring at each wheel holds the body up, so it leans and bounces a little.
 - Each wheel grips sideways up to a limit. Past the limit the car slides.
-- Walls and other cars are touched by a few balls along the body.
+- Walls are touched by a few balls along the body, and other cars by a few rounded bars.
 
 | Was missing | Where it is built |
 |---|---|
 | Looking along a line for the ground, fast, on a large surface | Engine, in `Shvlchck.Physics`. Done in step 47 |
 | A body that turns and is pushed at several points | Engine, in `Shvlchck.Physics`. Done in step 47 |
-| Bodies that push each other | Engine, in `Shvlchck.Physics`, in step 49, where cars meet for the first time |
+| Bodies that push each other | Engine, in `Shvlchck.Physics`. Done in step 49 |
 | Engine, gears, steering, tire grip | Game, done in step 47. Moves to the engine in step 53 |
 | A camera that turns with what it follows | Game, done in step 47. Moves in step 53 |
 | Sky and haze in the distance | Engine at once, because games cannot add shaders |
@@ -2113,11 +2113,11 @@ Step 48 built it. [The manual](../../games/Roadworks/docs/manual.md#change-a-tra
 
 ### Computer drivers
 
-They drive the same car with the same physics, using only steering and pedals. Each follows the road's middle line, a little to one side, and brakes before corners by how sharp they are. A data file sets how good each one is. A mild catch-up can be turned on there, and is off at first.
+They drive the same car with the same physics, using only steering and pedals. Each follows the road's middle line, a little to one side, and brakes before corners by how sharp they are. They go around slower cars. `drivers.json` sets how good each one is. A mild catch-up can be turned on there, and is off at first. Step 49 built them, and [What step 49 settled](#what-step-49-settled) has the details.
 
 ### What the engine gains from the racing game
 
-In step 47: bodies and looking along a line. In step 48: nothing. In step 53: the car (engine, gears, wheels, grip), the chase camera, and roads built from a middle line (`games/Roadworks/src/Roads`). Laps, computer drivers and buildings stay in the game until a second game needs them. csb has not been asked yet whether later games will use these parts.
+In step 47: bodies and looking along a line. In step 48: nothing. In step 49: bodies that push each other. In step 53: the car (engine, gears, wheels, grip), the chase camera, and roads built from a middle line (`games/Roadworks/src/Roads`). Laps, computer drivers and buildings stay in the game until a second game needs them. csb has not been asked yet whether later games will use these parts.
 
 ### The music for the racing game
 
@@ -2125,13 +2125,13 @@ Optional until step 52: one racing song from the Soundtrack Editor, with a calm 
 
 ### csb's part in the racing game
 
-- Driving, from step 47 on, to say how it feels. No step waits for it.
+- Driving, from step 47 on, to say how it feels, and racing, from step 49 on, to say whether the drivers are too easy or too hard. No step waits for it.
 - Judging the look after step 50.
 - Committing between steps.
 
 ### Ideas from other projects for the racing game
 
-Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None was read for this plan. Step 47 read parts of the first two rows. Step 48 read how Godot spaces points along a curve and how three.js skips what is out of view, and used only the first.
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None was read for this plan. Step 47 read parts of the first two rows. Step 48 read how Godot spaces points along a curve and how three.js skips what is out of view, and used only the first. Step 49 read how Recast Navigation steers around others.
 
 | Source | What to look for |
 |---|---|
@@ -2146,7 +2146,8 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 | Driving does not feel good | Step 47 was only driving, with every value in data and a key that reads them again, so csb can change it at any time |
 | The car catches on seams or passes through walls at speed | Tests at every angle and at twice the top speed |
 | A large track makes drawing or physics slow | Step 48 measured it: neither is slow, so the world is drawn in one piece. Step 50 measures again with scenery |
-| Computer drivers get stuck | An automatic test runs many races, and a stuck car is put back on the road |
+| Computer drivers get stuck | Automatic tests run many races, also with players who drive wildly, stand in the way or brake in front of others. A driver who gets no farther for 7 seconds is put back on the road |
+| Computer drivers are too easy or too hard | One number for each driver in `drivers.json` changes it, and F5 reads it during a race. csb has to say which way |
 
 ### What step 47 settled
 
@@ -2158,7 +2159,7 @@ Step 47 built the driving on 2026-12-26. [The manual](../../games/Roadworks/docs
 - **A `Body` has a mass, a size and some balls that are fixed to it.** The balls are what touches surfaces, so everything that keeps a ball out of the ground and away from seams also works for a body. There is no exact box.
 - **`Shove` is a mass times a speed,** and not a force. A game knows how much faster it wants something to be, and `GetMassAt` says how heavy the body feels at a place. Forces are shoves in every step.
 - **A body moves in parts of a step that are short enough** for none of its balls to pass through a surface, also while it turns quickly.
-- **Bodies touch only surfaces that never move.** They go through balls, platforms, areas and each other. Step 49 needs cars that push each other and adds that.
+- **Bodies touch only surfaces that never move.** They go through balls, platforms and areas. Step 49 added that they push each other.
 - **Balls did not change.** The two recorded runs of Marble Run are the same in every digit.
 - **Gamepad triggers already gave a strength,** so nothing was added to the input. A test shows it now.
 
@@ -2232,11 +2233,68 @@ Step 48 built three tracks, laps and the clock on 2026-12-26 and 2026-12-27. Cla
 
 - `RoadLine` gives the place, the direction and the width at any distance, and `FindNearest` says where on the road something is and how far to the side. A computer driver needs only these. `AutoDriver` in `tests/Shvlchck.Roadworks.Tests/Tracks` is a simple one: it follows the middle and brakes by how sharp the corners ahead are.
 - `LapRun` follows one car and changes nothing. A race needs one for each car.
-- `Drive` has one car. `Track` can stand a car anywhere on the road with `GetStandingPlace`, but only in its middle.
+- `Drive` had one car until step 49. `Track` can stand a car anywhere on the road with `GetStandingPlace`.
 - The colors of roads, ground, walls and buildings are in `roads.json`, and `LandMesh` turns triangles into a picture. The light and dark bands are there to show the speed.
 - Light and shadows are drawn from the same list, so whoever leaves out what is out of view must keep what throws a shadow into the picture.
 
 **What only csb can say** is whether the tracks are fun and whether they are as easy, hilly and tight as they should be.
+
+### What step 49 settled
+
+Step 49 built the race on 2026-12-27. Claude chose everything below that the prompt of the step did not ask for.
+
+| Driver | Color | Starts | Laps on Meadow Loop, Ridge Road and Old Town |
+|---|---|---|---|
+| Odette | Green | At the front | About 59, 68 and 60 seconds |
+| Bram | Blue | Second | About 56, 64 and 58 seconds |
+| Hazel | Red | Third | About 53, 61 and 56 seconds |
+| The player | Yellow | At the back | The simple driver of the tests, which looks at nobody, needs 54, 62 and 58 seconds |
+
+**In the engine** (`Shvlchck.Physics`)
+
+- **Bodies touch each other with bars.** A bar is a ball that was pulled along a line. A car has one along each side, one at each end and one at the cabin. Balls alone would catch on each other when one car slides along another. A body without bars uses its balls.
+- **Bodies that are close to each other move together in a group,** with the same number of small moves. In each small move, all their touches correct each other in several rounds. A body that is close to no other one is calculated exactly as before: the recorded runs of Marble Run and of a single car are the same in every digit.
+- **A hit cannot add energy.** The energy of the group is compared before and after each small move, and what is too much is taken away.
+- **Cars that are inside each other** are pushed apart gently, and not with a jump.
+- **`BodyFriction` and `BodyBounciness` belong to the world,** as `BallBounciness` does. In `world.json` both are 0.2 for cars.
+
+**The drivers** (`src/Racing`)
+
+- **Before the race, each driver works out a speed for every place of the track:** how fast its `cornering` allows there, and then backward along the road, so that it can brake in time. Gravel and cobbles count too. In the race it only looks the speed up.
+- **It steers toward a place on the road ahead,** 5 meters plus 0.4 seconds of driving away.
+- **To pass somebody, it compares 13 places from the left to the right edge of the road.** Each costs more the farther it is from its own side and from its last choice, and the sooner it would run into somebody there. It takes the cheapest one. When there is no room, it follows at the speed of the car ahead.
+- **Its speed changes a little from lap to lap.** That is the only thing left to chance. It comes from the random numbers of the engine, so the same seed gives the same race.
+- **After a mistake** it steers back to the road. At an obstacle it drives backward for a moment. When it gets no farther for 7 seconds, its car is put back like the player's.
+- **Getting farther counts only on the road and with all checkpoints.** One rule notices a car on the grass, behind a wall and on a wrong way.
+- **Catch-up** changes only how fast they want to drive: up to 8% slower when they are 120 meters ahead of the player, and up to 4% faster when they are as far behind. It is off.
+
+**The race** (`src/Racing`)
+
+- **The fastest driver starts behind the slower ones,** and the player last. So there is something to pass from the start. With the fastest in front, the order changed only 3 times in each trial race. Now it changes 8 to 13 times.
+- **The countdown lasts 3 seconds.** The front wheels already turn, and nothing else happens.
+- **Places follow the way along the road,** from the last place where no checkpoint was skipped.
+- **The time of a race is from the start to the moment on the line,** exact within a step.
+- **After the finish the computer drives the player's car on,** more slowly, and the result list fills up while the others arrive. Enter starts the next race.
+- **A car is put back only where no other one stands.** Otherwise it goes 8 meters farther back.
+- **F5 goes on with the race** when the track and the names of the drivers are the same. Otherwise the race starts over.
+- **The game starts with a race on the first track.** The pause menu has "Race" and "Time trial" instead of one choice of tracks. The test area belongs to the time trial.
+- **The cars have colors now.** The player's is in `race.json`, the others are in `drivers.json`.
+
+**Checked without a window**
+
+- 144 races of one lap and 3 whole ones, with a good player, one who drives without sense, one who stands at the front of the start and one who brakes across the road. Every driver finished, nobody was put back more than twice, no two cars were more than 5 centimeters inside each other, and none was more than 2 meters above the road. The tests run 24 and 3 of them each time.
+- With a player who follows the road, nobody is put back in a whole race.
+- A car that drives into a standing one at 42 meters per second pushes it, and both stay on their wheels.
+- A step of the game with four cars takes less than half a millisecond in an optimized build. There are 16 for each picture at 60 pictures a second.
+
+**What later steps have to know**
+
+- `Drive` has all cars and moves them. `Drive.Race` is null without a race. `Race.Order` is the list of places, and `Racer` has the car, the laps, the name and the color.
+- `Contacts` of a body has only the pushes of the last small step, and `Drive` makes four in each step of the game. A short hit is over by then. For the sound of a hit, look after each small step.
+- The bars in `car.json` have to follow the shape that the car gets in step 50.
+- Best laps count in races too. The times of whole races are not kept yet.
+
+**What only csb can say** is whether the drivers are too easy or too hard, and whether racing against them is fun.
 
 ### Real streets, in a later game
 
@@ -2368,8 +2426,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Done | A download, and parts any game can use | Opus 5.6 | high | |
 | [47. Drive](#step-47-drive) | Done | A gray car on a test area with hills | Opus 5.6 | high | joltphysics, box3d, jitterphysics2 |
 | [48. Lay the tracks](#step-48-lay-the-tracks) | Done | Three tracks of our own with laps and a clock | Opus 5.6 | high | godot |
-| [49. Race](#step-49-race) | Next | Three computer drivers, countdown and places | Opus 5.6 | high | recastnavigation |
-| [50. Draw the racing world](#step-50-draw-the-racing-world) | Waiting | Cars, the hero, scenery and sky | Opus 5.6 | high | three.js |
+| [49. Race](#step-49-race) | Done | Three computer drivers, countdown and places | Opus 5.6 | high | recastnavigation |
+| [50. Draw the racing world](#step-50-draw-the-racing-world) | Next | Cars, the hero, scenery and sky | Opus 5.6 | high | three.js |
 | [51. Add racing menus and sounds](#step-51-add-racing-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | NAudio |
 | [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Waiting | Music for menus, race and last lap | Sonnet 5.6 | low | |
 | [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high | |
@@ -3633,6 +3691,8 @@ Tests run many races without a window: every driver finishes, none stays stuck, 
 Done when csb can race on Windows. Ask csb whether the drivers are too easy or too hard.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to race. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/Roadworks/docs/manual.md#races) with a race on Meadow Loop against three drivers. "Race" and "Time trial" in the pause menu lead to the other tracks. All 147 trial races ended well: every driver finished, no car got through another one, and the same seed gave the same race. The recorded runs of all other games and of a single car are the same in every digit. [What step 49 settled](#what-step-49-settled) has the decisions and the measurements. It was tested without a window, and nobody has raced with keys, a gamepad or on a Mac.
+
 ### Step 50: Draw the racing world
 
 **Model:** `claude-opus-5-6`, because 3D art made by code is new, and the sky and haze change the shaders of the engine · **Effort:** high, because the pictures of all other games must stay the same
@@ -3640,9 +3700,9 @@ Done when csb can race on Windows. Ask csb whether the drivers are too easy or t
 ```text
 Do step 50 of the SHVLCHCK game engine: give the racing game its look.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Light and shadows", "The platformer" and "Rules for every step". The game is games/Roadworks. Since step 48, src/Roads builds each road, its ground, walls and plain buildings from a track file, src/Drawing turns them into pictures with light and dark bands, and data/roads.json has their colors. Keep a sense of speed when the bands go. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Extension\three.js (src\scenes\Fog.js and src\renderers\shaders\ShaderChunk\fog_fragment.glsl.js, for the haze). csb's picture of the hero is docs/dev/platformer/hero-reference.png.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game", "Light and shadows", "The platformer" and "Rules for every step". The game is games/Roadworks. Since step 48, src/Roads builds each road, its ground, walls and plain buildings from a track file, src/Drawing turns them into pictures with light and dark bands, and data/roads.json has their colors. Keep a sense of speed when the bands go. Since step 49 four cars race. WorldPicture draws each from the boxes in data/look.json, a box without a color gets the color of its driver, and the colors are in data/race.json and data/drivers.json. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Extension\three.js (src\scenes\Fog.js and src\renderers\shaders\ShaderChunk\fog_fragment.glsl.js, for the haze). csb's picture of the hero is docs/dev/platformer/hero-reference.png.
 
-The engine loads no model files, so build the shapes by code in games/Roadworks/art: an open buggy in four colors with turning and steering wheels, the hero at the wheel (ponytail, brown work shirt, shovel strapped on the back) who leans into corners, road markings, trees, barriers, signs, buildings from outlines, and dust. Add to the engine a sky and a haze in the distance, leaving every other game's pictures byte for byte the same. Nothing may hide the road ahead. Colors and sizes are in data files. Say what drawing costs, and check whether far edges flicker. The world is drawn in one piece so far. Draw it in parts if scenery makes that too slow, but keep the shadows of what is out of view.
+The engine loads no model files, so build the shapes by code in games/Roadworks/art: an open buggy in four colors with turning and steering wheels, the hero at the wheel (ponytail, brown work shirt, shovel strapped on the back) who leans into corners, road markings, trees, barriers, signs, buildings from outlines, and dust. Add to the engine a sky and a haze in the distance, leaving every other game's pictures byte for byte the same. The bars and balls in data/car.json are what a car touches with, so keep them close to its new shape, and keep how it drives. Nothing may hide the road ahead. Colors and sizes are in data files. Say what drawing costs, and check whether far edges flicker. The world is drawn in one piece so far. Draw it in parts if scenery makes that too slow, but keep the shadows of what is out of view.
 
 Done when all three tracks look finished on Windows. In your report, attach pictures, say how to change a color, and say honestly what looks poor. Ask csb to judge.
 ```
@@ -3656,7 +3716,7 @@ Do step 51 of the SHVLCHCK game engine: menus, sounds and finishing touches for 
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "Sound and text", "The racing game" and "Rules for every step". The game is games/Roadworks. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Sound\NAudio (src\NAudio.Core\Dsp\InterpolatingSampleReader.cs and WdlResampler.cs, for a looped sound that changes pitch cleanly).
 
-The game has a pause menu, a speed and gear display in data/hud.json and a file with its settings since step 47, and a choice of tracks with best laps, a lap clock and messages since step 48. Build a title, choice of race or time trial, of track and of car color, pause, settings, licenses and results, with Shvlchck.Menus. Add a small map of the track and a speed display, which DesignFit from Shvlchck.Menus fits into every window. Make sounds with the "sounds" command for the engine (following speed and gear), sliding, hits, other cars, the countdown and the finish, using sounds that go on and change.
+The game has a pause menu, a speed and gear display in data/hud.json and a file with its settings since step 47, and best laps, a lap clock and messages since step 48. Since step 49 the pause menu leads to a race or a time trial on each track, and RaceHud draws the countdown, the places and the result list, with its texts in data/hud.json. The game still starts in the middle of a countdown. Build a title, choice of race or time trial, of track and of car color, pause, settings, licenses and results, with Shvlchck.Menus. When the player takes the color of a driver, that driver gets another one. Keep the best race time on each track beside the best lap, and show both. Add a small map of the track and a speed display, which DesignFit from Shvlchck.Menus fits into every window. Make sounds with the "sounds" command for the engine (following speed and gear), sliding, hits, other cars, the countdown and the finish, using sounds that go on and change. The contacts of a car say who pushed it and how hard, but only for the last of the four small steps in Drive, so collect the hardest hit of all four.
 
 Done when csb can start, race, quit and race again. Tell csb which sounds to listen for.
 ```
@@ -3670,7 +3730,7 @@ Do step 52 of the SHVLCHCK game engine: music for the racing game.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
 
-Play csb's racing song with a state for menus, for the race and for the last lap, and stingers for a new best lap and the finish. A data file says which state is which. MusicPlayer and MoodChooser in games/DeepSett/src/Playback show how, with a fade between songs. If the song does not exist, use a copy of one that the repository already has, and say so.
+Drive.Race knows the lap, the number of laps and who is at the finish. Play csb's racing song with a state for menus, for the race and for the last lap, and stingers for a new best lap and the finish. A data file says which state is which. MusicPlayer and MoodChooser in games/DeepSett/src/Playback show how, with a fade between songs. If the song does not exist, use a copy of one that the repository already has, and say so.
 
 Done when the music changes with the race on Windows. Tell csb what to listen for.
 ```
@@ -3684,7 +3744,7 @@ Do step 53 of the SHVLCHCK game engine: move what other games can use into the e
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
 
-Move the car (games/Roadworks/src/Driving), the chase camera (src/Cameras) and building a road from a middle line (src/Roads, which is free of the game already) into the engine, in libraries that only games which ask for them carry. Use names a reader of the guide would understand, add guide examples that the tests build, and show that Roadworks plays the same and every other game's pictures and recordings are unchanged. Then export the game for Windows into games/Roadworks/release, with its manual and the file about the Mac version, check that the licenses are in the export, and add it to games/README.md.
+Move the car (games/Roadworks/src/Driving), the chase camera (src/Cameras) and building a road from a middle line (src/Roads, which is free of the game already) into the engine, but not src/Racing, which stays in the game until a second one needs it, in libraries that only games which ask for them carry. Use names a reader of the guide would understand, add guide examples that the tests build, and show that Roadworks plays the same and every other game's pictures and recordings are unchanged. Then export the game for Windows into games/Roadworks/release, with its manual and the file about the Mac version, check that the licenses are in the export, and add it to games/README.md.
 
 Done when the download starts on Windows. In your report, say what csb should try in it and on a Mac.
 ```

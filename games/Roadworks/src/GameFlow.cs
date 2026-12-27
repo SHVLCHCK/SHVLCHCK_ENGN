@@ -12,7 +12,12 @@ internal enum GameScreen
 {
     Driving,
     Paused,
-    Tracks,
+
+    /// <summary>The choice of a track for a race.</summary>
+    RaceTracks,
+
+    /// <summary>The choice of a track for driving alone against the clock.</summary>
+    TimeTrialTracks,
 }
 
 /// <summary>Leads from driving into the menus and back. It knows nothing about cars, keys or pictures.</summary>
@@ -45,6 +50,9 @@ internal sealed class GameFlow
     /// The number of the track that is driven, counted from 0. The test area is the one after the last track.
     /// </summary>
     public int PlaceIndex { get; private set; }
+
+    /// <summary>Whether the player races against others there, and does not drive alone. The game begins with a race.</summary>
+    public bool IsRace { get; private set; } = true;
 
     /// <summary>The menu on the screen, or null while driving.</summary>
     public Menu<MenuAction>? Menu { get; private set; }
@@ -147,11 +155,16 @@ internal sealed class GameFlow
                 Open(GameScreen.Driving);
                 break;
 
-            case MenuAction.Tracks:
-                Open(GameScreen.Tracks);
+            case MenuAction.Race:
+                Open(GameScreen.RaceTracks);
+                break;
+
+            case MenuAction.TimeTrial:
+                Open(GameScreen.TimeTrialTracks);
                 break;
 
             case MenuAction.StartTrack:
+                IsRace = Screen == GameScreen.RaceTracks;
                 PlaceIndex = line;
                 IsPlaceRequested = true;
                 Open(GameScreen.Driving);
@@ -173,7 +186,7 @@ internal sealed class GameFlow
 
     private void GoBack()
     {
-        Open(Screen == GameScreen.Tracks ? GameScreen.Paused : GameScreen.Driving);
+        Open(Screen is GameScreen.RaceTracks or GameScreen.TimeTrialTracks ? GameScreen.Paused : GameScreen.Driving);
     }
 
     private void Open(GameScreen screen)
@@ -188,34 +201,40 @@ internal sealed class GameFlow
         Menu = screen switch
         {
             GameScreen.Paused => CreateMenu(menus, menus.Paused),
-            GameScreen.Tracks => CreateMenu(menus, CreateTrackChoice(menus)),
+            GameScreen.RaceTracks => CreateMenu(menus, AddTracks(menus.RaceTracks)),
+            GameScreen.TimeTrialTracks => CreateMenu(menus, AddTracks(menus.TimeTrialTracks, CreateTestAreaLine())),
             _ => null,
         };
 
-        if (screen == GameScreen.Tracks)
+        if (screen == GameScreen.TimeTrialTracks || (screen == GameScreen.RaceTracks && PlaceIndex < tracks.Count))
         {
             Menu?.Select(PlaceIndex);
         }
     }
 
-    /// <summary>Puts a line for each track, with its best time, and one for the test area above the lines from the file.</summary>
-    private MenuScreen<MenuAction> CreateTrackChoice(MenusFile file)
+    /// <summary>Puts a line for each track, with its best time, above the lines from the file.</summary>
+    /// <param name="screen">The choice of a track from the file.</param>
+    /// <param name="linesBelow">More lines to put below the tracks.</param>
+    private MenuScreen<MenuAction> AddTracks(MenuScreen<MenuAction> screen, params IEnumerable<MenuItem<MenuAction>> linesBelow)
     {
         IEnumerable<MenuItem<MenuAction>> lines = tracks.Select(track => new MenuItem<MenuAction>
         {
             Text = track.File.Name,
             Action = MenuAction.StartTrack,
-            Value = BestTimes.Get(track.FileName) is double seconds ? ClockText.Format(seconds) : file.NoBestTime,
+            Value = BestTimes.Get(track.FileName) is double seconds ? ClockText.Format(seconds) : menus.NoBestTime,
         });
+        return screen with { Items = [.. lines, .. linesBelow, .. screen.Items] };
+    }
 
+    private MenuItem<MenuAction> CreateTestAreaLine()
+    {
         // The empty value puts the line below the others, and not into the middle.
-        MenuItem<MenuAction> testArea = new() { Text = file.TestArea, Action = MenuAction.StartTrack, Value = string.Empty };
-        return file.Tracks with { Items = [.. lines, testArea, .. file.Tracks.Items] };
+        return new MenuItem<MenuAction> { Text = menus.TestArea, Action = MenuAction.StartTrack, Value = string.Empty };
     }
 
     private void Check(MenusFile file)
     {
-        foreach (MenuScreen<MenuAction> screen in new[] { file.Paused, file.Tracks })
+        foreach (MenuScreen<MenuAction> screen in new[] { file.Paused, file.RaceTracks, file.TimeTrialTracks })
         {
             _ = CreateMenu(file, screen);
 
@@ -223,8 +242,8 @@ internal sealed class GameFlow
             {
                 throw DataMistake.In(
                     MenusFile.FileName,
-                    $"The screen \"{screen.Heading}\" uses 'startTrack', but the game adds those lines by itself. Use 'tracks' to open "
-                        + "the choice of a track.");
+                    $"The screen \"{screen.Heading}\" uses 'startTrack', but the game adds those lines by itself. Use 'race' or "
+                        + "'timeTrial' to open the choice of a track.");
             }
         }
     }

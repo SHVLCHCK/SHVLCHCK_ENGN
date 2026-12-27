@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Menus;
@@ -13,7 +13,12 @@ internal enum MenuAction
     Continue,
     PutBack,
     StartAgain,
-    Tracks,
+
+    /// <summary>Opens the choice of a track for a race.</summary>
+    Race,
+
+    /// <summary>Opens the choice of a track for driving alone against the clock.</summary>
+    TimeTrial,
 
     /// <summary>Starts the track of the same line. The game adds these lines by itself.</summary>
     StartTrack,
@@ -37,10 +42,13 @@ internal sealed record MenusFile
     [DataValue("The pause menu.")]
     public required MenuScreen<MenuAction> Paused { get; init; }
 
-    [DataValue("The choice of a track. The game puts a line for each track above these lines, with its best time.")]
-    public required MenuScreen<MenuAction> Tracks { get; init; }
+    [DataValue("The choice of a track for a race. The game puts a line for each track above these lines, with its best lap.")]
+    public required MenuScreen<MenuAction> RaceTracks { get; init; }
 
-    [DataValue("The line for the test area, below the tracks.")]
+    [DataValue("The choice of a track for driving alone against the clock. The game adds the same lines.")]
+    public required MenuScreen<MenuAction> TimeTrialTracks { get; init; }
+
+    [DataValue("The line for the test area, below the tracks for driving alone.")]
     public required string TestArea { get; init; }
 
     [DataValue("Shown beside a track that has no best time yet.")]

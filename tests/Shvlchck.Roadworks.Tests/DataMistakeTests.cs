@@ -27,13 +27,29 @@ public sealed class DataMistakeTests
         Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void ARaceNeedsADriverAndThePlaceOfThePlayer()
+    {
+        using TemporaryGameFolder folder = new();
+        folder.Replace("race.json", "\"playerStartPlace\": 4", "\"playerStartPlace\": 5");
+        using GameData data = GameData.OpenFolder(folder.Path);
+        Assert.Contains("only 4 places", Assert.Throws<ShvlchckException>(() => GameFiles.Read(data)).Message, StringComparison.Ordinal);
+
+        folder.Replace("race.json", "\"playerStartPlace\": 5", "\"playerStartPlace\": 4");
+        string drivers = File.ReadAllText(Path.Combine(folder.Path, "drivers.json"));
+        int start = drivers.IndexOf('[', StringComparison.Ordinal) + 1;
+        int end = drivers.IndexOf(']', StringComparison.Ordinal);
+        File.WriteAllText(Path.Combine(folder.Path, "drivers.json"), drivers.Remove(start, end - start));
+        Assert.Contains("'drivers' is empty", Assert.Throws<ShvlchckException>(() => GameFiles.Read(data)).Message, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("tracks/old-town.json", "\"width\": 10, \"radius\": 15", "\"width\": 10, \"radius\": 5", "point 'fountain' is too tight")]
     [InlineData("tracks/meadow-loop.json", "\"after\": \"gate\"", "\"after\": \"nowhere\"", "The start needs a point with the name 'nowhere'")]
     [InlineData("tracks/ridge-road.json", "\"surface\": \"gravel\"", "\"surface\": \"lava\"", "no surface with the name 'lava'")]
     [InlineData("tracks.json", "tracks/ridge-road.json", "tracks/meadow-loop.json", "more than once")]
     [InlineData("roads.json", "\"fenceSurface\": \"concrete\"", "\"fenceSurface\": \"lava\"", "no surface with the name 'lava'")]
-    [InlineData("menus.json", "\"action\": \"back\"", "\"action\": \"startTrack\"", "Use 'tracks' to open")]
+    [InlineData("menus.json", "\"text\": \"Back\", \"action\": \"back\"", "\"text\": \"Back\", \"action\": \"startTrack\"", "Use 'race' or 'timeTrial'")]
     public void AMistakeInATrackIsFoundWhenTheGameStarts(string fileName, string oldText, string newText, string expected)
     {
         using TemporaryGameFolder folder = new();

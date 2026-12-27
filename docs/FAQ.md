@@ -50,7 +50,7 @@ The engine's [Apache 2.0 license](../LICENSE) allows commercial use. An exported
 
 ## Does it have physics?
 
-Only for balls, in an optional library. See [physics](man/README.md#physics).
+For balls and for bodies such as cars, in an optional library. There are no people that walk and no 2D physics. See [physics](man/README.md#physics).
 
 ***
 

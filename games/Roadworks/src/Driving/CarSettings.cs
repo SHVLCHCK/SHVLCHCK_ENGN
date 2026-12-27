@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.Roadworks.Driving;
@@ -58,6 +58,11 @@ internal sealed record ChassisSettings
 
     [DataValue("The balls that touch walls and the ground. A thing that is thinner than the space between two of them can get in there.")]
     public required IReadOnlyList<ChassisBall> Balls { get; init; }
+
+    [DataValue(
+        "The bars that touch other cars. A bar is a ball that was pulled along a line, so two cars slide along each other without "
+            + "catching. Without any, cars touch each other with their balls.")]
+    public required IReadOnlyList<ChassisBar> Bars { get; init; }
 }
 
 /// <summary>A ball of the car, measured from the middle of its weight.</summary>
@@ -74,6 +79,32 @@ internal sealed record ChassisBall
 
     [DataValue("Its radius.", Minimum = 0.05, Maximum = 10)]
     public required float Radius { get; init; }
+}
+
+/// <summary>A rounded bar of the car.</summary>
+internal sealed record ChassisBar
+{
+    [DataValue("Where the middle of one end is.")]
+    public required ChassisPoint Start { get; init; }
+
+    [DataValue("Where the middle of the other end is.")]
+    public required ChassisPoint End { get; init; }
+
+    [DataValue("Its radius.", Minimum = 0.05, Maximum = 10)]
+    public required float Radius { get; init; }
+}
+
+/// <summary>A point of the car, measured from the middle of its weight.</summary>
+internal sealed record ChassisPoint
+{
+    [DataValue("How far it is to the right. Below 0, it is to the left.", Minimum = -20, Maximum = 20)]
+    public required float Right { get; init; }
+
+    [DataValue("How far it is up. Below 0, it is down.", Minimum = -20, Maximum = 20)]
+    public required float Up { get; init; }
+
+    [DataValue("How far it is to the back. Below 0, it is to the front.", Minimum = -20, Maximum = 20)]
+    public required float Back { get; init; }
 }
 
 /// <summary>Where the wheels are, measured from the middle of the car's weight.</summary>

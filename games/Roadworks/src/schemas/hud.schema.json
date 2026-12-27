@@ -125,6 +125,92 @@
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
     },
+    "race": {
+      "description": "What the screen says in a race besides all this.",
+      "type": "object",
+      "properties": {
+        "placeText": {
+          "description": "The player's place, at the top right. {place} and {cars} are replaced by numbers.",
+          "type": "string"
+        },
+        "lapText": {
+          "description": "The lap, below it. {lap} and {laps} are replaced by numbers.",
+          "type": "string"
+        },
+        "countdownLineHeight": {
+          "description": "How high the number of the countdown is, as a part of the height of the window.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 0.8
+        },
+        "goText": {
+          "description": "Shown at the start, where the countdown was.",
+          "type": "string"
+        },
+        "goSeconds": {
+          "description": "How many seconds it stays.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "highlightColor": {
+          "description": "The color of the countdown and the start, and of the player's line in the result list.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "wonText": {
+          "description": "The heading of the result list when the player won.",
+          "type": "string"
+        },
+        "finishedText": {
+          "description": "The heading of the result list otherwise. {place} is replaced by the player's place.",
+          "type": "string"
+        },
+        "resultText": {
+          "description": "A line of the result list. {place} and {name} are replaced. The time is at the right end.",
+          "type": "string"
+        },
+        "stillDrivingText": {
+          "description": "Shown in place of the time of a driver who is not at the finish yet.",
+          "type": "string"
+        },
+        "resultWidth": {
+          "description": "How wide the result list is, as a part of the height of the window.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3
+        },
+        "resultShade": {
+          "description": "The color behind the result list.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "resultHint": {
+          "description": "The keys, below the result list.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "placeText",
+        "lapText",
+        "countdownLineHeight",
+        "goText",
+        "goSeconds",
+        "highlightColor",
+        "wonText",
+        "finishedText",
+        "resultText",
+        "stillDrivingText",
+        "resultWidth",
+        "resultShade",
+        "resultHint"
+      ],
+      "additionalProperties": false
+    },
     "hints": {
       "description": "The keys, below each other at the top left.",
       "type": "array",
@@ -173,6 +259,7 @@
     "wrongWayText",
     "missedCheckpointText",
     "warningColor",
+    "race",
     "hints",
     "hintSeconds",
     "dataWasReadAgain",

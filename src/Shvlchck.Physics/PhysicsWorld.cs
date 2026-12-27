@@ -1,12 +1,12 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
 
 /// <summary>
-/// Moves balls over surfaces, lets them push each other, and notices when they enter an area. It also moves bodies, such as cars.
-/// Call <see cref="Step"/> once in each step of the game.
+/// Moves balls over surfaces, lets them push each other, and notices when they enter an area. It also moves bodies, such as cars,
+/// which push each other too. Call <see cref="Step"/> once in each step of the game.
 /// </summary>
 /// <remarks>
 /// The same surfaces, balls and steps always give the same result, as long as everything is added in the same order.<br/>
@@ -71,6 +71,28 @@ public sealed class PhysicsWorld
         set
         {
             NumberCheck.ThrowIfBelowZero(value, nameof(BallFriction));
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets how much of its speed a body keeps when it bounces off another one, from 0 to 1.</summary>
+    public float BodyBounciness
+    {
+        get;
+        set
+        {
+            NumberCheck.ThrowIfNotShare(value, nameof(BodyBounciness));
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets how well bodies grip each other. With 0, they slide along each other freely.</summary>
+    public float BodyFriction
+    {
+        get;
+        set
+        {
+            NumberCheck.ThrowIfBelowZero(value, nameof(BodyFriction));
             field = value;
         }
     }
@@ -184,7 +206,7 @@ public sealed class PhysicsWorld
             surface.FinishStep(moveCount);
         }
 
-        bodyMover.Step(gravity, seconds, SlowestBounce);
+        bodyMover.Step(new BodyRules(gravity, seconds, SlowestBounce, BodyFriction, BodyBounciness));
     }
 
     /// <summary>Something that is in the world twice would be moved twice in each step.</summary>

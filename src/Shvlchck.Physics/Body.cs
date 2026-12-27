@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
@@ -9,14 +9,15 @@ namespace Shvlchck.Physics;
 /// <see cref="PhysicsWorld"/>, which moves it.
 /// </summary>
 /// <remarks>
-/// It touches the fixed surfaces of the world with a few balls that sit at fixed places in it. It does not notice
-/// <see cref="Ball"/>, <see cref="MovingSurface"/>, <see cref="Area"/> or other bodies.<br/>
+/// It touches the fixed surfaces of the world with a few balls that sit at fixed places in it. Other bodies touch it at its bars, or
+/// at its balls when it has no bars. It does not notice <see cref="Ball"/>, <see cref="MovingSurface"/> or <see cref="Area"/>.<br/>
 /// Its own directions are those of the world while it is not turned: X points to its right, Y up, and Z backward.
 /// </remarks>
 public sealed class Body
 {
     private readonly List<Contact> contacts = [];
     private readonly PreciseVector turningMass;
+    private readonly WorldBar[] bars;
 
     /// <summary>Creates a body that lies still at the middle of the world.</summary>
     /// <param name="shape">How heavy it is, and what it touches surfaces with.</param>
@@ -45,6 +46,18 @@ public sealed class Body
         {
             FarthestBall = Math.Max(FarthestBall, PreciseVector.From(ball.Position).Length);
             SmallestRadius = Math.Min(SmallestRadius, ball.Radius);
+        }
+
+        bars = shape.Bars.Count > 0
+            ? [.. shape.Bars.Select(bar => CreateBar(bar.Start, bar.End, bar.Radius))]
+            : [.. shape.Balls.Select(ball => CreateBar(ball.Position, ball.Position, ball.Radius))];
+
+        foreach (WorldBar bar in bars)
+        {
+            double farthestEnd = Math.Max(bar.Start.Length, bar.GetPlace(1.0).Length);
+            FarthestBarEnd = Math.Max(FarthestBarEnd, farthestEnd);
+            OuterRadius = Math.Max(OuterRadius, farthestEnd + bar.Radius);
+            SmallestRadius = Math.Min(SmallestRadius, bar.Radius);
         }
     }
 
@@ -84,7 +97,7 @@ public sealed class Body
     }
 
     /// <summary>
-    /// Gets every push that surfaces gave the balls of the body in the last step, in order. The list is empty while nothing
+    /// Gets every push that surfaces and other bodies gave the body in the last step, in order. The list is empty while nothing
     /// touches it. <see cref="Contact.Strength"/> is how much the push changed the speed of the whole body.
     /// </summary>
     public IReadOnlyList<Contact> Contacts => contacts;
@@ -100,7 +113,17 @@ public sealed class Body
     /// <summary>How far the center of a ball is from the middle at most.</summary>
     internal double FarthestBall { get; }
 
+    /// <summary>The smallest radius of all balls and bars.</summary>
     internal double SmallestRadius { get; } = double.PositiveInfinity;
+
+    /// <summary>How many bars other bodies touch. A body without bars has one for each ball.</summary>
+    internal int BarCount => bars.Length;
+
+    /// <summary>How far an end of a bar is from the middle at most.</summary>
+    internal double FarthestBarEnd { get; }
+
+    /// <summary>No other body can touch this one farther away from its middle than this.</summary>
+    internal double OuterRadius { get; }
 
     /// <summary>The energy of its movement and of its spin together.</summary>
     internal double Energy =>
@@ -202,6 +225,18 @@ public sealed class Body
         ExactSpin = newEnergy > energy ? spin * Math.Sqrt(energy / newEnergy) : spin;
     }
 
+    /// <summary>Finds where the bars are in the world now.</summary>
+    /// <param name="places">Where to write them. It has room for <see cref="BarCount"/>.</param>
+    internal void FindBars(Span<WorldBar> places)
+    {
+        for (int index = 0; index < bars.Length; index++)
+        {
+            WorldBar bar = bars[index];
+            places[index] = new WorldBar(
+                ExactPosition + ExactRotation.Rotate(bar.Start), ExactRotation.Rotate(bar.Way), bar.Radius);
+        }
+    }
+
     internal void BeginStep()
     {
         contacts.Clear();
@@ -212,6 +247,13 @@ public sealed class Body
     internal void AddContact(in Contact contact)
     {
         contacts.Add(contact);
+    }
+
+    /// <summary>A bar whose places are seen from the middle of the body.</summary>
+    private static WorldBar CreateBar(Vector3 start, Vector3 end, float radius)
+    {
+        PreciseVector exactStart = PreciseVector.From(start);
+        return new WorldBar(exactStart, PreciseVector.From(end) - exactStart, radius);
     }
 
     /// <summary>How much turning is in a spin. Heavy and large things have more.</summary>

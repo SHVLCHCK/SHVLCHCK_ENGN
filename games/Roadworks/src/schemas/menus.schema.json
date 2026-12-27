@@ -265,7 +265,8 @@
                   "continue",
                   "putBack",
                   "startAgain",
-                  "tracks",
+                  "race",
+                  "timeTrial",
                   "startTrack",
                   "back",
                   "licenses",
@@ -307,8 +308,8 @@
       ],
       "additionalProperties": false
     },
-    "tracks": {
-      "description": "The choice of a track. The game puts a line for each track above these lines, with its best time.",
+    "raceTracks": {
+      "description": "The choice of a track for a race. The game puts a line for each track above these lines, with its best lap.",
       "type": "object",
       "properties": {
         "heading": {
@@ -347,7 +348,91 @@
                   "continue",
                   "putBack",
                   "startAgain",
-                  "tracks",
+                  "race",
+                  "timeTrial",
+                  "startTrack",
+                  "back",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "timeTrialTracks": {
+      "description": "The choice of a track for driving alone against the clock. The game adds the same lines.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "continue",
+                  "putBack",
+                  "startAgain",
+                  "race",
+                  "timeTrial",
                   "startTrack",
                   "back",
                   "licenses",
@@ -390,7 +475,7 @@
       "additionalProperties": false
     },
     "testArea": {
-      "description": "The line for the test area, below the tracks.",
+      "description": "The line for the test area, below the tracks for driving alone.",
       "type": "string"
     },
     "noBestTime": {
@@ -453,7 +538,8 @@
     "formatVersion",
     "style",
     "paused",
-    "tracks",
+    "raceTracks",
+    "timeTrialTracks",
     "testArea",
     "noBestTime",
     "playerFiles"

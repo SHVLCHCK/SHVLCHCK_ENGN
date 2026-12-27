@@ -104,8 +104,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Roadworks
 
-- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no other cars, no sounds and no scenery, and its look is plain.
-- Nobody has driven its tracks yet. An automatic driver finishes them in the tests, which does not show whether they are fun.
+- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no title, no sounds and no scenery, and its look is plain.
+- Nobody has raced in it yet. The computer drivers finish every race in the tests, which does not show whether they are fun, too easy or too hard.
+- The computer drivers make no mistakes by themselves. They do not block, and do not make room for a faster car behind them.
+- The best laps are kept, but not the times of whole races.
 - Its roads have no bridges and no crossings, and their corners do not lean.
 - A best lap stays when its track is changed, also when it can no longer be reached.
 - A car that jumps over the fence around the land falls and is put back on the road.
@@ -119,7 +121,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Physics
 
 - Only balls, and bodies made of balls, move freely. There are no exact boxes, no people that walk, no joints and no 2D physics. The car of Roadworks is part of that game, and not of the engine yet.
-- Bodies touch only surfaces that never move. They go through balls, moving surfaces, areas and each other.
+- Bodies touch only surfaces that never move, and each other. They go through balls, moving surfaces and areas.
+- Two bodies touch with bars and balls and not with their exact shape. A small part that sticks out goes through the other body.
 - Something that is thinner than the gap between two balls of a body can get into the gap.
 - Platforms cannot turn, tilt or swing. They pass through the ground and through each other, and a ball never pushes them.
 - Nothing can be removed from a world. A new level needs a new one.

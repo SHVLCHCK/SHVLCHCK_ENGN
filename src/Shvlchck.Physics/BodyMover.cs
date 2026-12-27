@@ -1,18 +1,13 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Physics;
 
-/// <summary>Moves bodies over the fixed surfaces of a world. Each body moves alone, because bodies do not notice each other.</summary>
+/// <summary>Moves bodies over the fixed surfaces of a world, and lets them push each other.</summary>
 internal sealed class BodyMover
 {
-    /// <summary>
-    /// In one small move, no ball of a body goes farther than this part of its radius. Its center can therefore never jump over a
-    /// surface.
-    /// </summary>
-    private const double LongestMove = 1.0 / 8.0;
-
     private readonly List<Surface> surfaces = [];
     private readonly List<BodyMove> bodies = [];
+    private readonly BodyGroups groups = new();
     private readonly NearPointFinder finder = new();
 
     public void Add(Surface surface)
@@ -26,24 +21,26 @@ internal sealed class BodyMover
     }
 
     /// <summary>Moves every body for one step.</summary>
-    /// <param name="gravity">How strongly everything falls, and in which direction.</param>
-    /// <param name="seconds">How long the step is.</param>
-    /// <param name="slowestBounce">The slowest hit that makes a body bounce.</param>
-    public void Step(PreciseVector gravity, double seconds, double slowestBounce)
+    /// <param name="stepRules">What is the same for all bodies. Its time is that of the whole step.</param>
+    public void Step(in BodyRules stepRules)
     {
         foreach (BodyMove move in bodies)
         {
             move.Body.BeginStep();
             move.LimitSpeed();
+        }
 
-            // A slow body makes a single move, so that what a game shoves against gravity in a step cancels it exactly.
-            double longest = move.Body.SmallestRadius * LongestMove;
-            double way = (move.GetFastestBallSpeed() + (gravity.Length * seconds)) * seconds;
-            int moveCount = (int)Math.Max(Math.Ceiling(way / longest), 1.0);
+        groups.Form(bodies, stepRules.Gravity, stepRules.Seconds);
 
-            for (int index = 0; index < moveCount; index++)
+        for (int index = 0; index < groups.Count; index++)
+        {
+            BodyGroup group = groups[index];
+            int moveCount = group.CountMoves(stepRules.Gravity, stepRules.Seconds);
+            BodyRules moveRules = stepRules with { Seconds = stepRules.Seconds / moveCount };
+
+            for (int move = 0; move < moveCount; move++)
             {
-                move.Move(surfaces, finder, gravity, seconds / moveCount, slowestBounce);
+                group.Move(surfaces, finder, moveRules);
             }
         }
     }

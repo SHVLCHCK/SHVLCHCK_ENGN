@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Games.Roadworks.Driving;
@@ -18,5 +18,7 @@ namespace Shvlchck.Games.Roadworks.Files;
 [JsonSerializable(typeof(TrackFile))]
 [JsonSerializable(typeof(RoadsFile))]
 [JsonSerializable(typeof(RulesFile))]
+[JsonSerializable(typeof(RaceFile))]
+[JsonSerializable(typeof(DriversFile))]
 [JsonSerializable(typeof(BestTimesFile))]
 internal sealed partial class RoadworksJson : JsonSerializerContext;

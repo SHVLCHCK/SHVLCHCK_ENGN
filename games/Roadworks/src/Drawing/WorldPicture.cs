@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Area;
 using Shvlchck.Games.Roadworks.Driving;
 using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Games.Roadworks.Racing;
 using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Graphics;
 
@@ -46,7 +47,12 @@ internal sealed class WorldPicture : IDisposable
         wheel.Dispose();
     }
 
-    public void Draw(Frame frame, Car car, float blend)
+    /// <summary>Draws the place and all cars.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="drive">The place and the cars.</param>
+    /// <param name="playerColor">The color of the player's car when it drives alone.</param>
+    /// <param name="blend">How far the drawn moment is between the last two steps.</param>
+    public void Draw(Frame frame, Drive drive, Color playerColor, float blend)
     {
         frame.UseLight(light);
         frame.Draw(new MeshInstance(place, white));
@@ -56,6 +62,20 @@ internal sealed class WorldPicture : IDisposable
             frame.Draw(new MeshInstance(startLine, white));
         }
 
+        if (drive.Race is null)
+        {
+            DrawCar(frame, drive.Car, playerColor, blend);
+            return;
+        }
+
+        foreach (Racer racer in drive.Race.Racers)
+        {
+            DrawCar(frame, racer.Car, racer.Color, blend);
+        }
+    }
+
+    private void DrawCar(Frame frame, Car car, Color color, float blend)
+    {
         Vector3 position = Vector3.Lerp(car.PreviousPosition, car.Body.Position, blend);
         Quaternion rotation = Quaternion.Slerp(car.PreviousRotation, car.Body.Rotation, blend);
 
@@ -66,7 +86,7 @@ internal sealed class WorldPicture : IDisposable
                 Position = position + Vector3.Transform(new Vector3(0f, part.Up, part.Back), rotation),
                 Rotation = rotation,
                 Scale = new Vector3(part.Width, part.Height, part.Length),
-                Tint = part.Color,
+                Tint = part.Color ?? color,
             });
         }
 
