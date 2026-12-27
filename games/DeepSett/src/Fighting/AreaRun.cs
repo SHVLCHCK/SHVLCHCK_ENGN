@@ -9,7 +9,8 @@ namespace Shvlchck.Games.DeepSett.Fighting;
 /// <param name="Walk">How the hero walks.</param>
 /// <param name="Fight">How she fights.</param>
 /// <param name="Enemies">How the enemies behave.</param>
-internal sealed record RunRules(WalkFeel Walk, FightRules Fight, EnemyRules Enemies)
+/// <param name="Finding">How she digs and opens things.</param>
+internal sealed record RunRules(WalkFeel Walk, FightRules Fight, EnemyRules Enemies, FindingRules Finding)
 {
     /// <summary>Gets how far from a campfire she can rest, in tiles.</summary>
     public float RestsWithinTiles { get; init; }
@@ -30,6 +31,9 @@ internal sealed class AreaRun
     private int stepsOfImpactLeft;
     private bool hadEnemies;
 
+    /// <summary>The tile in which she digs, until the hole is there or something stops her.</summary>
+    private (int Column, int Row)? diggingAt;
+
     /// <param name="area">The area.</param>
     /// <param name="rules">The numbers.</param>
     /// <param name="random">The random numbers of the game.</param>
@@ -37,7 +41,7 @@ internal sealed class AreaRun
     /// <param name="beginning">How she begins, or null for the start of the area with all hits and all enemies.</param>
     public AreaRun(Area area, RunRules rules, RandomNumbers random, int stepsPerSecond, AreaBeginning? beginning = null)
     {
-        Area = area;
+        Source = area;
         this.rules = rules;
         this.random = random;
         times = new StepTimes(stepsPerSecond);
@@ -45,7 +49,14 @@ internal sealed class AreaRun
         Begin(ReturnsTo);
     }
 
-    public Area Area { get; }
+    /// <summary>Gets the area as it is now, with what she has dug and opened.</summary>
+    public Area Area { get; private set; }
+
+    /// <summary>Gets the area as its file has it, from which each new start is made.</summary>
+    public Area Source { get; }
+
+    /// <summary>Gets or sets what says whether she has an item, which a door can ask for. Without it she has none.</summary>
+    public Func<string, bool> HasItem { get; set; } = static _ => false;
 
     /// <summary>Gets or sets how the area starts again after she was beaten. She then has all hits.</summary>
     public AreaBeginning ReturnsTo { get; set; }
@@ -74,14 +85,27 @@ internal sealed class AreaRun
     /// <summary>Gets the villager to whom she began to talk in the last step, or null.</summary>
     public VillagerPlace? TalksTo { get; private set; }
 
+    /// <summary>Gets the item that she found in the last step, in a chest or below the ground, or null.</summary>
+    public string? Found { get; private set; }
+
+    /// <summary>Gets whether she tried to open a door in the last step, and did not have what it needs.</summary>
+    public bool FoundItLocked { get; private set; }
+
     /// <summary>Gets the villager to whom she can talk now, or null: she is beside one, and nobody is after her.</summary>
     public VillagerPlace? CanTalkTo => HasTime ? Area.FindVillagerNear(Hero.Box, rules.TalksWithinTiles) : null;
 
-    /// <summary>
-    /// Gets whether she can rest now: she is beside a campfire, and nobody is after her. The same button is for talking, so a villager
-    /// beside her comes first.
-    /// </summary>
-    public bool CanRest => HasTime && Area.IsCampfireNear(Hero.Box, rules.RestsWithinTiles) && CanTalkTo is null;
+    // The same button does all of the following, so only one of them is possible at a time, in this order.
+
+    /// <summary>Gets the closed chest or door that she can open now, or null.</summary>
+    public (int Column, int Row)? CanOpen =>
+        HasTime && CanTalkTo is null ? Area.FindClosedNear(Hero.Box, rules.Finding.OpensWithinTiles) : null;
+
+    /// <summary>Gets whether she can rest now: she is beside a campfire, and nobody is after her.</summary>
+    public bool CanRest =>
+        HasTime && Area.IsCampfireNear(Hero.Box, rules.RestsWithinTiles) && CanTalkTo is null && CanOpen is null;
+
+    /// <summary>Gets the tile in which she can dig now, or null.</summary>
+    public (int Column, int Row)? CanDig => HasTime && CanTalkTo is null && CanOpen is null && !CanRest ? FindTileToDig() : null;
 
     private bool HasTime => Hero.Action == HeroAction.Walk && !Enemies.IsAnyoneAfterHero;
 
@@ -95,6 +119,8 @@ internal sealed class AreaRun
         HasStartedAgain = false;
         HasRested = false;
         TalksTo = null;
+        Found = null;
+        FoundItLocked = false;
         StoodStill = stepsOfImpactLeft > 0;
 
         if (StoodStill)
@@ -111,6 +137,7 @@ internal sealed class AreaRun
         }
 
         Hero.Step(input);
+        FinishDigging();
         bool hasBlowLanded = UseBlade();
         Enemies.Step();
         Spits.Step();
@@ -135,9 +162,74 @@ internal sealed class AreaRun
             TalksTo = villager;
             Hero.StopAndLookAt(villager.Tile.Middle);
         }
+        else if (CanOpen is { } closed)
+        {
+            Open(closed);
+        }
         else if (CanRest)
         {
             Rest();
+        }
+        else if (CanDig is { } soft)
+        {
+            diggingAt = soft;
+            Hero.Dig();
+        }
+    }
+
+    private void Open((int Column, int Row) tile)
+    {
+        Hero.StopAndLookAt(new Vector2(tile.Column + 0.5f, tile.Row + 0.5f));
+
+        if (Area.Doors.TryGetValue(tile, out string? needed) && !HasItem(needed))
+        {
+            FoundItLocked = true;
+            return;
+        }
+
+        if (Area.Open(tile.Column, tile.Row))
+        {
+            Enemies.CountWaysAgain();
+        }
+
+        Found = Area.Chests.GetValueOrDefault(tile);
+    }
+
+    /// <summary>Gives the tile ahead of her when something can be dug there, and otherwise the one below her.</summary>
+    private (int Column, int Row)? FindTileToDig()
+    {
+        Vector2 ahead = Hero.Box.Middle + (Hero.Walker.Facing.GetDirection() * rules.Finding.TilesAheadToDig);
+        return FindDiggable(ahead) ?? FindDiggable(Hero.Box.Middle);
+
+        (int Column, int Row)? FindDiggable(Vector2 place)
+        {
+            (int column, int row) = ((int)MathF.Floor(place.X), (int)MathF.Floor(place.Y));
+            return Area.CanDig(column, row) ? (column, row) : null;
+        }
+    }
+
+    /// <summary>Makes the hole when she has dug long enough. Whatever stopped her before also forgets the tile.</summary>
+    private void FinishDigging()
+    {
+        if (diggingAt is not { } tile)
+        {
+            return;
+        }
+
+        if (Hero.HasJustDug)
+        {
+            diggingAt = null;
+
+            if (Area.Dig(tile.Column, tile.Row))
+            {
+                Enemies.CountWaysAgain();
+            }
+
+            Found = Area.Buried.GetValueOrDefault(tile);
+        }
+        else if (Hero.Action != HeroAction.Dig)
+        {
+            diggingAt = null;
         }
     }
 
@@ -146,7 +238,13 @@ internal sealed class AreaRun
     {
         HasRested = true;
         Hero.Rest();
-        ReturnsTo = new AreaBeginning(Hero.Feet, Hero.Walker.Facing) { BeatenHomes = Enemies.ListBeatenHomes() };
+        ReturnsTo = new AreaBeginning(Hero.Feet, Hero.Walker.Facing)
+        {
+            BeatenHomes = Enemies.ListBeatenHomes(),
+            DugTiles = Area.ListDug(),
+            OpenedTiles = Area.ListOpened(),
+            ExtraHits = Hero.ExtraHits,
+        };
     }
 
     private bool UseBlade()
@@ -168,11 +266,13 @@ internal sealed class AreaRun
         Events.Add(FightEventKind.StartedAgain, Hero.Feet);
     }
 
-    [MemberNotNull(nameof(Hero), nameof(Enemies), nameof(Spits))]
+    [MemberNotNull(nameof(Area), nameof(Hero), nameof(Enemies), nameof(Spits))]
     private void Begin(AreaBeginning beginning)
     {
         stepsOfImpactLeft = 0;
-        Hero = new Hero(Area.Map, rules.Walk, rules.Fight, beginning, times, Events);
+        diggingAt = null;
+        Area = Source.Copy(beginning.DugTiles, beginning.OpenedTiles);
+        Hero = new Hero(Area.Map, rules.Walk, rules.Fight, rules.Finding, beginning, times, Events);
         Spits = new SpitGroup(rules.Enemies.Toad, Area, times, Events);
         Enemies = new EnemyGroup(rules.Enemies, new EnemySurroundings(Area, Hero, Spits, random, Events, times), beginning.BeatenHomes);
         hadEnemies = Enemies.All.Count > 0;

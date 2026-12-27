@@ -1294,6 +1294,22 @@
           "description": "The words that show beside a villager to whom she can talk.",
           "type": "string"
         },
+        "canOpen": {
+          "description": "The words that show beside a chest or a door that she can try to open.",
+          "type": "string"
+        },
+        "canDig": {
+          "description": "The words that show where she can dig.",
+          "type": "string"
+        },
+        "locked": {
+          "description": "The notice when a door needs something that she does not have.",
+          "type": "string"
+        },
+        "found": {
+          "description": "The notice when she gets an item. {item} becomes its name.",
+          "type": "string"
+        },
         "rested": {
           "description": "The notice after she rested.",
           "type": "string"
@@ -1322,6 +1338,10 @@
         "allEnemiesBeaten",
         "canRest",
         "canTalk",
+        "canOpen",
+        "canDig",
+        "locked",
+        "found",
         "rested",
         "dataWasReadAgain",
         "noticeSeconds"

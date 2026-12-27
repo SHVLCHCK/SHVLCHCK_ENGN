@@ -340,6 +340,18 @@ internal sealed record TextsLook
     [DataValue("The words that show beside a villager to whom she can talk.")]
     public required string CanTalk { get; init; }
 
+    [DataValue("The words that show beside a chest or a door that she can try to open.")]
+    public required string CanOpen { get; init; }
+
+    [DataValue("The words that show where she can dig.")]
+    public required string CanDig { get; init; }
+
+    [DataValue("The notice when a door needs something that she does not have.")]
+    public required string Locked { get; init; }
+
+    [DataValue("The notice when she gets an item. {item} becomes its name.")]
+    public required string Found { get; init; }
+
     [DataValue("The notice after she rested.")]
     public required string Rested { get; init; }
 

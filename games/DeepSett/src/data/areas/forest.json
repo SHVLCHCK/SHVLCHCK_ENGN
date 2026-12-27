@@ -11,6 +11,8 @@
     "from-village": { "facing": "left" },
     "from-burrow": { "facing": "up" }
   },
+  "buried": { "buried-comb": "golden-comb" },
+  "chests": { "hollow-chest": "honey-cake" },
   "map": {
     "legend": {
       ".": { "shape": "empty" },
@@ -35,6 +37,9 @@
       "F": { "shape": "solid", "mark": "campfire" },
       ">": { "shape": "empty", "mark": "to-village" },
       "A": { "shape": "empty", "mark": "from-village" },
+      "M": { "shape": "solid", "mark": "earth-heap" },
+      "Q": { "shape": "empty", "mark": "buried-comb" },
+      "J": { "shape": "solid", "mark": "hollow-chest" },
       "V": { "shape": "empty", "mark": "burrow-hole" },
       "B": { "shape": "empty", "mark": "from-burrow" },
       "y": { "shape": "empty", "mark": "honeyguide" }
@@ -60,11 +65,11 @@
       "#T..............b.........e...::......:::::>",
       "#.....m...................P...::.F.T.......#",
       "#P..T....e..#####...Lx.......:::......u..P.#",
-      "#..........##...##..........:::............#",
+      "#..........##.J.##..........:::............#",
       "#T..P..u..##.....##...T....:::.........e.T.#",
-      "#P........#..,,...#......mB::.....P........#",
+      "#P........#..,Q...#......mB::.....P........#",
       "#...k.....#..,,,..#...P...:::.........m..P.#",
-      "#PT..e.........,..#.......V...e..P.bT......#",
+      "#PT..e....M....,..#.......V...e..P.bT......#",
       "#TPP..P.T.#.......#.P.T.P....T.PP..P.T.PP.T#",
       "############################################"
     ]

@@ -245,6 +245,72 @@
         { "material": "root", "shape": "line", "points": [[9, 27], [8, 21], [10, 17]], "thickness": 2 }
       ]
     },
+    "chest": {
+      "width": 40, "height": 44, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false, "hasLine": true, "shadow": [1, 6, 17, 6],
+      "layers": [
+        { "material": "wood", "shape": "area", "points": [[-15, 4], [15, 4], [15, 22], [-15, 22]], "pattern": { "kind": "boards", "width": 6, "height": 64, "unevenness": 0.3 } },
+        { "material": "wood", "shape": "area", "points": [[-15, 22], [15, 22], [14, 28], [9, 32], [-9, 32], [-14, 28]], "tone": "light", "isRound": true },
+        { "material": "iron", "shape": "area", "points": [[-15, 21], [15, 21], [15, 23], [-15, 23]], "tone": "dark" },
+        { "material": "iron", "shape": "area", "points": [[-11, 4], [-8, 4], [-8, 31], [-11, 30]] },
+        { "material": "iron", "shape": "area", "points": [[8, 4], [11, 4], [11, 30], [8, 31]] },
+        { "material": "pollen", "shape": "area", "points": [[-3, 16], [3, 16], [3, 24], [-3, 24]] },
+        { "material": "iron", "shape": "balls", "points": [[0, 19, 1.5, 2]], "tone": "line" }
+      ]
+    },
+    "chest-open": {
+      "width": 40, "height": 54, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false, "hasLine": true, "shadow": [1, 6, 17, 6],
+      "layers": [
+        { "material": "wood", "shape": "area", "points": [[-15, 22], [15, 22], [14, 40], [-14, 40]], "tone": "dark" },
+        { "material": "iron", "shape": "area", "points": [[-11, 22], [-8, 22], [-8, 40], [-11, 40]], "tone": "dark" },
+        { "material": "iron", "shape": "area", "points": [[8, 22], [11, 22], [11, 40], [8, 40]], "tone": "dark" },
+        { "material": "wood", "shape": "area", "points": [[-15, 17], [15, 17], [15, 24], [-15, 24]], "tone": "line" },
+        { "material": "wood", "shape": "area", "points": [[-15, 4], [15, 4], [15, 20], [-15, 20]], "pattern": { "kind": "boards", "width": 6, "height": 64, "unevenness": 0.3 } },
+        { "material": "iron", "shape": "area", "points": [[-15, 19], [15, 19], [15, 21], [-15, 21]] },
+        { "material": "iron", "shape": "area", "points": [[-11, 4], [-8, 4], [-8, 20], [-11, 20]] },
+        { "material": "iron", "shape": "area", "points": [[8, 4], [11, 4], [11, 20], [8, 20]] }
+      ]
+    },
+    "door": {
+      "width": 40, "height": 58, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false, "hasLine": true, "shadow": [0, 6, 18, 4],
+      "layers": [
+        { "material": "wood", "shape": "area", "points": [[-16, 4], [-11, 4], [-11, 42], [-13.5, 45], [-16, 42]], "isRound": true },
+        { "material": "wood", "shape": "area", "points": [[11, 4], [16, 4], [16, 42], [13.5, 45], [11, 42]], "isRound": true },
+        { "material": "wood", "shape": "area", "points": [[-11, 6], [11, 6], [11, 36], [6, 40], [-6, 40], [-11, 36]], "tone": "light", "pattern": { "kind": "boards", "width": 5, "height": 64, "unevenness": 0.2 } },
+        { "material": "iron", "shape": "area", "points": [[-11, 11], [11, 11], [11, 14], [-11, 14]] },
+        { "material": "iron", "shape": "area", "points": [[-11, 30], [11, 30], [11, 33], [-11, 33]] },
+        { "material": "pollen", "shape": "area", "points": [[2, 18], [8, 18], [8, 26], [2, 26]] },
+        { "material": "iron", "shape": "balls", "points": [[5, 22.5, 1.5, 1.5]], "tone": "line" },
+        { "material": "iron", "shape": "area", "points": [[4.5, 19.5], [5.5, 19.5], [5.5, 22], [4.5, 22]], "tone": "line" }
+      ]
+    },
+    "door-open": {
+      "width": 44, "height": 44, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": true, "hasLine": true,
+      "layers": [
+        { "material": "wood", "shape": "area", "points": [[11, 4], [16, 4], [16, 34], [11, 34]], "tone": "dark" },
+        { "material": "iron", "shape": "area", "points": [[11, 11], [16, 11], [16, 13], [11, 13]] },
+        { "material": "iron", "shape": "area", "points": [[11, 26], [16, 26], [16, 28], [11, 28]] },
+        { "material": "wood", "shape": "balls", "points": [[-13.5, 8, 3, 3], [13.5, 8, 3, 3]], "tone": "light" }
+      ]
+    },
+    "earth-heap": {
+      "width": 44, "height": 44, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false, "hasLine": true, "shadow": [1, 7, 19, 7],
+      "layers": [
+        { "material": "looseEarth", "shape": "balls", "points": [[0, 13, 18, 11], [-9, 19, 9, 8], [8, 20, 10, 9], [-1, 27, 9, 7]] },
+        { "material": "looseEarth", "shape": "balls", "points": [[-13, 8, 5, 4], [12, 9, 5, 4], [2, 6, 6, 4], [-4, 29, 4, 3], [9, 24, 4, 3]], "tone": "light" },
+        { "material": "looseEarth", "shape": "balls", "points": [[-6, 14, 3, 2], [5, 17, 3, 2], [-11, 20, 2, 2], [1, 22, 2, 2]], "tone": "dark" },
+        { "material": "stone", "shape": "balls", "points": [[11, 13, 3, 2.5], [-3, 8, 2.5, 2]] },
+        { "material": "root", "shape": "line", "points": [[-2, 25], [4, 31], [9, 30]], "thickness": 2 }
+      ]
+    },
+    "hole": {
+      "width": 40, "height": 34, "below": 4, "tilesWide": 1, "tilesDeep": 1, "isFlat": true, "hasLine": false,
+      "layers": [
+        { "material": "looseEarth", "shape": "balls", "points": [[0, 14, 14, 10]], "tone": "dark" },
+        { "material": "looseEarth", "shape": "balls", "points": [[-11, 20, 4, 3], [-3, 25, 5, 3], [7, 23, 4, 3], [13, 16, 3, 3], [-14, 11, 3, 3], [10, 7, 4, 3], [-8, 6, 4, 3], [2, 4, 4, 2.5]] },
+        { "material": "earthFront", "shape": "balls", "points": [[0, 14, 10, 7]], "tone": "dark" },
+        { "material": "earthTop", "shape": "balls", "points": [[0, 13, 8, 5]], "tone": "line" }
+      ]
+    },
     "pillar": {
       "width": 44, "height": 86, "below": 6, "tilesWide": 1, "tilesDeep": 1, "isFlat": false, "hasLine": true, "shadow": [1, 8, 20, 8],
       "layers": [

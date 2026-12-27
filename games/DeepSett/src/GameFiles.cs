@@ -2,6 +2,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
+using Shvlchck.Games.DeepSett.Items;
 using Shvlchck.Games.DeepSett.Talking;
 using Shvlchck.Games.DeepSett.Traveling;
 using Shvlchck.Games.DeepSett.Walking;
@@ -18,6 +19,8 @@ internal sealed record GameFiles(
     TravelFile Travel,
     TalkFile Talk,
     IReadOnlyDictionary<string, ConversationFile> Conversations,
+    InventoryFile Inventory,
+    QuestsFile Quests,
     AreaPictures Pictures,
     string FirstAreaFileName,
     string AreaFileName,
@@ -44,8 +47,18 @@ internal sealed record GameFiles(
         CheckAnimationScreen(look.AnimationScreen);
         TravelFile travel = data.Read(TravelFile.FileName, TravelFile.Format);
         TalkFile talk = TalkFile.Read(data, pictures.Villagers);
+        IReadOnlyList<AreaFile> allAreas = [.. areaFiles.Distinct().Select(fileName => data.Read(fileName, AreaFile.Format))];
+        IReadOnlyDictionary<string, ConversationFile> conversations =
+            talk.ReadConversations(data, Playthrough.ListOwnFacts(areaFiles, pictures.Items.Items.Keys));
+        InventoryFile inventory = data.Read(InventoryFile.FileName, InventoryFile.Format);
+        QuestsFile quests = data.Read(QuestsFile.FileName, QuestsFile.Format);
+        CheckItems(data, inventory, pictures.Items, quests, allAreas, areaFiles, conversations.Values);
         HeroFile hero = data.Read(HeroFile.FileName, HeroFile.Format);
-        RunRules rules = new(walk, data.Read(FightFile.FileName, FightFile.Format), EnemiesFile.Read(data))
+        RunRules rules = new(
+            walk,
+            data.Read(FightFile.FileName, FightFile.Format),
+            EnemiesFile.Read(data),
+            data.Read(FindingRules.FileName, FindingRules.Format))
         {
             RestsWithinTiles = travel.RestsWithinTiles,
             TalksWithinTiles = talk.StartsWithinTiles,
@@ -58,7 +71,9 @@ internal sealed record GameFiles(
             data.Read(MenusFile.FileName, MenusFile.Format),
             travel,
             talk,
-            talk.ReadConversations(data, Playthrough.ListOwnFacts(areaFiles)),
+            conversations,
+            inventory,
+            quests,
             pictures,
             areaFiles[0],
             areaFiles[areaIndex],
@@ -67,6 +82,49 @@ internal sealed record GameFiles(
             hero,
             HeroAnimations.Load(data, hero),
             FigureFiles.Load(data, look, area.Map.Marks.Select(mark => mark.Name).ToHashSet()));
+    }
+
+    /// <summary>Everything that the items, the doors and the quests need must be there somewhere, or a player would be stuck.</summary>
+    private static void CheckItems(
+        GameData data,
+        InventoryFile inventory,
+        ItemsFile items,
+        QuestsFile quests,
+        IReadOnlyList<AreaFile> areas,
+        IReadOnlyList<string> areaFiles,
+        IEnumerable<ConversationFile> conversations)
+    {
+        // This font only measures, and does not need the graphics card.
+        Font font = Font.Load(data, inventory.Font, graphics: null);
+        ItemsCheck check = new(data, font, inventory, items);
+        HashSet<string> factsOfConversations =
+            [.. conversations.SelectMany(conversation => conversation.Parts.Values).SelectMany(part => part.Sets ?? [])];
+        ThrowIfMistaken(InventoryFile.FileName, check.FindMistakesOfScreen());
+        ThrowIfMistaken(ItemsFile.FileName, check.FindMistakesOfItems(factsOfConversations));
+
+        HashSet<string> obtainable =
+        [
+            .. areas.SelectMany(area => (area.Buried?.Values ?? []).Concat(area.Chests?.Values ?? [])),
+            .. items.Gifts?.Values ?? [],
+        ];
+        ThrowIfMistaken(
+            areaFiles[0],
+            areas.SelectMany(area => area.Doors ?? new Dictionary<string, string>())
+                .Where(door => !obtainable.Contains(door.Value))
+                .Select(door => $"Nobody can get the item '{door.Value}', which the door '{door.Key}' needs. Put it in a chest, bury it, or "
+                    + "let a conversation give it.")
+                .ToArray());
+
+        HashSet<string> facts = [.. Playthrough.ListOwnFacts(areaFiles, obtainable), .. factsOfConversations];
+        ThrowIfMistaken(QuestsFile.FileName, check.FindMistakesOfQuests(quests, facts));
+    }
+
+    private static void ThrowIfMistaken(string fileName, IReadOnlyList<string> mistakes)
+    {
+        if (mistakes.Count > 0)
+        {
+            throw DataMistake.In(fileName, mistakes);
+        }
     }
 
     /// <summary>Looks at all areas, and not only at the one to be in, because a player would come to a missing place much later.</summary>

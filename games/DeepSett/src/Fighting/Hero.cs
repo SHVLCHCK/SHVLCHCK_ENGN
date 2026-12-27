@@ -8,6 +8,7 @@ namespace Shvlchck.Games.DeepSett.Fighting;
 internal sealed class Hero
 {
     private readonly FightRules rules;
+    private readonly FindingRules finding;
     private readonly BoxSize boxSize;
     private readonly FightEvents events;
     private readonly StepTimes times;
@@ -29,18 +30,22 @@ internal sealed class Hero
     /// <param name="map">The map. It must be closed on all sides.</param>
     /// <param name="walk">How she walks.</param>
     /// <param name="rules">How she fights.</param>
+    /// <param name="finding">How long she digs.</param>
     /// <param name="beginning">Where she is at first, and how many hits she can still take.</param>
     /// <param name="times">How many steps make one second.</param>
     /// <param name="events">Where to note what happens.</param>
-    public Hero(TileMap map, WalkFeel walk, FightRules rules, AreaBeginning beginning, StepTimes times, FightEvents events)
+    public Hero(
+        TileMap map, WalkFeel walk, FightRules rules, FindingRules finding, AreaBeginning beginning, StepTimes times, FightEvents events)
     {
         this.rules = rules;
+        this.finding = finding;
         this.times = times;
         this.events = events;
         boxSize = walk.Box;
         Walker = new Walker(map, walk, beginning.Feet, times.StepsPerSecond);
         Walker.TurnTo(beginning.Facing.GetDirection());
-        HitsLeft = Math.Clamp(beginning.HitsLeft ?? rules.MostHits, 1, rules.MostHits);
+        ExtraHits = beginning.ExtraHits;
+        HitsLeft = Math.Clamp(beginning.HitsLeft ?? MostHits, 1, MostHits);
     }
 
     /// <summary>Gets where she is, how fast she goes and to which side she looks.</summary>
@@ -55,6 +60,15 @@ internal sealed class Hero
 
     /// <summary>Gets how many hits she can still take.</summary>
     public int HitsLeft { get; private set; }
+
+    /// <summary>Gets how many hits she can take when she has all of them.</summary>
+    public int MostHits => rules.MostHits + ExtraHits;
+
+    /// <summary>Gets how many of them come from what she has found.</summary>
+    public int ExtraHits { get; private set; }
+
+    /// <summary>Gets whether the hole that she digs is there since this step.</summary>
+    public bool HasJustDug => Action == HeroAction.Dig && stepOfAction == StepsBeforeDug + 1;
 
     /// <summary>Gets for how many steps nothing can hurt her again after a hit. She blinks meanwhile.</summary>
     public int SafeStepsLeft { get; private set; }
@@ -84,6 +98,7 @@ internal sealed class Hero
             return Action switch
             {
                 HeroAction.Swing => GetSwingMoment(),
+                HeroAction.Dig => GetDigMoment(),
                 HeroAction.Roll => CreateMoment(ActionPart.Main, stepOfAction, push.Steps),
                 HeroAction.Hurt => CreateMoment(ActionPart.Main, stepOfAction, StepsWithoutControl),
                 HeroAction.Beaten => CreateMoment(ActionPart.Main, stepOfAction, times.CountAtLeastOne(rules.SecondsBeaten)),
@@ -99,6 +114,10 @@ internal sealed class Hero
     private int StepsAfterHit => times.Count(rules.Swing.SecondsAfterHit);
 
     private int StepsWithoutControl => times.CountAtLeastOne(rules.Hurt.SecondsWithoutControl);
+
+    private int StepsBeforeDug => times.CountAtLeastOne(finding.SecondsBeforeDug);
+
+    private int StepsAfterDug => times.CountAtLeastOne(finding.SecondsAfterDug);
 
     /// <summary>Notes which buttons went down, so that a press that comes a little too early still counts.</summary>
     public void Remember(in HeroInput input)
@@ -123,8 +142,36 @@ internal sealed class Hero
     /// <summary>Gives her all hits back.</summary>
     public void Rest()
     {
-        HitsLeft = rules.MostHits;
+        HitsLeft = MostHits;
         events.Add(FightEventKind.Rested, Feet);
+    }
+
+    /// <summary>Gives her hits back, but not more than she can have.</summary>
+    /// <param name="hits">How many.</param>
+    /// <returns>Whether she got any.</returns>
+    public bool Heal(int hits)
+    {
+        if (HitsLeft >= MostHits)
+        {
+            return false;
+        }
+
+        HitsLeft = Math.Min(MostHits, HitsLeft + hits);
+        return true;
+    }
+
+    /// <summary>Makes her able to take one hit more, which she also has at once.</summary>
+    public void AddExtraHit()
+    {
+        ExtraHits++;
+        HitsLeft++;
+    }
+
+    /// <summary>Stands still and begins to dig where she looks.</summary>
+    public void Dig()
+    {
+        Walker.Glide(Vector2.Zero);
+        Begin(HeroAction.Dig);
     }
 
     /// <summary>Stands still at once and turns to a place, to talk to somebody there.</summary>
@@ -191,6 +238,7 @@ internal sealed class Hero
         {
             HeroAction.Swing => StepsBeforeHit + StepsOfHit + StepsAfterHit,
             HeroAction.Roll => push.Steps,
+            HeroAction.Dig => StepsBeforeDug + StepsAfterDug,
             _ => StepsWithoutControl,
         };
     }
@@ -205,10 +253,10 @@ internal sealed class Hero
         Action = HeroAction.Walk;
     }
 
-    /// <summary>Begins to roll or to swing. A roll also stops a swing, because the player wants to get away.</summary>
+    /// <summary>Begins to roll or to swing. A roll also stops a swing or a hole, because the player wants to get away.</summary>
     private void BeginWhatIsWanted(Vector2 steering)
     {
-        bool canRoll = Action is HeroAction.Walk or HeroAction.Swing && stepsUntilRoll == 0;
+        bool canRoll = Action is HeroAction.Walk or HeroAction.Swing or HeroAction.Dig && stepsUntilRoll == 0;
 
         if (rollRememberedFor > 0 && canRoll)
         {
@@ -245,6 +293,10 @@ internal sealed class Hero
                 Walker.StepWithoutTurning(input.Steering, rules.Swing.SpeedShare);
                 break;
 
+            case HeroAction.Dig:
+                Walker.Glide(Vector2.Zero);
+                break;
+
             default:
                 Walker.Glide(push.GetVelocity(stepOfAction), helpsAroundCorners: Action == HeroAction.Roll);
                 break;
@@ -262,6 +314,13 @@ internal sealed class Hero
         return stepOfHit <= StepsOfHit
             ? CreateMoment(ActionPart.Main, stepOfHit, StepsOfHit)
             : CreateMoment(ActionPart.After, stepOfHit - StepsOfHit, StepsAfterHit);
+    }
+
+    private ActionMoment GetDigMoment()
+    {
+        return stepOfAction <= StepsBeforeDug
+            ? CreateMoment(ActionPart.Before, stepOfAction, StepsBeforeDug)
+            : CreateMoment(ActionPart.After, stepOfAction - StepsBeforeDug, StepsAfterDug);
     }
 
     /// <param name="part">The part of the action.</param>

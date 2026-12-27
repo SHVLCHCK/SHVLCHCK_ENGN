@@ -2,7 +2,9 @@
   "$schema": "../../schemas/conversation.schema.json",
   "formatVersion": 1,
   "beginnings": [
+    { "needs": ["found-golden-comb"], "unless": ["grandmother-saw-the-comb"], "goTo": "found" },
     { "needs": ["visited-forest"], "unless": ["told-about-the-forest"], "goTo": "forest" },
+    { "needs": ["met-the-grandmother"], "unless": ["grandmother-misses-the-comb"], "goTo": "comb" },
     { "needs": ["met-the-grandmother"], "goTo": "again" },
     { "goTo": "hello" }
   ],
@@ -33,6 +35,21 @@
       "lines": [
         { "who": "Grandmother", "says": "There are leaves in your hair. So you have been to the forest." },
         { "who": "Grandmother", "says": "When I was small, we picked berries there. The animals were never angry with us." }
+      ],
+      "goTo": "end"
+    },
+    "comb": {
+      "sets": ["grandmother-misses-the-comb"],
+      "lines": [
+        { "who": "Grandmother", "says": "Child, one thing before you go. When I was small, I lost a golden comb among the trees, in a little hollow to the south-west." },
+        { "who": "Grandmother", "says": "Earth has slid over the way in. You have a shovel. Would you look for it?" }
+      ],
+      "goTo": "end"
+    },
+    "found": {
+      "sets": ["met-the-grandmother", "grandmother-misses-the-comb", "grandmother-saw-the-comb"],
+      "lines": [
+        { "who": "Grandmother", "says": "My comb! After all these years. No, keep it. It is better in your hair than in my drawer." }
       ],
       "goTo": "end"
     },

@@ -69,6 +69,15 @@ internal sealed class WayFinder
         GoalFeet = FindNearestFeet(tile, middle);
     }
 
+    /// <summary>Counts again, after something in the map that was in the way is gone.</summary>
+    public void CountAgain()
+    {
+        if (goalTile is { } tile)
+        {
+            CountFrom(tile);
+        }
+    }
+
     /// <summary>Says how many tiles a place is away from the goal on the way around the walls, or gives <see cref="NoWay"/>.</summary>
     /// <param name="feet">The middle of the lower side of the box.</param>
     public int CountTilesLeft(Vector2 feet)

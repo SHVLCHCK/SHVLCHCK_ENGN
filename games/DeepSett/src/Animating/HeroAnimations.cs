@@ -80,6 +80,7 @@ internal sealed class HeroAnimations
             (HeroMotion.Swing, HeroMotion.SwingMoment),
             (HeroMotion.Swing, HeroMotion.SwingOverMoment),
             (HeroMotion.Roll, HeroMotion.FootDownMoment),
+            (HeroMotion.Dig, HeroMotion.ThrowMoment),
         ];
 
         return needed

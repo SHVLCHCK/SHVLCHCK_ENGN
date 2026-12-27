@@ -2,7 +2,9 @@
   "$schema": "../../schemas/conversation.schema.json",
   "formatVersion": 1,
   "beginnings": [
+    { "needs": ["found-bucket"], "unless": ["baker-has-the-bucket"], "goTo": "bucket" },
     { "needs": ["met-the-baker", "heard-of-the-beehives"], "goTo": "honey" },
+    { "needs": ["baker-has-the-bucket"], "goTo": "water" },
     { "needs": ["met-the-baker"], "goTo": "again" },
     { "goTo": "hello" }
   ],
@@ -31,6 +33,18 @@
     },
     "again": {
       "lines": [{ "who": "Baker", "says": "Still no water, and still no bread. Have you been to the beekeeper, by the pond?" }],
+      "goTo": "end"
+    },
+    "bucket": {
+      "sets": ["met-the-baker", "baker-has-the-bucket"],
+      "lines": [
+        { "who": "Baker", "says": "Is that a bucket? Mine has had a hole in it for a week. Now I can draw what water is left." },
+        { "who": "Baker", "says": "Here, take this honey cake. It is the last one." }
+      ],
+      "goTo": "end"
+    },
+    "water": {
+      "lines": [{ "who": "Baker", "says": "The bucket holds. The water still sinks, though." }],
       "goTo": "end"
     },
     "honey": {

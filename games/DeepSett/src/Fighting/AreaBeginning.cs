@@ -14,6 +14,15 @@ internal sealed record AreaBeginning(Vector2 Feet, Facing Facing)
     /// <summary>Gets the tiles of the enemies that she beat before, and that are no longer there.</summary>
     public IReadOnlySet<(int Column, int Row)> BeatenHomes { get; init; } = new HashSet<(int Column, int Row)>();
 
+    /// <summary>Gets the tiles where she has dug before.</summary>
+    public IReadOnlySet<(int Column, int Row)> DugTiles { get; init; } = new HashSet<(int Column, int Row)>();
+
+    /// <summary>Gets the tiles with the chests and doors that she has opened before.</summary>
+    public IReadOnlySet<(int Column, int Row)> OpenedTiles { get; init; } = new HashSet<(int Column, int Row)>();
+
+    /// <summary>Gets how many more hits than usual she can take.</summary>
+    public int ExtraHits { get; init; }
+
     /// <summary>Gives the beginning at the start of an area, with all hits and all enemies.</summary>
     public static AreaBeginning AtStartOf(Area area)
     {

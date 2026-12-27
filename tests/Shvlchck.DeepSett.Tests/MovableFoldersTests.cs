@@ -14,6 +14,7 @@ public sealed class MovableFoldersTests
     [InlineData("Traveling")]
     [InlineData("Saving")]
     [InlineData("Talking")]
+    [InlineData("Listing")]
     public void AFolderUsesNothingOfTheRestOfTheGame(string folder)
     {
         HashSet<string> otherNames = [.. typeof(DeepSettGame).Assembly.GetTypes()

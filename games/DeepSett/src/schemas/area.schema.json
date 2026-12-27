@@ -65,8 +65,29 @@
         "additionalProperties": false
       }
     },
+    "buried": {
+      "description": "What lies below soft ground, by the mark of the tile, with the item from items.json. Such a tile looks like any other soft ground. She finds the item when she digs there. Each mark has exactly one tile.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "chests": {
+      "description": "The chests, by the mark of their tile, with the item from items.json that is inside. Each mark has exactly one tile, which is solid.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "doors": {
+      "description": "The doors that can be opened, by the mark of their tile, with the item from items.json that she needs for it. Each mark has exactly one tile, which is solid. She keeps the item.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "map": {
-      "description": "The tiles of the area. Use only the shapes 'empty', where she can walk, and 'solid', where she cannot. The mark 'start' is where she stands at first, and the map needs exactly one. The marks 'rat', 'boar' and 'toad' are where enemies live, and 'honeyguide' is where the bird sits. At a 'campfire' she can rest. The names in 'exits' and 'places' are marks too. All other marks are names of grounds from world/grounds.json, of things from world/things.json or of villagers from look.json. A thing that covers several tiles has its mark on the lower left one, and the others have the mark 'covered'. A solid tile without a mark is a wall.",
+      "description": "The tiles of the area. Use only the shapes 'empty', where she can walk, and 'solid', where she cannot. The mark 'start' is where she stands at first, and the map needs exactly one. The marks 'rat', 'boar' and 'toad' are where enemies live, and 'honeyguide' is where the bird sits. At a 'campfire' she can rest. The names in 'exits', 'places', 'buried', 'chests' and 'doors' are marks too. An 'earth-heap' is in the way until she digs it away. All other marks are names of grounds from world/grounds.json, of things from world/things.json or of villagers from look.json. A thing that covers several tiles has its mark on the lower left one, and the others have the mark 'covered'. A solid tile without a mark is a wall.",
       "type": "object",
       "properties": {
         "legend": {

@@ -10,6 +10,9 @@ internal enum HeroAction
     Swing,
     Roll,
 
+    /// <summary>She makes a hole with her shovel.</summary>
+    Dig,
+
     /// <summary>Something hit her, and the player cannot steer her.</summary>
     Hurt,
 

@@ -15,6 +15,14 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
     private readonly ICollection<string> exits = [.. file.Exits?.Keys ?? []];
     private readonly ICollection<string> places = [.. file.Places?.Keys ?? []];
 
+    /// <summary>The marks that stand for something to find or to open, with the name of their group and what their tile must be.</summary>
+    private readonly (string Group, IReadOnlyDictionary<string, string> Items, TileShape Shape, string Meaning)[] finds =
+    [
+        (AreaFile.BuriedPath, file.Buried ?? new Dictionary<string, string>(), TileShape.Empty, "soft ground with something below"),
+        (AreaFile.ChestsPath, file.Chests ?? new Dictionary<string, string>(), TileShape.Solid, "a chest"),
+        (AreaFile.DoorsPath, file.Doors ?? new Dictionary<string, string>(), TileShape.Solid, "a door"),
+    ];
+
     /// <summary>Says what is wrong and how to correct it. It is empty when everything is right.</summary>
     public IReadOnlyList<string> FindMistakes()
     {
@@ -32,12 +40,16 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
             .. FindWrongStart(),
             .. FindWrongExits(place),
             .. FindWrongPlaces(place),
+            .. FindWrongFinds(place),
         ];
     }
 
     private IEnumerable<string> FindUnknownMarks(PlacePictures place)
     {
-        HashSet<string> known = [.. ListMarksWithMeaning(place), .. pictures.Things.Things.Keys, .. exits, .. places];
+        HashSet<string> known =
+        [
+            .. ListMarksWithMeaning(place), .. pictures.Things.Things.Keys, .. exits, .. places, .. finds.SelectMany(group => group.Items.Keys),
+        ];
 
         return map.Marks
             .Where(mark => !known.Contains(mark.Name))
@@ -84,6 +96,11 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
         if (pictures.Things.Things.TryGetValue(mark, out ThingEntry? thing))
         {
             return thing.IsFlat ? (TileShape.Empty, "a thing that lies flat") : (TileShape.Solid, "a thing that stands there");
+        }
+
+        if (finds.FirstOrDefault(group => group.Items.ContainsKey(mark)) is { Group: not null } find)
+        {
+            return (find.Shape, find.Meaning);
         }
 
         return mark switch
@@ -184,6 +201,36 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
             else if (tiles != 1)
             {
                 yield return $"{line}: The map has {tiles} tiles with the mark '{name}', but a place needs exactly one.";
+            }
+        }
+    }
+
+    /// <summary>Each thing to find or to open has a mark of its own, so that the game can tell which one it was.</summary>
+    private IEnumerable<string> FindWrongFinds(PlacePictures place)
+    {
+        HashSet<string> taken = [.. ListMarksWithMeaning(place), .. pictures.Things.Things.Keys, .. exits, .. places];
+
+        foreach ((string group, IReadOnlyDictionary<string, string> items, _, _) in finds)
+        {
+            foreach ((string mark, string item) in items)
+            {
+                FilePlace line = JsonPlaceFinder.FindName(contents, group, mark);
+                int tiles = map.Marks.Count(found => found.Name == mark);
+
+                if (!taken.Add(mark))
+                {
+                    yield return $"{line}: The mark '{mark}' in '{group}' has the name of something else that can be in an area. Give it "
+                        + "another name.";
+                }
+                else if (tiles != 1)
+                {
+                    yield return $"{line}: The map has {tiles} tiles with the mark '{mark}', but '{group}' needs exactly one.";
+                }
+
+                if (!pictures.Items.Items.ContainsKey(item))
+                {
+                    yield return $"{line}: There is no item '{item}' in {ItemsFile.FileName}. The items are {ListNames(pictures.Items.Items.Keys)}.";
+                }
             }
         }
     }

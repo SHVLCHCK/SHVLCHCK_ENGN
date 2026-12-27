@@ -62,6 +62,15 @@ internal sealed class EnemyGroup
         }
     }
 
+    /// <summary>Lets all of them find their ways again, after something that was in the way is gone.</summary>
+    public void CountWaysAgain()
+    {
+        for (int index = 0; index < enemies.Count; index++)
+        {
+            enemies[index].CountWaysAgain();
+        }
+    }
+
     /// <summary>Lists the tiles where the beaten ones lived, also those who were beaten before.</summary>
     public IReadOnlySet<(int Column, int Row)> ListBeatenHomes()
     {

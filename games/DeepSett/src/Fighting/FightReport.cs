@@ -18,12 +18,15 @@ internal static class FightReport
         Hero hero = run.Hero;
         state.Add("action", hero.Action);
         state.Add("hitsLeft", hero.HitsLeft);
+        state.Add("mostHits", hero.MostHits);
         state.Add("canBeHurt", hero.CanBeHurt);
         state.Add("safeStepsLeft", hero.SafeStepsLeft);
         state.Add("isDodging", hero.IsDodging);
         state.Add("isBladeHitting", hero.IsBladeHitting);
         state.Add("canRest", run.CanRest);
         state.Add("canTalkTo", run.CanTalkTo?.Mark);
+        state.Add("canOpen", run.CanOpen is not null);
+        state.Add("canDig", run.CanDig is not null);
         state.Add("beatenCount", run.BeatenCount);
         state.Add("stoodStill", run.StoodStill);
         state.AddList("enemies", run.Enemies.All, (group, enemy) => AddEnemy(group, enemy, run));

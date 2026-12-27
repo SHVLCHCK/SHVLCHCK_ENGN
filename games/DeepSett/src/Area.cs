@@ -25,6 +25,10 @@ internal sealed class Area
     /// <summary>The tiles with a fire.</summary>
     private readonly GroundBox[] campfires;
 
+    /// <summary>The tiles where she has dug, and those with something that she has opened.</summary>
+    private readonly HashSet<(int Column, int Row)> dug = [];
+    private readonly HashSet<(int Column, int Row)> opened = [];
+
     /// <param name="name">The name of the area.</param>
     /// <param name="place">What it looks like there, such as <c>forest</c>.</param>
     /// <param name="map">The tiles and their marks. It must be closed on all sides.</param>
@@ -51,6 +55,24 @@ internal sealed class Area
         Places = new Dictionary<string, AreaPlace> { [AreaMark.Start] = new(start, Facing.Down) };
     }
 
+    /// <summary>Makes the same area with a map of its own, where nothing is dug or opened.</summary>
+    private Area(Area other)
+    {
+        Name = other.Name;
+        Place = other.Place;
+        Map = other.Map.Copy();
+        Start = other.Start;
+        marks = other.marks;
+        campfires = other.campfires;
+        Enemies = other.Enemies;
+        Exits = other.Exits;
+        Places = other.Places;
+        Villagers = other.Villagers;
+        Buried = other.Buried;
+        Chests = other.Chests;
+        Doors = other.Doors;
+    }
+
     public string Name { get; }
 
     /// <summary>Gets the name of the place that says which ground and walls show.</summary>
@@ -72,6 +94,15 @@ internal sealed class Area
 
     /// <summary>Gets the villagers who live here, in the order of the map.</summary>
     public IReadOnlyList<VillagerPlace> Villagers { get; init; } = [];
+
+    /// <summary>Gets the items that lie below soft ground, by their tile.</summary>
+    public IReadOnlyDictionary<(int Column, int Row), string> Buried { get; init; } = new Dictionary<(int Column, int Row), string>();
+
+    /// <summary>Gets the items that are in chests, by the tile of the chest.</summary>
+    public IReadOnlyDictionary<(int Column, int Row), string> Chests { get; init; } = new Dictionary<(int Column, int Row), string>();
+
+    /// <summary>Gets the doors that can be opened, by their tile, with the item that each one needs.</summary>
+    public IReadOnlyDictionary<(int Column, int Row), string> Doors { get; init; } = new Dictionary<(int Column, int Row), string>();
 
     /// <summary>Reads an area and checks what its marks mean.</summary>
     /// <param name="data">The game's data.</param>
@@ -95,14 +126,170 @@ internal sealed class Area
             place => place.Name,
             place => new AreaPlace(map.Marks.Single(mark => mark.Name == place.Name).BottomCenter, place.Facing));
 
-        return new Area(file.Name, file.Place, map, places[AreaMark.Start].Feet)
+        Dictionary<string, (int Column, int Row)> tiles = map.Marks
+            .DistinctBy(mark => mark.Name)
+            .ToDictionary(mark => mark.Name, mark => (mark.Column, mark.Row));
+        Dictionary<(int Column, int Row), string> FindTiles(IReadOnlyDictionary<string, string>? itemsByMark)
+        {
+            return (itemsByMark ?? new Dictionary<string, string>()).ToDictionary(item => tiles[item.Key], item => item.Value);
+        }
+
+        Area area = new(file.Name, file.Place, map, places[AreaMark.Start].Feet)
         {
             Exits = file.Exits ?? new Dictionary<string, AreaExit>(),
             Places = places,
             Villagers = [.. map.Marks
                 .Where(mark => pictures.Villagers.Contains(mark.Name))
                 .Select(mark => new VillagerPlace(mark.Name, GetTile(mark)))],
+            Buried = FindTiles(file.Buried),
+            Chests = FindTiles(file.Chests),
+            Doors = FindTiles(file.Doors),
         };
+
+        // What the file names by marks of its own is from here on known by what it is.
+        area.RenameMarks(area.Buried.Keys, AreaMark.SoftGround);
+        area.RenameMarks(area.Chests.Keys, AreaMark.Chest);
+        area.RenameMarks(area.Doors.Keys, AreaMark.Door);
+        return area;
+    }
+
+    private void RenameMarks(IEnumerable<(int Column, int Row)> tiles, string mark)
+    {
+        foreach ((int column, int row) in tiles)
+        {
+            marks[column, row] = mark;
+        }
+    }
+
+    /// <summary>Makes the same area with a map of its own, where the given tiles are dug and opened.</summary>
+    /// <param name="dugTiles">Tiles where she has dug. Those where nothing can be dug any more are left out.</param>
+    /// <param name="openedTiles">Tiles that she has opened, in the same way.</param>
+    public Area Copy(IEnumerable<(int Column, int Row)> dugTiles, IEnumerable<(int Column, int Row)> openedTiles)
+    {
+        Area copy = new(this);
+
+        foreach ((int column, int row) in dugTiles)
+        {
+            copy.Dig(column, row);
+        }
+
+        foreach ((int column, int row) in openedTiles)
+        {
+            copy.Open(column, row);
+        }
+
+        return copy;
+    }
+
+    /// <summary>Says whether a shovel can make a hole in a tile now.</summary>
+    public bool CanDig(int column, int row)
+    {
+        return GetMark(column, row) is AreaMark.SoftGround or AreaMark.EarthHeap && !dug.Contains((column, row));
+    }
+
+    /// <summary>Digs in a tile. A heap of earth is then gone, and she can walk there. Nothing happens where nothing can be dug.</summary>
+    /// <returns>Whether the area has changed around those who look for a way.</returns>
+    public bool Dig(int column, int row)
+    {
+        if (!CanDig(column, row))
+        {
+            return false;
+        }
+
+        dug.Add((column, row));
+
+        if (marks[column, row] != AreaMark.EarthHeap)
+        {
+            return false;
+        }
+
+        Map.SetShape(column, row, TileShape.Empty);
+        return true;
+    }
+
+    /// <summary>Says whether there is a chest or a door in a tile that is still closed.</summary>
+    public bool IsClosed(int column, int row)
+    {
+        return (Chests.ContainsKey((column, row)) || Doors.ContainsKey((column, row))) && !opened.Contains((column, row));
+    }
+
+    /// <summary>Opens a chest or a door. Through a door she can then walk. Nothing happens when nothing there is closed.</summary>
+    /// <returns>Whether the area has changed around those who look for a way.</returns>
+    public bool Open(int column, int row)
+    {
+        if (!IsClosed(column, row))
+        {
+            return false;
+        }
+
+        opened.Add((column, row));
+
+        if (!Doors.ContainsKey((column, row)))
+        {
+            return false;
+        }
+
+        Map.SetShape(column, row, TileShape.Empty);
+        return true;
+    }
+
+    /// <summary>Finds the closed chest or door that is nearest to a box, or null when none is near.</summary>
+    /// <param name="box">The ground that somebody covers.</param>
+    /// <param name="tiles">How far away its tile may be.</param>
+    public (int Column, int Row)? FindClosedNear(in GroundBox box, float tiles)
+    {
+        (int Column, int Row)? nearest = null;
+        float shortest = float.PositiveInfinity;
+
+        for (int column = (int)MathF.Floor(box.LowerLeft.X - tiles); column < box.UpperRight.X + tiles; column++)
+        {
+            for (int row = (int)MathF.Floor(box.LowerLeft.Y - tiles); row < box.UpperRight.Y + tiles; row++)
+            {
+                GroundBox tile = GroundBox.Around(new Vector2(column + 0.5f, row + 0.5f), size: 1f);
+                float distance = Fighting.Ground.GetLength(tile.Middle - box.Middle);
+
+                if (distance < shortest && IsClosed(column, row) && tile.Grow(tiles).Overlaps(box))
+                {
+                    nearest = (column, row);
+                    shortest = distance;
+                }
+            }
+        }
+
+        return nearest;
+    }
+
+    public IReadOnlySet<(int Column, int Row)> ListDug()
+    {
+        return new HashSet<(int Column, int Row)>(dug);
+    }
+
+    public IReadOnlySet<(int Column, int Row)> ListOpened()
+    {
+        return new HashSet<(int Column, int Row)>(opened);
+    }
+
+    /// <summary>Gives the name of what shows on a tile, which is another one when she has dug or opened something there.</summary>
+    public string? GetShownMark(int column, int row)
+    {
+        string? mark = GetMark(column, row);
+
+        if (mark is null)
+        {
+            return null;
+        }
+
+        if (dug.Contains((column, row)))
+        {
+            return AreaMark.Hole;
+        }
+
+        if (!opened.Contains((column, row)))
+        {
+            return mark;
+        }
+
+        return Doors.ContainsKey((column, row)) ? AreaMark.OpenDoor : AreaMark.OpenChest;
     }
 
     private static GroundBox GetTile(TileMark mark)

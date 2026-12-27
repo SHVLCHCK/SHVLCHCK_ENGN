@@ -19,7 +19,7 @@ internal sealed class TalkBoxPainter(TalkBoxStyle style, Font font, SpriteSheet 
     /// <param name="stepsPerSecond">How many steps make one second.</param>
     public void Draw(Frame frame, TalkBox box, int stepsPerSecond)
     {
-        DesignFit fit = DesignFit.Create(style, frame.ScreenSize);
+        DesignFit fit = DesignFit.Create(style.DesignWidth, style.DesignHeight, frame.ScreenSize);
         MenuBox panel = FindPanel();
         Fill(frame, fit, panel, style.Panel);
         float textLeft = panel.Left + style.Margin;
@@ -113,24 +113,5 @@ internal sealed class TalkBoxPainter(TalkBoxStyle style, Font font, SpriteSheet 
             Size = new Vector2(box.Width, box.Height) * fit.Scale,
             Tint = color,
         });
-    }
-
-    /// <summary>Where the picture that the style describes is on a real screen: as large as possible, and in the middle.</summary>
-    /// <param name="Scale">How many pixels one unit of the style has.</param>
-    /// <param name="Origin">The top left corner of the picture, in pixels.</param>
-    private readonly record struct DesignFit(float Scale, Vector2 Origin)
-    {
-        public static DesignFit Create(TalkBoxStyle style, ScreenSize screen)
-        {
-            Vector2 design = new(style.DesignWidth, style.DesignHeight);
-            Vector2 pixels = new(screen.Width, screen.Height);
-            float scale = MathF.Min(pixels.X / design.X, pixels.Y / design.Y);
-            return new DesignFit(scale, (pixels - (design * scale)) / 2f);
-        }
-
-        public Vector2 ToScreen(Vector2 place)
-        {
-            return Origin + (place * Scale);
-        }
     }
 }

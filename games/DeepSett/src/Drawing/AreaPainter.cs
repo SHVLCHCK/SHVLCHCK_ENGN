@@ -59,7 +59,7 @@ internal sealed class AreaPainter : IDisposable
 
         // Something below the picture can reach up into it.
         ListWalls(visible.Grow(TilesOfWall));
-        ListThings(frame, visible.Grow(things.MostTilesAround));
+        ListThings(frame, run.Area, visible.Grow(things.MostTilesAround));
         ListFighters(run, blend);
         ListBystanders(others, blend);
         standing.Sort();
@@ -75,7 +75,7 @@ internal sealed class AreaPainter : IDisposable
                     break;
 
                 case ThingKind.Thing:
-                    things.DrawStanding(frame, area.GetMark(thing.Column, thing.Row)!, thing.Column, thing.Row);
+                    things.DrawStanding(frame, run.Area.GetShownMark(thing.Column, thing.Row)!, thing.Column, thing.Row);
                     break;
 
                 case ThingKind.Hero:
@@ -123,14 +123,17 @@ internal sealed class AreaPainter : IDisposable
         }
     }
 
-    /// <summary>Lists what stands there. What lies flat is drawn right away, because it covers only the ground.</summary>
-    private void ListThings(Frame frame, TileRange range)
+    /// <summary>
+    /// Lists what stands there, in the area as it is now, with what she has dug and opened. What lies flat is drawn right away, because it
+    /// covers only the ground.
+    /// </summary>
+    private void ListThings(Frame frame, Area asItIs, TileRange range)
     {
         for (int column = range.FirstColumn; column <= range.LastColumn; column++)
         {
             for (int row = range.FirstRow; row <= range.LastRow; row++)
             {
-                if (area.GetMark(column, row) is not string mark)
+                if (asItIs.GetShownMark(column, row) is not string mark)
                 {
                     continue;
                 }

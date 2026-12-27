@@ -17,7 +17,9 @@ internal sealed class GroundLayout
 
         foreach (TileMark mark in area.Map.Marks)
         {
-            grounds[mark.Column, mark.Row] = marks.Contains(mark.Name) ? mark.Name : FindGroundAround(mark, marks);
+            // The area knows better than the map what a mark of its own stands for.
+            string name = area.GetMark(mark.Column, mark.Row)!;
+            grounds[mark.Column, mark.Row] = marks.Contains(name) ? name : FindGroundAround(mark, marks);
         }
     }
 

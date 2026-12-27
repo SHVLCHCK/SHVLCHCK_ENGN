@@ -4,7 +4,7 @@
 
 </div>
 
-The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. She can talk to five villagers. The game saves by itself and can be continued. There is no real story yet, and there are no sounds.
+The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. She can talk to five villagers, open chests and gates, dig up things and follow two small quests. The game saves by itself and can be continued. There is no real story yet, and there are no sounds.
 
 [The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says what the game will be.
 
@@ -24,7 +24,10 @@ dotnet run --project games/DeepSett/src
 | Walk | Hold Shift as well | Push the stick only a little |
 | Swing the shovel | X or J | Left button |
 | Roll | Space or K | Bottom or right button |
-| Talk to somebody, or rest at a campfire | E | Top button |
+| Talk to somebody, open a chest or a gate, rest at a campfire, or dig | E | Top button |
+| Open or close the inventory and the quests | I (Escape closes too) | Back button |
+| Change between the inventory and the quests | Left and right arrow keys, or A and D | Left stick or direction buttons |
+| Eat what is selected in the inventory | E or Enter | Top or bottom button |
 | Read on, or give the selected answer | E, Enter or Space | Top button, bottom button |
 | Select an answer | Up and down arrow keys, or W and S | Left stick or direction buttons |
 | Pause | Escape or P | Start button |
@@ -70,6 +73,47 @@ Enemies stand still while she talks. She cannot talk while one is after her. Bes
 
 What they say now is only a first try. The real story comes later.
 
+## Items and quests
+
+She finds things in three ways. Press E, or the top button of a gamepad, when the game says that you can:
+
+- **Talk.** Somebody can give her something, or take it from her.
+- **Open** a chest. A gate only opens when she has its key.
+- **Dig** where the ground is soft, orange-brown clods, or where a heap of earth is in the way. She digs in front of her, and otherwise below her feet. A roll or a hit stops her before the hole is there.
+
+She cannot do any of this while an enemy is after her. Beside a villager, a chest and a campfire at once, she talks first, then opens, then rests.
+
+| Item | What it does |
+|---|---|
+| Keys and quest things, such as a bucket | Open a gate, or are wanted by somebody |
+| Honey cake | Eaten in the inventory, gives three hits back. It is not wasted when she has all of them |
+| Golden comb | While she carries it, she can take one more hit |
+
+**The inventory** opens with I, or the back button of a gamepad, and everything stands still while it is open. A long list scrolls. Its second page shows the main quest and the side quest, each with the next thing to do. A quest does not mind in which order you do things.
+
+**Whatever she found since the last save is lost** when you quit or she is beaten, and can be found again in the same place. So nothing is ever gone for good. Rest at a campfire to keep it.
+
+### The test quests
+
+They are short, and only there to try everything out. The real story comes later.
+
+**Water for the baker:**
+
+1. Talk to the baker, who stands right of the house with the blue roof, at the top of the village.
+2. Talk to the smith, who stands left of the blue house. You get a key.
+3. South of the smith is a small fenced field with a chest in it. Stand at its gate, on the right side of the fence, and press E to open it. Then open the chest, which has a bucket.
+4. Take the bucket back to the baker.
+
+**The golden comb:**
+
+1. Talk to the grandmother twice. She stands left of the fenced field, near the left edge of the village.
+2. Walk to the forest, along the path at the right edge of the village.
+3. Go to the south-west corner of the forest. A heap of earth lies in the only way into a small hollow. Stand beside it, face it and dig. Boars are near, so beat them first.
+4. Dig the soft ground in the hollow until the comb shows. There is a chest too.
+5. Bring the comb to the grandmother.
+
+There is also a honey cake buried in the soft ground at the bottom right of the village.
+
 ## Saved games
 
 The game saves by itself, in one of three slots:
@@ -80,7 +124,7 @@ The game saves by itself, in one of three slots:
 
 **To rest,** go close to a campfire and press E, or the top button of a gamepad. She gets all hits back. She cannot rest while an enemy is after her.
 
-**What is saved:** where she is and where she looks, how many hits she has left, whom she has beaten, what was said and in which areas she has been. The files also have room for places where she dug and things that she opened, which later versions will use.
+**What is saved:** where she is and where she looks, how many hits she has left, whom she has beaten, what she carries, what she has dug and opened, what was said and in which areas she has been.
 
 **When you quit or go to the title screen,** everything since the last save is lost. The same happens when she is beaten, but then she gets all hits back.
 
@@ -96,7 +140,7 @@ The game begins in the village. The path at its right edge leads to the forest. 
 
 | Area | What to see there |
 |---|---|
-| Village | Houses, a well, beehives, fences, a pond and two fields. A beekeeper, a baker, a smith, a child and a grandmother turn to her when she comes near, and she can [talk](#talking) to them. The baker is between the two houses at the top, and the beekeeper at the beehives on the right. No enemies |
+| Village | Houses, a well, beehives, fences, a pond and two fields. A beekeeper, a baker, a smith, a child and a grandmother turn to her when she comes near, and she can [talk](#talking) to them. The smith stands left of the house with the blue roof, the baker right of it, and the beekeeper at the beehives on the right. No enemies |
 | Forest | Old and young trees, a pond, cliffs, logs and mushrooms, with rats, boars and toads |
 | Burrow | Dark earth, pillars, roots, bones and glowing mushrooms, with more enemies closer together |
 | Test area | The first area, for trying out how she walks and fights |
@@ -108,7 +152,9 @@ A small honeyguide sits in each of the first three. When she comes near, it flie
 | Walls, houses, trees and all other tall things | They stop her. She can walk behind them, and they cover her |
 | Paths, flowers, mushrooms, ferns and bones | Nothing. She walks over them |
 | Water | Stops her |
-| Soft ground, orange-brown clods that look the same everywhere | Nothing yet. Later she can dig there |
+| Soft ground, orange-brown clods that look the same everywhere | She can dig there. A hole stays |
+| Heaps of earth | Stop her until she digs them away |
+| Chests and gates | Stop her. An opened gate can be walked through |
 
 ## The test area
 
@@ -190,7 +236,16 @@ Press F7. The large picture shows one movement from one side, and the four small
 | F5 | Read the pictures again |
 | F7 | Back to the game |
 
-The marks on the ground move back below her as she goes, so you can see that no foot slides. Digging shows only here until she can dig.
+The marks on the ground move back below her as she goes, so you can see that no foot slides.
+
+## Change items and quests
+
+- [`items.json`](../src/data/items.json) has every item. Its `kind` is `key`, `quest`, `food` (with `heals`) or `comb`. `gifts` says which fact of a conversation gives an item, and `taken` which one takes it away.
+- [`quests.json`](../src/data/quests.json) has the main and the side quest. Each step is done when its facts are set. The page shows the first step that is not done.
+- **An area says where things are.** Give a character of the legend a `mark` with a name of your own, put it on one tile, and name it in `chests`, `doors` or `buried` with the item. The legend's `shape` is `solid` for a chest or a gate, and `empty` for buried things. A heap of earth has the mark `earth-heap`.
+- [`finding.json`](../src/data/finding.json) says how near she must be to open something and how long digging takes, and [`inventory.json`](../src/data/inventory.json) how the screen looks and what it says.
+
+The game checks all of this before it starts, and says the file, line and column of a mistake: an item that nobody can get, a fact that nothing sets, or words that do not fit.
 
 ## Change an area
 
@@ -246,7 +301,7 @@ Each villager has a file in [`conversations`](../src/data/conversations). This i
 - **`beginnings`** says where the conversation begins. The first one whose facts are right counts. The last one asks for nothing.
 - **`parts`** have names of your own, with lowercase letters, digits and hyphens. After the last line, `goTo` names the next part, or `end` to stop talking.
 - **For answers,** write `choices` in place of `goTo`: one to three, such as `{ "text": "I have to go.", "goTo": "end" }`. At least one must always be possible.
-- **A fact** is a name that the game remembers. `sets` in a part sets it. `needs` in a beginning or an answer asks for it, and `unless` closes the way once it is set. The game itself sets `visited-village`, `visited-forest` and so on, for each area where she has been.
+- **A fact** is a name that the game remembers. `sets` in a part sets it. `needs` in a beginning or an answer asks for it, and `unless` closes the way once it is set. The game itself sets `visited-village`, `visited-forest` and so on, for each area where she has been, and `found-` with the name of an item when she first gets it.
 - **When something is wrong,** the game says in which file, line and column: an answer that leads nowhere, a part that nobody ever hears, a conversation that never ends, a fact that nothing sets, or a letter that the font cannot draw. It only has the letters, digits and signs of an English keyboard.
 
 Who says what, how close she must be, how the box looks and how fast the words appear is in [`talk.json`](../src/data/talk.json). `lettersPerSecond` is 45 now. Try 25 to 80.
@@ -303,6 +358,8 @@ Run the program after a change, as above, and press F5.
 | `src/Traveling` | Exits, the fade between two areas and the search for exits that lead nowhere. It moves into the engine too |
 | `src/Saving` | What a saved game contains, and the slots. It moves into the engine too |
 | `src/Talking` | Conversations, the box with the words, and the search for mistakes in them. It moves into the engine too |
+| `src/Items` | What she carries, the inventory, the quest page and their checks |
+| `src/Listing` | A list that can be longer than the screen. It moves into the engine too |
 | `src/Playthrough.cs` | One game from beginning to end: what of this game is saved and how it goes on |
 | `src/Fighting` | The rules of a fight. They know nothing about keys and pictures, and list what happened in each step |
 | `src/Animating` | Which picture of her, the enemies, the villagers and the bird shows. It only watches what they do |
@@ -312,4 +369,4 @@ Run the program after a change, as above, and press F5.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled) and [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled).
+The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled) [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled) and [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled).

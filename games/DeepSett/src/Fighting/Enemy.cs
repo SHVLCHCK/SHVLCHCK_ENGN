@@ -86,6 +86,19 @@ internal abstract class Enemy
     /// <summary>Gets how much of the attack is over, from 0 to 1, or null when nobody can know when it ends. Only the pictures use it.</summary>
     public virtual float? AttackProgress => null;
 
+    /// <summary>Gets how many tiles a place is from where it lives, on the way around the walls.</summary>
+    public int CountTilesHome(Vector2 feet)
+    {
+        return wayHome.CountTilesLeft(feet);
+    }
+
+    /// <summary>Finds its ways again, after something that was in the way is gone.</summary>
+    public void CountWaysAgain()
+    {
+        wayToHero.CountAgain();
+        wayHome.CountAgain();
+    }
+
     /// <summary>Gets how many steps are left until the attack, or null when it does not warn.</summary>
     public int? StepsUntilAttack => State == EnemyState.Warning ? stepsLeft : null;
 

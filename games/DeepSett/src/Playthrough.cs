@@ -1,5 +1,7 @@
 using System.Numerics;
+using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Fighting;
+using Shvlchck.Games.DeepSett.Items;
 using Shvlchck.Games.DeepSett.Saving;
 using Shvlchck.Games.DeepSett.Walking;
 
@@ -50,17 +52,23 @@ internal sealed class Playthrough
 
     /// <summary>Lists the facts that the game itself sets. Conversations set all others.</summary>
     /// <param name="areaFileNames">The files of all areas.</param>
-    public static IEnumerable<string> ListOwnFacts(IEnumerable<string> areaFileNames)
+    /// <param name="itemIds">The names of all items that she can get.</param>
+    public static IEnumerable<string> ListOwnFacts(IEnumerable<string> areaFileNames, IEnumerable<string> itemIds)
     {
-        return areaFileNames.Select(GetVisitedFact);
+        return areaFileNames.Select(GetVisitedFact).Concat(itemIds.Select(Inventory.GetFoundFact));
     }
 
-    /// <summary>Remembers that she was in an area, whom she has beaten there, and how many hits she has left.</summary>
+    /// <summary>
+    /// Remembers that she was in an area, whom she has beaten there, what she has dug and opened, and how many hits she has left.
+    /// </summary>
     public void Remember(string areaFileName, AreaRun run)
     {
         Memory.AddFact(GetVisitedFact(areaFileName));
         Memory.SetNumber(HitsLeft, run.Hero.HitsLeft);
         Memory.SetTiles(areaFileName, Beaten, run.Enemies.ListBeatenHomes());
+        // Nothing that was once dug or opened is forgotten.
+        Memory.SetTiles(areaFileName, Dug, [.. Memory.GetTiles(areaFileName, Dug).Union(run.Area.ListDug())]);
+        Memory.SetTiles(areaFileName, Opened, [.. Memory.GetTiles(areaFileName, Opened).Union(run.Area.ListOpened())]);
     }
 
     /// <summary>Saves the game as it is now.</summary>
@@ -78,12 +86,18 @@ internal sealed class Playthrough
     }
 
     /// <summary>Finds how she comes to a place of an area.</summary>
-    public AreaBeginning Arrive(string areaFileName, AreaPlace place)
+    /// <param name="areaFileName">The file of the area.</param>
+    /// <param name="place">Where she arrives.</param>
+    /// <param name="items">Everything that she can carry, because some of it lets her take more hits.</param>
+    public AreaBeginning Arrive(string areaFileName, AreaPlace place, ItemsFile items)
     {
         return new AreaBeginning(place.Feet, place.Facing)
         {
             HitsLeft = Memory.GetNumber(HitsLeft),
             BeatenHomes = Memory.GetTiles(areaFileName, Beaten),
+            DugTiles = Memory.GetTiles(areaFileName, Dug),
+            OpenedTiles = Memory.GetTiles(areaFileName, Opened),
+            ExtraHits = new Inventory(items, Memory).ExtraHits,
         };
     }
 
@@ -95,9 +109,13 @@ internal sealed class Playthrough
     /// <param name="area">The area.</param>
     /// <param name="walk">Her box, which must have room.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
-    public AreaBeginning Continue(string areaFileName, Area area, WalkFeel walk, int stepsPerSecond)
+    /// <param name="items">Everything that she can carry.</param>
+    public AreaBeginning Continue(string areaFileName, Area area, WalkFeel walk, int stepsPerSecond, ItemsFile items)
     {
-        return Arrive(areaFileName, FindSavedPlace(areaFileName, area, walk, stepsPerSecond) ?? area.Places[AreaMark.Start]);
+        // She can stand where a door was opened or a heap dug away.
+        Area asSaved = area.Copy(Memory.GetTiles(areaFileName, Dug), Memory.GetTiles(areaFileName, Opened));
+        AreaPlace place = FindSavedPlace(areaFileName, asSaved, walk, stepsPerSecond) ?? area.Places[AreaMark.Start];
+        return Arrive(areaFileName, place, items);
     }
 
     private AreaPlace? FindSavedPlace(string areaFileName, Area area, WalkFeel walk, int stepsPerSecond)

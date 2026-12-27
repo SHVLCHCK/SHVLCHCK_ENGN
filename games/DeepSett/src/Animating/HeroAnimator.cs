@@ -12,7 +12,7 @@ namespace Shvlchck.Games.DeepSett.Animating;
 /// <remarks>
 /// While she goes, the pictures follow the distance and not the time. A foot on the ground then stays where it is at every speed,
 /// also while she speeds up, slows down or slides along a wall.<br/>
-/// The pictures of a swing and a roll follow the rules, whatever times the data files give them. So the streak of the blade shows
+/// The pictures of a swing, a roll and digging follow the rules, whatever times the data files give them. So the streak of the blade shows
 /// exactly while the blade hits.
 /// </remarks>
 internal sealed class HeroAnimator
@@ -146,6 +146,7 @@ internal sealed class HeroAnimator
             { Action: HeroAction.Swing, Part: ActionPart.Before } => FindBetween(null, HeroMotion.SwingMoment),
             { Action: HeroAction.Swing, Part: ActionPart.Main } => FindBetween(HeroMotion.SwingMoment, HeroMotion.SwingOverMoment),
             { Action: HeroAction.Roll } => FindBetween(null, HeroMotion.FootDownMoment),
+            { Action: HeroAction.Dig, Part: ActionPart.Before } => FindBetween(null, HeroMotion.ThrowMoment),
             _ => null,
         };
 

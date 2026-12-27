@@ -27,6 +27,20 @@ internal static class AreaMark
     /// <summary>A thing beside which she can rest.</summary>
     public const string Campfire = "campfire";
 
+    /// <summary>A heap of loose earth that is in the way. A shovel can dig it away.</summary>
+    public const string EarthHeap = "earth-heap";
+
+    /// <summary>What shows where she has dug.</summary>
+    public const string Hole = "hole";
+
+    /// <summary>A chest that has something in it, and how it shows when it is open.</summary>
+    public const string Chest = "chest";
+    public const string OpenChest = "chest-open";
+
+    /// <summary>A door that needs an item, and how it shows when it is open.</summary>
+    public const string Door = "door";
+    public const string OpenDoor = "door-open";
+
     /// <summary>Gets the marks of the tiles where an enemy lives.</summary>
     public static FrozenDictionary<string, EnemyKind> Enemies { get; } = new Dictionary<string, EnemyKind>
     {

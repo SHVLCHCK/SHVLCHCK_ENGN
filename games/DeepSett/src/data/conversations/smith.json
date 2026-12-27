@@ -2,15 +2,16 @@
   "$schema": "../../schemas/conversation.schema.json",
   "formatVersion": 1,
   "beginnings": [
-    { "needs": ["met-the-smith"], "goTo": "again" },
+    { "needs": ["smith-gave-the-key"], "goTo": "again" },
     { "goTo": "hello" }
   ],
   "parts": {
     "hello": {
-      "sets": ["met-the-smith"],
+      "sets": ["met-the-smith", "smith-gave-the-key"],
       "lines": [
         { "who": "Smith", "says": "Let me see that shovel. Hm. Good iron." },
-        { "who": "Smith", "says": "Swing it at whatever comes too close. And when something rushes at you, roll away." }
+        { "who": "Smith", "says": "Swing it at whatever comes too close. And when something rushes at you, roll away." },
+        { "who": "Smith", "says": "Take this key. It opens the gate of the old field. There is a bucket in the chest there, and I think somebody needs one." }
       ],
       "goTo": "end"
     },

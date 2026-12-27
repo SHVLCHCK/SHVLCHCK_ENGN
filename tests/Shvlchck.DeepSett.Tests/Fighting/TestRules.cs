@@ -49,6 +49,9 @@ internal static class TestRules
     {
         using GameData data = GameData.OpenFolder(TestData.Folder);
         return new RunRules(
-            data.Read(WalkFile.FileName, WalkFile.Format), data.Read(FightFile.FileName, FightFile.Format), EnemiesFile.Read(data));
+            data.Read(WalkFile.FileName, WalkFile.Format),
+            data.Read(FightFile.FileName, FightFile.Format),
+            EnemiesFile.Read(data),
+            data.Read(FindingRules.FileName, FindingRules.Format));
     }
 }

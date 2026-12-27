@@ -6,6 +6,7 @@ using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Drawing;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
+using Shvlchck.Games.DeepSett.Items;
 using Shvlchck.Games.DeepSett.Saving;
 using Shvlchck.Games.DeepSett.Talking;
 using Shvlchck.Games.DeepSett.Traveling;
@@ -38,6 +39,9 @@ internal sealed class DeepSettGame : Game
     /// <summary>The conversation, while she talks to somebody.</summary>
     private TalkBox? talk;
 
+    /// <summary>The inventory, while it is open.</summary>
+    private InventoryScreen? inventoryScreen;
+
     /// <summary>Whether anything could move in the last step. Behind a menu everything stands still, and for a moment after a blow.</summary>
     private bool isMoving;
 
@@ -67,6 +71,9 @@ internal sealed class DeepSettGame : Game
     public Playthrough? Playthrough { get; private set; }
 
     public Area Area => files.Area;
+
+    /// <summary>Gets what she carries, or null on the title screen.</summary>
+    public Inventory? Inventory => Playthrough is null ? null : new Inventory(files.Pictures.Items, Playthrough.Memory);
 
     /// <summary>Gets the hero and the enemies in the area.</summary>
     public AreaRun Run { get; private set; }
@@ -137,7 +144,7 @@ internal sealed class DeepSettGame : Game
         {
             loaded.Texts.DrawLines(frame, loaded.AnimationScreen.GetTitle(AnimationScreen), files.Look.AnimationScreen.Help);
         }
-        else if (Flow.Menu is null && talk is null)
+        else if (Flow.Menu is null && talk is null && inventoryScreen is null)
         {
             DrawWordsOfGame(frame, loaded.Texts);
         }
@@ -153,9 +160,17 @@ internal sealed class DeepSettGame : Game
         {
             texts.DrawLines(frame, files.Look.Texts.CanTalk);
         }
+        else if (Run.CanOpen is not null)
+        {
+            texts.DrawLines(frame, files.Look.Texts.CanOpen);
+        }
         else if (Run.CanRest)
         {
             texts.DrawLines(frame, files.Look.Texts.CanRest);
+        }
+        else if (Run.CanDig is not null)
+        {
+            texts.DrawLines(frame, files.Look.Texts.CanDig);
         }
         else if (Run.AreAllBeaten)
         {
@@ -197,8 +212,16 @@ internal sealed class DeepSettGame : Game
         }
         else
         {
-            DrawBeatenShade(frame, loaded.Rectangles);
-            loaded.Hits.Draw(frame, Hero, files.Rules.Fight.MostHits);
+            if (inventoryScreen is null)
+            {
+                DrawBeatenShade(frame, loaded.Rectangles);
+            }
+            else
+            {
+                loaded.Inventory.Draw(frame, inventoryScreen, HasFact);
+            }
+
+            loaded.Hits.Draw(frame, Hero);
         }
     }
 
@@ -263,6 +286,13 @@ internal sealed class DeepSettGame : Game
         FightReport.Add(state, Run);
         state.Add("isTalking", talk is not null);
         talk?.ReportState(state.AddGroup("talk"));
+        state.Add("isInventoryOpen", inventoryScreen is not null);
+        inventoryScreen?.ReportState(state.AddGroup("inventory"));
+        state.AddList("items", Inventory?.ListHeld() ?? [], (group, held) =>
+        {
+            group.Add("item", held.Id);
+            group.Add("count", held.Count);
+        });
         state.AddList("facts", Playthrough?.Memory.Facts ?? [], (group, fact) => group.Add("name", fact));
         state.Add("playerFileProblem", playerFiles.Problem);
         state.Add("saveProblem", slots.Problem);
@@ -271,6 +301,13 @@ internal sealed class DeepSettGame : Game
 
     private void Play(InputState input)
     {
+        if (inventoryScreen is not null)
+        {
+            isMoving = false;
+            UseInventory(inventoryScreen, input);
+            return;
+        }
+
         bool wasFullScreen = Flow.Settings.Current.IsFullScreen;
         isMoving = Flow.Step(MenuInput.Read(input));
         FollowMenus(GetDevices().Window, wasFullScreen);
@@ -286,6 +323,12 @@ internal sealed class DeepSettGame : Game
         {
             isMoving = false;
             GoOnTalking(talk, input);
+        }
+
+        if (isMoving && input.WasPressed("inventory") && CanOpenInventory())
+        {
+            isMoving = false;
+            inventoryScreen = new InventoryScreen(Inventory!, files.Inventory.List.VisibleLines);
         }
 
         if (isMoving)
@@ -316,6 +359,16 @@ internal sealed class DeepSettGame : Game
             Save();
         }
 
+        if (Run.Found is string found)
+        {
+            Give(found);
+        }
+
+        if (Run.FoundItLocked)
+        {
+            ShowNotice(files.Look.Texts.Locked);
+        }
+
         if (Run.TalksTo is VillagerPlace villager)
         {
             talk = BeginTalk(villager);
@@ -334,9 +387,92 @@ internal sealed class DeepSettGame : Game
     {
         Conversation conversation = new(
             files.Conversations[villager.Mark],
-            fact => Playthrough?.Memory.HasFact(fact) ?? false,
-            fact => Playthrough?.Memory.AddFact(fact));
+            HasFact,
+            SetFact);
         return new TalkBox(conversation, files.Talk.Box, GetPainters().TalkFont, stepsPerSecond);
+    }
+
+    private bool HasFact(string fact)
+    {
+        return Playthrough?.Memory.HasFact(fact) ?? false;
+    }
+
+    /// <summary>Sets a fact that a conversation sets. When it is new, items can change hands.</summary>
+    private void SetFact(string fact)
+    {
+        if (Playthrough is null || Playthrough.Memory.HasFact(fact))
+        {
+            return;
+        }
+
+        Playthrough.Memory.AddFact(fact);
+
+        if (files.Pictures.Items.Taken?.GetValueOrDefault(fact) is string taken)
+        {
+            Inventory!.RemoveAll(taken);
+        }
+
+        if (files.Pictures.Items.Gifts?.GetValueOrDefault(fact) is string gift)
+        {
+            Give(gift);
+        }
+    }
+
+    private void Give(string id)
+    {
+        if (Inventory?.Add(id) != true)
+        {
+            return;
+        }
+
+        ItemEntry item = files.Pictures.Items.Items[id];
+
+        if (item.Kind == ItemKind.Comb)
+        {
+            Hero.AddExtraHit();
+        }
+
+        ShowNotice(files.Look.Texts.Found.Replace("{item}", item.Name, StringComparison.Ordinal));
+    }
+
+    /// <summary>It opens only while she is up and about, and not while the picture changes.</summary>
+    private bool CanOpenInventory()
+    {
+        return Playthrough is not null && journey is null && talk is null && Hero.Action != HeroAction.Beaten;
+    }
+
+    /// <summary>Everything stands still while the inventory is open.</summary>
+    private void UseInventory(InventoryScreen screen, InputState input)
+    {
+        HeldItem? used = screen.Step(new InventoryInput(
+            input.WasPressed("menu-up"),
+            input.WasPressed("menu-down"),
+            input.WasPressed("menu-left") || input.WasPressed("menu-right"),
+            input.WasPressed("menu-select") || input.WasPressed("use"),
+            input.WasPressed("inventory") || input.WasPressed("menu-back") || input.WasPressed("pause")));
+
+        if (used is HeldItem { Item.Heals: int hits } food)
+        {
+            Eat(screen, food.Id, hits);
+        }
+
+        if (screen.IsOver)
+        {
+            inventoryScreen = null;
+        }
+    }
+
+    private void Eat(InventoryScreen screen, string id, int hits)
+    {
+        if (!Hero.Heal(hits))
+        {
+            screen.Message = files.Inventory.Texts.NotHungry;
+            return;
+        }
+
+        Inventory!.RemoveOne(id);
+        screen.Refresh();
+        screen.Message = files.Inventory.Texts.Ate;
     }
 
     /// <summary>Goes on with the conversation. The enemies stand still meanwhile, so that nobody has to hurry with reading.</summary>
@@ -373,7 +509,7 @@ internal sealed class DeepSettGame : Game
             GoToArea(current.Exit.LeadsTo, () =>
             {
                 AreaPlace place = Area.Places[current.Exit.Place];
-                StartRun(Playthrough?.Arrive(files.AreaFileName, place) ?? new AreaBeginning(place.Feet, place.Facing));
+                StartRun(Playthrough?.Arrive(files.AreaFileName, place, files.Pictures.Items) ?? new AreaBeginning(place.Feet, place.Facing));
                 ShowNotice(Area.Name);
                 Save();
             });
@@ -458,7 +594,7 @@ internal sealed class DeepSettGame : Game
         if (input.WasPressed("start-again"))
         {
             journey = null;
-            StartRun();
+            StartRun(KeepWhatSheHasDone(AreaBeginning.AtStartOf(Area)));
         }
 
         if (input.WasPressed("next-area"))
@@ -473,6 +609,7 @@ internal sealed class DeepSettGame : Game
         {
             Playthrough = null;
             journey = null;
+            inventoryScreen = null;
             StartRun();
         }
 
@@ -510,12 +647,12 @@ internal sealed class DeepSettGame : Game
 
             if (!choice.IsNew)
             {
-                StartRun(chosen.Continue(files.AreaFileName, Area, files.Rules.Walk, stepsPerSecond));
+                StartRun(chosen.Continue(files.AreaFileName, Area, files.Rules.Walk, stepsPerSecond, files.Pictures.Items));
                 return;
             }
 
             // Behind the title screen, the area is already as it is at first. Making it again would only use up random numbers.
-            if (Run.Area != Area || Run.Events.StepCount > 0)
+            if (Run.Source != Area || Run.Events.StepCount > 0)
             {
                 StartRun();
             }
@@ -535,7 +672,7 @@ internal sealed class DeepSettGame : Game
         UseFiles(files.AreaFileName, () =>
         {
             journey = null;
-            StartRun(new AreaBeginning(Hero.Feet, Hero.Walker.Facing));
+            StartRun(KeepWhatSheHasDone(new AreaBeginning(Hero.Feet, Hero.Walker.Facing)));
             Run.ReturnsTo = AreaBeginning.AtStartOf(Area);
 
             if (!Hero.Walker.HasRoom)
@@ -546,6 +683,12 @@ internal sealed class DeepSettGame : Game
 
             ShowNotice(files.Look.Texts.DataWasReadAgain);
         });
+    }
+
+    /// <summary>Makes a new start of the same area keep what she has dug, opened and found, for the keys of whoever makes the game.</summary>
+    private AreaBeginning KeepWhatSheHasDone(AreaBeginning beginning)
+    {
+        return beginning with { DugTiles = Run.Area.ListDug(), OpenedTiles = Run.Area.ListOpened(), ExtraHits = Hero.ExtraHits };
     }
 
     /// <summary>Goes to the area that comes next in the list, to look at it.</summary>
@@ -612,8 +755,9 @@ internal sealed class DeepSettGame : Game
     [MemberNotNull(nameof(Run), nameof(Animator), nameof(AreaAnimator), nameof(camera), nameof(exits))]
     private void StartRun(AreaBeginning? beginning = null)
     {
-        Run = new AreaRun(Area, files.Rules, random, stepsPerSecond, beginning);
+        Run = new AreaRun(Area, files.Rules, random, stepsPerSecond, beginning) { HasItem = id => Inventory?.Has(id) ?? false };
         talk = null;
+        inventoryScreen = null;
         CreateAnimators();
         exits = CreateExitWatcher();
         Camera view = new() { ViewHeight = files.Look.View.TilesHigh, MinimumViewWidth = files.Look.View.TilesWide };
@@ -643,6 +787,7 @@ internal sealed class DeepSettGame : Game
         Font textFont = LoadFont(from.Look.Texts.Font, files.Look.Texts.Font, painters?.TextFont, loaded.Graphics);
         Font menuFont = LoadFont(from.Menus.Style.Font, files.Menus.Style.Font, painters?.MenuFont, loaded.Graphics);
         Font talkFont = LoadFont(from.Talk.Box.Font, files.Talk.Box.Font, painters?.TalkFont, loaded.Graphics);
+        Font inventoryFont = LoadFont(from.Inventory.Font, files.Inventory.Font, painters?.InventoryFont, loaded.Graphics);
 
         HeroPicture hero = new(from.HeroAnimations, from.Look.HeroShadow, pixelsPerTile, loaded.Graphics);
         FighterPainter fighters = new(
@@ -660,9 +805,11 @@ internal sealed class DeepSettGame : Game
             new TextPainter(from.Look.Texts, from.Look.View, textFont, loaded.PlainSquare),
             new MenuPainter(from.Menus.Style, menuFont, loaded.Graphics),
             new TalkBoxPainter(from.Talk.Box, talkFont, loaded.PlainSquare),
+            new InventoryPainter(from.Inventory, from.Quests, inventoryFont, loaded.PlainSquare),
             textFont,
             menuFont,
-            talkFont);
+            talkFont,
+            inventoryFont);
     }
 
     private Font LoadFont(string name, string loadedName, Font? loadedFont, GraphicsDevice graphics)
@@ -700,9 +847,11 @@ internal sealed class DeepSettGame : Game
         TextPainter Texts,
         MenuPainter Menus,
         TalkBoxPainter Talk,
+        InventoryPainter Inventory,
         Font TextFont,
         Font MenuFont,
-        Font TalkFont)
+        Font TalkFont,
+        Font InventoryFont)
     {
         /// <summary>Frees the pictures. The fonts stay, because the next painters can use them too.</summary>
         public void DisposePictures()

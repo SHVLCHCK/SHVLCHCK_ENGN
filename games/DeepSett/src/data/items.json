@@ -1,0 +1,17 @@
+{
+  "$schema": "../schemas/items.schema.json",
+  "formatVersion": 1,
+  "items": {
+    "gate-key": { "kind": "key", "name": "Gate key", "about": "A heavy iron key from the smith. It fits the gate of the old field." },
+    "bucket": { "kind": "quest", "name": "Bucket", "about": "A good wooden bucket. Somebody's well could use it." },
+    "honey-cake": { "kind": "food", "name": "Honey cake", "about": "Sweet and soft. Eating one gives you three hits back.", "heals": 3 },
+    "golden-comb": { "kind": "comb", "name": "Golden comb", "about": "While you carry it, you can take one more hit." }
+  },
+  "gifts": {
+    "smith-gave-the-key": "gate-key",
+    "baker-has-the-bucket": "honey-cake"
+  },
+  "taken": {
+    "baker-has-the-bucket": "bucket"
+  }
+}

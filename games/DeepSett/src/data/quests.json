@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/quests.schema.json",
+  "formatVersion": 1,
+  "main": {
+    "name": "Water for the baker",
+    "steps": [
+      { "doneWith": ["met-the-baker"], "says": "Talk to the baker in the village. Something is wrong with the well." },
+      { "doneWith": ["found-gate-key"], "says": "Talk to the smith, who may have what the baker needs." },
+      { "doneWith": ["found-bucket"], "says": "Open the gate of the fenced field with the smith's key, and look in the chest." },
+      { "doneWith": ["baker-has-the-bucket"], "says": "Take the bucket to the baker." }
+    ],
+    "finished": "The baker can draw water again. This test quest is done."
+  },
+  "side": {
+    "name": "The golden comb",
+    "startsWith": ["grandmother-misses-the-comb"],
+    "steps": [
+      {
+        "doneWith": ["found-golden-comb"],
+        "says": "Go to the south-west corner of the forest. Dig through the heap of earth, then dig the soft ground behind it."
+      },
+      { "doneWith": ["grandmother-saw-the-comb"], "says": "Show the comb to grandmother." }
+    ],
+    "finished": "Grandmother wants you to keep the comb."
+  }
+}

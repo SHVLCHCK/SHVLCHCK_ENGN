@@ -39,6 +39,56 @@ internal sealed class TemporaryDataFolder : IDisposable
         File.WriteAllText(path, $"{start}\n{string.Join(",\n", rows.Select(row => $"\"{row}\""))}\n] }} }}");
     }
 
+    /// <summary>Writes a whole file of the data, in the place of the one that is there.</summary>
+    public void Write(string fileName, string content)
+    {
+        File.WriteAllText(Path.Combine(folder, fileName), content);
+    }
+
+    /// <summary>
+    /// Replaces the test area with one that has things to find. <c>C</c> is a chest, <c>G</c> a door, <c>K</c> soft ground with something
+    /// below it, <c>M</c> a heap of earth, <c>,</c> soft ground, <c>F</c> a campfire, <c>2</c> the baker and <c>r</c> a rat.
+    /// </summary>
+    /// <param name="inChest">The item in the chest, or null when the drawing has none.</param>
+    /// <param name="forDoor">The item that the door needs, or null when the drawing has no door.</param>
+    /// <param name="buried">The item below the ground at <c>K</c>, or null when the drawing has none.</param>
+    /// <param name="rows">The rows of the map.</param>
+    public void DrawFindingArea(string? inChest, string? forDoor, string? buried, params string[] rows)
+    {
+        string groups = string.Concat(
+            inChest is null ? "" : $"\"chests\": {{ \"test-chest\": \"{inChest}\" }},",
+            forDoor is null ? "" : $"\"doors\": {{ \"test-door\": \"{forDoor}\" }},",
+            buried is null ? "" : $"\"buried\": {{ \"test-buried\": \"{buried}\" }},");
+        Write(
+            Path.Combine("areas", "test-area.json"),
+            $$"""
+            {
+              "formatVersion": 1,
+              "name": "Finding",
+              "place": "forest",
+              {{groups}}
+              "map": {
+                "legend": {
+                  ".": { "shape": "empty" },
+                  "S": { "shape": "empty", "mark": "start" },
+                  "#": { "shape": "solid" },
+                  ",": { "shape": "empty", "mark": "soft-ground" },
+                  "C": { "shape": "solid", "mark": "test-chest" },
+                  "G": { "shape": "solid", "mark": "test-door" },
+                  "K": { "shape": "empty", "mark": "test-buried" },
+                  "M": { "shape": "solid", "mark": "earth-heap" },
+                  "F": { "shape": "solid", "mark": "campfire" },
+                  "2": { "shape": "solid", "mark": "baker" },
+                  "r": { "shape": "empty", "mark": "rat" }
+                },
+                "rows": [
+            {{string.Join(",\n", rows.Select(row => $"\"{row}\""))}}
+                ]
+              }
+            }
+            """);
+    }
+
     /// <summary>
     /// Makes a game with two areas. In both, <c>E</c> is the exit to the place <c>A</c> in the other one, and <c>F</c> is a campfire,
     /// <c>1</c> the beekeeper and <c>2</c> the baker. All other characters are those of the test area.

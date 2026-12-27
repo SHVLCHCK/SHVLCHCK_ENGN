@@ -85,7 +85,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Data and player files
 
 - [Deep Sett](../games/DeepSett/docs/manual.md#saved-games) stands still for about 0.2 seconds when the hero enters another area, and up to 0.5 the first time, because it reads all its files again. The picture is covered meanwhile.
-- While the hero of Deep Sett talks, the box covers the lower part of the picture. Somebody who stands near the lower edge of an area can be behind it. The conversations can be used with the keyboard and a gamepad, but not with the mouse.
+- While the hero of Deep Sett talks, the box covers the lower part of the picture. Somebody who stands near the lower edge of an area can be behind it. The conversations and the inventory can be used with the keyboard and a gamepad, but not with the mouse.
+- [Deep Sett](../games/DeepSett/docs/manual.md#items-and-quests) saves only on entering an area and at a campfire, so somebody who quits right after finding something has to find it again. Its gates are one tile wide and cannot be turned.
 - A game cannot list or delete the player's files, or read a very large file in parts.
 
 ## Menus
