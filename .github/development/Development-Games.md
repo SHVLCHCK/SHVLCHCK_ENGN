@@ -10,25 +10,25 @@
 
 - [26.12.1.0 Jukebox](#261210-jukebox)
 - [26.12.2.0 Spadeworks (Platformer)](#261220-spadeworks-platformer)
-- [25.12.3.0 Deep Sett (RPG)](#251230-deep-sett-rpg)
-- [25.12.4.0 Roadworks (Racing)](#251240-roadworks-racing)
+- [26.12.3.0 Deep Sett (RPG)](#261230-deep-sett-rpg)
+- [26.12.4.0 Roadworks (Racing)](#261240-roadworks-racing)
+- [26.12.5.0 Turned Earth (Strategy)](#261250-turned-earth-strategy)
+- [26.12.6.0 Call A Spade (Card)](#261260-call-a-spade-card)
 - [25.12.X.0 Sixteen/One](#2512x0-sixteenone)
 
 ## 26.12.1.0 Jukebox
 
 ## 26.12.2.0 Spadeworks (Platformer)
 
-## 25.12.3.0 Deep Sett (RPG)
+## 26.12.3.0 Deep Sett (RPG)
+
+## 26.12.4.0 Roadworks (Racing)
+
+## 26.12.5.0 Turned Earth (Strategy)
+
+## 26.12.6.0 Call A Spade (Card)
 
 
-
-
-
-
-
-
-
-## 25.12.4.0 Roadworks (Racing)
 
 ## 25.12.X.0 Sixteen/One
 
@@ -53,4 +53,3 @@
 - Lots of special effects?
 - Lots of things going on at the same time?
 
-Can we do something like Dragon's Lair?
