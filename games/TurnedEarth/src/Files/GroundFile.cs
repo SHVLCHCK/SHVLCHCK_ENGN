@@ -20,7 +20,7 @@ internal sealed record GroundFile
         Maximum = 100)]
     public required int HeapSteps { get; init; }
 
-    [DataValue("The kinds of ground by name. The maps of the battles use these names, and look.json has a color for each of them.")]
+    [DataValue("The kinds of ground by name. The maps of the battles use these names, and look.json has a picture for each of them.")]
     public required IReadOnlyDictionary<string, GroundEntry> Grounds { get; init; }
 }
 

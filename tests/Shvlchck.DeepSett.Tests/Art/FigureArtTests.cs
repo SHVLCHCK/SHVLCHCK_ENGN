@@ -1,12 +1,11 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
-using Shvlchck.Games.DeepSett.Art;
-using Shvlchck.Games.DeepSett.Art.Figures;
-using Shvlchck.Games.DeepSett.Art.Puppets;
 using Shvlchck.Graphics;
 using Shvlchck.PixelArt;
+using Shvlchck.PixelArt.Figures;
+using Shvlchck.PixelArt.Puppets;
 
 namespace Shvlchck.DeepSett.Tests.Art;
 

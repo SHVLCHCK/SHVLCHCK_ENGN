@@ -65,17 +65,6 @@ internal static class StateText
         }
     }
 
-    /// <summary>Gives the one word that stands over somebody, or null. When there are several, it is the worst one.</summary>
-    public static string? FindShortState(PieceState state, HudStates texts)
-    {
-        return state.IsDazed ? texts.DazedShort
-            : state.IsHeld ? texts.HeldShort
-            : state.IsStuck ? texts.StuckShort
-            : state.CameUnseen ? texts.CameUnseenShort
-            : state.StepsTaken > 0 ? texts.SlowedShort
-            : null;
-    }
-
     /// <summary>Describes the special of somebody, and whether it can be used now.</summary>
     public static string DescribeSpecial(SeenPiece piece, int round, HudStates texts)
     {

@@ -132,7 +132,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, three battles in plain shapes and no sound.
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, three battles and no sound. The mill and the burrow still look as by day.
+- People are two tiles tall. When two stand one above the other, the front one covers most of the other.
+- The hearts are small, and the hearts of somebody who stands behind others can lie on their heads.
+- Raiders appear on a hole without climbing out, and a ditch and its heap are there as soon as the digging begins.
+- The game takes a few seconds to start, because it loads the pictures of everybody at once.
 - Nobody has played it by hand yet, so it is not known whether choosing with the mouse is quick enough.
 - The view cannot be made larger or smaller while playing, because the engine has no mouse wheel. `camera.json` has the size.
 - It is a test for the engine, so its battles are balanced only roughly. In a quick look at 50 battles of each between two computers, the villagers won 82 of 100 in the orchard and in the burrow, and 94 in the mill. So the mill is probably too easy.

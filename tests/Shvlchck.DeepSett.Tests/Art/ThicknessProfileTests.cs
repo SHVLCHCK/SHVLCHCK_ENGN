@@ -1,6 +1,6 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
-using Shvlchck.Games.DeepSett.Art.Solids;
+using Shvlchck.PixelArt.Solids;
 
 namespace Shvlchck.DeepSett.Tests.Art;
 

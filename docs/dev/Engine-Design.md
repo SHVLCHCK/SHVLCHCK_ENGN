@@ -1582,7 +1582,7 @@ Step 38 drew the world of Deep Sett on 2026-12-26: a village, a forest and a bur
 - The three new areas are there to show the art. Step 43 builds the real ones.
 - `GameFiles` holds what belongs to one area, and `DeepSettGame.UseFiles` changes to another. That is where moving between areas can begin.
 - A villager is a mark on a solid tile, such as `baker`. Step 40 needs to give each one a conversation.
-- Digging has to change marks while the game runs. `GroundLayout` reads them when an area starts, so it has to look again at the dug tile and its neighbors.
+- Digging has to change marks while the game runs. `GroundLayout` reads them when an area starts, so it has to look again at the dug tile and its neighbors. (Since step 60 it is in `Shvlchck.TileMaps` and always looks anew.)
 
 csb looked at the pictures and likes them.
 
@@ -2665,8 +2665,8 @@ Conversations, saved games and scrolling lists are in the engine since step 46, 
 | A view that the player moves over the map | Game, a class of its own since step 54 | Step 63 |
 | A computer opponent that plans ahead, for any game with turns | Game, in `src/Planning` since step 56, without knowing what a rat or a badger is | Step 63 |
 | Playing many games without a window on several cores, saying how sure a share is, and the table of the results | Game, in `balance` since step 57 | Step 63, as a tool that no game carries |
-| Ground tiles that fit together at their edges, from Deep Sett | `GroundLayout` of Deep Sett, and now a second game needs it | Step 60 |
-| The programs that draw figures and landscapes, from Deep Sett | Deep Sett's `art` folder. What it shares with Spadework is in `tools/Shvlchck.PixelArt` already | Step 60, into `tools/Shvlchck.PixelArt`. No game carries them |
+| Ground tiles that fit together at their edges, from Deep Sett | `GroundLayout`, in `Shvlchck.TileMaps` since step 60 | Done in step 60 |
+| The programs that draw figures and landscapes, from Deep Sett | `tools/Shvlchck.PixelArt`, for Deep Sett and Turned Earth since step 60 | Done in step 60. No game carries them |
 | The rules, the people, the raiders, the badger, the battles, taking back moves, what each side remembers, the danger | Game | Stays, until a second game needs it |
 
 **By agreeing to the plan, csb agreed that later games will use the parts marked "Step 63".** Card games, board games and strategy games are on csb's list for the engine, and they need such an opponent.
@@ -2686,7 +2686,9 @@ The mouse is already there: `InputState.MousePosition`, clicks as actions, and `
 | `planning.json` | How important each question is for each raider and for each villager, how many plans and answers each level compares, after how many rounds everybody dares more, and the level at the start |
 | `watching.json` | How fast the player watches the turn of the computer |
 | `balance/data/fairness.json`, beside the game and not in it | The targets of the table above, and which battles measure them |
-| `pointing.json`, `camera.json`, `look.json`, `hud.json` | How choosing, moving the view, colors, the darkness of hidden areas, texts and buttons work |
+| `pointing.json`, `camera.json`, `hud.json` | How choosing, moving the view, texts and buttons work |
+| `look.json` | Which pictures belong to each ground, person and battle, the decorations of each battle, and how fast everybody goes in the picture |
+| `world/*.json`, `animations/*.json` | Where each picture is. The program in `art` writes them |
 | `conversations/`, `menus.json`, `music.json`, `sounds` | As in Deep Sett |
 
 What a strike or a special does is C#. The files hold only its numbers. `check` or the tests find a map without a way to the goal, a piece on a wall, a hole that nobody can fill, a special that does not exist, and a place where the badger could charge or come up without any ground that can be dug.
@@ -3044,6 +3046,44 @@ The orchard, the mill and the burrow can be played one after the other, on easy,
 The mill is still nearly always won, so it is probably too easy. It was not balanced further. csb's games say more.
 
 **Seen in the pictures:** in the burrow the villagers walk in a line through the narrow ways, and the computer's badger sometimes digs itself in on the same spot several times in a row. **Nobody has played the battles by hand.**
+
+### What step 60 settled
+
+All three battles are drawn in pixel art, still as by day. The rules, the recordings and the balance are the same.
+
+**What moved out of Deep Sett**
+
+- The program that draws people, animals and landscapes is in `tools/Shvlchck.PixelArt`. A game has a small `art` program that calls `GameArt.Save`, and its own text files.
+- `GroundLayout` is in `Shvlchck.TileMaps`. A game tells it the ground of each tile through `IGroundTiles`. It looks at the tiles anew each time, which a ditch needs.
+- All 33 files that Deep Sett's program writes are byte for byte the same.
+
+**How a movement and the rules fit together**
+
+- **The rules are always ahead.** A command is done at once, and `FigurePlaces` (where) and `FigureActs` (what) then show it. A new command, a skip or a click ends everything that still goes on.
+- **A blow lands at a moment of its animation.** Until then the other one stands still, keeps the hearts in the picture and is not pushed. Whoever is out is drawn until they are gone.
+- **Every blow is over within `secondsAfterBlow` of `watching.json`,** also one that flies three tiles. A test checks it with all movements.
+- **A sign such as "stuck" shows when the movement is over,** and somebody finished gets darker only then.
+- **Only what a side knows is drawn.** A test moves a raider in the dark and compares every pixel.
+- After a victory, the menu waits for the last movement, unless the player clicks.
+
+**What was chosen**
+
+- 32 pixels for a tile. People are 64 pixels tall, as in Deep Sett. The badger covers its four tiles, with red corners around them.
+- **Every mark has its own shape,** not only its own color, and a test compares them without colors. The signs over people are pictures instead of words, and a bubble over a hole shows who comes.
+- **Hidden areas** are light gray with slanted lines. Areas seen before are gray pictures with fine lines, as bright as before. Night will be dark and blue, so nobody can mistake them.
+- Trees are half transparent where they would cover somebody or a mark.
+- Going home is walking away and fading, and raiders run off.
+- The pictures of all battles are loaded once. Another battle only changes the map.
+
+**What looks poor**
+
+- People are two tiles tall, so somebody in front covers most of whoever stands behind. Hearts lie on heads there.
+- The ditch and the heap appear when the digging begins, and raiders do not climb out of their holes.
+- Hearts are small, and the rings below people are mostly hidden by them.
+- The great mound that leaves the orchard looks a little like an animal's head.
+- The game needs about 4 seconds to start in a debug build, most of it for reading pictures.
+
+**How it was checked:** the movements were looked at picture by picture without a window, and each battle as a whole. **csb has not seen it in motion yet.**
 
 ***
 
@@ -3763,8 +3803,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [57. Play thousands of battles](#step-57-play-thousands-of-battles) | Done | A table that says how fair the battles are | Opus 5.6 | high | boardgame.io |
 | [58. Bring in the badger](#step-58-bring-in-the-badger) | Done | A battle against the badger, in plain shapes | Opus 5.6 | high | |
 | [59. Build the three battles](#step-59-build-the-three-battles) | Done | Three battles to win, still in plain shapes | Sonnet 5.6 | medium | |
-| [60. Draw the battles](#step-60-draw-the-battles) | Next | Villagers, raiders and the badger in pixel art | Opus 5.6 | medium | |
-| [60b. Light the night](#step-60b-light-the-night) | Waiting | The mill by night with lanterns, and a mood for each battle | Opus 5.6 | high | Nez, three.js, godot |
+| [60. Draw the battles](#step-60-draw-the-battles) | Done | Villagers, raiders and the badger in pixel art | Opus 5.6 | medium | |
+| [60b. Light the night](#step-60b-light-the-night) | Next | The mill by night with lanterns, and a mood for each battle | Opus 5.6 | high | Nez, three.js, godot |
 | [60c. Share the particles](#step-60c-share-the-particles) | Waiting | Flying earth, dust, fireflies, and a badger that shakes the ground | Opus 5.6 | medium | Monogame-Extended, Nez |
 | [61. Add the story, menus and sounds](#step-61-add-the-story-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | |
 | [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Waiting | Music for planning, danger and the badger | Sonnet 5.6 | low | |
@@ -5251,6 +5291,8 @@ Draw for Turned Earth: the heroine, the smith, the beekeeper, the baker and the 
 Done when all three battles are completely drawn on Windows. The mill and the burrow still look as by day, and step 60b changes that. In your report, show enlarged pictures and one screen of each battle, say what looks poor, and ask csb to judge.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to judge. `dotnet run --project games/TurnedEarth/src` shows it, and [What step 60 settled](#what-step-60-settled) says what steps 60b to 63 have to know.
+
 ### Step 60b: Light the night
 
 **Model:** `claude-opus-5-6`, because it adds new passes and shaders to the engine's drawing · **Effort:** high, because every later 2D game will use it, and the pictures of all other games must stay the same
@@ -5261,6 +5303,8 @@ Do step 60b of the SHVLCHCK game engine: 2D lighting, glow and color moods, firs
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "2D lighting and screen effects", "Drawing 2D and 3D together", "Light and shadows", "Sky and haze", "Smooth edges", "Pixel art", "What step 60 settled" and "Rules for every step". The game is games/TurnedEarth. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\Graphics\PostProcessing\PostProcessors\SpriteLightPostProcessor.cs), D:\Repositories\SHVLCHCK_DEV\Extension\three.js (examples\jsm\postprocessing\UnrealBloomPass.js) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (servers\rendering\renderer_rd\shaders\canvas.glsl).
 
 Before you change anything, save pictures of every other game to compare with later. Then build in src/Shvlchck.Graphics what "2D lighting and screen effects" describes for this step: darkness with a color, lamps that add up, sprites and world texts that shine by themselves with or without a halo, color moods that can change into each other, dark corners and a flash of color. SceneRenderer and Canvas draw straight into the window's picture today, so a game that asks for effects gets a picture of its own in between, and all others keep today's way and shaders. A game can say which layers stay above the effects, and what is drawn on the screen is never changed. Something in front covers the glow of what is behind it. It works with pixel art, smooth edges, 3D shapes in the picture, the "run" command and HeadlessGame. Lamps need a flat camera, and say so in a clear error. Glow, moods, dark corners and flashes also work with a perspective camera, because the card game will need them. Light is soft and not in steps, as csb decided.
+
+`DrawLayer` in games/TurnedEarth/src/Drawing has the layers of the picture, from the ground to the signs above everything. `LookFile` knows a `light` of a thing: the lantern and the window each have a second picture with only the part that shines, `lantern-light` and `window-light`, which is drawn over the first one. The decorations of each battle are in look.json. The badger is known to both sides, so it is drawn in the dark on purpose.
 
 Then light Turned Earth: a golden late afternoon in the orchard, a blue night with lanterns and lit windows at the mill, a dark burrow with flickering lanterns, and a slow change of mood when a battle is won. Values are in data files that the development key reads again. Lamps are part of the picture and never of the rules. Night, areas seen before and hidden areas look clearly different. Marked tiles and the arrow lie below the people and shine by themselves without a halo, and hearts and previews are on layers above the effects. What is drawn comes only from what her side knows. Prepare one switch for calm effects that stops flickering and flashes. Step 61 adds it to the settings. Nothing flashes more than three times in one second.
 
@@ -5284,7 +5328,7 @@ Four games have a cloud of little pictures of their own: games/MarbleRun/src/Dra
 
 Add to Shvlchck.Graphics a view that shakes for a moment and calms down. It changes only what is seen: the mouse still finds the same place in the world, what is drawn on the screen stands still, and pixel art stays on whole pixels of the window.
 
-Use both in Turned Earth: earth that flies into the heap when she digs, dust from steps and from a charge, sparks when metal hits something solid, fireflies at the mill that glow, drifting dust in the light of the burrow, and a shake when the badger bursts up or gets stuck. Values are in data files. Effects never change a battle or make the player wait. They come only from what her side can see. The switch for calm effects stops the shaking and thins out what drifts.
+Use both in Turned Earth: earth that flies into the heap when she digs, dust from steps and from a charge, sparks when metal hits something solid, fireflies at the mill that glow, drifting dust in the light of the burrow, and a shake when the badger bursts up or gets stuck. `FigureActs` in games/TurnedEarth/src/Animating knows when a blow lands, when somebody starts to run and when the badger bursts up, and only for what her side sees. The heroine's `special` has the moments `special`, when the shovel enters the earth, and `throw`, when the earth flies. The ditch and the heap are there as soon as the digging begins. Show the heap when the earth lands, if that is simple. Values are in data files. Effects never change a battle or make the player wait. They come only from what her side can see. The switch for calm effects stops the shaking and thins out what drifts.
 
 Tests check that a battle is the same with and without effects, that nothing hidden raises dust, that the number of particles never goes above its limit, that they make no garbage, and that pointing at a tile during a shake finds the right one. Pictures and recordings of all other games are unchanged. 3D pictures of Roadworks can differ by 1 or 2 of 255 between two runs of the same code. Add a short tested example to the AI guide.
 
@@ -5300,7 +5344,7 @@ Do step 61 of the SHVLCHCK game engine: story, menus, sounds and finishing touch
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 59 settled", "What step 60b settled", "What step 60c settled", "Menus", "Sound and text" and "Rules for every step". The game is games/TurnedEarth.
 
-Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle, for somebody who never played Deep Sett, that a ditch stops it, that no blow counts before that, that a ditch has to be dug after it has announced something, and that it climbs out after only one turn of the villagers. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the orchard. Step 59 gave it "Go to the next battle" in that menu and "Next battle" after a victory, to try the three battles; replace the first with your choice of battle. A battle file already has a `goal` with the texts for winning. A level also changes who comes, so a saved battle keeps the level it was begun with. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. The pause menu changes the level since step 56, but the game forgets it when it closes, so save it. Add "calm effects" to the settings, which uses the switch of steps 60b and 60c. Sounds of digging, the charge and bursting up begin together with what is seen. Show the first use of each rule in the first battle in one short sentence.
+Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle, for somebody who never played Deep Sett, that a ditch stops it, that no blow counts before that, that a ditch has to be dug after it has announced something, and that it climbs out after only one turn of the villagers. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the orchard. Step 59 gave it "Go to the next battle" in that menu and "Next battle" after a victory, to try the three battles; replace the first with your choice of battle. A battle file already has a `goal` with the texts for winning. A level also changes who comes, so a saved battle keeps the level it was begun with. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. The pause menu changes the level since step 56, but the game forgets it when it closes, so save it. Add "calm effects" to the settings, which uses the switch of steps 60b and 60c. Sounds of digging, the charge and bursting up begin together with what is seen: `FigureActs` in src/Animating knows when each blow lands, and the animations have moments such as `foot-down`, `hit`, `special` and `throw`. Show the first use of each rule in the first battle in one short sentence.
 
 Save by itself which battles are won, and the whole battle at the start of each round, with a format number, so that somebody can quit and continue exactly there. Shvlchck.SavedGames holds facts, whole numbers and tiles, which is enough for the battles that are won. The battle itself needs a file of its own in PlayerFiles, also with the ditches and heaps, the closed holes, everything about the badger (what it has announced, its last deed, its cloud, how long it is stuck and whom it has called), what each side remembers, the SideNotes of the computer, and the state of the random numbers. A damaged file never stops the game. Make sounds with the "sounds" command for choosing, steps, each strike and special, digging, a dazed boar, being out, the badger's announcement, charge, bursting up, being stuck and its cloud, a new round, won and lost.
 
@@ -5332,7 +5376,7 @@ Do step 63 of the SHVLCHCK game engine: move what other games with turns can use
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" with "What step 56 settled", "Exporting a game" and "Rules for every step". The finished game is games/TurnedEarth. "What step 53 settled" shows how the last game did this. Ways, what can be seen from a tile (GridSight), clear straight lines (GridLine), choosing a tile and the view are in src/Grid, and the search of the computer player is in src/Planning. Both are free of the game already. What a side remembers (SideMemory, SideView) and DangerFinder know the rules and stay in the game. For ideas only, look at how others name such parts: D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding), D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM (MLEM\Pathfinding) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (core\math\a_star_grid_2d.h).
 
-csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The general half of the measuring program in games/TurnedEarth/balance moves too, as a tool beside the engine that no game carries: playing numbered games on several cores, saying how sure a share is, comparing two shares, and the table. csb wants it for a game that will be made for the public. The rules, the people, the badger, the battles, the test players and the questions about the battles stay in the game. Put the parts where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide, also for measuring. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, so nothing of them has to move. Look at their names once more together with the others.
+csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The general half of the measuring program in games/TurnedEarth/balance moves too, as a tool beside the engine that no game carries: playing numbered games on several cores, saying how sure a share is, comparing two shares, and the table. csb wants it for a game that will be made for the public. The rules, the people, the badger, the battles, the test players and the questions about the battles stay in the game. Put the parts where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide, also for measuring. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, and GroundLayout since step 60, so nothing of them has to move. Look at their names once more together with the others.
 
 Show that Turned Earth gives the same battles as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
 

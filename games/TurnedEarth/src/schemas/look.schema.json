@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "look",
-  "description": "The shapes and colors of the battles.",
+  "description": "Which pictures the battles use, and where.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -10,490 +10,268 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 4
-    },
-    "picture": {
-      "description": "The picture that holds the shapes. They are gray or white, and get their color here.",
-      "type": "string",
-      "x-dataFile": ".png"
-    },
-    "roundPart": {
-      "description": "Where the round shape is in the picture.",
-      "type": "object",
-      "properties": {
-        "x": {
-          "description": "How many pixels it is from the left side of the picture.",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 16384
-        },
-        "y": {
-          "description": "How many pixels it is from the top of the picture.",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 16384
-        },
-        "width": {
-          "description": "The width in pixels.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 16384
-        },
-        "height": {
-          "description": "The height in pixels.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 16384
-        }
-      },
-      "required": [
-        "x",
-        "y",
-        "width",
-        "height"
-      ],
-      "additionalProperties": false
-    },
-    "squarePart": {
-      "description": "Where the plain white square is in the picture.",
-      "type": "object",
-      "properties": {
-        "x": {
-          "description": "How many pixels it is from the left side of the picture.",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 16384
-        },
-        "y": {
-          "description": "How many pixels it is from the top of the picture.",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 16384
-        },
-        "width": {
-          "description": "The width in pixels.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 16384
-        },
-        "height": {
-          "description": "The height in pixels.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 16384
-        }
-      },
-      "required": [
-        "x",
-        "y",
-        "width",
-        "height"
-      ],
-      "additionalProperties": false
+      "const": 5
     },
     "background": {
-      "description": "The color around the map. It also shows between the tiles.",
+      "description": "The color around the map.",
       "type": "string",
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
       "format": "color-hex"
     },
-    "lineBetweenTiles": {
-      "description": "How wide the line between two tiles is, in tiles.",
+    "wallHeight": {
+      "description": "How high walls are, in tiles. Low walls hide less of who is behind them.",
+      "type": "number",
+      "minimum": 0.125,
+      "maximum": 1
+    },
+    "heightOnHeap": {
+      "description": "How much higher somebody stands on a heap, in tiles.",
       "type": "number",
       "minimum": 0,
-      "maximum": 0.5
+      "maximum": 1
     },
-    "grounds": {
-      "description": "The color of each kind of ground, by its name in ground.json.",
-      "type": "object",
-      "additionalProperties": {
-        "type": "string",
-        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-        "format": "color-hex"
-      }
+    "heightOnMound": {
+      "description": "How much higher somebody stands on the mound of the badger, in tiles.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
     },
-    "pieces": {
-      "description": "The color and the letters of each kind of piece, by its name in pieces.json.",
+    "treeOpacity": {
+      "description": "How much a tree covers when somebody or a mark is behind it. 1 hides them.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "waterPicturesPerSecond": {
+      "description": "How many pictures of moving water show in a second.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "places": {
+      "description": "How the ground, the walls and the trees look, by a name that 'battles' uses.",
       "type": "object",
       "additionalProperties": {
         "type": "object",
         "properties": {
-          "color": {
-            "description": "The color of the shape.",
-            "type": "string",
-            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-            "format": "color-hex"
-          },
-          "letters": {
-            "description": "One or two letters on the shape.",
+          "pictures": {
+            "description": "The name of the place in world/grounds.json.",
             "type": "string"
+          },
+          "usualGround": {
+            "description": "The kind of ground that is everywhere below the others. It is one of 'grounds'.",
+            "type": "string"
+          },
+          "stands": {
+            "description": "What stands on every tile of a kind of ground, such as a tree. Both names count: that of the ground, and that in world/things.json.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         },
         "required": [
-          "color",
-          "letters"
+          "pictures",
+          "usualGround",
+          "stands"
         ],
         "additionalProperties": false
       }
     },
-    "earth": {
-      "description": "What digging has made of the ground, and what is hidden.",
+    "usualPlace": {
+      "description": "The place of every battle that is not in 'battles'.",
+      "type": "string"
+    },
+    "battles": {
+      "description": "Where the battles are, by the name of their file.",
       "type": "object",
-      "properties": {
-        "hiddenColor": {
-          "description": "The color of a tile that the side has never seen.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "description": "One of 'places'.",
+            "type": "string"
+          },
+          "decorations": {
+            "description": "What stands or hangs there only for its look. Put it on walls, or let it lie flat, because it changes nothing in the rules.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "thing": {
+                  "description": "Its name in world/things.json.",
+                  "type": "string"
+                },
+                "light": {
+                  "description": "The part of it that will shine at night, such as the glass of a lantern. It is another name in world/things.json.",
+                  "type": "string"
+                },
+                "line": {
+                  "description": "The line of its tile in the drawing of the map. The upper one is 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                },
+                "character": {
+                  "description": "The character in that line. The left one is 1.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                },
+                "right": {
+                  "description": "How far it is moved to the right, in tiles. Left out, it is not.",
+                  "type": "number",
+                  "minimum": -4,
+                  "maximum": 4
+                },
+                "up": {
+                  "description": "How far it is moved up, in tiles. Left out, it is not.",
+                  "type": "number",
+                  "minimum": -4,
+                  "maximum": 4
+                },
+                "isFlat": {
+                  "description": "Whether it lies flat on the ground, below everybody. Left out, it stands.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "thing",
+                "line",
+                "character"
+              ],
+              "additionalProperties": false
+            }
+          }
         },
-        "rememberedShare": {
-          "description": "How much of its color is left for a tile that nobody sees now.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
+        "required": [
+          "place",
+          "decorations"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "grounds": {
+      "description": "The picture of each kind of ground, by its name in ground.json.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "laid": {
+            "description": "The name of its picture among the 'marks' of every place in world/grounds.json. Left out, only the usual ground shows.",
+            "type": "string"
+          },
+          "isWall": {
+            "description": "Whether it is drawn as a wall. Left out, it is not.",
+            "type": "boolean"
+          }
         },
-        "size": {
-          "description": "The size of the square for a ditch, and of the round shapes for a heap and a hole.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 1
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "pieces": {
+      "description": "The pictures of each kind of piece, by its name in pieces.json.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "movements": {
+            "description": "The file with its movements, in the folder animations and without .json.",
+            "type": "string"
+          },
+          "throws": {
+            "description": "The file of what it throws, such as bees. Left out, it throws nothing.",
+            "type": "string"
+          }
         },
-        "middleSize": {
-          "description": "The size of the part in the middle of each of them.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 1
-        },
-        "ditchEdge": {
-          "description": "The color of the edge of a ditch.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "ditchBottom": {
-          "description": "The color of the bottom of a ditch.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "heapFoot": {
-          "description": "The color of the foot of a heap.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "heapTop": {
-          "description": "The color of the top of a heap.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "holeEdge": {
-          "description": "The color of the edge of a hole.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "holeBottom": {
-          "description": "The color of an open hole.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "holeClosed": {
-          "description": "The color of a hole that is closed.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "arrivalColor": {
-          "description": "The color of the letters of whoever comes out of a hole next.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "moundSize": {
-          "description": "How wide the mound is that moves away after a battle, in tiles.",
-          "type": "number",
-          "minimum": 0.5,
-          "maximum": 10
-        }
-      },
-      "required": [
-        "hiddenColor",
-        "rememberedShare",
-        "size",
-        "middleSize",
-        "ditchEdge",
-        "ditchBottom",
-        "heapFoot",
-        "heapTop",
-        "holeEdge",
-        "holeBottom",
-        "holeClosed",
-        "arrivalColor",
-        "moundSize"
-      ],
-      "additionalProperties": false
+        "required": [
+          "movements"
+        ],
+        "additionalProperties": false
+      }
     },
     "figure": {
       "description": "How everybody is drawn.",
       "type": "object",
       "properties": {
-        "shapeSize": {
-          "description": "How large the colored shape is.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 1
-        },
-        "frameSize": {
-          "description": "How large the frame around it is, which has the color of the side.",
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 1
-        },
-        "villagersColor": {
-          "description": "The color of the frame around the villagers.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "raidersColor": {
-          "description": "The color of the frame around the raiders.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "finishedShare": {
-          "description": "How much of their color is left for those who can do nothing more in this turn.",
+        "feetHeight": {
+          "description": "How far the feet are above the lower edge of the tile, in tiles.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
         },
-        "letterHeight": {
-          "description": "The height of the letters on the shape, in tiles.",
+        "largeFeetHeight": {
+          "description": "The same for somebody who covers four tiles.",
           "type": "number",
-          "minimum": 0.05,
+          "minimum": 0,
           "maximum": 2
         },
-        "letterColor": {
-          "description": "The color of the letters.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "stateHeight": {
-          "description": "The height of the word over somebody who is dazed, held or slowed, in tiles.",
+        "finishedBrightness": {
+          "description": "How bright those are who can do nothing more in this turn.",
           "type": "number",
-          "minimum": 0.05,
+          "minimum": 0,
           "maximum": 1
         },
-        "stateColor": {
-          "description": "The color of that word.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "stateBackColor": {
-          "description": "The color behind that word.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "heartSize": {
-          "description": "The width and height of the square for each heart, in tiles.",
+        "signHeight": {
+          "description": "How far the signs are above the lower edge of the tile, in tiles.",
           "type": "number",
-          "minimum": 0.01,
+          "minimum": 0,
+          "maximum": 4
+        },
+        "arrivalSize": {
+          "description": "How large whoever comes out of a hole next is in the sign above it. 1 is as large as they are.",
+          "type": "number",
+          "minimum": 0.1,
           "maximum": 1
-        },
-        "heartColor": {
-          "description": "The color of a heart that is left.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "lostHeartColor": {
-          "description": "The color of a heart that is lost.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "threatenedHeartColor": {
-          "description": "The color of a heart that the blow on the screen will take away.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
         },
         "tilesPerSecond": {
           "description": "How fast somebody goes in the picture, in tiles per second. It never makes the player wait.",
           "type": "number",
           "minimum": 1,
           "maximum": 1000
+        },
+        "thrownTilesPerSecond": {
+          "description": "How fast something flies that is thrown, in tiles per second.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "tilesHome": {
+          "description": "How far a villager who goes home still walks before they are gone, in tiles.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
         }
       },
       "required": [
-        "shapeSize",
-        "frameSize",
-        "villagersColor",
-        "raidersColor",
-        "finishedShare",
-        "letterHeight",
-        "letterColor",
-        "stateHeight",
-        "stateColor",
-        "stateBackColor",
-        "heartSize",
-        "heartColor",
-        "lostHeartColor",
-        "threatenedHeartColor",
-        "tilesPerSecond"
-      ],
-      "additionalProperties": false
-    },
-    "marks": {
-      "description": "The colors that mark tiles.",
-      "type": "object",
-      "properties": {
-        "reach": {
-          "description": "The tiles where the chosen one can go.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "way": {
-          "description": "The way that they take.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "wayDotSize": {
-          "description": "The size of the dots of the way, in tiles.",
-          "type": "number",
-          "minimum": 0.05,
-          "maximum": 1
-        },
-        "target": {
-          "description": "The tiles of those whom the chosen one can strike.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "special": {
-          "description": "The tiles for the special of the chosen one, such as those that can be dug up.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "digUp": {
-          "description": "The tile that will be dug up.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "danger": {
-          "description": "The tiles that the others can strike in their next turn.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "push": {
-          "description": "The tile where somebody will stand who is pushed.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "announced": {
-          "description": "The tiles to which the badger comes in its next turn. They are always shown.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "cloud": {
-          "description": "The stink cloud of the badger.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "chosen": {
-          "description": "The frame around the chosen one.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "pointer": {
-          "description": "The frame around the tile that the player points at.",
-          "type": "string",
-          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-          "format": "color-hex"
-        },
-        "frameThickness": {
-          "description": "How thick these frames are, in tiles.",
-          "type": "number",
-          "minimum": 0.01,
-          "maximum": 0.5
-        }
-      },
-      "required": [
-        "reach",
-        "way",
-        "wayDotSize",
-        "target",
-        "special",
-        "digUp",
-        "danger",
-        "push",
-        "announced",
-        "cloud",
-        "chosen",
-        "pointer",
-        "frameThickness"
+        "feetHeight",
+        "largeFeetHeight",
+        "finishedBrightness",
+        "signHeight",
+        "arrivalSize",
+        "tilesPerSecond",
+        "thrownTilesPerSecond",
+        "tilesHome"
       ],
       "additionalProperties": false
     }
   },
   "required": [
     "formatVersion",
-    "picture",
-    "roundPart",
-    "squarePart",
     "background",
-    "lineBetweenTiles",
+    "wallHeight",
+    "heightOnHeap",
+    "heightOnMound",
+    "treeOpacity",
+    "waterPicturesPerSecond",
+    "places",
+    "usualPlace",
+    "battles",
     "grounds",
     "pieces",
-    "earth",
-    "figure",
-    "marks"
+    "figure"
   ],
   "additionalProperties": false
 }

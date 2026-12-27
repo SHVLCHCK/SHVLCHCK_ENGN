@@ -55,15 +55,15 @@ The game begins with the orchard. After a victory, **Next battle** goes on, and 
 ## A turn
 
 1. **Click one of the villagers.** The panel at the upper left says whose turn it is. Blue tiles show where they can go, and red ones whom they can strike.
-2. **Point at a tile.** Dots show the way, and the text at the bottom says exactly what a click will do: how many steps it takes, how many hearts a strike costs, and whether it pushes. White hearts are the ones that would be lost.
-3. **Click.** Going happens at once, because it can be taken back. A strike waits for a second click on the same tile, and so does a way that shows something hidden, because neither can be taken back.
+2. **Point at a tile.** A white arrow shows the way, and the text at the bottom says exactly what a click will do: how many steps it takes, how many hearts a strike costs, and whether it pushes. White, broken hearts are the ones that would be lost.
+3. **Click.** Going happens at once, because it can be taken back. A strike waits for a second click on the same tile, and so does a way that shows something hidden, because neither can be taken back. A movement never makes you wait: the next click ends it.
 4. When everybody has struck or finished, the raiders begin. **End turn** ends it earlier, and asks once more while somebody could still do something.
 
 You can click an enemy who is farther away but on a red tile. Then the chosen one goes to the nearest place first. To choose the side from which they strike, go there yourself.
 
-**To dig,** choose the heroine and then **Special**. Orange tiles can be dug up. Click one, and then an orange tile for the earth.
+**To dig,** choose the heroine and then **Special**. Yellow tiles can be dug up. Click one, and then a yellow tile for the earth.
 
-**To see the danger,** press C. Everything pink can be struck by the others in sight in their next turn. A click on one of the others who is not on a red tile shows only theirs. Sometimes a pink tile is safe after all, because you do not know what they can see.
+**To see the danger,** press C. Every tile with pink stripes can be struck by the others in sight in their next turn. A click on one of the others who is not on a red tile shows only theirs. Sometimes a pink tile is safe after all, because you do not know what they can see.
 
 ## The raiders' turn
 
@@ -95,18 +95,43 @@ The raiders follow the same rules as you, on every level. They have no extra hea
 
 ### Who can do what
 
-| Who | Letters | Hearts | Steps | Strikes with | Special |
-|---|---|---|---|---|---|
-| Heroine | H | 5 | 4 | Shovel, 1 heart | Digs |
-| Smith | S | 6 | 3 | Hammer, 2 hearts, and pushes | |
-| Beekeeper | Be | 4 | 4 | Bees, up to 3 tiles far, 1 heart. Whoever was stung has 2 steps fewer in the next turn | |
-| Baker | Ba | 5 | 4 | Rolling pin, 1 heart | A honey cake gives a friend beside 2 hearts back. There are three |
-| Grandmother | G | 3 | 3 | Walking stick, 1 heart | Sees 7 tiles far. Her whistle lets a friend who is finished go again, every second round |
-| Rat | R | 2 | 5 | Bite, 1 heart, or 2 when another rat is beside the same person | |
-| Boar | Bo | 4 | 3 | Charges straight ahead up to 5 tiles, 2 hearts, and pushes | |
-| Toad | T | 3 | 3 | Spits up to 3 tiles far, 1 heart | |
+| Who | Hearts | Steps | Strikes with | Special |
+|---|---|---|---|---|
+| Heroine | 5 | 4 | Shovel, 1 heart | Digs |
+| Smith | 6 | 3 | Hammer, 2 hearts, and pushes | |
+| Beekeeper | 4 | 4 | Bees, up to 3 tiles far, 1 heart. Whoever was stung has 2 steps fewer in the next turn | |
+| Baker | 5 | 4 | Rolling pin, 1 heart | A honey cake gives a friend beside 2 hearts back. There are three |
+| Grandmother | 3 | 3 | Walking stick, 1 heart | Sees 7 tiles far. Her whistle lets a friend who is finished go again, every second round |
+| Rat | 2 | 5 | Bite, 1 heart, or 2 when another rat is beside the same person | |
+| Boar | 4 | 3 | Charges straight ahead up to 5 tiles, 2 hearts, and pushes | |
+| Toad | 3 | 3 | Spits up to 3 tiles far, 1 heart | |
 
-A blue ring means a villager, and a red one a raider.
+A blue ring means a villager, and a red one a raider. The badger has red corners around its four tiles.
+
+### What the marks and signs mean
+
+Every mark has its own shape, so that they can be told apart without seeing red and green.
+
+| On the ground | What it means |
+|---|---|
+| Blue tile with a thin line | Somebody can go there |
+| Red tile with a strong frame and arrows | Somebody can be struck there |
+| Yellow diamond | The special can be used there |
+| Dashed yellow frame with a plus | Where the earth goes |
+| Round, broken line | Where somebody would be pushed |
+| Pink stripes | The others can strike there next |
+| Striped orange frame with claw marks | What the badger has announced |
+
+| Above somebody | What it means |
+|---|---|
+| Stars | Dazed: misses the next turn, and each blow takes one heart more |
+| Padlock | Held in a ditch: can only strike |
+| Arrow down to a line | The badger is stuck and can be hurt |
+| Clock | Has fewer steps in this turn |
+| Eye | Came unseen and cannot strike |
+| A picture in a bubble over a hole | Whoever comes out next |
+
+Whoever is finished is darker.
 
 ### Digging
 
@@ -123,13 +148,13 @@ A ditch, a heap or a wall in front of a boar stops its charge. Then it hurts nob
 ### What each side sees
 
 - Everybody sees 5 tiles far, counted like steps. Walls, trees and heaps hide what is behind them.
-- Black tiles were never seen. Dark ones were seen before: they look as they did then, and you do not know who is there now.
+- Gray tiles with slanted lines and nothing on them were never seen. Tiles without colors were seen before: they look as they did then, and you do not know who is there now.
 - Nobody can go, push or charge into what their side does not see at that moment.
-- A raider who was out of sight when the raiders' turn began can come closer in that turn, but not strike. They have the word "unseen" over them.
+- A raider who was out of sight when the raiders' turn began can come closer in that turn, but not strike. They have an eye over them.
 
 ### Holes
 
-New raiders come out of holes at the beginning of a round. One round before, the hole shows the letters of whoever comes. Somebody who stands on the hole keeps them in.
+New raiders come out of holes at the beginning of a round. One round before, a bubble over the hole shows whoever comes. Somebody who stands on the hole keeps them in.
 
 ### The giant honey badger
 
@@ -151,9 +176,23 @@ Its charges and bursts hurt its own raiders too. When it has no hearts left it i
 
 With F6 you can lead it yourself: choose it and point at a tile. An announced deed then happens by itself in the next round.
 
+## Change how it looks
+
+A program draws every picture from text files in [`games/TurnedEarth/art`](../art): `hero` has the heroine, `figures` everybody else, and `world` the ground, walls, trees, marks and signs. They began as copies of those of Deep Sett, and [its manual](../../DeepSett/docs/manual.md#how-she-is-drawn) explains them. A change here does not change Deep Sett. After a change, run this in the folder of the repository. It takes about half a minute. Then start the game again:
+
+```sh
+dotnet run -c Release --project games/TurnedEarth/art -- games/TurnedEarth
+```
+
+**Change a color.** In [`figures/colors.json`](../art/figures/colors.json) and [`world/colors.json`](../art/world/colors.json), every material has a few colors from dark to light.
+
+**Move a lantern.** `decorations` of a battle in [`look.json`](../src/data/look.json) have the line and the character of the map, like the letters in its `rows`.
+
+The mill and the burrow look as by day. The next version of the game brings the night.
+
 ## Change the game
 
-All numbers, texts and colors are in `games/TurnedEarth/src/data`. Change a file, save it and press F5 in the game. The battle goes on, unless its map or its people have changed. When a file has a mistake, the game says so at the top and keeps the old numbers.
+All numbers and texts are in `games/TurnedEarth/src/data`. Change a file, save it and press F5 in the game. The battle goes on, unless its map or its people have changed. When a file has a mistake, the game says so at the top and keeps the old numbers.
 
 | File | What it changes |
 |---|---|
@@ -166,7 +205,7 @@ All numbers, texts and colors are in `games/TurnedEarth/src/data`. Change a file
 | `battles.json` | The battles in their order, and which one F8 begins |
 | `pointing.json` | What needs a second click, and how fast the chosen tile moves with the keys |
 | `camera.json` | How much of the map is visible, and how fast the view moves |
-| `look.json` | Colors, letters and sizes of everything on the map |
+| `look.json` | Which pictures belong to each ground, person and battle, where lanterns and other decorations stand, and how fast everybody goes in the picture |
 | `hud.json` | Texts, panels and buttons |
 | `planning.json` | The level at the start, how much each level compares, what is important to each kind of raider, such as a rat that dares more than a toad, and after how many rounds everybody becomes bolder |
 | `watching.json` | How fast the raiders' turn is shown, and whether the list of what happened opens by itself |

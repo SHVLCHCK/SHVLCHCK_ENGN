@@ -1,7 +1,9 @@
 // 261227_code
 // 261227_documentation
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Games.TurnedEarth.Animating;
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Grid;
@@ -11,377 +13,416 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Games.TurnedEarth.Drawing;
 
 /// <summary>
-/// Draws the map, the marks on it and everybody in plain colored shapes, as the side knows them that the player leads. What is drawn later
-/// covers what was drawn before.
+/// Draws the map, the marks on it and everybody, as the side knows them that the player leads. <see cref="DrawLayer"/> says what covers
+/// what.
 /// </summary>
-internal sealed class BattlePicture(LookFile look, HudStates texts, SpriteSheet shapes, Font font)
+internal sealed class BattlePicture : IDisposable
 {
+    /// <summary>The most sacks of grain that there is a picture for on one tile.</summary>
+    private const int MostSacksOnATile = 3;
+
+    /// <summary>How many tiles behind a tree or the sails of a mill are hidden by them.</summary>
+    private const int TilesHidden = 2;
+
+    private static readonly string[] Sacks = ["sacks-1", "sacks-2", "sacks-3"];
+
+    private readonly LookFile look;
+    private readonly GroundPainter ground;
+    private readonly ThingPainter things;
+    private readonly FigurePainter figures;
+    private readonly MarkPainter marks;
+    private readonly SignPainter signs;
+    private readonly DrawOrder<Standing> standing = new();
+    private PlaceLook place;
+    private IReadOnlyList<DecorationLook> decorations;
+    private TileMarks tileMarks;
+
+    /// <param name="data">The game's data.</param>
+    /// <param name="files">What the game has read from it.</param>
+    /// <param name="graphics">The graphics card.</param>
+    /// <exception cref="ShvlchckException">Thrown when a picture is missing or has a mistake.</exception>
+    public BattlePicture(GameData data, GameFiles files, GraphicsDevice graphics)
+    {
+        look = files.Look;
+        ground = new GroundPainter(data, data.Read(GroundPicturesFile.FileName, GroundPicturesFile.Format), look, look.GetPlace(files.BattleName), graphics);
+        things = new ThingPainter(data, data.Read(ThingPicturesFile.FileName, ThingPicturesFile.Format), graphics);
+        figures = new FigurePainter(files.Figures, look.Figure, things, graphics);
+        marks = new MarkPainter(things);
+        signs = new SignPainter(things, figures, look.Figure);
+        GoTo(files);
+    }
+
+    /// <summary>Draws another battle from now on. All pictures stay as they are, so this takes no time.</summary>
+    /// <param name="files">The battle. Its look must be the one from before.</param>
+    [MemberNotNull(nameof(place), nameof(decorations), nameof(tileMarks))]
+    public void GoTo(GameFiles files)
+    {
+        place = look.GetPlace(files.BattleName);
+        decorations = look.GetDecorations(files.BattleName);
+        tileMarks = new TileMarks(files.Battle.Map.Columns, files.Battle.Map.Rows);
+        ground.GoTo(place);
+    }
+
     /// <summary>Draws a battle. The camera must be in use already.</summary>
     /// <param name="frame">The picture.</param>
-    /// <param name="commander">The battle and what is chosen.</param>
-    /// <param name="figures">Where everybody is in the picture.</param>
-    /// <param name="pointed">The tile that the player points at, or null.</param>
+    /// <param name="desk">The battle and everything that is chosen in it.</param>
     /// <param name="blend">How far the drawn moment is between the last two steps.</param>
     /// <param name="mound">The middle of a mound that moves away, in tiles, or null.</param>
-    public void Draw(Frame frame, Commander commander, FigurePlaces figures, GridPlace? pointed, float blend, Vector2? mound = null)
+    public void Draw(Frame frame, BattleDesk desk, float blend, Vector2? mound = null)
     {
+        Commander commander = desk.Commander;
         SideView view = commander.View;
-        DrawGround(frame, view);
-        DrawArrivals(frame, view);
-        DrawDanger(frame, commander);
-        DrawCloud(frame, commander);
-        DrawAnnounced(frame, view);
-        DrawMarks(frame, commander);
+        ground.Use(view);
+        tileMarks.Update(commander, desk.Pointer.Tile);
+        standing.Clear();
 
-        foreach (SeenPiece piece in view.Pieces)
-        {
-            if (piece.State.IsHere)
-            {
-                DrawFigure(frame, commander, piece, figures.GetPlace(piece.Number, blend));
-            }
-        }
-
-        DrawWhoeverLeaves(frame, commander, figures, blend);
-
-        foreach (SeenPiece piece in view.Pieces)
-        {
-            if (piece.State.IsHere)
-            {
-                DrawState(frame, piece, figures.GetPlace(piece.Number, blend));
-            }
-        }
-
-        DrawWay(frame, commander);
-        DrawFrames(frame, commander, pointed);
+        DrawTiles(frame, view, desk.Acts.Seconds);
+        DrawCloud(frame, commander, desk.Acts.Seconds);
+        marks.DrawAnnounced(frame, view);
+        DrawBurst(frame, view, desk.Acts.Seconds);
+        marks.Draw(frame, commander, tileMarks, desk.Pointer.Tile);
+        AddDecorations(frame, view);
+        AddFigures(desk, blend);
+        DrawStanding(frame, view);
+        DrawFlying(frame, desk.Acts);
+        DrawSigns(frame, desk, blend);
 
         if (mound is Vector2 middle)
         {
-            DrawRound(frame, middle, look.Earth.MoundSize, look.Earth.HeapFoot);
-            DrawRound(frame, middle, look.Earth.MoundSize * look.Earth.MiddleSize, look.Earth.HeapTop);
+            string moves = MovementNames.Get(FigureSheets.MoundMoves, GridDirection.Right);
+            figures.DrawMoving(frame, FigureSheets.GreatMound, moves, middle, desk.Acts.Seconds, DrawLayer.Flying);
         }
     }
 
-    private static Vector2 GetMiddle(GridArea area)
+    public void Dispose()
     {
-        return new Vector2(area.Place.Column, area.Place.Row) + new Vector2(area.Size / 2f);
+        ground.Dispose();
+        things.Dispose();
+        figures.Dispose();
     }
 
-    private void DrawGround(Frame frame, SideView view)
+    private static Vector2 GetCorner(GridPlace tile)
     {
-        for (int row = 0; row < view.Rows; row++)
-        {
-            for (int column = 0; column < view.Columns; column++)
-            {
-                DrawTile(frame, new GridPlace(column, row), view.GetTile(new GridPlace(column, row)));
-            }
-        }
+        return new Vector2(tile.Column, tile.Row);
     }
 
-    private void DrawTile(Frame frame, GridPlace place, SeenTile tile)
+    private void DrawTiles(Frame frame, SideView view, float seconds)
     {
-        EarthLook earth = look.Earth;
-        GridArea area = new(place, 1);
-        Vector2 middle = GetMiddle(area);
+        int waterPicture = (int)(seconds * look.WaterPicturesPerSecond);
+        int grainTilesBefore = 0;
 
-        if (tile.Ground is not GroundKind ground)
-        {
-            CoverArea(frame, area, earth.HiddenColor);
-            return;
-        }
-
-        float share = tile.Sight == TileSight.Seen ? 1f : earth.RememberedShare;
-        CoverArea(frame, area, Darken(look.Grounds[ground.Key], share));
-
-        if (tile.Hole != HoleKind.None)
-        {
-            DrawRound(frame, middle, earth.Size, Darken(earth.HoleEdge, share));
-            DrawRound(frame, middle, earth.MiddleSize, Darken(tile.Hole == HoleKind.Open ? earth.HoleBottom : earth.HoleClosed, share));
-        }
-
-        if (tile.Earth == Earth.Ditch)
-        {
-            DrawSquare(frame, middle, new Vector2(earth.Size), Darken(earth.DitchEdge, share));
-            DrawSquare(frame, middle, new Vector2(earth.MiddleSize), Darken(earth.DitchBottom, share));
-        }
-        else if (tile.Earth == Earth.Heap)
-        {
-            DrawRound(frame, middle, earth.Size, Darken(earth.HeapFoot, share));
-            DrawRound(frame, middle, earth.MiddleSize, Darken(earth.HeapTop, share));
-        }
-    }
-
-    /// <summary>Shows in each hole the letters of whoever comes out of it next.</summary>
-    private void DrawArrivals(Frame frame, SideView view)
-    {
-        foreach (SeenArrival arrival in view.Arrivals)
-        {
-            string letters = look.Pieces[arrival.Kind.Key].Letters;
-            DrawText(frame, letters, GetMiddle(new GridArea(arrival.Hole, 1)), look.Figure.LetterHeight, look.Earth.ArrivalColor);
-        }
-    }
-
-    private void DrawDanger(Frame frame, Commander commander)
-    {
-        SideView view = commander.View;
-
-        for (int row = 0; row < view.Rows; row++)
+        for (int row = view.Rows - 1; row >= 0; row--)
         {
             for (int column = 0; column < view.Columns; column++)
             {
                 GridPlace tile = new(column, row);
+                SeenTile seen = view.GetTile(tile);
 
-                if (commander.IsInDanger(tile) && view.GetTile(tile).Sight != TileSight.Hidden)
+                if (seen.Ground is not GroundKind kind)
                 {
-                    CoverArea(frame, new GridArea(tile, 1), look.Marks.Danger);
+                    things.Draw(frame, "unknown", GetCorner(tile), DrawLayer.Ground);
+                    continue;
+                }
+
+                bool isGray = seen.Sight != TileSight.Seen;
+                ground.DrawGround(frame, column, row, waterPicture, isGray);
+                DrawEarth(frame, tile, seen, isGray);
+
+                if (isGray)
+                {
+                    things.Draw(frame, "remembered", GetCorner(tile), DrawLayer.Unseen);
+                }
+
+                if (ground.IsWall(column, row))
+                {
+                    standing.Add(new Standing(StandingKind.Wall, tile), row);
+                }
+                else if (place.Stands.TryGetValue(kind.Key, out string? thing))
+                {
+                    standing.Add(new Standing(StandingKind.Thing, tile) { Name = thing }, row);
+                }
+                else if (kind.IsGrain)
+                {
+                    AddSacks(view, tile, grainTilesBefore);
+                    grainTilesBefore++;
                 }
             }
         }
     }
 
-    /// <summary>Covers the tiles of the stink cloud, also in the dark. A cloud at the edge can be larger than the map.</summary>
-    private void DrawCloud(Frame frame, Commander commander)
+    private void DrawEarth(Frame frame, GridPlace tile, SeenTile seen, bool isGray)
+    {
+        if (seen.Hole != HoleKind.None)
+        {
+            things.Draw(frame, seen.Hole == HoleKind.Open ? "hole-open" : "hole-closed", GetCorner(tile), DrawLayer.Earth, isGray);
+        }
+
+        if (seen.Earth == Earth.Heap)
+        {
+            things.Draw(frame, "heap", GetCorner(tile), DrawLayer.Earth, isGray);
+        }
+    }
+
+    /// <summary>Shares the sacks that are left among the tiles for them, so that the player sees how many there are.</summary>
+    private void AddSacks(SideView view, GridPlace tile, int tilesBefore)
+    {
+        int tiles = CountGrainTiles(view);
+        int sacks = Math.Min(MostSacksOnATile, (view.GrainLeft / tiles) + (tilesBefore < view.GrainLeft % tiles ? 1 : 0));
+
+        if (sacks > 0)
+        {
+            standing.Add(new Standing(StandingKind.Thing, tile) { Name = Sacks[sacks - 1] }, tile.Row);
+        }
+    }
+
+    private static int CountGrainTiles(SideView view)
+    {
+        int count = 0;
+
+        for (int row = 0; row < view.Rows; row++)
+        {
+            for (int column = 0; column < view.Columns; column++)
+            {
+                count += view.GetTile(new GridPlace(column, row)).Ground is { IsGrain: true } ? 1 : 0;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>Draws the stink cloud, also in the dark. A cloud at the edge can be larger than the map.</summary>
+    private void DrawCloud(Frame frame, Commander commander, float seconds)
     {
         GridArea cloud = commander.View.Cloud.Area;
+        string drifts = MovementNames.Get(FigureSheets.CloudDrifts, GridDirection.Right);
+        const float SecondsBetweenTiles = 0.37f;
+        const float Opacity = 0.75f;
 
         for (int index = 0; index < cloud.TileCount; index++)
         {
-            GridArea tile = new(cloud.GetTile(index), 1);
+            GridPlace tile = cloud.GetTile(index);
 
-            if (commander.Battle.Setup.Map.Contains(tile.Place) && commander.Battle.IsInCloud(tile))
+            if (commander.View.Contains(tile) && commander.Battle.IsInCloud(new GridArea(tile, 1)))
             {
-                CoverArea(frame, tile, look.Marks.Cloud);
+                // Its tiles drift at different times, or it would look like a pattern.
+                Vector2 middle = GetCorner(tile) + new Vector2(0.5f, 0.35f);
+                int layer = commander.View.GetTile(tile).Sight == TileSight.Seen ? DrawLayer.Marks : DrawLayer.MarksOfUnseen;
+                figures.DrawMoving(frame, FigureSheets.Cloud, drifts, middle, seconds + (index * SecondsBetweenTiles), layer, Opacity);
             }
         }
     }
 
-    /// <summary>Marks what the badger does next, also in the dark. A mound shows where it bursts up.</summary>
-    private void DrawAnnounced(Frame frame, SideView view)
+    /// <summary>Draws the mound where the badger bursts up.</summary>
+    private void DrawBurst(Frame frame, SideView view, float seconds)
     {
-        Announcement announced = view.Announced;
-
-        for (int index = 0; index < announced.TileCount; index++)
-        {
-            CoverArea(frame, new GridArea(announced.GetTile(index), 1), look.Marks.Announced);
-        }
-
-        if (announced.Deed == AnnouncedDeed.Burst)
-        {
-            EarthLook earth = look.Earth;
-            Vector2 middle = GetMiddle(announced.From);
-            DrawRound(frame, middle, announced.From.Size * earth.MiddleSize, earth.HeapFoot);
-            DrawRound(frame, middle, announced.From.Size * earth.MiddleSize * earth.MiddleSize, earth.HeapTop);
-        }
-    }
-
-    private void DrawMarks(Frame frame, Commander commander)
-    {
-        if (commander.IsUsingSpecial)
-        {
-            DrawMarksOfSpecial(frame, commander);
-        }
-        else if (commander.View.FindPiece(commander.Chosen) is SeenPiece chosen)
-        {
-            // Two places of somebody large share tiles, and a tile that is marked twice would be brighter.
-            IEnumerable<GridPlace> tiles = commander.Places
-                .Select(place => new GridArea(place, chosen.Kind.Size))
-                .SelectMany(area => Enumerable.Range(0, area.TileCount).Select(area.GetTile))
-                .Distinct();
-
-            foreach (GridPlace tile in tiles)
-            {
-                CoverArea(frame, new GridArea(tile, 1), look.Marks.Reach);
-            }
-
-            foreach (int target in commander.Targets)
-            {
-                CoverArea(frame, commander.View.FindPiece(target)!.Value.Area, look.Marks.Target);
-            }
-        }
-
-        if (commander.Offer is { Kind: OfferKind.Strike, Blow.PushedTo: GridPlace pushedTo, Target: int pushed })
-        {
-            CoverArea(frame, new GridArea(pushedTo, commander.View.FindPiece(pushed)!.Value.Kind.Size), look.Marks.Push);
-        }
-    }
-
-    private void DrawMarksOfSpecial(Frame frame, Commander commander)
-    {
-        foreach (GridPlace tile in commander.SpecialTiles)
-        {
-            CoverArea(frame, commander.View.FindPieceAt(tile)?.Area ?? new GridArea(tile, 1), look.Marks.Special);
-        }
-
-        if (commander.TileToDigUp is GridPlace dug)
-        {
-            CoverArea(frame, new GridArea(dug, 1), look.Marks.DigUp);
-        }
-    }
-
-    private void DrawWay(Frame frame, Commander commander)
-    {
-        if (commander.View.FindPiece(commander.Offer.Piece) is not SeenPiece piece)
+        if (view.Announced.Deed != AnnouncedDeed.Burst)
         {
             return;
         }
 
-        foreach (GridPlace place in commander.Way.Skip(1))
-        {
-            DrawRound(frame, GetMiddle(new GridArea(place, piece.Kind.Size)), look.Marks.WayDotSize, look.Marks.Way);
-        }
-
-        if (commander.Offer.Blow.StrikerGoesTo is GridPlace end)
-        {
-            DrawCharge(frame, new GridArea(commander.Offer.Place, piece.Kind.Size), new GridArea(end, piece.Kind.Size));
-        }
+        GridArea from = view.Announced.From;
+        Vector2 middle = GetCorner(from.Place) + new Vector2(from.Size / 2f, look.Figure.LargeFeetHeight);
+        bool isSeen = view.GetTile(from.Place).Sight == TileSight.Seen;
+        string moves = MovementNames.Get(FigureSheets.MoundMoves, GridDirection.Down);
+        figures.DrawMoving(frame, FigureSheets.Mound, moves, middle, seconds, isSeen ? DrawLayer.Marks : DrawLayer.MarksOfUnseen);
     }
 
-    /// <summary>Marks each place that a charge runs through.</summary>
-    private void DrawCharge(Frame frame, GridArea from, GridArea to)
+    private void AddDecorations(Frame frame, SideView view)
     {
-        int steps = from.Place.GetStepsTo(to.Place);
-
-        for (int step = 1; step <= steps; step++)
+        foreach (DecorationLook decoration in decorations)
         {
-            Vector2 middle = Vector2.Lerp(GetMiddle(from), GetMiddle(to), step / (float)steps);
-            DrawRound(frame, middle, look.Marks.WayDotSize, look.Marks.Push);
-        }
-    }
+            GridPlace tile = new(decoration.Character - 1, view.Rows - decoration.Line);
+            TileSight sight = view.GetTile(tile).Sight;
 
-    /// <summary>Draws everybody who ends their way in the dark, as long as they are still on the part of it that is seen.</summary>
-    private void DrawWhoeverLeaves(Frame frame, Commander commander, FigurePlaces figures, float blend)
-    {
-        for (int number = 0; number < commander.Battle.PieceCount; number++)
-        {
-            if (figures.FindOnTheWay(number) is SeenPiece piece && commander.View.FindPiece(number) is null)
+            if (sight == TileSight.Hidden)
             {
-                DrawFigure(frame, commander, piece, figures.GetPlace(number, blend));
+                continue;
+            }
+
+            if (decoration.IsFlat == true)
+            {
+                things.Draw(frame, decoration.Thing, GetCorner(tile), DrawLayer.Ground, sight != TileSight.Seen);
+                continue;
+            }
+
+            standing.Add(new Standing(StandingKind.Decoration, tile) { Decoration = decoration }, tile.Row);
+        }
+    }
+
+    private void AddFigures(BattleDesk desk, float blend)
+    {
+        for (int number = 0; number < desk.Commander.Battle.PieceCount; number++)
+        {
+            if (FindWhoeverIsDrawn(desk, number) is SeenPiece piece)
+            {
+                Vector2 corner = desk.Figures.GetPlace(number, blend);
+                float height = GetHeight(desk.Commander.View, piece, corner);
+                float feet = piece.Kind.Size == 1 ? look.Figure.FeetHeight : look.Figure.LargeFeetHeight;
+                standing.Add(
+                    new Standing(StandingKind.Figure, piece.State.Place)
+                    {
+                        Piece = piece,
+                        Corner = corner,
+                        Height = height,
+                        Pose = desk.Acts.GetPose(number),
+                        IsDone = piece.State.IsFinished && IsAtRest(desk, number),
+                    },
+                    corner.Y + feet);
             }
         }
     }
 
-    private void DrawFrames(Frame frame, Commander commander, GridPlace? pointed)
+    /// <summary>Gives somebody as they are drawn, or null when they are in the dark, out, or not in the battle yet.</summary>
+    private static SeenPiece? FindWhoeverIsDrawn(BattleDesk desk, int number)
     {
-        SideView view = commander.View;
-
-        if (view.FindPiece(commander.Chosen) is SeenPiece chosen)
-        {
-            DrawFrame(frame, chosen.Area, look.Marks.Chosen);
-        }
-
-        Offer offer = commander.Offer;
-
-        if (offer.Kind == OfferKind.Go)
-        {
-            DrawFrame(frame, new GridArea(offer.Place, view.FindPiece(offer.Piece)!.Value.Kind.Size), look.Marks.Pointer);
-        }
-        else if (view.FindPiece(offer.Target) is SeenPiece target)
-        {
-            DrawFrame(frame, target.Area, look.Marks.Pointer);
-        }
-        else if (pointed is GridPlace tile)
-        {
-            DrawFrame(frame, view.FindPieceAt(tile)?.Area ?? new GridArea(tile, 1), look.Marks.Pointer);
-        }
+        SeenPiece? seen = desk.Commander.View.FindPiece(number);
+        return seen is { State.IsHere: true } ? seen
+            : desk.Acts.FindWhoeverGoes(number) ?? (seen is null ? desk.Figures.FindOnTheWay(number) : null);
     }
 
-    private void DrawFigure(Frame frame, Commander commander, SeenPiece piece, Vector2 corner)
+    /// <summary>Whoever stands on a heap or on the mound of the badger stands higher, so that both can still be seen.</summary>
+    private float GetHeight(SideView view, SeenPiece piece, Vector2 corner)
     {
-        FigureLook figure = look.Figure;
-        PieceKind kind = piece.Kind;
-        Vector2 middle = corner + new Vector2(kind.Size / 2f);
-        float share = piece.State.IsFinished ? figure.FinishedShare : 1f;
-        DrawRound(frame, middle, kind.Size * figure.FrameSize, Darken(figure.GetFrameColor(piece.Side), share));
-        DrawRound(frame, middle, kind.Size * figure.ShapeSize, Darken(look.Pieces[kind.Key].Color, share));
-        DrawText(frame, look.Pieces[kind.Key].Letters, middle, figure.LetterHeight * kind.Size, figure.LetterColor);
+        GridPlace nearest = new((int)MathF.Round(corner.X), (int)MathF.Round(corner.Y));
 
-        int threatened = commander.Offer.Kind == OfferKind.Strike && commander.Offer.Target == piece.Number ? commander.Offer.Blow.Hearts : 0;
-        DrawHearts(frame, corner, kind, piece.State.Hearts, threatened);
-    }
-
-    /// <summary>Writes a word over somebody who is dazed, held or slowed.</summary>
-    private void DrawState(Frame frame, SeenPiece piece, Vector2 corner)
-    {
-        if (StateText.FindShortState(piece.State, texts) is not string state)
+        if (piece.Kind.Size > 1 || !view.Contains(nearest))
         {
-            return;
+            return 0f;
         }
 
-        FigureLook figure = look.Figure;
-        Vector2 middle = corner + new Vector2(piece.Kind.Size / 2f, piece.Kind.Size - (figure.StateHeight / 2f));
-        float width = new Text(font, state) { LineHeight = figure.StateHeight }.Measure().X;
-        DrawSquare(frame, middle, new Vector2(width + (figure.StateHeight / 2f), figure.StateHeight), figure.StateBackColor);
-        DrawText(frame, state, middle, figure.StateHeight, figure.StateColor);
+        return view.Announced.Deed == AnnouncedDeed.Burst && view.Announced.Contains(nearest) ? look.HeightOnMound
+            : view.GetTile(nearest).Earth == Earth.Heap ? look.HeightOnHeap
+            : 0f;
     }
 
-    private void DrawText(Frame frame, string content, Vector2 middle, float height, Color color)
+    private void DrawStanding(Frame frame, SideView view)
     {
-        frame.Draw(new Text(font, content)
+        standing.Sort();
+
+        for (int index = 0; index < standing.Count; index++)
         {
-            LineHeight = height,
-            Position = new Vector3(middle.X, middle.Y + (height / 2f), 0f),
-            Alignment = TextAlignment.Center,
-            Color = color,
-        });
-    }
+            Standing item = standing[index];
+            bool isGray = item.Kind != StandingKind.Figure && view.GetTile(item.Tile).Sight != TileSight.Seen;
 
-    private void DrawHearts(Frame frame, Vector2 corner, PieceKind kind, int left, int threatened)
-    {
-        FigureLook figure = look.Figure;
+            switch (item.Kind)
+            {
+                case StandingKind.Wall:
+                    ground.DrawWall(frame, item.Tile.Column, item.Tile.Row, isGray);
+                    break;
 
-        // Many hearts move together, so that they never stand on the next tile.
-        float distance = MathF.Min(figure.HeartSize * 1.3f, (kind.Size - figure.HeartSize) / kind.Hearts);
-        float firstX = corner.X + (kind.Size / 2f) - (distance * (kind.Hearts - 1) / 2f);
+                case StandingKind.Thing:
+                    things.Draw(frame, item.Name!, GetCorner(item.Tile), DrawLayer.Standing, isGray, FindOpacity(item.Name!, item.Tile));
+                    break;
 
-        for (int heart = 0; heart < kind.Hearts; heart++)
-        {
-            Color color = heart >= left ? figure.LostHeartColor
-                : heart >= left - threatened ? figure.ThreatenedHeartColor
-                : figure.HeartColor;
-            Vector2 place = new(firstX + (heart * distance), corner.Y + (figure.HeartSize * 0.9f));
-            DrawSquare(frame, place, new Vector2(figure.HeartSize), color);
+                case StandingKind.Decoration:
+                    DrawDecoration(frame, item.Decoration!, item.Tile, isGray);
+                    break;
+
+                case StandingKind.Figure:
+                    figures.Draw(frame, item.Piece, item.Corner, item.Height, item.Pose, item.IsDone);
+                    break;
+            }
         }
     }
 
-    private static Color Darken(Color color, float share)
+    private void DrawDecoration(Frame frame, DecorationLook decoration, GridPlace tile, bool isGray)
     {
-        return new Color(color.Red * share, color.Green * share, color.Blue * share, color.Alpha);
-    }
+        Vector2 corner = GetCorner(tile) + new Vector2(decoration.Right ?? 0f, decoration.Up ?? 0f);
+        float opacity = FindOpacity(decoration.Thing, tile);
+        things.Draw(frame, decoration.Thing, corner, DrawLayer.Standing, isGray, opacity);
 
-    private void CoverArea(Frame frame, GridArea area, Color color)
-    {
-        DrawSquare(frame, GetMiddle(area), new Vector2(area.Size - look.LineBetweenTiles), color);
-    }
-
-    private void DrawFrame(Frame frame, GridArea area, Color color)
-    {
-        Vector2 middle = GetMiddle(area);
-        float thickness = look.Marks.FrameThickness;
-        float outward = (area.Size - thickness) / 2f;
-        DrawSquare(frame, middle + new Vector2(0f, outward), new Vector2(area.Size, thickness), color);
-        DrawSquare(frame, middle - new Vector2(0f, outward), new Vector2(area.Size, thickness), color);
-        DrawSquare(frame, middle + new Vector2(outward, 0f), new Vector2(thickness, area.Size - (2f * thickness)), color);
-        DrawSquare(frame, middle - new Vector2(outward, 0f), new Vector2(thickness, area.Size - (2f * thickness)), color);
-    }
-
-    private void DrawRound(Frame frame, Vector2 middle, float size, Color color)
-    {
-        frame.Draw(new Sprite(shapes)
+        if (decoration.Light is string light)
         {
-            Region = look.RoundPart.Pixels,
-            Position = new Vector3(middle, 0f),
-            Size = new Vector2(size),
-            Tint = color,
-        });
+            things.Draw(frame, light, corner, DrawLayer.Standing, isGray, opacity);
+        }
     }
 
-    private void DrawSquare(Frame frame, Vector2 middle, Vector2 size, Color color)
+    /// <summary>Lets something high be seen through when it hides somebody or a mark behind it.</summary>
+    private float FindOpacity(string thing, GridPlace tile)
     {
-        frame.Draw(new Sprite(shapes)
+        Vector2 size = things.GetSize(thing);
+
+        if (size.Y < TilesHidden)
         {
-            Region = look.SquarePart.Pixels,
-            Position = new Vector3(middle, 0f),
-            Size = size,
-            Tint = color,
-        });
+            return 1f;
+        }
+
+        int side = (int)MathF.Floor(size.X / 2f);
+
+        for (int row = tile.Row + 1; row <= tile.Row + TilesHidden; row++)
+        {
+            // The crown of a tree covers only a little of the tiles beside it.
+            int reach = side > 1 ? side : 0;
+
+            for (int column = tile.Column - reach; column <= tile.Column + reach; column++)
+            {
+                if (tileMarks.Matters(column, row))
+                {
+                    return look.TreeOpacity;
+                }
+            }
+        }
+
+        return 1f;
+    }
+
+    private void DrawFlying(Frame frame, FigureActs acts)
+    {
+        foreach (FigureActs.Effect effect in acts.Flying)
+        {
+            figures.DrawFlying(frame, effect, acts.Seconds);
+        }
+    }
+
+    private void DrawSigns(Frame frame, BattleDesk desk, float blend)
+    {
+        Commander commander = desk.Commander;
+
+        foreach (SeenArrival arrival in commander.View.Arrivals)
+        {
+            signs.DrawArrival(frame, arrival);
+        }
+
+        foreach (SeenPiece piece in commander.View.Pieces)
+        {
+            if (piece.State.IsHere)
+            {
+                int threatened = commander.Offer.Kind == OfferKind.Strike && commander.Offer.Target == piece.Number ? commander.Offer.Blow.Hearts : 0;
+                int hearts = piece.State.Hearts + desk.Acts.GetHeartsStillThere(piece.Number);
+                signs.Draw(frame, piece, hearts, desk.Figures.GetPlace(piece.Number, blend), threatened, IsAtRest(desk, piece.Number));
+            }
+        }
+    }
+
+    /// <summary>Says whether the picture of somebody has arrived at what the rules say about them.</summary>
+    private static bool IsAtRest(BattleDesk desk, int number)
+    {
+        return !desk.Acts.IsActing(number) && !desk.Figures.IsGoing(number) && desk.Acts.GetHeartsStillThere(number) == 0;
+    }
+
+    private enum StandingKind
+    {
+        Wall,
+        Thing,
+        Decoration,
+        Figure,
+    }
+
+    /// <summary>Something that stands on the ground.</summary>
+    private readonly record struct Standing(StandingKind Kind, GridPlace Tile)
+    {
+        public string? Name { get; init; }
+
+        public DecorationLook? Decoration { get; init; }
+
+        public SeenPiece Piece { get; init; }
+
+        public Vector2 Corner { get; init; }
+
+        public float Height { get; init; }
+
+        public FigurePose Pose { get; init; }
+
+        public bool IsDone { get; init; }
     }
 }

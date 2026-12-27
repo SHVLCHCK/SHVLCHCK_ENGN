@@ -37,7 +37,7 @@
       "maximum": 100
     },
     "pieces": {
-      "description": "Everybody by name. The maps of the battles use these names, and look.json has a color for each of them.",
+      "description": "Everybody by name. The maps of the battles use these names, and look.json has the pictures for each of them.",
       "type": "object",
       "additionalProperties": {
         "type": "object",

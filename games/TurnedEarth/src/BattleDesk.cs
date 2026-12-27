@@ -2,6 +2,7 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Games.TurnedEarth.Animating;
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Drawing;
 using Shvlchck.Games.TurnedEarth.Files;
@@ -68,6 +69,7 @@ internal sealed class BattleDesk
         Pointer = new GridPointer(files.Pointing.Keys, map.Columns, map.Rows, pointedTile);
         View = new MapView(files.Camera.View, map.Columns, map.Rows, viewCenter);
         Figures = new FigurePlaces(battle);
+        Acts = new FigureActs(battle, Figures, files.Figures, files.Look.Figure);
 
         if (isComputerPlaying)
         {
@@ -111,6 +113,12 @@ internal sealed class BattleDesk
     /// <summary>Where everybody is in the picture.</summary>
     public FigurePlaces Figures { get; }
 
+    /// <summary>What everybody does in the picture.</summary>
+    public FigureActs Acts { get; }
+
+    /// <summary>True while a movement of the last command still goes on.</summary>
+    public bool IsAnybodyMoving => Figures.IsAnybodyGoing || Acts.IsAnybodyActing;
+
     /// <summary>The button below the mouse, or null.</summary>
     public HudAction? PointedButton { get; private set; }
 
@@ -150,6 +158,13 @@ internal sealed class BattleDesk
         watchedTurn = null;
         IsHistoryShown = false;
         Commander.SetViewer(null);
+    }
+
+    /// <summary>Ends every movement in the picture at once.</summary>
+    public void FinishMovements()
+    {
+        Figures.Step(Commander.Battle, [], float.PositiveInfinity);
+        Acts.Step(Commander.View, [], float.PositiveInfinity);
     }
 
     /// <summary>Says what a press would do, or what the computer does while it has its turn.</summary>
@@ -217,10 +232,11 @@ internal sealed class BattleDesk
         });
         turn.Step(
             seconds,
-            Figures.IsAnybodyGoing,
+            Figures.IsAnybodyGoing || Acts.IsAnythingWaiting,
             isFaster: input.IsDown("choose") || (input.IsDown("click") && PointedButton is null),
             isSkipPressed: input.WasPressed("end-turn") || clickedButton == HudAction.EndTurn);
         Figures.Step(Commander.Battle, Commander.Done, turn.TilesPerSecond * seconds);
+        Acts.Step(Commander.View, Commander.Done, turn.TilesPerSecond / files.Watching.TilesPerSecond * seconds);
 
         if (turn.PlaceToShow is GridPlace place)
         {
@@ -275,6 +291,7 @@ internal sealed class BattleDesk
         }
 
         Figures.Step(Commander.Battle, Commander.Done, figureTilesPerSecond * seconds);
+        Acts.Step(Commander.View, Commander.Done, seconds);
     }
 
     private void LetComputerPlay()

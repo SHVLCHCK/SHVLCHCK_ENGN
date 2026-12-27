@@ -88,9 +88,9 @@ public sealed class OfferTextTests
         Commander digging = Start(Create(".A*b", Digger("A"), Somebody("b")));
         Press(digging, 1);
 
-        Assert.StartsWith("A: choose an orange tile to dig up.", Step(digging, new CommanderInput { IsSpecialPressed = true }));
+        Assert.StartsWith("A: choose a yellow tile to dig up.", Step(digging, new CommanderInput { IsSpecialPressed = true }));
         Assert.Equal("Dig up this tile. Then choose where the earth goes.", Point(digging, 0));
-        Assert.Equal("A: choose an orange tile for the earth.", Press(digging, 0));
+        Assert.Equal("A: choose a yellow tile for the earth.", Press(digging, 0));
         Assert.Equal("A digs. The tile becomes a ditch, and the one for the earth a heap. The hole is closed for good.", Point(digging, 2));
     }
 

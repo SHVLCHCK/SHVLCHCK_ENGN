@@ -98,8 +98,8 @@ public sealed class BattleReaderTests
 
     [Theory]
     [InlineData("\"rat\": {", "\"cat\": {", "'pieces' has no entry for 'rat' of pieces.json.")]
-    [InlineData("\"water\": \"#", "\"lava\": \"#", "'grounds' has no color for 'water' of ground.json.")]
-    public void EverythingOnAMapNeedsAColor(string oldText, string newText, string mistake)
+    [InlineData("\"water\": {", "\"lava\": {", "'grounds' has no picture for 'water' of ground.json.")]
+    public void EverythingOnAMapNeedsAPicture(string oldText, string newText, string mistake)
     {
         using TemporaryGameFolder folder = new();
         folder.Replace("look.json", oldText, newText);

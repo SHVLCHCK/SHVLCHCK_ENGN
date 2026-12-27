@@ -92,7 +92,11 @@ public sealed class GoalGameTests
         TurnedEarthGameTests.Click(game, new GridPlace(1, 0));
         TurnedEarthGameTests.Click(game, new GridPlace(2, 0));
         TurnedEarthGameTests.Click(game, new GridPlace(2, 0));
-        game.Play("wait 10 steps");
+
+        // The mound waits until the last raider is gone in the picture, and a press ends that at once.
+        Assert.True(game.Game.Desk.IsAnybodyMoving);
+        Assert.Null(game.Game.MoundPlace);
+        game.Play("press choose\nwait 10 steps");
 
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
         Assert.InRange(game.Game.MoundPlace!.Value.X, 0.5f, 4.5f);

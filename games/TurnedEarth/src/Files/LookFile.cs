@@ -6,192 +6,157 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.TurnedEarth.Files;
 
-/// <summary>The contents of <c>look.json</c>: the plain shapes and colors of a battle. One tile is one unit.</summary>
+/// <summary>The contents of <c>look.json</c>: which pictures the battles use, and where. One tile is one unit.</summary>
 internal sealed record LookFile
 {
     public const string FileName = "look.json";
 
     public static DataFormat<LookFile> Format { get; } = new(
-        "look", version: 4, "The shapes and colors of the battles.", TurnedEarthJson.Default.LookFile);
+        "look", version: 5, "Which pictures the battles use, and where.", TurnedEarthJson.Default.LookFile);
 
-    [DataValue("The picture that holds the shapes. They are gray or white, and get their color here.", FileExtension = ".png")]
-    public required string Picture { get; init; }
-
-    [DataValue("Where the round shape is in the picture.")]
-    public required PicturePart RoundPart { get; init; }
-
-    [DataValue("Where the plain white square is in the picture.")]
-    public required PicturePart SquarePart { get; init; }
-
-    [DataValue("The color around the map. It also shows between the tiles.")]
+    [DataValue("The color around the map.")]
     public required Color Background { get; init; }
 
-    [DataValue("How wide the line between two tiles is, in tiles.", Minimum = 0, Maximum = 0.5)]
-    public required float LineBetweenTiles { get; init; }
+    [DataValue("How high walls are, in tiles. Low walls hide less of who is behind them.", Minimum = 0.125, Maximum = 1)]
+    public required float WallHeight { get; init; }
 
-    [DataValue("The color of each kind of ground, by its name in ground.json.")]
-    public required IReadOnlyDictionary<string, Color> Grounds { get; init; }
+    [DataValue("How much higher somebody stands on a heap, in tiles.", Minimum = 0, Maximum = 1)]
+    public required float HeightOnHeap { get; init; }
 
-    [DataValue("The color and the letters of each kind of piece, by its name in pieces.json.")]
+    [DataValue("How much higher somebody stands on the mound of the badger, in tiles.", Minimum = 0, Maximum = 1)]
+    public required float HeightOnMound { get; init; }
+
+    [DataValue("How much a tree covers when somebody or a mark is behind it. 1 hides them.", Minimum = 0, Maximum = 1)]
+    public required float TreeOpacity { get; init; }
+
+    [DataValue("How many pictures of moving water show in a second.", Minimum = 0, Maximum = 60)]
+    public required float WaterPicturesPerSecond { get; init; }
+
+    [DataValue("How the ground, the walls and the trees look, by a name that 'battles' uses.")]
+    public required IReadOnlyDictionary<string, PlaceLook> Places { get; init; }
+
+    [DataValue("The place of every battle that is not in 'battles'.")]
+    public required string UsualPlace { get; init; }
+
+    [DataValue("Where the battles are, by the name of their file.")]
+    public required IReadOnlyDictionary<string, BattleLook> Battles { get; init; }
+
+    [DataValue("The picture of each kind of ground, by its name in ground.json.")]
+    public required IReadOnlyDictionary<string, GroundLook> Grounds { get; init; }
+
+    [DataValue("The pictures of each kind of piece, by its name in pieces.json.")]
     public required IReadOnlyDictionary<string, PieceLook> Pieces { get; init; }
-
-    [DataValue("What digging has made of the ground, and what is hidden.")]
-    public required EarthLook Earth { get; init; }
 
     [DataValue("How everybody is drawn.")]
     public required FigureLook Figure { get; init; }
 
-    [DataValue("The colors that mark tiles.")]
-    public required MarkLook Marks { get; init; }
+    /// <summary>Gives the look of the place where a battle is.</summary>
+    /// <param name="battleName">The file of the battle.</param>
+    public PlaceLook GetPlace(string battleName)
+    {
+        return Places[Battles.TryGetValue(battleName, out BattleLook? battle) ? battle.Place : UsualPlace];
+    }
+
+    /// <summary>Lists what stands or hangs in a battle only for its look.</summary>
+    /// <param name="battleName">The file of the battle.</param>
+    public IReadOnlyList<DecorationLook> GetDecorations(string battleName)
+    {
+        return Battles.TryGetValue(battleName, out BattleLook? battle) ? battle.Decorations : [];
+    }
 }
 
-/// <summary>What sets a kind of piece apart from the others.</summary>
+/// <summary>What a place, such as the mill, looks like.</summary>
+internal sealed record PlaceLook
+{
+    [DataValue("The name of the place in world/grounds.json.")]
+    public required string Pictures { get; init; }
+
+    [DataValue("The kind of ground that is everywhere below the others. It is one of 'grounds'.")]
+    public required string UsualGround { get; init; }
+
+    [DataValue("What stands on every tile of a kind of ground, such as a tree. Both names count: that of the ground, and that in world/things.json.")]
+    public required IReadOnlyDictionary<string, string> Stands { get; init; }
+}
+
+/// <summary>The look of one battle.</summary>
+internal sealed record BattleLook
+{
+    [DataValue("One of 'places'.")]
+    public required string Place { get; init; }
+
+    [DataValue("What stands or hangs there only for its look. Put it on walls, or let it lie flat, because it changes nothing in the rules.")]
+    public required IReadOnlyList<DecorationLook> Decorations { get; init; }
+}
+
+/// <summary>Something that is there only for its look. It shows as soon as its tile has been seen.</summary>
+internal sealed record DecorationLook
+{
+    [DataValue("Its name in world/things.json.")]
+    public required string Thing { get; init; }
+
+    [DataValue("The part of it that will shine at night, such as the glass of a lantern. It is another name in world/things.json.")]
+    public string? Light { get; init; }
+
+    [DataValue("The line of its tile in the drawing of the map. The upper one is 1.", Minimum = 1, Maximum = 200)]
+    public required int Line { get; init; }
+
+    [DataValue("The character in that line. The left one is 1.", Minimum = 1, Maximum = 200)]
+    public required int Character { get; init; }
+
+    [DataValue("How far it is moved to the right, in tiles. Left out, it is not.", Minimum = -4, Maximum = 4)]
+    public float? Right { get; init; }
+
+    [DataValue("How far it is moved up, in tiles. Left out, it is not.", Minimum = -4, Maximum = 4)]
+    public float? Up { get; init; }
+
+    [DataValue("Whether it lies flat on the ground, below everybody. Left out, it stands.")]
+    public bool? IsFlat { get; init; }
+}
+
+/// <summary>What a kind of ground looks like.</summary>
+internal sealed record GroundLook
+{
+    [DataValue("The name of its picture among the 'marks' of every place in world/grounds.json. Left out, only the usual ground shows.")]
+    public string? Laid { get; init; }
+
+    [DataValue("Whether it is drawn as a wall. Left out, it is not.")]
+    public bool? IsWall { get; init; }
+}
+
+/// <summary>The pictures of a kind of piece.</summary>
 internal sealed record PieceLook
 {
-    [DataValue("The color of the shape.")]
-    public required Color Color { get; init; }
+    [DataValue("The file with its movements, in the folder animations and without .json.")]
+    public required string Movements { get; init; }
 
-    [DataValue("One or two letters on the shape.")]
-    public required string Letters { get; init; }
+    [DataValue("The file of what it throws, such as bees. Left out, it throws nothing.")]
+    public string? Throws { get; init; }
 }
 
-/// <summary>How ditches, heaps, holes and hidden areas are drawn. Sizes are shares of a tile.</summary>
-internal sealed record EarthLook
-{
-    [DataValue("The color of a tile that the side has never seen.")]
-    public required Color HiddenColor { get; init; }
-
-    [DataValue("How much of its color is left for a tile that nobody sees now.", Minimum = 0, Maximum = 1)]
-    public required float RememberedShare { get; init; }
-
-    [DataValue("The size of the square for a ditch, and of the round shapes for a heap and a hole.", Minimum = 0.1, Maximum = 1)]
-    public required float Size { get; init; }
-
-    [DataValue("The size of the part in the middle of each of them.", Minimum = 0.1, Maximum = 1)]
-    public required float MiddleSize { get; init; }
-
-    [DataValue("The color of the edge of a ditch.")]
-    public required Color DitchEdge { get; init; }
-
-    [DataValue("The color of the bottom of a ditch.")]
-    public required Color DitchBottom { get; init; }
-
-    [DataValue("The color of the foot of a heap.")]
-    public required Color HeapFoot { get; init; }
-
-    [DataValue("The color of the top of a heap.")]
-    public required Color HeapTop { get; init; }
-
-    [DataValue("The color of the edge of a hole.")]
-    public required Color HoleEdge { get; init; }
-
-    [DataValue("The color of an open hole.")]
-    public required Color HoleBottom { get; init; }
-
-    [DataValue("The color of a hole that is closed.")]
-    public required Color HoleClosed { get; init; }
-
-    [DataValue("The color of the letters of whoever comes out of a hole next.")]
-    public required Color ArrivalColor { get; init; }
-
-    [DataValue("How wide the mound is that moves away after a battle, in tiles.", Minimum = 0.5f, Maximum = 10)]
-    public required float MoundSize { get; init; }
-}
-
-/// <summary>How somebody is drawn. Sizes are shares of the tiles that they stand on.</summary>
+/// <summary>How somebody is drawn, and how fast. Nothing here ever makes the player wait.</summary>
 internal sealed record FigureLook
 {
-    [DataValue("How large the colored shape is.", Minimum = 0.1, Maximum = 1)]
-    public required float ShapeSize { get; init; }
+    [DataValue("How far the feet are above the lower edge of the tile, in tiles.", Minimum = 0, Maximum = 1)]
+    public required float FeetHeight { get; init; }
 
-    [DataValue("How large the frame around it is, which has the color of the side.", Minimum = 0.1, Maximum = 1)]
-    public required float FrameSize { get; init; }
+    [DataValue("The same for somebody who covers four tiles.", Minimum = 0, Maximum = 2)]
+    public required float LargeFeetHeight { get; init; }
 
-    [DataValue("The color of the frame around the villagers.")]
-    public required Color VillagersColor { get; init; }
+    [DataValue("How bright those are who can do nothing more in this turn.", Minimum = 0, Maximum = 1)]
+    public required float FinishedBrightness { get; init; }
 
-    [DataValue("The color of the frame around the raiders.")]
-    public required Color RaidersColor { get; init; }
+    [DataValue("How far the signs are above the lower edge of the tile, in tiles.", Minimum = 0, Maximum = 4)]
+    public required float SignHeight { get; init; }
 
-    [DataValue("How much of their color is left for those who can do nothing more in this turn.", Minimum = 0, Maximum = 1)]
-    public required float FinishedShare { get; init; }
-
-    [DataValue("The height of the letters on the shape, in tiles.", Minimum = 0.05, Maximum = 2)]
-    public required float LetterHeight { get; init; }
-
-    [DataValue("The color of the letters.")]
-    public required Color LetterColor { get; init; }
-
-    [DataValue("The height of the word over somebody who is dazed, held or slowed, in tiles.", Minimum = 0.05, Maximum = 1)]
-    public required float StateHeight { get; init; }
-
-    [DataValue("The color of that word.")]
-    public required Color StateColor { get; init; }
-
-    [DataValue("The color behind that word.")]
-    public required Color StateBackColor { get; init; }
-
-    [DataValue("The width and height of the square for each heart, in tiles.", Minimum = 0.01, Maximum = 1)]
-    public required float HeartSize { get; init; }
-
-    [DataValue("The color of a heart that is left.")]
-    public required Color HeartColor { get; init; }
-
-    [DataValue("The color of a heart that is lost.")]
-    public required Color LostHeartColor { get; init; }
-
-    [DataValue("The color of a heart that the blow on the screen will take away.")]
-    public required Color ThreatenedHeartColor { get; init; }
+    [DataValue("How large whoever comes out of a hole next is in the sign above it. 1 is as large as they are.", Minimum = 0.1, Maximum = 1)]
+    public required float ArrivalSize { get; init; }
 
     [DataValue("How fast somebody goes in the picture, in tiles per second. It never makes the player wait.", Minimum = 1, Maximum = 1000)]
     public required float TilesPerSecond { get; init; }
 
-    /// <summary>Gives the color of the frame around somebody.</summary>
-    public Color GetFrameColor(Side side)
-    {
-        return side == Side.Villagers ? VillagersColor : RaidersColor;
-    }
-}
+    [DataValue("How fast something flies that is thrown, in tiles per second.", Minimum = 1, Maximum = 1000)]
+    public required float ThrownTilesPerSecond { get; init; }
 
-/// <summary>The colors that are laid over tiles.</summary>
-internal sealed record MarkLook
-{
-    [DataValue("The tiles where the chosen one can go.")]
-    public required Color Reach { get; init; }
-
-    [DataValue("The way that they take.")]
-    public required Color Way { get; init; }
-
-    [DataValue("The size of the dots of the way, in tiles.", Minimum = 0.05, Maximum = 1)]
-    public required float WayDotSize { get; init; }
-
-    [DataValue("The tiles of those whom the chosen one can strike.")]
-    public required Color Target { get; init; }
-
-    [DataValue("The tiles for the special of the chosen one, such as those that can be dug up.")]
-    public required Color Special { get; init; }
-
-    [DataValue("The tile that will be dug up.")]
-    public required Color DigUp { get; init; }
-
-    [DataValue("The tiles that the others can strike in their next turn.")]
-    public required Color Danger { get; init; }
-
-    [DataValue("The tile where somebody will stand who is pushed.")]
-    public required Color Push { get; init; }
-
-    [DataValue("The tiles to which the badger comes in its next turn. They are always shown.")]
-    public required Color Announced { get; init; }
-
-    [DataValue("The stink cloud of the badger.")]
-    public required Color Cloud { get; init; }
-
-    [DataValue("The frame around the chosen one.")]
-    public required Color Chosen { get; init; }
-
-    [DataValue("The frame around the tile that the player points at.")]
-    public required Color Pointer { get; init; }
-
-    [DataValue("How thick these frames are, in tiles.", Minimum = 0.01, Maximum = 0.5)]
-    public required float FrameThickness { get; init; }
+    [DataValue("How far a villager who goes home still walks before they are gone, in tiles.", Minimum = 0, Maximum = 3)]
+    public required float TilesHome { get; init; }
 }

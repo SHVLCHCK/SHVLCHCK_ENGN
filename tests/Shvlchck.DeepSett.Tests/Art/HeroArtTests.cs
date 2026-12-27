@@ -1,15 +1,15 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Animating;
-using Shvlchck.Games.DeepSett.Art;
-using Shvlchck.Games.DeepSett.Art.Files;
-using Shvlchck.Games.DeepSett.Art.Puppets;
 using Shvlchck.Graphics;
 using Shvlchck.PixelArt;
+using Shvlchck.PixelArt.Files;
+using Shvlchck.PixelArt.People;
+using Shvlchck.PixelArt.Puppets;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.DeepSett.Tests.Art;

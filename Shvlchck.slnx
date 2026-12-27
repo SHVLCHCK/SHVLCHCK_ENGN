@@ -39,6 +39,7 @@
     <Project Path="games/DeepSett/src/DeepSett.csproj" />
     <Project Path="games/Roadworks/src/Roadworks.csproj" />
     <Project Path="games/Roadworks/art/Roadworks.Art.csproj" />
+    <Project Path="games/TurnedEarth/art/TurnedEarth.Art.csproj" />
     <Project Path="games/TurnedEarth/balance/TurnedEarth.Balance.csproj" />
     <Project Path="games/TurnedEarth/src/TurnedEarth.csproj" />
   </Folder>

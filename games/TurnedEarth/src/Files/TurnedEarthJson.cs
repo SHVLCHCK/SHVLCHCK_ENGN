@@ -11,11 +11,13 @@ namespace Shvlchck.Games.TurnedEarth.Files;
 [JsonSerializable(typeof(BattlesFile))]
 [JsonSerializable(typeof(CameraFile))]
 [JsonSerializable(typeof(GroundFile))]
+[JsonSerializable(typeof(GroundPicturesFile))]
 [JsonSerializable(typeof(HudFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(PiecesFile))]
 [JsonSerializable(typeof(PlanningFile))]
 [JsonSerializable(typeof(PointingFile))]
+[JsonSerializable(typeof(ThingPicturesFile))]
 [JsonSerializable(typeof(WatchingFile))]
 internal sealed partial class TurnedEarthJson : JsonSerializerContext;

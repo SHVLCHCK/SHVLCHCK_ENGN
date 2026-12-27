@@ -25,7 +25,10 @@ internal sealed class FigurePlaces
     }
 
     /// <summary>True while somebody is still on their way.</summary>
-    public bool IsAnybodyGoing => figures.Any(figure => figure.IsGoing);
+    public bool IsAnybodyGoing => Array.Exists(figures, static figure => figure.IsGoing);
+
+    /// <summary>Whether whoever is pushed waits for <see cref="LetGo"/>, so that they go when the blow lands and not before.</summary>
+    public bool DoPushesWait { get; set; }
 
     /// <summary>Plays one step.</summary>
     /// <param name="battle">The situation after the commands.</param>
@@ -60,6 +63,30 @@ internal sealed class FigurePlaces
         return Vector2.Lerp(figures[piece].Previous, figures[piece].Current, blend);
     }
 
+    /// <summary>Says whether somebody goes along a way by themselves. Whoever waits for a push or is pushed does not.</summary>
+    public bool IsGoing(int piece)
+    {
+        return figures[piece].IsGoingByThemselves;
+    }
+
+    /// <summary>Gives the way to the next place that somebody goes to, in tiles.</summary>
+    public Vector2 GetHeading(int piece)
+    {
+        return figures[piece].Heading;
+    }
+
+    /// <summary>Gives how far somebody went in the last step, in tiles.</summary>
+    public float GetDistance(int piece)
+    {
+        return Vector2.Distance(figures[piece].Previous, figures[piece].Current);
+    }
+
+    /// <summary>The blow has landed, so whoever is pushed by it goes now.</summary>
+    public void LetGo(int piece)
+    {
+        figures[piece].IsHeldBack = false;
+    }
+
     /// <summary>
     /// Gives somebody as the watching side sees them on their way, or null when they are not on a way. It also counts for whoever ends
     /// their way in the dark and is not in the <see cref="SideView"/> any more.
@@ -78,6 +105,7 @@ internal sealed class FigurePlaces
     {
         foreach (Figure figure in figures)
         {
+            figure.IsHeldBack = false;
             figure.Go(float.PositiveInfinity);
         }
     }
@@ -102,7 +130,7 @@ internal sealed class FigurePlaces
 
                 if (done.Blow?.PushedTo is GridPlace pushedTo)
                 {
-                    figures[done.Command.Target].AddStop(GetCorner(pushedTo));
+                    Push(done.Command.Target, pushedTo);
                 }
 
                 break;
@@ -142,9 +170,15 @@ internal sealed class FigurePlaces
             }
             else
             {
-                figures[hit.Hit.Piece].AddStop(GetCorner(pushedTo));
+                Push(hit.Hit.Piece, pushedTo);
             }
         }
+    }
+
+    private void Push(int piece, GridPlace pushedTo)
+    {
+        figures[piece].AddStop(GetCorner(pushedTo), StopKind.Push);
+        figures[piece].IsHeldBack = DoPushesWait;
     }
 
     private void FollowWay(DoneCommand done)
@@ -173,6 +207,9 @@ internal sealed class FigurePlaces
 
         /// <summary>They stay for as long as a step takes, and are there then.</summary>
         Leave,
+
+        /// <summary>Somebody else pushes them there.</summary>
+        Push,
     }
 
     private sealed class Figure(Vector2 place)
@@ -189,7 +226,14 @@ internal sealed class FigurePlaces
         /// <summary>Who it is, as the watching side sees them while they are on their way.</summary>
         public SeenPiece? OnTheWay { get; set; }
 
+        /// <summary>True while a push has not landed yet.</summary>
+        public bool IsHeldBack { get; set; }
+
         public bool IsGoing => way.Count > 0;
+
+        public bool IsGoingByThemselves => way.TryPeek(out (Vector2 Place, StopKind Kind) next) && next.Kind != StopKind.Push;
+
+        public Vector2 Heading => way.TryPeek(out (Vector2 Place, StopKind Kind) next) ? next.Place - Current : Vector2.Zero;
 
         /// <summary>Lets it go to a place after everything that it has to do before.</summary>
         public void AddStop(Vector2 stop, StopKind kind = StopKind.Walk)
@@ -201,6 +245,7 @@ internal sealed class FigurePlaces
         {
             way.Clear();
             leftBehind = 0f;
+            IsHeldBack = false;
             Current = newPlace;
             Previous = newPlace;
         }
@@ -209,6 +254,11 @@ internal sealed class FigurePlaces
         {
             while (way.TryPeek(out (Vector2 Place, StopKind Kind) next))
             {
+                if (next.Kind == StopKind.Push && IsHeldBack)
+                {
+                    return;
+                }
+
                 float needed = next.Kind switch
                 {
                     StopKind.Jump => 0f,
@@ -227,7 +277,7 @@ internal sealed class FigurePlaces
                 Current = next.Place;
                 distance -= needed;
 
-                if (next.Kind != StopKind.Walk)
+                if (next.Kind is StopKind.Jump or StopKind.Leave)
                 {
                     // Nothing may slide over the picture from one place to the other.
                     Previous = next.Place;

@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 5
+      "const": 6
     },
     "font": {
       "description": "The font.",
@@ -992,40 +992,20 @@
               "description": "Somebody is dazed.",
               "type": "string"
             },
-            "dazedShort": {
-              "description": "The same in one word, which stands over their figure.",
-              "type": "string"
-            },
             "held": {
               "description": "A ditch holds somebody.",
-              "type": "string"
-            },
-            "heldShort": {
-              "description": "The same in one word, which stands over their figure.",
               "type": "string"
             },
             "stuck": {
               "description": "A ditch holds the badger.",
               "type": "string"
             },
-            "stuckShort": {
-              "description": "The same in one word, which stands over its figure.",
-              "type": "string"
-            },
             "slowed": {
               "description": "Somebody has fewer steps. {steps} is how many fewer.",
               "type": "string"
             },
-            "slowedShort": {
-              "description": "The same in one word, which stands over their figure.",
-              "type": "string"
-            },
             "cameUnseen": {
               "description": "Nobody of the others saw them when their turn began, so they cannot strike.",
-              "type": "string"
-            },
-            "cameUnseenShort": {
-              "description": "The same in one word, which stands over their figure.",
               "type": "string"
             },
             "hidden": {
@@ -1079,15 +1059,10 @@
             "specialWithUses",
             "specialLater",
             "dazed",
-            "dazedShort",
             "held",
-            "heldShort",
             "stuck",
-            "stuckShort",
             "slowed",
-            "slowedShort",
             "cameUnseen",
-            "cameUnseenShort",
             "hidden",
             "remembered",
             "inDitch",

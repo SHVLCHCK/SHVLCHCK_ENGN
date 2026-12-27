@@ -192,7 +192,13 @@ The hero of Deep Sett is a puppet too, with round parts that can be seen from ev
 dotnet run --project games/DeepSett/art -- games/DeepSett
 ```
 
-Both programs use `tools/Shvlchck.PixelArt`. After a change there, run both and look at `git status`: a picture that changed is listed, and so are the files with the animations.
+The people, raiders and places of Turned Earth are drawn in the same way, from its own copies of such files in `games/TurnedEarth/art`:
+
+```sh
+dotnet run --project games/TurnedEarth/art -- games/TurnedEarth
+```
+
+All three programs use `tools/Shvlchck.PixelArt`, and most of the last two is there. After a change there, run all three and look at `git status`: a picture that changed is listed, and so are the files with the animations.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 

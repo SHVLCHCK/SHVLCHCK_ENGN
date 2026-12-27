@@ -11,7 +11,7 @@ internal sealed record HudFile
     public const string FileName = "hud.json";
 
     public static DataFormat<HudFile> Format { get; } = new(
-        "hud", version: 5, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
+        "hud", version: 6, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
 
     [DataValue("The font.", FileExtension = ".json")]
     public required string Font { get; init; }
@@ -398,32 +398,17 @@ internal sealed record HudStates
     [DataValue("Somebody is dazed.")]
     public required string Dazed { get; init; }
 
-    [DataValue("The same in one word, which stands over their figure.")]
-    public required string DazedShort { get; init; }
-
     [DataValue("A ditch holds somebody.")]
     public required string Held { get; init; }
-
-    [DataValue("The same in one word, which stands over their figure.")]
-    public required string HeldShort { get; init; }
 
     [DataValue("A ditch holds the badger.")]
     public required string Stuck { get; init; }
 
-    [DataValue("The same in one word, which stands over its figure.")]
-    public required string StuckShort { get; init; }
-
     [DataValue("Somebody has fewer steps. {steps} is how many fewer.")]
     public required string Slowed { get; init; }
 
-    [DataValue("The same in one word, which stands over their figure.")]
-    public required string SlowedShort { get; init; }
-
     [DataValue("Nobody of the others saw them when their turn began, so they cannot strike.")]
     public required string CameUnseen { get; init; }
-
-    [DataValue("The same in one word, which stands over their figure.")]
-    public required string CameUnseenShort { get; init; }
 
     [DataValue("Nobody of the side has ever seen the tile.")]
     public required string Hidden { get; init; }

@@ -14,16 +14,16 @@ public sealed class StateTextTests
     private static readonly HudStates Texts = TestFiles.Game.Hud.Texts.States;
 
     [Fact]
-    public void EveryStateHasALineAndTheWorstOneAWord()
+    public void EveryStateHasALineAndTheWorstOneASign()
     {
         PieceState state = new() { TurnsDazed = 1, TurnsHeld = 1, StepsTaken = 2, CameUnseen = true };
 
         Assert.Equal(4, StateText.ListStates(state, Texts).Count());
         Assert.Contains("2 steps fewer", StateText.ListStates(state, Texts));
-        Assert.Equal("dazed", StateText.FindShortState(state, Texts));
-        Assert.Equal("stuck", StateText.FindShortState(state with { TurnsDazed = 0 }, Texts));
+        Assert.Equal("state-dazed", SignPainter.FindState(state));
+        Assert.Equal("state-held", SignPainter.FindState(state with { TurnsDazed = 0 }));
         Assert.Empty(StateText.ListStates(default, Texts));
-        Assert.Null(StateText.FindShortState(default, Texts));
+        Assert.Null(SignPainter.FindState(default));
     }
 
     [Fact]

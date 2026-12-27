@@ -1,6 +1,7 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Core;
+using Shvlchck.Games.TurnedEarth.Animating;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 
@@ -26,6 +27,9 @@ internal sealed record GameFiles(
     /// <summary>The name of the battle for the player.</summary>
     public required string Title { get; init; }
 
+    /// <summary>The movements of everybody.</summary>
+    public required FigureSheets Figures { get; init; }
+
     /// <summary>The mound that moves away when the villagers have won, or null.</summary>
     public MoundEntry? Mound { get; init; }
 
@@ -36,8 +40,9 @@ internal sealed record GameFiles(
     /// <param name="data">The data of the game.</param>
     /// <param name="battleName">The file of the battle, or null for the first one in <c>battles.json</c>.</param>
     /// <param name="level">The level of the computer, which decides who is there, or null for the one in <c>planning.json</c>.</param>
+    /// <param name="before">What was read for the battle before, whose look and movements stay, or null to read them too. Pictures take time.</param>
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
-    public static GameFiles Read(GameData data, string? battleName = null, ComputerLevel? level = null)
+    public static GameFiles Read(GameData data, string? battleName = null, ComputerLevel? level = null, GameFiles? before = null)
     {
         PiecesFile pieces = data.Read(PiecesFile.FileName, PiecesFile.Format);
         ThrowIfWrong(PiecesFile.FileName, pieces.FindMistakes());
@@ -46,8 +51,11 @@ internal sealed record GameFiles(
         (string Key, string File)[] everybody =
             [.. pieces.Pieces.Keys.Select(key => (key, PiecesFile.FileName)), (BadgerFile.Key, BadgerFile.FileName)];
         GroundFile grounds = data.Read(GroundFile.FileName, GroundFile.Format);
-        LookFile look = data.Read(LookFile.FileName, LookFile.Format);
-        ThrowIfColorsAreMissing(look, everybody, grounds);
+        LookFile look = before?.Look ?? data.Read(LookFile.FileName, LookFile.Format);
+        ThrowIfWrong(LookFile.FileName, FindMissing(everybody, look.Pieces.ContainsKey));
+        LookChecks lookChecks = new(
+            look, data.Read(GroundPicturesFile.FileName, GroundPicturesFile.Format), data.Read(ThingPicturesFile.FileName, ThingPicturesFile.Format));
+        ThrowIfWrong(LookFile.FileName, lookChecks.FindMistakes(grounds));
         PlanningFile planning = data.Read(PlanningFile.FileName, PlanningFile.Format);
         ThrowIfWeightsAreMissing(planning, everybody);
 
@@ -68,8 +76,10 @@ internal sealed record GameFiles(
         battleName ??= battles.Battles[0];
         BattleFile battle = data.Read(battleName, BattleFile.Format);
 
+        BattleSetup setup = BattleReader.Read(battleName, battle, pieces, badger, grounds, level ?? planning.Level);
+        ThrowIfWrong(LookFile.FileName, lookChecks.FindMistakes(battleName, setup.Map));
         return new GameFiles(
-            BattleReader.Read(battleName, battle, pieces, badger, grounds, level ?? planning.Level),
+            setup,
             data.Read(PointingFile.FileName, PointingFile.Format),
             data.Read(CameraFile.FileName, CameraFile.Format),
             look,
@@ -81,6 +91,7 @@ internal sealed record GameFiles(
             Battles = battles,
             BattleName = battleName,
             Title = battle.Title,
+            Figures = before?.Figures ?? FigureSheets.Read(data, look, pieces),
             Mound = battle.MoundLeaves,
             Goal = battle.Goal,
         };
@@ -99,15 +110,6 @@ internal sealed record GameFiles(
     private static void ThrowIfWeightsAreMissing(PlanningFile planning, (string Key, string File)[] everybody)
     {
         ThrowIfWrong(PlanningFile.FileName, FindMissing(everybody, planning.Pieces.ContainsKey));
-    }
-
-    private static void ThrowIfColorsAreMissing(LookFile look, (string Key, string File)[] everybody, GroundFile grounds)
-    {
-        ThrowIfWrong(LookFile.FileName,
-        [
-            .. grounds.Grounds.Keys.Except(look.Grounds.Keys).Select(key => $"'grounds' has no color for '{key}' of {GroundFile.FileName}."),
-            .. FindMissing(everybody, look.Pieces.ContainsKey),
-        ]);
     }
 
     private static IEnumerable<string> FindMissing((string Key, string File)[] everybody, Func<string, bool> hasEntry)

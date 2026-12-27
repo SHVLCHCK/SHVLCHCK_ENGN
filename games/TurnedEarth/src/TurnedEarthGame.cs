@@ -128,7 +128,7 @@ internal sealed class TurnedEarthGame : Game
         float blend = Flow.Screen == GameScreen.Playing ? frame.Blend : 1f;
         frame.Clear(files.Look.Background);
         frame.UseCamera(Desk.View.GetCamera(blend, frame.ScreenSize));
-        loaded.Battle.Draw(frame, Desk.Commander, Desk.Figures, Desk.Pointer.Tile, blend, MoundPlace);
+        loaded.Battle.Draw(frame, Desk, blend, MoundPlace);
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -160,9 +160,9 @@ internal sealed class TurnedEarthGame : Game
         Settings.ReportState(state.AddGroup("settings"));
     }
 
-    private GameFiles ReadFiles(string? name, ComputerLevel? level)
+    private GameFiles ReadFiles(string? name, ComputerLevel? level, GameFiles? before = null)
     {
-        GameFiles read = GameFiles.Read(data, name, level);
+        GameFiles read = GameFiles.Read(data, name, level, before);
         return recorded is null ? read : read with { Battle = recorded.Setup };
     }
 
@@ -238,8 +238,9 @@ internal sealed class TurnedEarthGame : Game
     {
         try
         {
-            GameFiles newFiles = ReadFiles(name, Flow.Level);
+            GameFiles newFiles = ReadFiles(name, Flow.Level, before: files);
             files = newFiles;
+            painters?.Battle.GoTo(files);
             battleName = name;
             builtLevel = Flow.Level;
             Flow.BattleTitle = files.Title;
@@ -307,10 +308,18 @@ internal sealed class TurnedEarthGame : Game
         Desk.Step(input, seconds);
         Battle battle = Desk.Commander.Battle;
 
-        // The player sees the last command of the computer to its end first.
         if (battle.Winner is Side winner && !Desk.IsWatching)
         {
-            ShowEnd(winner, battle, seconds);
+            // The player sees the last command to its end first, and a press ends it at once like every other one.
+            if (Desk.IsAnybodyMoving && (input.WasPressed("choose") || input.WasPressed("click")) && Desk.Commander.Done.Count == 0)
+            {
+                Desk.FinishMovements();
+            }
+
+            if (!Desk.IsAnybodyMoving)
+            {
+                ShowEnd(winner, battle, seconds);
+            }
         }
         else if (Desk.IsRecordingOver && recorded is not null)
         {
@@ -401,13 +410,11 @@ internal sealed class TurnedEarthGame : Game
         Image whitePixel = new(1, 1);
         whitePixel.SetPixel(0, 0, Color.White);
         SpriteSheet white = new(graphics.CreateTexture(whitePixel), pixelsPerUnit: 1f);
-        SpriteSheet shapes = new(graphics.CreateTexture(Image.Load(data, newFiles.Look.Picture)), pixelsPerUnit: 1f);
         Font hudFont = Font.Load(data, newFiles.Hud.Font, graphics);
 
         return new Painters(
-            shapes,
             white,
-            new BattlePicture(newFiles.Look, newFiles.Hud.Texts.States, shapes, hudFont),
+            new BattlePicture(data, newFiles, graphics),
             new HudPainter(newFiles.Hud, new HudLayout(newFiles.Hud), white, hudFont),
             new MenuPainter(newFiles.Menus.Style, Font.Load(data, newFiles.Menus.Style.Font, graphics), graphics));
     }
@@ -423,13 +430,13 @@ internal sealed class TurnedEarthGame : Game
     }
 
     /// <summary>What draws the game. It exists only after loading.</summary>
-    private sealed record Painters(SpriteSheet Shapes, SpriteSheet White, BattlePicture Battle, HudPainter Hud, MenuPainter Menu)
+    private sealed record Painters(SpriteSheet White, BattlePicture Battle, HudPainter Hud, MenuPainter Menu)
         : IDisposable
     {
         public void Dispose()
         {
-            Shapes.Texture.Dispose();
             White.Texture.Dispose();
+            Battle.Dispose();
             Menu.Dispose();
         }
     }

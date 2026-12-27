@@ -165,6 +165,9 @@ public sealed class TurnedEarthGameTests
         using TemporaryGameFolder folder = new();
         using HeadlessGame<TurnedEarthGame> game = StartWonBattle(folder);
 
+        // The last raider falls over first.
+        game.Play("wait 90 steps");
+
         Assert.Equal(GameScreen.BattleOver, game.Game.Flow.Screen);
         Assert.Equal("The villagers won", game.Game.Flow.Menu?.Screen.Heading);
         Assert.Equal("All raiders are driven off.\nRounds: 1", game.Game.Flow.GetNote());

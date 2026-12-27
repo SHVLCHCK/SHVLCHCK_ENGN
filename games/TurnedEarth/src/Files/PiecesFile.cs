@@ -29,7 +29,7 @@ internal sealed record PiecesFile
     [DataValue("For how many of their turns somebody cannot go anywhere who was pushed into a ditch.", Minimum = 0, Maximum = 100)]
     public required int TurnsHeld { get; init; }
 
-    [DataValue("Everybody by name. The maps of the battles use these names, and look.json has a color for each of them.")]
+    [DataValue("Everybody by name. The maps of the battles use these names, and look.json has the pictures for each of them.")]
     public required IReadOnlyDictionary<string, PieceEntry> Pieces { get; init; }
 
     /// <summary>Lists what the schema cannot find: numbers that are missing for what somebody does.</summary>
