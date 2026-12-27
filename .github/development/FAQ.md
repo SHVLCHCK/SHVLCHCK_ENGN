@@ -1,16 +1,16 @@
 # SHVLSHCK_ENGN: Development Frequently Asked Questions
 
-## Table of contents
-
-- [What is the `artifacts/*` folder?](#what-is-the-artifacts-folder)
-- [What is the `build/*` folder?](#what-is-the-build-folder)
-- [What is the `schemas/*` folder?](#what-is-the-schemas-folder)
-- [What is the `samples/*` folder?](#what-is-the-samples-folder)
-- [What is the `tests/*` folder?](#what-is-the-tests-folder)
-- [What is the `TestResults/*` folder?](#what-is-the-testresults-folder)
-- [What is the `tools/*` folder?](#what-is-the-tools-folder)
-- [What are `/Directory.Build.props` and `/Directory.Packages.props`](#what-are-directorybuildprops-and-directorypackagesprops)
-- [What is `/global.json`](#what-is-globaljson)
+| CONTENTS |
+| --- |
+| [What is the `artifacts/*` folder?](#what-is-the-artifacts-folder) |
+| [What is the `build/*` folder?](#what-is-the-build-folder) |
+| [What is the `schemas/*` folder?](#what-is-the-schemas-folder) |
+| [What is the `samples/*` folder?](#what-is-the-samples-folder) |
+| [What is the `tests/*` folder?](#what-is-the-tests-folder) |
+| [What is the `TestResults/*` folder?](#what-is-the-testresults-folder) |
+| [What is the `tools/*` folder?](#what-is-the-tools-folder) |
+| [What are `/Directory.Build.props` and `/Directory.Packages.props`](#what-are-directorybuildprops-and-directorypackagesprops) |
+| [What is `/global.json`](#what-is-globaljson) |
 
 ## What is the `artifacts/*` folder?
 

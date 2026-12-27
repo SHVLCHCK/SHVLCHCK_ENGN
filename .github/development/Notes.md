@@ -1,6 +1,17 @@
 # SHVLSHCK_ENGN: Development notes
 
-Game updates:
+## Features/functionality games:
+
+These games are still small, are built on the original games, and add new stuff (effects, etc.).
+
+- Super Breakout
+- Super Pong
+- Super Marble Run
+- Super Deep Sett
+
+
+
+
 
 - Atherfall III
 - Footballs 2
@@ -11,3 +22,4 @@ Game updates:
 - Super Fighting Fight II Turbo
 - Sanctum of Ashes III
 - The Lamp of Brinewick III
+

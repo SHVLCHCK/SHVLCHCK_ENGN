@@ -118,7 +118,7 @@ dotnet test
 | [docs/](docs/) | Manuals, engine design, and release documentation |
 
 - **Build a game** · [Manual](docs/man/README.md) · [CLI reference](docs/man/Command-Line.md) · [AI guide](docs/man/AI-Guide.md) · [Prompt for a new game](docs/man/New-Game-Prompt.md)
-- **Work on the engine** · [Development guide](docs/dev/DEVELOPMENT.md) · [Engine design](docs/dev/Engine-Design.md) · [Repository instructions](AGENTS.md)
+- **Work on the engine** · [Development guide](docs/dev/DEVELOPMENT.md) · [Engine design](docs/dev/Engine-Design.md) · [How we add a game](docs/dev/Adding-a-Game.md) · [Repository instructions](AGENTS.md)
 - **Follow development** · [Changelog](docs/CHANGELOG.md) · [Release notes](docs/rn/README.md) · [Roadmap](docs/ROADMAP.md)
 - **Get help** · [Known issues](docs/KNOWN-ISSUES.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [FAQ](docs/FAQ.md) · [Support](docs/SUPPORT.md)
 

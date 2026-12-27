@@ -36,7 +36,7 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 
 With a folder after the name, such as `new StarCatch "C:/Games/Star Catch"`, the game is made there and not in this repository. [A game outside the repository](#a-game-outside-the-repository) says how that works.
 
-[The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too.
+[The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too. [How we add a game](Adding-a-Game.md) tells how a new game of ours joins this repository.
 
 [The list of games](../../games/README.md) has everything made with the engine. Add each new game to it.
 
