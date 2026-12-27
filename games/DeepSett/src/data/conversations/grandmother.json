@@ -2,59 +2,95 @@
   "$schema": "../../schemas/conversation.schema.json",
   "formatVersion": 1,
   "beginnings": [
-    { "needs": ["found-golden-comb"], "unless": ["grandmother-saw-the-comb"], "goTo": "found" },
-    { "needs": ["visited-forest"], "unless": ["told-about-the-forest"], "goTo": "forest" },
-    { "needs": ["met-the-grandmother"], "unless": ["grandmother-misses-the-comb"], "goTo": "comb" },
-    { "needs": ["met-the-grandmother"], "goTo": "again" },
+    { "needs": ["badger-driven-off"], "unless": ["heard-the-end"], "goTo": "end-story" },
+    { "needs": ["found-golden-comb"], "unless": ["grandmother-saw-the-comb"], "goTo": "comb-found" },
+    { "needs": ["heard-the-end"], "goTo": "after" },
+    { "needs": ["heard-the-story", "visited-forest-path"], "unless": ["told-about-the-forest"], "goTo": "forest" },
+    { "needs": ["heard-the-story"], "goTo": "again" },
+    { "needs": ["met-the-grandmother"], "goTo": "waiting" },
     { "goTo": "hello" }
   ],
   "parts": {
     "hello": {
       "sets": ["met-the-grandmother"],
       "lines": [
-        {
-          "who": "Grandmother",
-          "says": "Look at my field, child. In spring it was as flat as a table. Then one corner sank, and then the next one. My grandmother told me about a house below the hills, with more rooms than anybody can count. Its owners always kept it in good order. If the ground falls in now, then somebody down there has stopped taking care of it."
-        }
+        { "who": "Grandmother", "says": "There you are. Sit a moment. No, stand, there is no time." },
+        { "who": "Grandmother", "says": "Last night the east field fell in. The well gives mud, and the bees are going." }
       ],
       "choices": [
-        { "text": "Who lives down there?", "goTo": "owners" },
-        { "text": "I will be careful.", "goTo": "careful" }
+        { "text": "What is doing it?", "goTo": "story" },
+        { "text": "Who can stop it?", "goTo": "story" },
+        { "text": "I'll come back later.", "goTo": "later" }
       ]
     },
-    "owners": {
-      "lines": [{ "who": "Grandmother", "says": "Badgers, she said. Large ones. We children laughed, but she did not." }],
-      "goTo": "end"
-    },
-    "careful": {
-      "lines": [{ "who": "Grandmother", "says": "Careful is good. Curious is better." }],
-      "goTo": "end"
-    },
-    "forest": {
-      "sets": ["met-the-grandmother", "told-about-the-forest"],
+    "waiting": {
       "lines": [
-        { "who": "Grandmother", "says": "There are leaves in your hair. So you have been to the forest." },
-        { "who": "Grandmother", "says": "When I was small, we picked berries there. The animals were never angry with us." }
+        { "who": "Grandmother", "says": "Back already? Have you decided to help?" }
       ],
-      "goTo": "end"
+      "choices": [
+        { "text": "Tell me.", "goTo": "story" },
+        { "text": "Not yet.", "goTo": "later" }
+      ]
+    },
+    "story": {
+      "sets": ["heard-the-story"],
+      "lines": [
+        { "who": "Grandmother", "says": "A honey badger. Not a small one. It is digging for the Heartroot." },
+        { "who": "Grandmother", "says": "The Heartroot holds up the ground of the whole world. Tear it, and everything falls in." },
+        { "who": "Grandmother", "says": "You have the only good shovel left, child. Somebody has to dig after it." }
+      ],
+      "goTo": "comb"
     },
     "comb": {
-      "sets": ["grandmother-misses-the-comb"],
+      "sets": ["heard-of-the-comb"],
       "lines": [
-        { "who": "Grandmother", "says": "Child, one thing before you go. When I was small, I lost a golden comb among the trees, in a little hollow to the south-west." },
-        { "who": "Grandmother", "says": "Earth has slid over the way in. You have a shovel. Would you look for it?" }
+        { "who": "Grandmother", "says": "And a small thing. As a girl I lost my mother's comb, in the hollow south of the forest path." },
+        { "who": "Grandmother", "says": "If your shovel finds it, I'd be glad. Now go and ask the smith for the key to the forest gate." }
       ],
       "goTo": "end"
     },
-    "found": {
-      "sets": ["met-the-grandmother", "grandmother-misses-the-comb", "grandmother-saw-the-comb"],
+    "later": {
       "lines": [
-        { "who": "Grandmother", "says": "My comb! After all these years. No, keep it. It is better in your hair than in my drawer." }
+        { "who": "Grandmother", "says": "Do not be long. The ground will not wait." }
       ],
       "goTo": "end"
     },
     "again": {
-      "lines": [{ "who": "Grandmother", "says": "Go on, child. My field will not get flat again by itself." }],
+      "lines": [
+        { "who": "Grandmother", "says": "The smith has the key to the forest gate. He is by the blue house." },
+        { "who": "Grandmother", "says": "And if you pass the hollow, think of my comb." }
+      ],
+      "goTo": "end"
+    },
+    "forest": {
+      "sets": ["told-about-the-forest"],
+      "lines": [
+        { "who": "Grandmother", "says": "Look at you, with leaves in your hair." },
+        { "who": "Grandmother", "says": "Listen to the little bird out there. A honeyguide knows where things are hidden." }
+      ],
+      "goTo": "end"
+    },
+    "comb-found": {
+      "sets": ["heard-of-the-comb", "grandmother-saw-the-comb"],
+      "lines": [
+        { "who": "Grandmother", "says": "My comb! Look at that. Not a tooth missing." },
+        { "who": "Grandmother", "says": "No, keep it. It does more good in your hair than in my drawer." }
+      ],
+      "goTo": "end"
+    },
+    "end-story": {
+      "sets": ["heard-the-end"],
+      "lines": [
+        { "who": "Grandmother", "says": "The shaking stopped. I felt it in my knees." },
+        { "who": "Grandmother", "says": "You drove it off, and hurt it no more than you had to. That is a good way to win." },
+        { "who": "Grandmother", "says": "The Heartroot will mend. So will we. Come, you are having honey cake." }
+      ],
+      "goTo": "end"
+    },
+    "after": {
+      "lines": [
+        { "who": "Grandmother", "says": "Sit down. You have dug enough for one week." }
+      ],
       "goTo": "end"
     }
   }

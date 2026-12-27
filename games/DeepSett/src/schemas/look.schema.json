@@ -1525,6 +1525,10 @@
           "description": "The words that show beside a villager to whom she can talk.",
           "type": "string"
         },
+        "canListen": {
+          "description": "What shows while she can talk to the honeyguide.",
+          "type": "string"
+        },
         "canOpen": {
           "description": "The words that show beside a chest or a door that she can try to open.",
           "type": "string"
@@ -1573,6 +1577,7 @@
         "badgerNoticeSeconds",
         "canRest",
         "canTalk",
+        "canListen",
         "canOpen",
         "canDig",
         "locked",

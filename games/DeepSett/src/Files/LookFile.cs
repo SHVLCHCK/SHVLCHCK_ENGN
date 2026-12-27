@@ -425,6 +425,9 @@ internal sealed record TextsLook
     [DataValue("The words that show beside a villager to whom she can talk.")]
     public required string CanTalk { get; init; }
 
+    [DataValue("What shows while she can talk to the honeyguide.")]
+    public required string CanListen { get; init; }
+
     [DataValue("The words that show beside a chest or a door that she can try to open.")]
     public required string CanOpen { get; init; }
 

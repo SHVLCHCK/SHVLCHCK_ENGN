@@ -95,6 +95,34 @@ public sealed class BadgerInGameTests
         Assert.Equal(BadgerState.Waiting, game.Game.Run.Badger!.State);
     }
 
+    /// <summary>It only has to get away once it has lost, so quitting then must not bring the whole fight back.</summary>
+    [Fact]
+    public void WhoeverQuitsWhileTheBeatenBadgerGetsAwayDoesNotFightItAgain()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+
+        using (HeadlessGame<DeepSettGame> game = HeadlessGame.Start(start => new DeepSettGame(start), playerFiles: files))
+        {
+            game.Play("press menu-select\npress fight-badger");
+            AreaRun run = game.Game.Run;
+            BadgerPlayer player = new(run);
+
+            for (int step = 0; step < 4 * 60 * 60 && !run.Badger!.HasGivenUp && run.BeatenCount == 0; step++)
+            {
+                game.Play(WriteKeys(player.Choose()));
+            }
+
+            Assert.Equal((true, false), (run.Badger!.HasGivenUp, run.Badger.IsDrivenOff));
+        }
+
+        using HeadlessGame<DeepSettGame> next = HeadlessGame.Start(start => new DeepSettGame(start), playerFiles: files);
+        next.Play("press menu-select\nwait 5 steps");
+
+        Assert.Equal("Badger's den", next.Game.Area.Name);
+        Assert.Null(next.Game.Run.Badger);
+        Assert.Contains(Playthrough.BadgerDrivenOff, next.Game.Playthrough!.Memory.Facts);
+    }
+
     /// <summary>The report is all that somebody without a screen can see of the fight.</summary>
     [Fact]
     public void TheReportTellsWhatTheBadgerDoes()

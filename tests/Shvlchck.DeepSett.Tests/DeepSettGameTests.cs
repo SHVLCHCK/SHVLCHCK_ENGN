@@ -143,14 +143,14 @@ public sealed class DeepSettGameTests
         using HeadlessGame<DeepSettGame> game = StartWalking();
         List<string> names = [];
 
-        for (int press = 0; press < 6; press++)
+        for (int press = 0; press < 8; press++)
         {
             names.Add(game.Game.Area.Name);
             game.Play("hold move-down for 10 steps\npress next-area");
             Assert.Equal((game.Game.Area.Start, game.Game.Area.Name), (game.Game.Hero.Feet, game.Game.Notice!.Text));
         }
 
-        Assert.Equal(["Village", "Forest", "Burrow", "Badger's den", "Test area", "Village"], names);
+        Assert.Equal(["Village", "Forest path", "Old grove", "Hollow", "Burrow", "Badger's den", "Test area", "Village"], names);
     }
 
     [Fact]

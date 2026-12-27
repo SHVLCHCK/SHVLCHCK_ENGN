@@ -45,6 +45,7 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
             .. FindWrongPlaces(place),
             .. FindWrongFinds(place),
             .. FindWrongDen(),
+            .. FindHintsWithoutBird(),
         ];
     }
 
@@ -68,6 +69,15 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
     private IEnumerable<string> ListMarksWithMeaning(PlacePictures place)
     {
         return [AreaMark.Start, AreaMark.Covered, AreaMark.Honeyguide, AreaMark.Badger, .. AreaMark.Enemies.Keys, .. place.Marks.Keys, .. pictures.Villagers];
+    }
+
+    private IEnumerable<string> FindHintsWithoutBird()
+    {
+        if (file.HoneyguideSays is not null && !marks.ContainsValue(AreaMark.Honeyguide))
+        {
+            yield return $"'honeyguideSays' is set, but the map has no honeyguide. Give one empty tile the mark '{AreaMark.Honeyguide}', or "
+                + "remove 'honeyguideSays'.";
+        }
     }
 
     /// <summary>A slope or a ledge would stop her at places that nobody can see from above.</summary>

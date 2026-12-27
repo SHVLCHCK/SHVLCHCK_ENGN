@@ -67,6 +67,9 @@ public sealed class BadgerFightTests
     {
         AreaRun run = Start();
         run.PlayUntil(() => run.Has(FightEventKind.BadgerNoticed), new HeroInput(new Vector2(0f, 1f)));
+
+        // Away from the way in, where the badger cannot follow her.
+        run.PlayUntil(() => run.Hero.Feet.X > 18f, new HeroInput(new Vector2(1f, 0f)));
         run.PlayUntil(() => run.HasStartedAgain, mostSteps: MostStepsOfFight);
 
         Badger badger = run.Badger!;

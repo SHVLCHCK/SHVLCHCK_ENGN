@@ -4,7 +4,7 @@
 
 </div>
 
-The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. She can talk to five villagers, open chests and gates, dig up things and follow two small quests. The game saves by itself and can be continued. The fight against [the giant honey badger](#the-giant-honey-badger) can be tried with F10. There is no real story yet, and there are no sounds.
+A short role-playing game that is seen from above, about 20 minutes long. Something is digging under the village toward the Heartroot, which holds up the ground of the whole world. A woman takes her grandmother's advice and her good shovel, goes through the forest and down into a burrow, and drives off a giant honey badger. The game can be played from start to end, but it has no menus of its own for this story and no sounds or music yet.
 
 [The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says what the game will be.
 
@@ -37,7 +37,7 @@ dotnet run --project games/DeepSett/src
 | Show the boxes and the ground that a swing hits, and hide them again | F6 | |
 | Show all movements of the hero, and go back | F7 | |
 | Start the area again, with all hits and all enemies | F8 | |
-| Go to the start of the next area: village, forest, burrow, badger's den, test area | F9 | |
+| Go to the start of the next area: village, forest path, old grove, hollow, burrow, badger's den, test area | F9 | |
 | Go to the giant honey badger, with all of its strength | F10 | |
 
 The game also pauses when you switch to another window. F5 to F10 are for making the game and do nothing in an exported one.
@@ -63,7 +63,7 @@ At most two of them attack at the same time. They find their way around walls, a
 
 ## The giant honey badger
 
-Start a game and press F10. She stands at the lower edge of the badger's den, and the fight begins when she walks up to it. No way in the game leads there yet. Press F10 again to begin anew.
+It waits at the bottom of the burrow, and the fight begins when she walks into its chamber. The passage behind her is too narrow for it, so she can catch her breath there, or walk back to rest at a campfire. The fight then begins anew. For making the game, F10 goes straight to the chamber, with all of the badger's strength.
 
 **Its skin is too thick for the shovel.** Every blow bounces off while it is on its feet. It can only be hurt while it is stuck, and three white dots above it show that:
 
@@ -82,7 +82,7 @@ The hole is gone then, but she can dig there again. Soft ground without a hole h
 | Bursts out of the hole | It heaves itself up, with a yellow sign | Stop hitting and run |
 | Leaves a stink cloud where it digs in, only in the last stage | The cloud is thin for a second and hurts only when it is dense | Stay out of it. It is gone after about seven seconds, and there are never more than three |
 
-The bar at the lower edge has one part for each of the three stages. In each stage the badger is a little faster and warns a little shorter, and always attacks in the same order. After the last blow it gives up, digs in and is gone for good. When she is beaten, the fight begins again from the first stage.
+The bar at the lower edge has one part for each of the three stages. In each stage the badger is a little faster and warns a little shorter, and always attacks in the same order. After the last blow it gives up, digs in and is gone for good, and the game saves. When she is beaten, the fight begins again from the first stage.
 
 **The fight can always be won.** No soft ground is ever used up, clouds go away, and every stage has a charge.
 
@@ -113,7 +113,7 @@ Go close to a villager and press E, or the top button of a gamepad. She turns to
 
 Enemies stand still while she talks. She cannot talk while one is after her. Beside a villager and a campfire at once, she talks. What was said is saved the next time that the game saves, and not at once.
 
-What they say now is only a first try. The real story comes later.
+**The honeyguide,** a small brown bird with a yellow throat, sits in most areas. When she comes near, it flies up and circles. Stand by it and press E, and it shows what to do next, in words. It cannot speak, so the box tells what it does.
 
 ## Items and quests
 
@@ -129,32 +129,31 @@ She cannot do any of this while an enemy is after her. Beside a villager, a ches
 |---|---|
 | Keys and quest things, such as a bucket | Open a gate, or are wanted by somebody |
 | Honey cake | Eaten in the inventory, gives three hits back. It is not wasted when she has all of them |
-| Golden comb | While she carries it, she can take one more hit |
+| Golden comb and amber comb | While she carries one, she can take one more hit |
 
 **The inventory** opens with I, or the back button of a gamepad, and everything stands still while it is open. A long list scrolls. Its second page shows the main quest and the side quest, each with the next thing to do. A quest does not mind in which order you do things.
 
 **Whatever she found since the last save is lost** when you quit or she is beaten, and can be found again in the same place. So nothing is ever gone for good. Rest at a campfire to keep it.
 
-### The test quests
+### The two quests
 
-They are short, and only there to try everything out. The real story comes later.
+The quest page in the inventory always says what comes next. Here is the whole way, so **stop reading** if you want to find it yourself.
 
-**Water for the baker:**
+**The Heartroot,** the main quest:
 
-1. Talk to the baker, who stands right of the house with the blue roof, at the top of the village.
-2. Talk to the smith, who stands left of the blue house. You get a key.
-3. South of the smith is a small fenced field with a chest in it. Stand at its gate, on the right side of the fence, and press E to open it. Then open the chest, which has a bucket.
-4. Take the bucket back to the baker.
+1. Talk to the grandmother, who stands left of the path, near the campfire.
+2. Talk to the smith, who stands left of the house with the blue roof. You get the key to the forest gate.
+3. Open the gate at the right end of the village, dig through the heap of earth behind it, and follow the path out.
+4. In the forest, follow the path north to the old grove.
+5. Dig between the roots of the oldest tree, in the upper left of the grove. There is an old key.
+6. Open the gate in the ring of stones, in the upper right, and go down the hole.
+7. In the burrow, find the side room in the lower right. A boar guards a chest with the bone key.
+8. Open the root door with it, and go on to the badger's chamber. There is a campfire shortly before it.
+9. Drive the badger off, and go home to tell the grandmother.
 
-**The golden comb:**
+**Grandmother's comb,** the side quest, begins when she tells the story. South of the forest path, a heap of earth lies in a narrow way between the trees. Behind it is a hollow with rats. The comb is buried behind another heap at the bottom of the hollow. Bring it to the grandmother.
 
-1. Talk to the grandmother twice. She stands left of the fenced field, near the left edge of the village.
-2. Walk to the forest, along the path at the right edge of the village.
-3. Go to the south-west corner of the forest. A heap of earth lies in the only way into a small hollow. Stand beside it, face it and dig. Boars are near, so beat them first.
-4. Dig the soft ground in the hollow until the comb shows. There is a chest too.
-5. Bring the comb to the grandmother.
-
-There is also a honey cake buried in the soft ground at the bottom right of the village.
+**Also to find:** honey cakes in the village (buried in the child's garden and at the bottom right, and in a chest), in chests and one more buried in the forest and the burrow, and a second comb in the burrow, behind a heap of earth that looks like part of the wall.
 
 ## Saved games
 
@@ -162,7 +161,8 @@ The game saves by itself, in one of three slots:
 
 - when a new game begins,
 - when she comes into another area,
-- when she rests at a campfire.
+- when she rests at a campfire,
+- when the giant honey badger gives up.
 
 **To rest,** go close to a campfire and press E, or the top button of a gamepad. She gets all hits back. She cannot rest while an enemy is after her.
 
@@ -178,17 +178,17 @@ The files are `slot-1.json` to `slot-3.json` in `%APPDATA%\Shovelchick\deep-sett
 
 ## The areas
 
-The game begins in the village. The path at its right edge leads to the forest. There, the path to the south ends at a hole in the ground, which leads into the burrow. The same ways lead back. The picture gets dark for a moment, and then she is in the next area. Each area has a campfire near the place where she arrives. F9 also goes to the next area.
+The game begins in the village. Each area leads to the next, and the same ways lead back. The picture gets dark for a moment, and then she is in the next area. Each area but the hollow has a campfire. F9 also goes to the next area.
 
-| Area | What to see there |
-|---|---|
-| Village | Houses, a well, beehives, fences, a pond and two fields. A beekeeper, a baker, a smith, a child and a grandmother turn to her when she comes near, and she can [talk](#talking) to them. The smith stands left of the house with the blue roof, the baker right of it, and the beekeeper at the beehives on the right. No enemies |
-| Forest | Old and young trees, a pond, cliffs, logs and mushrooms, with rats, boars and toads |
-| Burrow | Dark earth, pillars, roots, bones and glowing mushrooms, with more enemies closer together |
-| Badger's den | One large cave with five patches of soft ground, where [the giant honey badger](#the-giant-honey-badger) waits. Only F9 and F10 lead there so far |
-| Test area | The first area, for trying out how she walks and fights |
-
-A small honeyguide sits in each of the first three. When she comes near, it flies up and circles.
+| Area | What to see there | How to get there |
+|---|---|---|
+| Village | Houses, a well, beehives, fences, a pond and two gardens. The grandmother, the smith, the baker, a beekeeper and a child turn to her when she comes near, and she can [talk](#talking) to them. No enemies | The game begins here |
+| Forest path | A long path through the trees, with a few rats and a boar in open glades | Through the gate at the right end of the village |
+| Hollow | A small place among the trees, with rats. Only the side quest leads there | South of the forest path |
+| Old grove | A pond with a toad, the oldest tree and a ring of old stones | North of the forest path |
+| Burrow | Dark earth, pillars, roots, bones and glowing mushrooms, with enemies in every cave | Down the hole in the ring of stones |
+| Badger's den | One large chamber with five patches of soft ground, where [the giant honey badger](#the-giant-honey-badger) waits | At the far end of the burrow |
+| Test area | The first area, for trying out how she walks and fights | Only F9 |
 
 | Thing | What it does |
 |---|---|
@@ -201,7 +201,7 @@ A small honeyguide sits in each of the first three. When she comes near, it flie
 
 ## The test area
 
-Press F9 four times to get there. She starts below a ruin, away from all enemies. Two rats live in the ruin, one at the lower left and one between the posts. The boars are at the trees, right of the start and at the bottom right, and the toads at the pond. These places are worth a try:
+Press F9 six times to get there. She starts below a ruin, away from all enemies. Two rats live in the ruin, one at the lower left and one between the posts. The boars are at the trees, right of the start and at the bottom right, and the toads at the pond. These places are worth a try:
 
 - **The door of the ruin,** exactly one tile wide. Walk at it a little to the left or right of its middle, and she slips in.
 - **The stairs of walls** on the right. Hold two arrow keys and slide along them.
@@ -302,37 +302,63 @@ Each file in [`areas`](../src/data/areas) is a drawing made of text, with one ch
 - **An exit** has a name and says where it leads. Give the same name as `mark` to a character of the legend, and put that character on one or more tiles. In the village:
 
   ```json
-  "exits": { "to-forest": { "leadsTo": "areas/forest.json", "place": "from-village" } }
+  "exits": { "to-forest": { "leadsTo": "areas/forest-path.json", "place": "from-village" } }
   ```
 
 - **A place** is where she arrives, on exactly one tile, with the side to which she looks: `"places": { "from-village": { "facing": "left" } }`. It cannot be an exit. The tile with the mark `start` is a place too.
 - **When an exit leads nowhere,** the game does not start and says in which file, line and column. F5 says it too.
 - **A campfire** is `F`.
+- **The honeyguide** is a tile with the mark `honeyguide`. `honeyguideSays` names the conversation file with what it tells there.
 - **A new area** is a new file, listed in [`areas.json`](../src/data/areas.json). The game begins in the first one of that list.
 
 ## Change what somebody says
 
-Each villager has a file in [`conversations`](../src/data/conversations). This is the one of the smith:
+Each villager has a file in [`conversations`](../src/data/conversations), and the honeyguide has one for each area where it can be asked. This is the one of the smith:
 
 ```json
 {
   "$schema": "../../schemas/conversation.schema.json",
   "formatVersion": 1,
   "beginnings": [
-    { "needs": ["met-the-smith"], "goTo": "again" },
+    { "needs": ["badger-driven-off"], "goTo": "after" },
+    { "needs": ["smith-gave-the-key"], "goTo": "again" },
+    { "needs": ["heard-the-story"], "goTo": "key" },
+    { "needs": ["met-the-smith"], "goTo": "still" },
     { "goTo": "hello" }
   ],
   "parts": {
     "hello": {
       "sets": ["met-the-smith"],
       "lines": [
-        { "who": "Smith", "says": "Let me see that shovel. Hm. Good iron." },
-        { "who": "Smith", "says": "Swing it at whatever comes too close. And when something rushes at you, roll away." }
+        { "who": "Smith", "says": "Morning. Busy, I'm afraid. If grandmother sends you, that's another matter." }
+      ],
+      "goTo": "end"
+    },
+    "still": {
+      "lines": [
+        { "who": "Smith", "says": "Go and see grandmother first. She is by the fire." }
+      ],
+      "goTo": "end"
+    },
+    "key": {
+      "sets": ["met-the-smith", "smith-gave-the-key"],
+      "lines": [
+        { "who": "Smith", "says": "Grandmother sent you, didn't she? Take the key to the forest gate." },
+        { "who": "Smith", "says": "Swing the shovel with X. When something rushes you, roll with Space." },
+        { "who": "Smith", "says": "When you see the yellow sign, step aside. Now open that gate." }
       ],
       "goTo": "end"
     },
     "again": {
-      "lines": [{ "who": "Smith", "says": "Come back when the shovel is blunt. It will be, if you go down there." }],
+      "lines": [
+        { "who": "Smith", "says": "Hold the shovel firm. And dig where the ground is soft and orange." }
+      ],
+      "goTo": "end"
+    },
+    "after": {
+      "lines": [
+        { "who": "Smith", "says": "The iron held. I told you it was good iron." }
+      ],
       "goTo": "end"
     }
   }
@@ -344,7 +370,7 @@ Each villager has a file in [`conversations`](../src/data/conversations). This i
 - **`beginnings`** says where the conversation begins. The first one whose facts are right counts. The last one asks for nothing.
 - **`parts`** have names of your own, with lowercase letters, digits and hyphens. After the last line, `goTo` names the next part, or `end` to stop talking.
 - **For answers,** write `choices` in place of `goTo`: one to three, such as `{ "text": "I have to go.", "goTo": "end" }`. At least one must always be possible.
-- **A fact** is a name that the game remembers. `sets` in a part sets it. `needs` in a beginning or an answer asks for it, and `unless` closes the way once it is set. The game itself sets `visited-village`, `visited-forest` and so on, for each area where she has been, and `found-` with the name of an item when she first gets it.
+- **A fact** is a name that the game remembers. `sets` in a part sets it. `needs` in a beginning or an answer asks for it, and `unless` closes the way once it is set. The game itself sets `visited-village`, `visited-forest-path` and so on, for each area where she has been, `found-` with the name of an item when she first gets it, and `badger-driven-off`.
 - **When something is wrong,** the game says in which file, line and column: an answer that leads nowhere, a part that nobody ever hears, a conversation that never ends, a fact that nothing sets, or a letter that the font cannot draw. It only has the letters, digits and signs of an English keyboard.
 
 Who says what, how close she must be, how the box looks and how fast the words appear is in [`talk.json`](../src/data/talk.json). `lettersPerSecond` is 45 now. Try 25 to 80.
@@ -412,4 +438,4 @@ Run the program after a change, as above, and press F5.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled) and [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled).
+The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled) [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled) and [how the adventure is put together](../../../docs/dev/Engine-Design.md#what-step-43-settled).

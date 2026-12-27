@@ -55,6 +55,12 @@ internal sealed record AreaFile
     public IReadOnlyDictionary<string, string>? Doors { get; init; }
 
     [DataValue(
+        "What the honeyguide says here when she talks to it, as a conversation file, such as 'conversations/honeyguide-village.json'. It needs "
+            + "a mark 'honeyguide' in the map. Without it the bird cannot be talked to.",
+        FileExtension = ".json")]
+    public string? HoneyguideSays { get; init; }
+
+    [DataValue(
         "The tiles of the area. Use only the shapes 'empty', where she can walk, and 'solid', where she cannot. The mark 'start' is where "
             + "she stands at first, and the map needs exactly one. The marks 'rat', 'boar' and 'toad' are where enemies live, 'badger' is where the "
             + "giant honey badger waits, on open ground with soft ground in it, and 'honeyguide' is where the bird sits. At a 'campfire' she can rest. The names in 'exits', 'places', 'buried', 'chests' and 'doors' are marks too. An 'earth-heap' is in the way until she digs it away. All other marks are names "

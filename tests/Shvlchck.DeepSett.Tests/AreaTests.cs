@@ -132,6 +132,18 @@ public sealed class AreaTests
         Assert.Contains($"The mark '{mark}' is {meaning}", mistake.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void HintsOfTheHoneyguideNeedABird()
+    {
+        using TemporaryDataFolder folder = new();
+        folder.DrawArea("S.T");
+        folder.Change("areas/test-area.json", "\"map\":", "\"honeyguideSays\": \"conversations/short.json\", \"map\":");
+
+        ShvlchckException mistake = Assert.Throws<ShvlchckException>(() => Load(folder));
+
+        Assert.Contains("the map has no honeyguide", mistake.Message, StringComparison.Ordinal);
+    }
+
     /// <summary>The house is 5 tiles wide and 3 deep, and its mark is on the lower left one.</summary>
     [Theory]
     [InlineData(null, "ooooo", "ooooo", "Toooo", "S....")]
@@ -182,9 +194,14 @@ public sealed class AreaTests
             GameFiles files = GameFiles.Read(data, stepsPerSecond: 60, fileName);
             Area area = files.Area;
 
+            // Some exits are behind a door or a heap of earth, so look at the area with everything opened and dug away.
+            (int Column, int Row)[] everyTile = [.. Enumerable.Range(0, area.Map.Columns)
+                .SelectMany(column => Enumerable.Range(0, area.Map.Rows).Select(row => (column, row)))];
+            Area opened = area.Copy(everyTile, everyTile);
+
             Assert.All(area.Places, place =>
             {
-                HashSet<string?> reached = [.. ListReachedTiles(area, place.Value.Feet).Select(tile => area.GetMark(tile.Column, tile.Row))];
+                HashSet<string?> reached = [.. ListReachedTiles(opened, place.Value.Feet).Select(tile => area.GetMark(tile.Column, tile.Row))];
                 Assert.Superset(area.Exits.Keys.ToHashSet<string?>(), reached);
                 Assert.All(place.Key == AreaMark.Start ? [] : area.Enemies, enemy =>
                 {
@@ -199,7 +216,7 @@ public sealed class AreaTests
     }
 
     [Fact]
-    public void TheThreeRealAreasAreConnected()
+    public void TheAreasOfTheAdventureAreConnected()
     {
         using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
         IEnumerable<(string From, string To)> ways = AreasFile.Read(data).Areas.SelectMany(
@@ -207,10 +224,16 @@ public sealed class AreaTests
 
         Assert.Equal(
             [
-                ("areas/burrow.json", "areas/forest.json"),
-                ("areas/forest.json", "areas/burrow.json"),
-                ("areas/forest.json", "areas/village.json"),
-                ("areas/village.json", "areas/forest.json"),
+                ("areas/badger-den.json", "areas/burrow.json"),
+                ("areas/burrow.json", "areas/badger-den.json"),
+                ("areas/burrow.json", "areas/old-grove.json"),
+                ("areas/forest-path.json", "areas/hollow.json"),
+                ("areas/forest-path.json", "areas/old-grove.json"),
+                ("areas/forest-path.json", "areas/village.json"),
+                ("areas/hollow.json", "areas/forest-path.json"),
+                ("areas/old-grove.json", "areas/burrow.json"),
+                ("areas/old-grove.json", "areas/forest-path.json"),
+                ("areas/village.json", "areas/forest-path.json"),
             ],
             ways.Order());
     }

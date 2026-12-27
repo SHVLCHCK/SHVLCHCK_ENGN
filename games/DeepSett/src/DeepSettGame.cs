@@ -158,9 +158,9 @@ internal sealed class DeepSettGame : Game
         {
             texts.DrawLines(frame, files.Look.Texts.Beaten);
         }
-        else if (Run.CanTalkTo is not null)
+        else if (Run.CanTalkTo is VillagerPlace near)
         {
-            texts.DrawLines(frame, files.Look.Texts.CanTalk);
+            texts.DrawLines(frame, near.Mark == AreaMark.Honeyguide ? files.Look.Texts.CanListen : files.Look.Texts.CanTalk);
         }
         else if (Run.CanOpen is not null)
         {
@@ -418,8 +418,11 @@ internal sealed class DeepSettGame : Game
                     ShowNotice(files.Look.Texts.BlowBouncesOff, files.Look.Texts.BadgerNoticeSeconds);
                     break;
 
-                case FightEventKind.BadgerDrivenOff:
+                // It has lost, and only has to get away. She must not have to fight it again when she leaves before it is gone.
+                case FightEventKind.BadgerDefeated:
                     Playthrough?.Memory.AddFact(Playthrough.BadgerDrivenOff);
+                    Run.KeepProgress();
+                    Save();
                     break;
             }
         }

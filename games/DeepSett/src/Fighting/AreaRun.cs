@@ -177,7 +177,7 @@ internal sealed class AreaRun
     public IReadOnlySet<(int Column, int Row)> ListBeatenHomes()
     {
         IReadOnlySet<(int Column, int Row)> homes = Enemies.ListBeatenHomes();
-        return Area.BadgerHome is { } home && Badger is null or { IsDrivenOff: true } ? homes.Append(home).ToHashSet() : homes;
+        return Area.BadgerHome is { } home && Badger is null or { HasGivenUp: true } ? homes.Append(home).ToHashSet() : homes;
     }
 
     private void UseWhatIsNear()
@@ -263,6 +263,12 @@ internal sealed class AreaRun
     {
         HasRested = true;
         Hero.Rest();
+        KeepProgress();
+    }
+
+    /// <summary>Makes this place and moment the one to come back to, with everything that she has done so far.</summary>
+    public void KeepProgress()
+    {
         ReturnsTo = new AreaBeginning(Hero.Feet, Hero.Walker.Facing)
         {
             BeatenHomes = ListBeatenHomes(),

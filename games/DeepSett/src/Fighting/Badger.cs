@@ -106,6 +106,9 @@ internal sealed class Badger
 
     public bool IsDrivenOff => State == BadgerState.DrivenOff;
 
+    /// <summary>Gets whether it has lost. It is then on its way out, or gone.</summary>
+    public bool HasGivenUp => isFleeing;
+
     /// <summary>Gets how far from its middle it hurts her when it bursts up.</summary>
     public float TilesOfBurst => rules.Burst.Tiles;
 

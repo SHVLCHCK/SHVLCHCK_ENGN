@@ -43,19 +43,25 @@ internal sealed record TalkFile
     /// <summary>Reads what everybody says, and checks all of it, because a player would come to a mistake much later.</summary>
     /// <param name="data">The game's data.</param>
     /// <param name="otherFacts">The facts that the code of the game sets.</param>
-    /// <returns>The conversations by the mark of the villager.</returns>
+    /// <param name="hintFiles">The conversation files of the honeyguide, which the areas name.</param>
+    /// <returns>The conversations of the villagers and of the honeyguide, by their file name.</returns>
     /// <exception cref="ShvlchckException">Thrown when a conversation has a mistake. The message says where, and how to correct it.</exception>
-    public IReadOnlyDictionary<string, ConversationFile> ReadConversations(GameData data, IEnumerable<string> otherFacts)
+    public IReadOnlyDictionary<string, ConversationFile> ReadConversations(
+        GameData data,
+        IEnumerable<string> otherFacts,
+        IEnumerable<string> hintFiles)
     {
         // This font only measures, and does not need the graphics card.
         Font font = Font.Load(data, Box.Font, graphics: null);
 
-        if (new ConversationCheck(data, font, Box).FindMistakes(Conversations.Values, otherFacts) is { Count: > 0 } mistakes)
+        string[] files = [.. Conversations.Values.Concat(hintFiles).Distinct(StringComparer.Ordinal)];
+
+        if (new ConversationCheck(data, font, Box).FindMistakes(files, otherFacts) is { Count: > 0 } mistakes)
         {
             string file = mistakes[0].FileName;
             throw DataMistake.In(file, mistakes.Where(mistake => mistake.FileName == file).Select(mistake => mistake.Message));
         }
 
-        return Conversations.ToDictionary(conversation => conversation.Key, conversation => data.Read(conversation.Value, ConversationFile.Format));
+        return files.ToDictionary(fileName => fileName, fileName => data.Read(fileName, ConversationFile.Format));
     }
 }

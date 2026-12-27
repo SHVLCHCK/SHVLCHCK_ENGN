@@ -51,8 +51,10 @@ internal sealed record GameFiles(
         TravelFile travel = data.Read(TravelFile.FileName, TravelFile.Format);
         TalkFile talk = TalkFile.Read(data, pictures.Villagers);
         IReadOnlyList<AreaFile> allAreas = [.. areaFiles.Distinct().Select(fileName => data.Read(fileName, AreaFile.Format))];
-        IReadOnlyDictionary<string, ConversationFile> conversations =
-            talk.ReadConversations(data, Playthrough.ListOwnFacts(areaFiles, pictures.Items.Items.Keys));
+        IReadOnlyDictionary<string, ConversationFile> conversations = talk.ReadConversations(
+            data,
+            Playthrough.ListOwnFacts(areaFiles, pictures.Items.Items.Keys),
+            allAreas.Select(one => one.HoneyguideSays).OfType<string>());
         InventoryFile inventory = data.Read(InventoryFile.FileName, InventoryFile.Format);
         QuestsFile quests = data.Read(QuestsFile.FileName, QuestsFile.Format);
         CheckItems(data, inventory, pictures.Items, quests, allAreas, areaFiles, conversations.Values);
@@ -75,7 +77,7 @@ internal sealed record GameFiles(
             data.Read(MenusFile.FileName, MenusFile.Format),
             travel,
             talk,
-            conversations,
+            ListSpeakers(talk, conversations, data.Read(areaFiles[areaIndex], AreaFile.Format)),
             inventory,
             quests,
             pictures,
@@ -87,6 +89,23 @@ internal sealed record GameFiles(
             hero,
             HeroAnimations.Load(data, hero),
             FigureFiles.Load(data, look, area.Map.Marks.Select(mark => mark.Name).ToHashSet()));
+    }
+
+    /// <summary>Gives what everybody says in one area, by their mark. The honeyguide says something else in each area.</summary>
+    private static Dictionary<string, ConversationFile> ListSpeakers(
+        TalkFile talk,
+        IReadOnlyDictionary<string, ConversationFile> conversations,
+        AreaFile area)
+    {
+        Dictionary<string, ConversationFile> speakers =
+            talk.Conversations.ToDictionary(villager => villager.Key, villager => conversations[villager.Value]);
+
+        if (area.HoneyguideSays is string hints)
+        {
+            speakers[AreaMark.Honeyguide] = conversations[hints];
+        }
+
+        return speakers;
     }
 
     private static bool HasBadger(AreaFile area)

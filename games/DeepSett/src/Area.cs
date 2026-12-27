@@ -102,7 +102,9 @@ internal sealed class Area
     /// <summary>Gets where somebody can arrive, by name. The start is always one of these places.</summary>
     public IReadOnlyDictionary<string, AreaPlace> Places { get; init; }
 
-    /// <summary>Gets the villagers who live here, in the order of the map.</summary>
+    /// <summary>
+    /// Gets whom she can talk to here, in the order of the map: the villagers who live here, and the honeyguide when it has something to say.
+    /// </summary>
     public IReadOnlyList<VillagerPlace> Villagers { get; init; } = [];
 
     /// <summary>Gets the items that lie below soft ground, by their tile.</summary>
@@ -149,7 +151,7 @@ internal sealed class Area
             Exits = file.Exits ?? new Dictionary<string, AreaExit>(),
             Places = places,
             Villagers = [.. map.Marks
-                .Where(mark => pictures.Villagers.Contains(mark.Name))
+                .Where(mark => pictures.Villagers.Contains(mark.Name) || (mark.Name == AreaMark.Honeyguide && file.HoneyguideSays is not null))
                 .Select(mark => new VillagerPlace(mark.Name, GetTile(mark)))],
             Buried = FindTiles(file.Buried),
             Chests = FindTiles(file.Chests),

@@ -418,15 +418,17 @@ public sealed class ContinueTests : IDisposable
     {
         PlayerFiles files = PlayerFiles.InMemory();
 
-        using (HeadlessGame<DeepSettGame> game = HeadlessGame.Start(start => new DeepSettGame(start), playerFiles: files, isExported: true))
+        using (Adventurer adventurer = new(files, isExported: true))
         {
-            game.Play("press menu-select\nhold move-right for 200 steps\nhold move-down for 15 steps\nhold move-right for 100 steps\nwait 40 steps");
-            Assert.Equal("Forest", game.Game.Area.Name);
+            adventurer.TalkTo("areas/village.json", "grandmother");
+            adventurer.TalkTo("areas/village.json", "smith");
+            Assert.True(adventurer.GoTo("areas/forest-path.json"));
         }
 
         using HeadlessGame<DeepSettGame> next = HeadlessGame.Start(start => new DeepSettGame(start), playerFiles: files, isExported: true);
         next.Play("press menu-select");
-        Assert.Equal(("Forest", next.Game.Area.Places["from-village"].Feet), (next.Game.Area.Name, next.Game.Hero.Feet));
+        Assert.Equal(("Forest path", next.Game.Area.Places["from-village"].Feet), (next.Game.Area.Name, next.Game.Hero.Feet));
+        Assert.True(next.Game.Inventory!.Has("gate-key"));
     }
 
     private HeadlessGame<DeepSettGame> Start(PlayerFiles? files = null)

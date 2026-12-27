@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.3.6.
+This covers versions 26.12.0.1 to 26.12.3.7.
 
 | Version | What it brought |
 |---|---|
+| 26.12.3.7 | Deep Sett, still unfinished, can be played from start to end: its story, people and conversations, six areas, two quests and a honeyguide that gives hints |
 | 26.12.3.6 | Deep Sett, still unfinished, has its boss: a fight against the giant honey badger in three stages. The list of games shows the cartridge of each game |
 | 26.12.3.5 | Deep Sett, still unfinished, has items, digging, chests, a door with a key, an inventory, a quest page and a small test quest. Each game's folder has a short README |
 | 26.12.3.4 | Deep Sett, still unfinished, has five villagers to talk to, with choices, who remember what was said |
@@ -48,7 +49,7 @@ This covers versions 26.12.0.1 to 26.12.3.6.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
 - The games Fixin' (formerly Breakout), Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
-- Deep Sett is the unfinished start of a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, and digs, opens chests and collects things for two small quests. The fight against the giant honey badger can be tried with a development key. The game saves by itself in three slots and can be continued. There is no real story yet, and it has no download.
+- Deep Sett is an unfinished role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has no sounds, music or download yet.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

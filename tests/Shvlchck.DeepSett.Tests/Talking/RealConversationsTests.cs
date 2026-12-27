@@ -20,9 +20,10 @@ public sealed class RealConversationsTests
 
         GameFiles files = GameFiles.Read(data, stepsPerSecond: 60);
 
+        IEnumerable<string> hints = AreasFile.Read(data).Areas.Select(area => data.Read(area, AreaFile.Format).HoneyguideSays).OfType<string>();
         Assert.Equal(
             data.FileNames.Where(name => name.StartsWith("conversations/", StringComparison.Ordinal)).Order(StringComparer.Ordinal),
-            files.Talk.Conversations.Values.Order(StringComparer.Ordinal));
+            files.Talk.Conversations.Values.Concat(hints).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -30,8 +31,11 @@ public sealed class RealConversationsTests
     {
         using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
 
-        Assert.All(GameFiles.Read(data, stepsPerSecond: 60).Conversations.Values, file =>
+        GameFiles files = GameFiles.Read(data, stepsPerSecond: 60);
+
+        Assert.All(files.Pictures.Villagers, villager =>
         {
+            ConversationFile file = files.Conversations[villager];
             HashSet<string> facts = [];
             string first = TestConversations.Begin(file, facts).Line!.Says;
             Assert.NotEqual(first, TestConversations.Begin(file, facts).Line!.Says);
@@ -43,14 +47,14 @@ public sealed class RealConversationsTests
     {
         using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
         ConversationFile file = GameFiles.Read(data, stepsPerSecond: 60).Conversations["grandmother"];
-        HashSet<string> facts = ["met-the-grandmother", "visited-forest"];
+        HashSet<string> facts = ["met-the-grandmother", "heard-the-story", "visited-forest-path"];
 
-        Assert.Contains("the forest", TestConversations.Begin(file, facts).Line!.Says, StringComparison.Ordinal);
-        Assert.DoesNotContain("the forest", TestConversations.Begin(file, facts).Line!.Says, StringComparison.Ordinal);
+        Assert.Contains("leaves in your hair", TestConversations.Begin(file, facts).Line!.Says, StringComparison.Ordinal);
+        Assert.DoesNotContain("leaves in your hair", TestConversations.Begin(file, facts).Line!.Says, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void AllVillagersOfTheVillageCanBeReached()
+    public void AllVillagersOfTheVillageAndTheBirdCanBeReached()
     {
         using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
         GameFiles files = GameFiles.Read(data, stepsPerSecond: 60, "areas/village.json");
@@ -76,23 +80,39 @@ public sealed class RealConversationsTests
             }
         }
 
-        Assert.Equal(files.Pictures.Villagers.Order(StringComparer.Ordinal), reached.Order(StringComparer.Ordinal));
+        Assert.Equal(files.Pictures.Villagers.Append(AreaMark.Honeyguide).Order(StringComparer.Ordinal), reached.Order(StringComparer.Ordinal));
     }
 
-    /// <summary>The baker by the houses and the beekeeper by the pond change what the other one says.</summary>
     [Fact]
-    public void TheBakerAndTheBeekeeperKnowAboutEachOther()
+    public void AfterGrandmothersStoryTheBakerAndTheBeekeeperHelp()
     {
         using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
         IReadOnlyDictionary<string, ConversationFile> conversations = GameFiles.Read(data, stepsPerSecond: 60).Conversations;
-        HashSet<string> facts = [];
-        TestConversations.Begin(conversations["baker"], facts);
+        HashSet<string> facts = ["heard-the-story"];
 
-        Conversation beekeeper = TestConversations.Begin(conversations["beekeeper"], facts);
-        beekeeper.GoOn();
-        Assert.Contains("The baker sent me.", beekeeper.Choices.Select(choice => choice.Text));
+        Assert.Contains("honey cake", TestConversations.Begin(conversations["baker"], facts).Line!.Says, StringComparison.Ordinal);
+        Assert.Contains("little bird", TestConversations.Begin(conversations["beekeeper"], facts).Line!.Says, StringComparison.Ordinal);
+        Assert.Superset(new HashSet<string> { "baker-gave-a-cake", "told-about-the-bird" }, facts);
+    }
 
-        Assert.Contains("beehives", TestConversations.Begin(conversations["baker"], facts).Line!.Says, StringComparison.Ordinal);
+    /// <summary>Whoever does not know what to do next can ask the bird, which says something else in each area.</summary>
+    [Theory]
+    [InlineData("areas/village.json", "old woman")]
+    [InlineData("areas/village.json", "forest gate", "heard-the-story", "smith-gave-the-key")]
+    [InlineData("areas/forest-path.json", "north along the path")]
+    [InlineData("areas/forest-path.json", "flies south", "heard-of-the-comb")]
+    [InlineData("areas/old-grove.json", "oldest tree")]
+    [InlineData("areas/old-grove.json", "ring of stones", "found-root-key")]
+    [InlineData("areas/burrow.json", "to the east")]
+    [InlineData("areas/burrow.json", "looks north", "found-deep-key")]
+    [InlineData("areas/badger-den.json", "soft ground")]
+    [InlineData("areas/badger-den.json", "The badger is gone", "badger-driven-off")]
+    public void TheHoneyguideSaysWhereToGoNext(string area, string expected, params string[] facts)
+    {
+        using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
+        ConversationFile file = GameFiles.Read(data, stepsPerSecond: 60, area).Conversations[AreaMark.Honeyguide];
+
+        Assert.Contains(expected, TestConversations.Begin(file, [.. facts]).Line!.Says, StringComparison.Ordinal);
     }
 
     [Fact]

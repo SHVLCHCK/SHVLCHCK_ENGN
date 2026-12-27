@@ -4,9 +4,9 @@
 
 </div>
 
-The start of a role-playing game that is seen from above.
+A short role-playing game that is seen from above, in which a woman drives off a giant honey badger with her shovel.
 
 - [Manual](docs/manual.md)
 - [Source code](src)
 
-There is no release to download yet, because the game is unfinished.
+Its story can be played from start to end. There is no release to download yet, because it has no sounds or music yet.
