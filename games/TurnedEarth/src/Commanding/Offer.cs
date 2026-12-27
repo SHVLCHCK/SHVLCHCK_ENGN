@@ -14,26 +14,64 @@ internal enum OfferKind
     /// <summary>Chooses somebody.</summary>
     Choose,
 
+    /// <summary>Shows what one of the others can strike in their next turn, or stops showing it.</summary>
+    Watch,
+
     /// <summary>The chosen one goes there.</summary>
     Go,
 
     /// <summary>The chosen one strikes somebody, after going to a better place when that is needed.</summary>
     Strike,
 
+    /// <summary>Chooses the tile to dig up. Nothing happens before the player has said where the earth goes.</summary>
+    ChooseDig,
+
+    /// <summary>The chosen one digs up the tile that was chosen before, and throws the earth here.</summary>
+    Dig,
+
+    /// <summary>The chosen one gives hearts back to a friend.</summary>
+    Feed,
+
+    /// <summary>The chosen one gives a friend another turn.</summary>
+    Whistle,
+
     /// <summary>The turn ends, although somebody could still do something. No tile offers this, only its button.</summary>
     EndTurn,
 }
 
 /// <summary>What the player can do with one press, and exactly what will happen then.</summary>
-/// <param name="Kind">What it is.</param>
-/// <param name="Piece">Who is chosen, goes or strikes.</param>
-/// <param name="Place">Where they go, or where they strike from.</param>
-/// <param name="Steps">How many steps the way takes. It is 0 when they do not go.</param>
-/// <param name="Target">Who is struck.</param>
-/// <param name="Blow">What the blow does.</param>
-internal readonly record struct Offer(OfferKind Kind, int Piece, GridPlace Place, int Steps, int Target, BlowResult Blow)
+internal readonly record struct Offer
 {
-    public static Offer Nothing { get; } = new(OfferKind.Nothing, Battle.Nobody, default, 0, Battle.Nobody, default);
+    public static Offer Nothing { get; } = new() { Kind = OfferKind.Nothing, Piece = Battle.Nobody, Target = Battle.Nobody };
 
     public static Offer EndTurn { get; } = Nothing with { Kind = OfferKind.EndTurn };
+
+    public required OfferKind Kind { get; init; }
+
+    /// <summary>Who is chosen or does it.</summary>
+    public required int Piece { get; init; }
+
+    /// <summary>Who is struck, fed, whistled for or watched.</summary>
+    public required int Target { get; init; }
+
+    /// <summary>Where they go, where they strike from, or which tile they dig up.</summary>
+    public GridPlace Place { get; init; }
+
+    /// <summary>How many steps the way takes. It is 0 when they do not go.</summary>
+    public int Steps { get; init; }
+
+    /// <summary>True when the way uncovers something, so that it cannot be taken back.</summary>
+    public bool IsUncovering { get; init; }
+
+    /// <summary>What the blow does.</summary>
+    public BlowResult Blow { get; init; }
+
+    /// <summary>Where the earth is thrown.</summary>
+    public GridPlace Onto { get; init; }
+
+    /// <summary>What digging does.</summary>
+    public DigResult Digging { get; init; }
+
+    /// <summary>How many hearts a friend gets back.</summary>
+    public int HeartsBack { get; init; }
 }

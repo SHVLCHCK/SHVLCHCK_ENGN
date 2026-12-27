@@ -5,22 +5,40 @@ using Shvlchck.Games.TurnedEarth.Grid;
 namespace Shvlchck.Games.TurnedEarth.Rules;
 
 /// <summary>
-/// One situation of a battle: who stands where, how many hearts they have, and whose turn it is. It only answers questions.
-/// <see cref="BattleRules"/> changes it, with commands.
+/// One situation of a battle: who stands where, how many hearts they have, what digging has made of the ground, what each side has
+/// seen, and whose turn it is. It only answers questions. <see cref="BattleRules"/> changes it, with commands.
 /// </summary>
 /// <remarks>
+/// It knows everything, also what is hidden from a side. Whoever draws or plans for a side uses <see cref="SideView"/> instead.
+/// <para>
 /// <see cref="CopyFrom"/> takes over another situation without making garbage, so that somebody can try thousands of commands. When
-/// something new can change during a battle, it belongs in here, in <see cref="CopyFrom"/> and in <see cref="IsSameAs"/>.
+/// something new can change during a battle, it belongs in here, in <see cref="CopyFrom"/>, in <see cref="IsSameAs"/> and in
+/// <see cref="ContinueWith"/>.
+/// </para>
 /// </remarks>
 internal sealed class Battle
 {
     /// <summary>The number of nobody.</summary>
     public const int Nobody = -1;
 
+    private const int SideCount = 2;
+
     private readonly PieceState[] pieces;
 
     /// <summary>Who stands on each tile. It follows from the pieces, and is here because the rules ask for it all the time.</summary>
     private readonly short[] standing;
+
+    /// <summary>What digging has made of each tile.</summary>
+    private readonly Earth[] earth;
+
+    /// <summary>True for each tile with a hole that earth has closed for good.</summary>
+    private readonly bool[] isHoleClosed;
+
+    /// <summary>What each side sees and remembers.</summary>
+    private readonly SideMemory[] memories;
+
+    /// <summary>True for a side that has to look around again, because something has changed that it could see.</summary>
+    private readonly bool[] hasToLook = new bool[SideCount];
 
     /// <summary>Begins a battle.</summary>
     /// <exception cref="ArgumentException">Thrown when the battle is impossible. The message lists the reasons.</exception>
@@ -34,14 +52,24 @@ internal sealed class Battle
         }
 
         Setup = setup;
-        pieces = [.. setup.Pieces.Select(piece => new PieceState(piece.Start, piece.Start, piece.Kind.Hearts, false, false))];
-        standing = new short[setup.Map.Columns * setup.Map.Rows];
+        int tileCount = setup.Map.Columns * setup.Map.Rows;
+        pieces = [.. setup.Pieces.Select(CreateState)];
+        standing = new short[tileCount];
+        earth = new Earth[tileCount];
+        isHoleClosed = new bool[tileCount];
+        memories = [new SideMemory(tileCount), new SideMemory(tileCount)];
         Array.Fill(standing, (short)Nobody);
 
         for (int piece = 0; piece < pieces.Length; piece++)
         {
-            Occupy(piece, piece);
+            if (!pieces[piece].IsWaiting)
+            {
+                Occupy(piece, piece);
+            }
         }
+
+        Array.Fill(hasToLook, true);
+        LookAround();
     }
 
     public BattleSetup Setup { get; }
@@ -54,7 +82,9 @@ internal sealed class Battle
 
     public int PieceCount => pieces.Length;
 
-    /// <summary>Who has won, or null while both sides have somebody left.</summary>
+    /// <summary>
+    /// Who has won, or null while both sides have somebody left. Whoever has not come out of a hole yet counts as somebody.
+    /// </summary>
     public Side? Winner =>
         !HasAnybody(Side.Raiders) ? Side.Villagers
         : !HasAnybody(Side.Villagers) ? Side.Raiders
@@ -89,6 +119,100 @@ internal sealed class Battle
         return Setup.Map.Contains(tile) ? standing[Setup.Map.GetIndex(tile)] : Nobody;
     }
 
+    /// <summary>Says what digging has made of a tile of the map.</summary>
+    public Earth GetEarth(GridPlace tile)
+    {
+        return earth[Setup.Map.GetIndex(tile)];
+    }
+
+    /// <summary>Says what digging has made of a tile with a number of <see cref="BattleMap.GetIndex"/>.</summary>
+    public Earth GetEarth(int tile)
+    {
+        return earth[tile];
+    }
+
+    /// <summary>Says whether a tile, with a number of <see cref="BattleMap.GetIndex"/>, has a hole that is closed for good.</summary>
+    public bool IsHoleClosed(int tile)
+    {
+        return isHoleClosed[tile];
+    }
+
+    /// <summary>Says whether a tile has a hole, open or closed.</summary>
+    public bool IsHole(GridPlace tile)
+    {
+        // A loop over the numbers makes no garbage, which looking through an interface would.
+        for (int index = 0; index < Setup.Holes.Count; index++)
+        {
+            if (Setup.Holes[index] == tile)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Says whether a tile of the map has a hole that somebody can still come out of.</summary>
+    public bool HasOpenHole(GridPlace tile)
+    {
+        return IsHole(tile) && !isHoleClosed[Setup.Map.GetIndex(tile)];
+    }
+
+    /// <summary>Finds who comes out of a hole next.</summary>
+    /// <param name="hole">The tile of the hole.</param>
+    /// <param name="round">Only whoever comes in this round or before counts.</param>
+    /// <returns>The number of the piece, or <see cref="Nobody"/>.</returns>
+    public int FindNextOutOf(GridPlace hole, int round)
+    {
+        int next = Nobody;
+
+        for (int piece = 0; piece < pieces.Length; piece++)
+        {
+            if (pieces[piece].IsWaiting
+                && pieces[piece].Place == hole
+                && Setup.Pieces[piece].ComesInRound <= round
+                && (next == Nobody || Setup.Pieces[piece].ComesInRound < Setup.Pieces[next].ComesInRound))
+            {
+                next = piece;
+            }
+        }
+
+        return next;
+    }
+
+    /// <summary>Gives what a side sees and remembers of a tile of the map.</summary>
+    public TileMemory GetMemory(Side side, GridPlace tile)
+    {
+        return memories[(int)side][Setup.Map.GetIndex(tile)];
+    }
+
+    /// <summary>Says whether somebody of a side sees a tile now. Nobody sees anything outside the map.</summary>
+    public bool Sees(Side side, GridPlace tile)
+    {
+        return Setup.Map.Contains(tile) && GetMemory(side, tile).IsSeen;
+    }
+
+    /// <summary>Says whether somebody of a side sees a piece now. One of its tiles is enough.</summary>
+    public bool SeesPiece(Side side, int piece)
+    {
+        if (!pieces[piece].IsHere)
+        {
+            return false;
+        }
+
+        GridArea area = GetArea(piece);
+
+        for (int index = 0; index < area.TileCount; index++)
+        {
+            if (Sees(side, area.GetTile(index)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Makes a second situation that is the same now, and that can change without changing this one.</summary>
     public Battle Copy()
     {
@@ -106,7 +230,7 @@ internal sealed class Battle
         }
 
         other.pieces.AsSpan().CopyTo(pieces);
-        other.standing.AsSpan().CopyTo(standing);
+        CopyGroundTo(this, other);
         Turn = other.Turn;
         Round = other.Round;
     }
@@ -118,7 +242,11 @@ internal sealed class Battle
             && Turn == other.Turn
             && Round == other.Round
             && pieces.AsSpan().SequenceEqual(other.pieces)
-            && standing.AsSpan().SequenceEqual(other.standing);
+            && standing.AsSpan().SequenceEqual(other.standing)
+            && earth.AsSpan().SequenceEqual(other.earth)
+            && isHoleClosed.AsSpan().SequenceEqual(other.isHoleClosed)
+            && memories[0].IsSameAs(other.memories[0])
+            && memories[1].IsSameAs(other.memories[1]);
     }
 
     /// <summary>
@@ -134,42 +262,55 @@ internal sealed class Battle
         }
 
         Battle next = new(newSetup) { Turn = Turn, Round = Round };
-        standing.AsSpan().CopyTo(next.standing);
+        CopyGroundTo(next, this);
 
         for (int piece = 0; piece < pieces.Length; piece++)
         {
             int lostHearts = GetKind(piece).Hearts - pieces[piece].Hearts;
             int hearts = pieces[piece].IsOut ? 0 : Math.Max(next.GetKind(piece).Hearts - lostHearts, 1);
-            next.pieces[piece] = pieces[piece] with { Hearts = hearts };
+            int uses = (GetKind(piece).Special?.Uses ?? 0) - pieces[piece].UsesLeft;
+            int usesLeft = Math.Max((next.GetKind(piece).Special?.Uses ?? 0) - uses, 0);
+            next.pieces[piece] = pieces[piece] with { Hearts = hearts, UsesLeft = usesLeft };
         }
 
+        // Everybody may see farther now, or less far.
+        Array.Fill(next.hasToLook, true);
+        next.LookAround();
         return next;
     }
 
-    /// <summary>Only for <see cref="BattleRules"/>: puts somebody somewhere, and remembers that they went there.</summary>
+    /// <summary>Only for the rules: puts somebody somewhere, and remembers that they went there.</summary>
     internal void Go(int piece, GridPlace place)
     {
         GridPlace placeBefore = pieces[piece].Place;
         MoveTo(piece, place);
-        pieces[piece] = pieces[piece] with { PlaceBefore = placeBefore, HasGone = true };
+        bool uncoversSomething = LookAround();
+        pieces[piece] = pieces[piece] with { PlaceBefore = placeBefore, HasGone = true, CanGoBack = !uncoversSomething };
     }
 
-    /// <summary>Only for <see cref="BattleRules"/>: puts somebody back to where they were before they went.</summary>
+    /// <summary>Only for the rules: puts somebody back to where they were before they went.</summary>
     internal void TakeBack(int piece)
     {
         MoveTo(piece, pieces[piece].PlaceBefore);
-        pieces[piece] = pieces[piece] with { HasGone = false };
+        pieces[piece] = pieces[piece] with { HasGone = false, CanGoBack = false };
     }
 
-    /// <summary>Only for <see cref="BattleRules"/>: puts somebody somewhere who did not go there.</summary>
+    /// <summary>Only for the rules: puts somebody somewhere who did not go there.</summary>
     internal void MoveTo(int piece, GridPlace place)
     {
         Occupy(piece, Nobody);
         pieces[piece] = pieces[piece] with { Place = place, PlaceBefore = place };
         Occupy(piece, piece);
+        hasToLook[(int)GetSide(piece)] = true;
     }
 
-    /// <summary>Only for <see cref="BattleRules"/>: takes hearts away. Whoever has none left is out and off the map.</summary>
+    /// <summary>Only for the rules: changes something about somebody that is not their place.</summary>
+    internal void Change(int piece, PieceState state)
+    {
+        pieces[piece] = state;
+    }
+
+    /// <summary>Only for the rules: takes hearts away. Whoever has none left is out and off the map.</summary>
     internal void TakeHearts(int piece, int hearts)
     {
         pieces[piece] = pieces[piece] with { Hearts = Math.Max(pieces[piece].Hearts - hearts, 0) };
@@ -177,25 +318,166 @@ internal sealed class Battle
         if (pieces[piece].IsOut)
         {
             Occupy(piece, Nobody);
+            hasToLook[(int)GetSide(piece)] = true;
         }
     }
 
-    /// <summary>Only for <see cref="BattleRules"/>: lets somebody do nothing more in this turn.</summary>
+    /// <summary>Only for the rules: lets somebody do nothing more in this turn.</summary>
     internal void Finish(int piece)
     {
         pieces[piece] = pieces[piece] with { IsFinished = true };
     }
 
-    /// <summary>Only for <see cref="BattleRules"/>: lets the other side begin its turn.</summary>
+    /// <summary>Only for the rules: changes the earth of a tile. A heap on a hole closes it for good, with everybody in it.</summary>
+    internal void SetEarth(GridPlace tile, Earth newEarth)
+    {
+        if (newEarth == Earth.Heap && HasOpenHole(tile))
+        {
+            CloseHole(tile);
+        }
+
+        earth[Setup.Map.GetIndex(tile)] = newEarth;
+        Array.Fill(hasToLook, true);
+
+        // Nobody goes back to a place that is not what it was.
+        for (int piece = 0; piece < pieces.Length; piece++)
+        {
+            if (pieces[piece].CanGoBack && new GridArea(pieces[piece].PlaceBefore, GetKind(piece).Size).Contains(tile))
+            {
+                pieces[piece] = pieces[piece] with { CanGoBack = false };
+            }
+        }
+    }
+
+    /// <summary>Only for the rules: lets the other side begin its turn.</summary>
     internal void PassTurn()
     {
+        for (int piece = 0; piece < pieces.Length; piece++)
+        {
+            if (GetSide(piece) == Turn)
+            {
+                EndTurnOf(piece);
+            }
+        }
+
         Turn = Turn.GetOther();
-        Round += Turn == Side.Villagers ? 1 : 0;
+
+        if (Turn == Side.Villagers)
+        {
+            Round++;
+            LetSomebodyOutOfEachHole();
+        }
+
+        LookAround();
 
         for (int piece = 0; piece < pieces.Length; piece++)
         {
-            pieces[piece] = pieces[piece] with { PlaceBefore = pieces[piece].Place, HasGone = false, IsFinished = false };
+            // Only raiders can come unseen. It is the one rule that is different for the two sides.
+            bool cameUnseen = Turn == Side.Raiders && GetSide(piece) == Turn && pieces[piece].IsHere && !SeesPiece(Side.Villagers, piece);
+            pieces[piece] = pieces[piece] with { CameUnseen = cameUnseen };
         }
+    }
+
+    /// <summary>Only for the rules: lets everybody look around for whom something has changed.</summary>
+    /// <returns>True when the side whose turn it is sees a tile that it did not see just before.</returns>
+    internal bool LookAround()
+    {
+        bool uncoversSomething = false;
+
+        for (int side = 0; side < SideCount; side++)
+        {
+            if (hasToLook[side])
+            {
+                hasToLook[side] = false;
+                uncoversSomething |= memories[side].Look(this, (Side)side) && side == (int)Turn;
+            }
+        }
+
+        return uncoversSomething;
+    }
+
+    private static PieceState CreateState(BattlePiece piece)
+    {
+        return new PieceState
+        {
+            Place = piece.Start,
+            PlaceBefore = piece.Start,
+            Hearts = piece.Kind.Hearts,
+            IsWaiting = piece.ComesInRound is not null,
+            UsesLeft = piece.Kind.Special?.Uses ?? 0,
+        };
+    }
+
+    /// <summary>Copies everything that belongs to tiles.</summary>
+    private static void CopyGroundTo(Battle target, Battle source)
+    {
+        source.standing.AsSpan().CopyTo(target.standing);
+        source.earth.AsSpan().CopyTo(target.earth);
+        source.isHoleClosed.AsSpan().CopyTo(target.isHoleClosed);
+
+        for (int side = 0; side < SideCount; side++)
+        {
+            target.memories[side].CopyFrom(source.memories[side]);
+        }
+    }
+
+    private void CloseHole(GridPlace hole)
+    {
+        isHoleClosed[Setup.Map.GetIndex(hole)] = true;
+
+        for (int piece = 0; piece < pieces.Length; piece++)
+        {
+            if (pieces[piece].IsWaiting && pieces[piece].Place == hole)
+            {
+                pieces[piece] = pieces[piece] with { Hearts = 0, IsWaiting = false };
+            }
+        }
+    }
+
+    private void EndTurnOf(int piece)
+    {
+        PieceState state = pieces[piece];
+        pieces[piece] = state with
+        {
+            PlaceBefore = state.Place,
+            HasGone = false,
+            CanGoBack = false,
+            IsFinished = false,
+            TurnsHeld = Math.Max(state.TurnsHeld - 1, 0),
+            TurnsDazed = Math.Max(state.TurnsDazed - 1, 0),
+            StepsTaken = 0,
+        };
+    }
+
+    private void LetSomebodyOutOfEachHole()
+    {
+        for (int index = 0; index < Setup.Holes.Count; index++)
+        {
+            GridPlace hole = Setup.Holes[index];
+            int next = FindNextOutOf(hole, Round);
+
+            if (next == Nobody || !IsFree(GetArea(next)))
+            {
+                continue;
+            }
+
+            pieces[next] = pieces[next] with { IsWaiting = false };
+            Occupy(next, next);
+            hasToLook[(int)GetSide(next)] = true;
+        }
+    }
+
+    private bool IsFree(GridArea area)
+    {
+        for (int index = 0; index < area.TileCount; index++)
+        {
+            if (FindPieceAt(area.GetTile(index)) != Nobody)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void Occupy(int piece, int number)

@@ -9,24 +9,47 @@ namespace Shvlchck.Games.TurnedEarth.Commanding;
 /// Turns pointing and choosing into commands: choose somebody, see where they can go and whom they can strike, choose a tile, see
 /// exactly what will happen, and confirm or take back. It knows nothing about keys, the mouse or the picture.
 /// </summary>
-/// <remarks>It serves whichever side has its turn, so two people can play at one computer, or one person both sides.</remarks>
+/// <remarks>
+/// It serves whichever side has its turn, so two people can play at one computer, or one person both sides. Whatever it offers
+/// follows from what that side knows.
+/// </remarks>
 internal sealed class Commander
 {
     private readonly List<GridPlace> places = [];
     private readonly List<int> targets = [];
+    private readonly List<GridPlace> specialTiles = [];
     private readonly List<GridPlace> way = [];
     private readonly List<DoneCommand> done = [];
     private readonly BattleRules rules;
     private readonly Confirming confirming;
+    private readonly SideView villagersView;
+    private readonly SideView raidersView;
+    private readonly DangerFinder dangerFinder;
+    private readonly bool[] danger;
+
+    /// <summary>A second battle, for finding out what a way would uncover.</summary>
+    private readonly Battle trial;
+
+    /// <summary>The tile that the player has chosen to dig up, or null.</summary>
+    private GridPlace? tileToDigUp;
 
     public Commander(Battle battle, Confirming confirming)
     {
         Battle = battle;
         this.confirming = confirming;
         rules = new BattleRules(battle.Setup);
+        trial = battle.Copy();
+        villagersView = new SideView(battle, Side.Villagers);
+        raidersView = new SideView(battle, Side.Raiders);
+        dangerFinder = new DangerFinder(battle.Setup.Map.Columns, battle.Setup.Map.Rows);
+        danger = new bool[battle.Setup.Map.Columns * battle.Setup.Map.Rows];
     }
 
+    /// <summary>The battle with everything in it, also what is hidden. The picture and the texts use <see cref="View"/>.</summary>
     public Battle Battle { get; }
+
+    /// <summary>What the side knows whose turn it is.</summary>
+    public SideView View => GetView(Battle.Turn);
 
     /// <summary>Who is chosen, or <see cref="Battle.Nobody"/>.</summary>
     public int Chosen { get; private set; } = Battle.Nobody;
@@ -36,6 +59,21 @@ internal sealed class Commander
 
     /// <summary>Whom the chosen one can strike in this turn, also after going somewhere first.</summary>
     public IReadOnlyList<int> Targets => targets;
+
+    /// <summary>True while the player chooses tiles for the special of the chosen one.</summary>
+    public bool IsUsingSpecial { get; private set; }
+
+    /// <summary>The tiles that can be chosen for the special now.</summary>
+    public IReadOnlyList<GridPlace> SpecialTiles => specialTiles;
+
+    /// <summary>The tile that will be dug up when the player has chosen where the earth goes, or null.</summary>
+    public GridPlace? TileToDigUp => tileToDigUp;
+
+    /// <summary>The one of the others whose danger is shown alone, or <see cref="Battle.Nobody"/>.</summary>
+    public int Watched { get; private set; } = Battle.Nobody;
+
+    /// <summary>True while the danger from all others in sight is shown.</summary>
+    public bool IsDangerShown { get; private set; }
 
     /// <summary>What waits for a second press, or null.</summary>
     public Offer? Proposal { get; private set; }
@@ -52,13 +90,37 @@ internal sealed class Commander
     /// <summary>True when the chosen one has gone and can go back.</summary>
     public bool CanTakeBack => Chosen != Battle.Nobody && rules.Check(Battle, BattleCommand.TakeBack(Chosen)) == Refusal.None;
 
+    /// <summary>True when the chosen one has a special and can use it now, if there is something to use it on.</summary>
+    public bool CanUseSpecial => CheckSpecial() == Refusal.None;
+
     /// <summary>True when there is something that <see cref="CommanderInput.IsBackPressed"/> would undo.</summary>
-    public bool CanGoBack => Proposal is not null || Chosen != Battle.Nobody;
+    public bool CanGoBack => Proposal is not null || Chosen != Battle.Nobody || Watched != Battle.Nobody;
+
+    /// <summary>Says why the chosen one cannot use their special.</summary>
+    public Refusal CheckSpecial()
+    {
+        return Chosen == Battle.Nobody ? Refusal.NobodyThere
+            : Battle.GetKind(Chosen).Special is not Special special ? Refusal.CannotDoThat
+            : Specials.CheckReady(Battle, Chosen, special.Kind);
+    }
+
+    /// <summary>Says whether the danger that is shown now marks a tile of the map.</summary>
+    public bool IsInDanger(GridPlace tile)
+    {
+        return danger[(tile.Row * View.Columns) + tile.Column];
+    }
 
     /// <summary>Plays one step.</summary>
     public void Step(in CommanderInput input)
     {
         done.Clear();
+
+        if (input.IsDangerPressed)
+        {
+            IsDangerShown = !IsDangerShown;
+            Watched = Battle.Nobody;
+            FindDanger();
+        }
 
         if (input.IsBackPressed)
         {
@@ -72,6 +134,10 @@ internal sealed class Commander
         {
             FinishChosen();
         }
+        else if (input.IsSpecialPressed)
+        {
+            SwitchSpecial();
+        }
         else if (input.StepsToNext != 0)
         {
             ChooseNext(input.StepsToNext);
@@ -84,34 +150,57 @@ internal sealed class Commander
         LookAt(input.Tile);
     }
 
-    /// <summary>Counts who of the side that has its turn could still go or strike.</summary>
+    /// <summary>Counts who of the side that has its turn could still do something.</summary>
     public int CountIdle()
     {
         return Enumerable.Range(0, Battle.PieceCount).Count(IsIdle);
     }
 
+    private SideView GetView(Side side)
+    {
+        return side == Side.Villagers ? villagersView : raidersView;
+    }
+
     private bool IsIdle(int piece)
     {
         PieceState state = Battle.GetPiece(piece);
-        return CanAct(piece) && (!state.HasGone || CanStrikeSomebodyFrom(piece, state.Place));
+        return CanAct(piece)
+            && ((!state.HasGone && !state.IsHeld) || CanStrikeSomebodyFrom(piece, state.Place) || FindSpecialTiles(piece, null).Any());
     }
 
     private bool CanAct(int piece)
     {
-        return rules.Check(Battle, BattleCommand.Finish(piece)) == Refusal.None;
+        return Battle.Winner is null && BattleRules.CheckPiece(Battle, piece) == Refusal.None;
     }
 
     private bool CanStrikeSomebodyFrom(int piece, GridPlace place)
     {
-        return Enumerable.Range(0, Battle.PieceCount).Any(target => rules.CheckStrike(Battle, piece, place, target) == Refusal.None);
+        return Enumerable.Range(0, Battle.PieceCount).Any(target => HitsFrom(piece, place, target));
     }
 
-    /// <summary>Goes back one thing: first the proposal, then the way that the chosen one went, then the choice itself.</summary>
+    /// <summary>Says whether a blow from a place is allowed and not a charge that something stops.</summary>
+    private bool HitsFrom(int piece, GridPlace place, int target)
+    {
+        return Blows.Check(Battle, piece, place, target) == Refusal.None
+            && Blows.Foresee(Battle, piece, place, target).StoppedBy == ChargeStop.Nothing;
+    }
+
+    /// <summary>
+    /// Goes back one thing: first the proposal, then the special, then the way that the chosen one went, then the choice itself.
+    /// </summary>
     private void GoBack()
     {
         if (Proposal is not null)
         {
             Proposal = null;
+        }
+        else if (tileToDigUp is not null)
+        {
+            ChooseTileToDigUp(null);
+        }
+        else if (IsUsingSpecial)
+        {
+            LeaveSpecial();
         }
         else if (CanTakeBack)
         {
@@ -119,9 +208,13 @@ internal sealed class Commander
             Do(BattleCommand.TakeBack(piece));
             Choose(piece);
         }
-        else
+        else if (Chosen != Battle.Nobody)
         {
             Choose(Battle.Nobody);
+        }
+        else
+        {
+            Watch(Battle.Nobody);
         }
     }
 
@@ -148,6 +241,86 @@ internal sealed class Commander
         {
             Do(BattleCommand.Finish(Chosen));
             Choose(Battle.Nobody);
+        }
+    }
+
+    private void SwitchSpecial()
+    {
+        Proposal = null;
+
+        if (IsUsingSpecial)
+        {
+            LeaveSpecial();
+        }
+        else if (CanUseSpecial)
+        {
+            IsUsingSpecial = true;
+            ChooseTileToDigUp(null);
+        }
+    }
+
+    private void LeaveSpecial()
+    {
+        IsUsingSpecial = false;
+        tileToDigUp = null;
+        specialTiles.Clear();
+    }
+
+    private void ChooseTileToDigUp(GridPlace? tile)
+    {
+        tileToDigUp = tile;
+        specialTiles.Clear();
+        specialTiles.AddRange(FindSpecialTiles(Chosen, tile));
+    }
+
+    /// <summary>Finds the tiles that somebody can use their special on.</summary>
+    /// <param name="piece">Who uses it.</param>
+    /// <param name="digUp">The tile to dig up, when only the tiles for its earth are wanted.</param>
+    private IEnumerable<GridPlace> FindSpecialTiles(int piece, GridPlace? digUp)
+    {
+        if (Battle.GetKind(piece).Special is not Special special || Specials.CheckReady(Battle, piece, special.Kind) != Refusal.None)
+        {
+            return [];
+        }
+
+        GridArea area = Battle.GetArea(piece);
+        IEnumerable<GridPlace> beside = Enumerable.Range(0, area.BesideCount).Select(area.GetBeside);
+
+        return special.Kind switch
+        {
+            SpecialKind.Dig when digUp is GridPlace tile => beside.Where(onto => CanDig(piece, tile, onto)),
+            SpecialKind.Dig => beside.Where(tile => beside.Any(onto => CanDig(piece, tile, onto))),
+            _ => Enumerable.Range(0, Battle.PieceCount).Where(friend => CanHelp(piece, friend)).Select(friend => Battle.GetPiece(friend).Place),
+        };
+    }
+
+    private bool CanDig(int piece, GridPlace tile, GridPlace onto)
+    {
+        return Specials.CheckDig(Battle, piece, tile, onto) == Refusal.None;
+    }
+
+    private bool CanHelp(int piece, int friend)
+    {
+        return (Battle.GetKind(piece).Special!.Kind == SpecialKind.Feed
+            ? Specials.CheckFeed(Battle, piece, friend)
+            : Specials.CheckWhistle(Battle, piece, friend)) == Refusal.None;
+    }
+
+    private void Watch(int piece)
+    {
+        Watched = piece == Watched ? Battle.Nobody : piece;
+        FindDanger();
+    }
+
+    private void FindDanger()
+    {
+        if (Watched != Battle.Nobody || IsDangerShown)
+        {
+            dangerFinder.Find(View, Watched, danger);
+        }
+        else
+        {
+            Array.Clear(danger);
         }
     }
 
@@ -202,7 +375,13 @@ internal sealed class Commander
 
     private bool NeedsConfirming(in Offer offer)
     {
-        return (offer.Kind == OfferKind.Go && confirming.Going) || (offer.Kind == OfferKind.Strike && confirming.Striking);
+        return offer.Kind switch
+        {
+            OfferKind.Go => confirming.Going || (confirming.Uncovering && offer.IsUncovering),
+            OfferKind.Strike => confirming.Striking,
+            OfferKind.Feed or OfferKind.Whistle => confirming.Helping,
+            _ => false,
+        };
     }
 
     private void Accept(in Offer offer)
@@ -210,11 +389,15 @@ internal sealed class Commander
         switch (offer.Kind)
         {
             case OfferKind.Nothing:
-                Choose(Battle.Nobody);
+                LeaveOneThing();
                 break;
 
             case OfferKind.Choose:
                 Choose(offer.Piece);
+                break;
+
+            case OfferKind.Watch:
+                Watch(offer.Target);
                 break;
 
             case OfferKind.Go:
@@ -231,6 +414,42 @@ internal sealed class Commander
                 Do(BattleCommand.Strike(offer.Piece, offer.Target));
                 Choose(Battle.Nobody);
                 break;
+
+            case OfferKind.ChooseDig:
+                ChooseTileToDigUp(offer.Place);
+                break;
+
+            case OfferKind.Dig:
+                Do(BattleCommand.Dig(offer.Piece, offer.Place, offer.Onto));
+                Choose(Battle.Nobody);
+                break;
+
+            case OfferKind.Feed:
+                Do(BattleCommand.Feed(offer.Piece, offer.Target));
+                Choose(Battle.Nobody);
+                break;
+
+            case OfferKind.Whistle:
+                Do(BattleCommand.Whistle(offer.Piece, offer.Target));
+                Choose(offer.Target);
+                break;
+        }
+    }
+
+    /// <summary>Answers a press on a tile that offers nothing: it leaves the special first, and then whoever is chosen.</summary>
+    private void LeaveOneThing()
+    {
+        if (tileToDigUp is not null)
+        {
+            ChooseTileToDigUp(null);
+        }
+        else if (IsUsingSpecial)
+        {
+            LeaveSpecial();
+        }
+        else
+        {
+            Choose(Battle.Nobody);
         }
     }
 
@@ -238,6 +457,7 @@ internal sealed class Commander
     {
         List<GridPlace> wentAlong = [];
         BlowResult? blow = null;
+        Side turn = Battle.Turn;
 
         if (command.Kind == CommandKind.Go)
         {
@@ -245,16 +465,26 @@ internal sealed class Commander
         }
         else if (command.Kind == CommandKind.Strike)
         {
-            blow = rules.Foresee(Battle, command.Piece, Battle.GetPiece(command.Piece).Place, command.Target);
+            blow = Blows.Foresee(Battle, command.Piece, Battle.GetPiece(command.Piece).Place, command.Target);
         }
 
         rules.Do(Battle, command);
         done.Add(new DoneCommand(command, wentAlong, blow));
+        villagersView.Update(Battle);
+        raidersView.Update(Battle);
+
+        if (turn != Battle.Turn || View.FindPiece(Watched) is null)
+        {
+            Watched = Battle.Nobody;
+        }
+
+        FindDanger();
     }
 
     private void Choose(int piece)
     {
         Proposal = null;
+        LeaveSpecial();
         Chosen = piece != Battle.Nobody && CanAct(piece) ? piece : Battle.Nobody;
         places.Clear();
         targets.Clear();
@@ -286,36 +516,84 @@ internal sealed class Commander
             return Offer.Nothing;
         }
 
-        int there = Battle.FindPieceAt(tile);
-
-        if (there == Battle.Nobody)
+        if (IsUsingSpecial && FindSpecialOffer(tile) is Offer special)
         {
-            return Chosen != Battle.Nobody && FindPlaceOver(tile) is GridPlace place ? OfferToGo(place) : Offer.Nothing;
+            return special;
         }
 
-        if (there != Chosen && CanAct(there))
+        if (View.FindPieceAt(tile) is not SeenPiece there)
         {
-            return Offer.Nothing with { Kind = OfferKind.Choose, Piece = there };
+            return Chosen != Battle.Nobody && !IsUsingSpecial && FindPlaceOver(tile) is GridPlace place ? OfferToGo(place) : Offer.Nothing;
         }
 
-        return targets.Contains(there) ? OfferToStrike(there) : Offer.Nothing;
+        if (there.Number != Chosen && CanAct(there.Number))
+        {
+            return Offer.Nothing with { Kind = OfferKind.Choose, Piece = there.Number };
+        }
+
+        if (there.Side == Battle.Turn)
+        {
+            return Offer.Nothing;
+        }
+
+        return !IsUsingSpecial && targets.Contains(there.Number)
+            ? OfferToStrike(there.Number)
+            : Offer.Nothing with { Kind = OfferKind.Watch, Target = there.Number };
+    }
+
+    private Offer? FindSpecialOffer(GridPlace tile)
+    {
+        // Somebody large is fed on any of their tiles, but the list has only their place.
+        int friend = Battle.FindPieceAt(tile);
+        GridPlace place = friend != Battle.Nobody ? Battle.GetPiece(friend).Place : tile;
+
+        if (!specialTiles.Contains(place))
+        {
+            return null;
+        }
+
+        Offer offer = Offer.Nothing with { Piece = Chosen, Target = friend };
+
+        return Battle.GetKind(Chosen).Special!.Kind switch
+        {
+            SpecialKind.Dig when tileToDigUp is GridPlace digUp =>
+                offer with { Kind = OfferKind.Dig, Place = digUp, Onto = tile, Digging = Specials.ForeseeDig(Battle, digUp, tile) },
+            SpecialKind.Dig => offer with { Kind = OfferKind.ChooseDig, Place = tile },
+            SpecialKind.Feed => offer with { Kind = OfferKind.Feed, HeartsBack = Specials.ForeseeFeed(Battle, Chosen, friend) },
+            _ => offer with { Kind = OfferKind.Whistle },
+        };
     }
 
     private Offer OfferToGo(GridPlace place)
     {
-        return new Offer(OfferKind.Go, Chosen, place, CountSteps(place), Battle.Nobody, default);
+        TryToGo(place);
+        return Offer.Nothing with
+        {
+            Kind = OfferKind.Go,
+            Piece = Chosen,
+            Place = place,
+            Steps = CountSteps(place),
+            IsUncovering = !trial.GetPiece(Chosen).CanGoBack,
+        };
     }
 
     private Offer OfferToStrike(int target)
     {
         GridPlace from = FindPlaceToStrikeFrom(target) ?? Battle.GetPiece(Chosen).Place;
-        return new Offer(
-            OfferKind.Strike, Chosen, from, CountSteps(from), target, rules.Foresee(Battle, Chosen, from, target));
+        Offer way = from == Battle.GetPiece(Chosen).Place ? Offer.Nothing with { Piece = Chosen, Place = from } : OfferToGo(from);
+        return way with { Kind = OfferKind.Strike, Target = target, Blow = Blows.Foresee(Battle, Chosen, from, target) };
     }
 
     private int CountSteps(GridPlace place)
     {
-        return place == Battle.GetPiece(Chosen).Place ? 0 : rules.FindWay(Battle, Chosen, place, way);
+        return rules.FindWay(Battle, Chosen, place, way);
+    }
+
+    /// <summary>Lets the chosen one go somewhere in the second battle.</summary>
+    private void TryToGo(GridPlace place)
+    {
+        trial.CopyFrom(Battle);
+        rules.Do(trial, BattleCommand.Go(Chosen, place));
     }
 
     /// <summary>
@@ -333,13 +611,34 @@ internal sealed class Commander
         return places.Where(place => new GridArea(place, size).Contains(tile)).Cast<GridPlace?>().FirstOrDefault();
     }
 
-    /// <summary>Finds where to strike somebody from: where the chosen one stands, or else the nearest place.</summary>
+    /// <summary>
+    /// Finds where to strike somebody from: where the chosen one stands, or else the nearest place. Nobody goes somewhere only for a
+    /// charge that something stops. It is offered from where they stand, when nothing better is possible.
+    /// </summary>
     private GridPlace? FindPlaceToStrikeFrom(int target)
     {
-        return places
-            .Prepend(Battle.GetPiece(Chosen).Place)
-            .Where(place => rules.CheckStrike(Battle, Chosen, place, target) == Refusal.None)
-            .Cast<GridPlace?>()
-            .FirstOrDefault();
+        GridPlace standsAt = Battle.GetPiece(Chosen).Place;
+
+        if (HitsFrom(Chosen, standsAt, target))
+        {
+            return standsAt;
+        }
+
+        foreach (GridPlace place in places)
+        {
+            if (HitsFrom(Chosen, place, target) && CanStrikeAfterGoing(place, target))
+            {
+                return place;
+            }
+        }
+
+        return Blows.Check(Battle, Chosen, standsAt, target) == Refusal.None ? standsAt : null;
+    }
+
+    /// <summary>Says whether somebody can still be struck from a place. From there, the chosen one may not see them any more.</summary>
+    private bool CanStrikeAfterGoing(GridPlace place, int target)
+    {
+        TryToGo(place);
+        return rules.Check(trial, BattleCommand.Strike(Chosen, target)) == Refusal.None;
     }
 }

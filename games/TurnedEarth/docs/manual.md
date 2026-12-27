@@ -1,6 +1,6 @@
 # Turned Earth
 
-A small turn-based strategy game that is not finished yet. So far there is one small battle in plain colored shapes, and you lead both sides. There is no digging, no computer opponent and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
+A small turn-based strategy game that is not finished yet. So far there is one small battle by night in plain colored shapes, and you lead both sides. There is no computer opponent and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
 
 ## Start the game
 
@@ -19,6 +19,8 @@ The game is made for the mouse, and the keyboard and a gamepad can do everything
 | Point at a tile | Move | Arrow keys | Left stick or direction buttons |
 | Choose somebody or a tile, and confirm | Left button | Enter or Space | Bottom button |
 | Undo the last thing | Right button, or **Take back** for a way | Escape or Backspace | Right face button |
+| Use the special of the chosen one | **Special** | R | Left trigger |
+| Show what the others can strike, or hide it again | **Show danger** | C | Right trigger |
 | Choose the next or the previous one who can still do something | | Tab or Q | Shoulder buttons |
 | Let the chosen one do nothing more | **Finish** | F | Left face button |
 | End the turn of the whole side | **End turn** | E | Top button |
@@ -32,29 +34,62 @@ The game also pauses when you switch to another window. The pause menu can begin
 
 1. **Click somebody** of the side that has its turn. The panel at the upper left says which one it is. Blue tiles show where they can go, and red ones whom they can strike.
 2. **Point at a tile.** Dots show the way, and the text at the bottom says exactly what a click will do: how many steps it takes, how many hearts a strike costs, and whether it pushes. White hearts are the ones that would be lost.
-3. **Click.** Going happens at once, because it can be taken back. A strike waits for a second click on the same tile.
-4. When everybody has struck or finished, the other side begins. **End turn** ends it earlier, and asks once more while somebody could still do something.
+3. **Click.** Going happens at once, because it can be taken back. A strike waits for a second click on the same tile, and so does a way that shows something hidden, because neither can be taken back.
+4. When everybody has struck or finished, the other side begins, and the view goes to one of them. **End turn** ends it earlier, and asks once more while somebody could still do something.
 
 You can click an enemy who is farther away but on a red tile. Then the chosen one goes to the nearest place first. To choose the side from which they strike, go there yourself.
 
+**To dig,** choose the heroine and then **Special**. Orange tiles can be dug up. Click one, and then an orange tile for the earth.
+
+**To see the danger,** press C. Everything pink can be struck by the others in sight in their next turn. A click on one of the others who is not on a red tile shows only theirs. Sometimes a pink tile is safe after all, because you do not know what they can see.
+
 ## The rules
 
-- Everybody goes up, down, left or right, once in a turn, and then does one thing: strike or nothing. Whoever has struck is finished.
+- Everybody goes up, down, left or right, once in a turn, and then does one thing: strike, something special, or nothing. Whoever has done something is finished.
 - A road, a floor and grass take one step. A field and rough ground take two. Nobody can enter water, walls and trees.
 - One can go through friends, but not stop on them, and not go through the others.
-- A strike reaches only somebody right beside, not across a corner. It always does what the text says. There is no chance.
-- The hammer of the smith and the tusks of the boar push by one tile. Whoever is pushed against a wall, water, a tree, the edge of the map or somebody else stays there and loses one more heart.
-- Whoever has no hearts left is out. The side with nobody left has lost.
-- A way can be taken back until that person has struck or finished, as long as nobody stands on the old tile.
+- A strike always does what the text says. There is no chance. Most reach only somebody right beside, not across a corner.
+- The hammer of the smith and the tusks of the boar push by one tile. Whoever is pushed against a wall, water, a tree, a heap, the edge of the map or somebody else stays there and loses one more heart.
+- Whoever has no hearts left is out. The side with nobody left has lost, also counting whoever is still in a hole.
+- A way can be taken back until that person has done something, as long as nobody stands on the old tile, nobody has dug there and the way showed nothing hidden.
 
-| Who | Letter | Hearts | Steps | Strikes with |
-|---|---|---|---|---|
-| Heroine | H | 5 | 4 | Shovel, 2 hearts |
-| Smith | S | 6 | 3 | Hammer, 2 hearts, and pushes |
-| Rat | R | 2 | 5 | Bite, 1 heart |
-| Boar | B | 5 | 3 | Tusks, 2 hearts, and pushes |
+### Who can do what
+
+| Who | Letters | Hearts | Steps | Strikes with | Special |
+|---|---|---|---|---|---|
+| Heroine | H | 5 | 4 | Shovel, 2 hearts | Digs |
+| Smith | S | 6 | 3 | Hammer, 2 hearts, and pushes | |
+| Beekeeper | Be | 4 | 4 | Bees, up to 3 tiles far, 1 heart. Whoever was stung has 2 steps fewer in the next turn | |
+| Baker | Ba | 5 | 4 | Rolling pin, 1 heart | A honey cake gives a friend beside 2 hearts back. There are three |
+| Grandmother | G | 3 | 3 | Walking stick, 1 heart | Sees 7 tiles far. Her whistle lets a friend who is finished go again, every second round |
+| Rat | R | 2 | 5 | Bite, 1 heart, or 2 when another rat is beside the same person | |
+| Boar | Bo | 5 | 3 | Charges straight ahead up to 5 tiles, 2 hearts, and pushes | |
+| Toad | T | 3 | 3 | Spits up to 3 tiles far, 1 heart | |
 
 A blue ring means a villager, and a red one a raider.
+
+### Digging
+
+The heroine digs up one tile beside her and puts the earth on another one beside her. Only grass, fields and rough ground can be dug up, and nobody may stand there.
+
+- **A ditch** ends every way that enters it. In the next turn one can leave it as usual. Whoever is **pushed** into it is stuck and can only strike in their next turn.
+- **A heap** takes three steps, and nobody sees or throws over it.
+- **Earth on a ditch** fills it, and a heap can be dug away again.
+- **Whoever stands in a ditch or on a heap** cannot be pushed.
+- **A heap on a hole** closes it for good.
+
+A ditch, a heap or a wall in front of a boar stops its charge. Then it hurts nobody and is dazed: it misses its next turn, and each blow takes one heart more. A heap is flattened by that.
+
+### What each side sees
+
+- Everybody sees 5 tiles far, counted like steps. Walls, trees and heaps hide what is behind them.
+- Black tiles were never seen. Dark ones were seen before: they look as they did then, and you do not know who is there now.
+- Nobody can go, push or charge into what their side does not see at that moment.
+- A raider who was out of sight when the raiders' turn began can come closer in that turn, but not strike. They have the word "unseen" over them.
+
+### Holes
+
+New raiders come out of holes at the beginning of a round. One round before, the hole shows the letters of whoever comes. Somebody who stands on the hole keeps them in.
 
 ## Change the game
 
@@ -62,13 +97,14 @@ All numbers, texts and colors are in `games/TurnedEarth/src/data`. Change a file
 
 | File | What it changes |
 |---|---|
-| `pieces.json` | Hearts, steps and strikes of everybody, and what a push against something costs |
-| `ground.json` | How many steps each kind of ground takes |
-| `battles/test-map.json` | The map as a drawing made of text, and who stands where. To move somebody, move their letter |
+| `pieces.json` | Hearts, steps, sight, strikes and specials of everybody, what a push against something costs, and how long somebody is dazed or stuck |
+| `ground.json` | How many steps each kind of ground and a heap take, what hides, and what can be dug up |
+| `battles/test-night.json` | The map as a drawing made of text, who stands where, the holes, and who comes out of them in which round. To move somebody, move their letter. `hidesAreas` turns hidden areas on and off |
+| `battles/test-map.json` | A smaller battle by day |
 | `battles.json` | Which battle is played |
 | `pointing.json` | What needs a second click, and how fast the chosen tile moves with the keys |
 | `camera.json` | How much of the map is visible, and how fast the view moves |
-| `look.json` | Colors and sizes of everything on the map |
+| `look.json` | Colors, letters and sizes of everything on the map |
 | `hud.json` | Texts, panels and buttons |
 | `menus.json`, `input.json` | The menus, and the keys and buttons |
 

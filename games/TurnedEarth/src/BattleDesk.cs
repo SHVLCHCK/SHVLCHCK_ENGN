@@ -18,6 +18,11 @@ internal sealed class BattleDesk
 {
     private readonly HudLayout layout;
     private readonly float figureTilesPerSecond;
+    private readonly float secondsToShowSide;
+
+    /// <summary>While this is above 0, the view goes to somebody of the side whose turn has begun, and shows them in the middle.</summary>
+    private float secondsLeftToShowSide;
+    private GridPlace shownTile;
 
     /// <summary>Begins a new battle. The view shows the first of the villagers.</summary>
     public BattleDesk(GameFiles files)
@@ -30,6 +35,7 @@ internal sealed class BattleDesk
         BattleMap map = files.Battle.Map;
         layout = new HudLayout(files.Hud);
         figureTilesPerSecond = files.Look.Figure.TilesPerSecond;
+        secondsToShowSide = files.Camera.SecondsToShowSide;
         Commander = new Commander(battle, files.Pointing.Confirm);
         Pointer = new GridPointer(files.Pointing.Keys, map.Columns, map.Rows, pointedTile);
         View = new MapView(files.Camera.View, map.Columns, map.Rows, viewCenter);
@@ -81,7 +87,14 @@ internal sealed class BattleDesk
             seconds);
 
         CommanderInput command = ReadCommand(input, isClicked ? PointedButton : null, isClicked && PointedButton is null);
+        Side turn = Commander.Battle.Turn;
         Commander.Step(command);
+        secondsLeftToShowSide -= seconds;
+
+        if (Commander.Battle.Turn != turn)
+        {
+            ShowSide();
+        }
 
         if (command.StepsToNext != 0 && Commander.Chosen != Battle.Nobody)
         {
@@ -90,6 +103,21 @@ internal sealed class BattleDesk
 
         Figures.Step(Commander.Battle, Commander.Done, figureTilesPerSecond * seconds);
         View.Step(ReadViewInput(input), seconds);
+    }
+
+    /// <summary>Points at the first one who can do something. The other side was somewhere else, and may see nothing where it was.</summary>
+    private void ShowSide()
+    {
+        foreach (SeenPiece piece in Commander.View.Pieces)
+        {
+            if (BattleRules.CheckPiece(Commander.Battle, piece.Number) == Refusal.None)
+            {
+                Pointer.JumpTo(piece.State.Place);
+                shownTile = piece.State.Place;
+                secondsLeftToShowSide = secondsToShowSide;
+                return;
+            }
+        }
     }
 
     private static Vector2 GetMiddle(GridPlace tile)
@@ -111,12 +139,16 @@ internal sealed class BattleDesk
             IsBackPressed = input.WasPressed("back") || (clickedButton == HudAction.TakeBack && Commander.CanTakeBack),
             IsFinishPressed = input.WasPressed("finish") || clickedButton == HudAction.Finish,
             IsEndTurnPressed = input.WasPressed("end-turn") || clickedButton == HudAction.EndTurn,
+            IsSpecialPressed = input.WasPressed("special") || clickedButton == HudAction.Special,
+            IsDangerPressed = input.WasPressed("danger") || clickedButton == HudAction.Danger,
             StepsToNext = (input.WasPressed("next") ? 1 : 0) - (input.WasPressed("previous") ? 1 : 0),
         };
     }
 
     private MapViewInput ReadViewInput(InputState input)
     {
+        bool isShowingSide = secondsLeftToShowSide > 0f;
+
         return new MapViewInput
         {
             Steering = new Vector2(
@@ -124,8 +156,9 @@ internal sealed class BattleDesk
                 input.GetStrength("view-up") - input.GetStrength("view-down")),
 
             // While the keys lead, the mouse may lie anywhere, also at the edge of the window.
-            Mouse = Pointer.IsLedByMouse && PointedButton is null ? input.MousePosition : null,
-            TileToShow = Pointer.IsLedByMouse ? null : Pointer.Tile,
+            Mouse = Pointer.IsLedByMouse && PointedButton is null && !isShowingSide ? input.MousePosition : null,
+            TileToShow = !Pointer.IsLedByMouse ? Pointer.Tile : isShowingSide ? shownTile : null,
+            IsTileInMiddle = isShowingSide,
             ScreenSize = input.ScreenSize,
         };
     }

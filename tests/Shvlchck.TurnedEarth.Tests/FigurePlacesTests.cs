@@ -31,12 +31,24 @@ public sealed class FigurePlacesTests
     {
         FigurePlaces figures = new(battle);
         figures.Step(battle, [Go(4)], distance: 0.1f);
-        DoneCommand strike = new(BattleCommand.Strike(0, 1), [], new BlowResult(2, 0, IsOut: false, new GridPlace(6, 0)));
+        DoneCommand strike = new(BattleCommand.Strike(0, 1), [], new BlowResult { HeartsFromBlow = 2, PushedTo = new GridPlace(6, 0) });
 
         figures.Step(battle, [strike], distance: 0.5f);
 
         Assert.Equal(new Vector2(4f, 0f), figures.GetPlace(0, blend: 1f));
         Assert.Equal(new Vector2(5.5f, 0f), figures.GetPlace(1, blend: 1f));
+    }
+
+    [Fact]
+    public void WhoeverChargesRunsAndWhoeverIsStruckIsPushed()
+    {
+        FigurePlaces figures = new(battle);
+        BlowResult charge = new() { StrikerGoesTo = new GridPlace(4, 0), PushedTo = new GridPlace(6, 0) };
+
+        figures.Step(battle, [new DoneCommand(BattleCommand.Strike(0, 1), [], charge)], distance: 9f);
+
+        Assert.Equal(new Vector2(4f, 0f), figures.GetPlace(0, blend: 1f));
+        Assert.Equal(new Vector2(6f, 0f), figures.GetPlace(1, blend: 1f));
     }
 
     [Fact]

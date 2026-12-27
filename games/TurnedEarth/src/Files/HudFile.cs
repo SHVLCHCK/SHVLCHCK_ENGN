@@ -11,7 +11,7 @@ internal sealed record HudFile
     public const string FileName = "hud.json";
 
     public static DataFormat<HudFile> Format { get; } = new(
-        "hud", version: 1, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
+        "hud", version: 2, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
 
     [DataValue("The font.", FileExtension = ".json")]
     public required string Font { get; init; }
@@ -31,8 +31,13 @@ internal sealed record HudFile
     [DataValue("The panel that says whose turn it is. {side} is the side, and {round} the round.")]
     public required HudPanel Turn { get; init; }
 
-    [DataValue("The panel about whoever the player points at. {name}, {ground}, {hearts}, {mostHearts}, {steps} and {strike} are replaced.")]
+    [DataValue(
+        "The panel about whoever the player points at. {name}, {hearts}, {mostHearts}, {steps}, {sight}, {strike}, {special} and {states} are "
+            + "replaced. {states} is one line for everything that is wrong with them.")]
     public required HudPanel Somebody { get; init; }
+
+    [DataValue("The panel about the tile that the player points at. {ground} is its ground, and {more} one line for everything else.")]
+    public required HudPanel Tile { get; init; }
 
     [DataValue("The panel that says what a press will do. {text} is one of the texts below.")]
     public required HudPanel Offer { get; init; }
@@ -77,6 +82,12 @@ internal sealed record HudButtons
 
     [DataValue("Lets the chosen one do nothing more in this turn.")]
     public required HudButton Finish { get; init; }
+
+    [DataValue("Begins and stops the special of the chosen one. {special} is its name.")]
+    public required HudButton Special { get; init; }
+
+    [DataValue("Shows and hides every tile that the others in sight can strike in their next turn.")]
+    public required HudButton Danger { get; init; }
 
     [DataValue("Ends the turn of the whole side.")]
     public required HudButton EndTurn { get; init; }
@@ -134,8 +145,17 @@ internal sealed record HudTexts
     [DataValue("A press chooses somebody. {who} is their name.")]
     public required string Choose { get; init; }
 
+    [DataValue("A press shows what somebody of the others can strike in their next turn. {whom} is their name.")]
+    public required string Watch { get; init; }
+
+    [DataValue("This is shown for {whom}, and a press hides it again.")]
+    public required string StopWatching { get; init; }
+
     [DataValue("A press lets somebody go. {who} is their name, {steps} the steps it takes, and {mostSteps} the steps they have.")]
     public required string Go { get; init; }
+
+    [DataValue("The way uncovers something, so that it cannot be taken back.")]
+    public required string Uncovers { get; init; }
 
     [DataValue("Somebody goes before they strike. {who} is their name, and {steps} the steps it takes.")]
     public required string GoFirst { get; init; }
@@ -143,20 +163,83 @@ internal sealed record HudTexts
     [DataValue("A press strikes. {who} strikes {whom} with a {strike}, which takes {hearts} of {left} hearts.")]
     public required string Strike { get; init; }
 
+    [DataValue("A charge begins farther away. {who} runs to {whom} first.")]
+    public required string Runs { get; init; }
+
+    [DataValue("A ditch stops the charge. {who} is whoever charges, and {whom} whom they do not reach.")]
+    public required string StoppedByDitch { get; init; }
+
+    [DataValue("A heap stops the charge, and is flat afterwards.")]
+    public required string StoppedByHeap { get; init; }
+
+    [DataValue("A wall, water or a tree stops the charge.")]
+    public required string StoppedByWall { get; init; }
+
+    [DataValue("Another one of the same kind is beside whoever is struck. {more} of the hearts are for that.")]
+    public required string Together { get; init; }
+
+    [DataValue("Whoever is struck is dazed. {whom} is their name, and {more} of the hearts are for that.")]
+    public required string WasDazed { get; init; }
+
+    [DataValue("Whoever is struck has fewer steps in their next turn. {whom} is their name, and {steps} how many fewer.")]
+    public required string Slowed { get; init; }
+
     [DataValue("Whoever is struck is out. {whom} is their name.")]
     public required string Out { get; init; }
 
     [DataValue("Whoever is struck is pushed one tile. {whom} is their name.")]
     public required string Pushed { get; init; }
 
+    [DataValue("Whoever is struck is pushed into a ditch. {whom} is their name.")]
+    public required string PushedIntoDitch { get; init; }
+
     [DataValue("Whoever is struck is pushed against something. {whom} is their name, and {more} of the hearts are for that.")]
     public required string PushedAgainst { get; init; }
+
+    [DataValue("The chosen one can dig, and the player has to choose the tile. {who} is their name.")]
+    public required string ChooseDig { get; init; }
+
+    [DataValue("The tile to dig up is chosen, and the player has to choose where the earth goes. {who} is the name of whoever digs.")]
+    public required string ChooseOnto { get; init; }
+
+    [DataValue("The player has to choose a friend for a special. {who} is the chosen one, and {special} the special.")]
+    public required string ChooseFriend { get; init; }
+
+    [DataValue("There is nothing to use the special on. {who} is the chosen one, and {special} the special.")]
+    public required string NothingForSpecial { get; init; }
+
+    [DataValue("A press chooses the tile to dig up.")]
+    public required string DigHere { get; init; }
+
+    [DataValue("A press digs. {who} digs up a tile that becomes {dug}, and throws the earth on one that becomes {covered}.")]
+    public required string Dig { get; init; }
+
+    [DataValue("What digging makes of a tile: a ditch.")]
+    public required string Ditch { get; init; }
+
+    [DataValue("What digging makes of a tile: level ground.")]
+    public required string Level { get; init; }
+
+    [DataValue("What digging makes of a tile: a heap.")]
+    public required string Heap { get; init; }
+
+    [DataValue("The earth closes a hole.")]
+    public required string ClosesHole { get; init; }
+
+    [DataValue("A press gives hearts back. {who} gives {whom} {hearts} hearts with the {special}.")]
+    public required string Feed { get; init; }
+
+    [DataValue("A press gives another turn. {who} gives it to {whom}.")]
+    public required string Whistle { get; init; }
 
     [DataValue("The proposal waits for a second press.")]
     public required string Confirm { get; init; }
 
     [DataValue("The end of the turn waits for a second press. {count} is how many could still do something.")]
     public required string ConfirmEndOfTurn { get; init; }
+
+    [DataValue("What the panels say about tiles and about what is wrong with somebody.")]
+    public required HudStates States { get; init; }
 
     [DataValue("The key that reads the data files again has worked.")]
     public required string DataWasReadAgain { get; init; }
@@ -166,4 +249,65 @@ internal sealed record HudTexts
 
     [DataValue("How long these two stay on the screen.", Minimum = 0.1, Maximum = 60)]
     public required float NoticeSeconds { get; init; }
+}
+
+/// <summary>What the panels say about tiles, and about what is wrong with somebody.</summary>
+internal sealed record HudStates
+{
+    [DataValue("What {special} is when somebody has none, or when nobody is chosen.")]
+    public required string NoSpecial { get; init; }
+
+    [DataValue("A special that can be used only a few times. {special} is its name, and {uses} how often it can still be used.")]
+    public required string SpecialWithUses { get; init; }
+
+    [DataValue("A special that needs rest. {special} is its name, and {round} the round in which it can be used again.")]
+    public required string SpecialLater { get; init; }
+
+    [DataValue("Somebody is dazed.")]
+    public required string Dazed { get; init; }
+
+    [DataValue("The same in one word, which stands over their figure.")]
+    public required string DazedShort { get; init; }
+
+    [DataValue("A ditch holds somebody.")]
+    public required string Held { get; init; }
+
+    [DataValue("The same in one word, which stands over their figure.")]
+    public required string HeldShort { get; init; }
+
+    [DataValue("Somebody has fewer steps. {steps} is how many fewer.")]
+    public required string Slowed { get; init; }
+
+    [DataValue("The same in one word, which stands over their figure.")]
+    public required string SlowedShort { get; init; }
+
+    [DataValue("Nobody of the others saw them when their turn began, so they cannot strike.")]
+    public required string CameUnseen { get; init; }
+
+    [DataValue("The same in one word, which stands over their figure.")]
+    public required string CameUnseenShort { get; init; }
+
+    [DataValue("Nobody of the side has ever seen the tile.")]
+    public required string Hidden { get; init; }
+
+    [DataValue("Somebody has seen the tile, but nobody sees it now.")]
+    public required string Remembered { get; init; }
+
+    [DataValue("The tile is a ditch.")]
+    public required string InDitch { get; init; }
+
+    [DataValue("The tile is a heap. {steps} is how many steps it takes to climb it.")]
+    public required string OnHeap { get; init; }
+
+    [DataValue("The tile has a hole that raiders can come out of.")]
+    public required string OpenHole { get; init; }
+
+    [DataValue("The tile has a hole that is closed.")]
+    public required string ClosedHole { get; init; }
+
+    [DataValue("Somebody comes out of the hole in the next round. {name} is their name.")]
+    public required string ComesNext { get; init; }
+
+    [DataValue("The others can strike somebody on this tile in their next turn.")]
+    public required string InDanger { get; init; }
 }

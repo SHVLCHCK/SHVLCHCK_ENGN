@@ -9,4 +9,8 @@ internal interface IGridGround
     /// <param name="tile">A tile of the map, never one outside it.</param>
     /// <returns>The steps, or <see cref="GridWays.Closed"/> when it cannot be entered.</returns>
     int GetSteps(GridPlace tile);
+
+    /// <summary>Says whether nobody goes on from a tile once they have entered it. Whoever begins there can go on.</summary>
+    /// <param name="tile">A tile of the map, never one outside it.</param>
+    bool EndsWay(GridPlace tile);
 }

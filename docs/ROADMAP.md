@@ -70,6 +70,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 52 | [Music](../games/Roadworks/docs/manual.md#music) for the racing game that follows the menus, the race and the last lap |
 | 53 | [Roadworks](../games/Roadworks/docs/manual.md) as a download, and [parts for games with cars](man/README.md#cars-and-roads) that any game can use: cars, a camera behind them, and roads from a few points |
 | 54 | A small battle on a grid in which one person [leads both sides](../games/TurnedEarth/docs/manual.md) with the mouse, the first part of the strategy game below |
+| 55 | Ditches, heaps, special actions, raiders who come out of holes, and [hidden areas](../games/TurnedEarth/docs/manual.md#what-each-side-sees) in the strategy game |
 
 All of it was made and tried on Windows.
 
@@ -79,17 +80,34 @@ The next game is Turned Earth, a small turn-based strategy game in the world of 
 
 | Step | What it will give |
 |---|---|
-| 55 | Ditches, heaps, special actions and hidden areas |
 | 56 | A computer opponent that plans ahead |
 | 57 | A program that plays thousands of battles and says how fair they are |
 | 58 | The badger |
 | 59 | Three battles to win, on three levels of difficulty |
 | 60 | Pixel art |
+| 60b | Lamps, glow and color moods in the engine, first for a battle by night |
+| 60c | Particles for every game, and a view that shakes |
 | 61 | The story, menus and sounds |
 | 62 | Music |
 | 63 | A download, and more parts that any game can use |
 
-[The engine design](dev/Engine-Design.md#the-strategy-game) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+[The engine design](dev/Engine-Design.md#the-strategy-game) has the plan, and one for [the lighting and the effects](dev/Engine-Design.md#2d-lighting-and-screen-effects).
+
+## After that: a card game
+
+Call a Spade is a short duel with rules of our own and one small deck that both sides share, with pixel art cards on a 3D table. The heroine plays against four villagers and at last against the badger.
+
+| Step | What it will give |
+|---|---|
+| 64 | The rules, and cards that can be dragged |
+| 65 | A computer opponent that guesses hidden cards, and a program that says how fair the rules are |
+| 66 | Five opponents with cards of their own |
+| 67 | Cards that lift, tilt and turn over |
+| 68 | The table and the guests in pixel art |
+| 69 | The story, menus, sounds and music |
+| 70 | A download, and drag and drop for any game |
+
+[The engine design](dev/Engine-Design.md#the-card-game) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 ## To revisit
 

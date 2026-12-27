@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "picture": {
       "description": "The picture that holds the shapes. They are gray or white, and get their color here.",
@@ -115,14 +115,131 @@
       }
     },
     "pieces": {
-      "description": "The color of each kind of piece, by its name in pieces.json.",
+      "description": "The color and the letters of each kind of piece, by its name in pieces.json.",
       "type": "object",
       "additionalProperties": {
-        "type": "string",
-        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-        "format": "color-hex"
+        "type": "object",
+        "properties": {
+          "color": {
+            "description": "The color of the shape.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "letters": {
+            "description": "One or two letters on the shape.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "letters"
+        ],
+        "additionalProperties": false
       }
+    },
+    "earth": {
+      "description": "What digging has made of the ground, and what is hidden.",
+      "type": "object",
+      "properties": {
+        "hiddenColor": {
+          "description": "The color of a tile that the side has never seen.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "rememberedShare": {
+          "description": "How much of its color is left for a tile that nobody sees now.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "size": {
+          "description": "The size of the square for a ditch, and of the round shapes for a heap and a hole.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "middleSize": {
+          "description": "The size of the part in the middle of each of them.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "ditchEdge": {
+          "description": "The color of the edge of a ditch.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ditchBottom": {
+          "description": "The color of the bottom of a ditch.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "heapFoot": {
+          "description": "The color of the foot of a heap.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "heapTop": {
+          "description": "The color of the top of a heap.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "holeEdge": {
+          "description": "The color of the edge of a hole.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "holeBottom": {
+          "description": "The color of an open hole.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "holeClosed": {
+          "description": "The color of a hole that is closed.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "arrivalColor": {
+          "description": "The color of the letters of whoever comes out of a hole next.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "hiddenColor",
+        "rememberedShare",
+        "size",
+        "middleSize",
+        "ditchEdge",
+        "ditchBottom",
+        "heapFoot",
+        "heapTop",
+        "holeEdge",
+        "holeBottom",
+        "holeClosed",
+        "arrivalColor"
+      ],
+      "additionalProperties": false
     },
     "figure": {
       "description": "How everybody is drawn.",
@@ -161,13 +278,33 @@
           "maximum": 1
         },
         "letterHeight": {
-          "description": "The height of the first letter of their name, in tiles.",
+          "description": "The height of the letters on the shape, in tiles.",
           "type": "number",
           "minimum": 0.05,
           "maximum": 2
         },
         "letterColor": {
-          "description": "The color of the letter.",
+          "description": "The color of the letters.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "stateHeight": {
+          "description": "The height of the word over somebody who is dazed, held or slowed, in tiles.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "stateColor": {
+          "description": "The color of that word.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "stateBackColor": {
+          "description": "The color behind that word.",
           "type": "string",
           "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
@@ -215,6 +352,9 @@
         "finishedShare",
         "letterHeight",
         "letterColor",
+        "stateHeight",
+        "stateColor",
+        "stateBackColor",
         "heartSize",
         "heartColor",
         "lostHeartColor",
@@ -254,6 +394,27 @@
           "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
           "format": "color-hex"
         },
+        "special": {
+          "description": "The tiles for the special of the chosen one, such as those that can be dug up.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "digUp": {
+          "description": "The tile that will be dug up.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "danger": {
+          "description": "The tiles that the others can strike in their next turn.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
         "push": {
           "description": "The tile where somebody will stand who is pushed.",
           "type": "string",
@@ -287,6 +448,9 @@
         "way",
         "wayDotSize",
         "target",
+        "special",
+        "digUp",
+        "danger",
         "push",
         "chosen",
         "pointer",
@@ -304,6 +468,7 @@
     "lineBetweenTiles",
     "grounds",
     "pieces",
+    "earth",
     "figure",
     "marks"
   ],

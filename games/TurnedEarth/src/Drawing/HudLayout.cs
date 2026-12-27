@@ -12,6 +12,8 @@ internal enum HudAction
 {
     TakeBack,
     Finish,
+    Special,
+    Danger,
     EndTurn,
 }
 
@@ -23,6 +25,8 @@ internal sealed class HudLayout(HudFile hud)
     [
         (HudAction.TakeBack, hud.Buttons.TakeBack),
         (HudAction.Finish, hud.Buttons.Finish),
+        (HudAction.Special, hud.Buttons.Special),
+        (HudAction.Danger, hud.Buttons.Danger),
         (HudAction.EndTurn, hud.Buttons.EndTurn),
     ];
 

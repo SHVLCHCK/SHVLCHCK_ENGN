@@ -33,6 +33,9 @@ public sealed class TurnedEarthGameTests
         ClickButton(game, HudAction.EndTurn);
         Assert.Equal(Side.Raiders, GetBattle(game).Turn);
 
+        // The view goes to the raiders first.
+        game.Play("wait 90 steps");
+
         // The rat goes to the heroine by itself, because she is the one who was clicked.
         Click(game, new GridPlace(12, 8));
         Click(game, new GridPlace(8, 7));
@@ -282,7 +285,7 @@ public sealed class TurnedEarthGameTests
     [Fact]
     public void AnExportedGameDoesNotReadItsDataAgain()
     {
-        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start), isExported: true);
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, TestFiles.DayMap), isExported: true);
 
         game.Play("press read-data-again");
 
@@ -305,7 +308,67 @@ public sealed class TurnedEarthGameTests
         Assert.StartsWith("5,7 3,7", heroine.GetProperty("canGoTo").GetString());
         Assert.Equal(string.Empty, battle.GetProperty("pieces")[Rat].GetProperty("canGoTo").GetString());
         Assert.Equal("Heroine goes there with 2 of 4 steps.", battle.GetProperty("nextPress").GetString());
-        Assert.Equal("....H.............B.....", battle.GetProperty("map")[7].GetProperty("row").GetString());
+        Assert.Equal("....0.............3.....", battle.GetProperty("map")[7].GetProperty("row").GetString());
+    }
+
+    /// <summary>
+    /// The heroine digs with the keys and shows the danger, and then the raiders see only what they know. This is the battle that
+    /// the game begins with.
+    /// </summary>
+    [Fact]
+    public void ByNightTheKeysDigAndTheReportSaysWhatIsHidden()
+    {
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start));
+        Battle battle = GetBattle(game);
+        Assert.True(battle.Setup.HasHiddenAreas);
+
+        // Where she stands at first, everything around her is a road or taken.
+        game.Play("press next\npress next\npress next\npress point-right\npress point-right\npress point-up\npress choose\npress choose");
+        game.Play("press special\npress point-right\npress choose\npress point-left\npress point-up\npress choose");
+
+        GridPlace heroine = battle.GetPiece(2).Place;
+        Assert.Equal("Heroine", battle.Setup.Pieces[2].Name);
+        Assert.Equal(Earth.Ditch, battle.GetEarth(new GridPlace(heroine.Column + 1, heroine.Row)));
+        Assert.Equal(Earth.Heap, battle.GetEarth(new GridPlace(heroine.Column, heroine.Row + 1)));
+
+        game.Play("press danger");
+        Assert.True(game.Game.Desk.Commander.IsDangerShown);
+
+        using JsonDocument document = JsonDocument.Parse(game.GetState().ToJson());
+        JsonElement report = document.RootElement.GetProperty("battle");
+        string seen = string.Concat(report.GetProperty("seenMap").EnumerateArray().Select(row => row.GetProperty("row").GetString()));
+        string everything = string.Concat(report.GetProperty("map").EnumerateArray().Select(row => row.GetProperty("row").GetString()));
+        Assert.Contains('?', seen);
+        Assert.Contains('-', seen);
+        Assert.Contains('^', seen);
+        Assert.Contains('*', everything);
+        Assert.Contains(report.GetProperty("pieces").EnumerateArray(), piece => !piece.GetProperty("isSeen").GetBoolean());
+        Assert.Contains(report.GetProperty("pieces").EnumerateArray(), piece => piece.GetProperty("waitsInHole").GetBoolean());
+    }
+
+    [Fact]
+    public void TheButtonsUseTheSpecialAndShowTheDanger()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        Click(game, new GridPlace(4, 7));
+
+        ClickButton(game, HudAction.Special);
+        ClickButton(game, HudAction.Danger);
+
+        Assert.True(game.Game.Desk.Commander.IsUsingSpecial);
+        Assert.True(game.Game.Desk.Commander.IsDangerShown);
+    }
+
+    [Fact]
+    public void WhenTheTurnChangesTheViewGoesToWhoeverIsNext()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        Vector2 before = game.Game.Desk.View.Center;
+
+        game.Play("press end-turn\npress end-turn\nwait 90 steps");
+
+        Assert.Equal(new GridPlace(12, 8), game.Game.Desk.Pointer.Tile);
+        Assert.True(game.Game.Desk.View.Center.X > before.X);
     }
 
     [Fact]
@@ -317,7 +380,7 @@ public sealed class TurnedEarthGameTests
         try
         {
             using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(
-                start => new TurnedEarthGame(start), data: folder.Data, canTakeScreenshots: true);
+                start => new TurnedEarthGame(start, TestFiles.DayMap), data: folder.Data, canTakeScreenshots: true);
             Image first = game.TakeScreenshot();
             Click(game, new GridPlace(4, 7));
             Point(game, new GridPlace(8, 7));
@@ -343,7 +406,7 @@ public sealed class TurnedEarthGameTests
 
     private static HeadlessGame<TurnedEarthGame> Start(GameData? data = null, PlayerFiles? playerFiles = null)
     {
-        return HeadlessGame.Start(start => new TurnedEarthGame(start), data: data, playerFiles: playerFiles);
+        return HeadlessGame.Start(start => new TurnedEarthGame(start, TestFiles.DayMap), data: data, playerFiles: playerFiles);
     }
 
     /// <summary>The heroine stands beside the only one of the raiders, who has two hearts.</summary>

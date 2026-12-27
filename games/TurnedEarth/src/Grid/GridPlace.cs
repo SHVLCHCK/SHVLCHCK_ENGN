@@ -20,6 +20,12 @@ internal readonly record struct GridPlace(int Column, int Row)
         };
     }
 
+    /// <summary>Counts the steps to another tile when nothing is in the way.</summary>
+    public int GetStepsTo(GridPlace other)
+    {
+        return Math.Abs(other.Column - Column) + Math.Abs(other.Row - Row);
+    }
+
     public override string ToString()
     {
         return $"{Column},{Row}";

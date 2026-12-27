@@ -12,8 +12,15 @@ public sealed class CommanderTests
     private const int First = 0;
     private const int Second = 1;
 
-    private static readonly Confirming OnlyWhatCannotBeTakenBack = new() { Going = false, Striking = true, EndOfTurn = true };
-    private static readonly Confirming Everything = new() { Going = true, Striking = true, EndOfTurn = true };
+    private static readonly Confirming OnlyWhatCannotBeTakenBack = new()
+    {
+        Going = false,
+        Uncovering = true,
+        Striking = true,
+        Helping = true,
+        EndOfTurn = true,
+    };
+    private static readonly Confirming Everything = OnlyWhatCannotBeTakenBack with { Going = true };
 
     [Fact]
     public void PointingSaysWhatAPressWouldDo()
@@ -70,7 +77,7 @@ public sealed class CommanderTests
         Assert.Empty(commander.Done);
         Assert.Equal(commander.Proposal, commander.Offer);
         Assert.Equal((OfferKind.Strike, 3, Second), (commander.Offer.Kind, commander.Offer.Steps, commander.Offer.Target));
-        Assert.Equal(new BlowResult(2, 0, IsOut: false, new GridPlace(5, 0)), commander.Offer.Blow);
+        Assert.Equal(new BlowResult { HeartsFromBlow = 2, PushedTo = new GridPlace(5, 0) }, commander.Offer.Blow);
 
         Press(commander, 4);
 

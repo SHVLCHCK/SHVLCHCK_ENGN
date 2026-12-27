@@ -21,6 +21,12 @@ internal readonly record struct CommanderInput
 
     public bool IsEndTurnPressed { get; init; }
 
+    /// <summary>True when the player begins to use the special of the chosen one, or stops it.</summary>
+    public bool IsSpecialPressed { get; init; }
+
+    /// <summary>True when the player wants to see what all others in sight can strike, or not to see it any more.</summary>
+    public bool IsDangerPressed { get; init; }
+
     /// <summary>1 for the next one who can still do something, -1 for the one before, and 0 for neither.</summary>
     public int StepsToNext { get; init; }
 }

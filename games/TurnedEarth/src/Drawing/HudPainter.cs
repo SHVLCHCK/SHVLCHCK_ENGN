@@ -21,19 +21,25 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
     /// <param name="pointedButton">The button below the mouse, or null.</param>
     public void Draw(Frame frame, Commander commander, GridPlace? pointed, HudAction? pointedButton)
     {
-        Battle battle = commander.Battle;
+        SideView view = commander.View;
         DrawPanel(frame, hud.Turn, OfferText.Fill(
-            hud.Turn.Text, ("side", battle.Turn == Side.Villagers ? hud.Texts.Villagers : hud.Texts.Raiders), ("round", battle.Round)));
+            hud.Turn.Text, ("side", view.Turn == Side.Villagers ? hud.Texts.Villagers : hud.Texts.Raiders), ("round", view.Round)));
         DrawPanel(frame, hud.Offer, OfferText.Fill(hud.Offer.Text, ("text", OfferText.Describe(commander, hud.Texts))));
 
-        if (pointed is GridPlace tile && battle.FindPieceAt(tile) is int piece and not Battle.Nobody)
+        if (pointed is GridPlace tile)
         {
-            DrawPanel(frame, hud.Somebody, DescribeSomebody(battle, piece));
+            DrawPanel(frame, hud.Tile, DescribeTile(commander, tile));
+
+            if (view.FindPieceAt(tile) is SeenPiece piece)
+            {
+                DrawPanel(frame, hud.Somebody, DescribeSomebody(piece, view.Round));
+            }
         }
 
         foreach ((HudAction action, HudButton button) in layout.Buttons)
         {
-            DrawButton(frame, button, isPointed: action == pointedButton, isUseful: IsUseful(commander, action));
+            string text = OfferText.Fill(button.Text, ("special", GetSpecialName(commander)));
+            DrawButton(frame, button, text, isPointed: action == pointedButton, isUseful: IsUseful(commander, action));
         }
     }
 
@@ -51,22 +57,38 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
         {
             HudAction.TakeBack => commander.CanTakeBack,
             HudAction.Finish => commander.Chosen != Battle.Nobody,
+            HudAction.Special => commander.CanUseSpecial,
             _ => true,
         };
     }
 
-    private string DescribeSomebody(Battle battle, int piece)
+    private string GetSpecialName(Commander commander)
     {
-        PieceKind kind = battle.GetKind(piece);
-        PieceState state = battle.GetPiece(piece);
-        return OfferText.Fill(
+        return commander.View.FindPiece(commander.Chosen)?.Kind.Special?.Name ?? hud.Texts.States.NoSpecial;
+    }
+
+    private string DescribeSomebody(SeenPiece piece, int round)
+    {
+        string text = OfferText.Fill(
             hud.Somebody.Text,
-            ("name", battle.Setup.Pieces[piece].Name),
-            ("ground", battle.Setup.Map.GetGround(state.Place).Name),
-            ("hearts", state.Hearts),
-            ("mostHearts", kind.Hearts),
-            ("steps", kind.Steps),
-            ("strike", kind.Blow.Name));
+            ("name", piece.Name),
+            ("hearts", piece.State.Hearts),
+            ("mostHearts", piece.Kind.Hearts),
+            ("steps", piece.Kind.Steps),
+            ("sight", piece.Kind.Sight),
+            ("strike", piece.Kind.Blow.Name),
+            ("special", StateText.DescribeSpecial(piece, round, hud.Texts.States)),
+            ("states", string.Join('\n', StateText.ListStates(piece.State, hud.Texts.States))));
+        return text.TrimEnd();
+    }
+
+    private string DescribeTile(Commander commander, GridPlace tile)
+    {
+        string text = OfferText.Fill(
+            hud.Tile.Text,
+            ("ground", commander.View.GetTile(tile).Ground?.Name ?? hud.Texts.States.Hidden),
+            ("more", string.Join('\n', StateText.ListAboutTile(commander, tile, hud.Texts.States))));
+        return text.TrimEnd();
     }
 
     private void DrawPanel(Frame frame, HudPanel panel, string content)
@@ -84,7 +106,7 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
         frame.DrawOnScreen(text with { Position = new Vector3(fit.ToScreen(corner + new Vector2(hud.PanelMargin)), 0f) });
     }
 
-    private void DrawButton(Frame frame, HudButton button, bool isPointed, bool isUseful)
+    private void DrawButton(Frame frame, HudButton button, string content, bool isPointed, bool isUseful)
     {
         HudButtons buttons = hud.Buttons;
         DesignFit fit = layout.GetFit(frame.ScreenSize);
@@ -95,7 +117,7 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
         DrawBox(frame, fit, corner, size, color with { Alpha = color.Alpha * share });
 
         Vector2 textTop = corner + new Vector2(size.X / 2f, (size.Y - buttons.Style.LineHeight) / 2f);
-        frame.DrawOnScreen(new Text(font, button.Text)
+        frame.DrawOnScreen(new Text(font, content)
         {
             LineHeight = buttons.Style.LineHeight * fit.Scale,
             Position = new Vector3(fit.ToScreen(textTop), 0f),

@@ -4,12 +4,29 @@ using Shvlchck.Games.TurnedEarth.Grid;
 
 namespace Shvlchck.Games.TurnedEarth.Rules;
 
+/// <summary>The numbers that count for everybody.</summary>
+/// <param name="HeartsForPushAgainst">How many more hearts somebody loses who is pushed against something.</param>
+/// <param name="HeartsForDaze">How many more hearts each blow takes away from somebody who is dazed.</param>
+/// <param name="TurnsDazed">How many turns somebody misses who is dazed.</param>
+/// <param name="TurnsHeld">For how many turns a ditch holds somebody who was pushed into it.</param>
+/// <param name="HeapSteps">How many steps it takes to climb a heap.</param>
+internal sealed record BattleNumbers(int HeartsForPushAgainst, int HeartsForDaze, int TurnsDazed, int TurnsHeld, int HeapSteps);
+
 /// <summary>Everything about a battle that stays the same while it goes on. All copies of a battle share one.</summary>
 /// <param name="Map">The ground.</param>
 /// <param name="Pieces">Everybody who takes part. In a battle, somebody is the number of their place in this list.</param>
-/// <param name="HeartsForPushAgainst">How many more hearts somebody loses who is pushed against something.</param>
-internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pieces, int HeartsForPushAgainst)
+/// <param name="Numbers">The numbers that count for everybody.</param>
+internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pieces, BattleNumbers Numbers)
 {
+    /// <summary>The first round in which somebody can come out of a hole.</summary>
+    private const int FirstRoundOutOfAHole = 2;
+
+    /// <summary>The tiles with a hole that somebody can come out of.</summary>
+    public IReadOnlyList<GridPlace> Holes { get; init; } = [];
+
+    /// <summary>True when each side knows only what somebody of it sees or has seen. Otherwise everything is visible to both.</summary>
+    public bool HasHiddenAreas { get; init; }
+
     /// <summary>Lists what makes a battle impossible, in words for whoever wrote its file.</summary>
     /// <returns>The mistakes. The list is empty when there are none.</returns>
     public IReadOnlyList<string> FindMistakes()
@@ -24,6 +41,11 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
             }
         }
 
+        foreach (GridPlace hole in Holes.Where(Map.IsClosed))
+        {
+            mistakes.Add($"Nobody can come out of the hole on {DescribeTile(hole)}, because nobody can stand there.");
+        }
+
         foreach ((int index, BattlePiece piece) in Pieces.Index())
         {
             if (FindClosedTile(piece.StartArea) is GridPlace closed)
@@ -31,10 +53,31 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
                 mistakes.Add($"{piece.Name} needs {DescribeSize(piece)}, but nobody can stand on {DescribeTile(closed)}.");
             }
 
-            foreach (BattlePiece other in Pieces.Take(index).Where(other => SharesTile(piece.StartArea, other.StartArea)))
+            if (piece.ComesInRound is not null)
+            {
+                if (!Holes.Contains(piece.Start))
+                {
+                    mistakes.Add($"{piece.Name} comes out of a hole on {DescribeTile(piece.Start)}, but there is none.");
+                }
+
+                if (piece.ComesInRound < FirstRoundOutOfAHole)
+                {
+                    mistakes.Add($"{piece.Name} cannot come out in round {piece.ComesInRound}, because a hole shows it one round before. "
+                        + $"The first round for that is {FirstRoundOutOfAHole}.");
+                }
+
+                continue;
+            }
+
+            foreach (BattlePiece other in Pieces.Take(index).Where(other => other.ComesInRound is null && SharesTile(piece.StartArea, other.StartArea)))
             {
                 mistakes.Add($"{piece.Name} and {other.Name} share a tile. Move one of them.");
             }
+        }
+
+        foreach (PieceKind kind in Pieces.Select(piece => piece.Kind).Distinct())
+        {
+            mistakes.AddRange(FindMistakesInKind(kind));
         }
 
         return mistakes;
@@ -42,19 +85,21 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
 
     /// <summary>
     /// Says whether a battle can go on when this takes the place of what it began with: the same people on a map that is open and
-    /// closed in the same places. Only their numbers may differ.
+    /// closed in the same places, with the same holes. Only their numbers may differ.
     /// </summary>
     public bool CanTakeOver(BattleSetup old)
     {
         return Map.Columns == old.Map.Columns
             && Map.Rows == old.Map.Rows
+            && HasHiddenAreas == old.HasHiddenAreas
+            && Holes.SequenceEqual(old.Holes)
             && AllTiles().All(tile => Map.IsClosed(tile) == old.Map.IsClosed(tile))
             && Pieces.Select(DescribeStart).SequenceEqual(old.Pieces.Select(DescribeStart));
     }
 
-    private static (string Kind, int Size, Side Side, GridPlace Start) DescribeStart(BattlePiece piece)
+    private static (string Kind, int Size, Side Side, GridPlace Start, int? ComesInRound) DescribeStart(BattlePiece piece)
     {
-        return (piece.Kind.Key, piece.Kind.Size, piece.Side, piece.Start);
+        return (piece.Kind.Key, piece.Kind.Size, piece.Side, piece.Start, piece.ComesInRound);
     }
 
     private static bool SharesTile(GridArea first, GridArea second)
@@ -65,6 +110,26 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
     private static string DescribeSize(BattlePiece piece)
     {
         return piece.Kind.Size == 1 ? "a tile" : $"{piece.Kind.Size} by {piece.Kind.Size} tiles";
+    }
+
+    private IEnumerable<string> FindMistakesInKind(PieceKind kind)
+    {
+        // Earth makes a way slower and never closes it. So whoever can go at all must be able to climb a heap.
+        if (kind.Steps > 0 && kind.Steps < Numbers.HeapSteps)
+        {
+            yield return $"{kind.Name} has {kind.Steps} steps, but climbing a heap takes {Numbers.HeapSteps}, so heaps would shut them in.";
+        }
+
+        // Whoever does not see the tiles around them could never go anywhere.
+        if (kind.Sight is < 1 or > GridSight.MostDistance)
+        {
+            yield return $"{kind.Name} has to see between 1 and {GridSight.MostDistance} tiles far, not {kind.Sight}.";
+        }
+
+        if (kind.Blow.Way == BlowWay.Throw && kind.Blow.Reach > kind.Sight)
+        {
+            yield return $"{kind.Name} throws {kind.Blow.Reach} tiles far, but sees only {kind.Sight}.";
+        }
     }
 
     private string DescribeTile(GridPlace tile)

@@ -16,17 +16,27 @@ namespace Shvlchck.Games.TurnedEarth;
 internal sealed class TurnedEarthGame : Game
 {
     private readonly GameData data;
+    private readonly string? battleName;
     private readonly bool isExported;
     private readonly SafePlayerFiles playerFiles;
     private GameFiles files;
     private GameDevices? devices;
     private Painters? painters;
 
+    /// <param name="start">What the engine gives every game.</param>
     public TurnedEarthGame(GameStart start)
+        : this(start, battleName: null)
     {
+    }
+
+    /// <param name="start">What the engine gives every game.</param>
+    /// <param name="battleName">The file of the battle to play, or null for the first one.</param>
+    internal TurnedEarthGame(GameStart start, string? battleName)
+    {
+        this.battleName = battleName;
         data = start.Data;
         isExported = start.IsExported;
-        files = GameFiles.Read(data);
+        files = GameFiles.Read(data, battleName);
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
@@ -160,7 +170,7 @@ internal sealed class TurnedEarthGame : Game
     {
         try
         {
-            GameFiles newFiles = GameFiles.Read(data);
+            GameFiles newFiles = GameFiles.Read(data, battleName);
             Painters newPainters = CreatePainters(newFiles);
             Flow.UseMenus(newFiles.Menus);
             bool goesOn = newFiles.Battle.CanTakeOver(files.Battle);
@@ -192,7 +202,7 @@ internal sealed class TurnedEarthGame : Game
         return new Painters(
             shapes,
             white,
-            new BattlePicture(newFiles.Look, shapes, hudFont),
+            new BattlePicture(newFiles.Look, newFiles.Hud.Texts.States, shapes, hudFont),
             new HudPainter(newFiles.Hud, new HudLayout(newFiles.Hud), white, hudFont),
             new MenuPainter(newFiles.Menus.Style, Font.Load(data, newFiles.Menus.Style.Font, graphics), graphics));
     }

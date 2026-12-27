@@ -8,15 +8,21 @@ namespace Shvlchck.TurnedEarth.Tests;
 /// <summary>Where the data for the tests is, and the numbers of the real game.</summary>
 internal static class TestFiles
 {
+    public const string DayMap = "battles/test-map.json";
+    public const string NightMap = "battles/test-night.json";
+
     /// <summary>A copy of the data of the real game.</summary>
     public static string GameFolder { get; } = Path.Combine(AppContext.BaseDirectory, "GameData");
 
-    /// <summary>What the real game plays with.</summary>
+    /// <summary>What the real game plays with, on a small map by day. Tests that need every tile in sight use it.</summary>
     public static GameFiles Game { get; } = Read(GameFolder);
 
-    public static GameFiles Read(string folder)
+    /// <summary>What the real game begins with: everybody, hidden areas and holes.</summary>
+    public static GameFiles Night { get; } = Read(GameFolder, NightMap);
+
+    public static GameFiles Read(string folder, string battleName = DayMap)
     {
         using GameData data = GameData.OpenFolder(folder);
-        return GameFiles.Read(data);
+        return GameFiles.Read(data, battleName);
     }
 }

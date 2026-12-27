@@ -8,8 +8,13 @@ namespace Shvlchck.Games.TurnedEarth.Rules;
 /// <param name="Name">The name for the player. No two in a battle have the same.</param>
 /// <param name="Kind">What they can do.</param>
 /// <param name="Side">Who they belong to.</param>
-/// <param name="Start">Where they stand at first. For somebody larger than a tile, this is the lower left one.</param>
-internal sealed record BattlePiece(string Name, PieceKind Kind, Side Side, GridPlace Start)
+/// <param name="Start">
+/// Where they stand at first, or the hole that they come out of. For somebody larger than a tile, this is the lower left one.
+/// </param>
+/// <param name="ComesInRound">
+/// The round at whose beginning they come out of the hole, or null when they are there from the start.
+/// </param>
+internal sealed record BattlePiece(string Name, PieceKind Kind, Side Side, GridPlace Start, int? ComesInRound = null)
 {
     public GridArea StartArea => new(Start, Kind.Size);
 }

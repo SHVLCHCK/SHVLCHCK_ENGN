@@ -23,6 +23,9 @@ internal readonly record struct MapViewInput
     /// </summary>
     public GridPlace? TileToShow { get; init; }
 
+    /// <summary>True when the view goes on until this tile is in the middle, or as near to it as the map allows.</summary>
+    public bool IsTileInMiddle { get; init; }
+
     /// <summary>The size of the picture.</summary>
     public ScreenSize ScreenSize { get; init; }
 }
@@ -76,7 +79,8 @@ internal sealed class MapView
 
         if (isGoingToTile && input.TileToShow is GridPlace tile)
         {
-            center = MoveTowards(center, FindCenterThatShows(tile, input.ScreenSize), settings.TilesPerSecondToTile * seconds);
+            Vector2 goal = input.IsTileInMiddle ? GetMiddle(tile) : FindCenterThatShows(tile, input.ScreenSize);
+            center = MoveTowards(center, goal, settings.TilesPerSecondToTile * seconds);
         }
 
         center = KeepOnMap(center, camera.GetViewSize(input.ScreenSize));
@@ -100,6 +104,11 @@ internal sealed class MapView
         // The window can have another size than in the last step.
         camera.Target = new Vector3(KeepOnMap(Vector2.Lerp(previousCenter, center, blend), camera.GetViewSize(screen)), 0f);
         return camera;
+    }
+
+    private static Vector2 GetMiddle(GridPlace tile)
+    {
+        return new Vector2(tile.Column + 0.5f, tile.Row + 0.5f);
     }
 
     private static Vector2 MoveTowards(Vector2 from, Vector2 goal, float most)
@@ -130,7 +139,7 @@ internal sealed class MapView
 
     private Vector2 FindCenterThatShows(GridPlace tile, ScreenSize screen)
     {
-        Vector2 middle = new(tile.Column + 0.5f, tile.Row + 0.5f);
+        Vector2 middle = GetMiddle(tile);
         Vector2 room = camera.GetViewSize(screen) / 2f;
         Vector2 farthest = Vector2.Max(room - new Vector2(settings.SpaceAroundTile + 0.5f), Vector2.Zero);
         return Vector2.Clamp(center, middle - farthest, middle + farthest);

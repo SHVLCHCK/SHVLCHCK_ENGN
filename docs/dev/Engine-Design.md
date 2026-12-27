@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 54 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 build. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 55 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 build. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Steps 60b and 60c will give the engine [lighting and screen effects](#2d-lighting-and-screen-effects), and after Turned Earth comes [a card game](#the-card-game).
 
 | CONTENTS |
 |---|
@@ -22,6 +22,8 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [The honey badger RPG](#the-honey-badger-rpg) |
 | [The racing game](#the-racing-game) |
 | [The strategy game](#the-strategy-game) |
+| [2D lighting and screen effects](#2d-lighting-and-screen-effects) |
+| [The card game](#the-card-game) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -2494,7 +2496,7 @@ Left out of this game by csb on 2026-12-26. Kept here so that it does not have t
 
 ## The strategy game
 
-The seventh game, planned on 2026-12-26. It comes after Roadworks, and steps 54 to 63 build it. On 2026-12-27 csb said to start. Since step 54 [one person can play both sides](#what-step-54-settled) of a small battle with moving and striking. [The manual](../../games/TurnedEarth/docs/manual.md) says how.
+The seventh game, planned on 2026-12-26. It comes after Roadworks, and steps 54 to 63 build it. On 2026-12-27 csb said to start. Since step 54 [one person can play both sides](#what-step-54-settled) of a small battle with moving and striking, and since step 55 [with digging, everybody's special and hidden areas](#what-step-55-settled). [The manual](../../games/TurnedEarth/docs/manual.md) says how.
 
 **What csb said yes to:** a small turn-based strategy game in the world of Deep Sett, in which the heroine leads a handful of villagers across a grid map, with a few battles of 10 to 15 minutes each.
 
@@ -2549,10 +2551,10 @@ Every battle has a last round, so none can go on forever.
    - **A heap** costs three steps to climb. Nobody can see or throw over it. A charging boar flattens it and is dazed.
    - **On a raiders' hole,** a heap closes the hole for good.
    - Ditches and heaps make a way slower and never close it completely. So nobody can wall themselves in, and no battle can get stuck.
-9. **Hidden areas.** Everybody sees five tiles far, but not through walls, trees and heaps. What was seen once stays on the map, darkened, without showing who is there now. It is the same for the raiders.
+9. **Hidden areas.** Everybody sees five tiles far, counted like steps, but not through walls, trees and heaps. Nobody goes, pushes or charges into what their side does not see. What was seen once stays on the map, darkened, without showing who is there now. It is the same for the raiders.
 10. **No ambush.** A raider that nobody on her side could see at the start of the raiders' turn may come closer, but not strike in that turn. This is the only rule that is different for the two sides, and it helps the player.
-11. **New raiders** come out of holes. The hole shows it one round before. Nobody comes out while somebody stands on it.
-12. **Taking back.** A move can be taken back until that person does something, unless it uncovered a hidden area.
+11. **New raiders** come out of holes at the beginning of a round. The hole shows it one round before. Nobody comes out while somebody stands on it.
+12. **Taking back.** A move can be taken back until that person does something, unless it showed anything that was dark just before.
 
 A key or a held button shows every tile that the raiders in sight can strike in their next turn, and choosing one raider shows only its own.
 
@@ -2656,13 +2658,13 @@ Conversations, saved games and scrolling lists are in the engine since step 46, 
 | New | Where it is built | Moves into the engine |
 |---|---|---|
 | Finding ways on a grid where tiles cost different amounts, and everything that can be reached with so many steps, also for somebody who is larger than one tile | Game | Step 63 |
-| What can be seen from a tile, with remembered and hidden areas | Game | Step 63 |
+| What can be seen from a tile, and whether a straight line is clear | Game | Step 63 |
 | Choosing a tile with the mouse, keys or gamepad | Game | Step 63 |
 | A view that the player moves over the map | Game, a class of its own since step 54 | Step 63 |
 | A computer opponent that plans ahead, for any game with turns | Game, written without knowing what a rat or a badger is | Step 63 |
 | Ground tiles that fit together at their edges, from Deep Sett | `GroundLayout` of Deep Sett, and now a second game needs it | Step 60 |
 | The programs that draw figures and landscapes, from Deep Sett | Deep Sett's `art` folder. What it shares with Spadework is in `tools/Shvlchck.PixelArt` already | Step 60, into `tools/Shvlchck.PixelArt`. No game carries them |
-| The rules, the people, the raiders, the badger, the battles, taking back moves | Game | Stays, until a second game needs it |
+| The rules, the people, the raiders, the badger, the battles, taking back moves, what each side remembers, the danger | Game | Stays, until a second game needs it |
 
 **By agreeing to the plan, csb agreed that later games will use the parts marked "Step 63".** Card games, board games and strategy games are on csb's list for the engine, and they need such an opponent.
 
@@ -2691,7 +2693,7 @@ Step 54 compared this plan with both finished games.
 
 - **The badger** was driven off and not killed, as planned. Step 42 drew it from 16 sides with 11 movements, among them walking, digging itself in, the moving mound, bursting up, charging, being stuck and the stink cloud. Step 60 uses these pictures and draws only what is missing. The badger there is 2 tiles long and 1.25 wide, so its picture does not fill two by two tiles, and the marked tiles have to say what counts.
 - **Its fight there teaches that a charge ends in a hole,** but a player who never digs can win it too. In Turned Earth that must be impossible. So the last battle explains the ditch, also for somebody who has finished Deep Sett.
-- **Earth behaves differently.** In Deep Sett a heap blocks the way until it is dug away, and the hole that holds the badger fills up after a few seconds. Here a heap can be climbed, and a ditch stays until the badger was stuck in it.
+- **Earth behaves differently.** In Deep Sett a heap blocks the way until it is dug away, and the hole that holds the badger fills up after a few seconds. Here a heap can be climbed, and a ditch stays until somebody fills it or the badger was stuck in it.
 - **The villagers** are still the smith, the beekeeper, the baker, the grandmother and the child. They are drawn from four sides, which is enough here, but they only stand and talk. Walking, striking and being out are new, and step 60 draws them. The animals are drawn from 16 sides.
 - **Saved games of the engine hold facts, whole numbers and tiles, and no texts.** The battles that were won fit into them. An interrupted battle needs a file of its own.
 - **Roadworks** left the pattern for the last steps: `src/Playback` for music that follows the game, and the move into libraries that only games which ask for them carry.
@@ -2737,7 +2739,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once 
 
 ### After the strategy game
 
-Not planned here, and only if csb wants it: more battles (each one is a map and a list), battles that the game puts together itself with the measuring program as the judge, or two players at one computer. A card game could use the computer opponent of step 63.
+Not planned here, and only if csb wants it: more battles (each one is a map and a list), battles that the game puts together itself with the measuring program as the judge, or two players at one computer. [The card game](#the-card-game) will use the computer opponent of step 63.
 
 ### What step 54 settled
 
@@ -2791,6 +2793,448 @@ Not planned here, and only if csb wants it: more battles (each one is a map and 
 - Measured in a release build on csb's PC with the test map: a copy takes about 13 nanoseconds, listing the 56 commands of the first turn 4 microseconds, and doing one of them 2 microseconds, most of it for finding ways once more. One `BattleRules` serves one thread.
 
 **What only csb can say** is whether it is quick to play with the mouse. Nobody has played it by hand yet: it was tested without a window, and only opened in one for a few seconds. A real gamepad and a Mac were not tried.
+
+### What step 55 settled
+
+Everybody of [Who can do what](#who-can-do-what) but the badger is there, with digging, hidden areas and raiders who come out of holes. The game begins with `battles/test-night.json`, a small battle by night with all of it. The map of step 54 is still there as `battles/test-map.json`, by day. One person plays both sides, and sees in each turn only what that side knows.
+
+**New parts**
+
+| Part in `src` | What it does |
+|---|---|
+| `Grid/GridSight` and `IGridView` | Marks everything that can be seen from some tiles. It knows nothing about this game and moves into the engine in step 63 |
+| `Grid/GridLine` | Says whether a straight line between two tiles is clear, for whatever is thrown. It moves too |
+| `Rules/Blows` and `Rules/Specials` | Check, foresee and do every blow, and digging, feeding and whistling. `BattleRules` asks them |
+| `Rules/SideView` | What one side knows: the tiles, who is in sight, and who comes out of a hole next. Whoever draws or plans gets this and never the `Battle` |
+| `Rules/DangerFinder` | Finds the tiles that the others in sight can strike in their next turn, from a `SideView` alone |
+
+**Seeing**
+
+- **One measure for everything:** tiles are counted along the grid, for sight and for throwing, so what looks as far as three steps is three steps.
+- **Seeing is generous, throwing is strict.** A tile is seen when any straight line reaches it. A throw needs the line between the two middles. So everybody who can be thrown at is also seen, and nobody can be hit from the dark.
+- **If A sees B, then B sees A,** when both see equally far. And a change on a tile that is not seen never changes what is seen. Tests check both on random maps.
+- **What was seen once is remembered as it looked then.** A ditch that somebody fills in the dark stays a ditch on the map until somebody looks again.
+- **A way goes only over tiles that the side sees at that moment,** and nobody pushes or charges into the dark. Otherwise the list of allowed ways would tell what is hidden.
+- `hidesAreas` in the file of a battle turns hidden areas off.
+
+**The rules, where the plan left something open**
+
+- **Digging moves earth one level.** A soft level tile or a heap can be dug up, and level ground or a ditch can be covered. So earth on a ditch makes level ground, and digging up a heap clears the way. The two tiles share an edge with her.
+- **Whoever stands in a ditch or on a heap cannot be pushed,** and a push against a heap counts as a push against something solid.
+- **Whoever is pushed into a ditch can only strike in the next turn,** and nothing special.
+- **A charge** needs the other one straight ahead, up to five tiles away, with nobody in between. A ditch, a heap or a wall stops it: then the one who was meant loses nothing, and the boar is dazed. In a ditch it falls in, and a heap becomes level ground. Only what lies in front of an animal counts, not what it stands on. Nobody charges out of a ditch.
+- **Dazed** means missing the next turn, and one heart more from each blow until then. A side on which nobody can do anything misses its turn at once.
+- **Bees do not add up.** Two stings still take two steps.
+- **A whistle** reaches any finished friend who is not dazed, wherever they are. It does not free anybody from a ditch.
+- **A heap closes a hole for good,** also when it is dug away later. Whoever was still in it is out. Whoever waits in a hole counts as somebody of their side, so a battle does not end while more can come.
+- **New raiders come out at the beginning of a round,** one from each hole, and can be struck before they do anything. A villager who stands on the hole keeps them in.
+- **A way that shows any tile that was dark just before cannot be taken back,** also when the tile was known. It asks for a second click, and says why.
+- **No ambush** counts from the start of the raiders' turn, for each raider alone.
+
+**Showing it**
+
+- Ditches are dark squares, heaps brown mounds, holes black with a ring, and the first letter of whoever comes next stands in the hole. Remembered tiles are darkened, and tiles that nobody has seen are nearly black. Whoever is dazed, stuck, slowed or came unseen has a word over their head.
+- **R or the left trigger** begins the special of the chosen one, and **C or the right trigger** shows the danger. A click on an enemy who cannot be struck shows only theirs. Both are buttons too.
+- **The marked danger is rather too much than too little.** It does not know what the raiders see, it takes unknown ground for easy ground, and it lets friends make room. A test compares it with what really can be struck: whoever is struck by the first raider who does something stood on a marked tile. Later raiders can reach more, when an earlier one has pushed somebody or cleared the way.
+- When the turn changes, the view goes to somebody of the side that is next, because nobody can know where the other side was.
+
+**How it was checked**
+
+- 307 tests. The random battles now have ditches, heaps, holes, newcomers, hidden areas, every way to strike and every special, for people of one, two and three tiles. In each step the result is compared with the preview, down to who is stuck, dazed or slowed.
+- In 1,500 random battles, whatever a side cannot see was changed. Its view, all commands allowed to it and all previews stayed the same.
+- On 600 random maps full of random ditches and heaps, somebody with three steps who sees only one tile far still reached everything that could be reached before.
+- The random battles found one real mistake: a boar two tiles wide was stopped by a heap that it already stood on.
+- In a release build, at the start of the night battle and while other tests were running, copying a battle takes about 60 nanoseconds, listing all 129 commands of a side 14 microseconds, a copy together with going somewhere 6 microseconds, and bringing the view of a side up to date 2 microseconds. Strikes, digging and the danger with many raiders in sight were not measured.
+
+**What only csb can say** is whether the screen is clear enough, above all with danger, ways and hidden areas at once. It was tested without a window and looked at in pictures. Nobody has played it by hand.
+
+***
+
+## 2D lighting and screen effects
+
+Planned on 2026-12-27, when csb asked for lighting and screen effects. Steps 60b and 60c build it, between drawing the battles of Turned Earth and its story. **Nothing of it is built yet.** Everything here was proposed by Claude, except what the next table lists. A small throwaway program calculated the light of step 60b on a saved picture of Deep Sett, to see that it fits to pixel art.
+
+### What csb decided about the light
+
+| Choice | Decision |
+|---|---|
+| Adding lighting and screen effects | Yes, on 2026-12-27 |
+| Soft light, or light in steps like the pixels of the art | Soft, on 2026-12-27. See [Soft or in steps](#soft-or-in-steps) |
+
+### What players will see
+
+| Battle of Turned Earth | Look |
+|---|---|
+| 1. The orchard | A golden late afternoon in autumn. Dust where people walk, and earth that flies when she digs |
+| 2. The mill | A blue night. Lanterns and lit windows make warm circles of light, and fireflies drift over the grass |
+| 3. The burrow | Dark brown, with a few lanterns that flicker. When the badger bursts up, earth flies and the picture shakes for a moment |
+
+A battle that is won changes its mood slowly: at the mill, the morning comes.
+
+### Why here, and why two steps
+
+- **The mill by night needs it.** Without it, step 60 would have to paint the night into the pictures.
+- **Step 60b changes how the engine draws,** and must not change any other game. **Step 60c tidies up code that four finished games already have.** They have nothing in common, and either is enough work for one thread. If something goes wrong in one, the other is not affected.
+- **After step 60,** because light can only be judged on finished pictures. **Before step 61,** because its settings include calm effects, and its sounds belong to what is seen.
+- **The light goes straight into the engine.** Games cannot add shaders. The sky and the haze of step 50 were built in the same way. Turned Earth proves it, and the card game after it will use the glow and the moods.
+- **Shared particles are overdue.** Marble Run, Spadework, Deep Sett and Roadworks each have a cloud of their own (`ParticleCloud`, two called `EffectCloud`, and `DustCloud`). Turned Earth would be the fifth.
+
+**The version** goes up by one for each step, as csb likes it. If nothing else is added: step 60 is 26.12.5.6, 60b is 26.12.5.7, 60c is 26.12.5.8, 61 is 26.12.5.9, 62 is 26.12.5.10 and 63 is 26.12.5.11.
+
+### What the engine can do afterwards
+
+| New | In plain words | Step |
+|---|---|---|
+| Darkness | How bright the world is without lamps, and in which color | 60b |
+| Lamps | A place, a color, a strength and how far it reaches. It can flicker like a flame | 60b |
+| Glow | A sprite can shine by itself. The night does not darken it, and it can have a soft halo | 60b |
+| Color moods | Warmer, colder, paler, more contrast. One mood can change slowly into another | 60b |
+| Dark corners and flashes | The edges of the picture get darker, or the whole picture takes on a color for a moment | 60b |
+| Particles | Bursts and steady streams: dust, earth, sparks, fireflies. They can glow | 60c |
+| Shaking | The view shakes for a moment | 60c |
+
+**Not included:** walls that stop the light of a lamp, lamps on 3D shapes, lit sides of a sprite, rain and snow, heat haze, water that mirrors, an old TV look, and shaders written by a game.
+
+**Walls that stop the light** are what a Spadework sequel would want next, for lanterns in tunnels. In a view from above, such as Turned Earth, they matter less, because one sees the front of a wall and its light should fall there. A lamp behind a wall will shine through it until then, so lamps have to be placed with care.
+
+### How the effects work
+
+#### The order
+
+1. The world is drawn into a picture of its own instead of straight into the window.
+2. The darkness and all lamps are added up in a second picture, the light picture.
+3. What glows is collected in a third one and blurred.
+4. One last pass puts them together: world times light, plus glow, then the mood, the dark corners and the flash.
+5. Layers that the game has kept out of the effects are drawn on top, and then everything on the screen, such as texts and menus. Both keep exactly the colors they have today.
+
+**A game that asks for none of this skips all of it** and is drawn straight into the window as today, with the same shaders. The new pictures and shaders are made only when a game asks for them.
+
+#### Light
+
+- **It is calculated like the light on 3D shapes,** on the scale of real light. [Light and shadows](#light-and-shadows) explains why. A full light of 1 shows exactly the color of the file.
+- **Lamps add up.** Two that overlap are brighter, never darker.
+- **The shape of a lamp's light is an ellipse** when the game says so, because Deep Sett and Turned Earth look down at a slant.
+- **Lamps need a flat camera.** With a perspective camera, a lamp is an error that says so. Glow, moods, dark corners, flashes and particles work with both.
+- **Flickering** is slow and uneven, with random numbers of its own, so that recorded games stay the same.
+
+#### Glow
+
+- **A sprite says how much it glows.** The usual way in other engines is to let everything glow that is bright enough. Then white shirts and snow would shine too.
+- **With or without a halo.** Marks on the ground only keep their brightness, and a lantern also gets a halo.
+- **Something in front covers the glow** of what is behind it, although the halo may reach around its edges.
+
+#### Pixel art stays crisp
+
+- **Pictures are never blurred.** Only the light and the halos are soft. Each pixel of the art keeps its hard edge, and only gets brighter or darker.
+- **The rules of [Pixel art](#pixel-art) stay as they are.** With a light of 1 everywhere, no glow and no mood, the picture must be the same byte for byte as without effects. That is a test.
+- **Dark, soft light can show rings,** because a screen has only 256 steps for each color. The light picture is kept more exactly than that, and a tiny fixed pattern in the last pass hides the steps. It is left out where the light is even, so flat colors stay flat.
+
+#### Soft or in steps
+
+| | Looks like | For | Against |
+|---|---|---|---|
+| **A. Soft (chosen by csb)** | Light fades evenly | Calm. The art stays crisp. Nothing on the ground can be mistaken for a rule | The light is finer than the pixels of the art |
+| B. In steps | Rings of light with edges as coarse as the art | Looks more like an old console | Rings on the ground look like marked areas, and Turned Earth marks tiles. Rings of a flickering lamp jump |
+
+Only soft light gets built, so that nobody has to maintain the other.
+
+#### Turned Earth has to stay readable and fair
+
+- **Light never changes the rules.** Everybody still sees five tiles far, by day and by night. The lamps are only a picture.
+- **Night and hidden must not look the same.** Night is blue and lit. A hidden area has a pattern and no light, and an area that was seen before is gray.
+- **Light betrays nothing.** What is drawn comes only from what her side knows. A lamp in an area that was never seen is not drawn, and fireflies and dust do not react to raiders out of sight. A test changes hidden things and compares the pictures.
+- **Marked tiles and the arrow lie on the ground below the people,** so they cannot be on a layer above the effects. They shine by themselves without a halo, and stay as bright at night as by day. A test compares how clear they are in each battle.
+- **Hearts and previews are on layers above the effects,** so their colors never change.
+- **Everybody can be recognized in the darkest place.** A test measures how much the pieces differ from the ground there.
+
+#### Calm effects
+
+A setting turns off shaking, flashes and flickering. For everybody, nothing flashes more than three times in one second, which is the limit in the usual rules for people with epilepsy ([Xbox guideline 118](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118)).
+
+#### Particles
+
+- **One cloud for 2D and 3D,** in a library that only games that ask for it carry: `Shvlchck.Particles`. It has a fixed number of places, so it makes no garbage, and random numbers of its own.
+- **Two ways to use it.** A game can describe bursts and streams in a data file. Or it can add each particle by itself, with its place, speed and time. The four finished games differ in how they draw their random numbers, so they use the second way, and their pictures stay the same.
+- **A particle can** fall, rise, slow down, stop at the ground, turn, grow or shrink, change its color, fade and glow.
+- **The game says in which order they are drawn.** In Deep Sett a tree hides the dust behind it.
+
+#### Shaking
+
+It moves only what is seen. The mouse still points at the same tile, texts and menus stand still, and pixel art moves by whole pixels of the window.
+
+### What is in the data files for the effects
+
+| File in Turned Earth | What it says |
+|---|---|
+| `lighting.json` | For each place: darkness, mood and dark corners. For each kind of lamp: color, strength, how far it reaches, its shape and how it flickers. The flashes |
+| `effects.json` | Bursts and streams of particles, and how strongly the view shakes |
+| `battles/*.json` | Which place a battle is in, and where its lamps stand |
+
+F5, or the development key that the game has, reads them again. So csb can change how dark the night is and see it at once.
+
+### Ideas from other projects for the effects
+
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once they are used. All four are under the MIT license according to the reference catalog and earlier plans. It was checked that the files exist. Only the first one was read.
+
+| Source | What to look for |
+|---|---|
+| `Engine\Nez` (`Nez.Portable\Graphics\PostProcessing\PostProcessors\SpriteLightPostProcessor.cs`) | Lamps in a picture of their own that is multiplied with the world |
+| `Extension\three.js` (`examples\jsm\postprocessing\UnrealBloomPass.js`) | A wide, soft halo from several small blurred pictures |
+| `Engine\godot` (`servers\rendering\renderer_rd\shaders\canvas.glsl`) | How 2D lamps and sprites that light does not change work together |
+| `Extension\Monogame-Extended` (`source\MonoGame.Extended\Particles`) | How bursts, streams and changes over time are described |
+
+### Risks of the effects
+
+| Risk | What we do about it |
+|---|---|
+| Another game looks different afterwards | Its way of drawing is not touched. Pictures of all games are compared before and after, byte for byte. Those of Roadworks can differ by 1 or 2 of 255 between two runs of the same code, so they are compared with that allowance |
+| The night is too dark to play | Darkness is in a data file, a test measures the pieces, and csb judges it |
+| It is slow on weak graphics cards | The light picture and the blurred ones are small. The cost is measured at three window sizes. It can only be tried on csb's PC so far |
+| It does not work on a Mac | The shaders are converted for Metal like all others, but nobody has seen them there |
+| Too much of everything | The plan has one mood for each battle and few lamps. The report shows each battle with and without effects |
+| The shared particles get complicated because four games want something different | A game that would need a special case keeps its own cloud, and the report says so |
+
+### After the effects, only if csb wants it
+
+- **Lanterns in Deep Sett's burrow.** The finished game stays as it is. After step 60c it would be a small step, and the burrow would gain the most.
+- **Walls that stop light,** with a Spadework sequel.
+- **Lamps on 3D shapes,** when a 3D game needs them.
+- **Weather,** made of the shared particles.
+
+***
+
+## The card game
+
+The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. **Nothing of it is built yet.**
+
+### What csb decided about the card game
+
+| Choice | Decision |
+|---|---|
+| The game after Turned Earth | A card game |
+| 2D or 3D | A mix: pixel art cards on a real 3D table |
+| What kind of card game | A short duel with rules of our own and one small deck that both share. Not a game about collecting cards and building a deck |
+| The name | Call a Spade |
+| Who sits at the table | Four villagers one after the other, and at last the giant honey badger, as a rival and not as a friend |
+
+Everything else was proposed by Claude. Numbers and texts can be changed later in data files.
+
+**The name.** "To call a spade a spade" is a saying, a spade is what she carries, and it is also on playing cards. Web searches on 2026-12-27, also on Steam, itch.io and BoardGameGeek, showed no game with this name. It was not a trademark search. The weak side: somebody could expect the well-known game Spades. "Cold Ground" and "Winter Burrow" are already games on Steam, so they are out.
+
+### What the card game is
+
+**What makes it fun: how deep do you dare to dig?** Four holes are on the table, and under each lies a treasure at a known depth. A card with a 4 digs 4 deep. Whoever reaches the treasure exactly takes it. Whoever digs too deep makes the hole cave in, and the other one gets it. So every card helps you and also helps the other one, and you never quite know what they are holding.
+
+**The story.** It is the winter after Turned Earth. The ground is frozen, and nobody can dig. The giant honey badger knocks at grandmother's door in a snowstorm and wants the village's honey. Nobody fights under grandmother's roof, so it is settled with cards. The heroine has never played. She learns from her neighbors, one after the other, and then she sits down across from the badger. It stays an opponent, not a friend: it is a proud and very bad loser.
+
+| Part | Plan |
+|---|---|
+| Length | Five games of about 5 minutes, one evening of about half an hour. Afterwards free games against anybody |
+| Players | One, against the computer |
+| Cards | One deck of 42 that both draw from, and 16 treasures |
+| Difficulty | Easy, normal and hard. They change how well the computer thinks, never the rules or the cards |
+| Look | A wooden table in 3D, seen from slightly above. Cards and people are pixel art |
+| Controls | Made for dragging with the mouse. Clicking, keyboard and gamepad do everything too |
+| Kept for the player | Who was beaten, a game that was interrupted, won and lost games, settings |
+
+The 5 minutes are a guess: a game has about 29 turns, so about 15 for the player.
+
+#### The evening
+
+Each opponent brings three cards of their own into the deck. **Both sides can draw them,** so nobody has better cards.
+
+| Opponent | Brings | What the card does | What it teaches |
+|---|---|---|---|
+| Baker | Honey cake | Makes one treasure worth 3 more honey | The basic rules, and that a treasure can become worth a fight |
+| Beekeeper | Bees | The other one cannot use one hole in their next turn | Protecting what you have prepared |
+| Smith | Hammer | Digs 2 deep in all four holes at once | Preparing several holes |
+| Grandmother | Spectacles | Shows the other hand for this turn, then you play one more card | Thinking about what the other one holds |
+| The badger | Claw | Digs 1 to 6 deep, whatever you choose | Everything. It can always be the card you were afraid of |
+
+Against the badger, the player also chooses one neighbor who lends three cards. That is the only choice of cards in the game.
+
+If she loses, the opponent says something, and she can try again at once. Losing against the badger costs one jar on the shelf behind it, which is only a picture.
+
+### The rules in plain words
+
+1. **The table.** There are four holes. Beside each lies a treasure card, open for both to see, with its depth (7 to 13) and what it is worth (2 to 5 honey, more for deeper ones).
+2. **The deck.** 36 digging cards: the numbers 1 to 6, for three tools (shovel, pick, hoe), two of each. Added to them are 3 heaps and the 3 cards of the opponent.
+3. **The hand.** Both hold four cards that the other one cannot see.
+4. **A turn.** Put one card into any hole. It becomes that much deeper. Then draw until you hold four again.
+5. **Exactly right:** when the hole reaches the depth of the treasure, you take it.
+6. **Too deep:** the hole caves in, and the other one takes the treasure.
+7. In both cases the next treasure comes to that place, and its hole begins at 0.
+8. **The same tool again:** if your card shows the same tool as the last digging card in that hole, you must play one more card, into any hole. So one good turn can be three or four cards long.
+9. **A heap** throws earth back: the treasure is 4 deeper than before, also in a hole that is still at 0. It never gives another card.
+10. **Special cards have no tool.** They do not change which tool was last, and only the spectacles let you play another card.
+11. **The end:** when all cards are played, or no treasure is left. Whoever has more honey wins. If both have the same, whoever began wins, because beginning is a small disadvantage.
+
+If the bees close the only hole that somebody could use, that turn is skipped.
+
+The game shows before a card is let go what it will do: the new depth, "yours", "caves in", or "one more card". A small page shows which cards are still out, because the computer counts them too.
+
+**Not in this game:** money, buying or upgrading cards, building a deck, random events, more than two players, online play, other card games, and voices. Not even as an extra in the steps.
+
+**Is it our own?** Reaching a number exactly is an old idea in card games. The holes, the cave-in that gives everything to the other one, the tool that makes you go on, and the guests' cards were put together for this game. A web search found other card games about digging, but none with these rules. For two of them only a short description could be read.
+
+### What a trial already showed
+
+A small throwaway program played these rules against itself, thousands of times. It has no pictures and is not part of the engine. It answers whether the rules work, not whether they are fun.
+
+**It changed the rules twice**
+
+- At first, every card could either dig or fill. Two careful players then only undid each other's work: they dug up about 5 of 16 treasures. Without the rule of the same tool, 86 of 100 games were a tie, almost always with nothing for anybody. So filling is now only on three cards.
+- At first, a heap could not be put on a hole at 0. Two players with nothing but heaps in their hands could then never finish. Now it always works.
+
+A big honey pot in the middle, worth 8 to 10, was tried too. It decided the game too early, so it is out.
+
+**The players in the trial**
+
+| Player | How it plays |
+|---|---|
+| Random | Any allowed card |
+| Beginner | Takes what it can get now, and does not think about the other one |
+| Normal | The same, but avoids leaving a treasure within one card's reach |
+| Careful | Guesses 10 hands that the other one could have, and takes the turn that is best on average after the answer |
+
+**What came out,** without an opponent's cards unless it says so. 2,000 to 12,000 games each, so the shares are right to about 1 to 2 of 100.
+
+| Question | Result |
+|---|---|
+| Is it fair who begins? | Between two careful players, whoever begins wins 46, loses 50, and 4 are a tie. With the rule for ties it is 50 to 50 |
+| Does thinking help? | Careful wins 84 of 100 against beginner and 76 against normal. Normal wins 67 against beginner. Random never won against careful |
+| Does the hidden hand matter? | A player who secretly sees the other hand wins 81 of 100 against careful. So cheating would be a big help, and the computer must not do it |
+| Is there something to choose? | 13 possible moves for each card |
+| How long is it? | 29 turns, 8 treasures reached and 1 caved in. 3 of 16 are left over |
+| Can somebody come back? | Whoever leads at half time wins 81 of 100 games that are not a tie. That is the weakest number, and step 65 tries to improve it |
+| Do the guests' cards keep it fair? | Yes. With each of them, whoever begins wins 47 to 48. Careful wins 82 to 87 of 100 against beginner. The hammer and the honey cake make coming back a little easier |
+
+The program is not in the repository. Step 65 measures everything again with the real game.
+
+### How the computer plays
+
+**It thinks like the careful player above:** it lists every turn it could make, with all cards that follow from rule 8. It guesses several hands that the player could have, imagines the best answer of each, and takes the turn that is best on average.
+
+| Promise | How it is kept |
+|---|---|
+| It does not know the player's hand or the order of the deck | The planning code never gets the game itself, only what its side may know: its own hand, the table and the cards already played. A test changes the hidden cards and gets the same turn |
+| Nobody's cards are arranged | The deck is shuffled once from a number, and nothing changes it afterwards. The number is in `ReportState` |
+| It follows the same rules | Player and computer give the same commands to the same rules |
+| Its strength is honest | Easy plays like the beginner, normal like the normal one, hard like the careful one. No level gets better cards |
+| Opponents play differently | How much each of them values risk, closing holes and big treasures is in a data file. The badger is greedy: it likes deep treasures and hates to leave one |
+| It can be explained | A development key and `ReportState` show the best three turns and why |
+
+It must not feel instant or slow. It answers after a short pause that looks like thinking, which has nothing to do with how long it calculates.
+
+#### What it expects of Turned Earth's opponent
+
+Turned Earth's computer player is not built yet. Step 56 builds it, and step 63 moves its search into the engine. This plan expects that the search
+
+- knows nothing about grids, people or battles, and works with any situation, list of moves and way of judging,
+- imagines the best answer of the other side,
+- has a limit counted in situations and not in time, so that every run repeats,
+- can put a turn together from several moves, and
+- can say why it chose something.
+
+**One thing is new: guessing hidden hands.** In Turned Earth something hidden is simply not known. Here it matters what the other one could hold. Step 65 adds this to the engine's search, as "try this for several guesses and take the average". If the search turned out differently in step 63, step 65 says so and corrects this plan first. If it does not fit at all, the game gets a small one of its own, as the trial shows that a simple one is enough.
+
+### The look: pixel art cards on a 3D table
+
+csb decided on the mix. This is how it is planned:
+
+- **The table is 3D,** with a perspective camera that looks down from slightly above. The holes are real holes in a tray of earth on the table, and get deeper as somebody digs. A scale on the side shows the depth.
+- **Cards are thin 3D shapes** with a pixel art picture on each side. They lift, tilt with the movement of the mouse, turn over, land with a small bounce, and throw shadows on the table.
+- **The opponent sits behind the table** as pixel art, larger than in Deep Sett, with a few faces: waiting, thinking, pleased, shocked. The badger is too large for its chair.
+- **Fluid, and never in the way.** A new drag or click finishes every movement that is still running.
+- **Easy to read.** The number is large, and each tool has its own shape as well as its own color, also for people who see red and green alike.
+
+**What the engine cannot do yet for this,** according to the design document after step 53:
+
+| Missing | What the plan does |
+|---|---|
+| The engine's sharp pixel art works only with a flat camera. On a tilted card, fine pixels could flicker | Step 64 puts one real card on the table first, so that csb sees it early. Step 67 solves it: smooth edges, smaller copies of pictures for things that are farther away, and card pictures made for the size at which they are seen |
+| There are no lamps, only one light | The evening is a warm light from one side that changes a little like a fire. A hearth is painted. Real lamps are not part of this plan |
+| Sprites are not lit | The people are painted for the evening. Cards are 3D shapes, so they are lit |
+
+**Help from Turned Earth.** [Steps 60b and 60c](#2d-lighting-and-screen-effects) bring glow, color moods, dark corners, flashes and one library for particles. The card game uses them:
+
+| Effect | In the card game | Step |
+|---|---|---|
+| Particles | The earth that flies when somebody digs | 67 |
+| Calm effects | One setting together with the calm movements | 67 |
+| Glow | The hearth, a candle and the honey | 68 |
+| Color moods and dark corners | A warm evening that changes a little like a fire | 68 |
+
+The planned lamps need a flat camera, so they do not work on this table. Only pictures can glow, not the 3D cards. If a card should glow while it can be played, step 67 adds that. Step 64 checks what was really built, and the game must also look good without all of it.
+
+### What the engine gains from the card game
+
+| New | Where it is built | Moves into the engine |
+|---|---|---|
+| Drag and drop: picking something up, carrying it, places that accept it or not, letting go, going back. With the mouse, and in the same way with click, keys and gamepad | Step 64, in the game | Step 70 |
+| Knowing that a button was let go, and keeping hold of the mouse when it leaves the window during a drag | Step 64, in the engine | At once, as it belongs to input |
+| Movements that follow a goal softly and can change their mind on the way, for places, turns and sizes | Step 67, in the game | Step 70 |
+| Smaller copies of pictures for things that are farther away | Step 67, in the engine | At once, and only for games that turn it on |
+| Guessing what is hidden, in the search of the computer player | Step 65, in the engine's search | At once |
+| Cards: a hand that spreads out, piles, shuffling, turning over | In the game | Stays, until a second card game needs it |
+| The rules, the guests, the evening | In the game | Stays |
+
+**By agreeing to this plan, csb agrees that later games will use the parts marked "Step 70".** Drag and drop is also needed for inventories, board games and the Soundtrack Editor one day.
+
+### What is in the data files of the card game
+
+| File | What it says |
+|---|---|
+| `deck.json` | Numbers, tools and how many of each card, the size of the hand, how much a heap throws back, what each special card does with which number |
+| `treasures.json` | Depth, worth, name and picture of each treasure |
+| `guests.json` | The order of the evening, and for each guest their cards, how they play and which picture and talk belongs to them |
+| `planning.json` | How many turns and guesses are compared on each level, and how important each question is |
+| `fairness.json` | The targets of step 65 |
+| `dragging.json`, `motion.json`, `table.json` | How dragging feels, how cards move, and where everything lies on the table |
+| `conversations/`, `menus.json`, `music.json`, `sounds` | As in the other games |
+
+What a card does is C#. The files hold only its numbers. `check` finds a treasure that no cards can reach, a guest without cards, a card without a picture and a text that does not fit.
+
+### The music for the card game
+
+One song from the Soundtrack Editor, needed before step 69: a calm state for the villagers, a sly one for the badger, a tense one for the last cards, and stingers for a treasure, a cave-in, a won and a lost game. csb or Claude can write it. Until then a song that the repository already has plays.
+
+### csb's part in the card game
+
+- Saying when the building starts.
+- After step 64: does dragging a card feel good, and is the card easy to read on the table?
+- After step 65: is it fun, and does the computer seem fair? This is the best moment to change the rules, before anything is drawn.
+- After step 68: judging the art. After step 69: reading the conversations and listening.
+
+### Ideas from other projects for the card game
+
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once they are used. The folders and licenses are from the reference catalog and the plan of Turned Earth. Nobody has studied their code for this plan.
+
+| Source | License | What to look for |
+|---|---|---|
+| `Engine\boardgame.io` | MIT | How each player gets only what they may know, and how a computer player uses the rules of any game |
+| `SpriteAndAnimation\Apos.Tweens` | MIT | How a movement gets a new goal while it is running |
+| `Engine\godot` | MIT | Which questions its drag and drop asks: may this be dropped here, and what happens if not |
+
+No other card game's rules, cards or pictures are looked at.
+
+### Risks of the card game
+
+| Risk | What we do about it |
+|---|---|
+| The rules work but are not fun | It can be played after step 64 and against the computer after step 65, before anything is drawn. All numbers are in data |
+| It feels like sums | The game shows the result before a card is let go, numbers go only to 6, and depth is something you see |
+| It feels like luck | The trial says that thinking wins. The game shows which cards are still out, and says after a lost game how many holes caved in |
+| The player thinks that the computer cheats | It gets only what it may know, a test checks it, and after a game both hands and the deck can be looked at |
+| Pixel art flickers on the tilted table | Tried with one card in step 64, solved in step 67. The way out is a camera from straight above for the cards |
+| The player loses a card while dragging | Letting go anywhere else, leaving the window, a pause and losing the window's focus all bring it back to the hand. Tests cover each |
+| Somebody without a mouse cannot play | Every step has to work with keys and gamepad too |
+| A leader at half time wins too often | Measured, with a target in step 65. A game is short, so the next one begins soon |
+| It grows too large | Five guests, five special cards, nothing from "Not in this game". The lending neighbor is the first thing to go |
+
+### After the card game
+
+Not planned here, and only if csb wants it: more guests with cards of their own, two people at one computer, or a printed version. The rules need only paper cards.
 
 ***
 
@@ -2919,15 +3363,24 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Done | Music for menus, race and last lap | Sonnet 5.6 | low | |
 | [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Done | A download, and parts any game can use | Opus 5.6 | high | |
 | [54. Move on the grid](#step-54-move-on-the-grid) | Done | Colored pieces that go and strike on a grid with the mouse. csb plays both sides | Opus 5.6 | high | boardgame.io, Nez |
-| [55. Dig and hide](#step-55-dig-and-hide) | Next | Ditches, heaps, specials, hidden areas | Opus 5.6 | high | |
-| [56. Teach the computer to play](#step-56-teach-the-computer-to-play) | Waiting | A battle against the computer | Opus 5.6 | high | boardgame.io, Nez |
+| [55. Dig and hide](#step-55-dig-and-hide) | Done | Ditches, heaps, specials, hidden areas | Opus 5.6 | high | |
+| [56. Teach the computer to play](#step-56-teach-the-computer-to-play) | Next | A battle against the computer | Opus 5.6 | high | boardgame.io, Nez |
 | [57. Play thousands of battles](#step-57-play-thousands-of-battles) | Waiting | A table that says how fair the battles are | Opus 5.6 | high | boardgame.io |
 | [58. Bring in the badger](#step-58-bring-in-the-badger) | Waiting | A battle against the badger, in plain shapes | Opus 5.6 | high | |
 | [59. Build the three battles](#step-59-build-the-three-battles) | Waiting | Three battles to win, still in plain shapes | Sonnet 5.6 | high | |
 | [60. Draw the battles](#step-60-draw-the-battles) | Waiting | Villagers, raiders and the badger in pixel art | Opus 5.6 | medium | |
+| [60b. Light the night](#step-60b-light-the-night) | Waiting | The mill by night with lanterns, and a mood for each battle | Opus 5.6 | high | Nez, three.js, godot |
+| [60c. Share the particles](#step-60c-share-the-particles) | Waiting | Flying earth, dust, fireflies, and a badger that shakes the ground | Opus 5.6 | medium | Monogame-Extended, Nez |
 | [61. Add the story, menus and sounds](#step-61-add-the-story-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | |
 | [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Waiting | Music for planning, danger and the badger | Sonnet 5.6 | low | |
 | [63. Move shared code into the engine and release](#step-63-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game with turns | Opus 5.6 | high | Nez, MLEM, godot |
+| [64. Drag the cards](#step-64-drag-the-cards) | Waiting | Plain cards on a 3D table. csb plays both sides | Opus 5.6 | high | godot, boardgame.io |
+| [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Waiting | A game against the computer, and a table that says how fair it is | Opus 5.6 | high | boardgame.io |
+| [66. Invite the guests](#step-66-invite-the-guests) | Waiting | The whole evening with five opponents, still plain | Sonnet 5.6 | medium | |
+| [67. Make the cards move](#step-67-make-the-cards-move) | Waiting | Cards that lift, tilt, turn over and land | Opus 5.6 | high | Apos.Tweens |
+| [68. Draw the table and the guests](#step-68-draw-the-table-and-the-guests) | Waiting | The finished look | Opus 5.6 | medium | |
+| [69. Add the story, menus, sounds and music](#step-69-add-the-story-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
+| [70. Move shared code into the engine and release](#step-70-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that drags things | Opus 5.6 | high | godot |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -4294,6 +4747,8 @@ Tests cover each rule and pairs of rules, such as pushing into a ditch, a charge
 Done when csb can play both sides with everybody on Windows. In your report, say which combination of digging and pushing was the most interesting, and which rule is hard to understand on the screen.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/TurnedEarth/src` starts [Turned Earth](../../games/TurnedEarth/docs/manual.md) with a battle by night in plain shapes, with all five villagers, rats, boars and toads, digging, hidden areas and raiders who come out of holes. One person leads both sides, and sees only what the side knows whose turn it is. [What step 55 settled](#what-step-55-settled) has the decisions. It was tested without a window and looked at in pictures, and nobody has tried it with a real gamepad or on a Mac.
+
 ### Step 56: Teach the computer to play
 
 **Model:** `claude-opus-5-6`, because a computer player that plans ahead is new, and there is no example in the engine · **Effort:** high, because a weak or cheating opponent spoils the game, and it is hard to see from outside why it chose a move
@@ -4303,9 +4758,9 @@ Do step 56 of the SHVLCHCK game engine: the computer opponent of the strategy ga
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 54 settled", "What step 55 settled" and "Rules for every step". The game is games/TurnedEarth. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\ai\bot.ts and src\ai\mcts-bot.ts, for how a computer player uses the rules of any game) and D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\UtilityAI, for choosing by scores).
 
-Build what "How the computer plays" describes: list what each raider can do, combine it into plans for the whole side, keep the best few, imagine the best answers of the player, and take the plan that is still good afterwards. The planner gets only what its side sees and remembers. Where it cannot see, it assumes only what it could know. It gives the same commands as a player, from BattleRules.ListCommands. Step 54 measured a copy at 13 nanoseconds and doing a command at 2 microseconds, most of it for finding ways again to check the command. A command from the list needs no second check, so add a way to do it without one. One BattleRules serves one thread. Keep the searching free of anything about this game, so that a card or board game could use it, and keep the questions that say how good a situation is in the game, with their importance in planning.json for each kind of raider. It can play either side.
+Build what "How the computer plays" describes: list what each raider can do, combine it into plans for the whole side, keep the best few, imagine the best answers of the player, and take the plan that is still good afterwards. The planner gets only a SideView (src/Rules), which has what its side sees and remembers. The rules work on a Battle, so make an imagined battle from the view for trying things out: where the side cannot see, assume only what it could know, such as easy ground with nobody on it. It gives the same commands as a player, and the real battle checks them. Raiders whom nobody saw at the start of their turn cannot strike in it. DangerFinder says which tiles somebody can strike in their next turn, from a view alone. Step 55 measured the start of the night battle in a release build: about 60 nanoseconds for a copy, 14 microseconds for listing the 129 commands of a side, 6 for a copy together with going somewhere, and 2 for bringing a SideView up to date. Going finds the ways again to check the command, and afterwards looks around again. A command from the list needs no second check, so add a way to do it without one. One BattleRules serves one thread. Keep the searching free of anything about this game, so that a card or board game could use it, and keep the questions that say how good a situation is in the game, with their importance in planning.json for each kind of raider. It can play either side.
 
-Easy, normal and hard differ in how many plans and answers are compared, and never in the rules. The limit is a number of situations and not a time, so every run repeats. Random numbers come from the game and only choose between plans that are almost equally good. Thinking is spread over many steps without making the picture wait. Until now one person leads both sides, and that stays possible with a development key. The player sees each raider go and strike (FigurePlaces in src/Drawing lets people go along their way), can speed it up, and can see afterwards what happened.
+Easy, normal and hard differ in how many plans and answers are compared, and never in the rules. The limit is a number of situations and not a time, so every run repeats. Random numbers come from the game and only choose between plans that are almost equally good. Thinking is spread over many steps without making the picture wait. Until now one person leads both sides, and that stays possible with a development key. The player sees each raider go and strike (FigurePlaces in src/Drawing lets people go along their way), can speed it up, and can see afterwards what happened. Until now the picture shows what the side knows whose turn it is. Against the computer it always has to show what the villagers know, also in the raiders' turn: whoever comes out of a hidden area appears at the first tile that is seen, and nothing in the picture, the texts or the view tells what happens in the dark.
 
 A development key and ReportState show the best three plans and the reasons for each score. Tests show: every command is allowed; hidden changes never change a plan; the same seed gives the same battle; and in small made-up situations it does the obvious right thing, such as driving off somebody with one heart, not charging into a ditch it can see, and going around a wall. Measure how long all raiders think on the largest map. The goal is at most one second.
 
@@ -4323,7 +4778,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 Write a small program in games/TurnedEarth/balance that plays battles without a window, on several processor cores, with the players of "How we know that the battles are fair": random, beginner, careful and the four tricks. It varies the starting tiles a little, and each battle has a number with which it can be played again and saved as a recording to watch. Its report is a short table of each target in fairness.json with the result, how sure it is, and whether it is met. Below it are the average rounds, who struck and was struck how much, how often each special was used, and the numbers of the strangest battles. It says before it starts about how long it will take.
 
-Use two test maps: a mirrored one with the same people on both sides, which works because the legend of a battle says whose side somebody is on, and one like the orchard. Then change numbers in the data files, one idea at a time, until the targets are met on both maps, and write down what you tried and what it did. Do not change a target to meet it. If one cannot be met, say why and ask csb. Do not make the raiders cheat, and do not give the test players anything that a person does not see.
+Use two test maps: a mirrored one with the same people on both sides and "hidesAreas": false, which works because the legend of a battle says whose side somebody is on, and one like the orchard. Then change numbers in the data files, one idea at a time, until the targets are met on both maps, and write down what you tried and what it did. Do not change a target to meet it. If one cannot be met, say why and ask csb. Do not make the raiders cheat, and do not give the test players anything that a person does not see.
 
 Check the measurement itself: two equal players give an equal result, a player with one heart more wins more often, and the same number gives the same battle on one core and on many. The normal tests play a few dozen battles in less than a minute. The full check is started by hand.
 
@@ -4337,9 +4792,9 @@ Done when the report can be made with one command. In your report, show the tabl
 ```text
 Do step 58 of the SHVLCHCK game engine: the giant honey badger in the strategy game.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" with "The badger", "What step 42 settled", "What step 56 settled", "What step 57 settled" and "Rules for every step". The game is games/TurnedEarth.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" with "The badger", "What step 42 settled", "What step 55 settled", "What step 56 settled", "What step 57 settled" and "Rules for every step". The game is games/TurnedEarth.
 
-Going, ways, pushing and striking already work for two by two tiles. New are somebody who cannot be pushed, blows that do nothing, and commands that wait for a round.
+Going, ways, pushing and striking already work for two by two tiles. A charge that a ditch stops, being held and being dazed are there since step 55, in Blows, for the boar. New are somebody who cannot be pushed, blows that do nothing, a charge that flattens heaps and goes on, a ditch that falls in, and commands that wait for a round. What the badger announces has to get into SideView and into the danger that DangerFinder marks.
 
 Build "The badger" as written there, in plain shapes, on a test map like its den: two by two tiles, a skin that shrugs off blows, announcing one round before, charging, digging itself in and bursting up, being stuck in a ditch, getting angrier at two thirds and one third of its hearts, calling raiders, the stink cloud, and being driven off. What it announces is part of the battle and visible to both sides, also in hidden areas. The preview says when a blow does nothing, and why. All numbers are in badger.json.
 
@@ -4361,7 +4816,7 @@ Do step 59 of the SHVLCHCK game engine: build the three battles of the strategy 
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 57 settled", "What step 58 settled" and "Rules for every step". The game is games/TurnedEarth, with its measuring program in games/TurnedEarth/balance.
 
-Build the orchard, the mill and the burrow of "The three battles" on easy, normal and hard, still in plain shapes, with their goals, holes, last rounds and what is hidden. The orchard introduces one thing at a time: going, striking, digging, and what the raiders can reach. Each map has at least two good ways to win, soft ground in interesting places, and something for everybody to do. The badger's mound shows itself at the end of the orchard, it has dug the holes at the mill, and it waits in its den in the burrow, where every place it can charge or burst up from has ground that can be dug. Goals and rounds left are always visible. Everything is in the files of the battles. Until now battles.json names only the first battle, and a side loses only when nobody of it is left.
+Build the orchard, the mill and the burrow of "The three battles" on easy, normal and hard, still in plain shapes, with their goals, holes, last rounds and what is hidden. The orchard introduces one thing at a time: going, striking, digging, and what the raiders can reach. Each map has at least two good ways to win, soft ground in interesting places, and something for everybody to do. The badger's mound shows itself at the end of the orchard, it has dug the holes at the mill, and it waits in its den in the burrow, where every place it can charge or burst up from has ground that can be dug. Goals and rounds left are always visible. Everything is in the files of the battles. battles/test-night.json shows how a file names holes and says who comes out of them in which round. Until now battles.json names only the first battle, and a side loses only when nobody of it is left.
 
 check or tests find a map without a way to the goal, a piece in a wall, a hole that cannot be filled, and a place of the badger without ground that can be dug. Run the full check for all three battles and levels, and change maps, raiders and rounds until the targets are met. Change the numbers of the people only if a battle cannot be fixed otherwise, and then check all battles again. Watch at least three won and three lost battles of each map as pictures, and look for a side that waits, repeats itself or does something pointless.
 
@@ -4379,9 +4834,49 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 No game may depend on another one. So move what both games need out of Deep Sett: the program that draws figures and landscapes into tools/Shvlchck.PixelArt, which already has what the art of Deep Sett and of Spadework share, and GroundLayout, which puts ground together from quarters so that its edges fit, into the engine's 2D parts. Every picture of Deep Sett stays byte for byte the same, and it plays as before. Copy the text files that describe figures and landscapes, because each game may change its own.
 
-Draw for Turned Earth: the heroine, the smith, the beekeeper, the baker and the grandmother standing, walking, striking, doing their special, being hit and going home. Four sides are enough, because nobody walks diagonally. Use the rats, boars, toads and the badger of Deep Sett, with its mound and its stink cloud, and draw what the badger is missing: showing that it is about to charge, being stuck and climbing out. It is 2 tiles long and 1.25 wide in Deep Sett, so its picture must make clear which four tiles it covers. Draw an orchard, a mill at night and the burrow, with ditches, heaps and holes that fit into every ground. Movements are fluid, and never make the player wait: a click during one finishes it, as FigurePlaces does already. Add the marked tiles, the arrow of a way, hearts, the preview of a blow, what the badger has announced, and the darkness of hidden areas, clear on every ground and also for people who see red and green alike. Rules and recordings do not change.
+Draw for Turned Earth: the heroine, the smith, the beekeeper, the baker and the grandmother standing, walking, striking, doing their special, being hit and going home. Four sides are enough, because nobody walks diagonally. Use the rats, boars, toads and the badger of Deep Sett, with its mound and its stink cloud, and draw what the badger is missing: showing that it is about to charge, being stuck and climbing out. It is 2 tiles long and 1.25 wide in Deep Sett, so its picture must make clear which four tiles it covers. Draw an orchard, a mill and the burrow, with ditches, heaps and holes that fit into every ground. Movements are fluid, and never make the player wait: a click during one finishes it, as FigurePlaces does already. Add the marked tiles, the arrow of a way, hearts, the preview of a blow, the danger, whoever is dazed, stuck or slowed, who comes out of a hole next, what the badger has announced, and the darkness of hidden areas, clear on every ground and also for people who see red and green alike. Rules and recordings do not change. Steps 60b and 60c add light, glow, color moods, dust and flying earth. So draw all places, people and things as they look by day in white light, also the mill and the burrow, and put no night, lamplight or dust into the pictures. Draw lanterns and windows so that the part that will shine is a picture or a region of its own. Marked tiles and the arrow lie on the ground below the people, as pictures of their own that can stay bright at night. Put hearts and previews on layers above everything in the world. Give areas seen before and hidden areas a look that cannot be mistaken for night, such as gray and a pattern.
 
-Done when all three battles look finished on Windows. In your report, show enlarged pictures and one screen of each battle, say what looks poor, and ask csb to judge.
+Done when all three battles are completely drawn on Windows. The mill and the burrow still look as by day, and step 60b changes that. In your report, show enlarged pictures and one screen of each battle, say what looks poor, and ask csb to judge.
+```
+
+### Step 60b: Light the night
+
+**Model:** `claude-opus-5-6`, because it adds new passes and shaders to the engine's drawing · **Effort:** high, because every later 2D game will use it, and the pictures of all other games must stay the same
+
+```text
+Do step 60b of the SHVLCHCK game engine: 2D lighting, glow and color moods, first used in the strategy game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "2D lighting and screen effects", "Drawing 2D and 3D together", "Light and shadows", "Sky and haze", "Smooth edges", "Pixel art", "What step 60 settled" and "Rules for every step". The game is games/TurnedEarth. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\Graphics\PostProcessing\PostProcessors\SpriteLightPostProcessor.cs), D:\Repositories\SHVLCHCK_DEV\Extension\three.js (examples\jsm\postprocessing\UnrealBloomPass.js) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (servers\rendering\renderer_rd\shaders\canvas.glsl).
+
+Before you change anything, save pictures of every other game to compare with later. Then build in src/Shvlchck.Graphics what "2D lighting and screen effects" describes for this step: darkness with a color, lamps that add up, sprites and world texts that shine by themselves with or without a halo, color moods that can change into each other, dark corners and a flash of color. SceneRenderer and Canvas draw straight into the window's picture today, so a game that asks for effects gets a picture of its own in between, and all others keep today's way and shaders. A game can say which layers stay above the effects, and what is drawn on the screen is never changed. Something in front covers the glow of what is behind it. It works with pixel art, smooth edges, 3D shapes in the picture, the "run" command and HeadlessGame. Lamps need a flat camera, and say so in a clear error. Glow, moods, dark corners and flashes also work with a perspective camera, because the card game will need them. Light is soft and not in steps, as csb decided.
+
+Then light Turned Earth: a golden late afternoon in the orchard, a blue night with lanterns and lit windows at the mill, a dark burrow with flickering lanterns, and a slow change of mood when a battle is won. Values are in data files that the development key reads again. Lamps are part of the picture and never of the rules. Night, areas seen before and hidden areas look clearly different. Marked tiles and the arrow lie below the people and shine by themselves without a halo, and hearts and previews are on layers above the effects. What is drawn comes only from what her side knows. Prepare one switch for calm effects that stops flickering and flashes. Step 61 adds it to the settings. Nothing flashes more than three times in one second.
+
+Tests check that light of 1 without glow and mood gives the same picture byte for byte as no effects, that lamps add up correctly, that layers above the effects and texts on the screen keep their colors, that the art has the same hard edges, that every piece and every kind of marked tile can be recognized in the darkest place of each battle, that changing something hidden changes no pixel, that drawing makes no garbage, and that a changed window size works. Compare the saved pictures of all other games byte for byte. 3D pictures of Roadworks can differ by 1 or 2 of 255 between two runs of the same code. Recorded battles stay the same. Measure what it costs at 1280 by 720, 1920 by 1080 and 2560 by 1440.
+
+Add a short tested example to the AI guide, and say in the manual how to make the night darker, move a lamp and change a mood.
+
+Done when all three battles are lit on Windows. In your report, show each battle with and without effects, say what looks poor, and ask csb whether the night is too dark, too bright or right.
+```
+
+### Step 60c: Share the particles
+
+**Model:** `claude-opus-5-6`, because one part has to fit four finished games, and somebody has to judge what belongs in it · **Effort:** medium, because all four examples exist, and comparing pictures shows at once if one changes
+
+```text
+Do step 60c of the SHVLCHCK game engine: particles that all games share, and a view that shakes.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "2D lighting and screen effects", "What step 60b settled" and "Rules for every step". The strategy game is games/TurnedEarth. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Extension\Monogame-Extended (source\MonoGame.Extended\Particles, for describing bursts, streams and changes over time) and D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\ECS\Components\CameraShake.cs).
+
+Four games have a cloud of little pictures of their own: games/MarbleRun/src/Drawing/ParticleCloud.cs, games/Spadework/src/Drawing/EffectCloud.cs, games/DeepSett/src/Drawing/EffectCloud.cs and games/Roadworks/src/Effects/DustCloud.cs. Save pictures of these games with particles in them first, and record how many there are in each step. Then build one library, Shvlchck.Particles, that only games that ask for it carry, as "Particles" in that section describes, for 2D and 3D. Let the four games use it. Each may keep the way it makes its particles, so that its random numbers, pictures and recordings stay the same. If a game would need a special case in the library, leave that game as it is and say so.
+
+Add to Shvlchck.Graphics a view that shakes for a moment and calms down. It changes only what is seen: the mouse still finds the same place in the world, what is drawn on the screen stands still, and pixel art stays on whole pixels of the window.
+
+Use both in Turned Earth: earth that flies into the heap when she digs, dust from steps and from a charge, sparks when metal hits something solid, fireflies at the mill that glow, drifting dust in the light of the burrow, and a shake when the badger bursts up or gets stuck. Values are in data files. Effects never change a battle or make the player wait. They come only from what her side can see. The switch for calm effects stops the shaking and thins out what drifts.
+
+Tests check that a battle is the same with and without effects, that nothing hidden raises dust, that the number of particles never goes above its limit, that they make no garbage, and that pointing at a tile during a shake finds the right one. Pictures and recordings of all other games are unchanged. 3D pictures of Roadworks can differ by 1 or 2 of 255 between two runs of the same code. Add a short tested example to the AI guide.
+
+Done when csb can see the effects on Windows. In your report, attach a short animated picture of digging and of the badger, list what is now shared and what stayed in a game, and ask csb whether anything is too much.
 ```
 
 ### Step 61: Add the story, menus and sounds
@@ -4391,11 +4886,11 @@ Done when all three battles look finished on Windows. In your report, show enlar
 ```text
 Do step 61 of the SHVLCHCK game engine: story, menus, sounds and finishing touches for the strategy game.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 59 settled", "Menus", "Sound and text" and "Rules for every step". The game is games/TurnedEarth.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 59 settled", "What step 60b settled", "What step 60c settled", "Menus", "Sound and text" and "Rules for every step". The game is games/TurnedEarth.
 
-Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle that a ditch stops it, for somebody who never played Deep Sett. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the battle. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. Show the first use of each rule in the first battle in one short sentence.
+Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle that a ditch stops it, for somebody who never played Deep Sett. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the battle. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. Add "calm effects" to the settings, which uses the switch of steps 60b and 60c. Sounds of digging, the charge and bursting up begin together with what is seen. Show the first use of each rule in the first battle in one short sentence.
 
-Save by itself which battles are won, and the whole battle at the start of each round, with a format number, so that somebody can quit and continue exactly there. Shvlchck.SavedGames holds facts, whole numbers and tiles, which is enough for the battles that are won. The battle itself needs a file of its own in PlayerFiles. A damaged file never stops the game. Make sounds with the "sounds" command for choosing, steps, each strike and special, digging, a dazed boar, being out, the badger's announcement, charge, bursting up, being stuck and its cloud, a new round, won and lost.
+Save by itself which battles are won, and the whole battle at the start of each round, with a format number, so that somebody can quit and continue exactly there. Shvlchck.SavedGames holds facts, whole numbers and tiles, which is enough for the battles that are won. The battle itself needs a file of its own in PlayerFiles, also with the ditches and heaps, the closed holes and what each side remembers. A damaged file never stops the game. Make sounds with the "sounds" command for choosing, steps, each strike and special, digging, a dazed boar, being out, the badger's announcement, charge, bursting up, being stuck and its cloud, a new round, won and lost.
 
 Tests continue a battle from every round and get the same end as without stopping. An automatic player goes from the title to the closing scene.
 
@@ -4423,11 +4918,147 @@ Done when tests show which states and stingers a recorded battle asks for, and c
 ```text
 Do step 63 of the SHVLCHCK game engine: move what other games with turns can use into the engine, and release the strategy game.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "Exporting a game" and "Rules for every step". The finished game is games/TurnedEarth. "What step 53 settled" shows how the last game did this. Ways, choosing a tile and the view are in src/Grid, which is free of the game already. For ideas only, look at how others name such parts: D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding), D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM (MLEM\Pathfinding) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (core\math\a_star_grid_2d.h).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "Exporting a game" and "Rules for every step". The finished game is games/TurnedEarth. "What step 53 settled" shows how the last game did this. Ways, what can be seen from a tile (GridSight), clear straight lines (GridLine), choosing a tile and the view are in src/Grid, which is free of the game already. What a side remembers (SideMemory, SideView) and DangerFinder know the rules and stay in the game. For ideas only, look at how others name such parts: D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding), D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM (MLEM\Pathfinding) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (core\math\a_star_grid_2d.h).
 
-csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The rules, the people, the badger, the battles and the measuring program stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. Try the search on a tiny second game in the tests, such as tic-tac-toe, to show that it knows nothing about Turned Earth. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there.
+csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The rules, the people, the badger, the battles and the measuring program stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. Try the search on a tiny second game in the tests, such as tic-tac-toe, to show that it knows nothing about Turned Earth. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, so nothing of them has to move. Look at their names once more together with the others.
 
 Show that Turned Earth gives the same battles as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
+
+Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
+```
+
+### Step 64: Drag the cards
+
+**Model:** `claude-opus-5-6`, because drag and drop is new in the engine, and the computer player, saving and the art all build on how a game is described · **Effort:** high, because dragging has many ways to go wrong, and changing the description of a game later means doing steps again
+
+```text
+Do step 64 of the SHVLCHCK game engine: start the card game with its rules and with cards that can be dragged.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "What step 63 settled", "Input", "Drawing 2D and 3D together", "Light and shadows" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\gui, for the questions that drag and drop asks) and D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\core, for giving each player only what they may know).
+
+First compare "The card game" with how Turned Earth ended and with what the engine can do now, above all with the glow, moods and particles of steps 60b and 60c, and correct the plan where something turned out differently.
+
+Create the game games/CallASpade with the "new" command, with the title Call a Spade. Build all 11 rules of "The rules in plain words" and the five special cards of "The evening" in a part of their own that knows nothing about drawing, input and time. A game is one situation that can be copied quickly without making garbage. Everything that changes it is a command, and the rules answer which commands are allowed and what each one will do. Rules use whole numbers only. The only chance is the shuffling at the start, from a number that ReportState shows. SideView, or a better name, is what one side may know, and never contains the other hand or the order of the deck.
+
+Show a plain table in 3D with a perspective camera from slightly above, one light and shadows: four holes that get deeper, treasures, both hands, the deck, honey. Cards are thin 3D shapes with a large number and the shape of their tool. One person plays both sides, and a key hides the hand of the side that waits. Give one card a real pixel art picture, so that csb can see how it looks on the tilted table, and say honestly whether it flickers.
+
+A card can be dragged with the mouse into a hole. While it is above a hole, the game shows what it will do: the new depth, yours, caves in, or one more card. Letting go anywhere else, leaving the window, a pause and losing the focus bring it back to the hand. Clicking a card and then a hole does the same as dragging, and so do keys and a gamepad. Add to the engine's input what is missing for this, such as knowing that a button was let go and keeping hold of the mouse outside the window during a drag, without changing other games. Check what recordings keep about the place of the mouse, so that a recorded drag plays the same in a window of another size. Dragging itself knows nothing about cards, because it moves into the engine in step 70. All values are in data files, and a development key reads them again.
+
+Tests cover each rule and each special card, and every way in which a drag can end. Thousands of random games without a window check that every card is in exactly one place, that every game ends, that a copy never changes its original, that the preview is always what happens, and that the same number and commands give the same game.
+
+Done when csb can play both sides on Windows with the mouse. In your report, give the command, show a picture of the table with the pixel art card, and ask csb whether dragging feels good and whether the cards are easy to read.
+```
+
+### Step 65: Teach the computer to play cards
+
+**Model:** `claude-opus-5-6`, because guessing hidden cards is new in the engine's search, and somebody has to judge what the measurements mean · **Effort:** high, because a computer that sees too much, or a wrong measurement, looks just like a right one
+
+```text
+Do step 65 of the SHVLCHCK game engine: the computer opponent of the card game, and measuring whether the rules are fair.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "What a trial already showed" and "How the computer plays", "What step 56 settled", "What step 57 settled", "What step 63 settled", "What step 64 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\ai).
+
+Use the engine's search from Turned Earth. Add to it what this game needs: trying a turn against several guesses of what is hidden, and taking the average. This must know nothing about cards, and Turned Earth must play the same battles as before. If the search does not fit, say why, and build a small one in the game. The planner gets only what its side may know, and gives the same commands as a player. A turn can be several cards long, because of the rule of the same tool.
+
+Easy, normal and hard play like the beginner, the normal and the careful player in the plan. The limit is a number of situations and not a time. Thinking is spread over many steps and never makes the picture wait. The computer waits a short moment before it plays, and the player sees which card goes where and what it did. A development key and ReportState show the best three turns and the reasons.
+
+Then write a small program in games/CallASpade/balance that plays thousands of games on several processor cores without a window, as Turned Earth has one. Its table has a target in fairness.json, a result, and how sure it is, for: whoever begins wins 47 to 53 of 100 between equal players, with the rule for ties; careful wins 75 to 90 against beginner and 65 to 85 against normal; random wins at most 1; whoever leads at half time wins at most 80; at most 4 treasures are left over; a game has 24 to 34 turns; and every game ends. Measure it without special cards, with each of them, and with the badger's together with each neighbor's. Compare the results with the trial in the plan. If one is very different, find out which of the two is wrong. If a target is missed, change numbers in the data files, one idea at a time, and write down what you tried. Do not change a target to meet it.
+
+Tests show: hidden changes never change a turn; the same number gives the same game; and in small made-up situations it does the obvious right thing, such as taking a treasure it can reach, not making a hole cave in when it has another way, and not leaving a deep treasure one card away.
+
+Done when csb can play against the computer on Windows on all three levels. In your report, show the table and how long it thinks. Ask csb to play five games and to say whether it is fun, whether it seemed fair, and which rule was hard to understand. Say that this is the best moment to change the rules.
+```
+
+### Step 66: Invite the guests
+
+**Model:** `claude-sonnet-5-6`, because the rules, the cards and the measuring exist, and this puts them together in data files · **Effort:** medium, because five ways of playing have to feel different without anybody becoming too strong
+
+```text
+Do step 66 of the SHVLCHCK game engine: the evening with five opponents in the card game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "What step 65 settled" and "Rules for every step". The game is games/CallASpade.
+
+Build "The evening", still with plain cards: the baker, the beekeeper, the smith, grandmother and the badger, each with their three cards and their own way of playing in guests.json. The game against the baker introduces the rules one at a time, with one short sentence when each is needed for the first time, and its first deck is chosen so that this works. The game says openly that this one deck is prepared. Before the badger, the player chooses a neighbor who lends three cards. After a lost game, the player can try again at once. Afterwards there are free games against anybody, with any level and any guest's cards. A page shows which cards are still out, and after a game both hands and the rest of the deck can be looked at.
+
+Save by itself who was beaten, won and lost games, and a running game after every turn, with the engine's saved games, so that somebody can quit and continue exactly there. Continuing must not show or change hidden cards. A damaged file never stops the game.
+
+Run the measuring program for every guest and level. The baker on easy is beaten by the beginner in at least half of the games, and the badger on hard is the strongest of all. Watch three games of each guest as text or pictures, and check that a person could tell them apart.
+
+Tests continue a game from every turn and get the same end as without stopping. An automatic player goes through the whole evening with keys, and once with the mouse.
+
+Done when csb can play the whole evening on Windows. In your report, show the table for the guests, and ask csb who was the most fun, who was boring, and how many minutes a game took.
+```
+
+### Step 67: Make the cards move
+
+**Model:** `claude-opus-5-6`, because pictures on tilted 3D cards need something new in the engine's drawing, and movement decides how the game feels · **Effort:** high, because it changes how the engine draws pictures, and no other game may look different afterwards
+
+```text
+Do step 67 of the SHVLCHCK game engine: fluid movement and clear pictures for the cards.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "Drawing 2D and 3D together", "Light and shadows", "Smooth edges", "Pixel art", "What step 64 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\SpriteAndAnimation\Apos.Tweens (Source, for a movement that gets a new goal while it runs).
+
+Make the cards feel like things. A card lifts when the mouse is over it, follows the hand softly, tilts with the movement, casts a shadow that shows how high it is, falls into a hole, and slides back when it is not accepted. Cards are dealt, drawn, spread out in the hand and turned over. Earth flies when somebody digs, with the engine's particles if step 60c built them, a hole caves in, and a treasure goes to whoever gets it. The computer's cards move in the same way, and turn over in the air. Movements that follow a goal and can change it on the way know nothing about cards, because they move into the engine in step 70. How fast and how strong is in motion.json.
+
+No movement makes the player wait: a new drag or click finishes what is still running. Movement never decides what happens in the rules, and a game without a window gives the same result. A setting makes movements short and calm, for people who do not like them. If the engine has a switch for calm effects, it is the same setting.
+
+Then make pixel art on tilted cards clear and steady. Use smooth edges, add smaller copies of pictures for things that are farther away to the engine, only for pictures that ask for it, and choose the size of the card pictures so that a pixel of the art is about a whole number of pixels of the window at 1280 by 720, 1920 by 1080 and 2560 by 1440. If this is not good enough, compare it with a camera that looks more steeply down, and show csb both.
+
+Tests check that all other games draw the same pictures as before, that a slowly moving card changes only a little from picture to picture, and that drawing makes no garbage.
+
+Done when csb can play on Windows with cards that move. In your report, attach a short animated picture of a turn, and ask csb whether the movement feels good, too slow or too much.
+```
+
+### Step 68: Draw the table and the guests
+
+**Model:** `claude-opus-5-6`, because it draws people much larger than before, and they have to be recognized from Deep Sett · **Effort:** medium, because the style, the art programs and the drawing of cards exist
+
+```text
+Do step 68 of the SHVLCHCK game engine: give the card game its look.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "What step 60 settled", "What step 67 settled", "Pixel art" and "Rules for every step". The game is games/CallASpade. tools/Shvlchck.PixelArt draws figures and landscapes.
+
+Draw pixel art pictures for all cards: six numbers for each of three tools, the heap, the five special cards, the treasures and the back. The number is the first thing one sees, and each tool has its own shape as well as its own color. Make the table, the tray of earth with its four holes and depth scales, and a corner of grandmother's room on a winter evening, with a painted hearth, a window with snow, and a shelf with honey jars. The light is warm, comes from one side, and changes a little like a fire. If step 60b built glow, color moods and dark corners, use them for the hearth, a candle, the honey and the evening, and never where they make a card harder to read. Its lamps do not work with a perspective camera.
+
+Draw the baker, the beekeeper, the smith, grandmother and the giant honey badger behind the table, from the chest up and much larger than in Deep Sett, but clearly the same as there. Each has a calm movement while waiting, and shows thinking, being pleased, being shocked, winning and losing, with fluid changes. The badger is too large for its chair and holds its cards in its claws. A face never tells what is in the hidden hand: it reacts only to what is on the table, and a test checks it.
+
+Everything can be read in every window shape and by people who see red and green alike. Rules and recordings do not change, and no picture of another game changes.
+
+Done when the whole evening looks finished on Windows. In your report, show all cards, all guests and one screen of each game, say what looks poor, and ask csb to judge.
+```
+
+### Step 69: Add the story, menus, sounds and music
+
+**Model:** `claude-sonnet-5-6`, because conversations, menus, sounds and music follow the examples of finished games · **Effort:** medium, because five guests need words that fit to what happens in a game
+
+```text
+Do step 69 of the SHVLCHCK game engine: story, menus, sounds and music for the card game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "What step 61 settled", "What step 66 settled", "Menus", "Sound and text" and "Rules for every step". The game is games/CallASpade.
+
+Tell the story with the engine's conversations: the badger at the door, grandmother's rule that nobody fights under her roof, a few warm and short lines before and after each game, and a closing scene. The badger stays an opponent and is a proud and bad loser. During a game, the guests say one short line now and then about what everybody can see, never often, never twice in a row, and never about hidden cards. Everything can be skipped, and the lines during a game can be turned off. Build a title, new evening, continue, free game, pause with "give up this game", settings with the calm movements, a page with the rules, licenses, won and lost, with Shvlchck.Menus.
+
+Make sounds with the "sounds" command: a card picked up, moved, put down and turned over, shuffling, digging by depth, a treasure, a cave-in, a heap, each special card, one more card, won and lost. Card sounds are heard very often, so make several of each and keep them soft.
+
+Play the song that comes with this step: calm for the villagers, sly for the badger, tense for the last cards, and stingers for a treasure, a cave-in, a won and a lost game. A data file says which state is which. If there is no song, use a copy of one that the repository already has, and say so.
+
+An automatic player goes from the title to the closing scene. Tests show which states, stingers and sounds a recorded game asks for.
+
+Done when csb can start, play, quit, continue and finish on Windows. Put all conversations into a file for csb to read, and tell csb what to listen for.
+```
+
+### Step 70: Move shared code into the engine and release
+
+**Model:** `claude-opus-5-6`, because public names stay for every later game, and drag and drop has to fit games that are nothing like this one · **Effort:** high, because it touches the engine, the game and the guide at once
+
+```text
+Do step 70 of the SHVLCHCK game engine: move what other games can use into the engine, and release the card game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "Exporting a game" and "Rules for every step". The finished game is games/CallASpade. For ideas only, look at how D:\Repositories\SHVLCHCK_DEV\Engine\godot names such parts (scene\gui).
+
+csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way. The rules, the cards, the hand, the guests and the measuring program stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there, also for guessing what is hidden in the search of step 65.
+
+Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
 ```

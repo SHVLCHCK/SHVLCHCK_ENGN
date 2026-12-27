@@ -78,8 +78,17 @@ internal sealed class FigurePlaces
 
                 break;
 
-            case CommandKind.Strike when done.Blow?.PushedTo is GridPlace pushedTo:
-                figures[done.Command.Target].Way.Enqueue(GetCorner(pushedTo));
+            case CommandKind.Strike:
+                if (done.Blow?.StrikerGoesTo is GridPlace strikerGoesTo)
+                {
+                    figures[done.Command.Piece].Way.Enqueue(GetCorner(strikerGoesTo));
+                }
+
+                if (done.Blow?.PushedTo is GridPlace pushedTo)
+                {
+                    figures[done.Command.Target].Way.Enqueue(GetCorner(pushedTo));
+                }
+
                 break;
 
             case CommandKind.TakeBack:

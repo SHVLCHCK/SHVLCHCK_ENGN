@@ -93,6 +93,14 @@ public sealed class MapViewTests
     }
 
     [Fact]
+    public void ATileCanBeShownInTheMiddle()
+    {
+        Step(new MapViewInput { TileToShow = new GridPlace(22, 16), IsTileInMiddle = true }, steps: 100);
+
+        Assert.Equal(new Vector2(22.5f, 16.5f), view.Center);
+    }
+
+    [Fact]
     public void ThePlayerCanSteerAwayFromTheTile()
     {
         GridPlace tile = new(20, 15);

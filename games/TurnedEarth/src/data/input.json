@@ -11,6 +11,8 @@
     "back": ["mouseRight", "keyEscape", "keyBackspace", "gamepadEast"],
     "finish": ["keyF", "gamepadWest"],
     "end-turn": ["keyE", "gamepadNorth"],
+    "special": ["keyR", "gamepadLeftTrigger"],
+    "danger": ["keyC", "gamepadRightTrigger"],
     "next": ["keyTab", "gamepadRightShoulder"],
     "previous": ["keyQ", "gamepadLeftShoulder"],
     "view-left": ["keyA", "gamepadRightStickSteerLeft"],

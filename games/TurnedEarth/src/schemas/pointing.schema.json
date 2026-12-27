@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "keys": {
       "description": "How the chosen tile moves with the keys or a gamepad.",
@@ -43,8 +43,16 @@
           "description": "True when going somewhere needs a second press. It can also be taken back, so false saves a press.",
           "type": "boolean"
         },
+        "uncovering": {
+          "description": "True when going somewhere needs a second press when the way uncovers something, because it cannot be taken back then.",
+          "type": "boolean"
+        },
         "striking": {
           "description": "True when a blow needs a second press. It cannot be taken back.",
+          "type": "boolean"
+        },
+        "helping": {
+          "description": "True when feeding somebody and whistling need a second press. Digging has two presses anyway, one for each tile.",
           "type": "boolean"
         },
         "endOfTurn": {
@@ -54,7 +62,9 @@
       },
       "required": [
         "going",
+        "uncovering",
         "striking",
+        "helping",
         "endOfTurn"
       ],
       "additionalProperties": false

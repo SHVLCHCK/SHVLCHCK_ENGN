@@ -10,15 +10,17 @@ namespace Shvlchck.Games.TurnedEarth.Rules;
 /// </summary>
 /// <remarks>
 /// It keeps room to work in, so that it makes no garbage. One of them serves any number of copies of a battle, but only one thread.
+/// <para>
+/// No answer depends on something that the side whose turn it is cannot see. What it asks for is refused instead, so that nobody
+/// learns by trying what is hidden from them. <see cref="Blows"/> and <see cref="Specials"/> have the rules of those two.
+/// </para>
 /// </remarks>
 internal sealed class BattleRules
 {
-    private readonly BattleSetup setup;
     private readonly GridWays ways;
 
     public BattleRules(BattleSetup setup)
     {
-        this.setup = setup;
         ways = new GridWays(setup.Map.Columns, setup.Map.Rows);
     }
 
@@ -46,7 +48,10 @@ internal sealed class BattleRules
         return command.Kind switch
         {
             CommandKind.Go => CheckGo(battle, command.Piece, command.Place),
-            CommandKind.Strike => CheckStrike(battle, command.Piece, battle.GetPiece(command.Piece).Place, command.Target),
+            CommandKind.Strike => Blows.Check(battle, command.Piece, battle.GetPiece(command.Piece).Place, command.Target),
+            CommandKind.Dig => CheckDig(battle, command.Piece, command.Place, command.Onto),
+            CommandKind.Feed => Specials.CheckFeed(battle, command.Piece, command.Target),
+            CommandKind.Whistle => Specials.CheckWhistle(battle, command.Piece, command.Target),
             CommandKind.Finish => Refusal.None,
             CommandKind.TakeBack => CheckTakeBack(battle, command.Piece),
             _ => throw new ArgumentOutOfRangeException(nameof(command), command.Kind, "There is no such kind of command."),
@@ -70,24 +75,23 @@ internal sealed class BattleRules
                 battle.Go(command.Piece, command.Place);
                 break;
 
-            case CommandKind.Strike:
-                DoStrike(battle, command.Piece, command.Target);
-                PassTurnWhenFinished(battle);
-                break;
-
-            case CommandKind.Finish:
-                battle.Finish(command.Piece);
-                PassTurnWhenFinished(battle);
-                break;
-
             case CommandKind.TakeBack:
                 battle.TakeBack(command.Piece);
                 break;
 
             case CommandKind.EndTurn:
-                battle.PassTurn();
+                PassTurn(battle);
+                break;
+
+            default:
+                DoLastThing(battle, command);
+                battle.Finish(command.Piece);
+                battle.LookAround();
+                PassTurnWhenFinished(battle);
                 break;
         }
+
+        battle.LookAround();
     }
 
     /// <summary>Lists every command that is allowed now, always in the same order.</summary>
@@ -121,7 +125,7 @@ internal sealed class BattleRules
     {
         places.Clear();
 
-        if (battle.Winner is not null || CheckPiece(battle, piece) != Refusal.None || battle.GetPiece(piece).HasGone)
+        if (battle.Winner is not null || CheckPiece(battle, piece) != Refusal.None || !CanGo(battle.GetPiece(piece)))
         {
             return;
         }
@@ -150,64 +154,8 @@ internal sealed class BattleRules
         return ways.GetSteps(place);
     }
 
-    /// <summary>Says whether somebody could strike somebody else from a place, without asking whether they can get there.</summary>
-    public Refusal CheckStrike(Battle battle, int striker, GridPlace from, int target)
-    {
-        if (target < 0 || target >= battle.PieceCount)
-        {
-            return Refusal.NobodyThere;
-        }
-
-        if (battle.GetSide(target) == battle.GetSide(striker))
-        {
-            return Refusal.TargetIsFriend;
-        }
-
-        if (battle.GetPiece(target).IsOut)
-        {
-            return Refusal.TargetIsOut;
-        }
-
-        GridArea strikerArea = new(from, battle.GetKind(striker).Size);
-        return strikerArea.FindSideOf(battle.GetArea(target)) is null ? Refusal.TargetIsNotBeside : Refusal.None;
-    }
-
-    /// <summary>Says exactly what a blow will do.</summary>
-    /// <param name="battle">The situation. It does not change.</param>
-    /// <param name="striker">Who strikes.</param>
-    /// <param name="from">Where they strike from. It can be a place where they are going first.</param>
-    /// <param name="target">Who is struck. They must be right beside that place.</param>
-    public BlowResult Foresee(Battle battle, int striker, GridPlace from, int target)
-    {
-        GridArea targetArea = battle.GetArea(target);
-        GridDirection direction = new GridArea(from, battle.GetKind(striker).Size).FindSideOf(targetArea)
-            ?? throw new ArgumentException("Nobody can strike somebody who is not right beside them.", nameof(target));
-
-        Blow blow = battle.GetKind(striker).Blow;
-        int heartsLeft = battle.GetPiece(target).Hearts;
-
-        if (blow.Hearts >= heartsLeft)
-        {
-            return new BlowResult(heartsLeft, HeartsFromPush: 0, IsOut: true, PushedTo: null);
-        }
-
-        if (!blow.Pushes)
-        {
-            return new BlowResult(blow.Hearts, HeartsFromPush: 0, IsOut: false, PushedTo: null);
-        }
-
-        GridArea pushed = targetArea with { Place = targetArea.Place.Next(direction) };
-
-        if (HasRoom(battle, target, striker, pushed))
-        {
-            return new BlowResult(blow.Hearts, HeartsFromPush: 0, IsOut: false, pushed.Place);
-        }
-
-        int heartsFromPush = Math.Min(setup.HeartsForPushAgainst, heartsLeft - blow.Hearts);
-        return new BlowResult(blow.Hearts, heartsFromPush, IsOut: blow.Hearts + heartsFromPush == heartsLeft, PushedTo: null);
-    }
-
-    private static Refusal CheckPiece(Battle battle, int piece)
+    /// <summary>Says whether somebody can do anything now, whatever it is.</summary>
+    public static Refusal CheckPiece(Battle battle, int piece)
     {
         if (piece < 0 || piece >= battle.PieceCount)
         {
@@ -215,8 +163,10 @@ internal sealed class BattleRules
         }
 
         PieceState state = battle.GetPiece(piece);
-        return state.IsOut ? Refusal.IsOut
-            : battle.GetSide(piece) != battle.Turn ? Refusal.NotTheirTurn
+        return battle.GetSide(piece) != battle.Turn ? Refusal.NotTheirTurn
+            : state.IsOut ? Refusal.IsOut
+            : state.IsWaiting ? Refusal.IsNotHereYet
+            : state.IsDazed ? Refusal.IsDazed
             : state.IsFinished ? Refusal.IsFinished
             : Refusal.None;
     }
@@ -225,26 +175,69 @@ internal sealed class BattleRules
     {
         PieceState state = battle.GetPiece(piece);
         return !state.HasGone ? Refusal.HasNotGone
+            : !state.CanGoBack ? Refusal.CannotGoBack
             : !IsFree(battle, piece, state.PlaceBefore) ? Refusal.PlaceIsTaken
             : Refusal.None;
     }
 
+    private static Refusal CheckDig(Battle battle, int piece, GridPlace tile, GridPlace onto)
+    {
+        Refusal refusal = Specials.CheckReady(battle, piece, SpecialKind.Dig);
+        return refusal != Refusal.None ? refusal : Specials.CheckDig(battle, piece, tile, onto);
+    }
+
+    /// <summary>Does something after which whoever did it is finished.</summary>
+    private static void DoLastThing(Battle battle, BattleCommand command)
+    {
+        switch (command.Kind)
+        {
+            case CommandKind.Strike:
+                Blows.Do(battle, command.Piece, command.Target);
+                break;
+
+            case CommandKind.Dig:
+                Specials.DoDig(battle, command.Place, command.Onto);
+                break;
+
+            case CommandKind.Feed:
+                Specials.DoFeed(battle, command.Piece, command.Target);
+                break;
+
+            case CommandKind.Whistle:
+                Specials.DoWhistle(battle, command.Piece, command.Target);
+                break;
+        }
+    }
+
     private static void PassTurnWhenFinished(Battle battle)
     {
-        if (battle.Winner is not null)
+        if (battle.Winner is null && !CanAnybodyAct(battle))
         {
-            return;
+            PassTurn(battle);
         }
+    }
 
+    /// <summary>Lets the other side begin its turn. When nobody of it can do anything, its turn is over at once.</summary>
+    private static void PassTurn(Battle battle)
+    {
+        do
+        {
+            battle.PassTurn();
+        }
+        while (!CanAnybodyAct(battle));
+    }
+
+    private static bool CanAnybodyAct(Battle battle)
+    {
         for (int piece = 0; piece < battle.PieceCount; piece++)
         {
             if (CheckPiece(battle, piece) == Refusal.None)
             {
-                return;
+                return true;
             }
         }
 
-        battle.PassTurn();
+        return false;
     }
 
     /// <summary>Says whether nobody else stands where somebody would stand. It does not look at the ground.</summary>
@@ -269,9 +262,9 @@ internal sealed class BattleRules
     {
         PieceState state = battle.GetPiece(piece);
 
-        if (state.HasGone)
+        if (state.HasGone || state.IsHeld)
         {
-            return Refusal.HasGone;
+            return state.HasGone ? Refusal.HasGone : Refusal.IsHeld;
         }
 
         if (state.Place == place)
@@ -285,24 +278,11 @@ internal sealed class BattleRules
             : Refusal.None;
     }
 
-    private void DoStrike(Battle battle, int striker, int target)
-    {
-        BlowResult result = Foresee(battle, striker, battle.GetPiece(striker).Place, target);
-        battle.TakeHearts(target, result.Hearts);
-
-        if (result.PushedTo is GridPlace pushedTo)
-        {
-            battle.MoveTo(target, pushedTo);
-        }
-
-        battle.Finish(striker);
-    }
-
     private void AddCommandsOf(Battle battle, int piece, List<BattleCommand> commands)
     {
         PieceState state = battle.GetPiece(piece);
 
-        if (!state.HasGone)
+        if (CanGo(state))
         {
             FindWays(battle, piece);
 
@@ -317,11 +297,13 @@ internal sealed class BattleRules
 
         for (int target = 0; target < battle.PieceCount; target++)
         {
-            if (CheckStrike(battle, piece, state.Place, target) == Refusal.None)
+            if (Blows.Check(battle, piece, state.Place, target) == Refusal.None)
             {
                 commands.Add(BattleCommand.Strike(piece, target));
             }
         }
+
+        AddSpecialsOf(battle, piece, commands);
 
         commands.Add(BattleCommand.Finish(piece));
 
@@ -331,38 +313,85 @@ internal sealed class BattleRules
         }
     }
 
-    private void FindWays(Battle battle, int piece)
+    private static void AddSpecialsOf(Battle battle, int piece, List<BattleCommand> commands)
     {
-        ways.Find(
-            new GroundForSide(battle, battle.GetSide(piece)), battle.GetPiece(piece).Place, battle.GetKind(piece).Size, battle.GetKind(piece).Steps);
-    }
-
-    /// <summary>Says whether somebody who is pushed has room. Whoever strikes is never in the way, because they push away from themselves.</summary>
-    private bool HasRoom(Battle battle, int pushed, int striker, GridArea area)
-    {
-        for (int index = 0; index < area.TileCount; index++)
+        if (battle.GetKind(piece).Special is not Special special || Specials.CheckReady(battle, piece, special.Kind) != Refusal.None)
         {
-            GridPlace tile = area.GetTile(index);
-            int other = battle.FindPieceAt(tile);
-
-            if (setup.Map.IsClosed(tile) || (other != Battle.Nobody && other != pushed && other != striker))
-            {
-                return false;
-            }
+            return;
         }
 
-        return true;
+        if (special.Kind == SpecialKind.Dig)
+        {
+            AddDigsOf(battle, piece, commands);
+            return;
+        }
+
+        for (int target = 0; target < battle.PieceCount; target++)
+        {
+            if (special.Kind == SpecialKind.Feed && Specials.CheckFeed(battle, piece, target) == Refusal.None)
+            {
+                commands.Add(BattleCommand.Feed(piece, target));
+            }
+
+            if (special.Kind == SpecialKind.Whistle && Specials.CheckWhistle(battle, piece, target) == Refusal.None)
+            {
+                commands.Add(BattleCommand.Whistle(piece, target));
+            }
+        }
     }
 
-    /// <summary>The ground as somebody of one side finds it: they can go through friends, but not through the others.</summary>
+    private static void AddDigsOf(Battle battle, int piece, List<BattleCommand> commands)
+    {
+        GridArea area = battle.GetArea(piece);
+
+        for (int tileIndex = 0; tileIndex < area.BesideCount; tileIndex++)
+        {
+            for (int ontoIndex = 0; ontoIndex < area.BesideCount; ontoIndex++)
+            {
+                BattleCommand dig = BattleCommand.Dig(piece, area.GetBeside(tileIndex), area.GetBeside(ontoIndex));
+
+                if (Specials.CheckDig(battle, piece, dig.Place, dig.Onto) == Refusal.None)
+                {
+                    commands.Add(dig);
+                }
+            }
+        }
+    }
+
+    private static bool CanGo(PieceState state)
+    {
+        return !state.HasGone && !state.IsHeld;
+    }
+
+    private void FindWays(Battle battle, int piece)
+    {
+        int steps = Math.Max(battle.GetKind(piece).Steps - battle.GetPiece(piece).StepsTaken, 0);
+        GroundForSide ground = new(battle, battle.GetSide(piece));
+        ways.Find(ground, battle.GetPiece(piece).Place, battle.GetKind(piece).Size, steps);
+    }
+
+    /// <summary>
+    /// The ground as somebody of one side finds it. They can go through friends, but not through the others, and only where their
+    /// side sees now what is there.
+    /// </summary>
     private readonly struct GroundForSide(Battle battle, Side side) : IGridGround
     {
         public int GetSteps(GridPlace tile)
         {
             int piece = battle.FindPieceAt(tile);
-            return piece != Battle.Nobody && battle.GetSide(piece) != side
-                ? GridWays.Closed
-                : battle.Setup.Map.GetGround(tile).Steps;
+
+            if (!battle.Sees(side, tile) || (piece != Battle.Nobody && battle.GetSide(piece) != side))
+            {
+                return GridWays.Closed;
+            }
+
+            int steps = battle.Setup.Map.GetGround(tile).Steps;
+            return steps >= 0 && battle.GetEarth(tile) == Earth.Heap ? Math.Max(steps, battle.Setup.Numbers.HeapSteps) : steps;
+        }
+
+        public bool EndsWay(GridPlace tile)
+        {
+            return battle.GetEarth(tile) == Earth.Ditch;
         }
     }
 }

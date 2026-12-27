@@ -12,7 +12,7 @@ internal sealed record PointingFile
     public const string FileName = "pointing.json";
 
     public static DataFormat<PointingFile> Format { get; } = new(
-        "pointing", version: 1, "How the player chooses tiles and confirms.", TurnedEarthJson.Default.PointingFile);
+        "pointing", version: 2, "How the player chooses tiles and confirms.", TurnedEarthJson.Default.PointingFile);
 
     [DataValue("How the chosen tile moves with the keys or a gamepad.")]
     public required GridPointerSettings Keys { get; init; }

@@ -7,7 +7,8 @@ namespace Shvlchck.Games.TurnedEarth.Grid;
 /// number of steps. It makes no garbage after its first searches, so keep one and use it again.
 /// </summary>
 /// <remarks>
-/// It works for somebody of any size. Somebody who covers several tiles needs all of them to be open, and pays for the slowest one.
+/// It works for somebody of any size. Somebody who covers several tiles needs all of them to be open, pays for the slowest one, and
+/// goes no farther when one of them ends the way.
 /// Of several ways that are equally short, it always finds the same one.
 /// </remarks>
 internal sealed class GridWays
@@ -85,7 +86,11 @@ internal sealed class GridWays
             settledInSearch[tile] = search;
             reached[reachedCount] = GetPlace(tile);
             reachedCount++;
-            OfferNeighbors(ground, tile, size, mostSteps);
+
+            if (GetPlace(tile) == start || !EndsWay(ground, new GridArea(GetPlace(tile), size)))
+            {
+                OfferNeighbors(ground, tile, size, mostSteps);
+            }
         }
     }
 
@@ -180,6 +185,20 @@ internal sealed class GridWays
         }
 
         return most;
+    }
+
+    private static bool EndsWay<TGround>(TGround ground, GridArea area)
+        where TGround : IGridGround
+    {
+        for (int index = 0; index < area.TileCount; index++)
+        {
+            if (ground.EndsWay(area.GetTile(index)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool Fits(GridPlace place, int size)

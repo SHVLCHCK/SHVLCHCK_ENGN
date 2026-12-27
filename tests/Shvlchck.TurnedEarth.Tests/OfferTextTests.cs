@@ -55,6 +55,72 @@ public sealed class OfferTextTests
         Assert.StartsWith("A can strike nobody from here.", Point(1));
     }
 
+    [Theory]
+    [InlineData("A.-.b", "A runs into the ditch, does not reach b and is dazed.")]
+    [InlineData("A.^.b", "A runs against the heap and flattens it, does not reach b and is dazed.")]
+    [InlineData("A.~.b", "A runs against something solid, does not reach b and is dazed.")]
+    [InlineData("A..b-", "A runs to b. A strikes b with: strike. b loses 2 of 5 hearts. b is pushed into the ditch, and can only strike in the next turn.")]
+    public void ItSaysWhatStopsAChargeAndWhereSomebodyIsPushed(string drawing, string text)
+    {
+        Commander charging = Start(Create(drawing, Charger("A") with { Steps = 0 }, Somebody("b")));
+        Press(charging, 0);
+
+        Assert.Equal(text, Point(charging, drawing.IndexOf('b', StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void ItSaysWhatBeesDoAndThatADazedOneLosesMore()
+    {
+        Battle battle = Create("A..b", Thrower("A", stepsTaken: 2), Somebody("b"));
+        battle.Change(1, battle.GetPiece(1) with { TurnsDazed = 1 });
+        Commander throwing = Start(battle);
+        Press(throwing, 0);
+
+        string text = Point(throwing, 3);
+
+        Assert.Contains("1 of them because b is dazed.", text);
+        Assert.Contains("b has 2 steps fewer in the next turn.", text);
+    }
+
+    [Fact]
+    public void ItLeadsThroughDigging()
+    {
+        Commander digging = Start(Create(".A*b", Digger("A"), Somebody("b")));
+        Press(digging, 1);
+
+        Assert.StartsWith("A: choose an orange tile to dig up.", Step(digging, new CommanderInput { IsSpecialPressed = true }));
+        Assert.Equal("Dig up this tile. Then choose where the earth goes.", Point(digging, 0));
+        Assert.Equal("A: choose an orange tile for the earth.", Press(digging, 0));
+        Assert.Equal("A digs. The tile becomes a ditch, and the one for the earth a heap. The hole is closed for good.", Point(digging, 2));
+    }
+
+    [Fact]
+    public void ItSaysWhomACakeAndAWhistleHelp()
+    {
+        Battle battle = Create("ABC.d", Feeder("A"), Whistler("B"), Somebody("C"), Somebody("d"));
+        battle.TakeHearts(1, 1);
+        Commander helping = Start(battle);
+        Press(helping, 0);
+        Step(helping, new CommanderInput { IsSpecialPressed = true });
+        Assert.StartsWith("A gives B 1 hearts back.", Point(helping, 1));
+        Press(helping, 1);
+        Press(helping, 1);
+
+        Press(helping, 1);
+        Step(helping, new CommanderInput { IsSpecialPressed = true });
+
+        Assert.Equal("B whistles, and A can go and do something once more.", Point(helping, 0));
+    }
+
+    [Fact]
+    public void ItWarnsBeforeAWayThatUncoversSomething()
+    {
+        Commander going = Start(CreateHidden("A.......b", Somebody("A", sight: 4), Somebody("b")));
+        Press(going, 0);
+
+        Assert.Equal("A goes there with 1 of 3 steps. It uncovers something, so it cannot be taken back.", Point(going, 1));
+    }
+
     [Fact]
     public void ADifferentTextCanLeaveAValueOut()
     {
@@ -73,15 +139,35 @@ public sealed class OfferTextTests
 
     private string Point(int column)
     {
-        return Step(new CommanderInput { Tile = new GridPlace(column, 0) });
+        return Point(commander, column);
     }
 
     private string Press(int column)
     {
-        return Step(new CommanderInput { Tile = new GridPlace(column, 0), IsChoosePressed = true });
+        return Press(commander, column);
     }
 
     private string Step(CommanderInput input)
+    {
+        return Step(commander, input);
+    }
+
+    private static Commander Start(Battle battle)
+    {
+        return new Commander(battle, TestFiles.Game.Pointing.Confirm);
+    }
+
+    private static string Point(Commander commander, int column)
+    {
+        return Step(commander, new CommanderInput { Tile = new GridPlace(column, 0) });
+    }
+
+    private static string Press(Commander commander, int column)
+    {
+        return Step(commander, new CommanderInput { Tile = new GridPlace(column, 0), IsChoosePressed = true });
+    }
+
+    private static string Step(Commander commander, CommanderInput input)
     {
         commander.Step(input);
         return OfferText.Describe(commander, TestFiles.Game.Hud.Texts);

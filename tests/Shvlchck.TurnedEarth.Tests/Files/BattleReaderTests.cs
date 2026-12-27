@@ -54,8 +54,50 @@ public sealed class BattleReaderTests
         Assert.Contains($"{TestMap}: {mistake}", exception.Message);
     }
 
+    [Fact]
+    public void TheNightMapHasHolesAndWhoeverComesOutOfThem()
+    {
+        BattleSetup setup = TestFiles.Night.Battle;
+
+        Assert.True(setup.HasHiddenAreas);
+        Assert.Equal([new GridPlace(13, 11), new GridPlace(14, 3)], setup.Holes);
+        Assert.Equal(
+            [("Rat 4", new GridPlace(13, 11), 3), ("Toad 2", new GridPlace(14, 3), 4), ("Boar 2", new GridPlace(13, 11), 5)],
+            setup.Pieces.Where(piece => piece.ComesInRound is not null).Select(piece => (piece.Name, piece.Start, piece.ComesInRound!.Value)));
+        Assert.Equal(5, setup.Pieces.Count(piece => piece.Side == Side.Villagers));
+    }
+
     [Theory]
-    [InlineData("\"rat\": \"#", "\"cat\": \"#", "'pieces' has no color for 'rat' of pieces.json.")]
+    [InlineData("\"hole\": \"at the pond\" }", "\"hole\": \"near the field\" }", "Two characters in 'legend' have the hole 'near the field'. Give each hole a name of its own.")]
+    [InlineData("T.....::......2~", "T.....::.....22~", "The hole 'at the pond' needs exactly one tile, but '2' is 2 times in 'rows'.")]
+    [InlineData("\"hole\": \"at the pond\", \"round\": 4", "\"hole\": \"in the barn\", \"round\": 4", "Number 2 of 'arrivals': There is no hole with the name 'in the barn'.")]
+    [InlineData("\"round\": 5, \"piece\": \"boar\"", "\"round\": 5, \"piece\": \"bear\"", "Number 3 of 'arrivals': There is no piece with the name 'bear'.")]
+    public void AMistakeAboutAHoleSaysWhichOne(string oldText, string newText, string mistake)
+    {
+        using TemporaryGameFolder folder = new();
+        folder.Replace(TestFiles.NightMap, oldText, newText);
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => TestFiles.Read(folder.Path, TestFiles.NightMap));
+
+        Assert.Contains($"{TestFiles.NightMap}: {mistake}", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("\"way\": \"throw\", \"reach\": 3, \"hearts\": 1, \"stepsTaken\"", "\"way\": \"throw\", \"hearts\": 1, \"stepsTaken\"", "The strike of 'beekeeper' needs 'reach'")]
+    [InlineData("\"hearts\": 2, \"uses\": 3", "\"hearts\": 2", "The special of 'baker' needs 'hearts' and 'uses'")]
+    [InlineData(", \"rounds\": 2", "", "The special of 'grandmother' needs 'rounds'")]
+    public void WhatAKindOfBlowOrSpecialNeedsMustBeThere(string oldText, string newText, string mistake)
+    {
+        using TemporaryGameFolder folder = new();
+        folder.Replace("pieces.json", oldText, newText);
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => TestFiles.Read(folder.Path));
+
+        Assert.Contains($"pieces.json: {mistake}", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("\"rat\": {", "\"cat\": {", "'pieces' has no entry for 'rat' of pieces.json.")]
     [InlineData("\"water\": \"#", "\"lava\": \"#", "'grounds' has no color for 'water' of ground.json.")]
     public void EverythingOnAMapNeedsAColor(string oldText, string newText, string mistake)
     {

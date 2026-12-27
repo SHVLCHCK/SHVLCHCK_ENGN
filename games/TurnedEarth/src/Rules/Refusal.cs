@@ -17,11 +17,20 @@ internal enum Refusal
     /// <summary>Whoever should do it is out.</summary>
     IsOut,
 
+    /// <summary>Whoever should do it has not come out of their hole yet.</summary>
+    IsNotHereYet,
+
     /// <summary>The other side has its turn.</summary>
     NotTheirTurn,
 
     /// <summary>Whoever should do it has already done something in this turn.</summary>
     IsFinished,
+
+    /// <summary>Whoever should do it, or whoever should have another turn, is dazed.</summary>
+    IsDazed,
+
+    /// <summary>They were pushed into a ditch, which holds them. They can only strike.</summary>
+    IsHeld,
 
     /// <summary>They have already gone in this turn.</summary>
     HasGone,
@@ -29,21 +38,72 @@ internal enum Refusal
     /// <summary>They stand there already.</summary>
     StandsThere,
 
-    /// <summary>There is no way to the place, or it takes too many steps.</summary>
+    /// <summary>There is no way to the place that their side sees, or it takes too many steps.</summary>
     OutOfReach,
 
-    /// <summary>Somebody stands there. One can go through friends, but not stop on them.</summary>
+    /// <summary>Somebody stands there. One can go through friends, but not stop on them, and nobody digs below somebody.</summary>
     PlaceIsTaken,
 
     /// <summary>Nobody strikes their own side.</summary>
     TargetIsFriend,
 
-    /// <summary>The one to strike is already out.</summary>
+    /// <summary>Whoever should be helped is out.</summary>
     TargetIsOut,
 
-    /// <summary>The one to strike is not right beside them.</summary>
+    /// <summary>Nobody of their side sees the one to strike. That is also so when they are out or have not come yet.</summary>
+    TargetIsNotSeen,
+
+    /// <summary>The one to strike, or to feed, is not right beside them.</summary>
     TargetIsNotBeside,
+
+    /// <summary>The one to strike is farther away than they can throw or charge.</summary>
+    TargetIsTooFar,
+
+    /// <summary>A charge goes only straight ahead.</summary>
+    TargetIsNotStraightAhead,
+
+    /// <summary>A wall, a tree or a heap is in the way of a throw, or somebody else in the way of a charge.</summary>
+    SomethingIsInTheWay,
+
+    /// <summary>Nobody charges or pushes to where their side sees nothing.</summary>
+    LeadsIntoTheDark,
+
+    /// <summary>Nobody charges out of a ditch.</summary>
+    StandsInDitch,
+
+    /// <summary>Nobody of the other side saw them when this turn began, so they cannot strike in it.</summary>
+    CameUnseen,
 
     /// <summary>They have not gone in this turn.</summary>
     HasNotGone,
+
+    /// <summary>Their way uncovered something, or their old place was dug up or covered.</summary>
+    CannotGoBack,
+
+    /// <summary>They cannot do such a thing.</summary>
+    CannotDoThat,
+
+    /// <summary>They have used it as often as they can in this battle.</summary>
+    NothingIsLeft,
+
+    /// <summary>They have to rest before they can do it again.</summary>
+    NeedsRest,
+
+    /// <summary>The tile is not right beside them, or it is the one that they dig up.</summary>
+    TileIsNotBeside,
+
+    /// <summary>The ground cannot be dug up, or it is a ditch already.</summary>
+    CannotBeDugUp,
+
+    /// <summary>Earth cannot be thrown there, because the ground is closed or a heap is there already.</summary>
+    CannotBeCovered,
+
+    /// <summary>Only a friend can be helped, and nobody helps themselves.</summary>
+    TargetIsNotFriend,
+
+    /// <summary>Whoever should get hearts has all of them.</summary>
+    TargetHasAllHearts,
+
+    /// <summary>Whoever should have another turn is not finished.</summary>
+    TargetIsNotFinished,
 }

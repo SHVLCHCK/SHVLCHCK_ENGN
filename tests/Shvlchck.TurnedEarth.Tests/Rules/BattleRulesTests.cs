@@ -6,7 +6,10 @@ using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
 
 namespace Shvlchck.TurnedEarth.Tests.Rules;
 
-/// <summary>One test or more for each of the rules 1 to 7 and 12 of "The rules in plain words" in Engine-Design.md.</summary>
+/// <summary>
+/// One test or more for each of the rules 1 to 7 and 12 of "The rules in plain words" in Engine-Design.md, where nothing is hidden and
+/// nobody has dug.
+/// </summary>
 public sealed class BattleRulesTests
 {
     // Everybody in these battles has the number of their place in the list of kinds.
@@ -161,7 +164,7 @@ public sealed class BattleRulesTests
     {
         Battle battle = Create("Ab", Somebody("A", strikes: 2), Somebody("b", hearts: 5));
         BattleRules rules = new(battle.Setup);
-        Assert.Equal(new BlowResult(2, 0, IsOut: false, PushedTo: null), rules.Foresee(battle, First, new GridPlace(0, 0), Second));
+        Assert.Equal(new BlowResult { HeartsFromBlow = 2 }, Blows.Foresee(battle, First, new GridPlace(0, 0), Second));
 
         rules.Do(battle, BattleCommand.Strike(First, Second));
 
@@ -210,7 +213,7 @@ public sealed class BattleRulesTests
             Somebody(drawing.Contains('C', StringComparison.Ordinal) ? "C" : "c"));
         BattleRules rules = new(battle.Setup);
 
-        Assert.Equal(new BlowResult(2, 1, IsOut: false, PushedTo: null), rules.Foresee(battle, First, new GridPlace(0, 0), Second));
+        Assert.Equal(new BlowResult { HeartsFromBlow = 2, HeartsFromPush = 1, IsPushedAgainst = true }, Blows.Foresee(battle, First, new GridPlace(0, 0), Second));
         rules.Do(battle, BattleCommand.Strike(First, Second));
 
         Assert.Equal((new GridPlace(1, 0), 2), (battle.GetPiece(Second).Place, battle.GetPiece(Second).Hearts));
@@ -221,9 +224,8 @@ public sealed class BattleRulesTests
     public void APushAgainstTheEdgeOfTheMapTakesOneMoreHeart()
     {
         Battle battle = Create("Ab", Somebody("A", pushes: true), Somebody("b", hearts: 3));
-        BattleRules rules = new(battle.Setup);
 
-        Assert.Equal(new BlowResult(2, 1, IsOut: true, PushedTo: null), rules.Foresee(battle, First, new GridPlace(0, 0), Second));
+        Assert.Equal(new BlowResult { HeartsFromBlow = 2, HeartsFromPush = 1, IsPushedAgainst = true, IsOut = true }, Blows.Foresee(battle, First, new GridPlace(0, 0), Second));
     }
 
     [Fact]
@@ -244,8 +246,8 @@ public sealed class BattleRulesTests
             Somebody("A", pushes: true),
             Somebody("b", size: 2));
 
-        Assert.Equal(new GridPlace(2, 0), new BattleRules(free.Setup).Foresee(free, First, new GridPlace(0, 0), Second).PushedTo);
-        Assert.Equal(1, new BattleRules(blocked.Setup).Foresee(blocked, First, new GridPlace(0, 0), Second).HeartsFromPush);
+        Assert.Equal(new GridPlace(2, 0), Blows.Foresee(free, First, new GridPlace(0, 0), Second).PushedTo);
+        Assert.Equal(1, Blows.Foresee(blocked, First, new GridPlace(0, 0), Second).HeartsFromPush);
     }
 
     /// <summary>The way that somebody goes before they strike can end where they stood, so their old place does not block.</summary>
@@ -260,7 +262,7 @@ public sealed class BattleRulesTests
             Somebody("A", pushes: true),
             Somebody("b"));
 
-        BlowResult fromTheLeft = new BattleRules(battle.Setup).Foresee(battle, First, new GridPlace(0, 0), Second);
+        BlowResult fromTheLeft = Blows.Foresee(battle, First, new GridPlace(0, 0), Second);
 
         Assert.Equal(new GridPlace(2, 0), fromTheLeft.PushedTo);
     }
@@ -271,7 +273,7 @@ public sealed class BattleRulesTests
     {
         Battle battle = Create("Ab.c", Somebody("A", strikes: 9, pushes: true), Somebody("b"), Somebody("c"));
         BattleRules rules = new(battle.Setup);
-        Assert.Equal(new BlowResult(5, 0, IsOut: true, PushedTo: null), rules.Foresee(battle, First, new GridPlace(0, 0), Second));
+        Assert.Equal(new BlowResult { HeartsFromBlow = 5, IsOut = true }, Blows.Foresee(battle, First, new GridPlace(0, 0), Second));
 
         rules.Do(battle, BattleCommand.Strike(First, Second));
 
@@ -281,7 +283,7 @@ public sealed class BattleRulesTests
         Assert.Equal(Refusal.IsOut, rules.Check(battle, BattleCommand.Finish(Second)));
 
         rules.Do(battle, BattleCommand.EndTurn);
-        Assert.Equal(Refusal.TargetIsOut, rules.Check(battle, BattleCommand.Strike(First, Second)));
+        Assert.Equal(Refusal.TargetIsNotSeen, rules.Check(battle, BattleCommand.Strike(First, Second)));
     }
 
     [Fact]

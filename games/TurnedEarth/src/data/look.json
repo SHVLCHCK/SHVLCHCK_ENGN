@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/look.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "picture": "art/parts.png",
   "roundPart": { "x": 4, "y": 4, "width": 120, "height": 120 },
   "squarePart": { "x": 132, "y": 4, "width": 120, "height": 120 },
@@ -17,10 +17,28 @@
     "tree": "#24452c"
   },
   "pieces": {
-    "heroine": "#ffd257",
-    "smith": "#c0723f",
-    "rat": "#a9a4ad",
-    "boar": "#8a5a4a"
+    "heroine": { "color": "#ffd257", "letters": "H" },
+    "smith": { "color": "#c0723f", "letters": "S" },
+    "rat": { "color": "#a9a4ad", "letters": "R" },
+    "beekeeper": { "color": "#f0a35e", "letters": "Be" },
+    "baker": { "color": "#f3e3c3", "letters": "Ba" },
+    "grandmother": { "color": "#c9a0dc", "letters": "G" },
+    "boar": { "color": "#8a5a4a", "letters": "Bo" },
+    "toad": { "color": "#7fa650", "letters": "T" }
+  },
+  "earth": {
+    "hiddenColor": "#12161a",
+    "rememberedShare": 0.42,
+    "size": 0.86,
+    "middleSize": 0.62,
+    "ditchEdge": "#5a4028",
+    "ditchBottom": "#24180e",
+    "heapFoot": "#6e4a2a",
+    "heapTop": "#a87642",
+    "holeEdge": "#7d6a58",
+    "holeBottom": "#0c0a0c",
+    "holeClosed": "#6e5a44",
+    "arrivalColor": "#ff7a66"
   },
   "figure": {
     "shapeSize": 0.7,
@@ -30,6 +48,9 @@
     "finishedShare": 0.45,
     "letterHeight": 0.5,
     "letterColor": "#1a1a1a",
+    "stateHeight": 0.24,
+    "stateColor": "#ffffff",
+    "stateBackColor": "#b02a3cf0",
     "heartSize": 0.1,
     "heartColor": "#ff4d5e",
     "lostHeartColor": "#00000080",
@@ -41,7 +62,10 @@
     "way": "#ffffffd0",
     "wayDotSize": 0.22,
     "target": "#ff3b3b80",
-    "push": "#ffb03b90",
+    "push": "#ffb03bd0",
+    "special": "#ffb03b80",
+    "digUp": "#ffffff70",
+    "danger": "#ff1f7a60",
     "chosen": "#ffffff",
     "pointer": "#ffe27a",
     "frameThickness": 0.07

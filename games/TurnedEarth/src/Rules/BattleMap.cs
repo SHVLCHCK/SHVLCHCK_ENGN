@@ -4,7 +4,9 @@ using Shvlchck.Games.TurnedEarth.Grid;
 
 namespace Shvlchck.Games.TurnedEarth.Rules;
 
-/// <summary>The ground of a battle. It never changes while the battle goes on.</summary>
+/// <summary>
+/// The ground of a battle. It never changes while the battle goes on. What digging makes of it is in <see cref="Battle"/>.
+/// </summary>
 internal sealed class BattleMap
 {
     private readonly GroundKind[] tiles;
@@ -57,4 +59,6 @@ internal sealed class BattleMap
 /// <param name="Key">Its name in the data files, such as <c>grass</c>.</param>
 /// <param name="Name">Its name for the player.</param>
 /// <param name="Steps">How many steps it takes to enter it, or <see cref="GridWays.Closed"/>.</param>
-internal sealed record GroundKind(string Key, string Name, int Steps);
+/// <param name="Hides">True when nobody can see or throw past it.</param>
+/// <param name="IsSoft">True when it can be dug up.</param>
+internal sealed record GroundKind(string Key, string Name, int Steps, bool Hides = false, bool IsSoft = false);

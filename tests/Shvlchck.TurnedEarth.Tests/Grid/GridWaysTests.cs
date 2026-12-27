@@ -170,11 +170,17 @@ public sealed class GridWaysTests
         Assert.Equal(ways.Reached.Length, ways.Reached.ToArray().Distinct().Count());
     }
 
-    private readonly struct TestGround(int[] costs, int columns) : IGridGround
+    /// <param name="end">The tile that ends every way, or null.</param>
+    private readonly struct TestGround(int[] costs, int columns, GridPlace? end = null) : IGridGround
     {
         public int GetSteps(GridPlace tile)
         {
             return costs[(tile.Row * columns) + tile.Column];
+        }
+
+        public bool EndsWay(GridPlace tile)
+        {
+            return tile == end;
         }
     }
 }

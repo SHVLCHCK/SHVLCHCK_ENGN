@@ -132,10 +132,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, one small battle in plain shapes, no computer opponent and no sound.
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, two small test battles in plain shapes, no computer opponent and no sound.
 - Nobody has played it by hand yet, so it is not known whether choosing with the mouse is quick enough.
 - The view cannot be made larger or smaller while playing, because the engine has no mouse wheel. `camera.json` has the size.
-- A strike cannot be taken back.
+- Both sides are led at the same computer, so whoever plays sees what each side knows, one after the other.
+- The danger that the game marks is rather too much than too little. It does not know what the raiders can see, and takes unknown ground for easy ground. It is right for the first raider who does something, and a later one can reach more when the first has cleared the way.
+- The panels at the edges can cover people and tiles. Moving the view helps.
+- A strike and everything special cannot be taken back.
 
 ## Menus
 

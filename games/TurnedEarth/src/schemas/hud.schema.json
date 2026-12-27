@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "font": {
       "description": "The font.",
@@ -108,7 +108,72 @@
       "additionalProperties": false
     },
     "somebody": {
-      "description": "The panel about whoever the player points at. {name}, {ground}, {hearts}, {mostHearts}, {steps} and {strike} are replaced.",
+      "description": "The panel about whoever the player points at. {name}, {hearts}, {mostHearts}, {steps}, {sight}, {strike}, {special} and {states} are replaced. {states} is one line for everything that is wrong with them.",
+      "type": "object",
+      "properties": {
+        "x": {
+          "description": "The left edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "y": {
+          "description": "The top edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "width": {
+          "description": "The width. A longer text goes on in the next line, and the panel becomes higher.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 10000
+        },
+        "growsUp": {
+          "description": "True when the panel grows up from its place, and not down. Then 'y' is its lower edge.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "The text.",
+          "type": "string"
+        },
+        "style": {
+          "description": "The size and color of the text.",
+          "type": "object",
+          "properties": {
+            "lineHeight": {
+              "description": "The distance from one line to the next. The letters are a bit smaller.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "color": {
+              "description": "The color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "lineHeight",
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "growsUp",
+        "text",
+        "style"
+      ],
+      "additionalProperties": false
+    },
+    "tile": {
+      "description": "The panel about the tile that the player points at. {ground} is its ground, and {more} one line for everything else.",
       "type": "object",
       "properties": {
         "x": {
@@ -390,6 +455,90 @@
           ],
           "additionalProperties": false
         },
+        "special": {
+          "description": "Begins and stops the special of the chosen one. {special} is its name.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "What it says.",
+              "type": "string"
+            },
+            "x": {
+              "description": "The left edge.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "y": {
+              "description": "The top edge.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "width": {
+              "description": "The width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "description": "The height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "text",
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "danger": {
+          "description": "Shows and hides every tile that the others in sight can strike in their next turn.",
+          "type": "object",
+          "properties": {
+            "text": {
+              "description": "What it says.",
+              "type": "string"
+            },
+            "x": {
+              "description": "The left edge.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "y": {
+              "description": "The top edge.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "width": {
+              "description": "The width.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "description": "The height.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "text",
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
         "endTurn": {
           "description": "Ends the turn of the whole side.",
           "type": "object",
@@ -480,6 +629,8 @@
       "required": [
         "takeBack",
         "finish",
+        "special",
+        "danger",
         "endTurn",
         "style",
         "color",
@@ -516,8 +667,20 @@
           "description": "A press chooses somebody. {who} is their name.",
           "type": "string"
         },
+        "watch": {
+          "description": "A press shows what somebody of the others can strike in their next turn. {whom} is their name.",
+          "type": "string"
+        },
+        "stopWatching": {
+          "description": "This is shown for {whom}, and a press hides it again.",
+          "type": "string"
+        },
         "go": {
           "description": "A press lets somebody go. {who} is their name, {steps} the steps it takes, and {mostSteps} the steps they have.",
+          "type": "string"
+        },
+        "uncovers": {
+          "description": "The way uncovers something, so that it cannot be taken back.",
           "type": "string"
         },
         "goFirst": {
@@ -528,6 +691,34 @@
           "description": "A press strikes. {who} strikes {whom} with a {strike}, which takes {hearts} of {left} hearts.",
           "type": "string"
         },
+        "runs": {
+          "description": "A charge begins farther away. {who} runs to {whom} first.",
+          "type": "string"
+        },
+        "stoppedByDitch": {
+          "description": "A ditch stops the charge. {who} is whoever charges, and {whom} whom they do not reach.",
+          "type": "string"
+        },
+        "stoppedByHeap": {
+          "description": "A heap stops the charge, and is flat afterwards.",
+          "type": "string"
+        },
+        "stoppedByWall": {
+          "description": "A wall, water or a tree stops the charge.",
+          "type": "string"
+        },
+        "together": {
+          "description": "Another one of the same kind is beside whoever is struck. {more} of the hearts are for that.",
+          "type": "string"
+        },
+        "wasDazed": {
+          "description": "Whoever is struck is dazed. {whom} is their name, and {more} of the hearts are for that.",
+          "type": "string"
+        },
+        "slowed": {
+          "description": "Whoever is struck has fewer steps in their next turn. {whom} is their name, and {steps} how many fewer.",
+          "type": "string"
+        },
         "out": {
           "description": "Whoever is struck is out. {whom} is their name.",
           "type": "string"
@@ -536,8 +727,60 @@
           "description": "Whoever is struck is pushed one tile. {whom} is their name.",
           "type": "string"
         },
+        "pushedIntoDitch": {
+          "description": "Whoever is struck is pushed into a ditch. {whom} is their name.",
+          "type": "string"
+        },
         "pushedAgainst": {
           "description": "Whoever is struck is pushed against something. {whom} is their name, and {more} of the hearts are for that.",
+          "type": "string"
+        },
+        "chooseDig": {
+          "description": "The chosen one can dig, and the player has to choose the tile. {who} is their name.",
+          "type": "string"
+        },
+        "chooseOnto": {
+          "description": "The tile to dig up is chosen, and the player has to choose where the earth goes. {who} is the name of whoever digs.",
+          "type": "string"
+        },
+        "chooseFriend": {
+          "description": "The player has to choose a friend for a special. {who} is the chosen one, and {special} the special.",
+          "type": "string"
+        },
+        "nothingForSpecial": {
+          "description": "There is nothing to use the special on. {who} is the chosen one, and {special} the special.",
+          "type": "string"
+        },
+        "digHere": {
+          "description": "A press chooses the tile to dig up.",
+          "type": "string"
+        },
+        "dig": {
+          "description": "A press digs. {who} digs up a tile that becomes {dug}, and throws the earth on one that becomes {covered}.",
+          "type": "string"
+        },
+        "ditch": {
+          "description": "What digging makes of a tile: a ditch.",
+          "type": "string"
+        },
+        "level": {
+          "description": "What digging makes of a tile: level ground.",
+          "type": "string"
+        },
+        "heap": {
+          "description": "What digging makes of a tile: a heap.",
+          "type": "string"
+        },
+        "closesHole": {
+          "description": "The earth closes a hole.",
+          "type": "string"
+        },
+        "feed": {
+          "description": "A press gives hearts back. {who} gives {whom} {hearts} hearts with the {special}.",
+          "type": "string"
+        },
+        "whistle": {
+          "description": "A press gives another turn. {who} gives it to {whom}.",
           "type": "string"
         },
         "confirm": {
@@ -547,6 +790,110 @@
         "confirmEndOfTurn": {
           "description": "The end of the turn waits for a second press. {count} is how many could still do something.",
           "type": "string"
+        },
+        "states": {
+          "description": "What the panels say about tiles and about what is wrong with somebody.",
+          "type": "object",
+          "properties": {
+            "noSpecial": {
+              "description": "What {special} is when somebody has none, or when nobody is chosen.",
+              "type": "string"
+            },
+            "specialWithUses": {
+              "description": "A special that can be used only a few times. {special} is its name, and {uses} how often it can still be used.",
+              "type": "string"
+            },
+            "specialLater": {
+              "description": "A special that needs rest. {special} is its name, and {round} the round in which it can be used again.",
+              "type": "string"
+            },
+            "dazed": {
+              "description": "Somebody is dazed.",
+              "type": "string"
+            },
+            "dazedShort": {
+              "description": "The same in one word, which stands over their figure.",
+              "type": "string"
+            },
+            "held": {
+              "description": "A ditch holds somebody.",
+              "type": "string"
+            },
+            "heldShort": {
+              "description": "The same in one word, which stands over their figure.",
+              "type": "string"
+            },
+            "slowed": {
+              "description": "Somebody has fewer steps. {steps} is how many fewer.",
+              "type": "string"
+            },
+            "slowedShort": {
+              "description": "The same in one word, which stands over their figure.",
+              "type": "string"
+            },
+            "cameUnseen": {
+              "description": "Nobody of the others saw them when their turn began, so they cannot strike.",
+              "type": "string"
+            },
+            "cameUnseenShort": {
+              "description": "The same in one word, which stands over their figure.",
+              "type": "string"
+            },
+            "hidden": {
+              "description": "Nobody of the side has ever seen the tile.",
+              "type": "string"
+            },
+            "remembered": {
+              "description": "Somebody has seen the tile, but nobody sees it now.",
+              "type": "string"
+            },
+            "inDitch": {
+              "description": "The tile is a ditch.",
+              "type": "string"
+            },
+            "onHeap": {
+              "description": "The tile is a heap. {steps} is how many steps it takes to climb it.",
+              "type": "string"
+            },
+            "openHole": {
+              "description": "The tile has a hole that raiders can come out of.",
+              "type": "string"
+            },
+            "closedHole": {
+              "description": "The tile has a hole that is closed.",
+              "type": "string"
+            },
+            "comesNext": {
+              "description": "Somebody comes out of the hole in the next round. {name} is their name.",
+              "type": "string"
+            },
+            "inDanger": {
+              "description": "The others can strike somebody on this tile in their next turn.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "noSpecial",
+            "specialWithUses",
+            "specialLater",
+            "dazed",
+            "dazedShort",
+            "held",
+            "heldShort",
+            "slowed",
+            "slowedShort",
+            "cameUnseen",
+            "cameUnseenShort",
+            "hidden",
+            "remembered",
+            "inDitch",
+            "onHeap",
+            "openHole",
+            "closedHole",
+            "comesNext",
+            "inDanger"
+          ],
+          "additionalProperties": false
         },
         "dataWasReadAgain": {
           "description": "The key that reads the data files again has worked.",
@@ -570,14 +917,38 @@
         "chooseTile",
         "nothingLeft",
         "choose",
+        "watch",
+        "stopWatching",
         "go",
+        "uncovers",
         "goFirst",
         "strike",
+        "runs",
+        "stoppedByDitch",
+        "stoppedByHeap",
+        "stoppedByWall",
+        "together",
+        "wasDazed",
+        "slowed",
         "out",
         "pushed",
+        "pushedIntoDitch",
         "pushedAgainst",
+        "chooseDig",
+        "chooseOnto",
+        "chooseFriend",
+        "nothingForSpecial",
+        "digHere",
+        "dig",
+        "ditch",
+        "level",
+        "heap",
+        "closesHole",
+        "feed",
+        "whistle",
         "confirm",
         "confirmEndOfTurn",
+        "states",
         "dataWasReadAgain",
         "battleBeganAgain",
         "noticeSeconds"
@@ -594,6 +965,7 @@
     "panelMargin",
     "turn",
     "somebody",
+    "tile",
     "offer",
     "notice",
     "buttons",
