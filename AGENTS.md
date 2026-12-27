@@ -39,8 +39,8 @@ Keep a record of what we do for each version in `docs/dev/makingof/`, one file p
 
 For every task, step or prompt that another AI model will work on, and for the agents that you start:
 
-- **Model:** start from Claude Sonnet 5.6. Use Claude Opus 5.6 whenever there is a reason or a benefit, and do not shy away from it. Use Claude Haiku 5.5 when Sonnet and Opus are obviously too much, such as for a typo or a new version number.
-- **Effort:** start from low. Use medium or high whenever there is a reason or a benefit, and without hesitation. Ask the user before you go above high.
+- **Model:** start from Claude Sonnet 5.6. Use Claude Opus 5.6 whenever there is a reason or a benefit. Use Claude Haiku 5.5 when Sonnet and Opus are obviously too much, such as for a typo or a new version number.
+- **Effort:** start from low. Use medium or high whenever there is a reason or a benefit. Ask the user before you go above high.
 - Good reasons are a format or public name that others will rely on, something new in the engine, work that touches many parts, and results that are hard to check. Saving effort is never worth doing the work again.
 - Say in a few words why you chose the model and the effort, also when you did not choose Opus or high.
 
@@ -95,6 +95,8 @@ Read this master file first, then the relevant specialist before acting. Special
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |
 | Exporting games: single-file builds, data packs, signing, Windows and Apple Silicon | [SHVLCHCK-Export.agent.md](.github/agents/SHVLCHCK-Export.agent.md) |
+| Documentation-only work next to the engine's steps, now done by ChatGPT. Work on the engine, its documents included, does not follow this one | [SHVLCHCK-Documentation.agent.md](.github/agents/SHVLCHCK-Documentation.agent.md) |
+| Code reviews by another model such as ChatGPT, which reports and changes nothing. Work on the engine does not follow this one | [SHVLCHCK-CodeReview.agent.md](.github/agents/SHVLCHCK-CodeReview.agent.md) |
 | Write tests, diagnose failures, debug | [Dotnet-CSharp-TestsAndDebugging.agent.md](.github/agents/Dotnet-CSharp-TestsAndDebugging.agent.md) |
 | Whitespace, formatting and style-only work | [Dotnet-CSharp-CodeFormatting.agent.md](.github/agents/Dotnet-CSharp-CodeFormatting.agent.md) |
 | Add or update C# XML comments | [Dotnet-CSharp-XmlDocumentation.agent.md](.github/agents/Dotnet-CSharp-XmlDocumentation.agent.md) |
