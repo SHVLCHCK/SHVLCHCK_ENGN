@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.DeepSett.Talking;
 
 /// <summary>

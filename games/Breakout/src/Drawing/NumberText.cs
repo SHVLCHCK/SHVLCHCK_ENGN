@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Breakout.Drawing;
 
 /// <summary>A text with a number in it. It is only put together again when the number changes, so drawing makes no garbage.</summary>

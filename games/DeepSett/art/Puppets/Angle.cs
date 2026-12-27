@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.DeepSett.Art.Puppets;
 
 /// <summary>Calculates with angles in degrees, as they are in the files.</summary>

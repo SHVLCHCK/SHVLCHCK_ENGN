@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>A number that goes to a goal softly: it speeds up, slows down, and never swings past a goal that stands still.</summary>

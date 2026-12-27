@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.DeepSett.Art.Files;
 
 namespace Shvlchck.Games.DeepSett.Art.Puppets;

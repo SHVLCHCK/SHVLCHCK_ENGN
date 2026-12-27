@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>One command for the graphics card: many sprites that share a texture, or one mesh.</summary>

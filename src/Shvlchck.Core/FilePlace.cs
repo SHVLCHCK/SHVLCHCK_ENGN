@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core;
 
 /// <summary>A place in a text file, for telling a person where a mistake is. Both numbers begin at 1, as in a text editor.</summary>

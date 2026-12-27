@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Animation;
 
 /// <summary>One animation of an <see cref="AnimationSheet"/>: which frames it shows, and when.</summary>

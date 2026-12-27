@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Input;
 
 /// <summary>Finds the files that a recording or a script drags onto the window. Both hold only the path, and not the contents.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Engine;
 
 /// <summary>What a game returns to the shell. The commands in tools/Shvlchck.Cli use the same numbers.</summary>

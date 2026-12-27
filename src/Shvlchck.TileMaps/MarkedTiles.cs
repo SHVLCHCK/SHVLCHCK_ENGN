@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.TileMaps;
 
 /// <summary>All tiles of a map that have one of some marks, for looking up single ones quickly while the game runs.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.Shaders;
 
 /// <summary>Shaders could not be converted, with a message that is ready to show to the user.</summary>

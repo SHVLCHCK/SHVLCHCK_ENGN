@@ -2,7 +2,7 @@
   Copilot Instructions
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261226
 -->
 
 ## Repository rules
@@ -10,6 +10,8 @@
 `.github/development/` and everything under it is off-limits. Do not read, list, search, create, edit, move, rename or delete anything there unless the user explicitly gives permission for the current task.
 
 Read [AGENTS.md](../AGENTS.md) at the repository root before planning, writing or reviewing code. It holds the shared rules and lists the specialist file for each kind of task.
+
+C# files begin with two date lines. Keep them up to date as [Date lines in C# files](../AGENTS.md#date-lines-in-c-files) says.
 
 ## Commit messages
 

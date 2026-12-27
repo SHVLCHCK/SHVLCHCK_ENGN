@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Engine;
 
 /// <summary>A sound that a game started while it ran without a window. <see cref="HeadlessGame{TGame}.PlayedSounds"/> lists them.</summary>

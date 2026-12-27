@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>A rectangle of pixels on a texture, measured from the texture's top left corner.</summary>

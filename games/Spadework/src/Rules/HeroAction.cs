@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Rules;
 
 /// <summary>What the hero does while the player cannot steer her.</summary>

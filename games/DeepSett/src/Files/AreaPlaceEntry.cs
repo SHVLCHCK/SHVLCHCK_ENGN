@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Walking;
 

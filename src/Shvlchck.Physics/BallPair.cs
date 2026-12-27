@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Physics;
 
 /// <summary>Two balls that touch, or can meet in this small move. What the one gives, the other one loses.</summary>

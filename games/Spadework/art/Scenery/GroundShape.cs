@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Art.Scenery;
 
 /// <summary>The upper side of a tile. A test compares it with the ground that holds the hero.</summary>

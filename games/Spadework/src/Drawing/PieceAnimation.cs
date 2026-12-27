@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Drawing;
 
 /// <summary>The names of the animations of everything in a level that is neither ground nor alive.</summary>

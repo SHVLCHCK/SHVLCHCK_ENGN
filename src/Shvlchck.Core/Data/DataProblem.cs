@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>One mistake in a game's data.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.Tests;
 
 /// <summary>Remembers all files of a folder, to show later that not one was added, changed or removed.</summary>

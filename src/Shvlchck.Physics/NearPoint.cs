@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Physics;
 
 /// <summary>A place on a surface that a ball touches, or can reach in its next move.</summary>

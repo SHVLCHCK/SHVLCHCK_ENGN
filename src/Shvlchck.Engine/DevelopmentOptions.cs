@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Diagnostics.CodeAnalysis;
 
 namespace Shvlchck.Engine;

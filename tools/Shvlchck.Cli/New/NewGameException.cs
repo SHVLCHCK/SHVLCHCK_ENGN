@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.New;
 
 /// <summary>A new game cannot be made. The message says why.</summary>

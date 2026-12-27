@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Shvlchck.Platform.Sdl3;

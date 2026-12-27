@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.DeepSett.Art.Puppets;
 
 /// <summary>How the person stands in one picture.</summary>

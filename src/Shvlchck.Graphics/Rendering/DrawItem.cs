@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What a <see cref="DrawItem"/> or a <see cref="DrawBatch"/> draws.</summary>

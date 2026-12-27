@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Physics;
 
 /// <summary>What one ball does in one small move. It is used again for every move, so that nothing has to be made anew.</summary>

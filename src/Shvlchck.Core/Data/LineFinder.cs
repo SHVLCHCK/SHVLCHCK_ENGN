@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>Turns a place in a file into a line number.</summary>

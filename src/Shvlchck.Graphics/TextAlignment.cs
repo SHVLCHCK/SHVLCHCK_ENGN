@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>Which part of each line of a <see cref="Text"/> is at the text's position.</summary>

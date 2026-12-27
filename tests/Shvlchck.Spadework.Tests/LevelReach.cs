@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Platforming;

@@ -6,7 +6,7 @@ description: Adds or updates C# XML documentation comments, for public and prote
   C# XML Documentation Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261226
 -->
 
 # C# XML Documentation Agent
@@ -16,6 +16,8 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 ## Role and scope
 
 Add or update XML documentation comments only; preserve all other code, formatting, indentation and naming.
+
+The one change outside the comments is the date line for comments at the top of each file whose comments you changed. Update it as [Date lines in C# files](../../AGENTS.md#date-lines-in-c-files) says, and leave the date line for code as it is.
 
 ## Scope
 

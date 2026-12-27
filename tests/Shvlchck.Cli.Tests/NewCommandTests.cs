@@ -1,3 +1,6 @@
+// 261226_code
+// 261226_documentation
+using System.Globalization;
 using System.Xml.Linq;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.New;
@@ -160,6 +163,24 @@ public sealed class NewCommandTests : IDisposable
         Assert.Contains(expected, errors.ToString());
         Assert.Equal([folder.PathTo("games", "Starter")], Directory.GetDirectories(folder.PathTo("games")));
         Assert.Equal(Solution, File.ReadAllText(folder.PathTo("Shvlchck.slnx")));
+    }
+
+    [Fact]
+    public void TheCSharpFilesOfTheNewGameAreDatedToday()
+    {
+        string dayBefore = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+
+        Run("SpaceRocks");
+
+        string dayAfter = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+        string[] files = Directory.GetFiles(folder.PathTo("games", "SpaceRocks"), "*.cs", SearchOption.AllDirectories);
+        Assert.NotEmpty(files);
+        Assert.All(files, file =>
+        {
+            string[] lines = File.ReadAllLines(file);
+            Assert.Contains(lines[0], new[] { $"// {dayBefore}_code", $"// {dayAfter}_code" });
+            Assert.Contains(lines[1], new[] { $"// {dayBefore}_documentation", $"// {dayAfter}_documentation" });
+        });
     }
 
     [Fact]

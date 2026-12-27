@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.Jukebox.Art;
 
 // The picture belongs in the game's data folder, which is beside the folder of this program.

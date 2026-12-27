@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.DeepSett.Art.Puppets;
 
 /// <summary>A side to which the person looks in the picture. They follow each other around: down, right, up and left.</summary>

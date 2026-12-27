@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.PixelArt;
 
 /// <summary>What every movement has, whether a person or a small figure moves.</summary>

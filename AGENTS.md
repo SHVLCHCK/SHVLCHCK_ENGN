@@ -2,7 +2,7 @@
   .NET / C# Agent Instructions
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261226
 -->
 
 # .NET / C# Agent Instructions
@@ -61,6 +61,22 @@ These apply to all code in this repository, including the engine, its tools, gam
 - **Keep code clean and readable.** Write methods that do one thing, and choose the plain solution over the clever one.
 - **Use descriptive names** for classes, methods, variables and everything else that has a name. A name says what the thing is or does without the reader having to look elsewhere.
 - **Always use braces.** Put `{ }` around the body of every `if`, `else`, `for`, `foreach`, `while`, `do`, `using` and `lock` statement, even when the body is one line. `else if` and `using` declarations need no extra braces. `.editorconfig` has the matching setting.
+
+## Date lines in C# files
+
+Every C# file we wrote begins with two lines, each with a date as YYMMDD:
+
+```csharp
+// 261226_code
+// 261226_documentation
+```
+
+- `_code` is the date of the last change to the code. `_documentation` is the date of the last change to the comments, XML documentation comments included.
+- Update only the line that applies: `_code` for a change to the code, `_documentation` for a change to the comments, and both when you change both. Code is everything that is not a comment, so formatting counts as code. Changing these two lines counts as neither.
+- A new file gets both lines, with the day it is made.
+- The date is the local date on the user's computer, not UTC.
+- The lines are the first two of the file, above the `using` lines and any other comment.
+- This covers every `.cs` file in `src`, `games`, `tools` and `tests`, also one without a class, such as `Program.cs` or a file with only an enum. It does not cover `bin`, `obj`, generated files or files from another project.
 
 ## Route the task
 

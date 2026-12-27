@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Art.Puppets;
 
 /// <summary>How the puppet stands in one picture.</summary>

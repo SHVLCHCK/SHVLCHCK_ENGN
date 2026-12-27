@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.DeepSett.Tests.Fighting;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Drawing;

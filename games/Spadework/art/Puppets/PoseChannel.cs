@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Art.Puppets;
 
 /// <summary>Every number that a pose consists of. Each one moves from key pose to key pose on its own.</summary>

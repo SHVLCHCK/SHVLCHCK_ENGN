@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Physics;
 
 /// <summary>A box whose sides are parallel to the axes of the world. It quickly tells what is too far away to matter.</summary>

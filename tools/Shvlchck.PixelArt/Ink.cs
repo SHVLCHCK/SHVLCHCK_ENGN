@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.PixelArt;
 
 /// <summary>What a pixel is made of. It gets its color last, so every picture has only the colors of the file.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>Replaces files so that the old one stays whole until the new one is complete.</summary>

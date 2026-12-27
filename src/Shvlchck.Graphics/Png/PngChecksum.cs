@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics.Png;
 
 /// <summary>The CRC-32 checksum that ends every part of a PNG file.</summary>

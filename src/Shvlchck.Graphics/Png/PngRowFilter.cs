@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics.Png;
 
 /// <summary>Turns the rows of a PNG file back into their real values.</summary>

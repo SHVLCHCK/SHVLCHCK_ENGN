@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core;
 
 /// <summary>The contents of <c>input.json</c>, which says how a player controls the game.</summary>

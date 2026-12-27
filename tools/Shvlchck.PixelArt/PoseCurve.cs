@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.PixelArt;
 
 /// <summary>A value of a key pose.</summary>

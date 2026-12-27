@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>A texture with one or more sprites on it, and the scale at which they are drawn.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.DeepSett.Tests;
@@ -21,11 +23,11 @@ internal sealed class TemporaryDataFolder : IDisposable
 
     public GameData Data { get; private set; }
 
-    /// <summary>Replaces a text in a file. It must be there exactly once.</summary>
+    /// <summary>Replaces a text in a file. It must be there exactly once. Lines end with \n, also in a CRLF checkout.</summary>
     public void Change(string fileName, string oldText, string newText)
     {
         string path = Path.Combine(folder, fileName);
-        string content = File.ReadAllText(path);
+        string content = File.ReadAllText(path).ReplaceLineEndings("\n");
         Assert.Equal(2, content.Split(oldText).Length);
         File.WriteAllText(path, content.Replace(oldText, newText));
     }

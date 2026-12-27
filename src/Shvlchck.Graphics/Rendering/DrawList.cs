@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;

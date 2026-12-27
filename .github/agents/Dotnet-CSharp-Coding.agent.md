@@ -6,7 +6,7 @@ description: Implements C# features and fixes, and reviews C# code.
   .NET/C# Code Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261226
 -->
 
 # C# / .NET Coding Agent
@@ -37,6 +37,8 @@ Implement authorized features and fixes or review existing code.  Use the planni
 2. Check sibling methods for the same defect without automatically expanding scope.
 3. Implement the change; handle expected failures and edge cases.
 4. Write or update tests for the changed behavior, following the Tests and Debugging guidance. The code rules in `AGENTS.md` require them.
+
+The first two lines of a C# file are dates. Update them in every file you change, and give a new file both, as [Date lines in C# files](../../AGENTS.md#date-lines-in-c-files) says.
 
 ## Code review mode
 

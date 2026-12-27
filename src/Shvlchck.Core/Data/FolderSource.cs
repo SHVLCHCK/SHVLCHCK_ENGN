@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>Reads data straight from a folder, which is how a game runs while it is being made.</summary>

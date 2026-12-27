@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.Spadework.Art.Files;
 
 namespace Shvlchck.Games.Spadework.Art.Figures;

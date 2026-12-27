@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>The error codes for data. docs/TROUBLESHOOTING.md explains each one.</summary>

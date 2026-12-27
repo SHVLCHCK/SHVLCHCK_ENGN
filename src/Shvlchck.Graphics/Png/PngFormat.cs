@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics.Png;
 
 /// <summary>Facts about PNG files that reading and writing share.</summary>

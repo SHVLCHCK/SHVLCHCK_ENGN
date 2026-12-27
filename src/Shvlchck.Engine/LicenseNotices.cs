@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Reflection;
 using Shvlchck.Platform;
 

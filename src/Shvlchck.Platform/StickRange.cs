@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Platform;
 
 /// <summary>Says how strong a movement of a stick or trigger is.</summary>

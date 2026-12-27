@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.Tests;
 
 /// <summary>A new, empty folder that is deleted after the test.</summary>

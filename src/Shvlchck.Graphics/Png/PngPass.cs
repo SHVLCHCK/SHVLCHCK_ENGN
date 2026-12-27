@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics.Png;
 
 /// <summary>One of the smaller pictures that an interlaced PNG is split into. An ordinary PNG has a single pass.</summary>

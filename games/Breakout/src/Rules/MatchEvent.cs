@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Breakout.Rules;
 
 /// <summary>What can happen in a step that a player should hear.</summary>

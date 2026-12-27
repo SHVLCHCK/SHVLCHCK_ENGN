@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.DeepSett.Drawing;
 
 /// <summary>Which edges a quarter of a tile has. The art program draws a pattern for each, in this order.</summary>

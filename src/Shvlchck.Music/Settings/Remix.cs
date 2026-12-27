@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Music.Settings;
 
 /// <summary>Variants of a song, which can be combined.</summary>

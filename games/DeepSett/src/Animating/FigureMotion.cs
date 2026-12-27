@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.DeepSett.Animating;
 
 /// <summary>The movements of the enemies, the villagers and the honeyguide. Each animation is named after one of them and a side.</summary>

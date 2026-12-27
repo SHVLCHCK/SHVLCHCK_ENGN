@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.DeepSett.Fighting;
 
 namespace Shvlchck.Games.DeepSett.Animating;

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.DeepSett.Talking;
 
 namespace Shvlchck.DeepSett.Tests.Talking;

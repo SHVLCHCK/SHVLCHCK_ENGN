@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.DeepSett;
 
 /// <summary>A short text for whoever changes the data files, in the place of the help.</summary>

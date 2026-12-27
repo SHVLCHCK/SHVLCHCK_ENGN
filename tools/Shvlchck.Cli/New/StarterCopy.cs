@@ -1,3 +1,6 @@
+// 261226_code
+// 261226_documentation
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -37,6 +40,7 @@ internal static partial class StarterCopy
     }
 
     /// <summary>Copies a folder with everything in it, except what a build or an export made.</summary>
+    /// <remarks>The copies of C# files are new files, so both of their date lines get today's date.</remarks>
     /// <param name="source">The full path of the folder to copy.</param>
     /// <param name="target">The full path of the new folder.</param>
     /// <param name="name">The name of the new game.</param>
@@ -66,7 +70,8 @@ internal static partial class StarterCopy
             if (TextExtensions.Contains(Path.GetExtension(sourcePath)))
             {
                 string text = File.ReadAllText(sourcePath);
-                File.WriteAllText(targetPath, ReplaceName(adapt?.Invoke(sourcePath, text) ?? text, name));
+                string newText = ReplaceName(adapt?.Invoke(sourcePath, text) ?? text, name);
+                File.WriteAllText(targetPath, Path.GetExtension(sourcePath) == ".cs" ? DateToday(newText) : newText);
             }
             else
             {
@@ -88,10 +93,20 @@ internal static partial class StarterCopy
             .ToString();
     }
 
+    /// <summary>Writes today's local date in the two date lines that a C# file begins with.</summary>
+    private static string DateToday(string code)
+    {
+        string today = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+        return DateLines().Replace(code, $"// {today}_code${{newline}}// {today}_documentation");
+    }
+
     private static string ReplaceCartridge(string path, string text)
     {
         return Path.GetExtension(path) == ".md" ? CartridgeAtTheTop().Replace(text, $"# {StarterName}") : text;
     }
+
+    [GeneratedRegex(@"\A// \d{6}_code(?<newline>\r?\n)// \d{6}_documentation")]
+    private static partial Regex DateLines();
 
     /// <summary>The centered block with the picture, but only when a page begins with it.</summary>
     [GeneratedRegex(@"\A<div align=""center"">.*?</div>", RegexOptions.Singleline)]
