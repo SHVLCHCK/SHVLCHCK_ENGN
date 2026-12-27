@@ -39,6 +39,7 @@
     <Project Path="games/DeepSett/src/DeepSett.csproj" />
     <Project Path="games/Roadworks/src/Roadworks.csproj" />
     <Project Path="games/Roadworks/art/Roadworks.Art.csproj" />
+    <Project Path="games/TurnedEarth/src/TurnedEarth.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Shvlchck.Animation.Tests/Shvlchck.Animation.Tests.csproj" />
@@ -68,5 +69,6 @@
     <Project Path="tests/Shvlchck.Travel.Tests/Shvlchck.Travel.Tests.csproj" />
     <Project Path="tests/Shvlchck.DeepSett.Tests/Shvlchck.DeepSett.Tests.csproj" />
     <Project Path="tests/Shvlchck.Roadworks.Tests/Shvlchck.Roadworks.Tests.csproj" />
+    <Project Path="tests/Shvlchck.TurnedEarth.Tests/Shvlchck.TurnedEarth.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,5 @@
+{
+  "$schema": "../schemas/battles.schema.json",
+  "formatVersion": 1,
+  "first": "battles/test-map.json"
+}

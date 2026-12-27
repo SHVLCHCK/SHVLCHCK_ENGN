@@ -21,6 +21,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Data and player files](#data-and-player-files) |
 | [Roadworks](#roadworks) |
 | [Cars and roads](#cars-and-roads) |
+| [Turned Earth](#turned-earth) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -91,7 +92,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
-- The engine only tells a game that its window lost focus, and the game has to pause itself. Fixin', Paddle Duel, Marble Run, Spadework, Deep Sett and the Starter game do, and so do games made with `new`.
+- The engine only tells a game that its window lost focus, and the game has to pause itself. Fixin', Paddle Duel, Marble Run, Spadework, Deep Sett, Turned Earth and the Starter game do, and so do games made with `new`.
 - On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.
 
 ## Data and player files
@@ -128,6 +129,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Wheels stand only on ground that never moves, and not on platforms or other cars.
 - A road always goes around once. It has no crossings, bridges, forks or loose ends, and its corners do not lean.
 - The camera behind a car looks for walls, but not for other cars, so one can be in the way.
+
+## Turned Earth
+
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, one small battle in plain shapes, no computer opponent and no sound.
+- Nobody has played it by hand yet, so it is not known whether choosing with the mouse is quick enough.
+- The view cannot be made larger or smaller while playing, because the engine has no mouse wheel. `camera.json` has the size.
+- A strike cannot be taken back.
 
 ## Menus
 

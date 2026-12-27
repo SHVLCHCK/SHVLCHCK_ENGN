@@ -1,0 +1,14 @@
+{
+  "$schema": "../schemas/ground.schema.json",
+  "formatVersion": 1,
+  "grounds": {
+    "road": { "name": "road", "steps": 1 },
+    "floor": { "name": "floor", "steps": 1 },
+    "grass": { "name": "grass", "steps": 1 },
+    "field": { "name": "field", "steps": 2 },
+    "rough": { "name": "rough ground", "steps": 2 },
+    "water": { "name": "water" },
+    "wall": { "name": "wall" },
+    "tree": { "name": "tree" }
+  }
+}

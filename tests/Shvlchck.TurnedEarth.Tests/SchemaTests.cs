@@ -1,0 +1,25 @@
+// 261227_code
+// 261227_documentation
+using Shvlchck.Games.TurnedEarth.Files;
+using Shvlchck.Tests.Shared;
+
+namespace Shvlchck.TurnedEarth.Tests;
+
+public sealed class SchemaTests
+{
+    /// <summary>When a record of a data file changes, this fails and says how to save its schema again.</summary>
+    [Fact]
+    public void TheSavedSchemasAreCurrent()
+    {
+        SavedSchema.AssertAreCurrent(
+            (BattleFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/battle.schema.json"),
+            (BattlesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/battles.schema.json"),
+            (CameraFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/camera.schema.json"),
+            (GroundFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/ground.schema.json"),
+            (HudFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/hud.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/look.schema.json"),
+            (MenusFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/menus.schema.json"),
+            (PiecesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pieces.schema.json"),
+            (PointingFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/pointing.schema.json"));
+    }
+}

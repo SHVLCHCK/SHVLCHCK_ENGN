@@ -1,0 +1,23 @@
+{
+  "$schema": "../schemas/pieces.schema.json",
+  "formatVersion": 1,
+  "heartsForPushAgainst": 1,
+  "pieces": {
+    "heroine": {
+      "name": "Heroine", "size": 1, "hearts": 5, "steps": 4,
+      "strike": { "name": "shovel", "hearts": 2, "pushes": false }
+    },
+    "smith": {
+      "name": "Smith", "size": 1, "hearts": 6, "steps": 3,
+      "strike": { "name": "hammer", "hearts": 2, "pushes": true }
+    },
+    "rat": {
+      "name": "Rat", "size": 1, "hearts": 2, "steps": 5,
+      "strike": { "name": "bite", "hearts": 1, "pushes": false }
+    },
+    "boar": {
+      "name": "Boar", "size": 1, "hearts": 5, "steps": 3,
+      "strike": { "name": "tusks", "hearts": 2, "pushes": true }
+    }
+  }
+}

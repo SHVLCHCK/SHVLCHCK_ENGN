@@ -69,12 +69,27 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 51 | [Menus and sounds](../games/Roadworks/docs/manual.md) for the racing game: a title, car colors, results, best race times, a map, a speed dial, and engines that can be heard |
 | 52 | [Music](../games/Roadworks/docs/manual.md#music) for the racing game that follows the menus, the race and the last lap |
 | 53 | [Roadworks](../games/Roadworks/docs/manual.md) as a download, and [parts for games with cars](man/README.md#cars-and-roads) that any game can use: cars, a camera behind them, and roads from a few points |
+| 54 | A small battle on a grid in which one person [leads both sides](../games/TurnedEarth/docs/manual.md) with the mouse, the first part of the strategy game below |
 
 All of it was made and tried on Windows.
 
-## Next
+## Next: a strategy game
 
-All steps of the plan so far are done. The engine design [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+The next game is Turned Earth, a small turn-based strategy game in the world of Deep Sett. The heroine leads a handful of villagers across a grid map, digs ditches and throws up heaps, and the giant honey badger comes back with others.
+
+| Step | What it will give |
+|---|---|
+| 55 | Ditches, heaps, special actions and hidden areas |
+| 56 | A computer opponent that plans ahead |
+| 57 | A program that plays thousands of battles and says how fair they are |
+| 58 | The badger |
+| 59 | Three battles to win, on three levels of difficulty |
+| 60 | Pixel art |
+| 61 | The story, menus and sounds |
+| 62 | Music |
+| 63 | A download, and more parts that any game can use |
+
+[The engine design](dev/Engine-Design.md#the-strategy-game) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 ## To revisit
 

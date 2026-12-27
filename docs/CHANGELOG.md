@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.4.6.
+This covers versions 26.12.0.1 to 26.12.5.0.
 
 | Version | What it brought |
 |---|---|
+| 26.12.5.0 | The start of Turned Earth, an unfinished turn-based strategy game: one battle in plain shapes, in which one person leads both sides with the mouse, the keyboard or a gamepad |
 | 26.12.4.6 | Roadworks is finished and has a download and an icon. The engine has libraries for cars, a camera that follows a car, and roads and land built from a few points |
 | 26.12.4.5 | Roadworks, still unfinished, has music: a song with its own state for the menus, the race and the last lap, and short tunes for a new best lap and the finish. The settings have a volume for it |
 | 26.12.4.4 | Roadworks, still unfinished, has a title, menus, six car colors, results, best race times, a map of the track and a speed dial. It has sounds: engines that follow speed and gear, sliding tires, hits, the other cars, the countdown and the finish |
@@ -61,6 +62,7 @@ This covers versions 26.12.0.1 to 26.12.4.6.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
 - Deep Sett is a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks, music that changes with the place and in a fight, a screen at its end, and a download.
 - Roadworks is an unfinished 3D racing game. So far a car with springs, tires, gears and steering races against three computer drivers, or drives alone against the clock, on three plain tracks: an easy one, a hilly one and one through a town. Checkpoints stop shortcuts, and the best lap on each track is kept. There is also a test area with hills, a banked curve, a ramp, walls and rough ground. All of its numbers and tracks can be changed while it runs.
+- Turned Earth is an unfinished turn-based strategy game. So far two villagers and two raiders go and strike on a grid of tiles in plain shapes, and one person leads both sides. The game shows exactly what each blow will do, and a way can be taken back.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

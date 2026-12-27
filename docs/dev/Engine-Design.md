@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 53 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 54 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 build. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle.
 
 | CONTENTS |
 |---|
@@ -21,6 +21,7 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [The platformer](#the-platformer) |
 | [The honey badger RPG](#the-honey-badger-rpg) |
 | [The racing game](#the-racing-game) |
+| [The strategy game](#the-strategy-game) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -80,6 +81,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | The platformer's animated sprites, tile maps, 2D collisions and camera move into the engine when the game is finished | Done, step 33 | Later 2D games will use them |
 | A top-down RPG, Deep Sett, comes after the platformer | Decided | csb chose it. It needs saving in the middle of a game, conversations and scrolling lists, which other games can use later |
 | A 3D racing game, Roadworks, comes after Deep Sett | Decided on 2026-12-26 | csb chose it. It has three courses of our own, no real map data for now and no split screen. On the same day csb agreed to start [the rest of its plan](#the-racing-game), which Claude proposed |
+| A small turn-based strategy game, Turned Earth, comes after Roadworks | Decided on 2026-12-26 | csb agreed to [its plan](#the-strategy-game), with the giant honey badger as the enemy and without any chance. Card, board and strategy games can use its computer opponent later. On 2026-12-27 csb said to start |
 | Games can also be made outside the engine's folder | Done, step 38b | Other people and other AI models can then use the engine without changing it |
 | Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
 
@@ -2490,6 +2492,308 @@ Left out of this game by csb on 2026-12-26. Kept here so that it does not have t
 
 ***
 
+## The strategy game
+
+The seventh game, planned on 2026-12-26. It comes after Roadworks, and steps 54 to 63 build it. On 2026-12-27 csb said to start. Since step 54 [one person can play both sides](#what-step-54-settled) of a small battle with moving and striking. [The manual](../../games/TurnedEarth/docs/manual.md) says how.
+
+**What csb said yes to:** a small turn-based strategy game in the world of Deep Sett, in which the heroine leads a handful of villagers across a grid map, with a few battles of 10 to 15 minutes each.
+
+**The name: Turned Earth.** It is what a shovel leaves behind, and the game is played in turns. Web searches on 2026-12-26 showed no video game or board game with this name. It was not a trademark search. "Earthworks", "Dig In", "Hold Your Ground", "Stand Your Ground" and "Fieldwork" are already games on Steam, so they are out. "Ditchwork" is a second choice for which no game showed up either.
+
+| Decided by csb on 2026-12-26 | |
+|---|---|
+| The name | Turned Earth |
+| The enemy | The giant honey badger of Deep Sett. It leads the rats, boars and toads, and the last battle is against it |
+| Chance | None. The game always shows exactly what a blow will do, so a lost battle is never bad luck |
+
+Everything else was proposed by Claude, and can be changed later in the data files.
+
+### What the strategy game is
+
+**What makes it fun: she changes the map.** In most games of this kind the ground is given. Here the heroine digs a ditch and throws the earth up into a heap, every turn, wherever the ground is soft. A boar that charges at the baker runs into the ditch. A toad cannot spit over the heap. Each turn is a small puzzle with everything on the table: what each raider can reach, what each blow will do, and one shovel to change it.
+
+**The story.** It is the autumn after Deep Sett. There the giant honey badger dug for the Heartroot, which holds up the ground of the whole world, until the heroine drove it off and hurt it no more than she had to. The well is full again and five swarms of bees came home. But a badger always comes back to its burrow. This time it does not want the Heartroot but the harvest, for its winter. It lost because it was alone, so now it brings others: it has dug open the holes of the rats, boars and toads and drives them ahead of it. The heroine cannot be everywhere either. So she does the same and asks her neighbors for help.
+
+| Part | Plan |
+|---|---|
+| Length | Three battles of 10 to 15 minutes, about 45 minutes with the talking between them |
+| Her side | The heroine and up to four villagers. Nobody can be added, bought or trained |
+| The raiders | Rats, boars and toads, about 6 to 10 in a battle, and in the last one the badger with about 6 of them |
+| Maps | About 20 by 14 tiles, a little more than one screen |
+| Difficulty | Easy, normal and hard. They change who comes and how well the computer plans, never the rules |
+| Look | The pixel art of Deep Sett, with a marked grid while somebody is chosen |
+| Controls | Made for the mouse first. Keyboard and gamepad do everything too |
+| Kept for the player | Which battles are won, a battle that was interrupted, and settings |
+
+#### The three battles
+
+| Battle | What it is about | How it is won | How it is lost |
+|---|---|---|---|
+| 1. The orchard | By day, everything visible. The heroine, the smith and the beekeeper. Teaches moving, striking and digging, one thing at a time | All raiders are driven off. At the end a huge mound moves away under the grass | The heroine is out, or it is not done after 15 rounds |
+| 2. The mill | By night, with hidden areas. The baker joins. Raiders climb out of three holes that the badger dug, and want the grain | She fills all three holes with earth, or the grain lasts for 10 rounds | The heroine is out, or the grain is gone |
+| 3. The burrow | Narrow, hidden ways that lead into the badger's large den. The grandmother joins, who sees far | The badger is driven off. Its raiders then run away too | The heroine is out, or it is not done after 18 rounds |
+
+Every battle has a last round, so none can go on forever.
+
+### The rules in plain words
+
+1. **The map is a grid.** One person or animal stands on a tile, and only the badger is as large as two by two. Everybody goes up, down, left or right, not diagonally.
+2. **Taking turns.** First everybody on her side, in any order, then all raiders. Together that is one round.
+3. **In a turn, each one can go and then do one thing:** strike, or something special, or nothing. Whoever has done something is finished.
+4. **Ground.** A road, a floor or grass costs one step, and a field or rough ground two. Nobody can enter water, walls and trees. Friends can be walked through, raiders cannot.
+5. **Hearts.** A blow takes hearts away. Whoever has none left is out: a villager goes home and is back in the next battle, and a raider runs away. Nobody is killed.
+6. **No chance.** Before a blow is confirmed, the game shows exactly what it will do.
+7. **Pushing.** Some blows push one tile back. Whoever is pushed against something solid or somebody else loses one heart more.
+8. **Digging.** The heroine digs up a soft tile beside her and throws the earth on another free tile beside her.
+   - **A ditch** ends the way of whoever enters it. Climbing out is free in the next turn, but whoever was pushed in cannot go anywhere in the next turn and can only strike.
+   - **A heap** costs three steps to climb. Nobody can see or throw over it. A charging boar flattens it and is dazed.
+   - **On a raiders' hole,** a heap closes the hole for good.
+   - Ditches and heaps make a way slower and never close it completely. So nobody can wall themselves in, and no battle can get stuck.
+9. **Hidden areas.** Everybody sees five tiles far, but not through walls, trees and heaps. What was seen once stays on the map, darkened, without showing who is there now. It is the same for the raiders.
+10. **No ambush.** A raider that nobody on her side could see at the start of the raiders' turn may come closer, but not strike in that turn. This is the only rule that is different for the two sides, and it helps the player.
+11. **New raiders** come out of holes. The hole shows it one round before. Nobody comes out while somebody stands on it.
+12. **Taking back.** A move can be taken back until that person does something, unless it uncovered a hidden area.
+
+A key or a held button shows every tile that the raiders in sight can strike in their next turn, and choosing one raider shows only its own.
+
+#### The badger
+
+It is the same animal as in Deep Sett, and the same thing wins: **digging, not hitting.**
+
+- **Its thick skin shrugs off blows,** and nobody can push it. It loses hearts only while it is stuck. The preview says so before anybody wastes a blow.
+- **It shows what it will do one round before, and then does exactly that,** whatever has changed meanwhile. The tiles are marked, also in hidden areas. So the player always has one turn to get out of the way and to prepare the ground.
+- **It charges** straight ahead, two tiles wide and up to 6 tiles far. The first one in its way loses 3 hearts and is pushed aside. A heap does not stop it. **A ditch anywhere in its way does,** and it is stuck.
+- **It digs itself in** and bursts up in another place one round later. A mound marks the four tiles. Whoever is still there loses 2 hearts and is pushed aside. If one of the four tiles has become a ditch, it is stuck as well.
+- **Stuck** means that it does nothing until the end of its next turn, and every blow counts. Then it climbs out and the ditch falls in. The ground is soft again and can be dug once more, so she can never run out of ground.
+- **It gets angrier.** At two thirds of its hearts it goes further and calls a few more raiders out of a hole. At one third it leaves a stink cloud each time it climbs out. Whoever ends a turn in the cloud loses one heart, raiders too. The cloud is gone after two rounds.
+- **With no hearts left it is driven off,** not killed, and all others run after it.
+
+It begins with 12 hearts, which should mean that it has to get stuck three or four times.
+
+#### Who can do what
+
+These numbers are a first guess. Steps 57 and 58 find the right ones, and all of them are in data files.
+
+| Who | Hearts | Steps | Strikes | Special |
+|---|---|---|---|---|
+| Heroine | 5 | 4 | Shovel, 2 hearts | Digs |
+| Smith | 6 | 3 | Hammer, 2 hearts, and pushes | None. The strongest and the slowest |
+| Beekeeper | 4 | 4 | Bees, up to 3 tiles away, 1 heart | Whoever was stung has 2 steps fewer in the next turn |
+| Baker | 5 | 4 | Rolling pin, 1 heart | Honey cakes: give 2 hearts back to somebody beside. Three in a battle |
+| Grandmother | 3 | 3 | Walking stick, 1 heart | Sees 7 tiles far. Whistles, and one friend who is finished can go again, every second round |
+| Rat | 2 | 5 | Bites, 1 heart, or 2 when another rat is beside the same person | Fast, dangerous in groups |
+| Boar | 5 | 3 | Charges straight ahead up to 5 tiles, 2 hearts, and pushes | A ditch, a heap or a wall stops the charge. Then it is dazed: it misses its next turn and loses one heart more from each blow |
+| Toad | 3 | 3 | Spits up to 3 tiles, 1 heart | Heaps stop the spit |
+
+The badger has [its own rules](#the-badger). The others do what they do in Deep Sett: rats leap, boars run into things and are dazed, toads keep away and spit. Whoever played it already knows them. The child of the village does not fight. It gives hints before a battle, as the honeyguide bird does in Deep Sett.
+
+**Not in this game:** levels and experience, equipment, money, building, a world map, choosing who comes along, heights, weather, diagonal steps, striking back, a map editor, two players, online play, and voices. Not even as an extra in the steps.
+
+### How the computer plays
+
+**It thinks like a careful person:**
+
+1. For each raider it lists what is possible: every tile it can reach, and everything it can do there.
+2. It puts these together into plans for the whole side, and keeps only the best few after each raider.
+3. For each of these plans it imagines the best answers of the player.
+4. It takes the plan that is still good after the answer.
+
+How good a situation is comes from a list of simple questions: who has how many hearts, who can be struck next, how far is the goal, who stands together. How important each question is stands in a data file, for each kind of raider, so a rat dares more than a toad.
+
+**The badger plans in another way.** It chooses among everything that it could announce, by whom it would hit and how it helps its raiders. It never does the same thing in the same place twice in a row. It does not consider that she could dig in its way, because it is proud and because it could otherwise only choose places where nobody can stop it. It also cannot change its mind after it has announced something. The raiders know what it announced, stay out of its way, and try to keep the heroine from digging there.
+
+**It stays fair:**
+
+| Promise | How it is kept |
+|---|---|
+| The badger is dangerous but never a surprise | It announces everything one round before, also on hard. A test compares every announcement with what happened |
+| It follows the same rules | Player and computer give the same commands to the same rules, which refuse everything that is not allowed |
+| It does not know what is hidden | Planning code never gets the battle itself. It gets only what its side sees and remembers. A test changes hidden things and gets the same plan |
+| It has no luck | There is no chance in the rules. Random numbers only choose between plans that are almost equally good, so that battles differ |
+| Its strength is honest | On easy it does not think about the player's answer, and on hard it compares more plans. It never gets extra hearts or steps |
+| It can be explained | A development key and `ReportState` show the best three plans, with the reasons for each |
+
+**It does not let the player wait.** Thinking is spread over many steps, so the picture never stops. The goal is at most one second for all raiders on csb's PC. The limit is a number of situations and not a time, so that the same battle gives the same moves on every run. Rules and planning use whole numbers only.
+
+### How we know that the battles are fair
+
+A program plays the battles against itself, without a window and without drawing. Because the rules know no chance, it varies the starting tiles a little and lets the computer choose between nearly equal plans. Each battle has a number with which it can be played again and watched.
+
+**The players that it uses for her side**
+
+| Player | How it plays | Stands for |
+|---|---|---|
+| Random | Does anything that is allowed | Somebody who only clicks |
+| Beginner | Does what helps most right now, and does not think about the answer. Reacts to what the badger has announced | Somebody's first try |
+| Careful | Plans like the raiders do on normal | Somebody who thinks |
+| Tricks | Only runs. Never digs. Hides behind heaps. Sends only the heroine | Somebody who looks for a trick that beats the game |
+
+**What the numbers should say.** They are targets to begin with, and csb's own games are more important than all of them.
+
+| Question | Target |
+|---|---|
+| Are the rules themselves fair? | On a mirrored map with the same people on both sides, nothing hidden and no holes, whoever begins wins 45 to 55 of 100 |
+| Can it be won? | Careful wins 75 to 90 of 100 on normal, and at least 35 on hard, in every battle |
+| Is easy easy? | Beginner wins at least 75 of 100 on easy |
+| Does thinking help? | On normal, beginner wins 20 to 45 of 100, and random at most 2 |
+| Does digging matter? | Without digging, careful wins at least 20 fewer of 100 in the first two battles |
+| Is anybody useless? | Without the special of one person, careful wins fewer battles. That holds for everybody who has a special, and also for the smith's push |
+| Is the badger beaten by digging? | Without digging, nobody ever wins the last battle. In most won ones it was stuck three to five times |
+| Can the last battle always still be won? | From thousands of situations in the middle of it, with the heroine still standing and raiders that do nothing, careful always gets the badger stuck |
+| Is it not only the badger? | Whoever ignores the raiders in the last battle wins at most half as often as careful |
+| Does one trick win everything? | No trick wins more than half as often as careful |
+| Is it 10 to 15 minutes? | Most won battles take 8 to 14 rounds. How long a round takes a person, only csb can say |
+| Does it always end properly? | No battle is without an end, no move is against the rules, and the same number gives the same battle |
+
+With 1,000 battles, such a share is right to about 3 of 100. The full check plays thousands and can run overnight. The normal tests play only a few dozen, so that they take less than a minute.
+
+**What this cannot say:** whether it is fun, whether a person sees what the computer sees, and how hard it feels. That needs csb.
+
+### What the engine gains from the strategy game
+
+Conversations, saved games and scrolling lists are in the engine since step 46, and `DesignFit` fits texts and buttons into every window. They are used here.
+
+| New | Where it is built | Moves into the engine |
+|---|---|---|
+| Finding ways on a grid where tiles cost different amounts, and everything that can be reached with so many steps, also for somebody who is larger than one tile | Game | Step 63 |
+| What can be seen from a tile, with remembered and hidden areas | Game | Step 63 |
+| Choosing a tile with the mouse, keys or gamepad | Game | Step 63 |
+| A view that the player moves over the map | Game, a class of its own since step 54 | Step 63 |
+| A computer opponent that plans ahead, for any game with turns | Game, written without knowing what a rat or a badger is | Step 63 |
+| Ground tiles that fit together at their edges, from Deep Sett | `GroundLayout` of Deep Sett, and now a second game needs it | Step 60 |
+| The programs that draw figures and landscapes, from Deep Sett | Deep Sett's `art` folder. What it shares with Spadework is in `tools/Shvlchck.PixelArt` already | Step 60, into `tools/Shvlchck.PixelArt`. No game carries them |
+| The rules, the people, the raiders, the badger, the battles, taking back moves | Game | Stays, until a second game needs it |
+
+**By agreeing to the plan, csb agreed that later games will use the parts marked "Step 63".** Card games, board games and strategy games are on csb's list for the engine, and they need such an opponent.
+
+`WayFinder` in `Shvlchck.TopDown` is not enough for this. It leads animals that walk freely to one goal, and every tile counts the same. It stays as it is, for games like Deep Sett.
+
+The mouse is already there: `InputState.MousePosition`, clicks as actions, and `Camera.ScreenToWorld`, which finds the place on the map. The wheel is missing and is not needed. Step 54 uses them for a whole battle. Two things in the engine cannot be used with the mouse yet: conversations and scrolling lists. Step 61 needs both.
+
+### What is in the data files of the strategy game
+
+| File | What it says |
+|---|---|
+| `pieces.json` | Hearts, steps, size, sight, strikes and specials of everybody |
+| `badger.json` | Its hearts, how far it charges, how long it is stuck, when it gets angrier, whom it calls, the stink cloud, and how it chooses |
+| `ground.json` | What each kind of tile costs, whether it hides, and whether it can be dug |
+| `battles.json` and `battles/*.json` | The order of the battles. For each: its map, who stands where, holes and when somebody comes out, the goal, the last round, and what differs on easy, normal and hard |
+| `planning.json` | How important each question is for each raider, how many plans are compared, and how many answers |
+| `fairness.json` | The targets of the table above |
+| `pointing.json`, `camera.json`, `look.json`, `hud.json` | How choosing, moving the view, colors, the darkness of hidden areas, texts and buttons work |
+| `conversations/`, `menus.json`, `music.json`, `sounds` | As in Deep Sett |
+
+What a strike or a special does is C#. The files hold only its numbers. `check` or the tests find a map without a way to the goal, a piece on a wall, a hole that nobody can fill, a special that does not exist, and a place where the badger could charge or come up without any ground that can be dug.
+
+### What Deep Sett and Roadworks left behind
+
+Step 54 compared this plan with both finished games.
+
+- **The badger** was driven off and not killed, as planned. Step 42 drew it from 16 sides with 11 movements, among them walking, digging itself in, the moving mound, bursting up, charging, being stuck and the stink cloud. Step 60 uses these pictures and draws only what is missing. The badger there is 2 tiles long and 1.25 wide, so its picture does not fill two by two tiles, and the marked tiles have to say what counts.
+- **Its fight there teaches that a charge ends in a hole,** but a player who never digs can win it too. In Turned Earth that must be impossible. So the last battle explains the ditch, also for somebody who has finished Deep Sett.
+- **Earth behaves differently.** In Deep Sett a heap blocks the way until it is dug away, and the hole that holds the badger fills up after a few seconds. Here a heap can be climbed, and a ditch stays until the badger was stuck in it.
+- **The villagers** are still the smith, the beekeeper, the baker, the grandmother and the child. They are drawn from four sides, which is enough here, but they only stand and talk. Walking, striking and being out are new, and step 60 draws them. The animals are drawn from 16 sides.
+- **Saved games of the engine hold facts, whole numbers and tiles, and no texts.** The battles that were won fit into them. An interrupted battle needs a file of its own.
+- **Roadworks** left the pattern for the last steps: `src/Playback` for music that follows the game, and the move into libraries that only games which ask for them carry.
+
+### The music for the strategy game
+
+One song from the Soundtrack Editor, needed before step 62: a calm state for planning, a tense one for the raiders' turn, one for the badger, and stingers for a battle won and lost. csb or Claude can write it. Until then a song that the repository already has plays.
+
+### csb's part in the strategy game
+
+- Playing both sides after step 54, to say whether choosing is quick enough. No step waits for it.
+- Playing after step 56, the first time against the computer, and after step 59, all three battles with the badger.
+- Judging the art after step 60.
+- Reading the conversations after step 61.
+
+### Ideas from other projects for the strategy game
+
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once they are used. Their folders and licenses were checked for this plan. Step 54 read how boardgame.io keeps state and moves apart, and how Nez finds ways where tiles cost different amounts.
+
+| Source | License | What to look for |
+|---|---|---|
+| `Engine\boardgame.io` | MIT | How a game with turns separates its state, its moves and its phases, and how computer players play whole games in `src\ai` |
+| `Engine\Nez` | MIT (its UI code is Apache 2.0) | Ways on a grid with costs, and choosing by scores |
+| `UserInterface\MLEM` | MIT | A second way to write path finding in C# |
+| `Engine\godot` | MIT | Shortcuts for finding ways on a grid |
+
+**Not used:** openage, OpenDiablo2, scummvm and veloren (GPL), and SimplexRpgEngine (restricted), although the catalog names some of them for strategy and maps. Nothing of another game's battles, maps or characters is looked at.
+
+### Risks of the strategy game
+
+| Risk | What we do about it |
+|---|---|
+| It is correct but not fun | It can be played with plain shapes after step 54 and against the computer after step 56, long before anything is drawn. The numbers are in data |
+| The computer is too good, too weak or plays strangely | Three levels, reasons that can be read, and csb's own games count more than the test players |
+| Digging is too strong or useless | Measured in step 57, with one test player that never digs and one that hides behind heaps |
+| The badger is a wall that nobody can hurt, or a clown that always falls into the ditch | Step 58 is only about the badger. Its announcements, its raiders and its hearts are balanced with the test players, and csb plays it before the art is made |
+| A piece of two by two tiles breaks rules made for one tile | Sizes are part of the rules since step 54, and random battles with people of one, two and three tiles test them |
+| Thinking takes too long | A fixed number of situations, spread over many steps, measured in step 56. Fewer plans are the way out |
+| The computer sees something hidden by mistake | Planning code cannot reach the battle, and a test checks it |
+| Hidden areas annoy more than they thrill | Only the second and third battle have them, and a battle's file can turn them off |
+| The test players are tuned to win and people do not | Targets for a weak player too, and csb plays before the art is made |
+| It grows too large | Three battles, nine kinds of piece, nothing from the list "Not in this game". The grandmother's whistle is the first thing to go |
+
+### After the strategy game
+
+Not planned here, and only if csb wants it: more battles (each one is a map and a list), battles that the game puts together itself with the measuring program as the judge, or two players at one computer. A card game could use the computer opponent of step 63.
+
+### What step 54 settled
+
+`games/TurnedEarth` has one test map in plain colored shapes with the heroine, the smith, a rat and a boar. One person plays both sides. [The manual](../../games/TurnedEarth/docs/manual.md) says how.
+
+**The parts, and what they do not know**
+
+| Folder in `src` | What is in it | What it does not know |
+|---|---|---|
+| `Grid` | Tiles and squares of tiles, `GridWays` for everything within reach, `GridPointer` for the chosen tile, `MapView` for the view | This game. It moves into the engine in step 63 |
+| `Rules` | `Battle`, one situation, and `BattleRules`, which says what is allowed, foresees a blow and does it | Drawing, input, time and data files |
+| `Commanding` | `Commander`, which turns choosing a tile into commands and says what a press would do | Keys, the mouse and the picture |
+| `Files` | The data files, and the check of what no schema can find | |
+| `Drawing` | The picture, the texts and buttons, and going along a way | |
+
+`BattleDesk` connects them with the actions of `input.json`, and `BattleReport` describes a battle for `ReportState`.
+
+**A battle**
+
+- **`BattleSetup` never changes, and `Battle` holds only what does:** for each person the place, the hearts, whether they have gone and whether they are finished, and then the turn and the round. `CopyFrom` takes over another situation without garbage. Whatever else can change later belongs into `Battle`, `CopyFrom` and `IsSameAs`. The ground is part of the setup, so step 55 adds ditches and heaps as a layer of their own.
+- **Nothing but a `BattleCommand` changes a battle:** go, strike, finish, take back and end the turn. So the commands from the beginning are the whole battle. `Check` gives the reason for a refusal, `ListCommands` lists all that is allowed, and `Foresee` is used both for the preview and for the blow itself, so they cannot differ.
+- **Whose side somebody is on stands in the battle's file, not with their kind.** The mirrored map of step 57 needs the same people on both sides.
+- **The map of a battle is a drawing made of text,** as in Deep Sett, and its `legend` says what each letter is. Moving somebody means moving their letter. The library for tile maps was not used, because its maps know nothing about steps.
+
+**The rules, where the plan left something open**
+
+- Everybody goes once in a turn, in one piece. Whoever stopped early cannot go on.
+- Somebody larger than one tile needs all of their tiles to be open, and pays for the slowest one.
+- Striking needs a shared edge. A corner is not enough.
+- A push goes away from the side on which the striker stands. Walls, water, trees, the edge of the map and anybody else stop it. Then only the pushed one loses one more heart, which is `heartsForPushAgainst` in `pieces.json`. Whoever is out from the blow itself is not pushed.
+- Whoever is out leaves the map, so their tile is free.
+- The turn passes by itself when everybody has finished. A button ends it for all.
+- A way can be taken back until that person does something, also after others have gone, but not while somebody stands on the old tile.
+- A side with nobody left has lost. The goals of the real battles come in step 59.
+
+**Choosing**
+
+- **Going needs one click, because it can be taken back. A strike needs two.** Pointing already shows the way, the steps and what a blow will do. Ending the turn asks only while somebody could still do something. `pointing.json` can change all three.
+- **A click on somebody in reach is enough to strike them.** The chosen one goes to the nearest place first, and both happen with the second click. Whoever wants to choose the direction of a push goes there first.
+- Whatever was used last leads, the mouse or the keys. While the keys lead, the view follows the chosen tile, and a mouse that lies at the edge of the window does nothing.
+- Escape and the right mouse button undo one thing after the other: the strike that waits, the way, the choice. Escape pauses only when nothing is left to undo.
+- The picture lets somebody go along their way, but the next click never waits for it.
+- The view is a class of its own and not `LevelCamera`, because that one follows a character, waits and looks ahead.
+
+**F5 reads the data again.** The battle goes on when the same people stand on a map with the same walls, and hearts that were lost stay lost. Otherwise it begins again. A mistake in a file leaves everything as it was.
+
+**How it was checked**
+
+- Each rule has tests on small drawn maps, and 4,000 random battles of up to 80 commands check in every step that nobody shares a tile or stands in a wall, that nobody goes too far, that a blow does what was foreseen, and that a copy never changes its original. 1,000 of them are repeated from their commands and end the same way. People are one, two or three tiles wide. With two mistakes put into the rules on purpose, all of these tests failed.
+- A simpler calculation finds the same steps to every tile on 4,500 random maps.
+- Measured in a release build on csb's PC with the test map: a copy takes about 13 nanoseconds, listing the 56 commands of the first turn 4 microseconds, and doing one of them 2 microseconds, most of it for finding ways once more. One `BattleRules` serves one thread.
+
+**What only csb can say** is whether it is quick to play with the mouse. Nobody has played it by hand yet: it was tested without a window, and only opened in one for a few seconds. A real gamepad and a Mac were not tried.
+
+***
+
 ## Risks
 
 | Risk | What we do about it |
@@ -2546,7 +2850,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 
 1. Read `AGENTS.md`, this document and the specialist files that `AGENTS.md` lists for the task. `.github/development/` is off-limits.
 2. Do only the step you were given. If it turns out to be too big, finish a part that runs, then say what is left.
-3. Stage the files you changed, and only those. Never commit or push, because csb does both. Another thread may be working in the same folder, so leave its changes alone.
+3. Stage the files you changed, and only those. Never push. Commit only with permission: on 2026-12-27 csb gave it for one commit after each step, once all tests pass. Another thread may be working in the same folder, so leave its changes alone.
 4. Study the projects in `docs/dev/Reference-Catalog.md` for ideas, but write our own code. Record each inspiration in `docs/dev/Inspiration.md`.
 5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run all the tests, then run the program. Test without a window where possible. csb uses the PC during tests, so tell them first when a check needs the screen, mouse or keyboard. If something could not be checked, say so. A sound, or how a game feels, needs csb.
 6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
@@ -2614,6 +2918,16 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [51. Add racing menus and sounds](#step-51-add-racing-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | medium | NAudio |
 | [52. Let the music follow the race](#step-52-let-the-music-follow-the-race) | Done | Music for menus, race and last lap | Sonnet 5.6 | low | |
 | [53. Move the car into the engine and release](#step-53-move-the-car-into-the-engine-and-release) | Done | A download, and parts any game can use | Opus 5.6 | high | |
+| [54. Move on the grid](#step-54-move-on-the-grid) | Done | Colored pieces that go and strike on a grid with the mouse. csb plays both sides | Opus 5.6 | high | boardgame.io, Nez |
+| [55. Dig and hide](#step-55-dig-and-hide) | Next | Ditches, heaps, specials, hidden areas | Opus 5.6 | high | |
+| [56. Teach the computer to play](#step-56-teach-the-computer-to-play) | Waiting | A battle against the computer | Opus 5.6 | high | boardgame.io, Nez |
+| [57. Play thousands of battles](#step-57-play-thousands-of-battles) | Waiting | A table that says how fair the battles are | Opus 5.6 | high | boardgame.io |
+| [58. Bring in the badger](#step-58-bring-in-the-badger) | Waiting | A battle against the badger, in plain shapes | Opus 5.6 | high | |
+| [59. Build the three battles](#step-59-build-the-three-battles) | Waiting | Three battles to win, still in plain shapes | Sonnet 5.6 | high | |
+| [60. Draw the battles](#step-60-draw-the-battles) | Waiting | Villagers, raiders and the badger in pixel art | Opus 5.6 | medium | |
+| [61. Add the story, menus and sounds](#step-61-add-the-story-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | |
+| [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Waiting | Music for planning, danger and the badger | Sonnet 5.6 | low | |
+| [63. Move shared code into the engine and release](#step-63-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game with turns | Opus 5.6 | high | Nez, MLEM, godot |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -3937,6 +4251,186 @@ Done when the download starts on Windows. In your report, say what csb should tr
 ```
 
 **Result:** done on 2026-12-27. Three new libraries came from Roadworks, which plays as before and has a download for Windows. [What step 53 settled](#what-step-53-settled) has the decisions. The exported game was started for a few seconds only, nobody has driven or listened to it, and nothing was tried on a Mac.
+
+### Step 54: Move on the grid
+
+**Model:** `claude-opus-5-6`, because the computer player, the tests and saving all build on how a battle is described · **Effort:** high, because changing that later means doing the next steps again
+
+```text
+Do step 54 of the SHVLCHCK game engine: start the turn-based strategy game with moving and striking on a grid.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 46 settled", "Input" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\core, for keeping state and moves apart) and D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding\Dijkstra, for ways where tiles cost different amounts).
+
+First compare "The strategy game" with how Deep Sett ended, and correct the plan where the story, the villagers or the engine turned out differently.
+
+Create the game games/TurnedEarth with the "new" command, with the title Turned Earth. Build the rules 1 to 7 and 12 of "The rules in plain words" in a part of their own that knows nothing about drawing, input and time. A battle is one situation that can be copied quickly without making garbage. A piece has a size, because the badger of step 58 covers two by two tiles, and going, ways, pushing and striking work for that size from the beginning. Everything that changes it is a command, such as go, strike or finish, and the rules answer which commands are allowed and what each one will do. Rules use whole numbers only and no chance. Make one test map in plain colored shapes with the heroine, the smith, a rat and a boar, and let one person play both sides.
+
+Choosing works with the mouse first: point at a tile, click somebody, see where they can go and whom they can strike, click a tile, see exactly what will happen, confirm, or take the move back. Everything works with keyboard and gamepad too. The view moves with keys, the stick, and the mouse at the edge of the window. Finding ways, choosing tiles and moving the view know nothing about this game, because they move into the engine in step 63. All values are in data files, and a development key reads them again. ReportState says who stands where, whose turn it is and what is possible.
+
+Tests cover each rule. Thousands of random battles without a window check in every step for pieces of one tile and of two by two, that nobody shares a tile or stands in a wall, that nobody goes further than allowed, that a copy never changes its original, and that the same commands end the same way. A second, simpler calculation checks the ways on random maps.
+
+Done when csb can play both sides on Windows with the mouse. In your report, give the command, and say what feels slow or takes too many clicks.
+```
+
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/TurnedEarth/src` starts [Turned Earth](../../games/TurnedEarth/docs/manual.md) with a small battle in plain shapes, in which one person leads both sides with the mouse, the keyboard or a gamepad. The plan was compared with how Deep Sett ended, and corrected. [What step 54 settled](#what-step-54-settled) has the decisions and the measurements. It was tested without a window and opened in one for a few seconds, and nobody has tried it with a real gamepad or on a Mac.
+
+### Step 55: Dig and hide
+
+**Model:** `claude-opus-5-6`, because digging, pushing and hidden areas change what every other rule may do · **Effort:** high, because mistakes hide in rare combinations, and the fun of the game is in this step
+
+```text
+Do step 55 of the SHVLCHCK game engine: digging, special actions and hidden areas in the strategy game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 54 settled" and "Rules for every step". The game is games/TurnedEarth.
+
+The rules are in src/Rules. BattleMap never changes, so keep ditches, heaps and hidden areas in Battle, and extend CopyFrom, IsSameAs and ContinueWith with them. Every new action is a BattleCommand that BattleRules checks, lists, foresees and does. Commander offers it to the player, OfferText describes it, and BattleReport reports it. Extend the random battles in the tests with everything new.
+
+Build the rules 8 to 11 of "The rules in plain words" and everybody in "Who can do what", still in plain shapes. The badger comes in step 58. A ditch and a heap make a way slower and never close it. What each side sees and remembers is a view of its own, SideView or a better name, made from the battle, and it contains nothing that this side cannot know. A way that uncovered a hidden area cannot be taken back. Drawing for the player uses this view, and the computer player of step 56 gets nothing else. Finding out what can be seen from a tile knows nothing about this game, because it moves into the engine in step 63.
+
+Show ditches, heaps, holes, darkened and hidden areas, and who comes out of a hole next. A key and a gamepad button show all tiles that the raiders in sight can strike in their next turn, and choosing one raider shows only its own. The preview of a blow includes pushing, bees, a charge that a ditch or heap stops, and being dazed. All numbers are in data files.
+
+Tests cover each rule and pairs of rules, such as pushing into a ditch, a charge into a heap, or digging below a hole. On random maps with random digging, every tile that could be reached at first can still be reached. If A sees B, then B sees A, when both see equally far. The preview is always exactly what happens. A change that a side cannot see never changes its view.
+
+Done when csb can play both sides with everybody on Windows. In your report, say which combination of digging and pushing was the most interesting, and which rule is hard to understand on the screen.
+```
+
+### Step 56: Teach the computer to play
+
+**Model:** `claude-opus-5-6`, because a computer player that plans ahead is new, and there is no example in the engine · **Effort:** high, because a weak or cheating opponent spoils the game, and it is hard to see from outside why it chose a move
+
+```text
+Do step 56 of the SHVLCHCK game engine: the computer opponent of the strategy game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 54 settled", "What step 55 settled" and "Rules for every step". The game is games/TurnedEarth. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\ai\bot.ts and src\ai\mcts-bot.ts, for how a computer player uses the rules of any game) and D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\UtilityAI, for choosing by scores).
+
+Build what "How the computer plays" describes: list what each raider can do, combine it into plans for the whole side, keep the best few, imagine the best answers of the player, and take the plan that is still good afterwards. The planner gets only what its side sees and remembers. Where it cannot see, it assumes only what it could know. It gives the same commands as a player, from BattleRules.ListCommands. Step 54 measured a copy at 13 nanoseconds and doing a command at 2 microseconds, most of it for finding ways again to check the command. A command from the list needs no second check, so add a way to do it without one. One BattleRules serves one thread. Keep the searching free of anything about this game, so that a card or board game could use it, and keep the questions that say how good a situation is in the game, with their importance in planning.json for each kind of raider. It can play either side.
+
+Easy, normal and hard differ in how many plans and answers are compared, and never in the rules. The limit is a number of situations and not a time, so every run repeats. Random numbers come from the game and only choose between plans that are almost equally good. Thinking is spread over many steps without making the picture wait. Until now one person leads both sides, and that stays possible with a development key. The player sees each raider go and strike (FigurePlaces in src/Drawing lets people go along their way), can speed it up, and can see afterwards what happened.
+
+A development key and ReportState show the best three plans and the reasons for each score. Tests show: every command is allowed; hidden changes never change a plan; the same seed gives the same battle; and in small made-up situations it does the obvious right thing, such as driving off somebody with one heart, not charging into a ditch it can see, and going around a wall. Measure how long all raiders think on the largest map. The goal is at most one second.
+
+Done when csb can play a battle against the computer on Windows. In your report, say how long it thinks and what it still does badly. Ask csb to play three battles and to say whether it seemed clever and fair.
+```
+
+### Step 57: Play thousands of battles
+
+**Model:** `claude-opus-5-6`, because somebody has to judge what the numbers mean and change the right rule · **Effort:** high, because a wrong measurement looks just like a right one
+
+```text
+Do step 57 of the SHVLCHCK game engine: let the computer play many battles against itself, and balance the strategy game with the results.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 56 settled" and "Rules for every step". The game is games/TurnedEarth. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\ai\ai.ts, for playing whole games without a screen).
+
+Write a small program in games/TurnedEarth/balance that plays battles without a window, on several processor cores, with the players of "How we know that the battles are fair": random, beginner, careful and the four tricks. It varies the starting tiles a little, and each battle has a number with which it can be played again and saved as a recording to watch. Its report is a short table of each target in fairness.json with the result, how sure it is, and whether it is met. Below it are the average rounds, who struck and was struck how much, how often each special was used, and the numbers of the strangest battles. It says before it starts about how long it will take.
+
+Use two test maps: a mirrored one with the same people on both sides, which works because the legend of a battle says whose side somebody is on, and one like the orchard. Then change numbers in the data files, one idea at a time, until the targets are met on both maps, and write down what you tried and what it did. Do not change a target to meet it. If one cannot be met, say why and ask csb. Do not make the raiders cheat, and do not give the test players anything that a person does not see.
+
+Check the measurement itself: two equal players give an equal result, a player with one heart more wins more often, and the same number gives the same battle on one core and on many. The normal tests play a few dozen battles in less than a minute. The full check is started by hand.
+
+Done when the report can be made with one command. In your report, show the table, the most surprising result, and five battles that csb should watch, with the command for each.
+```
+
+### Step 58: Bring in the badger
+
+**Model:** `claude-opus-5-6`, because the badger has rules, a size and a way of choosing that nobody else has · **Effort:** high, because the last battle must never become impossible to win, and also not easy once somebody knows the trick
+
+```text
+Do step 58 of the SHVLCHCK game engine: the giant honey badger in the strategy game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" with "The badger", "What step 42 settled", "What step 56 settled", "What step 57 settled" and "Rules for every step". The game is games/TurnedEarth.
+
+Going, ways, pushing and striking already work for two by two tiles. New are somebody who cannot be pushed, blows that do nothing, and commands that wait for a round.
+
+Build "The badger" as written there, in plain shapes, on a test map like its den: two by two tiles, a skin that shrugs off blows, announcing one round before, charging, digging itself in and bursting up, being stuck in a ditch, getting angrier at two thirds and one third of its hearts, calling raiders, the stink cloud, and being driven off. What it announces is part of the battle and visible to both sides, also in hidden areas. The preview says when a blow does nothing, and why. All numbers are in badger.json.
+
+It chooses what to announce as "How the computer plays" says. It does not consider that she could dig in its way. Its raiders stay out of its way and try to keep her from digging there. The careful test player knows what it announced and uses ditches. No player and no raider knows what it will announce next.
+
+Tests cover each rule and the difficult moments: a ditch under only one half of it, a charge at a wall, at the edge and at somebody who cannot be pushed aside, somebody on each of the four tiles when it bursts up, two ditches at once, and a new stage while it is stuck. What happens is always what was announced. It is never pushed, never shares a tile and never stays in a wall. The ground where it was stuck can be dug again. From thousands of random situations in which the heroine still stands, and with raiders that do nothing, the careful player gets it stuck.
+
+Then use the measuring program with the targets for the badger, and change badger.json, one idea at a time, until they are met. Watch five won and five lost battles as pictures.
+
+Done when csb can fight it on Windows from a development key. In your report, show the table, say how often it was stuck in a won battle, and what a new player will not understand. Ask csb whether it is a worthy enemy.
+```
+
+### Step 59: Build the three battles
+
+**Model:** `claude-sonnet-5-6`, because all rules and the measuring exist by then, and it built the levels of Spadework well · **Effort:** high, because maps, raiders and three levels of difficulty have to fit together, and many tries are needed
+
+```text
+Do step 59 of the SHVLCHCK game engine: build the three battles of the strategy game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 57 settled", "What step 58 settled" and "Rules for every step". The game is games/TurnedEarth, with its measuring program in games/TurnedEarth/balance.
+
+Build the orchard, the mill and the burrow of "The three battles" on easy, normal and hard, still in plain shapes, with their goals, holes, last rounds and what is hidden. The orchard introduces one thing at a time: going, striking, digging, and what the raiders can reach. Each map has at least two good ways to win, soft ground in interesting places, and something for everybody to do. The badger's mound shows itself at the end of the orchard, it has dug the holes at the mill, and it waits in its den in the burrow, where every place it can charge or burst up from has ground that can be dug. Goals and rounds left are always visible. Everything is in the files of the battles. Until now battles.json names only the first battle, and a side loses only when nobody of it is left.
+
+check or tests find a map without a way to the goal, a piece in a wall, a hole that cannot be filled, and a place of the badger without ground that can be dug. Run the full check for all three battles and levels, and change maps, raiders and rounds until the targets are met. Change the numbers of the people only if a battle cannot be fixed otherwise, and then check all battles again. Watch at least three won and three lost battles of each map as pictures, and look for a side that waits, repeats itself or does something pointless.
+
+Done when csb can play all three battles on Windows. In your report, show the table, the three maps, and how to move a raider. Ask csb to play on normal, and ask how many minutes each battle took and where it was too easy, too hard or boring.
+```
+
+### Step 60: Draw the battles
+
+**Model:** `claude-opus-5-6`, because it moves the art program of a finished game and gives four villagers new movements · **Effort:** medium, because the style is set, and a test shows at once if Deep Sett's pictures change
+
+```text
+Do step 60 of the SHVLCHCK game engine: give the strategy game its look.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 38 settled", "What step 42 settled", "Pixel art" and "Rules for every step". The game is games/TurnedEarth. games/DeepSett/art draws the heroine, the villagers, the animals and the landscapes.
+
+No game may depend on another one. So move what both games need out of Deep Sett: the program that draws figures and landscapes into tools/Shvlchck.PixelArt, which already has what the art of Deep Sett and of Spadework share, and GroundLayout, which puts ground together from quarters so that its edges fit, into the engine's 2D parts. Every picture of Deep Sett stays byte for byte the same, and it plays as before. Copy the text files that describe figures and landscapes, because each game may change its own.
+
+Draw for Turned Earth: the heroine, the smith, the beekeeper, the baker and the grandmother standing, walking, striking, doing their special, being hit and going home. Four sides are enough, because nobody walks diagonally. Use the rats, boars, toads and the badger of Deep Sett, with its mound and its stink cloud, and draw what the badger is missing: showing that it is about to charge, being stuck and climbing out. It is 2 tiles long and 1.25 wide in Deep Sett, so its picture must make clear which four tiles it covers. Draw an orchard, a mill at night and the burrow, with ditches, heaps and holes that fit into every ground. Movements are fluid, and never make the player wait: a click during one finishes it, as FigurePlaces does already. Add the marked tiles, the arrow of a way, hearts, the preview of a blow, what the badger has announced, and the darkness of hidden areas, clear on every ground and also for people who see red and green alike. Rules and recordings do not change.
+
+Done when all three battles look finished on Windows. In your report, show enlarged pictures and one screen of each battle, say what looks poor, and ask csb to judge.
+```
+
+### Step 61: Add the story, menus and sounds
+
+**Model:** `claude-sonnet-5-6`, because conversations, menus and sounds follow the examples of finished games · **Effort:** medium, because an interrupted battle has to be continued exactly as it was
+
+```text
+Do step 61 of the SHVLCHCK game engine: story, menus, sounds and finishing touches for the strategy game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 59 settled", "Menus", "Sound and text" and "Rules for every step". The game is games/TurnedEarth.
+
+Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle that a ditch stops it, for somebody who never played Deep Sett. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the battle. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. Show the first use of each rule in the first battle in one short sentence.
+
+Save by itself which battles are won, and the whole battle at the start of each round, with a format number, so that somebody can quit and continue exactly there. Shvlchck.SavedGames holds facts, whole numbers and tiles, which is enough for the battles that are won. The battle itself needs a file of its own in PlayerFiles. A damaged file never stops the game. Make sounds with the "sounds" command for choosing, steps, each strike and special, digging, a dazed boar, being out, the badger's announcement, charge, bursting up, being stuck and its cloud, a new round, won and lost.
+
+Tests continue a battle from every round and get the same end as without stopping. An automatic player goes from the title to the closing scene.
+
+Done when csb can start, play, quit, continue and finish on Windows. Put all conversations into a file for csb to read, and tell csb which sounds to listen for.
+```
+
+### Step 62: Let the music follow the battle
+
+**Model:** `claude-sonnet-5-6`, because three finished games show how · **Effort:** low, because it is one song, one data file and code that exists
+
+```text
+Do step 62 of the SHVLCHCK game engine: music for the strategy game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" and "Rules for every step". The game is games/TurnedEarth.
+
+Play the song that comes with this step, with a calm state while the player plans, a tense one in the raiders' turn, one for the battle against the badger, and stingers for a battle won and lost. A data file says which state is which. Change state only when it changes, and do not jump to and fro when a turn is short. MusicPlayer in games/Roadworks/src/Playback and in games/DeepSett/src/Playback shows how. If there is no song, use a copy of one that the repository already has, and say so.
+
+Done when tests show which states and stingers a recorded battle asks for, and csb can hear it on Windows. Tell csb what to listen for.
+```
+
+### Step 63: Move shared code into the engine and release
+
+**Model:** `claude-opus-5-6`, because public names stay for every later game, and somebody has to judge what a card or board game needs · **Effort:** high, because it touches the engine, the game and the guide at once
+
+```text
+Do step 63 of the SHVLCHCK game engine: move what other games with turns can use into the engine, and release the strategy game.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "Exporting a game" and "Rules for every step". The finished game is games/TurnedEarth. "What step 53 settled" shows how the last game did this. Ways, choosing a tile and the view are in src/Grid, which is free of the game already. For ideas only, look at how others name such parts: D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding), D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM (MLEM\Pathfinding) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (core\math\a_star_grid_2d.h).
+
+csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The rules, the people, the badger, the battles and the measuring program stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. Try the search on a tiny second game in the tests, such as tic-tac-toe, to show that it knows nothing about Turned Earth. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there.
+
+Show that Turned Earth gives the same battles as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
+
+Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
+```
 
 ### Not in a step yet
 

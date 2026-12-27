@@ -1,0 +1,49 @@
+{
+  "$schema": "../schemas/look.schema.json",
+  "formatVersion": 1,
+  "picture": "art/parts.png",
+  "roundPart": { "x": 4, "y": 4, "width": 120, "height": 120 },
+  "squarePart": { "x": 132, "y": 4, "width": 120, "height": 120 },
+  "background": "#1c2320",
+  "lineBetweenTiles": 0.04,
+  "grounds": {
+    "road": "#a08c6a",
+    "floor": "#8d7f86",
+    "grass": "#5a7f4c",
+    "field": "#8a7a35",
+    "rough": "#6b6a4a",
+    "water": "#2f5f8f",
+    "wall": "#3b3a42",
+    "tree": "#24452c"
+  },
+  "pieces": {
+    "heroine": "#ffd257",
+    "smith": "#c0723f",
+    "rat": "#a9a4ad",
+    "boar": "#8a5a4a"
+  },
+  "figure": {
+    "shapeSize": 0.7,
+    "frameSize": 0.88,
+    "villagersColor": "#8fd0ff",
+    "raidersColor": "#ff7a66",
+    "finishedShare": 0.45,
+    "letterHeight": 0.5,
+    "letterColor": "#1a1a1a",
+    "heartSize": 0.1,
+    "heartColor": "#ff4d5e",
+    "lostHeartColor": "#00000080",
+    "threatenedHeartColor": "#ffffff",
+    "tilesPerSecond": 16
+  },
+  "marks": {
+    "reach": "#5fb4ff90",
+    "way": "#ffffffd0",
+    "wayDotSize": 0.22,
+    "target": "#ff3b3b80",
+    "push": "#ffb03b90",
+    "chosen": "#ffffff",
+    "pointer": "#ffe27a",
+    "frameThickness": 0.07
+  }
+}

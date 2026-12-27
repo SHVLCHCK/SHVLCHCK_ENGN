@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "battle",
+  "description": "The map of a battle, and who stands where at first.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "title": {
+      "description": "The name of the battle.",
+      "type": "string"
+    },
+    "legend": {
+      "description": "What each character of the drawing in 'rows' is. A name here is one character.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "ground": {
+            "description": "The ground of the tile. It is a name from ground.json.",
+            "type": "string"
+          },
+          "piece": {
+            "description": "Who stands on the tile at first. It is a name from pieces.json. For somebody larger than one tile, this is the lower left one. Leave it out when nobody stands there.",
+            "type": "string"
+          },
+          "side": {
+            "description": "Whose side they are on. It is needed when 'piece' is there.",
+            "enum": [
+              "villagers",
+              "raiders"
+            ]
+          }
+        },
+        "required": [
+          "ground"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rows": {
+      "description": "The map as a drawing made of text, with one text for each row of tiles, from the top to the bottom. Each character is a tile that 'legend' explains. All rows need the same number of characters. To move somebody, move their character.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "title",
+    "legend",
+    "rows"
+  ],
+  "additionalProperties": false
+}

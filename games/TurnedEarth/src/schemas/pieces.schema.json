@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pieces",
+  "description": "What the people and animals of the battles can do.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "heartsForPushAgainst": {
+      "description": "How many more hearts somebody loses who is pushed against a wall, water, a tree, the edge of the map or somebody else.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "pieces": {
+      "description": "Everybody by name. The maps of the battles use these names, and look.json has a color for each of them.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name that the player reads.",
+            "type": "string"
+          },
+          "size": {
+            "description": "How many tiles it is wide and high.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "hearts": {
+            "description": "How many hearts it begins a battle with.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "steps": {
+            "description": "How many steps it can go in one turn.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "strike": {
+            "description": "How it strikes somebody right beside it.",
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "What it strikes with, as the player reads it.",
+                "type": "string"
+              },
+              "hearts": {
+                "description": "How many hearts the blow takes away.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "pushes": {
+                "description": "True when the blow pushes whoever is struck one tile back.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "hearts",
+              "pushes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "size",
+          "hearts",
+          "steps",
+          "strike"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "heartsForPushAgainst",
+    "pieces"
+  ],
+  "additionalProperties": false
+}

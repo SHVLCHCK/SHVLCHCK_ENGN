@@ -1,0 +1,57 @@
+{
+  "$schema": "../schemas/hud.schema.json",
+  "formatVersion": 1,
+  "font": "fonts/plain.json",
+  "designWidth": 1280,
+  "designHeight": 720,
+  "panelColor": "#10141fd0",
+  "panelMargin": 12,
+  "turn": {
+    "x": 20, "y": 20, "width": 300, "growsUp": false,
+    "text": "{side}\nRound {round}",
+    "style": { "lineHeight": 30, "color": "#ffffff" }
+  },
+  "somebody": {
+    "x": 960, "y": 20, "width": 300, "growsUp": false,
+    "text": "{name}\n{hearts} of {mostHearts} hearts\n{steps} steps\nStrikes with: {strike}\nStands on: {ground}",
+    "style": { "lineHeight": 26, "color": "#e4e8f2" }
+  },
+  "offer": {
+    "x": 20, "y": 700, "width": 680, "growsUp": true,
+    "text": "{text}",
+    "style": { "lineHeight": 26, "color": "#ffffff" }
+  },
+  "notice": {
+    "x": 340, "y": 20, "width": 600, "growsUp": false,
+    "text": "{text}",
+    "style": { "lineHeight": 24, "color": "#ffd257" }
+  },
+  "buttons": {
+    "takeBack": { "text": "Take back", "x": 730, "y": 648, "width": 170, "height": 52 },
+    "finish": { "text": "Finish", "x": 910, "y": 648, "width": 170, "height": 52 },
+    "endTurn": { "text": "End turn", "x": 1090, "y": 648, "width": 170, "height": 52 },
+    "style": { "lineHeight": 28, "color": "#ffffff" },
+    "color": "#3c4d7ae0",
+    "pointedColor": "#5b76bff0",
+    "idleShare": 0.4
+  },
+  "texts": {
+    "villagers": "Villagers",
+    "raiders": "Raiders",
+    "chooseSomebody": "Choose somebody.",
+    "chooseTile": "{who}: choose a blue tile to go to, or somebody on a red one to strike.",
+    "nothingLeft": "{who} can strike nobody from here. Choose somebody else, take the way back, or end the turn.",
+    "choose": "Choose {who}.",
+    "go": "{who} goes there with {steps} of {mostSteps} steps.",
+    "goFirst": "{who} goes first, with {steps} of {mostSteps} steps.",
+    "strike": "{who} strikes {whom} with: {strike}. {whom} loses {hearts} of {left} hearts.",
+    "out": "{whom} is out.",
+    "pushed": "{whom} is pushed one tile.",
+    "pushedAgainst": "{more} of them for being pushed against something.",
+    "confirm": "Press again to do it.",
+    "confirmEndOfTurn": "{count} can still do something. Press \"End turn\" again to end the turn.",
+    "dataWasReadAgain": "The data files were read again.",
+    "battleBeganAgain": "The map or its people have changed, so the battle began again.",
+    "noticeSeconds": 3
+  }
+}

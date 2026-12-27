@@ -1,0 +1,6 @@
+{
+  "$schema": "../schemas/pointing.schema.json",
+  "formatVersion": 1,
+  "keys": { "secondsBeforeRepeat": 0.28, "secondsBetweenRepeats": 0.08 },
+  "confirm": { "going": false, "striking": true, "endOfTurn": true }
+}

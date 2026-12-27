@@ -1,0 +1,404 @@
+// 261227_code
+// 261227_documentation
+using System.Numerics;
+using System.Text.Json;
+using Shvlchck.Core;
+using Shvlchck.Engine;
+using Shvlchck.Games.TurnedEarth;
+using Shvlchck.Games.TurnedEarth.Commanding;
+using Shvlchck.Games.TurnedEarth.Drawing;
+using Shvlchck.Games.TurnedEarth.Files;
+using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Graphics;
+
+namespace Shvlchck.TurnedEarth.Tests;
+
+/// <summary>Plays the real game with its real data, without a window, with the actions of its input.json.</summary>
+public sealed class TurnedEarthGameTests
+{
+    private const int Heroine = 0;
+    private const int Smith = 1;
+    private const int Rat = 2;
+
+    [Fact]
+    public void TheMouseLeadsBothSidesThroughATurn()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        Click(game, new GridPlace(4, 7));
+        Click(game, new GridPlace(8, 7));
+        Assert.Equal(new GridPlace(8, 7), GetBattle(game).GetPiece(Heroine).Place);
+
+        ClickButton(game, HudAction.EndTurn);
+        ClickButton(game, HudAction.EndTurn);
+        Assert.Equal(Side.Raiders, GetBattle(game).Turn);
+
+        // The rat goes to the heroine by itself, because she is the one who was clicked.
+        Click(game, new GridPlace(12, 8));
+        Click(game, new GridPlace(8, 7));
+        Assert.Equal(OfferKind.Strike, game.Game.Desk.Commander.Proposal?.Kind);
+        Click(game, new GridPlace(8, 7));
+
+        Assert.Equal(4, GetBattle(game).GetPiece(Heroine).Hearts);
+        Assert.True(GetBattle(game).GetPiece(Rat).IsFinished);
+    }
+
+    [Fact]
+    public void TheKeysLeadATurn()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press next\npress next");
+        Assert.Equal((Smith, new GridPlace(3, 6)), (game.Game.Desk.Commander.Chosen, game.Game.Desk.Pointer.Tile));
+
+        game.Play("press point-right\npress point-down\npress choose");
+        Assert.Equal(new GridPlace(4, 5), GetBattle(game).GetPiece(Smith).Place);
+
+        game.Play("press back");
+        Assert.Equal(new GridPlace(3, 6), GetBattle(game).GetPiece(Smith).Place);
+
+        game.Play("press finish\npress end-turn\npress end-turn");
+        Assert.Equal(Side.Raiders, GetBattle(game).Turn);
+    }
+
+    [Fact]
+    public void ARightClickAndTheButtonTakeAWayBack()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+
+        foreach (string takeBack in (string[])["press back", ClickOn(game, HudAction.TakeBack)])
+        {
+            Click(game, new GridPlace(4, 7));
+            Click(game, new GridPlace(8, 7));
+            game.Play(takeBack);
+            Assert.Equal(new GridPlace(4, 7), GetBattle(game).GetPiece(Heroine).Place);
+        }
+    }
+
+    [Fact]
+    public void AButtonNeverChoosesTheTileBelowIt()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        Click(game, new GridPlace(4, 7));
+
+        ClickButton(game, HudAction.Finish);
+
+        Assert.Null(game.Game.Desk.Pointer.Tile);
+        Assert.True(GetBattle(game).GetPiece(Heroine).IsFinished);
+    }
+
+    [Theory]
+    [InlineData("hold view-right for 60 steps")]
+    [InlineData("move mouse to 640 360\nwait 1 step\nmove mouse to 1279 360\nwait 60 steps")]
+    public void TheViewMovesWithKeysAndWithTheMouseAtTheEdge(string script)
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        Vector2 before = game.Game.Desk.View.Center;
+
+        game.Play(script);
+
+        // The map ends 24 tiles from the left, with one more of space.
+        Assert.Equal(before with { X = 24f + 1f - 10f }, game.Game.Desk.View.Center);
+    }
+
+    [Fact]
+    public void AMouseThatRestsAtTheEdgeDoesNotDisturbTheKeys()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("move mouse to 640 360\nwait 1 step\nmove mouse to 1279 360\npress point-left\nwait 30 steps");
+        Vector2 center = game.Game.Desk.View.Center;
+
+        game.Play("wait 60 steps");
+
+        Assert.Equal(center, game.Game.Desk.View.Center);
+    }
+
+    [Fact]
+    public void EscapeGoesBackFirstAndThenPauses()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        Click(game, new GridPlace(4, 7));
+
+        // The key does both of these in input.json.
+        game.Play("hold back and pause for 1 step\nwait 1 step");
+        Assert.Equal((GameScreen.Playing, Battle.Nobody), (game.Game.Flow.Screen, game.Game.Desk.Commander.Chosen));
+
+        game.Play("hold back and pause for 1 step\nwait 1 step");
+        Assert.Equal(GameScreen.Paused, game.Game.Flow.Screen);
+    }
+
+    [Theory]
+    [InlineData("press pause")]
+    [InlineData("lose focus\nwait 1 step")]
+    public void NothingHappensToThePausedBattle(string pausingScript)
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play(pausingScript);
+        Assert.Equal(GameScreen.Paused, game.Game.Flow.Screen);
+
+        game.Play("press next\npress end-turn\npress end-turn");
+        Assert.Equal((Side.Villagers, Battle.Nobody), (GetBattle(game).Turn, game.Game.Desk.Commander.Chosen));
+
+        game.Play("press menu-select\nwait 1 step");
+        Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
+    }
+
+    [Fact]
+    public void ThePauseMenuBeginsTheBattleAgain()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        Click(game, new GridPlace(4, 7));
+        Click(game, new GridPlace(8, 7));
+
+        game.Play("press pause\npress menu-down\npress menu-select");
+
+        Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
+        Assert.Equal(new GridPlace(4, 7), GetBattle(game).GetPiece(Heroine).Place);
+    }
+
+    [Fact]
+    public void TheBattleEndsWithAResultAndCanBePlayedAgain()
+    {
+        using TemporaryGameFolder folder = new();
+        using HeadlessGame<TurnedEarthGame> game = StartWonBattle(folder);
+
+        Assert.Equal(GameScreen.BattleOver, game.Game.Flow.Screen);
+        Assert.Equal("The villagers won", game.Game.Flow.Menu?.Screen.Heading);
+        Assert.Equal("Rounds: 1", game.Game.Flow.GetNote());
+
+        game.Play("press menu-select");
+
+        Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
+        Assert.Null(GetBattle(game).Winner);
+    }
+
+    [Fact]
+    public void TheMenuCanQuitAndShowTheLicenses()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        game.Play("press pause\npress menu-up\npress menu-up");
+
+        // Without a window nothing opens, but the game must ask for it.
+        game.Play("hold menu-select for 1 step");
+        Assert.True(game.Game.Flow.AreLicensesRequested);
+
+        game.Play("wait 1 step\npress menu-down\npress menu-select");
+        Assert.True(game.IsClosed);
+    }
+
+    [Fact]
+    public void AChangedSettingIsStillThereAfterARestart()
+    {
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+
+        using (HeadlessGame<TurnedEarthGame> game = Start(playerFiles: playerFiles))
+        {
+            Assert.False(game.Game.Flow.Settings.Current.IsFullScreen);
+            game.Play("press pause\npress menu-down\npress menu-down\npress menu-select");
+        }
+
+        using HeadlessGame<TurnedEarthGame> restarted = Start(playerFiles: playerFiles);
+
+        Assert.True(restarted.Game.Flow.Settings.Current.IsFullScreen);
+    }
+
+    [Fact]
+    public void ADamagedSettingsFileNeverStopsTheGame()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("shvlchck-settings-");
+
+        try
+        {
+            File.WriteAllText(Path.Combine(folder.FullName, "settings.json"), "this is not JSON");
+            using HeadlessGame<TurnedEarthGame> game = Start(playerFiles: PlayerFiles.InFolder(folder.FullName));
+
+            game.Play("press next");
+
+            Assert.Equal(Heroine, game.Game.Desk.Commander.Chosen);
+            Assert.Contains("\"playerFileProblem\": \"unreadable\"", game.GetState().ToJson());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TheDataCanBeReadAgainWhileTheBattleGoesOn()
+    {
+        using TemporaryGameFolder folder = new();
+        using HeadlessGame<TurnedEarthGame> game = Start(folder.Data);
+        Click(game, new GridPlace(4, 7));
+        Click(game, new GridPlace(8, 7));
+        game.Play("hold view-right for 60 steps");
+        Vector2 center = game.Game.Desk.View.Center;
+
+        folder.Replace("pieces.json", "\"size\": 1, \"hearts\": 5, \"steps\": 4", "\"size\": 1, \"hearts\": 9, \"steps\": 4");
+        game.Play("press read-data-again");
+
+        Assert.Equal((new GridPlace(8, 7), 9), (GetBattle(game).GetPiece(Heroine).Place, GetBattle(game).GetPiece(Heroine).Hearts));
+        Assert.Equal(center, game.Game.Desk.View.Center);
+        Assert.Equal("The data files were read again.", game.Game.Notice?.Text);
+
+        game.Play("wait 200 steps");
+        Assert.Null(game.Game.Notice);
+    }
+
+    [Fact]
+    public void AnotherMapBeginsTheBattleAgain()
+    {
+        using TemporaryGameFolder folder = new();
+        using HeadlessGame<TurnedEarthGame> game = Start(folder.Data);
+        Click(game, new GridPlace(4, 7));
+        Click(game, new GridPlace(8, 7));
+
+        folder.Replace("battles/test-map.json", "T..S.......", "T......S...");
+        game.Play("press read-data-again");
+
+        Assert.Equal(new GridPlace(4, 7), GetBattle(game).GetPiece(Heroine).Place);
+        Assert.Equal(new GridPlace(7, 6), GetBattle(game).GetPiece(Smith).Place);
+        Assert.StartsWith("The map or its people have changed", game.Game.Notice?.Text);
+    }
+
+    [Fact]
+    public void AMistakeInAFileLeavesEverythingAsItWas()
+    {
+        using TemporaryGameFolder folder = new();
+        using HeadlessGame<TurnedEarthGame> game = Start(folder.Data);
+        Click(game, new GridPlace(4, 7));
+
+        folder.Replace("battles/test-map.json", "T..S.......", "T..?.......");
+        game.Play("press read-data-again\nwait 600 steps");
+
+        Assert.True(game.Game.Notice?.IsMistake);
+        Assert.Contains("character 4 of 'rows' is '?'", game.Game.Notice?.Text);
+        Assert.Equal(Heroine, game.Game.Desk.Commander.Chosen);
+
+        folder.Replace("battles/test-map.json", "T..?.......", "T..S.......");
+        game.Play("press read-data-again");
+
+        Assert.False(game.Game.Notice?.IsMistake);
+    }
+
+    [Fact]
+    public void AnExportedGameDoesNotReadItsDataAgain()
+    {
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start), isExported: true);
+
+        game.Play("press read-data-again");
+
+        Assert.Null(game.Game.Notice);
+    }
+
+    [Fact]
+    public void TheStateSaysWhoStandsWhereAndWhatIsPossible()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+        Click(game, new GridPlace(4, 7));
+        Point(game, new GridPlace(6, 7));
+
+        using JsonDocument document = JsonDocument.Parse(game.GetState().ToJson());
+        JsonElement battle = document.RootElement.GetProperty("battle");
+        JsonElement heroine = battle.GetProperty("pieces")[Heroine];
+
+        Assert.Equal(("villagers", 1), (battle.GetProperty("turn").GetString(), battle.GetProperty("round").GetInt32()));
+        Assert.Equal(("Heroine", "4,7", 5), (heroine.GetProperty("name").GetString(), heroine.GetProperty("place").GetString(), heroine.GetProperty("hearts").GetInt32()));
+        Assert.StartsWith("5,7 3,7", heroine.GetProperty("canGoTo").GetString());
+        Assert.Equal(string.Empty, battle.GetProperty("pieces")[Rat].GetProperty("canGoTo").GetString());
+        Assert.Equal("Heroine goes there with 2 of 4 steps.", battle.GetProperty("nextPress").GetString());
+        Assert.Equal("....H.............B.....", battle.GetProperty("map")[7].GetProperty("row").GetString());
+    }
+
+    [Fact]
+    public void EveryScreenCanBeDrawn()
+    {
+        Assert.SkipWhen(OperatingSystem.IsMacOS(), "macOS allows this only on the thread that started the program.");
+        using TemporaryGameFolder folder = new();
+
+        try
+        {
+            using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(
+                start => new TurnedEarthGame(start), data: folder.Data, canTakeScreenshots: true);
+            Image first = game.TakeScreenshot();
+            Click(game, new GridPlace(4, 7));
+            Point(game, new GridPlace(8, 7));
+            Image going = game.TakeScreenshot();
+            Click(game, new GridPlace(8, 7));
+            game.Play("press end-turn\npress end-turn");
+            Click(game, new GridPlace(12, 8));
+            Click(game, new GridPlace(8, 7));
+            Image striking = game.TakeScreenshot();
+            folder.Replace("pieces.json", "\"heartsForPushAgainst\": 1", "\"heartsForPushAgainst\": -1");
+            game.Play("press read-data-again");
+            Image mistake = game.TakeScreenshot();
+            game.Play("press pause");
+            Image paused = game.TakeScreenshot();
+
+            Assert.All([(first, going), (going, striking), (striking, mistake), (mistake, paused)], pair => AssertDiffer(pair.Item1, pair.Item2));
+        }
+        catch (ShvlchckException exception) when (exception.Code == "SHV2001")
+        {
+            Assert.Skip(exception.Message);
+        }
+    }
+
+    private static HeadlessGame<TurnedEarthGame> Start(GameData? data = null, PlayerFiles? playerFiles = null)
+    {
+        return HeadlessGame.Start(start => new TurnedEarthGame(start), data: data, playerFiles: playerFiles);
+    }
+
+    /// <summary>The heroine stands beside the only one of the raiders, who has two hearts.</summary>
+    private static HeadlessGame<TurnedEarthGame> StartWonBattle(TemporaryGameFolder folder)
+    {
+        folder.Replace("battles/test-map.json", "====H======.....==b=====", "====Hr=====.....========");
+        folder.Replace("battles/test-map.json", "=..r...=..::..T", "=......=..::..T");
+        HeadlessGame<TurnedEarthGame> game = Start(folder.Data);
+        Click(game, new GridPlace(4, 7));
+        Click(game, new GridPlace(5, 7));
+        Click(game, new GridPlace(5, 7));
+        return game;
+    }
+
+    private static Battle GetBattle(HeadlessGame<TurnedEarthGame> game)
+    {
+        return game.Game.Desk.Commander.Battle;
+    }
+
+    private static void Point(HeadlessGame<TurnedEarthGame> game, GridPlace tile)
+    {
+        game.Play(MoveMouseTo(tile, game.Game.Desk.View));
+    }
+
+    private static void Click(HeadlessGame<TurnedEarthGame> game, GridPlace tile)
+    {
+        game.Play($"{MoveMouseTo(tile, game.Game.Desk.View)}\npress click");
+    }
+
+    private static void ClickButton(HeadlessGame<TurnedEarthGame> game, HudAction action)
+    {
+        game.Play(ClickOn(game, action));
+    }
+
+    private static string ClickOn(HeadlessGame<TurnedEarthGame> game, HudAction action)
+    {
+        // The window of game.json has the size that hud.json is made for.
+        HudButton button = new HudLayout(TestFiles.Game.Hud).Buttons.Single(entry => entry.Action == action).Button;
+        return $"move mouse to {button.X + 5} {button.Y + 5}\npress click";
+    }
+
+    private static string MoveMouseTo(GridPlace tile, MapView view)
+    {
+        ScreenSize screen = new(1280, 720);
+        Vector2 place = view.GetCamera(1f, screen).WorldToScreen(new Vector3(tile.Column + 0.5f, tile.Row + 0.5f, 0f), screen)
+            ?? throw new InvalidOperationException("The tile is behind the camera.");
+        return FormattableString.Invariant($"move mouse to {(int)place.X} {(int)place.Y}\nwait 1 step");
+    }
+
+    private static void AssertDiffer(Image first, Image second)
+    {
+        IEnumerable<(int X, int Y)> everyFourthPixel =
+            from y in Enumerable.Range(0, first.Height / 4)
+            from x in Enumerable.Range(0, first.Width / 4)
+            select (x * 4, y * 4);
+        Assert.Contains(everyFourthPixel, pixel => first.GetPixel(pixel.X, pixel.Y) != second.GetPixel(pixel.X, pixel.Y));
+    }
+}
