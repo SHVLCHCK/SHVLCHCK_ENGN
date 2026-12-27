@@ -143,6 +143,31 @@ public sealed class StoryGameTests
         }
     }
 
+    /// <summary>The save could be read, and the game stopped later, when the raiders wrote down what they see.</summary>
+    [Fact]
+    public void ASightingOutsideTheMapDoesNotStopTheNextTurn()
+    {
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+
+        using (HeadlessGame<TurnedEarthGame> game = Start(data: null, playerFiles))
+        {
+            game.Play(StartNewGame);
+            SkipWhatIsSaid(game);
+        }
+
+        BattleSaveFile saved = playerFiles.Read(BattleSaveFile.FileName, BattleSaveFile.Format)!;
+        SavedSighting outside = new() { Piece = 0, Column = 0, Row = saved.Round!.Rows };
+        playerFiles.Write(BattleSaveFile.FileName, saved with { Round = saved.Round with { Sightings = [outside] } }, BattleSaveFile.Format);
+
+        using HeadlessGame<TurnedEarthGame> restarted = Start(data: null, playerFiles);
+        restarted.Play("press menu-select\nwait 1 step");
+        Assert.Equal(GameScreen.Playing, restarted.Game.Flow.Screen);
+        restarted.Play("press end-turn\npress end-turn");
+        WaitForTheVillagers(restarted);
+
+        Assert.Equal(2, restarted.Game.Desk.Commander.Battle.Round);
+    }
+
     [Fact]
     public void TheLevelAndCalmEffectsAreStillChosenAfterARestart()
     {

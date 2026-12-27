@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Globalization;
 using System.Xml.Linq;
 using Shvlchck.Cli.Data;
@@ -74,6 +74,22 @@ public sealed class NewCommandTests : IDisposable
         Assert.Contains("\"heading\": \"Space Rocks\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
         Assert.Equal(
             File.ReadAllBytes(folder.PathTo("games", "Starter", "src", "data", "art", "parts.png")), data.ReadBytes("art/parts.png"));
+    }
+
+    /// <summary>The name of the new game can contain the name of Starter, which must not be replaced a second time.</summary>
+    [Fact]
+    public void ANameThatBeginsWithStarterKeepsItsTitle()
+    {
+        Run("StarterKit");
+        string gameFolder = folder.PathTo("games", "StarterKit");
+
+        using GameData data = GameData.OpenFolder(Path.Combine(gameFolder, "src", "data"));
+        Assert.Equal(("starter-kit", "Starter Kit"), (data.ReadGameFile().Id, data.ReadGameFile().Title));
+        Assert.Contains("\"heading\": \"Starter Kit\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
+        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "manual.md"));
+        Assert.StartsWith("# Starter Kit", manual);
+        Assert.Contains("dotnet run --project games/StarterKit/src", manual);
+        Assert.Contains("namespace Shvlchck.Games.StarterKit;", File.ReadAllText(Path.Combine(gameFolder, "src", "StarterKitGame.cs")));
     }
 
     [Fact]

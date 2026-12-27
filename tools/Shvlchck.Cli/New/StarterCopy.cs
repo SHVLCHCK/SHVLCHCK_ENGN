@@ -1,7 +1,6 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Shvlchck.Cli.New;
@@ -83,14 +82,11 @@ internal static partial class StarterCopy
     /// <summary>Writes the name of the new game wherever a text has the name of Starter.</summary>
     public static string ReplaceName(string text, GameName name)
     {
-        // The name alone comes last, because the others contain it.
-        return new StringBuilder(text)
-            .Replace($"# {StarterName}", $"# {name.Title}")
-            .Replace($"\"title\": \"{StarterName}\"", $"\"title\": \"{name.Title}\"")
-            .Replace($"\"heading\": \"{StarterName}\"", $"\"heading\": \"{name.Title}\"")
-            .Replace("\"id\": \"starter\"", $"\"id\": \"{name.Id}\"")
-            .Replace(StarterName, name.Code)
-            .ToString();
+        // All of them in one go, because the new name can contain the old one, as in StarterKit.
+        return StarterNames().Replace(text, found =>
+            found.Groups["title"].Success ? name.Title
+            : found.Groups["id"].Success ? name.Id
+            : name.Code);
     }
 
     /// <summary>Writes today's local date in the two date lines that a C# file begins with.</summary>
@@ -104,6 +100,10 @@ internal static partial class StarterCopy
     {
         return Path.GetExtension(path) == ".md" ? CartridgeAtTheTop().Replace(text, $"# {StarterName}") : text;
     }
+
+    /// <summary>The places for the title, for the id in game.json and for the name alone, which is everywhere else.</summary>
+    [GeneratedRegex("""(?<=# )(?<title>Starter)|(?<="title": "|"heading": ")(?<title>Starter)(?=")|(?<="id": ")(?<id>starter)(?=")|Starter""")]
+    private static partial Regex StarterNames();
 
     [GeneratedRegex(@"\A// \d{6}_code(?<newline>\r?\n)// \d{6}_documentation")]
     private static partial Regex DateLines();

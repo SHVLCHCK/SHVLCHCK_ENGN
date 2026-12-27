@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Animation.Tests;
 
 public sealed class AnimationPlayerTests
@@ -95,6 +95,71 @@ public sealed class AnimationPlayerTests
         Assert.Equal("other", player.Animation.Name);
     }
 
+    /// <summary>What is left of a step is a distance or a time, which is not as many frames in an animation with another speed.</summary>
+    [Fact]
+    public void TheRestOfAStepHasTheSpeedOfTheNextAnimation()
+    {
+        AnimationPlayer byDistance = CreatePlayer(
+            TestAnimations.Create(2, framesPerUnit: 1f, next: new NextEntry { Animation = "other", Frame = 0 }),
+            TestAnimations.Create(8, framesPerUnit: 2f));
+        Step(byDistance);
+
+        Assert.Equal(2, Step(byDistance, 3f));
+        Assert.Equal(4, Step(byDistance, 1f));
+
+        // One step is 6 frames and goes 4 beyond the end, which last as long as 2 frames of the other one.
+        AnimationPlayer byTime = CreatePlayer(
+            TestAnimations.Create(2, framesPerSecond: 360f, next: new NextEntry { Animation = "other", Frame = 0 }),
+            TestAnimations.Create(8, framesPerSecond: 180f));
+        Step(byTime);
+
+        Assert.Equal(2, Step(byTime));
+        Assert.Equal(5, Step(byTime));
+    }
+
+    /// <summary>A third of a frame has no exact number, so three of them must not become a little less than a whole one.</summary>
+    [Fact]
+    public void ChangingTheSpeedNeverMakesAFrameLate()
+    {
+        AnimationPlayer player = CreatePlayer(
+            TestAnimations.Create(1, framesPerSecond: 80f, next: new NextEntry { Animation = "other", Frame = 0 }),
+            TestAnimations.Create(8, framesPerSecond: 240f));
+        Step(player);
+
+        // The step is 4 thirds of a frame, and the third that is left is one frame of the other one.
+        Assert.Equal(1, Step(player));
+        Assert.Equal(5, Step(player));
+    }
+
+    [Fact]
+    public void OneStepCanGoThroughAWholeAnimationAndReportsItsMoments()
+    {
+        AnimationSheet sheet = TestAnimations.CreateSheet(
+            ("first", TestAnimations.Create(2, framesPerUnit: 1f, next: new NextEntry { Animation = "second", Frame = 0 }, moments: ("a", 1))),
+            ("second", TestAnimations.Create(2, framesPerUnit: 1f, next: new NextEntry { Animation = "third", Frame = 0 }, moments: [("b", 0), ("c", 1)])),
+            ("third", TestAnimations.Create(8, framesPerUnit: 1f, moments: [("hit", 1), ("later", 2)])));
+        AnimationPlayer player = new(sheet, "first", StepsPerSecond);
+        Step(player);
+
+        player.Step(5f);
+
+        Assert.Equal(("third", 1, false), (player.Animation.Name, player.Frame, player.HasEnded));
+        Assert.Equal(["a", "b", "c", "hit"], player.Moments);
+    }
+
+    [Fact]
+    public void AStepBeyondTheEndOfTheLastAnimationEndsIt()
+    {
+        AnimationPlayer player = CreatePlayer(
+            TestAnimations.Create(2, framesPerUnit: 1f, next: new NextEntry { Animation = "other", Frame = 0 }),
+            TestAnimations.Create(3, framesPerUnit: 1f, moments: ("end", 2)));
+        Step(player);
+
+        Assert.Equal(2, Step(player, 9f));
+        Assert.Equal(("other", true), (player.Animation.Name, player.HasEnded));
+        Assert.Equal(["end"], player.Moments);
+    }
+
     /// <summary>A quick step can go over many frames, and a sound that belongs to one of them must still play.</summary>
     [Fact]
     public void EveryMomentIsReportedOnceInTheStepThatReachesIt()
@@ -167,6 +232,47 @@ public sealed class AnimationPlayerTests
 
         turning.ContinueAs("right");
         Assert.Equal("right", turning.Animation.Name);
+    }
+
+    /// <summary>However long the short one has stood still, the long one goes on with its very next frame.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(5)]
+    public void ALongerAnimationGoesOnWhereAShorterOneEnded(int stepsStandingStill)
+    {
+        AnimationPlayer player = CreatePlayer(TestAnimations.Create(2), TestAnimations.Create(5, moments: ("next", 2)));
+
+        for (int step = 0; step < 2 + stepsStandingStill; step++)
+        {
+            Step(player);
+        }
+
+        Assert.True(player.HasEnded);
+
+        player.ContinueAs("other");
+
+        Assert.Equal((1, false), (player.Frame, player.HasEnded));
+        Assert.Equal(2, Step(player));
+        Assert.Equal(["next"], player.Moments);
+        Assert.Equal([3, 4], Enumerable.Range(0, 2).Select(_ => Step(player)));
+        Assert.False(player.HasEnded);
+        Step(player);
+        Assert.True(player.HasEnded);
+    }
+
+    [Fact]
+    public void AnAnimationThatHasEndedStaysSoSeenFromAnotherSide()
+    {
+        AnimationPlayer player = CreatePlayer(TestAnimations.Create(2), TestAnimations.Create(2, moments: ("end", 1)));
+        Step(player);
+        Step(player);
+        Step(player);
+
+        player.ContinueAs("other");
+
+        Assert.Equal(("other", 1, true), (player.Animation.Name, player.Frame, player.HasEnded));
+        Assert.Equal(1, Step(player));
+        Assert.Empty(player.Moments);
     }
 
     [Fact]

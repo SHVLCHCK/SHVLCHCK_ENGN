@@ -80,6 +80,89 @@ public sealed class BattleSnapshotTests
         Assert.Null(BattleSnapshot.Restore(files.Battle, saved with { Pieces = [.. saved.Pieces.Select(piece => piece with { Column = -5 })] }));
     }
 
+    /// <summary>Each of these could be read, and stopped the game or the badger some turns later.</summary>
+    [Fact]
+    public void APlaceOrPersonThatIsImpossibleIsRefused()
+    {
+        GameFiles files = ReadFiles("battles/burrow.json", ComputerLevel.Normal);
+        int badger = files.Battle.Badger;
+        SavedRound saved = CreateRoundWithCharge(files);
+        SavedAnnouncement charge = saved.Announced;
+        SavedAnnouncement burst = charge with { Deed = AnnouncedDeed.Burst, Steps = 0 };
+        Assert.NotNull(BattleSnapshot.Restore(files.Battle, saved));
+        Assert.NotNull(BattleSnapshot.Restore(files.Battle, ChangePiece(saved, badger, piece => piece with { IsUnderground = true }) with { Announced = burst }));
+
+        SavedRound[] impossible =
+        [
+            saved with { Announced = charge with { Column = saved.Columns } },
+            saved with { Announced = charge with { Steps = 1000 } },
+            saved with { Announced = charge with { Size = charge.Size + 1 } },
+            saved with { Announced = burst },
+            ChangePiece(saved, badger, piece => piece with { IsUnderground = true }),
+            ChangePiece(saved, badger, piece => piece with { IsUnderground = true }) with { Announced = burst with { Row = -1 } },
+            ChangePiece(saved, 0, piece => piece with { IsUnderground = true }),
+            ChangePiece(saved, 0, piece => piece with { TurnsStuck = 1 }),
+            ChangePiece(saved, 0, piece => piece with { IsWaiting = true }),
+            ChangePiece(saved, 0, piece => piece with { ColumnBefore = saved.Columns }),
+            ChangePiece(saved, 0, piece => piece with { Column = saved.Pieces[1].Column, Row = saved.Pieces[1].Row }),
+        ];
+
+        Assert.All(impossible, round => Assert.Null(BattleSnapshot.Restore(files.Battle, round)));
+    }
+
+    [Fact]
+    public void WhatOnlyTheBadgerDoesIsRefusedWithoutIt()
+    {
+        GameFiles files = ReadFiles("battles/orchard.json", ComputerLevel.Normal);
+        Battle battle = Start(files);
+        SavedRound saved = BattleSnapshot.Capture(battle, CreateRaiders(files, battle).Notes, seed: 1);
+        Assert.NotNull(BattleSnapshot.Restore(files.Battle, saved));
+
+        Assert.Null(BattleSnapshot.Restore(files.Battle, saved with { Announced = saved.Announced with { Deed = AnnouncedDeed.Charge } }));
+        Assert.Null(BattleSnapshot.Restore(files.Battle, saved with { Cloud = new SavedCloud { Column = 0, Row = 0, Size = 9, LastRound = 9 } }));
+    }
+
+    /// <summary>The rest of the battle is good, so only the sightings are forgotten.</summary>
+    [Fact]
+    public void ASightingThatIsImpossibleIsLeftOut()
+    {
+        GameFiles files = ReadFiles("battles/mill.json", ComputerLevel.Normal);
+        Battle battle = Start(files);
+        SavedSighting good = new() { Piece = 0, Column = 0, Row = 0 };
+        SavedRound saved = BattleSnapshot.Capture(battle, CreateRaiders(files, battle).Notes, seed: 1);
+        SavedRound damaged = saved with
+        {
+            Sightings =
+            [
+                good,
+                good with { Piece = 1, Row = saved.Rows },
+                good with { Piece = 2, Column = -1 },
+                good with { Piece = saved.Pieces.Count },
+            ],
+        };
+        SideNotes notes = CreateRaiders(files, BattleSnapshot.Restore(files.Battle, damaged)!).Notes;
+
+        BattleSnapshot.RestoreNotes(notes, damaged);
+
+        Assert.Equal([0], notes.LastPlacesByNumber.Keys);
+    }
+
+    /// <summary>Saves the first round of a battle in which the badger has announced a charge.</summary>
+    private static SavedRound CreateRoundWithCharge(GameFiles files)
+    {
+        Battle battle = Start(files);
+        List<BattleCommand> announcements = [];
+        Badgers.AddAnnouncements(battle, announcements);
+        BattleCommand charge = announcements.First(command => command.Kind == CommandKind.AnnounceCharge);
+        battle.Announce(Badgers.FindChargeTo(battle, charge.Place));
+        return BattleSnapshot.Capture(battle, CreateRaiders(files, battle).Notes, seed: 1);
+    }
+
+    private static SavedRound ChangePiece(SavedRound saved, int number, Func<SavedPiece, SavedPiece> change)
+    {
+        return saved with { Pieces = [.. saved.Pieces.Select((piece, index) => index == number ? change(piece) : piece)] };
+    }
+
     private static GameFiles ReadFiles(string battleName, ComputerLevel level)
     {
         using GameData data = GameData.OpenFolder(TestFiles.GameFolder);

@@ -66,8 +66,7 @@ internal static class BattleSnapshot
             return null;
         }
 
-        Battle battle = new(setup);
-        battle.Restore(new SavedSituation(
+        SavedSituation situation = new(
             saved.Turn,
             saved.Number,
             saved.GrainLeft,
@@ -77,16 +76,30 @@ internal static class BattleSnapshot
             [.. saved.Pieces.Select(Restore)],
             [.. saved.Earth.Select(earth => (Earth)earth)],
             [.. Enumerable.Range(0, saved.Earth.Count).Select(saved.ClosedHoles.Contains)],
-            [[.. saved.VillagerMemory.Select(Unpack)], [.. saved.RaiderMemory.Select(Unpack)]]));
+            [[.. saved.VillagerMemory.Select(Unpack)], [.. saved.RaiderMemory.Select(Unpack)]]);
+
+        if (!SavedSituationCheck.IsPossible(setup, situation))
+        {
+            return null;
+        }
+
+        Battle battle = new(setup);
+        battle.Restore(situation);
         return battle;
     }
 
-    /// <summary>Gives back what the computer had noted.</summary>
+    /// <summary>
+    /// Gives back what the computer had noted. A sighting that is nonsense is left out, because the battle can go on without it.
+    /// </summary>
+    /// <param name="notes">What the computer has noted.</param>
+    /// <param name="saved">What was saved. <see cref="Restore(BattleSetup, SavedRound)"/> has made a battle from it.</param>
     public static void RestoreNotes(SideNotes notes, SavedRound saved)
     {
         notes.Restore(
             saved.NotedRounds,
-            saved.Sightings.Select(sighting => KeyValuePair.Create(sighting.Piece, new GridPlace(sighting.Column, sighting.Row))));
+            saved.Sightings
+                .Where(sighting => IsPossible(sighting, saved))
+                .Select(sighting => KeyValuePair.Create(sighting.Piece, new GridPlace(sighting.Column, sighting.Row))));
     }
 
     private static bool Fits(BattleSetup setup, SavedRound saved)
@@ -94,42 +107,23 @@ internal static class BattleSnapshot
         int columns = setup.Map.Columns;
         int tileCount = columns * setup.Map.Rows;
 
-        if (saved.Columns != columns || saved.Rows != setup.Map.Rows || saved.Pieces.Count != setup.Pieces.Count
-            || saved.Earth.Count != tileCount || saved.VillagerMemory.Count != tileCount || saved.RaiderMemory.Count != tileCount
-            || saved.NotedRounds.Count != tileCount || saved.Earth.Any(earth => !Enum.IsDefined((Earth)earth)))
-        {
-            return false;
-        }
+        return saved.Columns == columns
+            && saved.Rows == setup.Map.Rows
+            && saved.Earth.Count == tileCount
+            && saved.VillagerMemory.Count == tileCount
+            && saved.RaiderMemory.Count == tileCount
+            && saved.NotedRounds.Count == tileCount
+            && saved.Earth.All(earth => Enum.IsDefined((Earth)earth))
+            && saved.Pieces.Select(piece => piece.Kind).SequenceEqual(setup.Pieces.Select(piece => piece.Kind.Key));
+    }
 
-        HashSet<GridPlace> taken = [];
-
-        for (int piece = 0; piece < saved.Pieces.Count; piece++)
-        {
-            SavedPiece entry = saved.Pieces[piece];
-            PieceState state = Restore(entry);
-
-            if (entry.Kind != setup.Pieces[piece].Kind.Key)
-            {
-                return false;
-            }
-
-            if (!state.IsHere)
-            {
-                continue;
-            }
-
-            GridArea area = new(state.Place, setup.Pieces[piece].Kind.Size);
-
-            for (int index = 0; index < area.TileCount; index++)
-            {
-                if (!setup.Map.Contains(area.GetTile(index)) || !taken.Add(area.GetTile(index)))
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+    private static bool IsPossible(SavedSighting sighting, SavedRound saved)
+    {
+        return sighting.Piece < saved.Pieces.Count
+            && sighting.Column >= 0
+            && sighting.Column < saved.Columns
+            && sighting.Row >= 0
+            && sighting.Row < saved.Rows;
     }
 
     private static SavedAnnouncement Capture(Announcement announcement)
