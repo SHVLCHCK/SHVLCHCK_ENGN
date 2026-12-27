@@ -94,6 +94,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Parts for games with turns: ways and sight on a grid, pointing at tiles, the view over a map, the computer opponent, and the tool that measures games | [SHVLCHCK-Turns.agent.md](.github/agents/SHVLCHCK-Turns.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
+| Refactoring rounds between games, one chunk of the repository at a time: the chunks, the rules and the prompts, for every model | [SHVLCHCK-Refactoring.agent.md](.github/agents/SHVLCHCK-Refactoring.agent.md) |
 | Planning or starting a new game that adds features to the engine: what must happen first, for every model | [SHVLCHCK-NewGame.agent.md](.github/agents/SHVLCHCK-NewGame.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |
 | Exporting games: single-file builds, data packs, signing, Windows and Apple Silicon | [SHVLCHCK-Export.agent.md](.github/agents/SHVLCHCK-Export.agent.md) |

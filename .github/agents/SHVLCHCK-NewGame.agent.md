@@ -23,7 +23,11 @@ These rules are not for a game made outside the engine's folder that only uses t
 
 Go through these in order.
 
-1. **Finish the last game.** The [code review](SHVLCHCK-CodeReview.agent.md) by another model is in, then the [documentation round](SHVLCHCK-Documentation.agent.md), each in a fresh copy of the repository. All tests pass, and the user has pushed. Nothing new starts in between.
+1. **Finish the last game**, in this order. Nothing new starts in between.
+   - The [code review](SHVLCHCK-CodeReview.agent.md) by another model, in a fresh copy of the repository, and its fixes.
+   - A [refactoring round](SHVLCHCK-Refactoring.agent.md) of one chunk.
+   - The [documentation round](SHVLCHCK-Documentation.agent.md), in a fresh copy of the repository.
+   - All tests pass, and the user pushes.
 2. **Say what the game is for.** Name the features that the engine gains. The game stays only as big as it has to be to prove them. Rule 8 of "Rules for every step" in [Engine-Design.md](../../docs/dev/Engine-Design.md#rules-for-every-step) says how much to test it.
 3. **Check what is already there.** Say which parts of the engine the game can use again, and whether something that stayed in an older game is now needed twice and should move into the engine. The Prototypes agent says when a feature may move.
 4. **Review the reference library** in `D:\Repositories\SHVLCHCK_DEV`. Only read it: do not change, build or run anything there.

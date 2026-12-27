@@ -6,7 +6,7 @@ description: Performs small, behavior-preserving cleanup and modernization of .N
   .NET Janitor Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261226
+  Last updated: 261227
 -->
 
 # .NET Janitor Agent
@@ -18,6 +18,8 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 Improve maintainability through small, evidence-based, behavior-preserving cleanup, modernization and technical debt remediation.
 
 The first two lines of a C# file are dates. Keep them up to date as [Date lines in C# files](../../AGENTS.md#date-lines-in-c-files) says.
+
+The planned rounds between games, one chunk of the repository at a time, follow [SHVLCHCK-Refactoring.agent.md](SHVLCHCK-Refactoring.agent.md) too.
 
 ## Analysis priorities
 
