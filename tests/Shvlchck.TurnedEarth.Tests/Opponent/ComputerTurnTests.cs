@@ -3,8 +3,8 @@
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Opponent;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 using Shvlchck.TurnedEarth.Tests.Rules;
 
 namespace Shvlchck.TurnedEarth.Tests.Opponent;
@@ -13,7 +13,14 @@ namespace Shvlchck.TurnedEarth.Tests.Opponent;
 public sealed class ComputerTurnTests
 {
     private const int StepsPerSecond = 60;
-    private static readonly PlannerSettings Quick = new(PlansKept: 5, PlansAnswered: 3, AnswersKept: 1, MostSituations: 1500, AlmostEqual: 5);
+    private static readonly TurnPlannerSettings Quick = new()
+    {
+        PlansKept = 5,
+        PlansAnswered = 3,
+        AnswersKept = 1,
+        MostSituations = 1500,
+        AlmostEqual = 5,
+    };
 
     [Fact]
     public void EveryCommandIsAllowedOnBothSidesAndTheLimitIsKept()
@@ -125,7 +132,7 @@ public sealed class ComputerTurnTests
     public void NoLevelThinksLongerThanOneSecondOfTheGame(string name)
     {
         PlanningFile planning = TestFiles.Night.Planning;
-        PlannerSettings settings = planning.GetPlannerSettings(Enum.Parse<ComputerLevel>(name));
+        TurnPlannerSettings settings = planning.GetPlannerSettings(Enum.Parse<ComputerLevel>(name));
 
         Assert.InRange(ComputerPlayer.CountSteps(settings, planning.SituationsPerStep), 1, StepsPerSecond);
     }
@@ -133,7 +140,7 @@ public sealed class ComputerTurnTests
     [Fact]
     public void AHarderLevelOnlyComparesMore()
     {
-        PlannerSettings[] levels = [.. Enum.GetValues<ComputerLevel>().Select(TestFiles.Game.Planning.GetPlannerSettings)];
+        TurnPlannerSettings[] levels = [.. Enum.GetValues<ComputerLevel>().Select(TestFiles.Game.Planning.GetPlannerSettings)];
 
         Assert.Equal(0, levels[0].PlansAnswered);
         Assert.All(levels.Zip(levels.Skip(1)), pair => Assert.True(

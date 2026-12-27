@@ -1,9 +1,9 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Balance.Playing;
 
@@ -31,7 +31,7 @@ internal static class StartVariation
             }
 
             int reflection = battle.IsMirrored ? FindReflection(setup, index) : index;
-            ways.Find(new EmptyGround(ground), piece.Start, piece.Kind.Size, mostSteps);
+            ways.Find(new EmptyGround(ground), new GridArea(piece.Start, piece.Kind.Size), mostSteps);
             GridPlace[] places = [.. ways.Reached.ToArray().Where(place => IsFree(setup, pieces, index, reflection, place))];
 
             if (places.Length == 0)

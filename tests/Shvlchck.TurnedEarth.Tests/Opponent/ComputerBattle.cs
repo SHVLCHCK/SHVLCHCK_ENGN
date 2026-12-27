@@ -3,8 +3,8 @@
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Opponent;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.TurnedEarth.Tests.Opponent;
 
@@ -30,7 +30,7 @@ internal sealed class ComputerBattle
     public Battle Battle { get; }
 
     /// <summary>How much of a level is compared, but always the best plan is taken.</summary>
-    public static PlannerSettings GetSettings(ComputerLevel level)
+    public static TurnPlannerSettings GetSettings(ComputerLevel level)
     {
         return TestFiles.Game.Planning.GetPlannerSettings(level) with { AlmostEqual = 0 };
     }
@@ -44,7 +44,7 @@ internal sealed class ComputerBattle
     }
 
     /// <summary>Thinks about a turn and plays it. The real rules check every command, and throw when one is not allowed.</summary>
-    public ComputerTurn PlayTurn(PlannerSettings settings)
+    public ComputerTurn PlayTurn(TurnPlannerSettings settings)
     {
         int side = (int)Battle.Turn;
         ComputerTurn turn = new(Battle, notes[side], judgeSettings, settings, random);

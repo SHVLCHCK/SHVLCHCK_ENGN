@@ -1,7 +1,7 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth;
 
@@ -17,7 +17,7 @@ internal interface ITurnLeader
     /// <summary>Begins a turn.</summary>
     /// <param name="battle">The battle. It does not change.</param>
     /// <param name="settings">How much the computer compares.</param>
-    void BeginTurn(Battle battle, PlannerSettings settings);
+    void BeginTurn(Battle battle, TurnPlannerSettings settings);
 
     /// <summary>Goes on for one step of the game, until it is ready.</summary>
     void Think();

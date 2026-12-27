@@ -4,6 +4,10 @@ using System.Globalization;
 using System.Text;
 using Shvlchck.Games.TurnedEarth.Balance.Playing;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Measuring;
+using static Shvlchck.Measuring.ReportText;
+using PlayedContests = Shvlchck.Measuring.MeasuredGames<
+    Shvlchck.Games.TurnedEarth.Balance.Playing.Contest, Shvlchck.Games.TurnedEarth.Balance.Playing.PlayedBattle>;
 
 namespace Shvlchck.Games.TurnedEarth.Balance.Measuring;
 
@@ -11,12 +15,14 @@ namespace Shvlchck.Games.TurnedEarth.Balance.Measuring;
 internal static class FairnessReport
 {
     /// <summary>Writes the whole report.</summary>
-    public static string Write(MeasuringPlan plan, Results results)
+    public static string Write(MeasuringPlan plan, PlayedContests results)
     {
         StringBuilder text = new();
         text.AppendLine(CultureInfo.InvariantCulture, $"# How fair are the battles? {results.Count} of each kind");
         text.AppendLine();
-        AddQuestions(text, plan, results);
+        AddQuestions(text, "Battle", plan.Questions, results);
+        text.AppendLine();
+        text.AppendLine("All results are of 100 battles. \"Close\" means that more battles could still change the answer.");
 
         foreach (Contest contest in plan.MainContests)
         {
@@ -30,41 +36,6 @@ internal static class FairnessReport
 
         AddUnexpected(text, plan, results);
         return text.ToString();
-    }
-
-    private static void AddQuestions(StringBuilder text, MeasuringPlan plan, Results results)
-    {
-        List<string[]> rows = [["Battle", "Question", "Target", "Result", "Sure to be between", "Met"]];
-
-        foreach (Question question in plan.Questions)
-        {
-            MeasuredShare share = question.Measure(results);
-            rows.Add(
-            [
-                question.Group,
-                question.Text,
-                question.GoalText,
-                Format(share.Value),
-                $"{Format(share.Lowest)} and {Format(share.Highest)}",
-                Describe(question.Goal.Judge(share)),
-            ]);
-        }
-
-        AddTable(text, rows);
-        text.AppendLine();
-        text.AppendLine("All results are of 100 battles. \"Close\" means that more battles could still change the answer.");
-    }
-
-    private static string Describe(Verdict verdict)
-    {
-        return verdict switch
-        {
-            Verdict.Met => "yes",
-            Verdict.MetButClose => "yes, close",
-            Verdict.MissedButClose => "NO, close",
-            Verdict.Missed => "NO",
-            _ => "no battle counted",
-        };
     }
 
     private static void AddLengths(StringBuilder text, IReadOnlyList<PlayedBattle> battles)
@@ -144,7 +115,7 @@ internal static class FairnessReport
     }
 
     /// <summary>Lists battles with a result that should almost never happen.</summary>
-    private static void AddUnexpected(StringBuilder text, MeasuringPlan plan, Results results)
+    private static void AddUnexpected(StringBuilder text, MeasuringPlan plan, PlayedContests results)
     {
         foreach (Contest contest in plan.Contests)
         {
@@ -164,25 +135,5 @@ internal static class FairnessReport
                 CultureInfo.InvariantCulture,
                 $"- {what}: `{contest.Name} {battle.Number}`, {battle.Round} rounds, {battle.VillagerHeartsLeft} hearts left for the villagers and {battle.RaiderHeartsLeft} for the raiders");
         }
-    }
-
-    private static void AddTable(StringBuilder text, IReadOnlyList<string[]> rows)
-    {
-        int[] widths = [.. Enumerable.Range(0, rows[0].Length).Select(column => rows.Max(row => row[column].Length))];
-
-        foreach ((int index, string[] row) in rows.Index())
-        {
-            text.AppendLine($"| {string.Join(" | ", row.Select((cell, column) => cell.PadRight(widths[column])))} |");
-
-            if (index == 0)
-            {
-                text.AppendLine($"|{string.Join("|", widths.Select(width => new string('-', width + 2)))}|");
-            }
-        }
-    }
-
-    private static string Format(double value)
-    {
-        return value.ToString("0.0", CultureInfo.InvariantCulture);
     }
 }

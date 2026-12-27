@@ -1,6 +1,6 @@
 # How fair are the battles?
 
-The battles of Turned Earth have no chance in them, so the numbers in the data files decide who wins. A small program in `games/TurnedEarth/balance` lets the computer play thousands of battles against itself, without a window, and says whether the results are as they should be. The game does not need this program, and players do not get it.
+The battles of Turned Earth have no chance in them, so the numbers in the data files decide who wins. A small program in `games/TurnedEarth/balance` lets the computer play thousands of battles against itself, without a window, and says whether the results are as they should be. The game does not need this program, and players do not get it. The part that counts and compares is [a tool for every game](../../../docs/man/AI-Guide.md#measure-whether-a-game-is-fair).
 
 ## Make the report
 

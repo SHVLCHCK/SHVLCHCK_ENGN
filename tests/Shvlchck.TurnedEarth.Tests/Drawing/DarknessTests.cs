@@ -6,9 +6,9 @@ using Shvlchck.Engine;
 using Shvlchck.Games.TurnedEarth.Animating;
 using Shvlchck.Games.TurnedEarth.Drawing;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
+using Shvlchck.Grids;
 
 namespace Shvlchck.TurnedEarth.Tests.Drawing;
 

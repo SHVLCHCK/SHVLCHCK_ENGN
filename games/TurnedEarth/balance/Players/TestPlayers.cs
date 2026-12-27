@@ -4,8 +4,8 @@ using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Balance.Files;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Opponent;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth.Balance.Players;
 
@@ -21,7 +21,7 @@ internal sealed class TestPlayers(PlanningFile planning, TricksEntry tricks)
     /// <param name="random">Its random numbers.</param>
     public ITestPlayer Create(PlayerRole role, BattleSetup setup, Side side, RandomNumbers random)
     {
-        PlannerSettings level = planning.GetPlannerSettings(role.Level);
+        TurnPlannerSettings level = planning.GetPlannerSettings(role.Level);
         JudgeSettings judgeSettings = planning.ToJudgeSettings();
 
         return role.Kind switch

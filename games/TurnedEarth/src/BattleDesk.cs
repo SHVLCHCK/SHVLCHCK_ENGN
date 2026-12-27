@@ -6,9 +6,9 @@ using Shvlchck.Games.TurnedEarth.Animating;
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Drawing;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth;
 
@@ -76,7 +76,7 @@ internal sealed class BattleDesk
         secondsToShowSide = files.Camera.SecondsToShowSide;
         Commander = new Commander(battle, files.Pointing.Confirm);
         Pointer = new GridPointer(files.Pointing.Keys, map.Columns, map.Rows, pointedTile);
-        View = new MapView(files.Camera.View, map.Columns, map.Rows, viewCenter);
+        View = new MapCamera(files.Camera.View, map.Columns, map.Rows, viewCenter);
         Figures = new FigurePlaces(battle);
         Acts = new FigureActs(battle, Figures, files.Figures, files.Look.Figure);
 
@@ -117,7 +117,7 @@ internal sealed class BattleDesk
 
     public GridPointer Pointer { get; }
 
-    public MapView View { get; }
+    public MapCamera View { get; }
 
     /// <summary>Where everybody is in the picture.</summary>
     public FigurePlaces Figures { get; }
@@ -380,11 +380,11 @@ internal sealed class BattleDesk
         };
     }
 
-    private MapViewInput ReadViewInput(InputState input)
+    private MapCameraInput ReadViewInput(InputState input)
     {
         bool isShowingSide = secondsLeftToShowSide > 0f;
 
-        return new MapViewInput
+        return new MapCameraInput
         {
             Steering = new Vector2(
                 input.GetStrength("view-right") - input.GetStrength("view-left"),

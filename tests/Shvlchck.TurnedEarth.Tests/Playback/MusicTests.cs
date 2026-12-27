@@ -4,8 +4,8 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.TurnedEarth;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 using Shvlchck.Music;
 
 namespace Shvlchck.TurnedEarth.Tests.Playback;

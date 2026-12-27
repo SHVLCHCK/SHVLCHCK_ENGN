@@ -1,7 +1,8 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
+using Shvlchck.Tests.Shared;
 using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
 
 namespace Shvlchck.TurnedEarth.Tests.Rules;

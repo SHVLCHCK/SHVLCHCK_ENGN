@@ -4,9 +4,9 @@ using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Opponent;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Games.TurnedEarth.Saving;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.TurnedEarth.Tests.Saving;
 
@@ -109,7 +109,7 @@ public sealed class BattleSnapshotTests
     private static void PlayToTheEnd(GameFiles files, Battle battle, ComputerPlayer raiders, List<BattleSaveFile>? saves, int? seed = null)
     {
         BattleRules rules = new(battle.Setup);
-        PlannerSettings settings = files.Planning.GetPlannerSettings(ComputerLevel.Easy);
+        TurnPlannerSettings settings = files.Planning.GetPlannerSettings(ComputerLevel.Easy);
         bool isContinued = seed is not null;
         int roundSeed = seed ?? 1;
 
@@ -134,7 +134,7 @@ public sealed class BattleSnapshotTests
         }
     }
 
-    private static void PlayVillagers(GameFiles files, Battle battle, BattleRules rules, PlannerSettings settings, ComputerPlayer raiders)
+    private static void PlayVillagers(GameFiles files, Battle battle, BattleRules rules, TurnPlannerSettings settings, ComputerPlayer raiders)
     {
         if (battle.Winner is not null || battle.Turn != Side.Villagers)
         {
@@ -152,7 +152,7 @@ public sealed class BattleSnapshotTests
         }
     }
 
-    private static void PlayRaiders(Battle battle, BattleRules rules, PlannerSettings settings, ComputerPlayer raiders)
+    private static void PlayRaiders(Battle battle, BattleRules rules, TurnPlannerSettings settings, ComputerPlayer raiders)
     {
         if (battle.Winner is not null || battle.Turn != Side.Raiders)
         {
@@ -165,7 +165,7 @@ public sealed class BattleSnapshotTests
         }
     }
 
-    private static IReadOnlyList<BattleCommand> Plan(ComputerPlayer player, Battle battle, PlannerSettings settings)
+    private static IReadOnlyList<BattleCommand> Plan(ComputerPlayer player, Battle battle, TurnPlannerSettings settings)
     {
         player.BeginTurn(battle, settings);
 

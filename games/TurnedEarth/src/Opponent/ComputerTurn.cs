@@ -1,8 +1,8 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth.Opponent;
 
@@ -32,7 +32,7 @@ internal sealed class ComputerTurn
     private readonly SideView view;
     private readonly SideNotes notes;
     private readonly JudgeSettings judgeSettings;
-    private readonly PlannerSettings plannerSettings;
+    private readonly TurnPlannerSettings plannerSettings;
     private readonly RandomNumbers random;
     private readonly Habit? habit;
     private readonly List<BattleCommand> commands = [];
@@ -47,7 +47,7 @@ internal sealed class ComputerTurn
     /// <param name="random">Chooses between plans that are almost equally good.</param>
     /// <param name="habit">What the side allows itself, or null for everything. The computer of the game never has one.</param>
     public ComputerTurn(
-        Battle battle, SideNotes notes, JudgeSettings judgeSettings, PlannerSettings plannerSettings, RandomNumbers random, Habit? habit = null)
+        Battle battle, SideNotes notes, JudgeSettings judgeSettings, TurnPlannerSettings plannerSettings, RandomNumbers random, Habit? habit = null)
     {
         rehearsal = battle.Copy();
         rules = new BattleRules(battle.Setup);

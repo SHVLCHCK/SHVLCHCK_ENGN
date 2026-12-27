@@ -8,6 +8,9 @@ using Shvlchck.Games.TurnedEarth.Balance.Measuring;
 using Shvlchck.Games.TurnedEarth.Balance.Playing;
 using Shvlchck.Games.TurnedEarth.Balance.Saving;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Measuring;
+using PlayedContests = Shvlchck.Measuring.MeasuredGames<
+    Shvlchck.Games.TurnedEarth.Balance.Playing.Contest, Shvlchck.Games.TurnedEarth.Balance.Playing.PlayedBattle>;
 
 namespace Shvlchck.Games.TurnedEarth.Balance;
 
@@ -74,13 +77,14 @@ internal sealed class BalanceProgram(BalanceArguments arguments, BalanceFiles fi
     {
         int count = arguments.Battles ?? files.Fairness.BattlesForEachShare;
         int cores = arguments.Cores ?? Math.Max(Environment.ProcessorCount - files.Fairness.CoresLeftFree, 1);
-        Measurement measurement = new(plan.Contests, count, files.Fairness.StepsFromStart, files.Players, cores);
+        Measurement<Contest, PlayedBattle> measurement =
+            BattlePlay.PrepareMany(plan.Contests, count, files.Fairness.StepsFromStart, files.Players, cores);
         output.WriteLine($"{plan.Contests.Count} contests with {count} battles each, {cores} at the same time. The first ones show how long it takes ...");
 
         Stopwatch watch = Stopwatch.StartNew();
         TimeSpan left = measurement.Begin();
         output.WriteLine($"It will take about {Describe(left)}, until {DateTime.Now + left:HH:mm}.");
-        Results results = measurement.Finish();
+        PlayedContests results = measurement.Finish();
         output.WriteLine($"It took {Describe(watch.Elapsed)}.");
         output.WriteLine();
 
@@ -100,7 +104,7 @@ internal sealed class BalanceProgram(BalanceArguments arguments, BalanceFiles fi
     }
 
     /// <summary>Plays some battles once more, one after the other, and compares them.</summary>
-    private string DescribeRepetition(Results results)
+    private string DescribeRepetition(PlayedContests results)
     {
         Contest[] contests = [.. plan.Contests];
         int count = Math.Min(RepeatedBattles, results.Count * contests.Length);

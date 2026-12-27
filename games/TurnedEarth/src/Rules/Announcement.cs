@@ -2,7 +2,7 @@
 // 261227_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
-using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Rules;
 

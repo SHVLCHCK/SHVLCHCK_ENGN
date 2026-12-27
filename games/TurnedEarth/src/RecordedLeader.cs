@@ -1,7 +1,7 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth;
 
@@ -20,7 +20,7 @@ internal sealed class RecordedLeader(RecordedBattle recorded) : ITurnLeader
     public IReadOnlyList<BattleCommand> Commands => commands;
 
     /// <summary>Takes the commands up to the end of the turn.</summary>
-    public void BeginTurn(Battle battle, PlannerSettings settings)
+    public void BeginTurn(Battle battle, TurnPlannerSettings settings)
     {
         Battle rehearsal = battle.Copy();
         commands.Clear();

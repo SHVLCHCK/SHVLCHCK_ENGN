@@ -22,6 +22,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Roadworks](#roadworks) |
 | [Cars and roads](#cars-and-roads) |
 | [Turned Earth](#turned-earth) |
+| [Games with turns](#games-with-turns) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -134,7 +135,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, and only three battles.
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) has only three battles.
 - The lanterns shine through walls. The light of the three battles was judged only on saved pictures so far.
 - Nobody has judged its music in the game yet. It changes at the next bar, so up to 2.6 seconds after what caused it.
 - Nobody has listened to its sounds or read its conversations in the game yet. They were written and made without hearing them.
@@ -156,9 +157,18 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The panels at the edges can cover people and tiles. Moving the view helps.
 - A strike and everything special cannot be taken back.
 
+## Games with turns
+
+- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/TurnedEarth/docs/manual.md).
+- Tiles are squares. There are no hexagons, no slanting steps and no floors above each other.
+- Nobody can see farther than 12 tiles.
+- The view over a map cannot zoom or turn.
+- The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. It cannot guess what is hidden or count on chance.
+- The tool that measures games cannot be used by a game with [a folder of its own](man/README.md#where-a-game-can-be).
+
 ## Menus
 
-- A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls), which the mouse cannot use.
+- A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
 - The only settings that a menu changes by itself are the two volumes and full screen.
 - When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
 

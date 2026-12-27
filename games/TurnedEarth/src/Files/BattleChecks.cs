@@ -1,8 +1,8 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Files;
 
@@ -38,7 +38,7 @@ internal static class BattleChecks
         int first = Enumerable.Range(0, setup.Pieces.Count).FirstOrDefault(piece => setup.Pieces[piece].Side == Side.Villagers, Battle.Nobody);
         Battle ground = new(setup);
         GridWays ways = new(setup.Map.Columns, setup.Map.Rows);
-        ways.Find(new EmptyGround(ground), setup.Pieces[first].Start, size: 1, WayTable.NoWay);
+        ways.Find(new EmptyGround(ground), setup.Pieces[first].Start, WayTable.NoWay);
 
         foreach (BattlePiece piece in setup.Pieces.Where(piece => !ways.IsReached(piece.Start)))
         {

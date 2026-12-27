@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <None Include="data/**" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../../tools/Shvlchck.Measuring/Shvlchck.Measuring.csproj" />
     <ProjectReference Include="../src/TurnedEarth.csproj" />
     <InternalsVisibleTo Include="Shvlchck.TurnedEarth.Tests" />
   </ItemGroup>

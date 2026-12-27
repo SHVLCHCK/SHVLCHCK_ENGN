@@ -4,10 +4,10 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
+using Shvlchck.Grids;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.TurnedEarth.Drawing;

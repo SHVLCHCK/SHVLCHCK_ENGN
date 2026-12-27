@@ -6,8 +6,9 @@ using Shvlchck.Games.TurnedEarth.Animating;
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Drawing;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
+using Shvlchck.Tests.Shared;
 using static Shvlchck.TurnedEarth.Tests.DrawnBattle;
 
 namespace Shvlchck.TurnedEarth.Tests.Animating;

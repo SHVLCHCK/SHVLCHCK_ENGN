@@ -1,8 +1,8 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth.Opponent;
 

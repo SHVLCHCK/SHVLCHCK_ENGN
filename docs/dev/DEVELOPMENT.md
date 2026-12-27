@@ -198,6 +198,8 @@ The people, raiders and places of Turned Earth are drawn in the same way, from i
 dotnet run --project games/TurnedEarth/art -- games/TurnedEarth
 ```
 
+The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
+
 All three programs use `tools/Shvlchck.PixelArt`, and most of the last two is there. After a change there, run all three and look at `git status`: a picture that changed is listed, and so are the files with the animations.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
@@ -306,6 +308,22 @@ dotnet test --project tests/Shvlchck.Roads.Tests
 ```
 
 `Roadworks.txt`, `Roadworks-tracks.txt` and `Roadworks-race.txt` in `artifacts/recorded-runs` show whether a change alters how a car drives or how a road is built. Compare them from before and after, as for the physics.
+
+## Change the parts for games with turns
+
+Ways, sight, pointing and the view on a grid (`src/Shvlchck.Grids`) and the computer opponent (`src/Shvlchck.TurnPlanning`) are two libraries that do not know each other. Only games that name them in their project carry them. The tool that measures games (`tools/Shvlchck.Measuring`) is only for programs beside a game. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows how to use them, and [their rules](../../.github/agents/SHVLCHCK-Turns.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Grids.Tests
+dotnet test --project tests/Shvlchck.TurnPlanning.Tests
+dotnet test --project tests/Shvlchck.Measuring.Tests
+```
+
+The battles of Turned Earth show whether a change alters how the opponent plays. Run this before and after the change with two different folders, and compare `battles.csv` in them. When every line is the same, the computer plays the same:
+
+```sh
+dotnet run --project games/TurnedEarth/balance -- --battles 6 --output artifacts/balance-before
+```
 
 ## Change a shader
 

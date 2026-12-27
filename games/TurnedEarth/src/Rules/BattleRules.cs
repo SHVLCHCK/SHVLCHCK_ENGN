@@ -1,6 +1,6 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Rules;
 
@@ -442,7 +442,7 @@ internal sealed class BattleRules
     {
         int steps = Math.Max(battle.GetKind(piece).Steps - battle.GetPiece(piece).StepsTaken, 0);
         GroundForSide ground = new(battle, battle.GetSide(piece));
-        ways.Find(ground, battle.GetPiece(piece).Place, battle.GetKind(piece).Size, steps);
+        ways.Find(ground, battle.GetArea(piece), steps);
     }
 
     /// <summary>

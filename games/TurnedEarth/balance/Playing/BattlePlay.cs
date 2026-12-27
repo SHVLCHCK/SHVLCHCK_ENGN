@@ -1,10 +1,10 @@
 // 261227_code
 // 261227_documentation
-using System.Diagnostics;
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Balance.Players;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Measuring;
 
 namespace Shvlchck.Games.TurnedEarth.Balance.Playing;
 
@@ -66,10 +66,22 @@ internal sealed class BattlePlay
     public static (PlayedBattle Result, IReadOnlyList<BattleCommand> Commands) Play(
         Contest contest, int number, int stepsFromStart, TestPlayers testPlayers)
     {
-        Stopwatch watch = Stopwatch.StartNew();
         BattlePlay play = new(contest, number, stepsFromStart, testPlayers);
         string? brokenRule = play.PlayToTheEnd();
-        return (play.Describe(brokenRule, watch.Elapsed.TotalSeconds), play.commands);
+        return (play.Describe(brokenRule), play.commands);
+    }
+
+    /// <summary>Prepares to play many battles of some contests, on several processor cores.</summary>
+    /// <param name="contests">The contests.</param>
+    /// <param name="battlesOfEach">How many battles of each contest to play.</param>
+    /// <param name="stepsFromStart">How many steps away from their tile everybody can begin.</param>
+    /// <param name="testPlayers">Makes the players.</param>
+    /// <param name="cores">How many battles to play at the same time.</param>
+    public static Measurement<Contest, PlayedBattle> PrepareMany(
+        IReadOnlyList<Contest> contests, int battlesOfEach, int stepsFromStart, TestPlayers testPlayers, int cores)
+    {
+        return new Measurement<Contest, PlayedBattle>(
+            contests, battlesOfEach, (contest, number) => Play(contest, number, stepsFromStart, testPlayers).Result, cores);
     }
 
     private string? PlayToTheEnd()
@@ -140,7 +152,7 @@ internal sealed class BattlePlay
         deeds[target].HeartsLost += blow.Hearts;
     }
 
-    private PlayedBattle Describe(string? brokenRule, double seconds)
+    private PlayedBattle Describe(string? brokenRule)
     {
         for (int piece = 0; piece < deeds.Length; piece++)
         {
@@ -159,7 +171,6 @@ internal sealed class BattlePlay
             RaiderHeartsLeft = CountHearts(Side.Raiders),
             TimesBadgerStuck = timesBadgerStuck,
             Deeds = deeds,
-            Seconds = seconds,
         };
     }
 

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Thinking is about ten times slower without this, so that the picture would stutter while a game is developed. -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.TurnPlanning.Tests" />
+  </ItemGroup>
+
+</Project>

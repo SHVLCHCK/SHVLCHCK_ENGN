@@ -69,7 +69,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 51 | [Menus and sounds](../games/Roadworks/docs/manual.md) for the racing game: a title, car colors, results, best race times, a map, a speed dial, and engines that can be heard |
 | 52 | [Music](../games/Roadworks/docs/manual.md#music) for the racing game that follows the menus, the race and the last lap |
 | 53 | [Roadworks](../games/Roadworks/docs/manual.md) as a download, and [parts for games with cars](man/README.md#cars-and-roads) that any game can use: cars, a camera behind them, and roads from a few points |
-| 54 | A small battle on a grid in which one person [leads both sides](../games/TurnedEarth/docs/manual.md) with the mouse, the first part of the strategy game below |
+| 54 | A small battle on a grid in which one person [leads both sides](../games/TurnedEarth/docs/manual.md) with the mouse, the first part of the strategy game |
 | 55 | Ditches, heaps, special actions, raiders who come out of holes, and [hidden areas](../games/TurnedEarth/docs/manual.md#what-each-side-sees) in the strategy game |
 | 56 | A [computer opponent](../games/TurnedEarth/docs/manual.md#the-raiders-turn) that plans ahead, on three levels, in the strategy game |
 | 57 | A program that plays [thousands of battles](../games/TurnedEarth/docs/balance.md) of the strategy game against itself, and new numbers for its people |
@@ -78,30 +78,22 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 60 | The strategy game [in pixel art](../games/TurnedEarth/docs/manual.md#what-the-marks-and-signs-mean), and ground that fits together at its edges for every game with a tile map |
 | 60b | [Night, lamps, glow and color moods](man/AI-Guide.md#night-lamps-and-glow) for every game, and [the light](../games/TurnedEarth/docs/manual.md#change-the-light) of the three battles |
 | 60c | [Particles and a view that shakes](man/AI-Guide.md#particles-and-shaking) for every game, and [flying earth, dust and fireflies](../games/TurnedEarth/docs/manual.md#change-what-flies) in the strategy game |
+| 61 | The [story, menus, saving](../games/TurnedEarth/docs/manual.md#the-story-the-menus-and-saving) and sounds of the strategy game |
+| 62 | [Music](../games/TurnedEarth/docs/manual.md#the-music) for the strategy game that follows the battle |
+| 63 | [Turned Earth](../games/TurnedEarth/docs/manual.md) as a download, and [parts for games with turns](man/README.md#games-with-turns) that any game can use: ways and sight on a grid, a view over a map, a computer opponent, and a tool that measures games |
 
 All of it was made and tried on Windows.
 
-The order of the next games is settled: Turned Earth, Call a Spade, "Well, Spoken", and then Demo Scenes.
+The order of the next games is settled: Call a Spade, "Well, Spoken", and then Demo Scenes.
 
-## Next: a strategy game
-
-The next game is Turned Earth, a small turn-based strategy game in the world of Deep Sett. The heroine leads a handful of villagers across a grid map, digs ditches and throws up heaps, and the giant honey badger comes back with others.
-
-| Step | What it will give |
-|---|---|
-| 61 | The story, menus and sounds |
-| 63 | A download, and more parts that any game can use |
-
-[The engine design](dev/Engine-Design.md#the-strategy-game) has the plan, and one for [the lighting and the effects](dev/Engine-Design.md#2d-lighting-and-screen-effects).
-
-## After that: a card game
+## Next: a card game
 
 Call a Spade is a short duel with rules of our own and one small deck that both sides share, with pixel art cards on a 3D table. The heroine plays against four villagers and at last against the badger.
 
 | Step | What it will give |
 |---|---|
 | 64 | The rules, and cards that can be dragged |
-| 65 | A computer opponent that guesses hidden cards, and a program that says how fair the rules are |
+| 65 | A computer opponent that guesses hidden cards |
 | 66 | Five opponents with cards of their own |
 | 67 | Cards that lift, tilt and turn over |
 | 68 | The table and the guests in pixel art |

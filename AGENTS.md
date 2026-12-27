@@ -91,6 +91,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Tile map library: its map format, how boxes move through tiles, its public API and identical results | [SHVLCHCK-TileMaps.agent.md](.github/agents/SHVLCHCK-TileMaps.agent.md) |
 | Libraries for games seen from above: walking and finding a way, going between areas, saved games and conversations | [SHVLCHCK-SeenFromAbove.agent.md](.github/agents/SHVLCHCK-SeenFromAbove.agent.md) |
 | Libraries for games with cars: how a car drives, the camera behind it, and building roads and land from points | [SHVLCHCK-Driving.agent.md](.github/agents/SHVLCHCK-Driving.agent.md) |
+| Parts for games with turns: ways and sight on a grid, pointing at tiles, the view over a map, the computer opponent, and the tool that measures games | [SHVLCHCK-Turns.agent.md](.github/agents/SHVLCHCK-Turns.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
 | Planning or starting a new game that adds features to the engine: what must happen first, for every model | [SHVLCHCK-NewGame.agent.md](.github/agents/SHVLCHCK-NewGame.agent.md) |

@@ -4,6 +4,8 @@ using System.Globalization;
 using System.Text;
 using Shvlchck.Games.TurnedEarth.Balance.Playing;
 using Shvlchck.Games.TurnedEarth.Rules;
+using PlayedContests = Shvlchck.Measuring.MeasuredGames<
+    Shvlchck.Games.TurnedEarth.Balance.Playing.Contest, Shvlchck.Games.TurnedEarth.Balance.Playing.PlayedBattle>;
 
 namespace Shvlchck.Games.TurnedEarth.Balance.Measuring;
 
@@ -11,7 +13,7 @@ namespace Shvlchck.Games.TurnedEarth.Balance.Measuring;
 internal static class BattleList
 {
     /// <summary>Writes the list with commas between the values, which every spreadsheet can open.</summary>
-    public static string Write(MeasuringPlan plan, Results results)
+    public static string Write(MeasuringPlan plan, PlayedContests results)
     {
         StringBuilder text = new("contest,number,winner,round,villagerHeartsLeft,raiderHeartsLeft,villagersLeft,raidersLeft,timesBadgerStuck\n");
 

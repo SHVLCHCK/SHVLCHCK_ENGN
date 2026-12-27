@@ -5,10 +5,12 @@ using Shvlchck.Games.TurnedEarth.Balance.Files;
 using Shvlchck.Games.TurnedEarth.Balance.Measuring;
 using Shvlchck.Games.TurnedEarth.Balance.Players;
 using Shvlchck.Games.TurnedEarth.Balance.Playing;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 using Shvlchck.TurnedEarth.Tests.Rules;
+using PlayedContests = Shvlchck.Measuring.MeasuredGames<
+    Shvlchck.Games.TurnedEarth.Balance.Playing.Contest, Shvlchck.Games.TurnedEarth.Balance.Playing.PlayedBattle>;
 
 namespace Shvlchck.TurnedEarth.Tests.Balance;
 
@@ -45,7 +47,7 @@ public sealed class BattlePlayTests
     {
         Contest equal = CreateSmall("equal", PlayerRole.Beginner) with { SwapsSides = true };
         Contest heart = CreateSmall("heart", PlayerRole.Beginner with { WithOneHeartMore = "smith" }) with { SwapsSides = true };
-        Results results = Measure([equal, heart], battles: 200, cores: 4);
+        PlayedContests results = Measure([equal, heart], battles: 200, cores: 4);
 
         int equalWins = results[equal].Count(battle => battle.IsWon);
         int heartWins = results[heart].Count(battle => battle.IsWon);
@@ -60,7 +62,7 @@ public sealed class BattlePlayTests
     {
         BalanceFiles files = SmallBattles.Real;
         MeasuringPlan plan = new(files.Fairness.Targets, files.Mirror, files.Battles);
-        Results results = new Measurement(plan.Contests, 1, StepsFromStart, files.Players, cores: 4).Finish();
+        PlayedContests results = BattlePlay.PrepareMany(plan.Contests, 1, StepsFromStart, files.Players, cores: 4).Finish();
 
         Assert.All(results.All, battle => Assert.Null(battle.BrokenRule));
         string report = FairnessReport.Write(plan, results);
@@ -81,7 +83,7 @@ public sealed class BattlePlayTests
         Assert.Equal(["orchard-careful", "orchard-run"], plan.Contests.Select(contest => contest.Name));
         Assert.Contains(plan.Questions, question => question.Text.StartsWith("Trick: Only runs", StringComparison.Ordinal));
         Assert.DoesNotContain(plan.Questions, question => question.Text.StartsWith("Beginner", StringComparison.Ordinal));
-        Results results = new Measurement(plan.Contests, 1, StepsFromStart, files.Players, cores: 2).Finish();
+        PlayedContests results = BattlePlay.PrepareMany(plan.Contests, 1, StepsFromStart, files.Players, cores: 2).Finish();
         Assert.Contains("Careful wins on normal", FairnessReport.Write(plan, results));
     }
 
@@ -173,9 +175,9 @@ public sealed class BattlePlayTests
         return new Contest("orchard", SmallBattles.Real.Battles[0], tested, PlayerRole.Beginner);
     }
 
-    private static Results Measure(Contest[] contests, int battles, int cores)
+    private static PlayedContests Measure(Contest[] contests, int battles, int cores)
     {
-        return new Measurement(contests, battles, StepsFromStart, SmallBattles.Real.Players, cores).Finish();
+        return BattlePlay.PrepareMany(contests, battles, StepsFromStart, SmallBattles.Real.Players, cores).Finish();
     }
 
     private static ulong[] PlayAll(Contest[] contests, int cores)

@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.5.10.
+This covers versions 26.12.0.1 to 26.12.5.11.
 
 | Version | What it brought |
 |---|---|
+| 26.12.5.11 | Turned Earth is finished and has a download and an icon. The engine has a library for games on a grid, with ways, sight, pointing at tiles and a view over a map, and one for a computer opponent in any game with turns. A new tool plays games many times and says how sure the result is |
 | 26.12.5.10 | Turned Earth, still unfinished, has music that follows the battle: calm while you plan, with drums in the raiders' turn, a darker song against the badger, and short tunes for a battle won or lost. The settings have a volume for the music |
 | 26.12.5.9 | Turned Earth, still unfinished, can be played from its title to the end of its story: conversations before and after the battles, sounds, settings with calm effects, a choice of won battles, and saving that continues a battle at the start of its round. Conversations and scrolling lists of the engine can be used with the mouse |
 | 26.12.5.8 | Turned Earth, still unfinished, has earth that flies when she digs, dust, sparks, fireflies at the mill, and a view that shakes when the badger bursts up or gets stuck. The engine has a library for particles, which five games now share, and a view that shakes for every game |

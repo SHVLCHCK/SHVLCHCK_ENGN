@@ -1,7 +1,7 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Opponent;
 
@@ -78,7 +78,7 @@ internal sealed class StrikeTable
     private void MarkTiles(Battle battle, ulong earthKey, int piece, int steps, ulong[] tiles)
     {
         PieceKind kind = battle.GetKind(piece);
-        ways.Find(new GroundForStriker(battle), battle.GetPiece(piece).Place, kind.Size, steps);
+        ways.Find(new GroundForStriker(battle), new GridArea(battle.GetPiece(piece).Place, kind.Size), steps);
 
         foreach (GridPlace place in ways.Reached)
         {
@@ -134,7 +134,7 @@ internal sealed class StrikeTable
                 {
                     GridPlace to = new(from.Column + columns, from.Row + rows);
 
-                    if (map.Contains(to) && !IsMarked(to, tiles) && GridLine.IsClear(new BattleGridView(battle), from, to))
+                    if (map.Contains(to) && !IsMarked(to, tiles) && GridLine.IsClear(new BattleCover(battle), from, to))
                     {
                         Mark(to, tiles);
                     }

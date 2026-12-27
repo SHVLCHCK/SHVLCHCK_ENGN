@@ -35,9 +35,6 @@ internal sealed record PlayedBattle
 
     /// <summary>What each one of the battle did, in the order of their numbers.</summary>
     public required IReadOnlyList<PieceDeeds> Deeds { get; init; }
-
-    /// <summary>How long the thinking took, in seconds. It is the only thing that differs from run to run.</summary>
-    public double Seconds { get; init; }
 }
 
 /// <summary>What somebody did in a battle.</summary>

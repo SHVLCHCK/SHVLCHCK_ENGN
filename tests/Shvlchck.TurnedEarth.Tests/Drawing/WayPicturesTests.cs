@@ -1,7 +1,7 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Games.TurnedEarth.Drawing;
-using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Grids;
 
 namespace Shvlchck.TurnedEarth.Tests.Drawing;
 

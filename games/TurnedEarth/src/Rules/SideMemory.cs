@@ -1,6 +1,6 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Rules;
 
@@ -74,15 +74,15 @@ internal sealed class SideMemory(int tileCount)
         {
             if (battle.GetSide(piece) == side && battle.GetPiece(piece).IsHere)
             {
-                GridSight.Mark(
-                    new BattleGridView(battle), battle.GetArea(piece), battle.GetKind(piece).Sight, battle.Setup.Map.Columns, seenNow);
+                GridSight.MarkSeen(
+                    new BattleCover(battle), battle.GetArea(piece), battle.GetKind(piece).Sight, battle.Setup.Map.Columns, seenNow);
             }
         }
     }
 }
 
 /// <summary>What hides something in a battle: walls, trees and heaps.</summary>
-internal readonly struct BattleGridView(Battle battle) : IGridView
+internal readonly struct BattleCover(Battle battle) : IGridCover
 {
     public bool Contains(GridPlace tile)
     {

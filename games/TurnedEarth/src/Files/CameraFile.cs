@@ -1,7 +1,7 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Files;
 
@@ -14,7 +14,7 @@ internal sealed record CameraFile
         "camera", version: 2, "How the view shows the map and moves over it.", TurnedEarthJson.Default.CameraFile);
 
     [DataValue("The view of a battle.")]
-    public required MapViewSettings View { get; init; }
+    public required MapCameraSettings View { get; init; }
 
     [DataValue(
         "How many seconds the view has to show somebody of the side whose turn begins. Until then, the edge of the window does not move it.",

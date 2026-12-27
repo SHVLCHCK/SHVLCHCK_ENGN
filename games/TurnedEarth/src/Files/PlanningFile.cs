@@ -2,7 +2,7 @@
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Opponent;
-using Shvlchck.Games.TurnedEarth.Planning;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth.Files;
 
@@ -79,7 +79,7 @@ internal sealed record PlanningFile
     }
 
     /// <summary>Gives how much the computer compares on a level.</summary>
-    public PlannerSettings GetPlannerSettings(ComputerLevel level)
+    public TurnPlannerSettings GetPlannerSettings(ComputerLevel level)
     {
         LevelEntry entry = level switch
         {
@@ -89,7 +89,14 @@ internal sealed record PlanningFile
             _ => throw new ArgumentOutOfRangeException(nameof(level), level, "There is no such level."),
         };
 
-        return new PlannerSettings(entry.PlansKept, entry.PlansAnswered, entry.AnswersKept, entry.MostSituations, AlmostEqual);
+        return new TurnPlannerSettings
+        {
+            PlansKept = entry.PlansKept,
+            PlansAnswered = entry.PlansAnswered,
+            AnswersKept = entry.AnswersKept,
+            MostSituations = entry.MostSituations,
+            AlmostEqual = AlmostEqual,
+        };
     }
 }
 

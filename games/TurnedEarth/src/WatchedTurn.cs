@@ -2,9 +2,9 @@
 // 261227_documentation
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth;
 
@@ -32,7 +32,7 @@ internal sealed class WatchedTurn(ITurnLeader leader, Commander commander, Watch
     /// <summary>How fast everybody goes, in tiles for each second.</summary>
     public float TilesPerSecond { get; private set; }
 
-    public void Begin(PlannerSettings settings)
+    public void Begin(TurnPlannerSettings settings)
     {
         IsGoingOn = true;
         isSkipped = false;

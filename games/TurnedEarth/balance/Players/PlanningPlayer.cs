@@ -2,8 +2,8 @@
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Opponent;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth.Balance.Players;
 
@@ -12,7 +12,7 @@ namespace Shvlchck.Games.TurnedEarth.Balance.Players;
 /// <param name="plannerSettings">How much it compares.</param>
 /// <param name="random">Chooses between plans that are almost equally good.</param>
 /// <param name="habit">What it allows itself, or null for everything.</param>
-internal sealed class PlanningPlayer(JudgeSettings judgeSettings, PlannerSettings plannerSettings, RandomNumbers random, Habit? habit = null)
+internal sealed class PlanningPlayer(JudgeSettings judgeSettings, TurnPlannerSettings plannerSettings, RandomNumbers random, Habit? habit = null)
     : ITestPlayer
 {
     public IReadOnlyList<BattleCommand> PlanTurn(Battle battle, SideNotes notes)

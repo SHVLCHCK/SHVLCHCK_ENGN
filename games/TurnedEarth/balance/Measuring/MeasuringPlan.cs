@@ -5,6 +5,11 @@ using Shvlchck.Games.TurnedEarth.Balance.Players;
 using Shvlchck.Games.TurnedEarth.Balance.Playing;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Measuring;
+using PlayedContests = Shvlchck.Measuring.MeasuredGames<
+    Shvlchck.Games.TurnedEarth.Balance.Playing.Contest, Shvlchck.Games.TurnedEarth.Balance.Playing.PlayedBattle>;
+using Question = Shvlchck.Measuring.Question<
+    Shvlchck.Games.TurnedEarth.Balance.Playing.Contest, Shvlchck.Games.TurnedEarth.Balance.Playing.PlayedBattle>;
 
 namespace Shvlchck.Games.TurnedEarth.Balance.Measuring;
 
@@ -114,7 +119,7 @@ internal sealed class MeasuringPlan
         return contest;
     }
 
-    private void Ask(string group, string text, string goalText, Goal goal, Contest[] needed, Func<Results, MeasuredShare> measure)
+    private void Ask(string group, string text, string goalText, Goal goal, Contest[] needed, Func<PlayedContests, MeasuredShare> measure)
     {
         questions.Add(new Question(group, text, goalText, goal, needed, measure));
     }

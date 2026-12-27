@@ -951,7 +951,7 @@ painter!.Draw(frame, list, fit, place: new Vector2(340f, 200f), width: 600f, get
 - Call `SetCount` whenever a line is added or removed. Otherwise `getName` is asked for a line that is gone.
 - Give `Draw` a `getValue` for a second text at the right end, such as how many there are.
 - `DesignFit` is what menus use too: it fits a picture of a size that you choose into every window. Use it for every screen of your own. `ToScreen` gives the pixel of a place, `FromScreen` the place of a pixel, and `Scale` the size of one unit.
-- The list has no panel behind it and does not know the mouse.
+- The list has no panel behind it. For the mouse, `FindLine` says which line is below it, and `Select` selects that one.
 
 ## 2D levels
 
@@ -1529,6 +1529,303 @@ slots.Save(0, memory, place);
 - Conversations have no pictures of faces, no voices, no words in another color and no numbers in a text. The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
 - What somebody carries, quests, fights and enemies are not in the engine. `games/DeepSett` has them in its own folders.
+
+## Games with turns on a grid
+
+Two parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A third one is a tool for you and is not in the game. They do not know each other, so use only what you need:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.Grids` | Finds every tile within reach and what can be seen, lets the player point at a tile, and moves the view over a map |
+| `Shvlchck.TurnPlanning` | A computer opponent for any game with turns, also one without a grid |
+| `tools/Shvlchck.Measuring` | Plays a game many times on several cores, and says how sure the result is |
+
+The first two each need a line in the `.csproj` file of the game:
+
+<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
+```
+
+<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+```
+
+A tile is a `GridPlace` with a column and a row. Row 0 is the lowest one. The library has no map: yours can be a [tile map](#a-level-from-text), an array or a drawing made of text. The examples about tiles are parts of one small game, in the files that begin with `Steps` in `tests/Shvlchck.Samples.Tests/Guide`.
+
+### Find everything within reach
+
+Your game says what each tile costs. Write it as a `readonly struct`, which is faster:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsMap.cs -->
+```csharp
+internal readonly struct StepsGround(StepsMap map) : IGridGround
+{
+    public int GetSteps(GridPlace tile)
+    {
+        return map[tile] switch
+        {
+            '#' => GridWays.Closed,
+            'm' => 2,
+            _ => 1,
+        };
+    }
+
+    public bool EndsWay(GridPlace tile)
+    {
+        return false;
+    }
+}
+```
+
+`GridWays` then finds every tile that somebody can reach with their steps. Make it once and use it again:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+ways.Find(new StepsGround(map), walker, file.StepsInTurn);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+if (pointer.Tile is GridPlace tile && ways.IsReached(tile))
+{
+    ways.CopyWay(tile, way);
+}
+```
+
+- `Reached` has all tiles within reach, `GetSteps` says what the way to one of them costs, and `CopyWay` gives the tiles of that way without the first one.
+- Ways go left, right, up and down, and never slanting.
+- `EndsWay` is true for a tile that somebody can enter but not leave in the same turn, such as one beside an enemy.
+- Somebody who stands on several tiles is a `GridArea`, a square. `Find` takes one too, and gives the tiles that its lower left corner can reach.
+- A tile where a friend stands can be passed but not chosen: let `GetSteps` give its steps, and check it yourself before the player may go there.
+
+**`GridWays` or `WayFinder`?** Use `GridWays` when somebody goes from tile to tile, tiles take a different number of steps, or you need everything within reach. Use the [`WayFinder`](#find-the-way-around-walls) when somebody walks freely through a tile map and only needs to know where to put their feet next, above all when many of them have the same goal.
+
+### See from a tile
+
+What hides is a struct of your game as well:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsMap.cs -->
+```csharp
+internal readonly struct StepsCover(StepsMap map) : IGridCover
+{
+    public bool Contains(GridPlace tile)
+    {
+        return map.Contains(tile);
+    }
+
+    public bool Hides(GridPlace tile)
+    {
+        return map[tile] == '#';
+    }
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+Array.Clear(seen);
+GridSight.MarkSeen(new StepsCover(map), new GridArea(walker, 1), file.Sight, map.Columns, seen);
+```
+
+- `seen` is a `bool[]` with one place for each tile: the row times the number of columns, plus the column.
+- `MarkSeen` only adds. Call it once for each member of a side to get what the whole side sees.
+- A tile that hides is seen itself, but nothing behind it. `GridSight.MostDistance` is the farthest that anybody can see.
+- `GridLine.IsClear` says whether a straight line between two tiles is free, such as for a throw.
+
+### Point at a tile, and move the view
+
+A `GridPointer` is the tile that the player chooses with the mouse, the keys or a gamepad. A `MapCamera` is the view of a map that is larger than the window. Their settings can be parts of a data file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/steps-game/steps.json -->
+```json
+  "pointing": { "secondsBeforeRepeat": 0.3, "secondsBetweenRepeats": 0.1 },
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+pointer = new GridPointer(file.Pointing, map.Columns, map.Rows, walker);
+camera = new MapCamera(file.Camera, map.Columns, map.Rows, GetMiddle(walker));
+```
+
+Move both in each step, the pointer first:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+pointer.Step(
+    new GridPointerInput
+    {
+        StepsRight = (input.IsDown("move-right") ? 1 : 0) - (input.IsDown("move-left") ? 1 : 0),
+        StepsUp = (input.IsDown("move-up") ? 1 : 0) - (input.IsDown("move-down") ? 1 : 0),
+        MousePlace = input.MousePosition is Vector2 mouse ? camera.FindPlace(mouse, input.ScreenSize) : null,
+        IsMouseUsed = input.HasMouseMoved || input.WasPressed("menu-click"),
+    },
+    time.StepSeconds);
+camera.Step(
+    new MapCameraInput
+    {
+        Steering = new Vector2(
+            input.GetStrength("view-right") - input.GetStrength("view-left"),
+            input.GetStrength("view-up") - input.GetStrength("view-down")),
+        Mouse = pointer.IsLedByMouse ? input.MousePosition : null,
+        TileToShow = pointer.IsLedByMouse ? null : pointer.Tile,
+        ScreenSize = input.ScreenSize,
+    },
+    time.StepSeconds);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+frame.UseCamera(camera.GetCamera(frame.Blend, frame.ScreenSize));
+```
+
+- `Tile` is null while the mouse is outside the map. `IsLedByMouse` says whether the player used the mouse last. Show the way back to them in that form, such as "Click" or "Press Enter".
+- The view goes with the keys, and with a mouse at the edge of the window. `TileToShow` is a tile that it goes to by itself, such as the chosen one, or an enemy who does something.
+- It never shows more than `spaceAroundMap` beyond the map. A map that is smaller than the window is in the middle.
+
+### A computer opponent
+
+A `TurnPlanner` plays any game with two sides that take turns. It puts whole turns together, imagines the best answer of the other side to the most promising ones, and chooses the turn that is best after that answer. Your game tells it about itself through `ITurnGame`. This is a whole game, in which two people take coins from the ends of a row. The class `RowSituation` in the same file holds what changes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowGame.cs -->
+```csharp
+public void Copy(RowSituation from, RowSituation to)
+{
+    (to.First, to.Last, to.Turn, to.TakenInTurn) = (from.First, from.Last, from.Turn, from.TakenInTurn);
+    from.Points.CopyTo(to.Points, 0);
+}
+
+public int GetTurn(RowSituation situation)
+{
+    return situation.Turn;
+}
+
+public int GetSide(RowSituation situation)
+{
+    return situation.Turn % 2;
+}
+
+// It stays empty when no coin is left, so the planner knows that the game is over.
+public void ListMoves(RowSituation situation, bool isAnswer, List<RowEnd> moves)
+{
+    if (situation.First <= situation.Last)
+    {
+        moves.Add(RowEnd.Left);
+        moves.Add(RowEnd.Right);
+    }
+}
+
+public bool TryMove(RowSituation situation, RowEnd move)
+{
+    int coin = move == RowEnd.Left ? coins[situation.First++] : coins[situation.Last--];
+    situation.Points[GetSide(situation)] += coin;
+    situation.TakenInTurn++;
+
+    if (situation.TakenInTurn == coinsInTurn || situation.First > situation.Last)
+    {
+        situation.TakenInTurn = 0;
+        situation.Turn++;
+    }
+
+    return true;
+}
+
+public int Judge(RowSituation situation, int side)
+{
+    return situation.Points[side] - situation.Points[1 - side];
+}
+```
+
+`GetKey` gives equal situations the same number, so that the planner looks at each only once. Let it think a little in each step, so that the picture never stops:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowOpponent.cs -->
+```csharp
+private readonly TurnPlanner<RowSituation, RowEnd> planner = new(game);
+
+public void BeginTurn(RowSituation situation)
+{
+    planner.Begin(situation, settings, random);
+}
+
+/// <summary>Thinks for one step of the game.</summary>
+/// <returns>The moves of the turn, or null while it still thinks.</returns>
+public IReadOnlyList<RowEnd>? Step()
+{
+    planner.Step(situationsPerStep);
+    return planner.IsDone ? planner.ChosenPlan.Moves : null;
+}
+```
+
+- **It counts situations and not time.** So the same game and the same random numbers give the same turn on every computer. With a larger `situationsPerStep` it is done sooner, but each step takes longer.
+- `TurnPlannerSettings` make it better or worse, and can be a part of a data file. `PlansAnswered` of 0 is a player who never thinks about the answer. With a larger `AlmostEqual` it chooses by chance among turns that are nearly as good, so that it is not always the same.
+- Its strength is in `Judge`. Count what matters in your game, such as who is hurt, who stands safely and how near the goal is, with whole numbers.
+- `ListMoves` can leave out moves that are never useful, above all when `isAnswer` is true. Fewer moves mean that it sees more.
+- `Plans` has the turns that it compared, with a score and the answer that it expects. Show them with a development key when you do not understand what it does.
+- **It must not cheat.** When something is hidden, give `Begin` a situation that holds only what its side knows.
+
+### Measure whether a game is fair
+
+A few games by hand do not show whether the first player has an advantage, or whether a new number helps. Let the computer play against itself. Make a small console program beside the game that refers to `tools/Shvlchck.Measuring`. `games/TurnedEarth/balance` is a large one. The game itself never refers to it.
+
+The program needs one method that plays a whole game without a window. It gets what is compared and the number of the game, and everything in it must follow from the two, so that any game can be played again:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowMeasuring.cs -->
+```csharp
+private static int Play(RowContest contest, int number)
+{
+    RandomNumbers random = new(number);
+```
+
+A question has a goal, and a way to find the answer in the games:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowMeasuring.cs -->
+```csharp
+RowContest equal = new("equal", Careful, Careful);
+RowContest careful = new("careful", Careful, Greedy);
+Question<RowContest, int>[] questions =
+[
+    new("equal", "Two equal players win equally often", "45 to 55", new Goal(45, 55), [equal], games => MeasureWins(games[equal])),
+    new(
+        "careful",
+        "Whoever thinks about the answer wins",
+        "more than 50",
+        new Goal(50, null) { IsMoreThanLeast = true },
+        [careful],
+        games => MeasureWins(games[careful])),
+];
+
+Measurement<RowContest, int> measurement = new([equal, careful], gamesOfEach, Play, cores);
+MeasuredGames<RowContest, int> played = measurement.Finish();
+
+StringBuilder report = new();
+ReportText.AddQuestions(report, "Contest", questions, played);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowMeasuring.cs -->
+```csharp
+private static MeasuredShare MeasureWins(IReadOnlyList<int> leads)
+{
+    int[] decided = [.. leads.Where(lead => lead != 0)];
+    return MeasuredShare.OfYesAndNo(decided.Count(lead => lead > 0), decided.Length);
+}
+```
+
+The report is a table in Markdown. It says for each question what came out, between which values the true one very likely is, and whether the goal was reached.
+
+- **"Close" means that more games are needed** before you can trust the answer, whether it says yes or no. Four times as many games make the range half as wide.
+- `MeasuredShare.OfYesAndNo` is for something that happens or not, `OfRatio` for two sums, such as how many blows were hits, and `OfAverage` for the average of a number, times 100, such as by how much one player does better than another in the same games.
+- `Begin()` plays a few games first and says how long all of them will take.
+- The number of cores never changes the result.
+- Change one number of the game at a time, and measure with the same game numbers before and after.
+
+### What the parts for games with turns cannot do
+
+- Tiles are squares. There are no hexagons, no slanting steps and no floors above each other. An area is always as wide as it is high.
+- `GridWays` looks at every tile within reach. For one far goal on a huge map it does more work than needed.
+- Nobody sees farther than 12 tiles, counted like steps, and a tile hides completely or not at all.
+- `MapCamera` does not zoom or turn. Buttons, marks on tiles, and people who move over the map are in your game.
+- The opponent is for two sides that take whole turns. It thinks one turn and one answer ahead, so it is good at games where position and numbers count, and weak in chess. It has no notion of chance or of what is hidden: it knows the situation that you give it as if it were all true.
+- The tool for measuring is only in the engine's repository. A game [in a folder of its own](#where-the-game-is) cannot refer to it.
 
 ## Physics
 
@@ -2446,6 +2743,8 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | A car shakes, or jumps when it lands | Make several small steps of the world in each step, and call `Drive` before each one of them |
 | A car is drawn in jerks, although it drives well | Call `BeginStep` once in each step of the game, before the small steps |
 | A road has a mistake that names two points | Put them farther apart, or give their corners a smaller `radius` |
+| The computer opponent takes a different turn in a test than in the game | Give both the same situation, settings and random numbers. How many situations it looks at in each step does not matter |
+| The computer opponent does something silly | It is good only at what `Judge` counts. Look at `Plans` and their answers |
 | Something from a saved game is gone | Only what is in the `GameMemory` is saved |
 | An animation stays at its first frame | `Play` begins it again. Call it only when the name changes |
 | A map is upside down in the code | Row 0 is the lowest row, which is the last line of the drawing |
@@ -2461,13 +2760,13 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 Do not look for these. Write a small version in your game, or leave it out:
 
 - Physics for anything but [balls and bodies on 3D ground](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
-- Scenes, entities, components, particles, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
+- Scenes, entities, components, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Inventories, quests, fights and enemies. `games/DeepSett` has some of its own.
-- Turns, battles on a grid, ways where tiles take a different number of steps, what can be seen from a tile, and a computer opponent that plans ahead. `games/TurnedEarth` has its own.
+- Battles, hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is, and `games/TurnedEarth` has a battle.
 - Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
 - More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
-- Menus with columns or pages, lists that the mouse can choose from, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
+- Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
@@ -2477,7 +2776,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
 - `games/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
-- `games/TurnedEarth` is a turn-based game on a grid in pixel art that is not finished. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. `src/Grid` finds everything within reach when tiles take a different number of steps, finds what can be seen from a tile and whether a straight line is clear, lets the player point at tiles with the mouse, the keys or a gamepad, and moves the view over the map. `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Planning` is a computer opponent for any game with turns: it puts whole turns together, imagines the best answer of the other side, and stops after a fixed number of situations. A game tells it about itself through `ITurnGame`, and `RowGame` in the tests is the smallest example. `src/Opponent` connects it with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, says how sure each result is, and shows any battle again by its number. When your game has a computer opponent, such a program finds what a few games by hand cannot. These parts are in the game itself, and may still change. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
+- `games/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.

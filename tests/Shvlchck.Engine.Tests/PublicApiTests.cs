@@ -8,6 +8,7 @@ using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.Grids;
 using Shvlchck.Menus;
 using Shvlchck.Music;
 using Shvlchck.Particles;
@@ -17,6 +18,7 @@ using Shvlchck.SavedGames;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 using Shvlchck.Travel;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Engine.Tests;
 
@@ -44,6 +46,8 @@ public sealed class PublicApiTests
     private static readonly Assembly ChaseCamerasLibrary = typeof(ChaseCamera).Assembly;
     private static readonly Assembly ParticlesLibrary = typeof(ParticleCloud).Assembly;
     private static readonly Assembly RoadsLibrary = typeof(RoadBuilder).Assembly;
+    private static readonly Assembly GridsLibrary = typeof(GridWays).Assembly;
+    private static readonly Assembly TurnPlanningLibrary = typeof(TurnPlannerSettings).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -58,7 +62,7 @@ public sealed class PublicApiTests
         [
             CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
-            CarsLibrary, ChaseCamerasLibrary, RoadsLibrary, ParticlesLibrary,
+            CarsLibrary, ChaseCamerasLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -95,6 +99,8 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(ChaseCamerasLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(ParticlesLibrary));
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(GridsLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TurnPlanningLibrary));
     }
 
     private static IEnumerable<string> GetEngineReferences(Assembly library)

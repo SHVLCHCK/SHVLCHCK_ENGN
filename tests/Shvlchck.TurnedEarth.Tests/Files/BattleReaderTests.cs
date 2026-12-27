@@ -2,8 +2,8 @@
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 
 namespace Shvlchck.TurnedEarth.Tests.Files;
 

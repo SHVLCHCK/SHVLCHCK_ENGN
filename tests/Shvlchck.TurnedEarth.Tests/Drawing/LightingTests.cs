@@ -5,9 +5,10 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.TurnedEarth;
 using Shvlchck.Games.TurnedEarth.Drawing;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
+using Shvlchck.Grids;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.TurnedEarth.Tests.Drawing;
 

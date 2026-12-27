@@ -1,7 +1,7 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Opponent;
 
@@ -27,7 +27,7 @@ internal static class SearchGoal
         BattleMap map = start.Setup.Map;
         GridPlace from = start.GetPiece(first).Place;
         GridWays ways = new(map.Columns, map.Rows);
-        ways.Find(new EmptyGround(start), from, size: 1, WayTable.NoWay);
+        ways.Find(new EmptyGround(start), from, WayTable.NoWay);
 
         GridPlace[] lastPlaces = [.. notes.LastPlaces.Where(ways.IsReached)];
         return lastPlaces.Length > 0

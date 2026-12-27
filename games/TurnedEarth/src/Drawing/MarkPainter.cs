@@ -2,9 +2,9 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Games.TurnedEarth.Commanding;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Drawing;
 

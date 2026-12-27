@@ -8,10 +8,10 @@ using Shvlchck.Games.TurnedEarth;
 using Shvlchck.Games.TurnedEarth.Commanding;
 using Shvlchck.Games.TurnedEarth.Drawing;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Opponent;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
+using Shvlchck.Grids;
 
 namespace Shvlchck.TurnedEarth.Tests;
 
@@ -684,7 +684,7 @@ public sealed class TurnedEarthGameTests
         return $"move mouse to {button.X + 5} {button.Y + 5}\npress click";
     }
 
-    internal static string MoveMouseTo(GridPlace tile, MapView view)
+    internal static string MoveMouseTo(GridPlace tile, MapCamera view)
     {
         ScreenSize screen = new(1280, 720);
         Vector2 place = view.GetCamera(1f, screen).WorldToScreen(new Vector3(tile.Column + 0.5f, tile.Row + 0.5f, 0f), screen)

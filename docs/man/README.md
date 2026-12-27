@@ -199,6 +199,17 @@ Three more libraries are for games such as Roadworks, and none of them needs ano
 
 [Cars and roads](AI-Guide.md#cars-and-roads) builds a small driving game with all three, and [Roadworks](../../games/Roadworks/docs/manual.md) is a whole racing game.
 
+### Games with turns
+
+Two libraries are for games in which everybody stands on tiles or takes turns. Neither needs the other:
+
+- **Grids,** `Shvlchck.Grids`: every tile that somebody can reach when ground takes a different number of steps, what can be seen from a tile, a tile that the player chooses with the mouse, the keys or a gamepad, and a view that moves over a large map.
+- **A computer opponent,** `Shvlchck.TurnPlanning`: it plans whole turns and thinks about the answer of the other side. It works for any game with two sides that take turns, also without a grid.
+
+A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.
+
+[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples, and [Turned Earth](../../games/TurnedEarth/docs/manual.md) is a whole strategy game.
+
 ## Menus
 
 The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, the volume of the sounds, or full screen. The menu changes and saves settings by itself.

@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 60c are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 build. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). After Turned Earth come [a card game](#the-card-game), [a visual novel](#the-visual-novel) and [Demo Scenes](#demo-scenes), a program that shows special effects.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 63 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. After Turned Earth come [a card game](#the-card-game), [a visual novel](#the-visual-novel) and [Demo Scenes](#demo-scenes), a program that shows special effects.
 
 | CONTENTS |
 |---|
@@ -116,9 +116,12 @@ src/
   Shvlchck.Cars/        cars with wheels, springs and gears, only for games that ask for them
   Shvlchck.ChaseCameras/  a camera behind a car, only for games that ask for it
   Shvlchck.Roads/       roads and land from a few points, only for games that ask for them
+  Shvlchck.Grids/       ways, sight, pointing at tiles and a view over a map, only for games that ask for them
+  Shvlchck.TurnPlanning/  a computer opponent for games with turns, only for games that ask for it
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
   Shvlchck.Cli/         setup, new, check, run, sounds, song, pack, export and shaders commands
+  Shvlchck.Measuring/   plays a game many times and says how sure the result is, for programs beside a game
   Shvlchck.SongReferences/  makes the reference files of the music tests with a copy of the editor, not in the solution
 build/                  build settings shared by every program made with the engine, also those outside this repository
 games/                  games, and small test programs that each show one feature
@@ -134,7 +137,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. A game with [a folder of its own](#what-step-38b-settled) has the same `src/`, `docs/` and `release/`, and its tests in `tests/`. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -2501,7 +2504,7 @@ Left out of this game by csb on 2026-12-26. Kept here so that it does not have t
 
 ## The strategy game
 
-The seventh game, planned on 2026-12-26. It comes after Roadworks, and steps 54 to 63 build it. On 2026-12-27 csb said to start. Since step 54 [one person can play both sides](#what-step-54-settled) of a small battle with moving and striking, since step 55 [with digging, everybody's special and hidden areas](#what-step-55-settled), and since step 56 [the computer leads the raiders](#what-step-56-settled). [The manual](../../games/TurnedEarth/docs/manual.md) says how.
+The seventh game, planned on 2026-12-26. It comes after Roadworks, and steps 54 to 63 built it. On 2026-12-27 csb said to start. Since step 54 [one person can play both sides](#what-step-54-settled) of a small battle with moving and striking, since step 55 [with digging, everybody's special and hidden areas](#what-step-55-settled), and since step 56 [the computer leads the raiders](#what-step-56-settled). Since step 63 it is finished, and [its shared parts](#what-step-63-settled) are in the engine. [The manual](../../games/TurnedEarth/docs/manual.md) says how.
 
 **What csb said yes to:** a small turn-based strategy game in the world of Deep Sett, in which the heroine leads a handful of villagers across a grid map, with a few battles of 10 to 15 minutes each.
 
@@ -2662,17 +2665,17 @@ Conversations, saved games and scrolling lists are in the engine since step 46, 
 
 | New | Where it is built | Moves into the engine |
 |---|---|---|
-| Finding ways on a grid where tiles cost different amounts, and everything that can be reached with so many steps, also for somebody who is larger than one tile | Game | Step 63 |
-| What can be seen from a tile, and whether a straight line is clear | Game | Step 63 |
-| Choosing a tile with the mouse, keys or gamepad | Game | Step 63 |
-| A view that the player moves over the map | Game, a class of its own since step 54 | Step 63 |
-| A computer opponent that plans ahead, for any game with turns | Game, in `src/Planning` since step 56, without knowing what a rat or a badger is | Step 63 |
-| Playing many games without a window on several cores, saying how sure a share is, and the table of the results | Game, in `balance` since step 57 | Step 63, as a tool that no game carries |
+| Finding ways on a grid where tiles cost different amounts, and everything that can be reached with so many steps, also for somebody who is larger than one tile | `GridWays` in `Shvlchck.Grids` | Done in step 63 |
+| What can be seen from a tile, and whether a straight line is clear | `GridSight` and `GridLine` in `Shvlchck.Grids` | Done in step 63 |
+| Choosing a tile with the mouse, keys or gamepad | `GridPointer` in `Shvlchck.Grids` | Done in step 63 |
+| A view that the player moves over the map | `MapCamera` in `Shvlchck.Grids` | Done in step 63 |
+| A computer opponent that plans ahead, for any game with turns | `Shvlchck.TurnPlanning`, which does not know what a rat or a badger is | Done in step 63 |
+| Playing many games without a window on several cores, saying how sure a share is, and the table of the results | `tools/Shvlchck.Measuring` | Done in step 63. No game carries it |
 | Ground tiles that fit together at their edges, from Deep Sett | `GroundLayout`, in `Shvlchck.TileMaps` since step 60 | Done in step 60 |
 | The programs that draw figures and landscapes, from Deep Sett | `tools/Shvlchck.PixelArt`, for Deep Sett and Turned Earth since step 60 | Done in step 60. No game carries them |
 | The rules, the people, the raiders, the badger, the battles, taking back moves, what each side remembers, the danger | Game | Stays, until a second game needs it |
 
-**By agreeing to the plan, csb agreed that later games will use the parts marked "Step 63".** Card games, board games and strategy games are on csb's list for the engine, and they need such an opponent.
+**By agreeing to the plan, csb agreed that later games will use the parts marked "Done in step 63".** Card games, board games and strategy games are on csb's list for the engine, and they need such an opponent.
 
 `WayFinder` in `Shvlchck.TopDown` is not enough for this. It leads animals that walk freely to one goal, and every tile counts the same. It stays as it is, for games like Deep Sett.
 
@@ -2758,7 +2761,7 @@ Not planned here, and only if csb wants it: more battles (each one is a map and 
 
 | Folder in `src` | What is in it | What it does not know |
 |---|---|---|
-| `Grid` | Tiles and squares of tiles, `GridWays` for everything within reach, `GridPointer` for the chosen tile, `MapView` for the view | This game. It moves into the engine in step 63 |
+| `Grid` | Tiles and squares of tiles, `GridWays` for everything within reach, `GridPointer` for the chosen tile, `MapView` for the view | This game. Since step 63 it is the library `Shvlchck.Grids`, and `MapView` is `MapCamera` |
 | `Rules` | `Battle`, one situation, and `BattleRules`, which says what is allowed, foresees a blow and does it | Drawing, input, time and data files |
 | `Commanding` | `Commander`, which turns choosing a tile into commands and says what a press would do | Keys, the mouse and the picture |
 | `Files` | The data files, and the check of what no schema can find | |
@@ -2811,8 +2814,8 @@ Everybody of [Who can do what](#who-can-do-what) but the badger is there, with d
 
 | Part in `src` | What it does |
 |---|---|
-| `Grid/GridSight` and `IGridView` | Marks everything that can be seen from some tiles. It knows nothing about this game and moves into the engine in step 63 |
-| `Grid/GridLine` | Says whether a straight line between two tiles is clear, for whatever is thrown. It moves too |
+| `Grid/GridSight` and `IGridView` | Marks everything that can be seen from some tiles. It knows nothing about this game. Since step 63 both are in `Shvlchck.Grids`, and `IGridView` is `IGridCover` |
+| `Grid/GridLine` | Says whether a straight line between two tiles is clear, for whatever is thrown. It moved too |
 | `Rules/Blows` and `Rules/Specials` | Check, foresee and do every blow, and digging, feeding and whistling. `BattleRules` asks them |
 | `Rules/SideView` | What one side knows: the tiles, who is in sight, and who comes out of a hole next. Whoever draws or plans gets this and never the `Battle` |
 | `Rules/DangerFinder` | Finds the tiles that the others in sight can strike in their next turn, from a `SideView` alone |
@@ -2865,7 +2868,7 @@ The computer leads the raiders, and csb the villagers. It has three levels, whic
 
 | Part in `src` | What it does |
 |---|---|
-| `Planning/` | The search, for any game with turns. `TurnPlanner` puts whole turns together from moves, keeps the best few after each move, imagines the best answer of the other side to the best of them, and chooses. A game explains itself through `ITurnGame`: list the moves, do one, judge, copy, and give a key by which equal situations are found. It moves into the engine in step 63 |
+| `Planning/` | The search, for any game with turns. `TurnPlanner` puts whole turns together from moves, keeps the best few after each move, imagines the best answer of the other side to the best of them, and chooses. A game explains itself through `ITurnGame`: list the moves, do one, judge, copy, and give a key by which equal situations are found. Since step 63 it is the library `Shvlchck.TurnPlanning` |
 | `Opponent/ImaginedBattle` | A `Battle` made from a `SideView` alone. Ground that was never seen is easy, and nobody stands where nobody is seen |
 | `Opponent/BattleJudge` | The questions: who stands, how many hearts, missed turns, the own danger, the danger for the others, the way to the goal, and who stands together |
 | `Opponent/SidePlanner` and `ComputerTurn` | Plan one turn. `ComputerTurn` tries the plan on a copy with the real rules, and plans again from what the side sees then, when somebody unknown comes into sight |
@@ -3358,6 +3361,47 @@ Turned Earth has one song, `songs/turned-earth.song`, and `music.json` says how 
 
 **How it was checked:** with tests of which states and short tunes a recorded battle asks for. **Nobody has heard it in the game yet.**
 
+### What step 63 settled
+
+Step 63 moved the reusable parts of Turned Earth out of the game on 2026-12-27, and released it. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows them with small examples, and [a specialist file](../../.github/agents/SHVLCHCK-Turns.agent.md) has the rules for changing them.
+
+**Where they went**
+
+| Part | Place | Depends on |
+|---|---|---|
+| Everything within reach (`GridWays`), what can be seen (`GridSight`), clear lines (`GridLine`), the chosen tile (`GridPointer`) and the view over a map (`MapCamera`) | `Shvlchck.Grids`, a new library | `Core` and `Graphics` |
+| The computer opponent for any game with turns (`TurnPlanner`, `ITurnGame`) | `Shvlchck.TurnPlanning`, a new library | `Core` |
+| Playing numbered games on several cores, how sure a share is, comparing with a goal, and the table | `tools/Shvlchck.Measuring`, a new tool | Nothing of the engine |
+
+- **Two libraries and not one,** because a card game wants the opponent and has no grid.
+- **`MapCamera` is with the grid and not in `Shvlchck.Graphics`,** because it knows tiles. It goes to a tile, and finds the tile below the mouse.
+- **Not in `Shvlchck.TopDown`:** `WayFinder` stays there as it is, for walkers with a box and one goal. The guide says when to use which.
+- **The tool is a library for a program beside the game.** The program itself, with the test players, the contests and the questions, stays in `games/TurnedEarth/balance`. A game in a folder of its own cannot refer to a tool.
+- **No new error codes.** The settings are checked as part of a game's own data file, with line and column, and wrong numbers in code are refused with an `ArgumentException`.
+
+**What changed for other games to use them**
+
+- **Names for a reader who knows only the guide.** `MapView` is now `MapCamera`, like the other cameras. `IGridView` is `IGridCover`, `GridSight.Mark` is `MarkSeen`, and `PlannerSettings` is `TurnPlannerSettings`.
+- **What makes no sense is refused where it comes in,** such as a negative number of steps, an area outside the map or a setting beyond its limits.
+- **A program can compare any contests,** not only battles: `Measurement`, `MeasuredGames` and `Question` take the types of the game.
+- **The names of light, lamps, glow, moods, particles, shaking and `GroundLayout` were read again together with the new ones,** and stayed.
+
+**What stayed in the game:** the rules, the people, the badger, the battles, taking back, what a side remembers (`SideMemory`, `SideView`), the danger, how a situation is judged, the buttons, the light of the places (`LightClock`, `LightPainter`), `BattleEffects` and `MusicPlayer`.
+
+**What these parts cannot do**
+
+- Tiles are squares, ways do not slant, nobody sees farther than 12 tiles, and the view does not zoom.
+- The opponent is for two sides, thinks one turn and one answer ahead, and takes the situation it gets as true. Guessing hidden cards comes in step 65.
+
+**Proof that nothing changed**
+
+- 26 runs of all games and test programs were made before and after the move: 17 with pictures and state reports, 7 saved battles, one battle in pictures, and the report of 6 battles for each question. **Every picture, state, battle and result is the same.**
+- The recorded runs of Marble Run, Spadework, Deep Sett and Roadworks are the same in every digit.
+
+**The download:** `Turned Earth.exe` has 19.0 MB, and its zip 8.9 MB. The exported game was opened from an empty folder for a few seconds. It showed its title with its icon, closed when asked, and left no files behind. The licenses and the song are inside. The icon, a shovel beside a freshly dug tile, is drawn by code.
+
+**What only csb can say** is whether the battles are fun, how the sounds and the song fit, whether the conversations read well, whether choosing with the mouse is quick, and on a Mac whether the exported game starts at all.
+
 ***
 
 ## The card game
@@ -3485,7 +3529,7 @@ It must not feel instant or slow. It answers after a short pause that looks like
 
 #### What it expects of Turned Earth's opponent
 
-Step 56 built Turned Earth's computer player, and step 63 moves its search into the engine. The search does all that this plan expects. It
+Step 56 built Turned Earth's computer player, and step 63 moved its search into the engine, as [`Shvlchck.TurnPlanning`](#what-step-63-settled). The search does all that this plan expects. It
 
 - knows nothing about grids, people or battles, and works with any situation, list of moves and way of judging,
 - imagines the best answer of the other side,
@@ -4226,9 +4270,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [60b. Light the night](#step-60b-light-the-night) | Done | The mill by night with lanterns, and a mood for each battle | Opus 5.6 | high | Nez, three.js, godot |
 | [60c. Share the particles](#step-60c-share-the-particles) | Done | Flying earth, dust, fireflies, and a badger that shakes the ground | Opus 5.6 | medium | Monogame-Extended, Nez |
 | [61. Add the story, menus and sounds](#step-61-add-the-story-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | medium | |
-| [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Next | Music for planning, danger and the badger | Sonnet 5.6 | low | |
-| [63. Move shared code into the engine and release](#step-63-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game with turns | Opus 5.6 | high | Nez, MLEM, godot |
-| [64. Drag the cards](#step-64-drag-the-cards) | Waiting | Plain cards on a 3D table. csb plays both sides | Opus 5.6 | high | godot, boardgame.io |
+| [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Done | Music for planning, danger and the badger | Sonnet 5.6 | low | |
+| [63. Move shared code into the engine and release](#step-63-move-shared-code-into-the-engine-and-release) | Done | A download, and parts for any game with turns | Opus 5.6 | high | Nez, MLEM, godot |
+| [64. Drag the cards](#step-64-drag-the-cards) | Next | Plain cards on a 3D table. csb plays both sides | Opus 5.6 | high | godot, boardgame.io |
 | [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Waiting | A game against the computer | Opus 5.6 | high | boardgame.io |
 | [66. Invite the guests](#step-66-invite-the-guests) | Waiting | The whole evening with five opponents, still plain | Sonnet 5.6 | medium | |
 | [67. Make the cards move](#step-67-make-the-cards-move) | Waiting | Cards that lift, tilt, turn over and land | Opus 5.6 | high | Apos.Tweens |
@@ -5824,6 +5868,8 @@ Show that Turned Earth gives the same battles as before, and that every other ga
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
 ```
 
+**Result:** done on 2026-12-27. Two new libraries and a tool came from Turned Earth, which plays exactly the same battles as before and has a download for Windows. [What step 63 settled](#what-step-63-settled) has the decisions. The exported game was started for a few seconds only, nobody has played it by hand, and nothing was tried on a Mac.
+
 ### Step 64: Drag the cards
 
 **Model:** `claude-opus-5-6`, because drag and drop is new in the engine, and the computer player, saving and the art all build on how a game is described · **Effort:** high, because dragging has many ways to go wrong, and changing the description of a game later means doing steps again
@@ -5855,11 +5901,11 @@ Do step 65 of the SHVLCHCK game engine: the computer opponent of the card game.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "What a trial already showed" and "How the computer plays", "What step 56 settled", "What step 57 settled", "What step 63 settled", "What step 64 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\boardgame.io (src\ai).
 
-Use the engine's search from Turned Earth. Add to it what this game needs: trying a turn against several guesses of what is hidden, and taking the average. This must know nothing about cards, and Turned Earth must play the same battles as before. If the search does not fit, say why, and build a small one in the game. The planner gets only what its side may know, and gives the same commands as a player. A turn can be several cards long, because of the rule of the same tool.
+Use the engine's search, Shvlchck.TurnPlanning, and read .github/agents/SHVLCHCK-Turns.agent.md before you change it. Add to it what this game needs: trying a turn against several guesses of what is hidden, and taking the average. This must know nothing about cards, and Turned Earth must play the same battles as before. If the search does not fit, say why, and build a small one in the game. The planner gets only what its side may know, and gives the same commands as a player. A turn can be several cards long, because of the rule of the same tool.
 
 Easy, normal and hard play like the beginner, the normal and the careful player in the plan. The limit is a number of situations and not a time. Thinking is spread over many steps and never makes the picture wait. The computer waits a short moment before it plays, and the player sees which card goes where and what it did. A development key and ReportState show the best three turns and the reasons.
 
-Do not balance the game and do not write a measuring program of its own, as "Rules for every step" says. Play about 100 games once with the measuring tool of step 63, as a quick look: every game ends, careful wins more often than beginner, random hardly ever wins, and whoever begins does not nearly always win. The trial in the plan has measured the rules already. If something is very different from it, look for a mistake.
+Do not balance the game and do not write a measuring program of its own, as "Rules for every step" says. Play about 100 games once with tools/Shvlchck.Measuring, in a test or a small program beside the game, as a quick look: every game ends, careful wins more often than beginner, random hardly ever wins, and whoever begins does not nearly always win. The trial in the plan has measured the rules already. If something is very different from it, look for a mistake.
 
 Tests show: hidden changes never change a turn; the same number gives the same game; and in small made-up situations it does the obvious right thing, such as taking a treasure it can reach, not making a hole cave in when it has another way, and not leaving a deep treasure one card away.
 

@@ -1,6 +1,6 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Rules;
 
@@ -89,7 +89,7 @@ internal sealed class DangerFinder
 
     private static void MarkThrows(SideView view, GridArea area, int reach, Span<bool> marks)
     {
-        KnownView knownView = new(view);
+        KnownCover knownCover = new(view);
 
         for (int index = 0; index < area.TileCount; index++)
         {
@@ -103,7 +103,7 @@ internal sealed class DangerFinder
                 {
                     GridPlace to = new(from.Column + columns, from.Row + rows);
 
-                    if (view.Contains(to) && !area.Contains(to) && GridLine.IsClear(knownView, from, to))
+                    if (view.Contains(to) && !area.Contains(to) && GridLine.IsClear(knownCover, from, to))
                     {
                         Mark(view, to, marks);
                     }
@@ -185,7 +185,7 @@ internal sealed class DangerFinder
     {
         Blow blow = piece.Kind.Blow;
         int steps = piece.State.IsHeld ? 0 : Math.Max(piece.Kind.Steps - piece.State.StepsTaken, 0);
-        ways.Find(new KnownGround(view), piece.State.Place, piece.Kind.Size, steps);
+        ways.Find(new KnownGround(view), new GridArea(piece.State.Place, piece.Kind.Size), steps);
 
         foreach (GridPlace place in ways.Reached)
         {
@@ -231,7 +231,7 @@ internal sealed class DangerFinder
     }
 
     /// <summary>What hides something, as far as the side in danger knows.</summary>
-    private readonly struct KnownView(SideView view) : IGridView
+    private readonly struct KnownCover(SideView view) : IGridCover
     {
         public bool Contains(GridPlace tile)
         {

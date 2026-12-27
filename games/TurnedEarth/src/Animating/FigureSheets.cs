@@ -4,8 +4,8 @@ using System.Collections.Concurrent;
 using Shvlchck.Animation;
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Animating;
 

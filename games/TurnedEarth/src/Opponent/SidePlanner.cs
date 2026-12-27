@@ -1,8 +1,8 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth.Opponent;
 
@@ -25,7 +25,7 @@ internal sealed class SidePlanner
     /// <param name="random">Chooses between plans that are almost equally good.</param>
     /// <param name="habit">What the side allows itself, or null for everything.</param>
     public SidePlanner(
-        SideView view, SideNotes notes, JudgeSettings judgeSettings, PlannerSettings plannerSettings, RandomNumbers random, Habit? habit = null)
+        SideView view, SideNotes notes, JudgeSettings judgeSettings, TurnPlannerSettings plannerSettings, RandomNumbers random, Habit? habit = null)
     {
         if (view.Turn != view.Side)
         {
@@ -62,7 +62,7 @@ internal sealed class SidePlanner
     /// <summary>Lists the commands of the chosen plan, with the numbers of the real battle.</summary>
     public IReadOnlyList<BattleCommand> ListCommands()
     {
-        return ToCommands(planner.Plans[planner.Chosen].Moves);
+        return ToCommands(planner.ChosenPlan.Moves);
     }
 
     /// <summary>Gives the best plans with the reasons for their scores, the best one first.</summary>
@@ -74,16 +74,16 @@ internal sealed class SidePlanner
         // Chance can choose a plan that is not among the first ones.
         IEnumerable<int> numbers = Enumerable.Range(0, Math.Min(count, planner.Plans.Count));
 
-        if (planner.Chosen >= count)
+        if (planner.ChosenIndex >= count)
         {
-            numbers = numbers.SkipLast(1).Append(planner.Chosen);
+            numbers = numbers.SkipLast(1).Append(planner.ChosenIndex);
         }
 
         return [.. numbers.Select(number =>
         {
             TurnPlan<Battle, PieceAction> plan = planner.Plans[number];
             Judgment reasons = judge.Judge(plan.Situation, side) - before;
-            return new PlanReason(ToCommands(plan.Moves), ToCommands(plan.Answer), plan.Score, reasons, number == planner.Chosen);
+            return new PlanReason(ToCommands(plan.Moves), ToCommands(plan.Answer), plan.Score, reasons, number == planner.ChosenIndex);
         })];
     }
 

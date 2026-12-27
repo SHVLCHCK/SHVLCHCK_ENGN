@@ -2,10 +2,10 @@
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth.Files;
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Opponent;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.TurnedEarth.Tests.Opponent;
 
@@ -99,7 +99,7 @@ public sealed class BadgerFightTests
     /// <summary>Lets the careful player play against raiders who do nothing. Only the badger does what it always does.</summary>
     private static int CountRoundsUntilStuck(Battle battle, PlanningFile planning, int seed, int mostRounds)
     {
-        PlannerSettings settings = planning.GetPlannerSettings(ComputerLevel.Normal);
+        TurnPlannerSettings settings = planning.GetPlannerSettings(ComputerLevel.Normal);
         RandomNumbers random = new(seed);
         BattleRules rules = new(battle.Setup);
         SideView villagers = new(battle, Side.Villagers);

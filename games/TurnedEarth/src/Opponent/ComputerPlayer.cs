@@ -1,8 +1,8 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.TurnedEarth.Planning;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.TurnPlanning;
 
 namespace Shvlchck.Games.TurnedEarth.Opponent;
 
@@ -56,7 +56,7 @@ internal sealed class ComputerPlayer : ITurnLeader
     public IReadOnlyList<PlanReason> Explanation => turn?.Explanation ?? [];
 
     /// <summary>Counts how many steps of the game it thinks before a turn when areas are hidden.</summary>
-    public static int CountSteps(PlannerSettings settings, int situationsPerStep)
+    public static int CountSteps(TurnPlannerSettings settings, int situationsPerStep)
     {
         return ((settings.MostSituations - 1) / situationsPerStep) + 1;
     }
@@ -64,7 +64,7 @@ internal sealed class ComputerPlayer : ITurnLeader
     /// <summary>Begins to think about a turn.</summary>
     /// <param name="battle">The battle, in which its side has the turn. It does not change.</param>
     /// <param name="settings">How much to compare.</param>
-    public void BeginTurn(Battle battle, PlannerSettings settings)
+    public void BeginTurn(Battle battle, TurnPlannerSettings settings)
     {
         turn = new ComputerTurn(battle, notes, judgeSettings, settings, random);
 

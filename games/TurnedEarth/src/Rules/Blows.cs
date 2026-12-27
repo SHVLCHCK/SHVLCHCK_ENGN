@@ -1,6 +1,6 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Rules;
 
@@ -178,7 +178,7 @@ internal static class Blows
     private static Refusal CheckThrow(Battle battle, Side side, int reach, GridArea strikerArea, GridArea targetArea)
     {
         Refusal refusal = Refusal.TargetIsTooFar;
-        ThrowView view = new(battle, side);
+        ThrowCover cover = new(battle, side);
 
         for (int fromIndex = 0; fromIndex < strikerArea.TileCount; fromIndex++)
         {
@@ -192,7 +192,7 @@ internal static class Blows
                     continue;
                 }
 
-                if (GridLine.IsClear(view, from, to))
+                if (GridLine.IsClear(cover, from, to))
                 {
                     return Refusal.None;
                 }
@@ -440,7 +440,7 @@ internal static class Blows
     private readonly record struct Charge(GridPlace EndsAt, ChargeStop StoppedBy, Refusal Refusal);
 
     /// <summary>What is in the way of a throw, as a side knows it. Where it sees nothing, nobody throws through.</summary>
-    private readonly struct ThrowView(Battle battle, Side side) : IGridView
+    private readonly struct ThrowCover(Battle battle, Side side) : IGridCover
     {
         public bool Contains(GridPlace tile)
         {
@@ -449,7 +449,7 @@ internal static class Blows
 
         public bool Hides(GridPlace tile)
         {
-            return !battle.Sees(side, tile) || new BattleGridView(battle).Hides(tile);
+            return !battle.Sees(side, tile) || new BattleCover(battle).Hides(tile);
         }
     }
 }

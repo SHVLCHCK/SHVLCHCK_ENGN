@@ -8,6 +8,7 @@
     <Project Path="src/Shvlchck.Core/Shvlchck.Core.csproj" />
     <Project Path="src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <Project Path="src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <Project Path="src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
     <Project Path="src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <Project Path="src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <Project Path="src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
@@ -18,9 +19,11 @@
     <Project Path="src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <Project Path="src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
     <Project Path="src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
+    <Project Path="src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Shvlchck.Cli/Shvlchck.Cli.csproj" />
+    <Project Path="tools/Shvlchck.Measuring/Shvlchck.Measuring.csproj" />
     <Project Path="tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
   </Folder>
   <Folder Name="/games/">
@@ -54,6 +57,8 @@
     <Project Path="tests/Shvlchck.Core.Tests/Shvlchck.Core.Tests.csproj" />
     <Project Path="tests/Shvlchck.Engine.Tests/Shvlchck.Engine.Tests.csproj" />
     <Project Path="tests/Shvlchck.Graphics.Tests/Shvlchck.Graphics.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Grids.Tests/Shvlchck.Grids.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Measuring.Tests/Shvlchck.Measuring.Tests.csproj" />
     <Project Path="tests/Shvlchck.Menus.Tests/Shvlchck.Menus.Tests.csproj" />
     <Project Path="tests/Shvlchck.Music.Tests/Shvlchck.Music.Tests.csproj" />
     <Project Path="tests/Shvlchck.Particles.Tests/Shvlchck.Particles.Tests.csproj" />
@@ -74,5 +79,6 @@
     <Project Path="tests/Shvlchck.DeepSett.Tests/Shvlchck.DeepSett.Tests.csproj" />
     <Project Path="tests/Shvlchck.Roadworks.Tests/Shvlchck.Roadworks.Tests.csproj" />
     <Project Path="tests/Shvlchck.TurnedEarth.Tests/Shvlchck.TurnedEarth.Tests.csproj" />
+    <Project Path="tests/Shvlchck.TurnPlanning.Tests/Shvlchck.TurnPlanning.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,7 +1,7 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
+using Shvlchck.Grids;
 
 namespace Shvlchck.Games.TurnedEarth.Opponent;
 
@@ -40,7 +40,7 @@ internal sealed class WayTable(Battle ground)
         BattleMap map = ground.Setup.Map;
         int[] steps = new int[map.Columns * map.Rows];
         Array.Fill(steps, NoWay);
-        ways.Find(new EmptyGround(ground), goal, size, NoWay);
+        ways.Find(new EmptyGround(ground), new GridArea(goal, size), NoWay);
 
         foreach (GridPlace place in ways.Reached)
         {
