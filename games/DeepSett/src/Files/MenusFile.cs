@@ -60,11 +60,24 @@ internal sealed record MenusFile
     [DataValue("The pause menu.")]
     public required MenuScreen<MenuAction> Paused { get; init; }
 
+    [DataValue("The screen that shows once, when the story has ended.")]
+    public required EndingScreen Ending { get; init; }
+
     [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]
     public required PlayerFileTexts PlayerFiles { get; init; }
 
     [DataValue("What the menus say when a saved game is damaged or cannot be saved.")]
     public required PlayerFileTexts SaveFiles { get; init; }
+}
+
+/// <summary>The screen at the end of the story.</summary>
+internal sealed record EndingScreen : MenuScreen<MenuAction>
+{
+    [DataValue(
+        "For how many seconds nothing can be chosen, so that a press that was meant for the conversation does not skip the screen.",
+        Minimum = 0,
+        Maximum = 10)]
+    public required float SecondsBeforeChoosing { get; init; }
 }
 
 /// <summary>The screen with all slots.</summary>

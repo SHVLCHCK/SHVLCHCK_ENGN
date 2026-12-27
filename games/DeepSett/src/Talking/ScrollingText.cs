@@ -40,6 +40,9 @@ internal sealed class ScrollingText
 
     public bool IsScrolling => FirstLine < wantedFirstLine;
 
+    /// <summary>Gets how many letters have appeared so far.</summary>
+    public int LettersShown { get; private set; }
+
     /// <summary>Gets whether the whole text has appeared.</summary>
     public bool IsComplete => nextLine == lines.Count;
 
@@ -110,6 +113,7 @@ internal sealed class ScrollingText
 
         // Some characters, such as emojis, are made of two that must never be apart.
         nextLetter += char.IsHighSurrogate(letter) && nextLetter + 1 < line.Length ? 2 : 1;
+        LettersShown++;
         bool isEndOfWord = nextLetter == line.Length || line[nextLetter] == ' ';
         SkipEmptyLines();
         return (1f / speed.LettersPerSecond) + (isEndOfWord && letter is ('.' or '!' or '?') ? speed.SecondsAfterSentence : 0f);

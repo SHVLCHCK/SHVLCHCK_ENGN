@@ -576,6 +576,97 @@
       ],
       "additionalProperties": false
     },
+    "ending": {
+      "description": "The screen that shows once, when the story has ended.",
+      "type": "object",
+      "properties": {
+        "secondsBeforeChoosing": {
+          "description": "For how many seconds nothing can be chosen, so that a press that was meant for the conversation does not skip the screen.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "play",
+                  "continue",
+                  "continueNewest",
+                  "slots",
+                  "chooseSlot",
+                  "continueSlot",
+                  "startOver",
+                  "title",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "secondsBeforeChoosing",
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
     "playerFiles": {
       "description": "What the menus say when the player's settings are damaged or cannot be saved.",
       "type": "object",
@@ -686,6 +777,7 @@
     "slots",
     "slot",
     "paused",
+    "ending",
     "playerFiles",
     "saveFiles"
   ],

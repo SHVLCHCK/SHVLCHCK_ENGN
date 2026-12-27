@@ -4,7 +4,7 @@
 
 </div>
 
-A short role-playing game that is seen from above, about 20 minutes long. Something is digging under the village toward the Heartroot, which holds up the ground of the whole world. A woman takes her grandmother's advice and her good shovel, goes through the forest and down into a burrow, and drives off a giant honey badger. The game can be played from start to end, but it has no menus of its own for this story and no sounds or music yet.
+A short role-playing game that is seen from above, about 20 minutes long. Something is digging under the village toward the Heartroot, which holds up the ground of the whole world. A woman takes her grandmother's advice and her good shovel, goes through the forest and down into a burrow, and drives off a giant honey badger. The game can be played from start to end. It has sounds, and no music yet.
 
 [The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says what the game will be.
 
@@ -155,6 +155,20 @@ The quest page in the inventory always says what comes next. Here is the whole w
 
 **Also to find:** honey cakes in the village (buried in the child's garden and at the bottom right, and in a chest), in chests and one more buried in the forest and the burrow, and a second comb in the burrow, behind a heap of earth that looks like part of the wall.
 
+## The end
+
+When she has told the grandmother that the badger is gone, a screen says that the story is over. "Go on playing" goes back to the village, and "Title screen" leaves. Nothing can be chosen for a moment, so that a press that was meant for the conversation does not skip it. The screen shows only once.
+
+## Sounds and effects
+
+She can be heard when she steps, swings, rolls, digs, gets hurt, opens something, gets an item, eats and rests, and so can the enemies, the badger, the menus and the voices of those who talk. Running and rolling raise dust, digging throws earth, and hits throw sparks. "Sounds" on the title screen and in the pause menu sets how loud they are.
+
+- [`sounds/sounds.json`](../src/data/sounds/sounds.json) says which file plays when, how loud, and how high each villager's voice is.
+- A sound is described in a file in [`src/sounds`](../src/sounds). After a change, make the WAV files again with `dotnet run --project tools/Shvlchck.Cli -- sounds games/DeepSett`.
+- [`effects.json`](../src/data/effects.json) says how the dust, earth and sparks fly.
+
+F5 reads all of these again while the game runs.
+
 ## Saved games
 
 The game saves by itself, in one of three slots:
@@ -162,7 +176,8 @@ The game saves by itself, in one of three slots:
 - when a new game begins,
 - when she comes into another area,
 - when she rests at a campfire,
-- when the giant honey badger gives up.
+- when the giant honey badger gives up,
+- when the story ends.
 
 **To rest,** go close to a campfire and press E, or the top button of a gamepad. She gets all hits back. She cannot rest while an enemy is after her.
 
@@ -428,6 +443,7 @@ Run the program after a change, as above, and press F5.
 | `src/Saving` | What a saved game contains, and the slots. It moves into the engine too |
 | `src/Talking` | Conversations, the box with the words, and the search for mistakes in them. It moves into the engine too |
 | `src/Items` | What she carries, the inventory, the quest page and their checks |
+| `src/Playback` | What is heard, and where dust flies. It only watches what happens |
 | `src/Listing` | A list that can be longer than the screen. It moves into the engine too |
 | `src/Playthrough.cs` | One game from beginning to end: what of this game is saved and how it goes on |
 | `src/Fighting` | The rules of a fight. They know nothing about keys and pictures, and list what happened in each step |
@@ -438,4 +454,4 @@ Run the program after a change, as above, and press F5.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled) [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled) and [how the adventure is put together](../../../docs/dev/Engine-Design.md#what-step-43-settled).
+The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled) [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled), [how the adventure is put together](../../../docs/dev/Engine-Design.md#what-step-43-settled) and [how it sounds](../../../docs/dev/Engine-Design.md#what-step-44-settled).

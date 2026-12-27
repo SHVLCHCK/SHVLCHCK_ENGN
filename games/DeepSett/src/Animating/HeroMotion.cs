@@ -27,6 +27,9 @@ internal static class HeroMotion
     /// <summary>The moment of digging at which the hole is there.</summary>
     public const string ThrowMoment = "throw";
 
+    /// <summary>The moment of digging at which the blade goes into the ground.</summary>
+    public const string DigMoment = "dig";
+
     public static Gait Walk { get; } = new(
         "walk", "start-walking", ["stop-walking-1", "stop-walking-2", "stop-walking-3", "stop-walking-4"]);
 

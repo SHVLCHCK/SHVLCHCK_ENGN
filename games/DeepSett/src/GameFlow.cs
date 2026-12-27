@@ -21,6 +21,9 @@ internal enum GameScreen
     Slot,
     Playing,
     Paused,
+
+    /// <summary>What the player sees once, when the story has ended.</summary>
+    Ending,
 }
 
 /// <summary>Which game the player wants to play.</summary>
@@ -39,6 +42,9 @@ internal sealed class GameFlow
 
     /// <summary>The slot whose screen shows.</summary>
     private int shownSlot;
+
+    /// <summary>For how many more steps the menu only shows, so that a press that was meant for the game does not choose.</summary>
+    private int stepsBeforeChoosing;
 
     /// <exception cref="ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
     public GameFlow(MenusFile menus, SettingsKeeper settings, SaveSlots slots)
@@ -66,13 +72,19 @@ internal sealed class GameFlow
 
     public bool IsQuitRequested { get; private set; }
 
+    /// <summary>Gets whether another line of a menu was selected, or a setting changed, in the last step.</summary>
+    public bool HasMovedInMenu { get; private set; }
+
+    /// <summary>Gets whether something of a menu was chosen, opened or closed by the player in the last step.</summary>
+    public bool HasChosenInMenu { get; private set; }
+
     /// <summary>Uses other menus from now on, and stays on the same screen.</summary>
     /// <exception cref="ShvlchckException">Thrown when a menu has a mistake, such as no lines. Then nothing changes.</exception>
     [MemberNotNull(nameof(menus))]
     public void UseMenus(MenusFile newMenus)
     {
         // A mistake in a menu is found now, and not when the player gets there.
-        foreach (MenuScreen<MenuAction> screen in new[] { newMenus.Title, newMenus.Slots, newMenus.Slot, newMenus.Paused })
+        foreach (MenuScreen<MenuAction> screen in new[] { newMenus.Title, newMenus.Slots, newMenus.Slot, newMenus.Paused, newMenus.Ending })
         {
             _ = new Menu<MenuAction>(screen, newMenus.Style, Settings);
         }
@@ -89,6 +101,14 @@ internal sealed class GameFlow
         Chosen = null;
         HasLeftGame = false;
         AreLicensesRequested = false;
+        HasMovedInMenu = false;
+        HasChosenInMenu = false;
+
+        if (stepsBeforeChoosing > 0)
+        {
+            stepsBeforeChoosing--;
+            return false;
+        }
 
         if (Menu is not null)
         {
@@ -98,6 +118,7 @@ internal sealed class GameFlow
 
         if (input.IsPausePressed || input.WasFocusLost)
         {
+            HasChosenInMenu = input.IsPausePressed;
             Open(GameScreen.Paused);
             return false;
         }
@@ -111,15 +132,28 @@ internal sealed class GameFlow
         Open(GameScreen.Title);
     }
 
+    /// <summary>Shows that the story has ended. The player can go on playing afterward.</summary>
+    /// <param name="stepsBeforeAChoice">For how many steps nothing can be chosen.</param>
+    public void ShowEnding(int stepsBeforeAChoice)
+    {
+        Open(GameScreen.Ending);
+        stepsBeforeChoosing = stepsBeforeAChoice;
+    }
+
     private void StepMenu(Menu<MenuAction> menu, in MenuInput input)
     {
         if (input.IsBackPressed || (input.IsPausePressed && Screen == GameScreen.Paused))
         {
+            HasChosenInMenu = Screen != GameScreen.Title;
             GoBack();
             return;
         }
 
-        if (menu.Step(input).Chosen is MenuAction action)
+        MenuResponse<MenuAction> response = menu.Step(input);
+        HasMovedInMenu = response.HasMoved;
+        HasChosenInMenu = response.HasChosen;
+
+        if (response.Chosen is MenuAction action)
         {
             Do(action, menu.SelectedIndex);
         }
@@ -129,7 +163,7 @@ internal sealed class GameFlow
     {
         switch (Screen)
         {
-            case GameScreen.Paused:
+            case GameScreen.Paused or GameScreen.Ending:
                 Open(GameScreen.Playing);
                 break;
 
@@ -183,7 +217,7 @@ internal sealed class GameFlow
                 break;
 
             case MenuAction.Title:
-                HasLeftGame = Screen == GameScreen.Paused;
+                HasLeftGame = Screen is GameScreen.Paused or GameScreen.Ending;
                 Open(GameScreen.Title);
                 break;
 
@@ -219,6 +253,7 @@ internal sealed class GameFlow
             GameScreen.Slots => CreateSlotsScreen(),
             GameScreen.Slot => CreateSlotScreen(),
             GameScreen.Paused => menus.Paused,
+            GameScreen.Ending => menus.Ending,
             _ => null,
         };
         return menuScreen is null ? null : new Menu<MenuAction>(menuScreen, menus.Style, Settings);

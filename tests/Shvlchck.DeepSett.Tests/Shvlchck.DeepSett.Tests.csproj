@@ -4,7 +4,7 @@
     <!-- The recorded walk and fight, and copies of everything that decides how they go, from the day when they were made. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- These files do not change what happens. They belong to the real game, which cannot start without them. -->
-    <None Include="../../games/DeepSett/src/data/game.json;../../games/DeepSett/src/data/input.json;../../games/DeepSett/src/data/look.json;../../games/DeepSett/src/data/camera.json;../../games/DeepSett/src/data/hero.json;../../games/DeepSett/src/data/menus.json;../../games/DeepSett/src/data/settings.json;../../games/DeepSett/src/data/travel.json;../../games/DeepSett/src/data/finding.json;../../games/DeepSett/src/data/inventory.json;../../games/DeepSett/src/data/badger.json"
+    <None Include="../../games/DeepSett/src/data/game.json;../../games/DeepSett/src/data/input.json;../../games/DeepSett/src/data/look.json;../../games/DeepSett/src/data/camera.json;../../games/DeepSett/src/data/hero.json;../../games/DeepSett/src/data/menus.json;../../games/DeepSett/src/data/settings.json;../../games/DeepSett/src/data/travel.json;../../games/DeepSett/src/data/finding.json;../../games/DeepSett/src/data/inventory.json;../../games/DeepSett/src/data/badger.json;../../games/DeepSett/src/data/effects.json"
           Link="Recordings/data/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/DeepSett/src/data/animations/*"
@@ -15,6 +15,9 @@
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/DeepSett/src/data/world/*"
           Link="Recordings/data/world/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../games/DeepSett/src/data/sounds/*"
+          Link="Recordings/data/sounds/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../games/DeepSett/src/data/fonts/*"
           Link="Recordings/data/fonts/%(Filename)%(Extension)"

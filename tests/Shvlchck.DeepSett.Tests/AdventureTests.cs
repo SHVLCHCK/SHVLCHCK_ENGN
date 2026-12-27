@@ -1,5 +1,6 @@
 // 261226_code
 // 261226_documentation
+using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Items;
 
@@ -47,6 +48,7 @@ public sealed class AdventureTests(ITestOutputHelper output)
             output.WriteLine($"{adventurer.MinutesPlayed,5:0.0} min  {adventurer.Game.Area.Name,-14} {fact}: {adventurer.Knows(fact)}");
         }
 
+        Assert.Equal(GameScreen.Ending, adventurer.Game.Flow.Screen);
         output.WriteLine($"Beaten {adventurer.TimesBeaten} times, {adventurer.MinutesPlayed:0.0} minutes of steady play.");
         Assert.Equal(main.Finished, QuestPage.FindNextThing(main, adventurer.Knows));
         Assert.Equal(fetchesTheComb, side.Steps.All(one => IsDone(adventurer, one)));

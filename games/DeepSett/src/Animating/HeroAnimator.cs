@@ -41,6 +41,11 @@ internal sealed class HeroAnimator
 
     private int stepsWithoutWay;
 
+    private readonly List<string> moments = new(4);
+
+    /// <summary>The last picture of the action whose moments were told, or -1 before its first one.</summary>
+    private int lastActionFrame = -1;
+
     /// <param name="animations">Her animations.</param>
     /// <param name="rules">When she shows which movement.</param>
     /// <param name="facing">The side that she stands to at first.</param>
@@ -58,6 +63,12 @@ internal sealed class HeroAnimator
     /// <summary>Gets the player that shows now, which knows the picture.</summary>
     public AnimationPlayer Player => isActing ? acting : moving;
 
+    /// <summary>
+    /// Gets the moments of the pictures that the last step reached, such as a foot touching the ground. A picture that was skipped
+    /// counts too.
+    /// </summary>
+    public IReadOnlyList<string> Moments => moments;
+
     /// <summary>Gets the movement that shows, and its side.</summary>
     public SeenMotion Shown => animations.Find(Player.Animation.Name);
 
@@ -65,6 +76,41 @@ internal sealed class HeroAnimator
     /// <param name="walker">Where she went.</param>
     /// <param name="moment">What she did.</param>
     public void Step(Walker walker, in ActionMoment moment)
+    {
+        moments.Clear();
+        StepPictures(walker, moment);
+        ListMoments();
+    }
+
+    private void ListMoments()
+    {
+        if (!isActing)
+        {
+            lastActionFrame = -1;
+
+            for (int index = 0; index < moving.Moments.Count; index++)
+            {
+                moments.Add(moving.Moments[index]);
+            }
+
+            return;
+        }
+
+        ListIfReached(HeroMotion.FootDownMoment);
+        ListIfReached(HeroMotion.DigMoment);
+        ListIfReached(HeroMotion.ThrowMoment);
+        lastActionFrame = acting.Frame;
+    }
+
+    private void ListIfReached(string name)
+    {
+        if (acting.Animation.FindFrame(name) is int frame && frame > lastActionFrame && frame <= acting.Frame)
+        {
+            moments.Add(name);
+        }
+    }
+
+    private void StepPictures(Walker walker, in ActionMoment moment)
     {
         if (moment.Action != HeroAction.Walk)
         {
@@ -108,6 +154,7 @@ internal sealed class HeroAnimator
 
         if (!isActing || moment.Number != actionNumber)
         {
+            lastActionFrame = -1;
             isActing = true;
             actionNumber = moment.Number;
             acting.Play(name);

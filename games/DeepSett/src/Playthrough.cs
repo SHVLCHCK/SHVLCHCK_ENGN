@@ -30,6 +30,9 @@ internal sealed class Playthrough
     /// <summary>The fact that the giant honey badger was driven off.</summary>
     public const string BadgerDrivenOff = "badger-driven-off";
 
+    /// <summary>The fact with which the story ends. A conversation sets it.</summary>
+    public const string HeardTheEnd = "heard-the-end";
+
     /// <summary>A fact begins with this when it says that she has been in an area. The name of the area's file follows.</summary>
     private const string VisitedPrefix = "visited-";
 

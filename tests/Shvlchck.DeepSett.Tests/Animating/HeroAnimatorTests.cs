@@ -1,6 +1,7 @@
 // 261226_code
 // 261226_documentation
 using System.Numerics;
+using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Core;
 using Shvlchck.DeepSett.Tests.Walking;
 using Shvlchck.Games.DeepSett;
@@ -359,6 +360,35 @@ public sealed class HeroAnimatorTests
     private static HeroAnimator CreateAnimator(Walker walker)
     {
         return new HeroAnimator(Animations.Value, Rules, walker.Facing, TestFeel.StepsPerSecond);
+    }
+
+    /// <summary>Its sounds and dust need each moment once, also when the pictures skip the one that has it.</summary>
+    [Theory]
+    [InlineData(false, "dig")]
+    [InlineData(false, "throw")]
+    [InlineData(true, "foot-down")]
+    public void AMomentOfAnActionIsToldOnceEvenWhenItsPictureIsSkipped(bool isRolling, string name)
+    {
+        HeroAction action = isRolling ? HeroAction.Roll : HeroAction.Dig;
+        int told = 0;
+
+        foreach (float progress in new[] { 0f, 0.9f, 0.99f, 0.99f })
+        {
+            walker.Step(Vector2.Zero);
+            animator.Step(walker, new ActionMoment(action, Number: 1, ActionPart.Before, progress));
+            told += animator.Moments.Count(moment => moment == name);
+        }
+
+        // The rest of the pictures goes on at its own speed.
+        for (int step = 0; step < 60; step++)
+        {
+            walker.Step(Vector2.Zero);
+            // A roll is over by then, and she stands.
+            animator.Step(walker, isRolling ? default : new ActionMoment(action, Number: 1, ActionPart.After, Progress: 0.5f));
+            told += animator.Moments.Count(moment => moment == name);
+        }
+
+        Assert.Equal(1, told);
     }
 
     private static Vector2 ChooseSteering(Random random)

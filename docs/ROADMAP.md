@@ -59,6 +59,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 41 | [Items and quests](../games/DeepSett/docs/manual.md#items-and-quests): digging, chests, a gate that needs a key, an inventory, and a quest page with two small test quests |
 | 42 | [The fight against the giant honey badger](../games/DeepSett/docs/manual.md#the-giant-honey-badger) in three stages, which digging wins and not hitting |
 | 43 | [The whole adventure](../games/DeepSett/docs/manual.md) of Deep Sett from start to end, with its story, two quests and a honeyguide that gives hints |
+| 44 | [Sounds](../games/DeepSett/docs/manual.md#sounds-and-effects), dust and sparks, a volume setting and a screen at the end of Deep Sett |
 
 All of it was made and tried on Windows.
 
@@ -68,7 +69,6 @@ The next game is Deep Sett. The hero of Spadework, now seen from above, saves th
 
 | Step | What it will give |
 |---|---|
-| 44 | Menus and sounds |
 | 45 | Music for each place and fight |
 | 46 | A download, and more parts that any game can use |
 

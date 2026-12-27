@@ -51,6 +51,9 @@ internal sealed class TalkBox
     /// <summary>Gets whether everything has appeared, and the button leads on.</summary>
     public bool IsWaitingForButton => !IsOver && (Text.IsWaiting || (Text.IsComplete && Choices.Count == 0));
 
+    /// <summary>Gets whether more words appeared in the last step, which is when the speaker can be heard.</summary>
+    public bool HasNewWords { get; private set; }
+
     /// <summary>Gets for how many steps the text has been waiting for the button.</summary>
     public int StepsOfWaiting { get; private set; }
 
@@ -58,6 +61,8 @@ internal sealed class TalkBox
     /// <param name="input">What the player does.</param>
     public void Step(in TalkInput input)
     {
+        HasNewWords = false;
+
         if (IsOver)
         {
             return;
@@ -70,6 +75,8 @@ internal sealed class TalkBox
         }
 
         StepsOfWaiting = IsWaitingForButton ? StepsOfWaiting + 1 : 0;
+        ScrollingText before = Text;
+        int lettersBefore = before.LettersShown;
 
         if (!input.IsGoOnPressed)
         {
@@ -84,6 +91,9 @@ internal sealed class TalkBox
         {
             Text.GoOn();
         }
+
+        // A new line begins with no words at all.
+        HasNewWords = Text == before && Text.LettersShown > lettersBefore;
     }
 
     /// <summary>Adds what the player sees to what a game reports about itself.</summary>

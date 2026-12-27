@@ -14,7 +14,7 @@
     "rowWidth": 680,
     "rowHeight": 56,
     "rowMargin": 24,
-    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#8fb2ff" },
     "volumeStep": 10,
     "on": "On",
     "off": "Off"
@@ -29,6 +29,7 @@
       { "text": "Continue", "action": "continueNewest" },
       { "text": "Play", "action": "play" },
       { "text": "Saved games", "action": "slots" },
+      { "text": "Sounds", "setting": "effectsVolume" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
@@ -65,7 +66,20 @@
     "itemsTop": 320,
     "items": [
       { "text": "Continue", "action": "continue" },
+      { "text": "Sounds", "setting": "effectsVolume" },
       { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "ending": {
+    "heading": "The Heartroot holds",
+    "headingTop": 110,
+    "note": "The badger is gone, and the ground under the village is quiet.\nGrandmother has honey cake for you.\nThank you for playing.",
+    "noteTop": 240,
+    "itemsTop": 420,
+    "secondsBeforeChoosing": 1.5,
+    "items": [
+      { "text": "Go on playing", "action": "continue" },
       { "text": "Title screen", "action": "title" }
     ]
   },

@@ -96,6 +96,9 @@ internal sealed class AreaRun
     /// <summary>Gets the villager to whom she began to talk in the last step, or null.</summary>
     public VillagerPlace? TalksTo { get; private set; }
 
+    /// <summary>Gets whether she opened a chest or a door in the last step.</summary>
+    public bool HasOpened { get; private set; }
+
     /// <summary>Gets the item that she found in the last step, in a chest or below the ground, or null.</summary>
     public string? Found { get; private set; }
 
@@ -135,6 +138,7 @@ internal sealed class AreaRun
         TalksTo = null;
         Found = null;
         FoundItLocked = false;
+        HasOpened = false;
         StoodStill = stepsOfImpactLeft > 0;
 
         if (StoodStill)
@@ -211,6 +215,9 @@ internal sealed class AreaRun
             FoundItLocked = true;
             return;
         }
+
+        // Only something closed can be opened, so it opens now.
+        HasOpened = true;
 
         if (Area.Open(tile.Column, tile.Row))
         {

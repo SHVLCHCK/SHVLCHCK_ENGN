@@ -42,6 +42,20 @@ public sealed class TalkBoxTests
     }
 
     [Fact]
+    public void NewWordsAreToldSoThatTheyCanBeHeard()
+    {
+        TalkBox box = Open(Create("hello", ("hello", Say("end", "Good morning!"))));
+        Wait(box, 0.2f);
+        Assert.True(box.Text.LettersShown > 0);
+
+        box.Step(GoOn);
+        Assert.True(box.HasNewWords);
+
+        box.Step(Nothing);
+        Assert.False(box.HasNewWords);
+    }
+
+    [Fact]
     public void ChoicesShowOnlyAfterTheWholeText()
     {
         TalkBox box = Open(Question);

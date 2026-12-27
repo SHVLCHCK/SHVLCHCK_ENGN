@@ -23,6 +23,7 @@ internal sealed class AreaPainter : IDisposable
     private readonly BystanderPainter bystanders;
     private readonly BadgerPainter? badgerPainter;
     private readonly DrawOrder<StandingThing> standing = new();
+    private readonly SpriteSheet plainSquare;
 
     /// <param name="data">The game's data.</param>
     /// <param name="files">The area, and how everything looks.</param>
@@ -30,9 +31,18 @@ internal sealed class AreaPainter : IDisposable
     /// <param name="times">How many steps make one second.</param>
     /// <param name="pixelsPerTile">How many pixels a tile is wide and high.</param>
     /// <param name="graphics">The graphics card.</param>
+    /// <param name="plainSquare">One white pixel, which becomes each square of dust.</param>
     /// <exception cref="ShvlchckException">Thrown when a picture has a mistake.</exception>
-    public AreaPainter(GameData data, GameFiles files, FighterPainter fighters, StepTimes times, int pixelsPerTile, GraphicsDevice graphics)
+    public AreaPainter(
+        GameData data,
+        GameFiles files,
+        FighterPainter fighters,
+        StepTimes times,
+        int pixelsPerTile,
+        GraphicsDevice graphics,
+        SpriteSheet plainSquare)
     {
+        this.plainSquare = plainSquare;
         area = files.Area;
         this.fighters = fighters;
         ground = new GroundPainter(data, files.Pictures.Grounds, area, pixelsPerTile, graphics);
@@ -64,8 +74,10 @@ internal sealed class AreaPainter : IDisposable
     /// <param name="run">Who is where.</param>
     /// <param name="hero">What the hero does.</param>
     /// <param name="others">What everybody else does.</param>
+    /// <param name="effects">The dust, earth and sparks that fly.</param>
     /// <param name="blend">How far the picture is between the last two steps.</param>
-    public void Draw(Frame frame, Camera camera, AreaRun run, HeroAnimator hero, AreaAnimator others, float blend)
+    public void Draw(
+        Frame frame, Camera camera, AreaRun run, HeroAnimator hero, AreaAnimator others, EffectCloud effects, float blend)
     {
         TileRange visible = FindVisibleTiles(frame, camera);
         ground.DrawGround(frame, visible, others.WaterPicture);
@@ -77,6 +89,7 @@ internal sealed class AreaPainter : IDisposable
         ListFighters(run, blend);
         ListBystanders(others, blend);
         ListBadger(run, blend);
+        ListEffects(effects);
         standing.Sort();
 
         for (int index = 0; index < standing.Count; index++)
@@ -120,6 +133,10 @@ internal sealed class AreaPainter : IDisposable
 
                 case ThingKind.Honeyguide:
                     bystanders.DrawHoneyguide(frame, others.Honeyguides[thing.Index], blend);
+                    break;
+
+                case ThingKind.Particle:
+                    effects.Draw(frame, thing.Index, plainSquare, blend);
                     break;
             }
         }
@@ -219,6 +236,14 @@ internal sealed class AreaPainter : IDisposable
         }
     }
 
+    private void ListEffects(EffectCloud effects)
+    {
+        for (int index = 0; index < effects.Count; index++)
+        {
+            Add(ThingKind.Particle, index, effects.GetGround(index));
+        }
+    }
+
     private void AddFighter(ThingKind kind, Walker walker, int index, float blend)
     {
         Add(kind, index, Vector2.Lerp(walker.PreviousFeet, walker.Feet, blend));
@@ -254,5 +279,6 @@ internal sealed class AreaPainter : IDisposable
         Cloud,
         Villager,
         Honeyguide,
+        Particle,
     }
 }

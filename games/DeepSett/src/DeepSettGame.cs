@@ -2,6 +2,7 @@
 // 261226_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett.Animating;
@@ -9,9 +10,11 @@ using Shvlchck.Games.DeepSett.Drawing;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Items;
+using Shvlchck.Games.DeepSett.Playback;
 using Shvlchck.Games.DeepSett.Saving;
 using Shvlchck.Games.DeepSett.Talking;
 using Shvlchck.Games.DeepSett.Traveling;
+using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
 using Shvlchck.TileMaps;
@@ -41,8 +44,17 @@ internal sealed class DeepSettGame : Game
     /// <summary>The conversation, while she talks to somebody.</summary>
     private TalkBox? talk;
 
+    /// <summary>The mark of whom she talks to, which decides the voice.</summary>
+    private string talkingTo = string.Empty;
+
     /// <summary>The inventory, while it is open.</summary>
     private InventoryScreen? inventoryScreen;
+
+    /// <summary>Where dust, earth and sparks fly.</summary>
+    private EffectMaker effects;
+
+    /// <summary>Whether the story has just ended, and the screen for it follows the conversation.</summary>
+    private bool isEndingDue;
 
     /// <summary>Whether anything could move in the last step. Behind a menu everything stands still, and for a moment after a blow.</summary>
     private bool isMoving;
@@ -74,6 +86,12 @@ internal sealed class DeepSettGame : Game
 
     public Area Area => files.Area;
 
+    /// <summary>Gets the dust, earth and sparks that fly.</summary>
+    public EffectCloud Effects => effects.Cloud;
+
+    /// <summary>Gets how loud the effects are, from 0 to 1.</summary>
+    public float EffectsVolume => GetDevices().Mixer.EffectsVolume;
+
     /// <summary>Gets what she carries, or null on the title screen.</summary>
     public Inventory? Inventory => Playthrough is null ? null : new Inventory(files.Pictures.Items, Playthrough.Memory);
 
@@ -100,14 +118,16 @@ internal sealed class DeepSettGame : Game
         whitePixel.SetPixel(0, 0, Color.White);
         SpriteSheet plainSquare = new(gameDevices.Graphics.CreateTexture(whitePixel), pixelsPerUnit: 1f);
 
-        devices = new Devices(gameDevices.Window, gameDevices.Graphics, plainSquare);
+        devices = new Devices(gameDevices.Window, gameDevices.Graphics, gameDevices.Mixer, plainSquare);
         painters = CreatePainters(devices, files);
+        devices.Mixer.EffectsVolume = Flow.Settings.Current.EffectsLoudness;
         devices.Window.IsFullScreen = Flow.Settings.Current.IsFullScreen;
     }
 
     protected override void Update(StepTime time, InputState input)
     {
         Notice = Notice?.Step();
+        GetPainters().Sounds.Step();
 
         if (!isExported)
         {
@@ -201,7 +221,7 @@ internal sealed class DeepSettGame : Game
         Camera view = camera.GetCamera(blend, frame.ScreenSize);
         frame.UseCamera(view);
         frame.Clear(files.Look.Outside);
-        loaded.Area.Draw(frame, view, Run, Animator, AreaAnimator, blend);
+        loaded.Area.Draw(frame, view, Run, Animator, AreaAnimator, effects.Cloud, blend);
 
         if (areBoxesShown)
         {
@@ -326,6 +346,7 @@ internal sealed class DeepSettGame : Game
         bool wasFullScreen = Flow.Settings.Current.IsFullScreen;
         isMoving = Flow.Step(MenuInput.Read(input));
         FollowMenus(GetDevices().Window, wasFullScreen);
+        GetPainters().Sounds.PlayMenu(Flow.HasMovedInMenu, Flow.HasChosenInMenu);
 
         if (isMoving && journey is not null)
         {
@@ -344,12 +365,14 @@ internal sealed class DeepSettGame : Game
         {
             isMoving = false;
             inventoryScreen = new InventoryScreen(Inventory!, files.Inventory.List.VisibleLines);
+            GetPainters().Sounds.PlayMenu(hasMoved: false, hasChosen: true);
         }
 
         if (isMoving)
         {
             Run.Step(ReadHeroInput(input));
             isMoving = !Run.StoodStill;
+            GetPainters().Sounds.PlayEvents(Run.Events);
         }
 
         if (isMoving)
@@ -364,6 +387,7 @@ internal sealed class DeepSettGame : Game
         {
             Playthrough?.GoBackToLastSave();
             CreateAnimators();
+            effects = new EffectMaker(files.Effects, stepsPerSecond, pixelsPerTile);
             exits = CreateExitWatcher();
             camera.JumpTo(Hero.Feet);
         }
@@ -374,6 +398,14 @@ internal sealed class DeepSettGame : Game
             Save();
         }
 
+        // What flies moves before the pictures, so that what a picture adds starts at its place.
+        effects.Step(Run);
+
+        if (Run.HasOpened)
+        {
+            GetPainters().Sounds.PlayOpen();
+        }
+
         if (Run.Found is string found)
         {
             Give(found);
@@ -382,6 +414,7 @@ internal sealed class DeepSettGame : Game
         if (Run.FoundItLocked)
         {
             ShowNotice(files.Look.Texts.Locked);
+            GetPainters().Sounds.PlayLocked();
         }
 
         FollowBadger();
@@ -396,8 +429,42 @@ internal sealed class DeepSettGame : Game
         }
 
         Animator.Step(Hero.Walker, Hero.Moment);
+        FollowPictures();
         AreaAnimator.Step(Run);
         camera.Follow(Hero.Feet, screen);
+    }
+
+    /// <summary>Gives a sound and dust to what the pictures of the hero just reached.</summary>
+    private void FollowPictures()
+    {
+        SoundPlayer sounds = GetPainters().Sounds;
+        IReadOnlyList<string> reached = Animator.Moments;
+
+        for (int index = 0; index < reached.Count; index++)
+        {
+            switch (reached[index])
+            {
+                case HeroMotion.FootDownMoment:
+                    sounds.PlayFootstep();
+                    effects.AddFootstep(Hero);
+                    break;
+
+                case HeroMotion.DigMoment:
+                    sounds.PlayDig();
+                    effects.AddDig(FindWhereSheDigs());
+                    break;
+
+                case HeroMotion.ThrowMoment:
+                    sounds.PlayThrow();
+                    effects.AddThrow(FindWhereSheDigs());
+                    break;
+            }
+        }
+    }
+
+    private Vector2 FindWhereSheDigs()
+    {
+        return Hero.Feet + (Hero.Walker.Facing.GetDirection() * files.Rules.Finding.TilesAheadToDig);
     }
 
     /// <summary>Tells the player how to hurt the badger, and remembers when it is driven off.</summary>
@@ -430,6 +497,7 @@ internal sealed class DeepSettGame : Game
 
     private TalkBox BeginTalk(VillagerPlace villager)
     {
+        talkingTo = villager.Mark;
         Conversation conversation = new(
             files.Conversations[villager.Mark],
             HasFact,
@@ -451,6 +519,7 @@ internal sealed class DeepSettGame : Game
         }
 
         Playthrough.Memory.AddFact(fact);
+        isEndingDue |= fact == Playthrough.HeardTheEnd;
 
         if (files.Pictures.Items.Taken?.GetValueOrDefault(fact) is string taken)
         {
@@ -478,6 +547,8 @@ internal sealed class DeepSettGame : Game
         }
 
         ShowNotice(files.Look.Texts.Found.Replace("{item}", item.Name, StringComparison.Ordinal));
+        GetPainters().Sounds.PlayItem();
+        effects.AddSparkle(Hero.Feet);
     }
 
     /// <summary>It opens only while she is up and about, and not while the picture changes.</summary>
@@ -489,12 +560,14 @@ internal sealed class DeepSettGame : Game
     /// <summary>Everything stands still while the inventory is open.</summary>
     private void UseInventory(InventoryScreen screen, InputState input)
     {
+        (InventoryPage Page, int Line) before = (screen.Page, screen.List.Selected);
         HeldItem? used = screen.Step(new InventoryInput(
             input.WasPressed("menu-up"),
             input.WasPressed("menu-down"),
             input.WasPressed("menu-left") || input.WasPressed("menu-right"),
             input.WasPressed("menu-select") || input.WasPressed("use"),
             input.WasPressed("inventory") || input.WasPressed("menu-back") || input.WasPressed("pause")));
+        GetPainters().Sounds.PlayMenu(before != (screen.Page, screen.List.Selected), screen.IsOver);
 
         if (used is HeldItem { Item.Heals: int hits } food)
         {
@@ -516,6 +589,7 @@ internal sealed class DeepSettGame : Game
         }
 
         Inventory!.RemoveOne(id);
+        GetPainters().Sounds.PlayEat();
         screen.Refresh();
         screen.Message = files.Inventory.Texts.Ate;
     }
@@ -523,8 +597,13 @@ internal sealed class DeepSettGame : Game
     /// <summary>Goes on with the conversation. The enemies stand still meanwhile, so that nobody has to hurry with reading.</summary>
     private void GoOnTalking(TalkBox current, InputState input)
     {
-        current.Step(new TalkInput(
-            input.WasPressed("use") || input.WasPressed("menu-select"), input.WasPressed("menu-up"), input.WasPressed("menu-down")));
+        int selectedBefore = current.SelectedChoice;
+        bool hadChoices = current.Choices.Count > 0;
+        TalkInput talkInput = new(
+            input.WasPressed("use") || input.WasPressed("menu-select"), input.WasPressed("menu-up"), input.WasPressed("menu-down"));
+        current.Step(talkInput);
+        PlayConversation(current, selectedBefore, hadChoices && talkInput.IsGoOnPressed);
+        effects.Cloud.Step();
         Animator.Step(Hero.Walker, Hero.Moment);
         AreaAnimator.StepBystanders(Hero.Feet);
         camera.Follow(Hero.Feet, input.ScreenSize);
@@ -532,7 +611,34 @@ internal sealed class DeepSettGame : Game
         if (current.IsOver)
         {
             talk = null;
+
+            if (isEndingDue)
+            {
+                ShowEnding();
+            }
         }
+    }
+
+    private void PlayConversation(TalkBox current, int selectedBefore, bool mayHaveChosen)
+    {
+        SoundPlayer sounds = GetPainters().Sounds;
+
+        // After a choice the next words have no choices, until they are all there.
+        bool hasChosen = mayHaveChosen && current.Choices.Count == 0;
+        sounds.PlayMenu(!hasChosen && current.SelectedChoice != selectedBefore, hasChosen);
+
+        if (current.HasNewWords)
+        {
+            sounds.PlayVoice(talkingTo);
+        }
+    }
+
+    /// <summary>The story has ended. It is saved at once, so that quitting from here does not lose the end.</summary>
+    private void ShowEnding()
+    {
+        isEndingDue = false;
+        Save();
+        Flow.ShowEnding((int)MathF.Ceiling(files.Menus.Ending.SecondsBeforeChoosing * stepsPerSecond));
     }
 
     /// <summary>Somebody who is thrown into an exit leaves only when she can walk again.</summary>
@@ -667,6 +773,8 @@ internal sealed class DeepSettGame : Game
         {
             Begin(choice);
         }
+
+        GetDevices().Mixer.EffectsVolume = Flow.Settings.Current.EffectsLoudness;
 
         // The window may refuse, so this is asked for only when the player switches it.
         if (Flow.Settings.Current.IsFullScreen != wasFullScreen)
@@ -807,12 +915,14 @@ internal sealed class DeepSettGame : Game
 
     /// <summary>Puts the hero into the area.</summary>
     /// <param name="beginning">How she begins, or null for the start of the area with all hits and all enemies.</param>
-    [MemberNotNull(nameof(Run), nameof(Animator), nameof(AreaAnimator), nameof(camera), nameof(exits))]
+    [MemberNotNull(nameof(Run), nameof(Animator), nameof(AreaAnimator), nameof(camera), nameof(exits), nameof(effects))]
     private void StartRun(AreaBeginning? beginning = null)
     {
         Run = new AreaRun(Area, files.Rules, random, stepsPerSecond, beginning) { HasItem = id => Inventory?.Has(id) ?? false };
         talk = null;
         inventoryScreen = null;
+        isEndingDue = false;
+        effects = new EffectMaker(files.Effects, stepsPerSecond, pixelsPerTile);
         CreateAnimators();
         exits = CreateExitWatcher();
         Camera view = new() { ViewHeight = files.Look.View.TilesHigh, MinimumViewWidth = files.Look.View.TilesWide };
@@ -850,7 +960,8 @@ internal sealed class DeepSettGame : Game
         PlainRectangles rectangles = new(loaded.PlainSquare);
 
         return new Painters(
-            new AreaPainter(data, from, fighters, new StepTimes(stepsPerSecond), pixelsPerTile, loaded.Graphics),
+            new AreaPainter(
+                data, from, fighters, new StepTimes(stepsPerSecond), pixelsPerTile, loaded.Graphics, loaded.PlainSquare),
             hero,
             fighters,
             new HitsPainter(from.Look.Fight.Hits, from.Look.View, pixelsPerTile, loaded.Graphics),
@@ -862,6 +973,7 @@ internal sealed class DeepSettGame : Game
             new MenuPainter(from.Menus.Style, menuFont, loaded.Graphics),
             new TalkBoxPainter(from.Talk.Box, talkFont, loaded.PlainSquare),
             new InventoryPainter(from.Inventory, from.Quests, inventoryFont, loaded.PlainSquare),
+            new SoundPlayer(data, from.Sounds, loaded.Mixer, stepsPerSecond),
             textFont,
             menuFont,
             talkFont,
@@ -889,9 +1001,9 @@ internal sealed class DeepSettGame : Game
     }
 
     /// <summary>What exists only after loading, and stays until the end.</summary>
-    private sealed record Devices(GameWindow Window, GraphicsDevice Graphics, SpriteSheet PlainSquare);
+    private sealed record Devices(GameWindow Window, GraphicsDevice Graphics, SoundMixer Mixer, SpriteSheet PlainSquare);
 
-    /// <summary>What draws, which depends on the data files, so it is made again when they are read again.</summary>
+    /// <summary>What draws and sounds, which depends on the data files, so it is made again when they are read again.</summary>
     private sealed record Painters(
         AreaPainter Area,
         HeroPicture Hero,
@@ -905,6 +1017,7 @@ internal sealed class DeepSettGame : Game
         MenuPainter Menus,
         TalkBoxPainter Talk,
         InventoryPainter Inventory,
+        SoundPlayer Sounds,
         Font TextFont,
         Font MenuFont,
         Font TalkFont,
