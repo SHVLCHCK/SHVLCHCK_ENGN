@@ -1,4 +1,8 @@
-# Roadworks
+<div align="center">
+
+  <img src="../img/Roadworks-Cartridge.png" alt="Roadworks" width="346">
+
+</div>
 
 A 3D racing game. You race against three computer drivers on three tracks, or drive alone against the clock.
 
