@@ -113,7 +113,7 @@ public sealed class DriveTests
             TestFiles.Game.Car,
             TestFiles.Game.World,
             TestFiles.Game.Rules,
-            new Track(entry, TestFiles.Game.Roads, TestFiles.Game.Rules));
+            TestFiles.CreateTrack(entry));
     }
 
     private void Run(int steps, CarControls controls)

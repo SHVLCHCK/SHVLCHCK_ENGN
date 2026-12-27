@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -46,6 +46,12 @@ public sealed class Frame
     /// <summary>The light on the meshes of the world, or null when every mesh has its own colors.</summary>
     internal LightPose? LightPose { get; private set; }
 
+    /// <summary>The sky behind the world, or null for the background color.</summary>
+    internal SkyPose? SkyPose { get; private set; }
+
+    /// <summary>The haze in the world, or null when the distance changes no color.</summary>
+    internal HazePose? HazePose { get; private set; }
+
     internal DrawList DrawList { get; } = new();
 
     /// <summary>What is drawn on top of the world. Here Y points up from the top of the screen, as in the world.</summary>
@@ -85,6 +91,33 @@ public sealed class Frame
     {
         ArgumentNullException.ThrowIfNull(light);
         LightPose = new LightPose(light);
+    }
+
+    /// <summary>Draws a sky behind everything, in place of the color from <see cref="Clear"/>.</summary>
+    /// <remarks>
+    /// One sky counts for the whole picture. If a game calls this again, the last sky counts. Changing the sky afterwards has no
+    /// effect on this picture.<br/>
+    /// It is made for a perspective camera. A flat one looks the same way everywhere, so it shows one color of the sky.
+    /// </remarks>
+    /// <param name="sky">The sky.</param>
+    public void UseSky(Sky sky)
+    {
+        ArgumentNullException.ThrowIfNull(sky);
+        SkyPose = new SkyPose(sky);
+    }
+
+    /// <summary>Fills the air with a haze, so that things far away get its color.</summary>
+    /// <remarks>
+    /// One haze counts for the whole picture and all its layers, also for what was drawn before this call. If a game calls this
+    /// again, the last haze counts. Changing the haze afterwards has no effect on this picture.<br/>
+    /// It changes meshes, sprites and texts of the world, but not the sky and nothing on the screen.
+    /// <see cref="MeshInstance.HasHaze"/> takes a mesh out. A flat camera shows no haze, because nothing is far from it.
+    /// </remarks>
+    /// <param name="haze">The haze.</param>
+    public void UseHaze(Haze haze)
+    {
+        ArgumentNullException.ThrowIfNull(haze);
+        HazePose = new HazePose(haze);
     }
 
     /// <summary>Draws a sprite.</summary>
@@ -185,6 +218,8 @@ public sealed class Frame
         BackgroundColor = Color.Black;
         CameraPose = new CameraPose(DefaultCamera, screenSize);
         LightPose = null;
+        SkyPose = null;
+        HazePose = null;
         ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();
         ScreenDrawList.Clear();

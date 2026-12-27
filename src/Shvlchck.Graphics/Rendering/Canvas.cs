@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -28,7 +28,7 @@ internal sealed unsafe class Canvas : IDisposable
     public Canvas(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount)
     {
         SampleCount = sampleCount;
-        Pipelines = new ScenePipelines(device, targetFormat, sampleCount);
+        Pipelines = new ScenePipelines(device, targetFormat, sampleCount, hasHaze: false);
         depths = new ResizableTexture(device, DepthFormat, SdlGpuTextureUsages.DepthStencilTarget, sampleCount);
         samples = sampleCount == SdlGpuSampleCount.One
             ? null
@@ -38,7 +38,7 @@ internal sealed unsafe class Canvas : IDisposable
     /// <summary>How many samples there are for each pixel. Everything that draws here needs pipelines with the same number.</summary>
     public SdlGpuSampleCount SampleCount { get; }
 
-    /// <summary>The ways to draw here without a light.</summary>
+    /// <summary>The ways to draw here without a light and without a haze.</summary>
     public ScenePipelines Pipelines { get; }
 
     /// <summary>Gets ready to draw on another picture. Do this before the first pass.</summary>

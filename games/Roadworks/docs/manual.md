@@ -1,6 +1,6 @@
 # Roadworks
 
-A 3D racing game that is not finished yet. So far you race against three computer drivers on three tracks, or drive alone against the clock. There is no title, no sound and no scenery. [The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says what comes next.
+A 3D racing game that is not finished yet. So far you race against three computer drivers on three tracks, or drive alone against the clock. There is no title, no sound and no music. [The plan](../../../docs/dev/Engine-Design.md#the-racing-game) says what comes next.
 
 ## Start the game
 
@@ -55,11 +55,13 @@ The game starts with a race on Meadow Loop. "Race" in the pause menu starts one 
 
 | Track | Length | What it is like |
 |---|---|---|
-| Meadow Loop | 1.6 kilometers | Easy. A wide road with fast corners and low hills |
-| Ridge Road | 1.4 kilometers | Hilly. It climbs 35 meters and comes down again, with a stretch of gravel near the end |
-| Old Town | 1 kilometer | Tight corners between houses, with cobbles behind the church |
+| Meadow Loop | 1.6 kilometers | Easy. A wide road with fast corners and low hills, on a fresh morning between poplars, hay and a windmill |
+| Ridge Road | 1.4 kilometers | Hilly, on an afternoon in autumn. It climbs 35 meters and comes down again, with a stretch of gravel near the end |
+| Old Town | 1 kilometer | Tight corners between houses, with cobbles behind the church and market stalls on the squares |
 
-A lap takes about a minute.
+A lap takes about a minute. Signs with red arrows stand on the outer side of sharp corners.
+
+Trees, haystacks, large rocks, barriers, stalls, the fountain, the windmill and the arch over the start stop a car. Posts, signs, cones, lamps, benches, bushes and flowers do not. Nothing solid stands close to the road, and nothing hides the road ahead.
 
 ## Driving
 
@@ -116,8 +118,56 @@ The rest of the file:
 | `hills` | Round hills beside the road |
 | `buildings` | Houses, each with a height and its corners in order |
 | `surface`, `edgeSurface` and `groundSurface` | What the road, its edges and the ground are made of. `roads.json` has the names |
+| `scenery` | [What stands beside the road](#what-stands-beside-a-road), and which sky is above it |
 
 **To add a track,** copy a file in `tracks`, change its `name` and its points, and add the file to the list in `tracks.json`. Your best laps belong to the name of the file.
+
+## Change how it looks
+
+All colors and sizes are in files. A color is written as `"#e8b93c"`: two digits each for red, green and blue, from `00` to `ff`.
+
+**To change a color,** open the file in `src/data`, change the color, save the file and press F5 in the game. You see it at once.
+
+| What | File | Where in it |
+|---|---|---|
+| Your car | `race.json` | `playerColor` |
+| The car and helmet of a computer driver | `drivers.json` | `color` |
+| Bars, seat, engine, stripe, lights and wheels of all cars | `buggy.json` | `colors` and `wheels` |
+| The hero's shirt, hair, ponytail band and shovel | `buggy.json` | `hero` |
+| The clothes of the computer drivers | `buggy.json` | `others` |
+| Trees, rocks, signs, stalls and all other things | `scenery.json` | `kinds`. With several `colors`, each thing gets one of them |
+| Walls, roofs, doors, windows and awnings | `scenery.json` | `houses`, by what the walls are made of |
+| The arch over the start | `scenery.json` | `arch` |
+| Asphalt, grass, gravel, curbs and their dust | `roads.json` | `surfaces` |
+| Sky, sunlight, clouds and haze | `look.json` | `skies` |
+| Fields, hills and mountains in the distance | `look.json` | `backdrop` |
+| Lines on the road and the start line | `look.json` | `markings` |
+
+These values change more than a color:
+
+| Value | What it does |
+|---|---|
+| `haze.half` of a sky in `look.json` | At how many meters half of every color is gone. Less makes the air thicker |
+| `dust.perSecond` and `dust.strength` in `look.json` | How much dust there is, and how well you see it |
+| `moves.leanDegrees` in `buggy.json` | How far the drivers lean into corners |
+| `sizes` in `buggy.json` | The shape of the car. What it touches with is in `car.json`, so keep the two about the same |
+
+The shapes themselves are code in `art`. For example, `PlantShapes.cs` makes the trees and `DriverShape.cs` the drivers.
+
+### What stands beside a road
+
+The `scenery` part of a track says it in a few lines:
+
+| Part | What it does |
+|---|---|
+| `sky` and `fence` | One of the `skies` and one of the `fences` of `look.json` |
+| `seed` | Another number puts everything in other places. The same one always gives the same track |
+| `cornerSigns` | Which sign stands in corners, and up to which radius a corner gets some |
+| `rows` | Things one after the other along the road, such as posts and poplars, on one side or both, from one point to another |
+| `groups` | Things spread over the land, such as trees and grass. `count` is how many the game tries to place, and `from` and `to` are how far from the road |
+| `things` | Single things with their own place, such as the windmill |
+
+The game leaves out what would stand on the road, in a house or in something else, or would hide the road ahead. So fewer things can appear than `count` says. A single thing in a wrong place is reported instead.
 
 ## Make the drivers easier or harder
 
@@ -150,11 +200,13 @@ All numbers are in `src/data`. Change one in a text editor, save the file, and p
 | `race.json` | The rules of a race |
 | `world.json` | How strongly everything falls, how cars rub and bounce off each other, and how exact the physics is |
 | `tracks.json` and `tracks` | [The tracks](#change-a-track) and their order |
-| `roads.json` | How all roads are built, and the grip and colors of asphalt, grass, walls and the rest |
+| `roads.json` | How all roads are built, and the grip, colors and dust of asphalt, grass, walls and the rest |
 | `rules.json` | Where the car starts, how far checkpoints reach, and when the wrong way is noticed |
 | `area.json` | The test area: the ground, the hills, the walls and what they are made of |
 | `camera.json` | The two views. You can add more |
-| `look.json` | Colors, light and the shape of the car |
+| `look.json` | [Skies, haze, light, distance, road lines and dust](#change-how-it-looks) |
+| `scenery.json` | [Trees, signs, houses and the arch](#change-how-it-looks) |
+| `buggy.json` | [The shape and colors of the cars and drivers](#change-how-it-looks) |
 | `hud.json` | The text on the screen. `speedPerMeter` changes the speed to kilometers per hour |
 
 These values of `car.json` change the feel the most:

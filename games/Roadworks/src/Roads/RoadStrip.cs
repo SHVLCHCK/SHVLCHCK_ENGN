@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 
 namespace Shvlchck.Games.Roadworks.Roads;
@@ -7,12 +7,6 @@ namespace Shvlchck.Games.Roadworks.Roads;
 /// <summary>The road with its two edges: a long strip of pieces. The outer sides of the edges are its borders.</summary>
 internal sealed class RoadStrip
 {
-    /// <summary>How many pieces of the road have the same shade, one after the other.</summary>
-    private const int PiecesPerRoadBand = 6;
-
-    /// <summary>The same for its edges, whose bands are shorter.</summary>
-    private const int PiecesPerEdgeBand = 1;
-
     private readonly RoadPlan plan;
     private readonly RoadLine line;
     private readonly RoadStretches stretches;
@@ -24,7 +18,11 @@ internal sealed class RoadStrip
         this.line = line;
         stretches = new RoadStretches(plan, line);
         rows = [.. line.Places.Select(place => CreateRow(place, edgeWidth))];
+        EdgeWidth = edgeWidth;
     }
+
+    /// <summary>How wide each of the two edges is.</summary>
+    public float EdgeWidth { get; }
 
     /// <summary>How many rows of points the strip has. The last one leads back to the first one.</summary>
     public int RowCount => rows.Length;
@@ -49,11 +47,9 @@ internal sealed class RoadStrip
     {
         for (int row = 0; row < rows.Length; row++)
         {
-            string surface = stretches.GetSurfaceAt((row + 0.5f) * line.PieceLength);
-            bool isDarkEdge = row / PiecesPerEdgeBand % 2 == 1;
-            bool isDarkRoad = row / PiecesPerRoadBand % 2 == 1;
-            (string Surface, bool IsDark)[] columns =
-                [(plan.EdgeSurface, isDarkEdge), (surface, isDarkRoad), (plan.EdgeSurface, isDarkEdge)];
+            // Every second piece of the edges is dark.
+            bool isDark = row % 2 == 1;
+            (string Surface, bool IsDark)[] columns = [(plan.EdgeSurface, isDark), (GetSurface(row), false), (plan.EdgeSurface, isDark)];
 
             for (int column = 0; column < columns.Length; column++)
             {
@@ -67,16 +63,25 @@ internal sealed class RoadStrip
         }
     }
 
+    /// <summary>What the road is made of between a row and the next one.</summary>
+    public string GetSurface(int row)
+    {
+        return stretches.GetSurfaceAt((row + 0.5f) * line.PieceLength);
+    }
+
+    /// <summary>A corner of the strip.</summary>
+    /// <param name="row">The row. The rows go around.</param>
+    /// <param name="column">0 for the left border, 1 and 2 for the two sides of the road, and 3 for the right border.</param>
+    public Vector3 GetCorner(int row, int column)
+    {
+        return rows[row % rows.Length][column].AtHeight(GetHeight(row));
+    }
+
     private static ExactPoint[] CreateRow(RoadPlace place, float edgeWidth)
     {
         FlatVector middle = new(place.Middle.X, place.Middle.Z);
         FlatVector toRight = new(place.ToRight.X, place.ToRight.Z);
         double[] offsets = [-place.HalfWidth - edgeWidth, -place.HalfWidth, place.HalfWidth, place.HalfWidth + edgeWidth];
         return [.. offsets.Select(offset => ExactPoint.From(middle + (toRight * offset)))];
-    }
-
-    private Vector3 GetCorner(int row, int column)
-    {
-        return rows[row % rows.Length][column].AtHeight(GetHeight(row));
     }
 }

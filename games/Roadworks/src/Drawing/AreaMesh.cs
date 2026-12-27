@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -12,7 +12,7 @@ namespace Shvlchck.Games.Roadworks.Drawing;
 /// <remarks>Every triangle has its own vertices, so the light shows how each field leans.</remarks>
 internal static class AreaMesh
 {
-    public static MeshData Create(IReadOnlyList<AreaTriangle> triangles, LookFile look)
+    public static MeshData Create(IReadOnlyList<AreaTriangle> triangles, AreaLook look)
     {
         MeshVertex[] vertices = new MeshVertex[triangles.Count * 3];
         int[] indices = [.. Enumerable.Range(0, vertices.Length)];
@@ -29,7 +29,7 @@ internal static class AreaMesh
         return new MeshData(vertices, indices);
     }
 
-    private static Color GetColor(AreaPart part, LookFile look)
+    private static Color GetColor(AreaPart part, AreaLook look)
     {
         return part switch
         {

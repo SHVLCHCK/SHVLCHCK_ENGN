@@ -35,6 +35,7 @@
     <Project Path="games/DeepSett/art/DeepSett.Art.csproj" />
     <Project Path="games/DeepSett/src/DeepSett.csproj" />
     <Project Path="games/Roadworks/src/Roadworks.csproj" />
+    <Project Path="games/Roadworks/art/Roadworks.Art.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Shvlchck.Animation.Tests/Shvlchck.Animation.Tests.csproj" />

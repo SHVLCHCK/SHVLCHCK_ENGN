@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 
 namespace Shvlchck.Games.Roadworks.Roads;
@@ -8,9 +8,6 @@ namespace Shvlchck.Games.Roadworks.Roads;
 /// <remarks>The ground has the same corners as the borders of the road. So there is no step and no gap between them.</remarks>
 internal sealed class GroundBuilder
 {
-    /// <summary>How many fields wide the squares of light and dark ground are.</summary>
-    private const int FieldsPerSquare = 3;
-
     /// <summary>
     /// No corner of a field is closer to the road than this share of a field. Closer ones would make very thin triangles, and could
     /// come between two corners of the road's border.
@@ -48,8 +45,8 @@ internal sealed class GroundBuilder
         ];
         return
         [
-            .. triangulation.GetTriangles().Select(triangle => CreateTriangle(
-                corners[triangle.First], corners[triangle.Second], corners[triangle.Third], surface)),
+            .. triangulation.GetTriangles().Select(triangle => new LandTriangle(
+                corners[triangle.First], corners[triangle.Second], corners[triangle.Third], surface, IsDark: false)),
         ];
     }
 
@@ -97,13 +94,5 @@ internal sealed class GroundBuilder
                 }
             }
         }
-    }
-
-    private LandTriangle CreateTriangle(Vector3 first, Vector3 second, Vector3 third, string surface)
-    {
-        Vector3 middle = (first + second + third) / 3f;
-        float square = fieldSize * FieldsPerSquare;
-        int squares = (int)MathF.Floor(middle.X / square) + (int)MathF.Floor(middle.Z / square);
-        return new LandTriangle(first, second, third, surface, IsDark: squares % 2 != 0);
     }
 }

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Security.Cryptography;
 using System.Text;
 
@@ -10,15 +10,15 @@ internal static class ShaderRecord
 {
     public const string FileName = "converted-from.txt";
 
-    /// <summary>Lists the converter's version, and each shader with the checksum of its source.</summary>
+    /// <summary>Lists the converter's version, and each shader and shared part with the checksum of its source.</summary>
     public static string Create(string shaderFolder, ShaderConverterSource converter)
     {
         StringBuilder record = new();
         record.Append("The shaders command writes this file. ")
-            .Append("It lists the parts of the converter, then each shader and its checksum.\n\n");
+            .Append("It lists the parts of the converter, then each shader or shared part and its checksum.\n\n");
         record.Append(converter.Describe()).Append("\n\n");
 
-        foreach (string shaderPath in FindShaders(shaderFolder))
+        foreach (string shaderPath in FindShaders(shaderFolder).Concat(FindSharedParts(shaderFolder)))
         {
             record.Append($"{Path.GetFileName(shaderPath)} {CalculateChecksum(shaderPath)}\n");
         }
@@ -30,6 +30,12 @@ internal static class ShaderRecord
     public static IReadOnlyList<string> FindShaders(string shaderFolder)
     {
         return [.. Directory.GetFiles(shaderFolder, "*.hlsl").Order(StringComparer.Ordinal)];
+    }
+
+    /// <summary>Gives the files that shaders include. They are converted only as a part of a shader.</summary>
+    private static IReadOnlyList<string> FindSharedParts(string shaderFolder)
+    {
+        return [.. Directory.GetFiles(shaderFolder, "*.hlsli").Order(StringComparer.Ordinal)];
     }
 
     /// <summary>Line endings do not count, because Git changes them on Windows.</summary>

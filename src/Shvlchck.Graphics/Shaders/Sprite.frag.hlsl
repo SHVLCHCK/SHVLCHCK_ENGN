@@ -4,11 +4,18 @@
 Texture2D<float4> SheetTexture : register(t0, space2);
 SamplerState SheetSampler : register(s0, space2);
 
+#ifdef HAS_HAZE
+#include "Haze.hlsli"
+#endif
+
 struct SpriteCorner
 {
     float2 TextureCoordinates : TEXCOORD0;
     nointerpolation float4 TextureArea : TEXCOORD1;
     float4 Tint : TEXCOORD2;
+#ifdef HAS_HAZE
+    float3 WorldPosition : TEXCOORD3;
+#endif
 };
 
 float4 main(SpriteCorner input) : SV_Target0
@@ -22,5 +29,11 @@ float4 main(SpriteCorner input) : SV_Target0
         input.TextureArea.xy + halfPixel,
         input.TextureArea.zw - halfPixel);
 
-    return SheetTexture.Sample(SheetSampler, coordinates) * input.Tint;
+    float4 color = SheetTexture.Sample(SheetSampler, coordinates) * input.Tint;
+
+#ifdef HAS_HAZE
+    color.rgb = AddHaze(color.rgb, color.a, input.WorldPosition);
+#endif
+
+    return color;
 }

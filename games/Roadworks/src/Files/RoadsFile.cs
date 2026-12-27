@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Roads;
 using Shvlchck.Physics;
@@ -27,9 +27,18 @@ internal sealed record RoadSurface
     [DataValue("How it feels to a car.")]
     public required SurfaceMaterial Material { get; init; }
 
-    [DataValue("Its color in the light bands.")]
+    [DataValue("Its light color. The color of a road and of the ground changes from place to place between the light and the dark one.")]
     public required Color LightColor { get; init; }
 
-    [DataValue("Its color in the dark bands. The bands show how fast the car drives.")]
+    [DataValue("Its dark color. The pieces of a road's edges are light and dark in turn.")]
     public required Color DarkColor { get; init; }
+
+    [DataValue("The color of the dust that wheels raise on it. Left out, there is only smoke when they slide.")]
+    public Color? DustColor { get; init; }
+
+    [DataValue("Whether a road of it has painted lines. Left out, it has none.")]
+    public bool? HasLines { get; init; }
+
+    [DataValue("How much darker some patches of a road of it are, as a share. Such a road has patches instead of lines and lanes.", Minimum = 0, Maximum = 0.5)]
+    public float? PatchShade { get; init; }
 }

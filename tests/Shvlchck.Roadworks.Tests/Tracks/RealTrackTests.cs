@@ -19,7 +19,7 @@ public sealed class RealTrackTests
     private const int MostStepsPerLap = 60 * 150;
 
     private static readonly Dictionary<string, Track> Tracks = TestFiles.Game.Tracks.ToDictionary(
-        entry => entry.FileName, entry => new Track(entry, TestFiles.Game.Roads, TestFiles.Game.Rules));
+        entry => entry.FileName, TestFiles.CreateTrack);
 
     public static TheoryData<string> TrackNames => [.. TestFiles.Game.Tracks.Select(track => track.FileName)];
 

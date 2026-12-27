@@ -382,6 +382,36 @@ frame.UseLight(sun);
 - Shadows show how high something is. A shadow needs ground below it: over a gap there is none to see.
 - Sprites and texts are never lit, and see-through models throw no shadow.
 
+### Sky and haze
+
+A sky changes its color from the horizon to the top, and a haze takes the color from what is far away. Together they give a 3D world its distance:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ValleyGame.cs -->
+```csharp
+private readonly Sky sky = new()
+{
+    TopColor = new Color(0.3f, 0.55f, 0.85f),
+    HorizonColor = new Color(0.8f, 0.88f, 0.92f),
+    GroundColor = new Color(0.55f, 0.65f, 0.5f),
+};
+
+// 40 units behind the first 10, half of every color is gone.
+private readonly Haze haze = new() { StartDistance = 10f, HalfDistance = 40f };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ValleyGame.cs -->
+```csharp
+frame.UseSky(sky);
+frame.UseHaze(haze);
+```
+
+- Both need a camera with `CameraView.Perspective`. There is one of each in a picture, for all layers, and the last one given counts.
+- The sky takes the place of the color from `Clear`. It is only colors. For clouds, draw models of your own.
+- The haze has the color of the sky's horizon, so far things fade into the sky. Set `Color` for another one, such as brown for dust.
+- `MostHaze` below 1 keeps mountains visible, however far away they are.
+- `HasHaze = false` on a `MeshInstance` takes it out of the haze, such as a cloud or the sun.
+- The haze changes models, sprites and texts of the world, but nothing on the screen. A game that uses neither looks exactly as it would without them.
+
 ### Smooth edges
 
 The slanted edges of 3D shapes have small steps. Add `"smoothEdges": true` to `data/game.json` to smooth them, in the window and in screenshots. The graphics card then works harder. Without the value it is off, which suits 2D games.
@@ -2015,7 +2045,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
-- `games/Roadworks` is not finished. It drives a car over 3D ground with a [body](#a-body-and-a-look-along-a-line) and four wheels that look down, in `src/Driving`. Its camera turns with the car, in `src/Cameras/ChaseCamera.cs`, and a key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Roads` builds a road, its walls and the ground beside it from a line of points, without a hole, and `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel.
+- `games/Roadworks` is not finished. It drives a car over 3D ground with a [body](#a-body-and-a-look-along-a-line) and four wheels that look down, in `src/Driving`. Its camera turns with the car, in `src/Cameras/ChaseCamera.cs`, and a key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Roads` builds a road, its walls and the ground beside it from a line of points, without a hole, and `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze).
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.

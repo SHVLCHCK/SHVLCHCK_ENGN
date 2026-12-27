@@ -1,9 +1,11 @@
 // 261227_code
-// 261226_documentation
+// 261227_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Roadworks;
 using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Games.Roadworks.Scenery;
 
 namespace Shvlchck.Roadworks.Tests;
 
@@ -47,6 +49,11 @@ public sealed class DataMistakeTests
     [InlineData("tracks/old-town.json", "\"width\": 10, \"radius\": 15", "\"width\": 10, \"radius\": 5", "point 'fountain' is too tight")]
     [InlineData("tracks/meadow-loop.json", "\"after\": \"gate\"", "\"after\": \"nowhere\"", "The start needs a point with the name 'nowhere'")]
     [InlineData("tracks/ridge-road.json", "\"surface\": \"gravel\"", "\"surface\": \"lava\"", "no surface with the name 'lava'")]
+    [InlineData("tracks/old-town.json", "\"sky\": \"market-day\"", "\"sky\": \"midnight\"", "no sky with the name 'midnight'")]
+    [InlineData("tracks/old-town.json", "\"fence\": \"town-wall\"", "\"fence\": \"river\"", "no fence with the name 'river'")]
+    [InlineData("tracks/old-town.json", "\"kind\": \"steeple\"", "\"kind\": \"rocket\"", "no kind of thing with the name 'rocket'")]
+    [InlineData("tracks/meadow-loop.json", "\"to\": \"poplars\"", "\"to\": \"nowhere\"", "no point of the road with the name 'nowhere'")]
+    [InlineData("tracks/meadow-loop.json", "\"kinds\": [ \"hay-bale\" ]", "\"kinds\": []", "an empty list of kinds")]
     [InlineData("tracks.json", "tracks/ridge-road.json", "tracks/meadow-loop.json", "more than once")]
     [InlineData("roads.json", "\"fenceSurface\": \"concrete\"", "\"fenceSurface\": \"lava\"", "no surface with the name 'lava'")]
     [InlineData("menus.json", "\"text\": \"Back\", \"action\": \"back\"", "\"text\": \"Back\", \"action\": \"startTrack\"", "Use 'race' or 'timeTrial'")]
@@ -62,6 +69,21 @@ public sealed class DataMistakeTests
         Assert.Equal("ROADWORKS1", exception.Code);
         Assert.Contains(fileName, exception.Message, StringComparison.Ordinal);
         Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Only building the track shows this mistake, so it appears when the track is chosen.</summary>
+    [Fact]
+    public void AThingOnTheRoadIsRefused()
+    {
+        TrackEntry entry = TestFiles.Game.Tracks[0];
+        Vector3 road = TestFiles.CreateTrack(entry).Start.Ground;
+        SceneryPlan plan = entry.File.Scenery with { Things = [new SingleThing { Kind = "oak", X = road.X, Z = road.Z }] };
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(
+            () => _ = TestFiles.CreateTrack(entry with { File = entry.File with { Scenery = plan } }));
+
+        Assert.Equal("ROADWORKS1", exception.Code);
+        Assert.Contains("The 'oak' at x", exception.Message, StringComparison.Ordinal);
     }
 
     [Fact]

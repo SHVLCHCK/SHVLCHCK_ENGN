@@ -19,37 +19,43 @@ internal static class LandBuilder
         LandRectangle rectangle = LandRectangle.Around(line, settings.LandMargin + settings.EdgeWidth, settings.FieldSize);
         GroundBuilder groundBuilder = new(strip, heights, rectangle, settings.FieldSize);
         IReadOnlyList<Vector3> outline = groundBuilder.GetOutline();
-        IReadOnlyList<LandTriangle> ground = [.. strip.CreateTriangles(), .. groundBuilder.CreateTriangles(plan.GroundSurface)];
-        ThrowIfThereIsAHole(ground, outline);
-
         WallBuilder walls = new(settings);
-        AddRoadWalls(walls, new RoadStretches(plan, line), strip, line);
-        AddBuildings(walls, plan.Buildings ?? [], heights, settings);
-        walls.AddFence(outline);
-        return new Land(line, ground, walls.Triangles, ground.Min(GetLowestHeight));
+        Land land = new(
+            line,
+            strip,
+            groundBuilder.CreateTriangles(plan.GroundSurface),
+            BuildRoadWalls(walls, new RoadStretches(plan, line), strip, line),
+            [.. (plan.Buildings ?? []).Select(building => Build(building, walls, heights, settings))],
+            walls.BuildFence(outline),
+            outline);
+        ThrowIfThereIsAHole(land.Ground, outline);
+        return land;
     }
 
-    private static void AddRoadWalls(WallBuilder walls, RoadStretches stretches, RoadStrip strip, RoadLine line)
+    private static List<LandTriangle> BuildRoadWalls(WallBuilder walls, RoadStretches stretches, RoadStrip strip, RoadLine line)
     {
+        List<LandTriangle> triangles = [];
+
         foreach (bool isLeft in new[] { true, false })
         {
             foreach ((int first, int pieces) in stretches.GetWalls(isLeft))
             {
-                walls.AddRoadWall(strip, line, first, pieces, isLeft);
+                triangles.AddRange(walls.BuildRoadWall(strip, line, first, pieces, isLeft));
             }
         }
+
+        return triangles;
     }
 
-    private static void AddBuildings(
-        WallBuilder walls, IReadOnlyList<Building> buildings, GroundHeights heights, RoadBuildSettings settings)
+    private static StandingBuilding Build(Building building, WallBuilder walls, GroundHeights heights, RoadBuildSettings settings)
     {
-        foreach (Building building in buildings)
-        {
-            IReadOnlyList<ExactPoint> corners = Outline.Prepare(building.Outline);
-            double[] groundHeights = [.. GetPlacesAlong(corners, settings.FieldSize).Select(heights.GetHeight)];
-            float bottom = (float)groundHeights.Min() - settings.WallDepth;
-            walls.AddBuilding(corners, bottom, (float)groundHeights.Max() + building.Height, building.Surface);
-        }
+        IReadOnlyList<ExactPoint> corners = Outline.Prepare(building.Outline);
+        double[] groundHeights = [.. GetPlacesAlong(corners, settings.FieldSize).Select(heights.GetHeight)];
+        float bottom = (float)groundHeights.Min() - settings.WallDepth;
+        float ground = (float)groundHeights.Max();
+        float top = ground + building.Height;
+        return new StandingBuilding(
+            building.Surface, corners, bottom, ground, top, walls.BuildBuilding(corners, bottom, top, building.Surface));
     }
 
     /// <summary>Places along the sides of an outline that are at most a field apart.</summary>
@@ -78,10 +84,5 @@ internal static class LandBuilder
             throw new InvalidOperationException(FormattableString.Invariant(
                 $"The ground has a hole near x {holes[0].X:0} and z {holes[0].Z:0}. Use shorter pieces of road or larger fields."));
         }
-    }
-
-    private static float GetLowestHeight(LandTriangle triangle)
-    {
-        return MathF.Min(triangle.First.Y, MathF.Min(triangle.Second.Y, triangle.Third.Y));
     }
 }

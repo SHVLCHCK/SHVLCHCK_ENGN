@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Graphics.Sdl3;
 
@@ -52,11 +52,17 @@ internal static unsafe class PipelineFactory
         return Create(device, settings, SdlGpuPrimitiveType.TriangleList, buffer, attributes);
     }
 
+    /// <summary>Makes a pipeline for one triangle that covers the picture behind everything. The shader makes its corners.</summary>
+    public static SdlGpuPipeline* CreateForWholePicture(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings with { IsBehindEverything = true }, SdlGpuPrimitiveType.TriangleList, buffer: null, []);
+    }
+
     private static SdlGpuPipeline* Create(
         GraphicsDevice device,
         in PipelineSettings settings,
         SdlGpuPrimitiveType primitiveType,
-        SdlGpuVertexBufferDescription buffer,
+        SdlGpuVertexBufferDescription? buffer,
         ReadOnlySpan<SdlGpuVertexAttribute> attributes)
     {
         SdlGpuColorTargetDescription colorTarget = new()
@@ -65,6 +71,7 @@ internal static unsafe class PipelineFactory
             BlendState = settings.IsSeeThrough ? CreateSeeThroughBlending() : default,
         };
 
+        SdlGpuVertexBufferDescription bufferDescription = buffer.GetValueOrDefault();
         SdlGpuShader* vertexShader = null;
         SdlGpuShader* fragmentShader = null;
 
@@ -91,8 +98,8 @@ internal static unsafe class PipelineFactory
                     FragmentShader = fragmentShader,
                     VertexInputState = new SdlGpuVertexInputState
                     {
-                        VertexBufferDescriptions = &buffer,
-                        VertexBufferCount = 1,
+                        VertexBufferDescriptions = &bufferDescription,
+                        VertexBufferCount = buffer is null ? 0u : 1u,
                         VertexAttributes = firstAttribute,
                         VertexAttributeCount = (uint)attributes.Length,
                     },
@@ -103,7 +110,7 @@ internal static unsafe class PipelineFactory
                         EnableDepthClip = (byte)(settings.KeepsWhatIsOutOfReach ? 0 : 1),
                     },
                     MultisampleState = new SdlGpuMultisampleState { SampleCount = settings.SampleCount },
-                    DepthStencilState = CreateDepthState(settings.IsSeeThrough),
+                    DepthStencilState = CreateDepthState(settings),
                     TargetInfo = new SdlGpuPipelineTargetInfo
                     {
                         ColorTargetDescriptions = &colorTarget,
@@ -140,14 +147,14 @@ internal static unsafe class PipelineFactory
     }
 
     /// <summary>Everything is hidden by solid things in front of it, but only solid things hide others.</summary>
-    private static SdlGpuDepthStencilState CreateDepthState(bool isSeeThrough)
+    private static SdlGpuDepthStencilState CreateDepthState(in PipelineSettings settings)
     {
         return new SdlGpuDepthStencilState
         {
             // Nearer things have a larger depth. CameraPose explains why.
             CompareOperation = SdlGpuCompareOperation.GreaterOrEqual,
-            EnableDepthTest = 1,
-            EnableDepthWrite = (byte)(isSeeThrough ? 0 : 1),
+            EnableDepthTest = (byte)(settings.IsBehindEverything ? 0 : 1),
+            EnableDepthWrite = (byte)(settings.IsSeeThrough || settings.IsBehindEverything ? 0 : 1),
         };
     }
 

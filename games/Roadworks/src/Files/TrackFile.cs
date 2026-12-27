@@ -1,7 +1,8 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Roads;
+using Shvlchck.Games.Roadworks.Scenery;
 
 namespace Shvlchck.Games.Roadworks.Files;
 
@@ -9,7 +10,7 @@ namespace Shvlchck.Games.Roadworks.Files;
 internal sealed record TrackFile
 {
     public static DataFormat<TrackFile> Format { get; } = new(
-        "track", version: 1, "A track to drive laps on. One unit is one meter.", RoadworksJson.Default.TrackFile);
+        "track", version: 2, "A track to drive laps on. One unit is one meter.", RoadworksJson.Default.TrackFile);
 
     [DataValue("The name on the screen.")]
     public required string Name { get; init; }
@@ -26,6 +27,9 @@ internal sealed record TrackFile
 
     [DataValue("The road and the land beside it.")]
     public required RoadPlan Road { get; init; }
+
+    [DataValue("What the land looks like, and what stands beside the road.")]
+    public required SceneryPlan Scenery { get; init; }
 }
 
 /// <summary>Where the start line of a track is.</summary>

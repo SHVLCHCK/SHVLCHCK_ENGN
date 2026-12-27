@@ -18,6 +18,10 @@ cbuffer Lighting : register(b0, space3)
     float Unused2;
 };
 
+#ifdef HAS_HAZE
+#include "Haze.hlsli"
+#endif
+
 struct LitCorner
 {
     // With smooth edges, the middle of a pixel can be outside the triangle. A centroid is always inside, so that the edge
@@ -87,5 +91,11 @@ float4 main(LitCorner input) : SV_Target0
 
     // The color must not be scaled by its alpha while the light changes it. The small number prevents a division by 0.
     float3 surface = ToLinear(color.rgb / max(color.a, 0.0001));
-    return float4(FromLinear(saturate(surface * light)) * color.a, color.a);
+    float4 litColor = float4(FromLinear(saturate(surface * light)) * color.a, color.a);
+
+#ifdef HAS_HAZE
+    litColor.rgb = AddHaze(litColor.rgb, litColor.a, input.WorldPosition);
+#endif
+
+    return litColor;
 }

@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "name": {
       "description": "The name on the screen.",
@@ -242,6 +242,225 @@
         "points"
       ],
       "additionalProperties": false
+    },
+    "scenery": {
+      "description": "What the land looks like, and what stands beside the road.",
+      "type": "object",
+      "properties": {
+        "sky": {
+          "description": "The name of the sky in look.json. The light and the haze belong to it.",
+          "type": "string"
+        },
+        "fence": {
+          "description": "The name of what stands along the fence, in look.json.",
+          "type": "string"
+        },
+        "seed": {
+          "description": "Any number. Another one puts the things of the rows and groups elsewhere.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "cornerSigns": {
+          "description": "Signs in the sharp corners. Left out, there are none.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "The name of a kind of thing. Its arrows must point to the right. In a corner to the left it is turned around.",
+              "type": "string"
+            },
+            "mostRadius": {
+              "description": "Only corners with at most this radius get signs.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "count": {
+              "description": "How many signs stand in each corner.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "gap": {
+              "description": "How far apart they are.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "distance": {
+              "description": "How far they are from the edge of the road.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "kind",
+            "mostRadius",
+            "count",
+            "gap",
+            "distance"
+          ],
+          "additionalProperties": false
+        },
+        "rows": {
+          "description": "Things that stand in rows along the road.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kinds": {
+                "description": "The names of the kinds of things. With more than one, they take turns.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "side": {
+                "description": "The side of the road.",
+                "enum": [
+                  "left",
+                  "right",
+                  "both"
+                ]
+              },
+              "from": {
+                "description": "The name of the point of the road where the row begins. Left out, it goes along the whole road.",
+                "type": "string"
+              },
+              "to": {
+                "description": "The name of the point where it ends.",
+                "type": "string"
+              },
+              "gap": {
+                "description": "How far apart the things are.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "distance": {
+                "description": "How far they are from the edge of the road.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 300
+              }
+            },
+            "required": [
+              "kinds",
+              "side",
+              "gap",
+              "distance"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "groups": {
+          "description": "Things that stand anywhere, such as the trees of a wood.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kinds": {
+                "description": "The names of the kinds of things. Each thing is one of them.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "count": {
+                "description": "How many of them to place. Where one would hide the road, or stand in something else, there is none.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20000
+              },
+              "from": {
+                "description": "The least distance from the edge of the road, or from the fence when they are outside of it.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3000
+              },
+              "to": {
+                "description": "The largest distance.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3000
+              },
+              "together": {
+                "description": "How many of them stand close together. Left out, each one stands alone.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              },
+              "spread": {
+                "description": "How far those that stand together are spread.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 300
+              },
+              "isOutside": {
+                "description": "Whether they are outside of the fence, where no car goes. Left out, they are inside.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kinds",
+              "count",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "things": {
+          "description": "Single things at a place of your choice.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "description": "The name of a kind of thing.",
+                "type": "string"
+              },
+              "x": {
+                "description": "Its place to the right.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "z": {
+                "description": "Its place to the near side.",
+                "type": "number",
+                "minimum": -5000,
+                "maximum": 5000
+              },
+              "degreesAround": {
+                "description": "How far it is turned to the left, seen from above, in degrees. Left out, its front is on the near side.",
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "size": {
+                "description": "How much larger it is than usual. Left out, it has its usual size.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "kind",
+              "x",
+              "z"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "sky",
+        "fence",
+        "seed"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -249,7 +468,8 @@
     "name",
     "start",
     "checkpoints",
-    "road"
+    "road",
+    "scenery"
   ],
   "additionalProperties": false
 }

@@ -1,9 +1,10 @@
 // 261227_code
 // 261227_documentation
-using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Area;
+using Shvlchck.Games.Roadworks.Art;
 using Shvlchck.Games.Roadworks.Driving;
+using Shvlchck.Games.Roadworks.Effects;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Games.Roadworks.Racing;
 using Shvlchck.Games.Roadworks.Tracks;
@@ -11,118 +12,96 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.Roadworks.Drawing;
 
-/// <summary>The meshes of the place to drive in and of the car, made from what the data files say.</summary>
+/// <summary>Everything in the world of the game: the sky, the place to drive in, the cars and their dust.</summary>
 internal sealed class WorldPicture : IDisposable
 {
-    private readonly LookFile look;
     private readonly Texture white;
-    private readonly Mesh place;
+    private readonly SkyPicture sky;
 
-    /// <summary>The start line, or null where there is none.</summary>
-    private readonly Mesh? startLine;
+    /// <summary>The place never moves, so it needs only a few large meshes.</summary>
+    private readonly List<Mesh> place = [];
 
-    private readonly Mesh box;
-    private readonly Mesh wheel;
-    private readonly Light light;
+    private readonly CarPicture cars;
+    private readonly DustPicture dust;
 
     public WorldPicture(GraphicsDevice graphics, Texture white, IDrivingPlace drivingPlace, GameFiles files)
     {
         this.white = white;
-        look = files.Look;
-        place = graphics.CreateMesh(CreatePlaceMesh(drivingPlace, files));
-        startLine = drivingPlace is Track track ? graphics.CreateMesh(StartLineMesh.Create(track, look)) : null;
-        box = graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
-        wheel = graphics.CreateMesh(WheelMesh.Create(files.Car.Wheels.Radius, look.Wheels));
-        light = CreateLight(look.Light);
+        string skyName = drivingPlace is Track track ? track.Plan.Sky : files.Look.AreaSky;
+        sky = new SkyPicture(graphics, white, files.Look.Skies[skyName]);
+        place.AddRange(CreatePlace(drivingPlace, files).Select(graphics.CreateMesh));
+        cars = new CarPicture(graphics, white, files.Buggy, files.Car);
+        dust = new DustPicture(graphics, files.Look.Dust);
     }
-
-    public bool IsDisposed { get; private set; }
 
     public void Dispose()
     {
-        IsDisposed = true;
-        place.Dispose();
-        startLine?.Dispose();
-        box.Dispose();
-        wheel.Dispose();
+        sky.Dispose();
+        place.ForEach(mesh => mesh.Dispose());
+        cars.Dispose();
+        dust.Dispose();
     }
 
     /// <summary>Draws the place and all cars.</summary>
     /// <param name="frame">The picture.</param>
     /// <param name="drive">The place and the cars.</param>
+    /// <param name="effects">The drivers and the dust.</param>
     /// <param name="playerColor">The color of the player's car when it drives alone.</param>
     /// <param name="blend">How far the drawn moment is between the last two steps.</param>
-    public void Draw(Frame frame, Drive drive, Color playerColor, float blend)
+    public void Draw(Frame frame, Drive drive, DriveEffects effects, Color playerColor, float blend)
     {
-        frame.UseLight(light);
-        frame.Draw(new MeshInstance(place, white));
+        sky.Draw(frame);
 
-        if (startLine is not null)
+        foreach (Mesh mesh in place)
         {
-            frame.Draw(new MeshInstance(startLine, white));
+            frame.Draw(new MeshInstance(mesh, white));
         }
 
         if (drive.Race is null)
         {
-            DrawCar(frame, drive.Car, playerColor, blend);
-            return;
+            cars.Draw(frame, drive.Car, effects.GetDriver(0), playerColor, isHero: true, blend);
+        }
+        else
+        {
+            for (int index = 0; index < drive.Race.Racers.Count; index++)
+            {
+                Racer racer = drive.Race.Racers[index];
+                cars.Draw(frame, racer.Car, effects.GetDriver(index), racer.Color, racer.IsPlayer, blend);
+            }
         }
 
-        foreach (Racer racer in drive.Race.Racers)
-        {
-            DrawCar(frame, racer.Car, racer.Color, blend);
-        }
+        dust.Draw(frame, effects.Dust, blend);
     }
 
-    private void DrawCar(Frame frame, Car car, Color color, float blend)
-    {
-        Vector3 position = Vector3.Lerp(car.PreviousPosition, car.Body.Position, blend);
-        Quaternion rotation = Quaternion.Slerp(car.PreviousRotation, car.Body.Rotation, blend);
-
-        foreach (CarBox part in look.CarBoxes)
-        {
-            frame.Draw(new MeshInstance(box, white)
-            {
-                Position = position + Vector3.Transform(new Vector3(0f, part.Up, part.Back), rotation),
-                Rotation = rotation,
-                Scale = new Vector3(part.Width, part.Height, part.Length),
-                Tint = part.Color ?? color,
-            });
-        }
-
-        foreach (Wheel drawnWheel in car.Wheels)
-        {
-            Quaternion turned = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -MathF.Atan(drawnWheel.Turn));
-            Quaternion rolled = Quaternion.CreateFromAxisAngle(Vector3.UnitX, -drawnWheel.RolledAngle);
-            frame.Draw(new MeshInstance(wheel, white)
-            {
-                Position = position + Vector3.Transform(drawnWheel.PlaceInCar, rotation),
-                Rotation = rotation * turned * rolled,
-            });
-        }
-    }
-
-    private static MeshData CreatePlaceMesh(IDrivingPlace drivingPlace, GameFiles files)
+    /// <summary>Builds the meshes of a place.</summary>
+    public static IReadOnlyList<MeshData> CreatePlace(IDrivingPlace drivingPlace, GameFiles files)
     {
         return drivingPlace switch
         {
-            Track track => LandMesh.Create(track.Land, files.Roads.Surfaces),
-            TestArea area => AreaMesh.Create(area.Triangles, files.Look),
+            Track track => CreateTrack(track, files),
+            TestArea area => [AreaMesh.Create(area.Triangles, files.Look.Area)],
             _ => throw new ArgumentException("This kind of place has no picture.", nameof(drivingPlace)),
         };
     }
 
-    private static Light CreateLight(LightLook look)
+    private static List<MeshData> CreateTrack(Track track, GameFiles files)
     {
-        return new Light
-        {
-            // The file says where the light is, and the engine wants to know where it goes.
-            Direction = -new Vector3(look.Right, look.Up, look.Near),
-            Color = look.Color,
-            Strength = look.Strength,
-            AmbientColor = look.AmbientColor,
-            AmbientStrength = look.AmbientStrength,
-            ShadowDistance = look.ShadowDistance,
-        };
+        MeshCorners walls = new();
+        WallMesh.AddWalls(walls, track.Land.RoadWalls, files.Roads.Surfaces);
+        WallMesh.AddFence(walls, track.Land.Outline, files.Roads.Building.FenceHeight, files.Look.Fences[track.Plan.Fence]);
+
+        ShapeBuilder scenery = new();
+        SceneryMesh.AddThings(scenery, track.Scenery, files.Scenery.Kinds);
+        SceneryMesh.AddHouses(scenery, track, files);
+        SceneryMesh.AddArch(scenery, track, files.Scenery.Arch);
+        return
+        [
+            RoadMesh.Create(track.Land, files.Roads.Surfaces, track.EdgeSurface, files.Look.Markings),
+            FieldMesh.Create(track.Land, files.Roads.Surfaces),
+            StartLineMesh.Create(track, files.Look.Markings),
+            walls.CreateMesh(),
+            scenery.CreateMesh(),
+            BackdropMesh.Create(track.Backdrop, track.Land.Outline, files.Look.Backdrop),
+        ];
     }
 }

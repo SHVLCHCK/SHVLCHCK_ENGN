@@ -12,6 +12,8 @@ namespace Shvlchck.Games.Roadworks.Files;
 [JsonSerializable(typeof(AreaFile))]
 [JsonSerializable(typeof(CamerasFile))]
 [JsonSerializable(typeof(LookFile))]
+[JsonSerializable(typeof(SceneryFile))]
+[JsonSerializable(typeof(BuggyFile))]
 [JsonSerializable(typeof(HudFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(TracksFile))]

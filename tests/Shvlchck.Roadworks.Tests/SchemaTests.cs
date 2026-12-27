@@ -13,6 +13,7 @@ public sealed class SchemaTests
     {
         SavedSchema.AssertAreCurrent(
             (AreaFile.Format.CreateSchema(), "games/Roadworks/src/schemas/area.schema.json"),
+            (BuggyFile.Format.CreateSchema(), "games/Roadworks/src/schemas/buggy.schema.json"),
             (CamerasFile.Format.CreateSchema(), "games/Roadworks/src/schemas/camera.schema.json"),
             (CarFile.Format.CreateSchema(), "games/Roadworks/src/schemas/car.schema.json"),
             (DriversFile.Format.CreateSchema(), "games/Roadworks/src/schemas/drivers.schema.json"),
@@ -22,6 +23,7 @@ public sealed class SchemaTests
             (RaceFile.Format.CreateSchema(), "games/Roadworks/src/schemas/race.schema.json"),
             (RoadsFile.Format.CreateSchema(), "games/Roadworks/src/schemas/roads.schema.json"),
             (RulesFile.Format.CreateSchema(), "games/Roadworks/src/schemas/rules.schema.json"),
+            (SceneryFile.Format.CreateSchema(), "games/Roadworks/src/schemas/scenery.schema.json"),
             (TrackFile.Format.CreateSchema(), "games/Roadworks/src/schemas/track.schema.json"),
             (TracksFile.Format.CreateSchema(), "games/Roadworks/src/schemas/tracks.schema.json"),
             (WorldFile.Format.CreateSchema(), "games/Roadworks/src/schemas/world.schema.json"));

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.Roadworks.Files;
@@ -16,5 +16,14 @@ internal static class DataMistake
     public static ShvlchckException In(string fileName, string message)
     {
         return new ShvlchckException(ErrorCode, $"{fileName}: {message}");
+    }
+
+    /// <summary>Says that a name does not exist, and which names do.</summary>
+    /// <param name="thing">What has the name, such as "surface".</param>
+    /// <param name="name">The name that the file uses.</param>
+    /// <param name="names">The names that exist.</param>
+    public static string DescribeUnknown(string thing, string name, IEnumerable<string> names)
+    {
+        return $"There is no {thing} with the name '{name}'. There are: {string.Join(", ", names)}.";
     }
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "../../schemas/track.schema.json",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "name": "Old Town",
   "start": { "after": "market", "meters": 60 },
   "checkpoints": 12,
@@ -217,6 +217,26 @@
         "surface": "slate",
         "outline": [ { "x": 226, "z": 30 }, { "x": 256, "z": 30 }, { "x": 256, "z": 56 }, { "x": 226, "z": 56 } ]
       }
+    ]
+  },
+  "scenery": {
+    "sky": "market-day",
+    "fence": "town-wall",
+    "seed": 3,
+    "cornerSigns": { "kind": "arrow-sign", "mostRadius": 25, "count": 3, "gap": 6, "distance": 1.6 },
+    "rows": [
+      { "kinds": [ "street-lamp" ], "side": "both", "gap": 22, "distance": 1.4 },
+      { "kinds": [ "planter", "bench", "planter" ], "side": "both", "gap": 15, "distance": 2.2 }
+    ],
+    "groups": [
+      { "kinds": [ "town-tree" ], "count": 420, "from": 5, "to": 90, "together": 3, "spread": 16 },
+      { "kinds": [ "market-stall", "market-stall", "crates" ], "count": 330, "from": 6, "to": 60, "together": 6, "spread": 14 },
+      { "kinds": [ "crates", "planter" ], "count": 300, "from": 4.5, "to": 70, "together": 2, "spread": 5 },
+      { "kinds": [ "oak", "poplar" ], "count": 600, "from": 8, "to": 500, "together": 8, "spread": 40, "isOutside": true }
+    ],
+    "things": [
+      { "kind": "steeple", "x": 110, "z": -164 },
+      { "kind": "fountain", "x": 52, "z": -20 }
     ]
   }
 }

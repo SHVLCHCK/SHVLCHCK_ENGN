@@ -21,7 +21,7 @@ internal static class StartLineMesh
     /// <summary>How far the line is above the road, in meters, so that the road does not show through it.</summary>
     private const float HeightAboveRoad = 0.03f;
 
-    public static MeshData Create(Track track, LookFile look)
+    public static MeshData Create(Track track, MarkingLook look)
     {
         float lineDistance = track.Gates[0].Place.Distance;
         int columns = (int)MathF.Round(track.Gates[0].Place.HalfWidth * 2f / SquareSize);

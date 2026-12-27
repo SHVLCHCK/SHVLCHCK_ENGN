@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.4.2.
+This covers versions 26.12.0.1 to 26.12.4.3.
 
 | Version | What it brought |
 |---|---|
+| 26.12.4.3 | Roadworks, still unfinished, has its look: open buggies in four colors, the hero with ponytail and shovel at the wheel, trees, signs, houses, hills and dust on all three tracks. The engine can draw a sky and a haze in the distance |
 | 26.12.4.2 | Roadworks, still unfinished, has races of three laps against three computer drivers, with a countdown, places and a result list, besides the time trial. In the physics, bodies such as cars push each other |
 | 26.12.4.1 | Roadworks, still unfinished, has three tracks to drive laps on: a lap clock, checkpoints, a notice for the wrong way, best laps and a choice of tracks. A corner can be moved while the game runs |
 | 26.12.4.0 | The start of Roadworks, an unfinished 3D racing game: a gray car to drive around a test area. The physics has bodies that turn and are pushed at several points, and can look along a line |

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 
 namespace Shvlchck.Games.Roadworks.Roads;
@@ -10,12 +10,10 @@ internal sealed class WallBuilder(RoadBuildSettings settings)
     /// <summary>How many pieces of a wall have the same shade, one after the other.</summary>
     private const int PiecesPerBand = 4;
 
-    private readonly List<LandTriangle> triangles = [];
+    private List<LandTriangle> triangles = [];
 
-    public IReadOnlyList<LandTriangle> Triangles => triangles;
-
-    /// <summary>Adds a wall along one border of the road, from one row to a later one.</summary>
-    public void AddRoadWall(RoadStrip strip, RoadLine line, int firstRow, int pieces, bool isLeft)
+    /// <summary>Builds a wall along one border of the road, from one row to a later one.</summary>
+    public IReadOnlyList<LandTriangle> BuildRoadWall(RoadStrip strip, RoadLine line, int firstRow, int pieces, bool isLeft)
     {
         List<WallPost> posts = [];
 
@@ -28,11 +26,12 @@ internal sealed class WallBuilder(RoadBuildSettings settings)
         }
 
         AddWall(posts, settings.WallHeight, settings.WallSurface, isClosed: false);
+        return TakeTriangles();
     }
 
-    /// <summary>Adds the fence. It stands outside of the ground, so that no gap is between them.</summary>
+    /// <summary>Builds the fence. It stands outside of the ground, so that no gap is between them.</summary>
     /// <param name="outline">The corners along the outside of the ground, counterclockwise.</param>
-    public void AddFence(IReadOnlyList<Vector3> outline)
+    public IReadOnlyList<LandTriangle> BuildFence(IReadOnlyList<Vector3> outline)
     {
         Vector3 lowest = outline.Aggregate(Vector3.Min);
         Vector3 highest = outline.Aggregate(Vector3.Max);
@@ -45,13 +44,14 @@ internal sealed class WallBuilder(RoadBuildSettings settings)
         }
 
         AddWall(posts, settings.FenceHeight, settings.FenceSurface, isClosed: true);
+        return TakeTriangles();
     }
 
-    /// <summary>Adds a building.</summary>
+    /// <summary>Builds a building.</summary>
     /// <param name="corners">Its corners counterclockwise, seen from above.</param>
     /// <param name="bottom">The height at which its walls begin.</param>
     /// <param name="top">The height of its roof.</param>
-    public void AddBuilding(IReadOnlyList<ExactPoint> corners, float bottom, float top, string surface)
+    public IReadOnlyList<LandTriangle> BuildBuilding(IReadOnlyList<ExactPoint> corners, float bottom, float top, string surface)
     {
         for (int index = 0; index < corners.Count; index++)
         {
@@ -65,12 +65,22 @@ internal sealed class WallBuilder(RoadBuildSettings settings)
         {
             triangles.Add(new LandTriangle(first.AtHeight(top), second.AtHeight(top), third.AtHeight(top), surface, IsDark: false));
         }
+
+        return TakeTriangles();
     }
 
     /// <summary>Which of two sides a place is on: -1 for the lower one, 1 for the higher one, and 0 between them.</summary>
     private static int GetSideOf(float place, float lowest, float highest)
     {
         return place <= lowest ? -1 : place >= highest ? 1 : 0;
+    }
+
+    /// <summary>Gives what was built, and begins with something new.</summary>
+    private List<LandTriangle> TakeTriangles()
+    {
+        List<LandTriangle> built = triangles;
+        triangles = [];
+        return built;
     }
 
     /// <summary>Adds a wall that goes from post to post: its two sides, its top and its ends.</summary>

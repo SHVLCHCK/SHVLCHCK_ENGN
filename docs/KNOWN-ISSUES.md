@@ -104,7 +104,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Roadworks
 
-- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no title, no sounds and no scenery, and its look is plain.
+- [Roadworks](../games/Roadworks/docs/manual.md) is not finished. It has no title, no sounds and no music.
+- Its models have plain colors and no fine pattern, because the engine has no smaller copies of textures for far things, and a fine pattern would flicker. Gravel, grass and the squares of the town look flat up close.
+- Trees and the windmill stand still, and wheels leave no marks on the road.
+- Every car has the same shape, and all three computer drivers wear the same clothes.
+- Small things beside the road, such as posts, signs, cones, lamps and bushes, can be driven through.
 - Nobody has raced in it yet. The computer drivers finish every race in the tests, which does not show whether they are fun, too easy or too hard.
 - The computer drivers make no mistakes by themselves. They do not block, and do not make room for a faster car behind them.
 - The best laps are kept, but not the times of whole races.

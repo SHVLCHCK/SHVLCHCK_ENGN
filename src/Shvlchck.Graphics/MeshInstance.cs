@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -24,9 +24,13 @@ public readonly record struct MeshInstance(Mesh Mesh, Texture Texture)
 
     /// <summary>Gets whether a light changes the mesh. Without <see cref="Frame.UseLight"/> it makes no difference.</summary>
     /// <remarks>
-    /// Turn it off for a sky, or for something that glows. The mesh then has its own colors, throws no shadow and shows none.
+    /// Turn it off for something that glows. The mesh then has its own colors, throws no shadow and shows none.
     /// </remarks>
     public bool IsLit { get; init; } = true;
+
+    /// <summary>Gets whether a haze changes the mesh. Without <see cref="Frame.UseHaze"/> it makes no difference.</summary>
+    /// <remarks>Turn it off for what belongs to the sky, such as clouds.</remarks>
+    public bool HasHaze { get; init; } = true;
 
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>
     public int Layer { get; init; }

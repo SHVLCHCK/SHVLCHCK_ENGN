@@ -277,7 +277,7 @@ The recorded runs of Marble Run show whether a change alters how balls roll. Kee
 
 ## Change a shader
 
-Shaders are small programs for the graphics card. They are the `.hlsl` files in `src/Shvlchck.Graphics/Shaders/`. The engine uses the converted files in `Converted/` next to them: `.dxil` for Direct3D 12 and `.msl` for Metal. After changing a shader, convert them all again and keep the new files:
+Shaders are small programs for the graphics card. They are the `.hlsl` files in `src/Shvlchck.Graphics/Shaders/`. Parts that several of them share are in `.hlsli` files there. The engine uses the converted files in `Converted/` next to them: `.dxil` for Direct3D 12 and `.msl` for Metal. After changing a shader, convert them all again and keep the new files:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- shaders

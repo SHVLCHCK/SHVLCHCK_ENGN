@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -15,6 +15,7 @@ internal sealed unsafe class LightRenderer : IDisposable
     private readonly ShadowMap shadowMap;
     private readonly SdlGpuPipeline* meshShadows;
     private readonly SdlGpuPipeline* spriteShadows;
+    private LightUniforms uniforms;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -23,19 +24,7 @@ internal sealed unsafe class LightRenderer : IDisposable
     {
         this.device = device;
         shadowMap = new ShadowMap(device);
-
-        PipelineSettings solidMeshes = new("LitMesh", "LitMesh")
-        {
-            VertexUniformBufferCount = 2,
-            FragmentUniformBufferCount = 1,
-            SamplerCount = 2,
-            ColorFormat = targetFormat,
-            DepthFormat = Canvas.DepthFormat,
-            SampleCount = sampleCount,
-            HidesBacks = true,
-        };
-        SolidMeshes = PipelineFactory.CreateForMeshes(device, solidMeshes);
-        SeeThroughMeshes = PipelineFactory.CreateForMeshes(device, solidMeshes with { IsSeeThrough = true });
+        Pipelines = new LitPipelines(device, targetFormat, sampleCount, hasHaze: false);
 
         // Things between the light and the map's ball still throw a shadow into it. Both sides of a triangle stop the light.
         meshShadows = PipelineFactory.CreateForMeshes(device, new PipelineSettings("Mesh", "MeshShadow")
@@ -53,13 +42,10 @@ internal sealed unsafe class LightRenderer : IDisposable
         });
     }
 
-    /// <summary>For lit meshes without see-through parts.</summary>
-    public SdlGpuPipeline* SolidMeshes { get; }
+    /// <summary>The ways to draw lit meshes without a haze.</summary>
+    public LitPipelines Pipelines { get; }
 
-    /// <summary>For lit meshes with see-through parts.</summary>
-    public SdlGpuPipeline* SeeThroughMeshes { get; }
-
-    /// <summary>Draws the shadow map, and gives the light to the shaders. Do this before drawing the picture starts.</summary>
+    /// <summary>Draws the shadow map. Do this before drawing the picture starts.</summary>
     public void Prepare(SdlGpuCommandBuffer* commandBuffer, in LightPose light, in CameraPose camera, in Scene scene)
     {
         ShadowPose shadow = new(light, camera, ShadowMap.Size);
@@ -73,9 +59,14 @@ internal sealed unsafe class LightRenderer : IDisposable
         }
 
         SdlGpu.EndRenderPass(renderPass);
+        uniforms = LightUniforms.From(light, shadow);
+    }
 
-        LightUniforms uniforms = LightUniforms.From(light, shadow);
-        SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &uniforms, (uint)sizeof(LightUniforms));
+    /// <summary>Gives the light of the last <see cref="Prepare"/> to the shaders.</summary>
+    public void Push(SdlGpuCommandBuffer* commandBuffer)
+    {
+        LightUniforms pushed = uniforms;
+        SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &pushed, (uint)sizeof(LightUniforms));
     }
 
     /// <summary>Lets the lit pipelines read the shadow map. Each new pass needs this again.</summary>
@@ -87,8 +78,7 @@ internal sealed unsafe class LightRenderer : IDisposable
 
     public void Dispose()
     {
-        SdlGpu.ReleasePipeline(device.Handle, SolidMeshes);
-        SdlGpu.ReleasePipeline(device.Handle, SeeThroughMeshes);
+        Pipelines.Dispose();
         SdlGpu.ReleasePipeline(device.Handle, meshShadows);
         SdlGpu.ReleasePipeline(device.Handle, spriteShadows);
         shadowMap.Dispose();

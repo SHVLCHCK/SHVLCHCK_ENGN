@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -28,6 +28,9 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
 
     /// <summary>True for things that are mixed with what is behind them, and that hide nothing.</summary>
     public bool IsSeeThrough { get; init; }
+
+    /// <summary>True for what is drawn before everything else and is farther away than anything.</summary>
+    public bool IsBehindEverything { get; init; }
 
     /// <summary>True to leave out the triangles that are seen from behind.</summary>
     public bool HidesBacks { get; init; }

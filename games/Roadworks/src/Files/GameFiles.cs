@@ -17,6 +17,8 @@ internal sealed record GameFiles(
     AreaFile Area,
     CamerasFile Cameras,
     LookFile Look,
+    SceneryFile Scenery,
+    BuggyFile Buggy,
     HudFile Hud,
     MenusFile Menus)
 {
@@ -25,6 +27,8 @@ internal sealed record GameFiles(
     {
         RoadsFile roads = data.Read(RoadsFile.FileName, RoadsFile.Format);
         DriversFile drivers = DriversFile.Read(data);
+        LookFile look = LookFile.Read(data);
+        SceneryFile scenery = SceneryFile.Read(data);
         return new GameFiles(
             CarFile.Read(data),
             data.Read(WorldFile.FileName, WorldFile.Format),
@@ -32,10 +36,12 @@ internal sealed record GameFiles(
             RaceFile.Read(data, drivers),
             drivers,
             roads,
-            TrackReader.Read(data, roads),
+            TrackReader.Read(data, roads, look, scenery),
             data.Read(AreaFile.FileName, AreaFile.Format),
             CamerasFile.Read(data),
-            data.Read(LookFile.FileName, LookFile.Format),
+            look,
+            scenery,
+            BuggyFile.Read(data),
             data.Read(HudFile.FileName, HudFile.Format),
             data.Read(MenusFile.FileName, MenusFile.Format));
     }

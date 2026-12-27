@@ -7,6 +7,7 @@ using Shvlchck.Games.Roadworks.Area;
 using Shvlchck.Games.Roadworks.Cameras;
 using Shvlchck.Games.Roadworks.Drawing;
 using Shvlchck.Games.Roadworks.Driving;
+using Shvlchck.Games.Roadworks.Effects;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Games.Roadworks.Racing;
 using Shvlchck.Games.Roadworks.Tracks;
@@ -29,6 +30,9 @@ internal sealed class RoadworksGame : Game
     private Texture? white;
     private GameDevices? devices;
     private Painters? painters;
+
+    /// <summary>What moves only for the eye. A new drive needs new ones.</summary>
+    private DriveEffects effects;
     private int viewIndex;
     private float hintSecondsLeft;
 
@@ -47,6 +51,7 @@ internal sealed class RoadworksGame : Game
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
         Flow = new GameFlow(files.Menus, files.Tracks, settings, new BestTimes(playerFiles));
         Drive = CreateDrive(files, CreatePlace(files, Flow.PlaceIndex));
+        effects = new DriveEffects(Drive, files);
         Camera = new ChaseCamera(files.Cameras.Views[0], Drive.Car.Body.Position, Drive.Car.Forward);
         hintSecondsLeft = files.Hud.HintSeconds;
     }
@@ -117,9 +122,8 @@ internal sealed class RoadworksGame : Game
 
         // Behind the menu nothing moves, and drawing between the last two steps would make the car tremble.
         float blend = Flow.Screen == GameScreen.Driving ? frame.Blend : 1f;
-        frame.Clear(files.Look.Background);
         frame.UseCamera(Camera.GetCamera(blend));
-        loaded.World.Draw(frame, Drive, files.Race.PlayerColor, blend);
+        loaded.World.Draw(frame, Drive, effects, files.Race.PlayerColor, blend);
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -173,7 +177,7 @@ internal sealed class RoadworksGame : Game
     private static IDrivingPlace CreatePlace(GameFiles files, int placeIndex)
     {
         return placeIndex < files.Tracks.Count
-            ? new Track(files.Tracks[placeIndex], files.Roads, files.Rules)
+            ? new Track(files.Tracks[placeIndex], files.Roads, files.Rules, files.Scenery, files.Look.Backdrop)
             : new TestArea(files.Area);
     }
 
@@ -286,6 +290,8 @@ internal sealed class RoadworksGame : Game
             Drive = CreateDrive(files, Drive.Place);
         }
 
+        effects = new DriveEffects(Drive, files);
+
         lapDone = null;
         ShowCarAtOnce();
     }
@@ -294,6 +300,7 @@ internal sealed class RoadworksGame : Game
     private void GoToPlace()
     {
         Drive = CreateDrive(files, CreatePlace(files, Flow.PlaceIndex));
+        effects = new DriveEffects(Drive, files);
         lapDone = null;
         GetPainters().Dispose();
         painters = CreatePainters(files, Drive.Place);
@@ -327,6 +334,7 @@ internal sealed class RoadworksGame : Game
 
         int putBackCount = Drive.PutBackCount;
         Drive.Step(ReadControls(input), seconds);
+        effects.Step(seconds);
         StepLapMessage(seconds);
 
         if (Drive.PutBackCount != putBackCount)
@@ -388,6 +396,7 @@ internal sealed class RoadworksGame : Game
             painters = newPainters;
             files = newFiles;
             Drive = newDrive;
+            effects = new DriveEffects(Drive, files);
             viewIndex = Math.Min(viewIndex, files.Cameras.Views.Count - 1);
             Camera.UseSettings(files.Cameras.Views[viewIndex], Drive.Car.Body.Position);
             Notice = new Notice(files.Hud.DataWasReadAgain, IsMistake: false, files.Hud.NoticeSeconds);

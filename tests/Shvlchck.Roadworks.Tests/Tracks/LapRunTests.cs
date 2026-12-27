@@ -3,6 +3,7 @@
 using System.Numerics;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Games.Roadworks.Roads;
+using Shvlchck.Games.Roadworks.Scenery;
 using Shvlchck.Games.Roadworks.Tracks;
 using Shvlchck.Roadworks.Tests.Roads;
 
@@ -164,13 +165,14 @@ public sealed class LapRunTests
         TrackFile file = new()
         {
             Name = "Test", Checkpoints = Gates, Start = new TrackStart { After = "a", Meters = 40f }, Road = RoadPlans.Rectangle,
+            Scenery = new SceneryPlan { Sky = "plain", Fence = "hedge", Seed = 1 },
         };
         RoadSurface surface = TestFiles.Game.Roads.Surfaces.Values.First();
         RoadsFile roads = new()
         {
             Building = RoadPlans.Settings, Surfaces = RoadPlans.SurfaceNames.ToDictionary(name => name, _ => surface),
         };
-        return new Track(new TrackEntry("tracks/test.json", file), roads, Rules);
+        return new Track(new TrackEntry("tracks/test.json", file), roads, Rules, TestFiles.Game.Scenery, TestFiles.Game.Look.Backdrop);
     }
 
     /// <summary>Goes on along the road to the next time that it reaches a place.</summary>

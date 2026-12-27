@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -67,6 +67,9 @@ internal readonly struct CameraPose
     /// <summary>How much of the world fits between the bottom and the top of the picture at the target.</summary>
     public float ViewHeight { get; }
 
+    /// <summary>Where the viewer is, or null for a flat view, which has no distances.</summary>
+    public Vector3? Eye => isFlat ? null : origin;
+
     /// <summary>The way that the camera looks, with a length of 1.</summary>
     public Vector3 Forward { get; }
 
@@ -87,6 +90,21 @@ internal readonly struct CameraPose
             Matrix4x4.CreateTranslation(-origin) * Matrix4x4.CreateFromQuaternion(Quaternion.Conjugate(rotation));
 
         return worldToCamera * (isFlat ? GetFlatProjection(aspectRatio) : GetPerspectiveProjection(aspectRatio));
+    }
+
+    /// <summary>
+    /// Gives what has to be added to <see cref="Forward"/> for the way to the middle of the right edge of the picture, and to the
+    /// middle of its top edge. A flat view looks the same way everywhere.
+    /// </summary>
+    public (Vector3 ToRight, Vector3 ToTop) GetWaysToEdges(float aspectRatio)
+    {
+        if (isFlat)
+        {
+            return (Vector3.Zero, Vector3.Zero);
+        }
+
+        float toTop = ViewHeight / 2f / targetDistance;
+        return (Right * (toTop * aspectRatio), Up * toTop);
     }
 
     /// <summary>Gives how far away a point is, measured straight along the view.</summary>

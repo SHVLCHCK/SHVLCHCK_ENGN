@@ -18,7 +18,7 @@ internal sealed class RaceLab
 
     /// <summary>The real tracks by their files. Building one takes a while, and all races can share it.</summary>
     public static readonly IReadOnlyDictionary<string, Track> Tracks = TestFiles.Game.Tracks.ToDictionary(
-        entry => entry.FileName, entry => new Track(entry, TestFiles.Game.Roads, TestFiles.Game.Rules));
+        entry => entry.FileName, TestFiles.CreateTrack);
 
     private readonly AutoDriver player;
 

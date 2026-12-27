@@ -152,18 +152,35 @@
             "additionalProperties": false
           },
           "lightColor": {
-            "description": "Its color in the light bands.",
+            "description": "Its light color. The color of a road and of the ground changes from place to place between the light and the dark one.",
             "type": "string",
             "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
             "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
             "format": "color-hex"
           },
           "darkColor": {
-            "description": "Its color in the dark bands. The bands show how fast the car drives.",
+            "description": "Its dark color. The pieces of a road's edges are light and dark in turn.",
             "type": "string",
             "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
             "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
             "format": "color-hex"
+          },
+          "dustColor": {
+            "description": "The color of the dust that wheels raise on it. Left out, there is only smoke when they slide.",
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+            "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+            "format": "color-hex"
+          },
+          "hasLines": {
+            "description": "Whether a road of it has painted lines. Left out, it has none.",
+            "type": "boolean"
+          },
+          "patchShade": {
+            "description": "How much darker some patches of a road of it are, as a share. Such a road has patches instead of lines and lanes.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.5
           }
         },
         "required": [

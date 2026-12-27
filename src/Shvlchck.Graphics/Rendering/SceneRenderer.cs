@@ -1,5 +1,6 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -20,6 +21,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private readonly DrawPlan worldPlan = new();
     private readonly DrawPlan screenPlan = new();
     private LightRenderer? lightRenderer;
+    private SkyRenderer? skyRenderer;
+    private HazeRenderer? hazeRenderer;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -50,11 +53,15 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
         Scene world = new(frame.DrawList, worldPlan, worldSprites);
         LightRenderer? worldLight = PrepareLight(commandBuffer, frame, world);
-
-        PushCamera(commandBuffer, frame.CameraPose, targetSize);
         SdlGpuRenderPass* worldPass = worldCanvas.BeginFirstPass(
             commandBuffer, frame.BackgroundColor, isLast: worldPlan.DepthClearCount == 0);
-        DrawBatches(commandBuffer, worldPass, worldCanvas, world, worldLight);
+        DrawSky(commandBuffer, worldPass, frame, targetSize);
+
+        // These come after the sky, because its shaders keep other numbers in the same places.
+        PushCamera(commandBuffer, frame.CameraPose, targetSize);
+        worldLight?.Push(commandBuffer);
+        HazeRenderer? worldHaze = PrepareHaze(commandBuffer, frame);
+        DrawBatches(commandBuffer, worldPass, worldCanvas, world, worldLight, worldHaze);
 
         if (!screenPlan.Batches.IsEmpty)
         {
@@ -65,13 +72,15 @@ internal sealed unsafe class SceneRenderer : IDisposable
             SdlGpuRenderPass* screenPass = screenCanvas.BeginNextPass(
                 commandBuffer, isLast: screenPlan.DepthClearCount == 0);
             Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites);
-            DrawBatches(commandBuffer, screenPass, screenCanvas, screen, light: null);
+            DrawBatches(commandBuffer, screenPass, screenCanvas, screen, light: null, haze: null);
         }
     }
 
     public void Dispose()
     {
         lightRenderer?.Dispose();
+        skyRenderer?.Dispose();
+        hazeRenderer?.Dispose();
 
         if (screenCanvas != worldCanvas)
         {
@@ -101,13 +110,37 @@ internal sealed unsafe class SceneRenderer : IDisposable
         return lightRenderer;
     }
 
+    private void DrawSky(
+        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, Frame frame, ScreenSize targetSize)
+    {
+        if (frame.SkyPose is SkyPose sky)
+        {
+            skyRenderer ??= new SkyRenderer(device, targetFormat, worldCanvas.SampleCount);
+            skyRenderer.Draw(commandBuffer, renderPass, sky, frame.CameraPose, targetSize.AspectRatio);
+        }
+    }
+
+    /// <summary>Gives the haze to the shaders. Returns null when the frame has none, or when a flat view has no distances.</summary>
+    private HazeRenderer? PrepareHaze(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (frame.HazePose is not HazePose haze || frame.CameraPose.Eye is not Vector3 eye)
+        {
+            return null;
+        }
+
+        hazeRenderer ??= new HazeRenderer(device, targetFormat, worldCanvas.SampleCount);
+        HazeRenderer.Push(commandBuffer, haze, eye, frame.SkyPose?.HorizonColor ?? frame.BackgroundColor);
+        return hazeRenderer;
+    }
+
     /// <summary>Draws the world or the screen. It ends the pass, and all others that it needs.</summary>
     private static void DrawBatches(
         SdlGpuCommandBuffer* commandBuffer,
         SdlGpuRenderPass* renderPass,
         Canvas canvas,
         in Scene scene,
-        LightRenderer? light)
+        LightRenderer? light,
+        HazeRenderer? haze)
     {
         SdlGpuPipeline* boundPipeline = null;
         int depthClearsLeft = scene.Plan.DepthClearCount;
@@ -124,7 +157,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
                 light?.BindShadowMap(renderPass);
             }
 
-            SdlGpuPipeline* pipeline = GetPipeline(batch, scene.List, canvas.Pipelines, light);
+            SdlGpuPipeline* pipeline = GetPipeline(batch, scene.List, canvas.Pipelines, light, haze);
 
             if (pipeline != boundPipeline)
             {
@@ -148,20 +181,24 @@ internal sealed unsafe class SceneRenderer : IDisposable
     }
 
     private static SdlGpuPipeline* GetPipeline(
-        in DrawBatch batch, DrawList list, ScenePipelines pipelines, LightRenderer? light)
+        in DrawBatch batch, DrawList list, ScenePipelines plainPipelines, LightRenderer? light, HazeRenderer? haze)
     {
         if (batch.Kind == DrawKind.Sprite)
         {
-            return pipelines.Sprites;
+            return (haze?.Pipelines ?? plainPipelines).Sprites;
         }
 
+        MeshInstance mesh = list.Meshes[batch.First];
         bool isSolid = batch.Kind == DrawKind.SolidMesh;
+        HazeRenderer? meshHaze = mesh.HasHaze ? haze : null;
 
-        if (light is not null && list.Meshes[batch.First].IsLit)
+        if (light is not null && mesh.IsLit)
         {
-            return isSolid ? light.SolidMeshes : light.SeeThroughMeshes;
+            LitPipelines litPipelines = meshHaze?.LitPipelines ?? light.Pipelines;
+            return isSolid ? litPipelines.SolidMeshes : litPipelines.SeeThroughMeshes;
         }
 
+        ScenePipelines pipelines = meshHaze?.Pipelines ?? plainPipelines;
         return isSolid ? pipelines.SolidMeshes : pipelines.SeeThroughMeshes;
     }
 }
