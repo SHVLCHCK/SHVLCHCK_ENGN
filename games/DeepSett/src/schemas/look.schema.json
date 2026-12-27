@@ -414,6 +414,219 @@
       ],
       "additionalProperties": false
     },
+    "badger": {
+      "description": "The giant honey badger.",
+      "type": "object",
+      "properties": {
+        "animations": {
+          "description": "Its animations. The art program makes this file.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "moundAnimations": {
+          "description": "The animations of the mound that shows while it is below the ground.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "cloudAnimations": {
+          "description": "The animations of its stink clouds.",
+          "type": "string",
+          "x-dataFile": ".json"
+        },
+        "shadow": {
+          "description": "Its shadow on the ground, from the middle of its box.",
+          "type": "object",
+          "properties": {
+            "shapes": {
+              "description": "The shapes, from the farthest to the nearest. Each one replaces what is behind it, even if it can be seen through.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "What it is.",
+                    "enum": [
+                      "box",
+                      "oval"
+                    ]
+                  },
+                  "right": {
+                    "description": "How far its middle is to the right of the feet. To the left it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "up": {
+                    "description": "How far its lower side is above the feet, or the lower side of the tile. Below them it is below 0.",
+                    "type": "number",
+                    "minimum": -10,
+                    "maximum": 10
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "height": {
+                    "description": "How high it is on the picture.",
+                    "type": "number",
+                    "minimum": 0.03125,
+                    "maximum": 10
+                  },
+                  "color": {
+                    "description": "Its color.",
+                    "type": "string",
+                    "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                    "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                    "format": "color-hex"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "right",
+                  "up",
+                  "width",
+                  "height",
+                  "color"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "shapes"
+          ],
+          "additionalProperties": false
+        },
+        "secondsToTurnAround": {
+          "description": "How long its picture takes to turn to the other side, in seconds. The badger itself already looks there.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "signUp": {
+          "description": "How high above the middle of its box the signs show that it warns or is stuck.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "moundSignUp": {
+          "description": "The same above the mound.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "signScale": {
+          "description": "How many times larger these signs are than those of the other enemies.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 5
+        },
+        "signTilesFromEdge": {
+          "description": "How far from the edge of the picture they stay, so that a warning always shows, also below a notice.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "hitTint": {
+          "description": "The color that its picture is multiplied by just after the shovel hurt it. White changes nothing.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "cloudOpacity": {
+          "description": "How much a cloud covers what is behind it once it has grown, from 0 to 1.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "cloudFadeShare": {
+          "description": "For how much of a cloud's time it fades away at the end, from 0 to 1.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1
+        },
+        "bar": {
+          "description": "The bar at the lower edge of the picture that shows how many blows it still takes, with one part for each stage.",
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "How wide it is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 20
+            },
+            "height": {
+              "description": "How high it is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 2
+            },
+            "up": {
+              "description": "How far it is from the lower edge of the picture.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "gap": {
+              "description": "How far the parts are from each other, and how far the background goes around them.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "background": {
+              "description": "The color behind the parts.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "left": {
+              "description": "The color of blows that it still takes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "lost": {
+              "description": "The color of blows that it has taken.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "width",
+            "height",
+            "up",
+            "gap",
+            "background",
+            "left",
+            "lost"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "animations",
+        "moundAnimations",
+        "cloudAnimations",
+        "shadow",
+        "secondsToTurnAround",
+        "signUp",
+        "moundSignUp",
+        "signScale",
+        "signTilesFromEdge",
+        "hitTint",
+        "cloudOpacity",
+        "cloudFadeShare",
+        "bar"
+      ],
+      "additionalProperties": false
+    },
     "villagers": {
       "description": "The people who stand around.",
       "type": "object",
@@ -1286,6 +1499,24 @@
           "description": "The words that show when no enemy is left.",
           "type": "string"
         },
+        "badgerNotices": {
+          "description": "The notice when the giant honey badger notices her and the fight begins.",
+          "type": "string"
+        },
+        "blowBouncesOff": {
+          "description": "The notice when a blow bounces off the badger, because it is not stuck.",
+          "type": "string"
+        },
+        "badgerDrivenOff": {
+          "description": "The words that show after the badger was driven off.",
+          "type": "string"
+        },
+        "badgerNoticeSeconds": {
+          "description": "How long the notices about the badger show, in seconds.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 60
+        },
         "canRest": {
           "description": "The words that show beside a campfire where she can rest.",
           "type": "string"
@@ -1336,6 +1567,10 @@
         "developmentHelp",
         "beaten",
         "allEnemiesBeaten",
+        "badgerNotices",
+        "blowBouncesOff",
+        "badgerDrivenOff",
+        "badgerNoticeSeconds",
         "canRest",
         "canTalk",
         "canOpen",
@@ -1356,6 +1591,7 @@
     "waterPicturesPerSecond",
     "heroShadow",
     "enemies",
+    "badger",
     "villagers",
     "honeyguide",
     "spit",

@@ -25,6 +25,9 @@ internal sealed class Playthrough
     /// <summary>The tiles with something that she has opened.</summary>
     public const string Opened = "opened";
 
+    /// <summary>The fact that the giant honey badger was driven off.</summary>
+    public const string BadgerDrivenOff = "badger-driven-off";
+
     /// <summary>A fact begins with this when it says that she has been in an area. The name of the area's file follows.</summary>
     private const string VisitedPrefix = "visited-";
 
@@ -55,7 +58,7 @@ internal sealed class Playthrough
     /// <param name="itemIds">The names of all items that she can get.</param>
     public static IEnumerable<string> ListOwnFacts(IEnumerable<string> areaFileNames, IEnumerable<string> itemIds)
     {
-        return areaFileNames.Select(GetVisitedFact).Concat(itemIds.Select(Inventory.GetFoundFact));
+        return areaFileNames.Select(GetVisitedFact).Concat(itemIds.Select(Inventory.GetFoundFact)).Append(BadgerDrivenOff);
     }
 
     /// <summary>
@@ -65,7 +68,7 @@ internal sealed class Playthrough
     {
         Memory.AddFact(GetVisitedFact(areaFileName));
         Memory.SetNumber(HitsLeft, run.Hero.HitsLeft);
-        Memory.SetTiles(areaFileName, Beaten, run.Enemies.ListBeatenHomes());
+        Memory.SetTiles(areaFileName, Beaten, run.ListBeatenHomes());
         // Nothing that was once dug or opened is forgotten.
         Memory.SetTiles(areaFileName, Dug, [.. Memory.GetTiles(areaFileName, Dug).Union(run.Area.ListDug())]);
         Memory.SetTiles(areaFileName, Opened, [.. Memory.GetTiles(areaFileName, Opened).Union(run.Area.ListOpened())]);

@@ -10,20 +10,20 @@ namespace Shvlchck.Games.DeepSett.Drawing;
 internal sealed class FigurePicture : IDisposable
 {
     private readonly AnimationPicture picture;
-    private readonly ShapePicture shadow;
+    private readonly ShapePicture? shadow;
 
     /// <summary>The same pictures in one color, for somebody who was just hit.</summary>
     private readonly SpriteSheet? hitSheet;
 
     /// <param name="animations">The animations.</param>
-    /// <param name="shadowLook">The shadow.</param>
+    /// <param name="shadowLook">The shadow, or null for something that lies on the ground or floats close to it.</param>
     /// <param name="hitColor">The color after a hit, or null for somebody whom nobody can hit.</param>
     /// <param name="pixelsPerTile">How many pixels a tile is wide and high.</param>
     /// <param name="graphics">The graphics card.</param>
-    public FigurePicture(AnimationSheet animations, ShapesLook shadowLook, Color? hitColor, int pixelsPerTile, GraphicsDevice graphics)
+    public FigurePicture(AnimationSheet animations, ShapesLook? shadowLook, Color? hitColor, int pixelsPerTile, GraphicsDevice graphics)
     {
         picture = new AnimationPicture(animations, graphics);
-        shadow = new ShapePicture(shadowLook, pixelsPerTile, graphics);
+        shadow = shadowLook is null ? null : new ShapePicture(shadowLook, pixelsPerTile, graphics);
 
         if (hitColor is Color color)
         {
@@ -38,18 +38,26 @@ internal sealed class FigurePicture : IDisposable
     /// <param name="layer">What it covers. See <see cref="DrawLayer"/>.</param>
     /// <param name="opacity">How much it covers what is behind it, from 0 to 1.</param>
     /// <param name="isJustHit">Whether it shows in the color after a hit.</param>
+    /// <param name="tint">What its colors are multiplied by, or null for nothing.</param>
     public void Draw(
-        Frame frame, int cell, Vector2 ground, float height = 0f, int layer = DrawLayer.Standing, float opacity = 1f, bool isJustHit = false)
+        Frame frame,
+        int cell,
+        Vector2 ground,
+        float height = 0f,
+        int layer = DrawLayer.Standing,
+        float opacity = 1f,
+        bool isJustHit = false,
+        Color? tint = null)
     {
-        shadow.Draw(frame, ground, opacity: opacity);
-        Sprite sprite = picture.CreateSprite(cell, ground + new Vector2(0f, height)) with { Layer = layer, Tint = Color.White with { Alpha = opacity } };
+        shadow?.Draw(frame, ground, opacity: opacity);
+        Sprite sprite = picture.CreateSprite(cell, ground + new Vector2(0f, height)) with { Layer = layer, Tint = (tint ?? Color.White) with { Alpha = opacity } };
         frame.Draw(isJustHit && hitSheet is not null ? sprite with { Sheet = hitSheet } : sprite);
     }
 
     public void Dispose()
     {
         picture.Dispose();
-        shadow.Dispose();
+        shadow?.Dispose();
         hitSheet?.Texture.Dispose();
     }
 

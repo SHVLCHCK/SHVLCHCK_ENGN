@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 41 are done, and step 42 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs and fights in a village, a forest and a burrow in pixel art, talks to villagers, and finds things that two small quests ask for, and the game can be saved and continued. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 42 are done, and step 43 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its hero already runs and fights in a village, a forest and a burrow in pixel art, talks to villagers, and finds things that two small quests ask for, and the game can be saved and continued. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
 
 | CONTENTS |
 |---|
@@ -1706,9 +1706,49 @@ The inventory opens with `I` or the back button of the gamepad, and everything s
 - `tests/Shvlchck.DeepSett.Tests/Recordings/data` has its own empty `items.json` and `quests.json`.
 - `TestQuestTests` walks through both quests of the real game. Step 43 has to change it with the adventure.
 
+### What step 42 settled
+
+Step 42 built the boss, on 2026-12-26. [The manual](../../games/DeepSett/docs/manual.md#the-giant-honey-badger) says how to fight it and which values change it. Claude chose everything below that the prompt of the step did not ask for.
+
+**How the fight works**
+
+- **It fights in its den,** the largest rectangle of free tiles around its mark, and never leaves it. Its box of 2 x 1.25 tiles is too large for `WayFinder`, and this way it needs none.
+- **It uses no random numbers.** Each stage has a list of attacks that repeats, so a player can learn them.
+- **A hole holds it for about three seconds, and soft ground alone for 1.3.** So a player who never thinks of digging still wins, but needs about four times as long.
+- **When it breaks free, the hole fills in** and can be dug again. A hole in which something was buried stays a hole.
+- **Breaking free is an attack too,** with a warning of 1.1 seconds. At first it warned as shortly as the burst of the mound, and the automatic player was hurt almost every time, because it stood right beside it.
+- **She can dig during this fight.** Talking, opening and resting have to wait.
+- **The clouds** hurt only after they have grown for a second, stay for six more, and are at most three.
+- **When she is beaten, the fight begins again** from the first stage.
+
+**That it can always be won**
+
+- Every state ends by itself, every stage has a charge, soft ground is never used up, and clouds go away. The game refuses to start when the values or the den break one of these rules.
+- The tests play 40 fights with random keys for up to a minute and a half, and then a player who knows how wins each of them.
+- **The automatic player** sees everything a quarter of a second late. It wins in about 70 seconds without being hurt when it digs, and in about five minutes when it never does.
+
+**How it is drawn**
+
+- The art program draws it from 16 sides like the other animals, with 11 movements. A white copy for the flash of a hit would need as much memory again, so a tint does it.
+- Its warning sign always stays inside the picture, also when the badger does not.
+
+**Where it is not perfect yet**
+
+- Only F9 and F10 lead to the den, and there are no sounds.
+- Going there takes about 0.6 seconds, because its picture is so large.
+- Whether the fight is fair and fun for a person is not known yet.
+
+**What later steps have to know**
+
+- **The den** is `areas/badger-den.json`, in the list before the test area. It has no exits, no campfire and no places yet. She starts in the opening at its lower edge.
+- **The end of the fight** sets the fact `badger-driven-off`, which quests and conversations can ask for. The tile of the badger is saved with the beaten enemies, so it stays away.
+- **The game saves only on entering an area and at a campfire.** Whoever quits right after the fight has to fight again, unless step 43 saves there.
+- **For sounds and music,** `FightEvents` has a kind for everything the badger does, from `BadgerNoticed` to `BadgerDrivenOff`, and `Badger.IsFighting` says whether the fight goes on.
+- `tests/Shvlchck.DeepSett.Tests/Fighting/BadgerPlayer.cs` is the automatic player, and `BadgerInGameTests.WriteKeys` turns what it chooses into keys of a script.
+
 ## The honey badger RPG
 
-The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are [connected](#what-step-39-settled) since step 39. Since step 40 she [talks](#what-step-40-settled) to the villagers, and since step 41 she [carries things and follows quests](#what-step-41-settled).
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are [connected](#what-step-39-settled) since step 39. Since step 40 she [talks](#what-step-40-settled) to the villagers, and since step 41 she [carries things and follows quests](#what-step-41-settled). Since step 42 she can [fight the giant honey badger](#what-step-42-settled).
 
 **Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
 
@@ -2062,9 +2102,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [38b. Make games outside the engine's folder](#step-38b-make-games-outside-the-engines-folder) | Done | A game in a folder of its own that uses the engine | Opus 5.6 | high | |
 | [39. Travel and save](#step-39-travel-and-save) | Done | Several areas, and a game you can continue | Opus 5.6 | high | Nez, ldtk |
 | [40. Talk](#step-40-talk) | Done | Conversations with choices | Opus 5.6 | high | YarnSpinner |
-| [41. Carry items and quests](#step-41-carry-items-and-quests) | Next | Item list, quest page, digging things up | Sonnet 5.6 | high | Gum, Myra |
-| [42. Fight the badger](#step-42-fight-the-badger) | Waiting | The boss | Opus 5.6 | high | |
-| [43. Build the adventure](#step-43-build-the-adventure) | Waiting | The whole game, start to end | Sonnet 5.6 | high | |
+| [41. Carry items and quests](#step-41-carry-items-and-quests) | Done | Item list, quest page, digging things up | Sonnet 5.6 | high | Gum, Myra |
+| [42. Fight the badger](#step-42-fight-the-badger) | Done | The boss | Opus 5.6 | high | |
+| [43. Build the adventure](#step-43-build-the-adventure) | Next | The whole game, start to end | Sonnet 5.6 | high | |
 | [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | |
 | [45. Let the music follow](#step-45-let-the-music-follow) | Waiting | Music for each place and fight | Opus 5.6 | medium | Duack |
 | [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high | |
@@ -3211,6 +3251,8 @@ Tests use an automatic player that wins, and show that the fight can never reach
 Done when csb can fight it on Windows from a development key. Ask csb whether it is fair and fun.
 ```
 
+**Result:** done on 2026-12-26. The badger waits in a den of its own, and F10 starts the fight. An automatic player with the reactions of a person wins it, also after 40 fights that began with random keys. [What step 42 settled](#what-step-42-settled) has the decisions, and [the manual](../../games/DeepSett/docs/manual.md#the-giant-honey-badger) says how to win. It was tried without a window, and not with a gamepad or on a Mac. Whether it is fair and fun is for csb to say.
+
 ### Step 43: Build the adventure
 
 **Model:** `claude-sonnet-5-6`, because every piece works by then, and it built the levels of Spadework well · **Effort:** high, because it is the longest step, and 20 minutes of play have to fit together
@@ -3218,7 +3260,7 @@ Done when csb can fight it on Windows from a development key. Ask csb whether it
 ```text
 Do step 43 of the SHVLCHCK game engine: build the whole adventure.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "What step 40 settled", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett and has every piece in test areas. Its village, forest and burrow are already connected, its five villagers have short conversations in src/data/conversations, and two test quests use items.json, quests.json and the chests, doors and buried things of the areas. Replace the conversations and the test quests.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "What step 40 settled", "What step 41 settled", "What step 42 settled", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett and has every piece in test areas. Its village, forest and burrow are already connected, its five villagers have short conversations in src/data/conversations, and two test quests use items.json, quests.json and the chests, doors and buried things of the areas. Replace the conversations and the test quests. The fight against the badger is finished, in areas/badger-den.json, but no way leads there yet: give the den an exit, a place to arrive and a campfire before it, and save when the badger was driven off. That sets the fact badger-driven-off. Keep the key F10.
 
 Build the village, two or three forest areas, the burrow and the badger's chamber, with the story, people, conversations, both quests and the honeyguide's hints, for about 20 minutes of play. Teach each thing somewhere safe first. Write plain, warm and short lines. An automatic player in the tests finishes the game from the start, with and without the side quest.
 
@@ -3234,7 +3276,7 @@ Do step 44 of the SHVLCHCK game engine: menus, sounds and finishing touches for 
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Menus", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett.
 
-The title, continuing, new games in three slots, pause and licenses exist since step 39. Look at them again, and add settings for the volume and an ending, with Shvlchck.Menus. Make sounds with the "sounds" command for steps, swings, hits, rolls, digging, items, talking (TalkBox in src/Talking knows when words appear) and the badger, and add small effects such as dust. AreaRun.Found says when an item was found, and art/hero/motions/dig.json names the moments of digging. Texts, volumes, colors and timings are in data files.
+The title, continuing, new games in three slots, pause and licenses exist since step 39. Look at them again, and add settings for the volume and an ending, with Shvlchck.Menus. Make sounds with the "sounds" command for steps, swings, hits, rolls, digging, items, talking (TalkBox in src/Talking knows when words appear) and the badger (its FightEventKind names say when), and add small effects such as dust. AreaRun.Found says when an item was found, and art/hero/motions/dig.json names the moments of digging. Texts, volumes, colors and timings are in data files.
 
 Done when csb can start, play, quit, continue and finish. Tell csb which sounds to listen for.
 ```
@@ -3248,7 +3290,7 @@ Do step 45 of the SHVLCHCK game engine: music for the RPG.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The jukebox", "The honey badger RPG" and "Rules for every step". The game is games/DeepSett. Spadework already asks Shvlchck.Music for states and stingers. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Sound\Duack (src\Duack\MusicManager.cs and CrossfadeMath.cs, for the fade between songs).
 
-csb's three songs (village, forest, burrow) are Soundtrack Editor projects. Ask which they are, and ask before they go into the public repository. Build in the engine a short fade from one song to the next. A data file says which song plays where, which state means calm, fight and badger, and which stinger plays for an item, a finished quest and a hit. Change state only when it changes, and wait a little before going back to calm. The rules never depend on the music.
+csb's three songs (village, forest, burrow) are Soundtrack Editor projects. Ask which they are, and ask before they go into the public repository. Build in the engine a short fade from one song to the next. A data file says which song plays where, which state means calm, fight and badger (Badger.IsFighting says when), and which stinger plays for an item, a finished quest and a hit. Change state only when it changes, and wait a little before going back to calm. The rules never depend on the music.
 
 Done when tests show which songs, states and stingers a recorded game asks for, and csb can hear it on Windows.
 ```

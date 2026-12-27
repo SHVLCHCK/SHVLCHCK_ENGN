@@ -36,6 +36,13 @@ internal static class FightReport
             group.Add("direction", spit.Direction);
             group.Add("fromEnemy", spit.Toad);
         });
+        AddBadger(state, run);
+        state.AddList("clouds", run.Clouds.All, (group, cloud) =>
+        {
+            group.Add("place", cloud.Place);
+            group.Add("canHurt", run.Clouds.GetGrowth(cloud) >= 1f);
+            group.Add("timeLeft", run.Clouds.GetTimeLeft(cloud));
+        });
         state.AddList("events", run.Events.Current, AddEvent);
         state.AddList("recentEvents", run.Events.Recent, AddEvent);
         state.Add("step", run.Events.StepCount);
@@ -81,6 +88,29 @@ internal static class FightReport
         }
     }
 
+    private static void AddBadger(GameState state, AreaRun run)
+    {
+        if (run.Badger is not Badger badger)
+        {
+            return;
+        }
+
+        GameState group = state.AddGroup("badger");
+        group.Add("feet", badger.Feet);
+        group.Add("distance", Ground.GetLength(badger.Box.Middle - run.Hero.Box.Middle));
+        group.Add("state", badger.State);
+        group.Add("stage", badger.StageIndex + 1);
+        group.Add("hitsLeftInStage", badger.HitsLeft);
+        group.Add("aim", badger.Aim);
+        group.Add("canBeHurt", badger.CanBeHurt);
+        group.Add("isInReachOfSwing", run.Hero.SwingArea.FindHit(badger.Box) is not null);
+
+        if (badger.StepsUntilAttack is int steps)
+        {
+            group.Add("stepsUntilAttack", steps);
+        }
+    }
+
     private static void AddEvent(GameState state, FightEvent fightEvent)
     {
         state.Add("kind", fightEvent.Kind);
@@ -97,7 +127,7 @@ internal static class FightReport
     private static void AddSurroundings(GameState state, AreaRun run)
     {
         GameState surroundings = state.AddGroup("surroundings");
-        surroundings.Add("legend", "@ her box, r rat, b boar, t toad, * spit, # wall or another high thing, ~ water, . free, blank outside the area");
+        surroundings.Add("legend", "@ her box, r rat, b boar, t toad, B the giant honey badger, m its mound, % stink cloud, * spit, # wall or another high thing, ~ water, o hole, , soft ground, . free, blank outside the area");
         surroundings.AddList("rows", DrawSurroundings(run), (group, row) => group.Add("tiles", row));
     }
 
@@ -118,9 +148,18 @@ internal static class FightReport
             };
         }
 
+        if (run.Badger is { IsDrivenOff: false } badger && FindTile(badger.Box.Middle) == (column, row))
+        {
+            return badger.IsUnderground ? 'm' : 'B';
+        }
+
+        Vector2 middle = new(column + 0.5f, row + 0.5f);
         return run.Spits.All.Any(spit => FindTile(spit.Place) == (column, row)) ? '*'
+            : run.Clouds.All.Any(cloud => Ground.GetLength(cloud.Place - middle) < run.Clouds.Tiles) ? '%'
             : run.Area.IsHigh(column, row) ? '#'
             : run.Area.Map.GetShape(column, row) == TileShape.Solid ? '~'
+            : run.Area.IsHole(column, row) ? 'o'
+            : run.Area.IsSoftGround(column, row) ? ','
             : '.';
     }
 

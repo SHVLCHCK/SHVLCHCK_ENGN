@@ -4,7 +4,7 @@
 
 </div>
 
-The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. She can talk to five villagers, open chests and gates, dig up things and follow two small quests. The game saves by itself and can be continued. There is no real story yet, and there are no sounds.
+The start of a role-playing game that is seen from above. So far a woman runs through a village, a forest and a burrow and fights rats, boars and toads with her shovel. She can talk to five villagers, open chests and gates, dig up things and follow two small quests. The game saves by itself and can be continued. The fight against [the giant honey badger](#the-giant-honey-badger) can be tried with F10. There is no real story yet, and there are no sounds.
 
 [The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says what the game will be.
 
@@ -37,9 +37,10 @@ dotnet run --project games/DeepSett/src
 | Show the boxes and the ground that a swing hits, and hide them again | F6 | |
 | Show all movements of the hero, and go back | F7 | |
 | Start the area again, with all hits and all enemies | F8 | |
-| Go to the start of the next area: village, forest, burrow, test area | F9 | |
+| Go to the start of the next area: village, forest, burrow, badger's den, test area | F9 | |
+| Go to the giant honey badger, with all of its strength | F10 | |
 
-The game also pauses when you switch to another window. F5 to F9 are for making the game and do nothing in an exported one.
+The game also pauses when you switch to another window. F5 to F10 are for making the game and do nothing in an exported one.
 
 ## Fighting
 
@@ -59,6 +60,47 @@ No enemy hurts her just by touching her. Each one shows a yellow sign first, and
 | Toad, blue | Keeps away, swells up and spits, also over water. Two swings beat it | Sweep the spit away with the shovel, or roll through it. Then run at the toad |
 
 At most two of them attack at the same time. They find their way around walls, and give up when she is far away. When all are beaten, the game says so. Whoever is beaten stays beaten, also when she comes back later.
+
+## The giant honey badger
+
+Start a game and press F10. She stands at the lower edge of the badger's den, and the fight begins when she walks up to it. No way in the game leads there yet. Press F10 again to begin anew.
+
+**Its skin is too thick for the shovel.** Every blow bounces off while it is on its feet. It can only be hurt while it is stuck, and three white dots above it show that:
+
+1. **Dig a hole** in one of the five patches of soft ground, with E or the top button of a gamepad. She can dig during the whole fight.
+2. **Stand behind the hole,** so that it is between her and the badger.
+3. **Wait for the yellow sign.** The badger aims at her, and stops aiming shortly before it runs. Step aside or roll when it comes.
+4. **Hit it** while it is stuck.
+5. **Run away from it** when the yellow sign shows again. It bursts out and hurts everybody close to it.
+
+The hole is gone then, but she can dig there again. Soft ground without a hole holds the badger too, but less than half as long, which is enough for one or two blows. A charge must be at least one and a half tiles long before anything catches it.
+
+| What it does | What warns of it | What helps |
+|---|---|---|
+| Charges in a straight line | It bares its teeth and paws the ground, with a yellow sign | Step aside late, or roll |
+| Digs in, follows her below the ground and bursts up | A moving mound. It stops and shakes, with a yellow sign | Run away from the mound. It is slower than she is |
+| Bursts out of the hole | It heaves itself up, with a yellow sign | Stop hitting and run |
+| Leaves a stink cloud where it digs in, only in the last stage | The cloud is thin for a second and hurts only when it is dense | Stay out of it. It is gone after about seven seconds, and there are never more than three |
+
+The bar at the lower edge has one part for each of the three stages. In each stage the badger is a little faster and warns a little shorter, and always attacks in the same order. After the last blow it gives up, digs in and is gone for good. When she is beaten, the fight begins again from the first stage.
+
+**The fight can always be won.** No soft ground is ever used up, clouds go away, and every stage has a charge.
+
+### Change the fight
+
+Everything is in [`badger.json`](../src/data/badger.json). Save the file, press F5, and then F10. These values change how hard it is the most:
+
+| Value | What it changes | Now |
+|---|---|---|
+| `secondsStuckInHole` in each stage | How many blows she can land each time. The most important one | 3, 2.8 and 2.6 |
+| `hits` in each stage | How many blows end the stage, so how long the fight is | 8, 10 and 12 |
+| `secondsOfChargeWarning` in each stage | How much time there is to get behind the hole | 1.1, 0.95 and 0.8 |
+| `charge.secondsWithoutAiming` | How early it stops aiming. More makes stepping aside easier | 0.35 |
+| `stuck.secondsToBreakFree` | How much time there is to run away from it | 1.1 |
+| `stuck.holeCatchesWithinTiles` | How exactly it must run over the hole. More is easier | 1.1 |
+| `secondsBetweenAttacks` in each stage | How much time there is to dig | 1.8, 1.5 and 1.3 |
+
+How many hits she can take is `mostHits` in [`fight.json`](../src/data/fight.json). The signs, the bar and the words are in [`look.json`](../src/data/look.json), and the den is [`badger-den.json`](../src/data/areas/badger-den.json). The badger fights on the largest rectangle of free tiles around its mark `badger`, which must have at least 14 x 8 tiles and 6 tiles of soft ground. The game says before it starts when a value would make the fight impossible to win.
 
 ## Talking
 
@@ -143,6 +185,7 @@ The game begins in the village. The path at its right edge leads to the forest. 
 | Village | Houses, a well, beehives, fences, a pond and two fields. A beekeeper, a baker, a smith, a child and a grandmother turn to her when she comes near, and she can [talk](#talking) to them. The smith stands left of the house with the blue roof, the baker right of it, and the beekeeper at the beehives on the right. No enemies |
 | Forest | Old and young trees, a pond, cliffs, logs and mushrooms, with rats, boars and toads |
 | Burrow | Dark earth, pillars, roots, bones and glowing mushrooms, with more enemies closer together |
+| Badger's den | One large cave with five patches of soft ground, where [the giant honey badger](#the-giant-honey-badger) waits. Only F9 and F10 lead there so far |
 | Test area | The first area, for trying out how she walks and fights |
 
 A small honeyguide sits in each of the first three. When she comes near, it flies up and circles.
@@ -158,7 +201,7 @@ A small honeyguide sits in each of the first three. When she comes near, it flie
 
 ## The test area
 
-Press F9 three times to get there. She starts below a ruin, away from all enemies. Two rats live in the ruin, one at the lower left and one between the posts. The boars are at the trees, right of the start and at the bottom right, and the toads at the pond. These places are worth a try:
+Press F9 four times to get there. She starts below a ruin, away from all enemies. Two rats live in the ruin, one at the lower left and one between the posts. The boars are at the trees, right of the start and at the bottom right, and the toads at the pond. These places are worth a try:
 
 - **The door of the ruin,** exactly one tile wide. Walk at it a little to the left or right of its middle, and she slips in.
 - **The stairs of walls** on the right. Hold two arrow keys and slide along them.
@@ -216,7 +259,7 @@ The numbers are in [`src/data/walk.json`](../src/data/walk.json). Change one whi
 | `leanToTurn` | How clearly a stick must point to another side before she looks there | 1 to 1.5 |
 | `box` | The size of the box at her feet, in tiles | F6 shows it |
 
-To see what the large badger will need, make the box 2.5 tiles wide and 1.5 high. When there is no room for the new box where she stands, she goes back to the start.
+When there is no room for the new box where she stands, she goes back to the start.
 
 The camera is in [`camera.json`](../src/data/camera.json). `secondsBehind` and `secondsBehindInHeight` say how long it takes to catch up with her. Shadows, signs, hearts and texts are in [`look.json`](../src/data/look.json).
 
@@ -340,7 +383,7 @@ The same program draws everything else from these text files:
 | [`art/world/grounds.json`](../art/world/grounds.json) | The patterns of the ground, how uneven their edges are, and which ones belong to which place |
 | [`art/world/things.json`](../art/world/things.json) | Houses, trees and all other things, each made of layers |
 | [`art/figures/colors.json`](../art/figures/colors.json) | The colors of the animals and the villagers |
-| `art/figures/rat.json` and the others | One animal or villager each: its parts and all its movements |
+| `art/figures/rat.json` and the others | One animal or villager each: its parts and all its movements. The badger, its mound and its cloud are there too |
 
 Run the program after a change, as above, and press F5.
 
@@ -369,4 +412,4 @@ Run the program after a change, as above, and press F5.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled) [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled) and [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled).
+The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled) and [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled).

@@ -19,6 +19,8 @@ internal static class Arena
         ['r'] = (TileShape.Empty, "rat"),
         ['b'] = (TileShape.Empty, "boar"),
         ['t'] = (TileShape.Empty, "toad"),
+        [','] = (TileShape.Empty, "soft-ground"),
+        ['D'] = (TileShape.Empty, "badger"),
     };
 
     /// <param name="rows">The rows from the top to the bottom. Outside of them everything is solid.</param>

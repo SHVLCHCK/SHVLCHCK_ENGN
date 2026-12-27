@@ -87,7 +87,7 @@
       }
     },
     "map": {
-      "description": "The tiles of the area. Use only the shapes 'empty', where she can walk, and 'solid', where she cannot. The mark 'start' is where she stands at first, and the map needs exactly one. The marks 'rat', 'boar' and 'toad' are where enemies live, and 'honeyguide' is where the bird sits. At a 'campfire' she can rest. The names in 'exits', 'places', 'buried', 'chests' and 'doors' are marks too. An 'earth-heap' is in the way until she digs it away. All other marks are names of grounds from world/grounds.json, of things from world/things.json or of villagers from look.json. A thing that covers several tiles has its mark on the lower left one, and the others have the mark 'covered'. A solid tile without a mark is a wall.",
+      "description": "The tiles of the area. Use only the shapes 'empty', where she can walk, and 'solid', where she cannot. The mark 'start' is where she stands at first, and the map needs exactly one. The marks 'rat', 'boar' and 'toad' are where enemies live, 'badger' is where the giant honey badger waits, on open ground with soft ground in it, and 'honeyguide' is where the bird sits. At a 'campfire' she can rest. The names in 'exits', 'places', 'buried', 'chests' and 'doors' are marks too. An 'earth-heap' is in the way until she digs it away. All other marks are names of grounds from world/grounds.json, of things from world/things.json or of villagers from look.json. A thing that covers several tiles has its mark on the lower left one, and the others have the mark 'covered'. A solid tile without a mark is a wall.",
       "type": "object",
       "properties": {
         "legend": {

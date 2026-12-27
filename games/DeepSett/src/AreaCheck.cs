@@ -1,4 +1,5 @@
 using Shvlchck.Core;
+using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.TileMaps;
 
@@ -41,6 +42,7 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
             .. FindWrongExits(place),
             .. FindWrongPlaces(place),
             .. FindWrongFinds(place),
+            .. FindWrongDen(),
         ];
     }
 
@@ -56,14 +58,14 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
             .DistinctBy(mark => mark.Name)
             .Select(mark => $"{mark.Place}: No picture is known for the mark '{mark.Name}'. Correct it in the legend. The grounds of the place "
                 + $"'{file.Place}' are {ListNames(place.Marks.Keys)}. The things are in {ThingsFile.FileName}, the villagers are "
-                + $"{ListNames(pictures.Villagers)}, and the animals are {ListNames([.. AreaMark.Enemies.Keys, AreaMark.Honeyguide])}. "
+                + $"{ListNames(pictures.Villagers)}, and the animals are {ListNames([.. AreaMark.Enemies.Keys, AreaMark.Badger, AreaMark.Honeyguide])}. "
                 + "A way to another area needs an entry in 'exits', and a place to arrive at one in 'places'.");
     }
 
     /// <summary>Lists all marks that already mean something, but the things.</summary>
     private IEnumerable<string> ListMarksWithMeaning(PlacePictures place)
     {
-        return [AreaMark.Start, AreaMark.Covered, AreaMark.Honeyguide, .. AreaMark.Enemies.Keys, .. place.Marks.Keys, .. pictures.Villagers];
+        return [AreaMark.Start, AreaMark.Covered, AreaMark.Honeyguide, AreaMark.Badger, .. AreaMark.Enemies.Keys, .. place.Marks.Keys, .. pictures.Villagers];
     }
 
     /// <summary>A slope or a ledge would stop her at places that nobody can see from above.</summary>
@@ -107,6 +109,7 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
         {
             AreaMark.Start => (TileShape.Empty, "where the hero starts"),
             AreaMark.Honeyguide => (TileShape.Empty, "where a bird sits"),
+            AreaMark.Badger => (TileShape.Empty, "where the giant honey badger waits"),
             AreaMark.Water => (TileShape.Solid, "water"),
             AreaMark.Covered => (TileShape.Solid, "a part of a thing"),
             _ when place.Marks.ContainsKey(mark) => (TileShape.Empty, "ground to walk on"),
@@ -233,6 +236,43 @@ internal sealed class AreaCheck(AreaFile file, byte[] contents, TileMap map, Are
                 }
             }
         }
+    }
+
+    /// <summary>The badger needs open ground, and enough soft ground to get stuck in. Without it nobody could win.</summary>
+    private IEnumerable<string> FindWrongDen()
+    {
+        TileMark[] badgers = [.. map.Marks.Where(mark => mark.Name == AreaMark.Badger)];
+
+        if (badgers.Length == 0)
+        {
+            yield break;
+        }
+
+        if (badgers.Length > 1)
+        {
+            yield return $"The map has {badgers.Length} tiles with the mark '{AreaMark.Badger}', but there is only one giant honey badger.";
+        }
+
+        BadgerDen den = BadgerDen.Find(map, (badgers[0].Column, badgers[0].Row));
+
+        if (den.Columns < BadgerDen.LeastColumns || den.Rows < BadgerDen.LeastRows)
+        {
+            yield return $"{badgers[0].Place}: The largest rectangle of free tiles around the badger has {den.Columns} x {den.Rows} tiles, but it needs at "
+                + $"least {BadgerDen.LeastColumns} x {BadgerDen.LeastRows} to fight there. Make more room.";
+        }
+
+        int softTiles = map.Marks.Count(mark => IsSoftGround(mark.Name) && den.Contains(mark.Column, mark.Row));
+
+        if (softTiles < BadgerDen.LeastSoftTiles)
+        {
+            yield return $"{badgers[0].Place}: The open ground around the badger has {softTiles} tiles of soft ground, but it needs at least "
+                + $"{BadgerDen.LeastSoftTiles}. The badger can only be hurt while it is stuck there. Add tiles with the mark '{AreaMark.SoftGround}'.";
+        }
+    }
+
+    private bool IsSoftGround(string mark)
+    {
+        return mark == AreaMark.SoftGround || file.Buried?.ContainsKey(mark) == true;
     }
 
     private static string ListNames(IEnumerable<string> names)

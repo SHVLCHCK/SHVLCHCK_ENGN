@@ -168,9 +168,18 @@ internal sealed class DeepSettGame : Game
         {
             texts.DrawLines(frame, files.Look.Texts.CanRest);
         }
+        else if (Run.Badger?.IsFighting == true)
+        {
+            // A panel would hide the badger when it comes from above. Its notices say what to do.
+            return;
+        }
         else if (Run.CanDig is not null)
         {
             texts.DrawLines(frame, files.Look.Texts.CanDig);
+        }
+        else if (Run.Badger?.IsDrivenOff == true)
+        {
+            texts.DrawLines(frame, files.Look.Texts.BadgerDrivenOff);
         }
         else if (Run.AreAllBeaten)
         {
@@ -190,12 +199,11 @@ internal sealed class DeepSettGame : Game
         Camera view = camera.GetCamera(blend, frame.ScreenSize);
         frame.UseCamera(view);
         frame.Clear(files.Look.Outside);
-        TileRange visible = AreaPainter.FindVisibleTiles(frame, view);
-        loaded.Area.Draw(frame, visible, Run, Animator, AreaAnimator, blend);
+        loaded.Area.Draw(frame, view, Run, Animator, AreaAnimator, blend);
 
         if (areBoxesShown)
         {
-            loaded.Boxes.Draw(frame, visible, Run, blend);
+            loaded.Boxes.Draw(frame, AreaPainter.FindVisibleTiles(frame, view), Run, blend);
         }
 
         DrawCoverOfJourney(frame, loaded.Rectangles);
@@ -222,6 +230,11 @@ internal sealed class DeepSettGame : Game
             }
 
             loaded.Hits.Draw(frame, Hero);
+
+            if (Run.Badger is { IsFighting: true } badger)
+            {
+                loaded.BadgerBar.Draw(frame, badger);
+            }
         }
     }
 
@@ -369,6 +382,8 @@ internal sealed class DeepSettGame : Game
             ShowNotice(files.Look.Texts.Locked);
         }
 
+        FollowBadger();
+
         if (Run.TalksTo is VillagerPlace villager)
         {
             talk = BeginTalk(villager);
@@ -381,6 +396,31 @@ internal sealed class DeepSettGame : Game
         Animator.Step(Hero.Walker, Hero.Moment);
         AreaAnimator.Step(Run);
         camera.Follow(Hero.Feet, screen);
+    }
+
+    /// <summary>Tells the player how to hurt the badger, and remembers when it is driven off.</summary>
+    private void FollowBadger()
+    {
+        IReadOnlyList<FightEvent> events = Run.Events.Current;
+
+        for (int index = 0; index < events.Count; index++)
+        {
+            switch (events[index].Kind)
+            {
+                case FightEventKind.BadgerNoticed:
+                    ShowNotice(files.Look.Texts.BadgerNotices, files.Look.Texts.BadgerNoticeSeconds);
+                    break;
+
+                // While the first notice shows, it says the same and more. Whoever has hurt it knows how.
+                case FightEventKind.BlowBouncedOff when Notice is null && Run.Badger?.StepsSinceHit is null:
+                    ShowNotice(files.Look.Texts.BlowBouncesOff, files.Look.Texts.BadgerNoticeSeconds);
+                    break;
+
+                case FightEventKind.BadgerDrivenOff:
+                    Playthrough?.Memory.AddFact(Playthrough.BadgerDrivenOff);
+                    break;
+            }
+        }
     }
 
     private TalkBox BeginTalk(VillagerPlace villager)
@@ -599,7 +639,12 @@ internal sealed class DeepSettGame : Game
 
         if (input.WasPressed("next-area"))
         {
-            GoToNextArea();
+            GoToStartOf(files.NextAreaFileName);
+        }
+
+        if (input.WasPressed("fight-badger") && files.BadgerAreaFileName is string den)
+        {
+            GoToStartOf(den);
         }
     }
 
@@ -691,10 +736,10 @@ internal sealed class DeepSettGame : Game
         return beginning with { DugTiles = Run.Area.ListDug(), OpenedTiles = Run.Area.ListOpened(), ExtraHits = Hero.ExtraHits };
     }
 
-    /// <summary>Goes to the area that comes next in the list, to look at it.</summary>
-    private void GoToNextArea()
+    /// <summary>Goes to the start of an area, where everything is as it is at first, for whoever makes the game.</summary>
+    private void GoToStartOf(string areaFileName)
     {
-        UseFiles(files.NextAreaFileName, () =>
+        UseFiles(areaFileName, () =>
         {
             journey = null;
             StartRun();
@@ -747,7 +792,12 @@ internal sealed class DeepSettGame : Game
 
     private void ShowNotice(string text)
     {
-        Notice = new Notice(text, IsMistake: false, (int)MathF.Ceiling(files.Look.Texts.NoticeSeconds * stepsPerSecond));
+        ShowNotice(text, files.Look.Texts.NoticeSeconds);
+    }
+
+    private void ShowNotice(string text, float seconds)
+    {
+        Notice = new Notice(text, IsMistake: false, (int)MathF.Ceiling(seconds * stepsPerSecond));
     }
 
     /// <summary>Puts the hero into the area.</summary>
@@ -795,10 +845,11 @@ internal sealed class DeepSettGame : Game
         PlainRectangles rectangles = new(loaded.PlainSquare);
 
         return new Painters(
-            new AreaPainter(data, from, fighters, pixelsPerTile, loaded.Graphics),
+            new AreaPainter(data, from, fighters, new StepTimes(stepsPerSecond), pixelsPerTile, loaded.Graphics),
             hero,
             fighters,
             new HitsPainter(from.Look.Fight.Hits, from.Look.View, pixelsPerTile, loaded.Graphics),
+            new BadgerBarPainter(from.Look.Badger.Bar, from.Look.View, rectangles),
             rectangles,
             new BoxPainter(from.Look.Boxes, from.Rules, pixelsPerTile, rectangles),
             new AnimationScreenPainter(from.Look.AnimationScreen, from.Look.View, hero, loaded.PlainSquare),
@@ -841,6 +892,7 @@ internal sealed class DeepSettGame : Game
         HeroPicture Hero,
         FighterPainter Fighters,
         HitsPainter Hits,
+        BadgerBarPainter BadgerBar,
         PlainRectangles Rectangles,
         BoxPainter Boxes,
         AnimationScreenPainter AnimationScreen,

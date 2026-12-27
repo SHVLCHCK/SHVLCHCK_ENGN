@@ -24,6 +24,9 @@ internal static class AreaMark
     /// <summary>Where the honeyguide sits.</summary>
     public const string Honeyguide = "honeyguide";
 
+    /// <summary>Where the giant honey badger waits. It fights on the open ground around this tile.</summary>
+    public const string Badger = "badger";
+
     /// <summary>A thing beside which she can rest.</summary>
     public const string Campfire = "campfire";
 

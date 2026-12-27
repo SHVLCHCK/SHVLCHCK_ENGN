@@ -24,6 +24,7 @@
     "show-animations": ["keyF7"],
     "start-again": ["keyF8"],
     "next-area": ["keyF9"],
+    "fight-badger": ["keyF10"],
     "next-frame": ["keyPeriod"],
     "previous-frame": ["keyComma"],
     "pause-animation": ["keySpace"],

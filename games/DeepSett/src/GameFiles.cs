@@ -25,6 +25,7 @@ internal sealed record GameFiles(
     string FirstAreaFileName,
     string AreaFileName,
     string NextAreaFileName,
+    string? BadgerAreaFileName,
     Area Area,
     HeroFile Hero,
     HeroAnimations HeroAnimations,
@@ -60,6 +61,7 @@ internal sealed record GameFiles(
             EnemiesFile.Read(data),
             data.Read(FindingRules.FileName, FindingRules.Format))
         {
+            Badger = BadgerRules.Read(data),
             RestsWithinTiles = travel.RestsWithinTiles,
             TalksWithinTiles = talk.StartsWithinTiles,
         };
@@ -78,10 +80,16 @@ internal sealed record GameFiles(
             areaFiles[0],
             areaFiles[areaIndex],
             areaFiles[(areaIndex + 1) % areaFiles.Count],
+            areaFiles.Distinct().Zip(allAreas).FirstOrDefault(entry => HasBadger(entry.Second)).First,
             area,
             hero,
             HeroAnimations.Load(data, hero),
             FigureFiles.Load(data, look, area.Map.Marks.Select(mark => mark.Name).ToHashSet()));
+    }
+
+    private static bool HasBadger(AreaFile area)
+    {
+        return area.Map.Legend.Values.Any(tile => tile.Mark == AreaMark.Badger);
     }
 
     /// <summary>Everything that the items, the doors and the quests need must be there somewhere, or a player would be stuck.</summary>

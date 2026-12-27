@@ -35,8 +35,9 @@ public sealed class WholeFightTests
             }
         });
 
-        // Otherwise the fights would not have tried everything out. There is no campfire to rest at.
-        Assert.All(Enum.GetValues<FightEventKind>().Except([FightEventKind.Rested]), kind => Assert.True(happened.GetValueOrDefault(kind) >= 5, $"{kind} happened hardly ever."));
+        // Otherwise the fights would not have tried everything out. There is no campfire to rest at, and the badger has its own tests.
+        IEnumerable<FightEventKind> possible = Enum.GetValues<FightEventKind>().Except([FightEventKind.Rested, .. BadgerFightTests.KindsOfBadger]);
+        Assert.All(possible, kind => Assert.True(happened.GetValueOrDefault(kind) >= 5, $"{kind} happened hardly ever."));
     }
 
     /// <summary>Whatever happens, nothing hurts her that did not warn long enough before.</summary>

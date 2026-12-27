@@ -9,6 +9,7 @@ namespace Shvlchck.Games.DeepSett.Files;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(AreaFile))]
 [JsonSerializable(typeof(AreasFile))]
+[JsonSerializable(typeof(BadgerRules))]
 [JsonSerializable(typeof(EnemyRules))]
 [JsonSerializable(typeof(FightRules))]
 [JsonSerializable(typeof(FindingRules))]

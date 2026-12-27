@@ -49,6 +49,10 @@ internal sealed class Area
         Enemies = [.. map.Marks
             .Where(mark => AreaMark.Enemies.ContainsKey(mark.Name))
             .Select(mark => new EnemyHome(AreaMark.Enemies[mark.Name], (mark.Column, mark.Row)))];
+        BadgerHome = map.Marks
+            .Where(mark => mark.Name == AreaMark.Badger)
+            .Select(mark => ((int Column, int Row)?)(mark.Column, mark.Row))
+            .FirstOrDefault();
         campfires = [.. map.Marks
             .Where(mark => mark.Name == AreaMark.Campfire)
             .Select(GetTile)];
@@ -65,6 +69,7 @@ internal sealed class Area
         marks = other.marks;
         campfires = other.campfires;
         Enemies = other.Enemies;
+        BadgerHome = other.BadgerHome;
         Exits = other.Exits;
         Places = other.Places;
         Villagers = other.Villagers;
@@ -85,6 +90,9 @@ internal sealed class Area
 
     /// <summary>Gets who lives where.</summary>
     public IReadOnlyList<EnemyHome> Enemies { get; }
+
+    /// <summary>Gets the tile where the giant honey badger waits, or null when this is not its den.</summary>
+    public (int Column, int Row)? BadgerHome { get; }
 
     /// <summary>Gets the ways to other areas, by the mark of their tiles.</summary>
     public IReadOnlyDictionary<string, AreaExit> Exits { get; init; } = new Dictionary<string, AreaExit>();
@@ -205,6 +213,29 @@ internal sealed class Area
 
         Map.SetShape(column, row, TileShape.Empty);
         return true;
+    }
+
+    /// <summary>Says whether a tile is soft ground, with a hole in it or without.</summary>
+    public bool IsSoftGround(int column, int row)
+    {
+        return GetMark(column, row) == AreaMark.SoftGround;
+    }
+
+    /// <summary>Says whether there is a hole that she has dug in soft ground.</summary>
+    public bool IsHole(int column, int row)
+    {
+        return IsSoftGround(column, row) && dug.Contains((column, row));
+    }
+
+    /// <summary>
+    /// Fills a hole, so that she can dig there again. A hole in which something lay stays, because nobody may find the same thing twice.
+    /// </summary>
+    public void FillHole(int column, int row)
+    {
+        if (IsHole(column, row) && !Buried.ContainsKey((column, row)))
+        {
+            dug.Remove((column, row));
+        }
     }
 
     /// <summary>Says whether there is a chest or a door in a tile that is still closed.</summary>

@@ -38,6 +38,17 @@ internal static class TestRules
         });
     }
 
+    public static RunRules ChangeBadger(this RunRules rules, Func<BadgerRules, BadgerRules> change)
+    {
+        return rules with { Badger = change(rules.Badger) };
+    }
+
+    /// <summary>Changes every stage of the fight against the badger.</summary>
+    public static RunRules ChangeStages(this RunRules rules, Func<BadgerStage, BadgerStage> change)
+    {
+        return rules.ChangeBadger(badger => badger with { Stages = [.. badger.Stages.Select(change)] });
+    }
+
     /// <summary>Makes enemies that attack as soon as they may, for tests that wait for an attack.</summary>
     public static RunRules WithoutPauses(this RunRules rules)
     {
@@ -52,6 +63,9 @@ internal static class TestRules
             data.Read(WalkFile.FileName, WalkFile.Format),
             data.Read(FightFile.FileName, FightFile.Format),
             EnemiesFile.Read(data),
-            data.Read(FindingRules.FileName, FindingRules.Format));
+            data.Read(FindingRules.FileName, FindingRules.Format))
+        {
+            Badger = BadgerRules.Read(data),
+        };
     }
 }

@@ -98,7 +98,7 @@ public sealed class WorldArtTests
         const double SmallestDistance = 0.15;
         const double DarkShare = 0.12;
 
-        foreach (string name in new[] { "hero", "rat", "boar", "toad" })
+        foreach (string name in new[] { "hero", "rat", "boar", "toad", "badger" })
         {
             using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
             Color[] pixels = [.. ArtPictures.ListPixels(Image.Load(data, $"art/{name}.png"))

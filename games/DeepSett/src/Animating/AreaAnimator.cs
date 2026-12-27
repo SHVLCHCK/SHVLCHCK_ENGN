@@ -32,12 +32,18 @@ internal sealed class AreaAnimator
         Honeyguides = [.. run.Area.Map.Marks
             .Where(mark => mark.Name == AreaMark.Honeyguide)
             .Select(mark => new HoneyguideAnimator(FindGround(mark, tilesUp: 0.5f), figures.Honeyguide!, look.Honeyguide, stepsPerSecond))];
+        Badger = run.Badger is Badger badger
+            ? new BadgerAnimator(figures.Badger!, badger, look.Badger.SecondsToTurnAround, stepsPerSecond)
+            : null;
         waterPicturesPerStep = look.WaterPicturesPerSecond / stepsPerSecond;
     }
 
     public IReadOnlyList<VillagerAnimator> Villagers { get; }
 
     public IReadOnlyList<HoneyguideAnimator> Honeyguides { get; }
+
+    /// <summary>Gets what moves the giant honey badger, or null when it is not there.</summary>
+    public BadgerAnimator? Badger { get; }
 
     /// <summary>Gets which picture of moving water shows. It counts on, so take what is left after dividing by the number of pictures.</summary>
     public int WaterPicture => (int)(steps * waterPicturesPerStep);
@@ -53,6 +59,11 @@ internal sealed class AreaAnimator
         for (int index = 0; index < run.Enemies.All.Count; index++)
         {
             Get(run.Enemies.All[index]).Step(run.Enemies.All[index]);
+        }
+
+        if (run.Badger is Badger badger)
+        {
+            Badger?.Step(badger);
         }
 
         StepBystanders(run.Hero.Feet);

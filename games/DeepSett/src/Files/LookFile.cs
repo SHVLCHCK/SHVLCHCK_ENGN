@@ -27,6 +27,9 @@ internal sealed record LookFile
     [DataValue("The enemies.")]
     public required EnemyLooks Enemies { get; init; }
 
+    [DataValue("The giant honey badger.")]
+    public required BadgerLook Badger { get; init; }
+
     [DataValue("The people who stand around.")]
     public required VillagersLook Villagers { get; init; }
 
@@ -131,6 +134,74 @@ internal sealed record EnemyLook
 
     [DataValue("How high above the feet the signs show that it warns or is dazed.", Minimum = 0, Maximum = 10)]
     public required float SignUp { get; init; }
+}
+
+/// <summary>How the giant honey badger looks.</summary>
+internal sealed record BadgerLook
+{
+    [DataValue("Its animations. The art program makes this file.", FileExtension = ".json")]
+    public required string Animations { get; init; }
+
+    [DataValue("The animations of the mound that shows while it is below the ground.", FileExtension = ".json")]
+    public required string MoundAnimations { get; init; }
+
+    [DataValue("The animations of its stink clouds.", FileExtension = ".json")]
+    public required string CloudAnimations { get; init; }
+
+    [DataValue("Its shadow on the ground, from the middle of its box.")]
+    public required ShapesLook Shadow { get; init; }
+
+    [DataValue("How long its picture takes to turn to the other side, in seconds. The badger itself already looks there.", Minimum = 0.01, Maximum = 5)]
+    public required float SecondsToTurnAround { get; init; }
+
+    [DataValue("How high above the middle of its box the signs show that it warns or is stuck.", Minimum = 0, Maximum = 10)]
+    public required float SignUp { get; init; }
+
+    [DataValue("The same above the mound.", Minimum = 0, Maximum = 10)]
+    public required float MoundSignUp { get; init; }
+
+    [DataValue("How many times larger these signs are than those of the other enemies.", Minimum = 0.5, Maximum = 5)]
+    public required float SignScale { get; init; }
+
+    [DataValue("How far from the edge of the picture they stay, so that a warning always shows, also below a notice.", Minimum = 0, Maximum = 5)]
+    public required float SignTilesFromEdge { get; init; }
+
+    [DataValue("The color that its picture is multiplied by just after the shovel hurt it. White changes nothing.")]
+    public required Color HitTint { get; init; }
+
+    [DataValue("How much a cloud covers what is behind it once it has grown, from 0 to 1.", Minimum = 0.1, Maximum = 1)]
+    public required float CloudOpacity { get; init; }
+
+    [DataValue("For how much of a cloud's time it fades away at the end, from 0 to 1.", Minimum = 0.01, Maximum = 1)]
+    public required float CloudFadeShare { get; init; }
+
+    [DataValue("The bar at the lower edge of the picture that shows how many blows it still takes, with one part for each stage.")]
+    public required BadgerBarLook Bar { get; init; }
+}
+
+/// <summary>How the bar of the badger looks.</summary>
+internal sealed record BadgerBarLook
+{
+    [DataValue("How wide it is.", Minimum = 0.5, Maximum = 20)]
+    public required float Width { get; init; }
+
+    [DataValue("How high it is.", Minimum = 0.05, Maximum = 2)]
+    public required float Height { get; init; }
+
+    [DataValue("How far it is from the lower edge of the picture.", Minimum = 0, Maximum = 10)]
+    public required float Up { get; init; }
+
+    [DataValue("How far the parts are from each other, and how far the background goes around them.", Minimum = 0, Maximum = 1)]
+    public required float Gap { get; init; }
+
+    [DataValue("The color behind the parts.")]
+    public required Color Background { get; init; }
+
+    [DataValue("The color of blows that it still takes.")]
+    public required Color Left { get; init; }
+
+    [DataValue("The color of blows that it has taken.")]
+    public required Color Lost { get; init; }
 }
 
 /// <summary>How the villagers look, and when they talk.</summary>
@@ -333,6 +404,18 @@ internal sealed record TextsLook
 
     [DataValue("The words that show when no enemy is left.")]
     public required string AllEnemiesBeaten { get; init; }
+
+    [DataValue("The notice when the giant honey badger notices her and the fight begins.")]
+    public required string BadgerNotices { get; init; }
+
+    [DataValue("The notice when a blow bounces off the badger, because it is not stuck.")]
+    public required string BlowBouncesOff { get; init; }
+
+    [DataValue("The words that show after the badger was driven off.")]
+    public required string BadgerDrivenOff { get; init; }
+
+    [DataValue("How long the notices about the badger show, in seconds.", Minimum = 0.1, Maximum = 60)]
+    public required float BadgerNoticeSeconds { get; init; }
 
     [DataValue("The words that show beside a campfire where she can rest.")]
     public required string CanRest { get; init; }

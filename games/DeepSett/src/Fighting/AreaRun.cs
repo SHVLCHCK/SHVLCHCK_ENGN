@@ -12,6 +12,9 @@ namespace Shvlchck.Games.DeepSett.Fighting;
 /// <param name="Finding">How she digs and opens things.</param>
 internal sealed record RunRules(WalkFeel Walk, FightRules Fight, EnemyRules Enemies, FindingRules Finding)
 {
+    /// <summary>Gets how the giant honey badger fights.</summary>
+    public required BadgerRules Badger { get; init; }
+
     /// <summary>Gets how far from a campfire she can rest, in tiles.</summary>
     public float RestsWithinTiles { get; init; }
 
@@ -67,6 +70,12 @@ internal sealed class AreaRun
 
     public SpitGroup Spits { get; private set; }
 
+    /// <summary>Gets the giant honey badger, or null when it does not live here or was driven off before she came.</summary>
+    public Badger? Badger { get; private set; }
+
+    /// <summary>Gets the stink clouds that the badger left.</summary>
+    public StinkClouds Clouds { get; private set; }
+
     /// <summary>Gets what happened. It goes on when the area starts again.</summary>
     public FightEvents Events { get; } = new();
 
@@ -104,12 +113,15 @@ internal sealed class AreaRun
     public bool CanRest =>
         HasTime && Area.IsCampfireNear(Hero.Box, rules.RestsWithinTiles) && CanTalkTo is null && CanOpen is null;
 
-    /// <summary>Gets the tile in which she can dig now, or null.</summary>
-    public (int Column, int Row)? CanDig => HasTime && CanTalkTo is null && CanOpen is null && !CanRest ? FindTileToDig() : null;
+    /// <summary>Gets the tile in which she can dig now, or null. She can also dig while she fights the badger, because only that wins.</summary>
+    public (int Column, int Row)? CanDig =>
+        CanDigNow && CanTalkTo is null && CanOpen is null && !CanRest ? FindTileToDig() : null;
 
-    private bool HasTime => Hero.Action == HeroAction.Walk && !Enemies.IsAnyoneAfterHero;
+    private bool CanDigNow => Hero.Action == HeroAction.Walk && !Enemies.IsAnyoneAfterHero;
 
-    /// <summary>Gets whether the last enemy is gone, and there was one when she came.</summary>
+    private bool HasTime => CanDigNow && Badger?.IsFighting != true;
+
+    /// <summary>Gets whether the last enemy is gone, and there was one when she came. The badger does not count.</summary>
     public bool AreAllBeaten => hadEnemies && Enemies.All.Count == 0;
 
     /// <summary>Plays one step.</summary>
@@ -140,9 +152,13 @@ internal sealed class AreaRun
         FinishDigging();
         bool hasBlowLanded = UseBlade();
         Enemies.Step();
+        Badger?.Step();
         Spits.Step();
+        Clouds.Step();
         hasBlowLanded |= Enemies.TouchHero();
+        hasBlowLanded |= Badger?.TouchHero() ?? false;
         hasBlowLanded |= Spits.TouchHero(Hero);
+        hasBlowLanded |= Clouds.TouchHero(Hero);
 
         if (hasBlowLanded)
         {
@@ -153,6 +169,13 @@ internal sealed class AreaRun
         {
             UseWhatIsNear();
         }
+    }
+
+    /// <summary>Lists the tiles where the beaten ones lived, also those who were beaten before, and the badger when it is driven off.</summary>
+    public IReadOnlySet<(int Column, int Row)> ListBeatenHomes()
+    {
+        IReadOnlySet<(int Column, int Row)> homes = Enemies.ListBeatenHomes();
+        return Area.BadgerHome is { } home && Badger is null or { IsDrivenOff: true } ? homes.Append(home).ToHashSet() : homes;
     }
 
     private void UseWhatIsNear()
@@ -240,7 +263,7 @@ internal sealed class AreaRun
         Hero.Rest();
         ReturnsTo = new AreaBeginning(Hero.Feet, Hero.Walker.Facing)
         {
-            BeatenHomes = Enemies.ListBeatenHomes(),
+            BeatenHomes = ListBeatenHomes(),
             DugTiles = Area.ListDug(),
             OpenedTiles = Area.ListOpened(),
             ExtraHits = Hero.ExtraHits,
@@ -255,7 +278,8 @@ internal sealed class AreaRun
         }
 
         Spits.SweepAway(Hero.SwingArea);
-        return Enemies.TakeBlows(Hero);
+        bool hasHurtBadger = Badger?.TakeBlow(Hero) ?? false;
+        return Enemies.TakeBlows(Hero) || hasHurtBadger;
     }
 
     private void StartAgain()
@@ -266,7 +290,7 @@ internal sealed class AreaRun
         Events.Add(FightEventKind.StartedAgain, Hero.Feet);
     }
 
-    [MemberNotNull(nameof(Area), nameof(Hero), nameof(Enemies), nameof(Spits))]
+    [MemberNotNull(nameof(Area), nameof(Hero), nameof(Enemies), nameof(Spits), nameof(Clouds))]
     private void Begin(AreaBeginning beginning)
     {
         stepsOfImpactLeft = 0;
@@ -276,5 +300,9 @@ internal sealed class AreaRun
         Spits = new SpitGroup(rules.Enemies.Toad, Area, times, Events);
         Enemies = new EnemyGroup(rules.Enemies, new EnemySurroundings(Area, Hero, Spits, random, Events, times), beginning.BeatenHomes);
         hadEnemies = Enemies.All.Count > 0;
+        Clouds = new StinkClouds(rules.Badger.Cloud, times, Events);
+        Badger = Area.BadgerHome is { } home && !beginning.BeatenHomes.Contains(home)
+            ? new Badger(home, rules.Badger, new BadgerSurroundings(Area, Hero, Clouds, Events, times))
+            : null;
     }
 }

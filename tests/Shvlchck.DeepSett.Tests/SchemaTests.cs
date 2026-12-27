@@ -14,6 +14,7 @@ public sealed class SchemaTests
         SavedSchema.AssertAreCurrent(
             (AreaFile.Format.CreateSchema(), "games/DeepSett/src/schemas/area.schema.json"),
             (AreasFile.Format.CreateSchema(), "games/DeepSett/src/schemas/areas.schema.json"),
+            (BadgerRules.Format.CreateSchema(), "games/DeepSett/src/schemas/badger.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/DeepSett/src/schemas/camera.schema.json"),
             (ConversationFile.Format.CreateSchema(), "games/DeepSett/src/schemas/conversation.schema.json"),
             (EnemiesFile.Format.CreateSchema(), "games/DeepSett/src/schemas/enemies.schema.json"),

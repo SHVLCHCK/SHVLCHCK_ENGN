@@ -87,6 +87,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [Deep Sett](../games/DeepSett/docs/manual.md#saved-games) stands still for about 0.2 seconds when the hero enters another area, and up to 0.5 the first time, because it reads all its files again. The picture is covered meanwhile.
 - While the hero of Deep Sett talks, the box covers the lower part of the picture. Somebody who stands near the lower edge of an area can be behind it. The conversations and the inventory can be used with the keyboard and a gamepad, but not with the mouse.
 - [Deep Sett](../games/DeepSett/docs/manual.md#items-and-quests) saves only on entering an area and at a campfire, so somebody who quits right after finding something has to find it again. Its gates are one tile wide and cannot be turned.
+- [The fight against the giant honey badger](../games/DeepSett/docs/manual.md#the-giant-honey-badger) in Deep Sett starts only with a development key. Its pictures are so many that going to its den takes about 0.6 seconds and needs about 210 MB of the graphics card's memory. When it stands high above her in the picture, its back is cut off at the upper edge, but its warning sign always shows. Whether the fight is fair and fun was tested only by an automatic player.
 - A game cannot list or delete the player's files, or read a very large file in parts.
 
 ## Menus
