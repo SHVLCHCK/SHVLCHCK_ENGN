@@ -117,5 +117,11 @@ public readonly record struct Particle(float Seconds)
         NumberCheck.ThrowIfBelowZero(Size, nameof(Size));
         NumberCheck.ThrowIfBelowZero(EndSize ?? 0f, nameof(EndSize));
         NumberCheck.ThrowIfBelowZero(Slowing, nameof(Slowing));
+        NumberCheck.ThrowIfNotFinite(Gravity, nameof(Gravity));
+        NumberCheck.ThrowIfNotFinite(Bend, nameof(Bend));
+        NumberCheck.ThrowIfNotFinite(Ground ?? 0f, nameof(Ground));
+        NumberCheck.ThrowIfNotFinite(Turn, nameof(Turn));
+        NumberCheck.ThrowIfNotFinite(TurnSpeed, nameof(TurnSpeed));
+        NumberCheck.ThrowIfNotPart(AppearShare, nameof(AppearShare));
     }
 }

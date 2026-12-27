@@ -23,6 +23,24 @@ internal static class NumberCheck
         }
     }
 
+    /// <summary>For a share of something, from none of it to all of it.</summary>
+    public static void ThrowIfNotPart(float value, string name)
+    {
+        // This is false also for something that is not a number.
+        if (!(value >= 0f && value <= 1f))
+        {
+            throw new ArgumentOutOfRangeException(name, value, $"{name} must be a number from 0 to 1.");
+        }
+    }
+
+    public static void ThrowIfNotFinite(float value, string name)
+    {
+        if (!float.IsFinite(value))
+        {
+            throw new ArgumentException($"{name} is {value}, but it must be an ordinary number.", name);
+        }
+    }
+
     public static void ThrowIfNotFinite(Vector3 value, string name)
     {
         if (!Vector3.AllWhereAllBitsSet(Vector3.IsFinite(value)))

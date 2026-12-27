@@ -131,6 +131,37 @@ public sealed class ParticleCloudTests
         Assert.Equal(0, cloud.Count);
     }
 
+    [Theory]
+    [InlineData(float.NaN)]
+    [InlineData(float.PositiveInfinity)]
+    [InlineData(float.NegativeInfinity)]
+    public void AnErrorNamesTheNumberThatIsNotOrdinary(float wrong)
+    {
+        AssertRefused(nameof(Particle.Gravity), new Particle(1f) { Gravity = wrong });
+        AssertRefused(nameof(Particle.Bend), new Particle(1f) { Bend = wrong });
+        AssertRefused(nameof(Particle.Ground), new Particle(1f) { Ground = wrong });
+        AssertRefused(nameof(Particle.Turn), new Particle(1f) { Turn = wrong });
+        AssertRefused(nameof(Particle.TurnSpeed), new Particle(1f) { TurnSpeed = wrong });
+        AssertRefused(nameof(Particle.AppearShare), new Particle(1f) { AppearShare = wrong });
+    }
+
+    [Theory]
+    [InlineData(-0.1f)]
+    [InlineData(1.1f)]
+    public void AParticleCannotAppearInLessThanNoneOrMoreThanAllOfItsTime(float share)
+    {
+        AssertRefused(nameof(Particle.AppearShare), new Particle(1f) { AppearShare = share });
+    }
+
+    [Fact]
+    public void NumbersBelowZeroAreFineWhereTheyMeanTheOtherWay()
+    {
+        ParticleCloud cloud = CreateWith(
+            ParticleView.Space, new Particle(1f) { Gravity = -1f, Bend = -1f, Ground = -1f, Turn = -1f, TurnSpeed = -1f, AppearShare = 1f });
+
+        Assert.Equal(1, cloud.Count);
+    }
+
     [Fact]
     public void APlaceSeenFromAboveCanBeTakenApartAgain()
     {
@@ -153,6 +184,15 @@ public sealed class ParticleCloudTests
         ParticleCloud cloud = new(mostAtOnce: 1, view);
         cloud.Add(particle);
         return cloud;
+    }
+
+    private static void AssertRefused(string expectedName, Particle particle)
+    {
+        ParticleCloud cloud = new(mostAtOnce: 1, ParticleView.Space);
+
+        ArgumentException error = Assert.ThrowsAny<ArgumentException>(() => cloud.Add(particle));
+        Assert.Equal(expectedName, error.ParamName);
+        Assert.Equal(0, cloud.Count);
     }
 
     /// <summary>Steps are small but not endlessly small, so a way is a little off the exact one.</summary>

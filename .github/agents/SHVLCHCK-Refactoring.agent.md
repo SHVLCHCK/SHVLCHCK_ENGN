@@ -80,7 +80,7 @@ Chunk 6 is by far the most code, but most of it is finished games. Do not read t
 
 | Chunk | Last done | Version | Left over |
 |---|---|---|---|
-| 1. Drawing | 2026-12-27 | 26.12.5.14 | Glow with smooth edges: the world and the glow each keep a depth with four samples, and sharing one could save about 59 MB at 2560 by 1440 for each picture in progress. `ScenePipelines` and `GlowPipelines` have the same three properties and `Dispose`. `Particles/NumberCheck` repeats three methods of the one in Graphics, and seven more libraries have their own, so decide once for all, best with chunk 2. Possible bug: `Particle.ThrowIfWrong` does not check `Gravity`, `Bend`, `Turn`, `TurnSpeed` and `AppearShare`. |
+| 1. Drawing | 2026-12-27 | 26.12.5.14 | Glow with smooth edges: the world and the glow each keep a depth with four samples, and sharing one could save about 59 MB at 2560 by 1440 for each picture in progress. `ScenePipelines` and `GlowPipelines` have the same three properties and `Dispose`. `Particles/NumberCheck` repeats five methods of the one in Graphics, and seven more libraries have their own, so decide once for all, best with chunk 2. |
 | 2. Foundation | never | | |
 | 3. 2D worlds and pixel art | never | | |
 | 4. 3D worlds | never | | |
