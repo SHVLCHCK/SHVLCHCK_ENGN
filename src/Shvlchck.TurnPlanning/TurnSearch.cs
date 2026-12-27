@@ -56,7 +56,7 @@ internal sealed class TurnSearch<TSituation, TMove>
         turn = game.GetTurn(start);
         side = game.GetSide(start);
         TurnPlan<TSituation, TMove> first = beginnings.Insert(score: 0, createSituation);
-        game.Copy(start, first.Situation);
+        game.Copy(start, first.OwnSituation);
         first.Begin(game.Judge(start, side), game.GetKey(start));
         beginningIndex = -1;
         moveIndex = 0;
@@ -113,7 +113,7 @@ internal sealed class TurnSearch<TSituation, TMove>
         if (beginningIndex < Math.Min(beginnings.Plans.Count, plansKept))
         {
             TurnPlan<TSituation, TMove> beginning = beginnings.Plans[beginningIndex];
-            game.ListMoves(beginning.Situation, isAnswer, moves);
+            game.ListMoves(beginning.OwnSituation, isAnswer, moves);
 
             if (moves.Count == 0)
             {
@@ -138,7 +138,7 @@ internal sealed class TurnSearch<TSituation, TMove>
 
     private void TryMove(TurnPlan<TSituation, TMove> beginning, TMove move)
     {
-        game.Copy(beginning.Situation, trial);
+        game.Copy(beginning.OwnSituation, trial);
 
         if (!game.TryMove(trial, move))
         {
@@ -170,7 +170,7 @@ internal sealed class TurnSearch<TSituation, TMove>
         if (found.IsGoodEnough(plan.Score) && !found.Contains(plan.Key))
         {
             TurnPlan<TSituation, TMove> whole = found.Insert(plan.Score, createSituation);
-            game.Copy(plan.Situation, whole.Situation);
+            game.Copy(plan.OwnSituation, whole.OwnSituation);
             whole.TakeOver(plan);
         }
     }

@@ -2,7 +2,9 @@
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
+using Shvlchck.Games.CallASpade.Texts;
 
 namespace Shvlchck.Games.CallASpade;
 
@@ -27,8 +29,33 @@ internal static class DuelReport
         state.Add("treasuresToCome", duel.HiddenTreasureCount);
         state.AddList("holes", Enumerable.Range(0, Duel.HoleCount), (group, hole) => AddHole(group, duel, hole));
         AddDrag(state.AddGroup("drag"), desk);
+        AddComputer(state.AddGroup("computer"), desk);
         state.Add("hidesWaitingHand", desk.HidesWaitingHand);
         state.Add("news", desk.News);
+    }
+
+    private static void AddComputer(GameState group, DuelDesk desk)
+    {
+        ComputerPlayer computer = desk.Computer;
+        PlanText texts = new(desk.PlansLook, desk.Texts, desk.Duel.Setup);
+        group.Add("isPlaying", desk.IsComputerPlaying);
+        group.Add("level", desk.Level);
+        group.Add("seed", computer.Seed);
+        group.Add("isThinking", desk.IsComputerThinking);
+        group.Add("situations", computer.Situations);
+        group.AddList("bestPlans", computer.Explanation, (item, plan) =>
+        {
+            (string Commands, int Count)? answer = texts.FindUsualAnswer(plan);
+            item.Add("cards", texts.DescribeCommands(plan.Commands));
+            item.Add("isChosen", plan.IsChosen);
+            item.Add("score", plan.Score);
+            item.Add("honey", plan.Reasons.Honey);
+            item.Add("reach", plan.Reasons.Reach);
+            item.Add("end", plan.Reasons.End);
+            item.Add("usualAnswer", answer?.Commands);
+            item.Add("guessesWithIt", answer?.Count ?? 0);
+            item.Add("guesses", plan.Answers.Count);
+        });
     }
 
     private static void AddHole(GameState group, Duel duel, int number)

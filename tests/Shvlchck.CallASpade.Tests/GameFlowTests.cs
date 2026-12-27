@@ -3,6 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Menus;
 
@@ -15,23 +16,25 @@ public sealed class GameFlowTests
     private static readonly MenuInput Down = new() { IsDownPressed = true };
 
     [Theory]
-    [InlineData((int)Side.Near, "The front player won")]
-    [InlineData((int)Side.Far, "The back player won")]
-    public void TheResultSaysWhoHasWonAndHowMuchHoneyBothHave(int winner, string heading)
+    [InlineData((int)Side.Near, false, "The front player won", "Honey in front: 12, at the back: 9")]
+    [InlineData((int)Side.Far, false, "The back player won", "Honey in front: 12, at the back: 9")]
+    [InlineData((int)Side.Near, true, "You won", "Your honey: 12, the computer: 9")]
+    [InlineData((int)Side.Far, true, "The computer won", "Your honey: 12, the computer: 9")]
+    public void TheResultSaysWhoHasWonAndHowMuchHoneyBothHave(int winner, bool isAgainstComputer, string heading, string note)
     {
         GameFlow flow = Create(TestFiles.Game.Menus);
 
-        flow.ShowWinner((Side)winner, honeyInFront: 12, honeyAtBack: 9);
+        flow.ShowWinner((Side)winner, honeyInFront: 12, honeyAtBack: 9, isAgainstComputer);
 
         Assert.Equal((GameScreen.DuelOver, heading), (flow.Screen, flow.Menu?.Screen.Heading));
-        Assert.Equal("Honey in front: 12, at the back: 9", flow.GetNote());
+        Assert.Equal(note, flow.GetNote());
     }
 
     [Fact]
     public void TheResultCannotBeLeftWithTheBackButton()
     {
         GameFlow flow = Create(TestFiles.Game.Menus);
-        flow.ShowWinner(Side.Far, 0, 1);
+        flow.ShowWinner(Side.Far, 0, 1, isAgainstComputer: true);
 
         Assert.False(flow.Step(new MenuInput { IsPausePressed = true, IsBackPressed = true }));
 
@@ -68,12 +71,29 @@ public sealed class GameFlowTests
         flow.Step(Back);
         Assert.Equal(GameScreen.Paused, flow.Screen);
 
-        flow.ShowWinner(Side.Near, 1, 0);
+        flow.ShowWinner(Side.Near, 1, 0, isAgainstComputer: true);
         flow.Step(Down);
         flow.Step(Select);
         flow.Step(new MenuInput { IsUpPressed = true });
         flow.Step(Select);
         Assert.Equal(GameScreen.DuelOver, flow.Screen);
+    }
+
+    [Fact]
+    public void ThePauseMenuGoesThroughAllLevels()
+    {
+        GameFlow flow = Create(TestFiles.Game.Menus);
+        flow.Pause();
+        Assert.Equal("The computer plays: Normal", flow.GetNote());
+        flow.Step(Down);
+        flow.Step(Down);
+        flow.Step(Down);
+
+        foreach ((ComputerLevel level, string name) in new[] { (ComputerLevel.Hard, "Hard"), (ComputerLevel.Easy, "Easy"), (ComputerLevel.Normal, "Normal") })
+        {
+            flow.Step(Select);
+            Assert.Equal((level, GameScreen.Paused, $"The computer plays: {name}"), (flow.Level, flow.Screen, flow.GetNote()));
+        }
     }
 
     [Fact]
@@ -93,10 +113,10 @@ public sealed class GameFlowTests
         Assert.Equal(GameScreen.ChoosingGuest, flow.Screen);
     }
 
-    private static GameFlow Create(MenusFile menus)
+    private static GameFlow Create(MenusFile menus, ComputerLevel level = ComputerLevel.Normal)
     {
         using GameData data = GameData.OpenFolder(TestFiles.GameFolder);
         PlayerSettings settings = data.Read(PlayerSettings.FileName, PlayerSettings.Format);
-        return new GameFlow(menus, TestFiles.Game.Guests, new SettingsKeeper(new SafePlayerFiles(PlayerFiles.InMemory()), settings));
+        return new GameFlow(menus, TestFiles.Game.Guests, new SettingsKeeper(new SafePlayerFiles(PlayerFiles.InMemory()), settings), level);
     }
 }

@@ -182,7 +182,7 @@ internal sealed class TablePicture : IDisposable
     private void DrawHand(Frame frame, DuelDesk desk, Side side)
     {
         ReadOnlySpan<byte> open = desk.GetOpenHand(side);
-        int count = desk.GetView(side.GetOther()).OtherHandCount;
+        int count = desk.CountCardsInHand(side);
         Color tint = side == desk.Duel.Turn ? Color.White : look.WaitingHand;
 
         for (int index = 0; index < count; index++)

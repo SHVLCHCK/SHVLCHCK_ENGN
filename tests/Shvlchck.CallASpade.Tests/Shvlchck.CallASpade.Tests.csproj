@@ -8,6 +8,7 @@
     <None Include="../../games/CallASpade/src/data/**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../games/CallASpade/art/CallASpade.Art.csproj" />
     <ProjectReference Include="../../games/CallASpade/src/CallASpade.csproj" />
+    <ProjectReference Include="../../tools/Shvlchck.Measuring/Shvlchck.Measuring.csproj" />
   </ItemGroup>
 
 </Project>

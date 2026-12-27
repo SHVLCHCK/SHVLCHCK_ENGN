@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shvlchck.Samples.Tests/Guide/BoxGame.cs" Link="BoxGame.cs" />
     <Compile Include="../Shvlchck.Samples.Tests/Guide/RowGame.cs" Link="RowGame.cs" />
     <Compile Include="../Shared/SettingsLimits.cs" Link="SettingsLimits.cs" />
     <ProjectReference Include="../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />

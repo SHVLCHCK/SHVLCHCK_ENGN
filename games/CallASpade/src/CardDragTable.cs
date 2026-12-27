@@ -8,24 +8,25 @@ using Shvlchck.Games.CallASpade.Rules;
 
 namespace Shvlchck.Games.CallASpade;
 
-/// <summary>Tells dragging about the cards and holes: the cards of whoever plays can be picked up, and every open hole accepts them.</summary>
+/// <summary>Tells dragging about the cards and holes: the cards of a person whose turn it is can be picked up, and every open hole accepts them.</summary>
 internal sealed class CardDragTable(TableLayout layout, Duel duel) : IDragTable<int, int>
 {
     private static readonly int[] Holes = [.. Enumerable.Range(0, Duel.HoleCount)];
 
     private readonly List<int> cards = [];
 
-    /// <summary>The numbers of the cards in the hand of whoever plays.</summary>
+    /// <summary>The numbers of the cards that can be picked up.</summary>
     public IReadOnlyList<int> Things => cards;
 
     public IReadOnlyList<int> Places => Holes;
 
     /// <summary>Looks at the hand again after a card was played.</summary>
-    public void Update()
+    /// <param name="isPlayersTurn">False while the computer plays. Then nothing can be picked up.</param>
+    public void Update(bool isPlayersTurn)
     {
         cards.Clear();
 
-        if (duel.IsOver)
+        if (duel.IsOver || !isPlayersTurn)
         {
             return;
         }

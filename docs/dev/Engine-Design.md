@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 64 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. After Turned Earth comes [a card game](#the-card-game), whose [rules and table](#what-step-64-settled) exist since step 64, and then [a visual novel](#the-visual-novel) and [Demo Scenes](#demo-scenes), a program that shows special effects.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 65 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. After Turned Earth comes [a card game](#the-card-game), whose [rules and table](#what-step-64-settled) exist since step 64 and whose [computer opponent](#what-step-65-settled) guesses hidden cards since step 65, and then [a visual novel](#the-visual-novel) and [Demo Scenes](#demo-scenes), a program that shows special effects.
 
 | CONTENTS |
 |---|
@@ -3393,7 +3393,7 @@ Step 63 moved the reusable parts of Turned Earth out of the game on 2026-12-27, 
 **What these parts cannot do**
 
 - Tiles are squares, ways do not slant, nobody sees farther than 12 tiles, and the view does not zoom.
-- The opponent is for two sides, thinks one turn and one answer ahead, and takes the situation it gets as true. Guessing hidden cards comes in step 65.
+- The opponent is for two sides, thinks one turn and one answer ahead, and takes the situation it gets as true. Since step 65 it can [try several guesses](#what-step-65-settled) of what is hidden.
 
 **Proof that nothing changed**
 
@@ -3408,7 +3408,7 @@ Step 63 moved the reusable parts of Turned Earth out of the game on 2026-12-27, 
 
 ## The card game
 
-The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Step 64 is done, and [What step 64 settled](#what-step-64-settled) says what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
+The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Steps 64 and 65 are done, and [What step 64 settled](#what-step-64-settled) and [What step 65 settled](#what-step-65-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
 
 ### What csb decided about the card game
 
@@ -3512,7 +3512,7 @@ A big honey pot in the middle, worth 8 to 10, was tried too. It decided the game
 | Can somebody come back? | Whoever leads at half time wins 81 of 100 games that are not a tie. That is the weakest number |
 | Do the guests' cards keep it fair? | Yes. With each of them, whoever begins wins 47 to 48. Careful wins 82 to 87 of 100 against beginner. The hammer and the honey cake make coming back a little easier |
 
-The program is not in the repository. Step 65 only takes a quick look with the real game.
+The program is not in the repository. Step 65 [took a quick look](#what-step-65-settled) with the real game, and it fits.
 
 ### How the computer plays
 
@@ -3524,7 +3524,7 @@ The program is not in the repository. Step 65 only takes a quick look with the r
 | Nobody's cards are arranged | The deck is shuffled once from a number, and nothing changes it afterwards. The number is in `ReportState` |
 | It follows the same rules | Player and computer give the same commands to the same rules |
 | Its strength is honest | Easy plays like the beginner, normal like the normal one, hard like the careful one. No level gets better cards |
-| Opponents play differently | How much each of them values risk, closing holes and big treasures is in a data file. The badger is greedy: it likes deep treasures and hates to leave one |
+| Opponents play differently, from step 66 on | How much each of them values risk, closing holes and big treasures is in a data file. The badger is greedy: it likes deep treasures and hates to leave one |
 | It can be explained | A development key and `ReportState` show the best three turns and why |
 
 It must not feel instant or slow. It answers after a short pause that looks like thinking, which has nothing to do with how long it calculates.
@@ -3539,7 +3539,7 @@ Step 56 built Turned Earth's computer player, and step 63 moved its search into 
 - can put a turn together from several moves, and
 - gives the best plans with their scores and answers. The game itself says why, because only it knows the questions.
 
-**One thing is new: guessing hidden hands.** In Turned Earth something hidden is simply not known. Here it matters what the other one could hold. Step 65 adds this to the engine's search, as "try this for several guesses and take the average". A turn of several cards is already possible, and a game can leave out moves for the imagined answer. If the search turned out differently in step 63, step 65 says so and corrects this plan first. If it does not fit at all, the game gets a small one of its own, as the trial shows that a simple one is enough.
+**One thing was new: guessing hidden hands.** In Turned Earth something hidden is simply not known. Here it matters what the other one could hold. Step 65 [added this](#what-step-65-settled) to the engine's search, as "try this for several guesses and take the average". The search fitted, so the game needed none of its own.
 
 ### The look: pixel art cards on a 3D table
 
@@ -3582,7 +3582,7 @@ The planned lamps need a flat camera, so they do not work on this table. Only pi
 | Knowing that a button was let go, and finding the point on a level table below the mouse | Step 64, in the engine | At once |
 | Movements that follow a goal softly and can change their mind on the way, for places, turns and sizes, built on the `SmoothedValue` of the cameras | Step 67, in the game | Step 70 |
 | Smaller copies of pictures for things that are farther away | Step 67, in the engine | At once, and only for games that turn it on |
-| Guessing what is hidden, in the search of the computer player | Step 65, in the engine's search | At once |
+| Guessing what is hidden, in the search of the computer player | Done in step 65, in the engine's search: `TurnPlanner.BeginWithGuesses` | At once |
 | Cards: a hand that spreads out, piles, shuffling, turning over | In the game | Stays, until a second card game needs it |
 | The rules, the guests, the evening | In the game | Stays |
 
@@ -3595,7 +3595,7 @@ The planned lamps need a flat camera, so they do not work on this table. Only pi
 | `deck.json` | Numbers, tools and how many of each card, the size of the hand, how much a heap throws back, what each special card does with which number |
 | `treasures.json` | Depth, worth, name and picture of each treasure |
 | `guests.json` | The order of the evening, and for each guest their cards, how they play and which picture and talk belongs to them. Since step 64 it has their cards and the line in the menu |
-| `planning.json` | How many turns and guesses are compared on each level, and how important each question is |
+| `planning.json` | How many turns and guesses are compared on each level, how important each question is, and how long the player sees each part of the computer's turn |
 | `dragging.json`, `motion.json`, `table.json` | How dragging feels, how cards move, and where everything lies on the table |
 | `look.json`, `hud.json` | Colors, light and the place of each card in the picture with all cards, and the texts, panels and buttons |
 | `conversations/`, `menus.json`, `music.json`, `sounds` | As in the other games |
@@ -3694,6 +3694,57 @@ Not planned here, and only if csb wants it: more guests with cards of their own,
 - The 4 of the shovel is pixel art of 64 by 88 pixels, and each of them is drawn as 2 by 2. While it moved by a quarter of a pixel at a time, its fine detail changed by 0.6% at 1280 by 720 and 0.2% at 2560 by 1440, about like a plain card. At 640 by 360 it was 9%, against 1.9% for a plain card: the pattern in its sky shimmers there. So smaller copies of pictures are needed only for small windows, and a better size of the art makes its pixels equally wide.
 
 **What only csb can say** is whether dragging feels good, whether the cards are easy to read, and whether a card comes back when a real mouse carries it out of the window.
+
+### What step 65 settled
+
+The computer plays the other side of `games/CallASpade`, on three levels. [The manual](../../games/CallASpade/docs/manual.md#the-computer) says how it plays.
+
+**Guessing, in the engine's search**
+
+- **`TurnPlanner.BeginWithGuesses` takes several situations that could all be true.** It puts its own turn together in the first one, plays its best turns again in each other one, imagines the best answer there and compares the averages. It knows nothing about cards.
+- The own turn is not searched again in every guess, because a side can judge its own turn almost completely by what it knows. That keeps ten guesses at about ten times the work of one.
+- **The limit is for all guesses together.** If it is reached in the middle, a turn counts only with the answers of all its guesses or of none, so no turn looks good because it was tried in fewer of them.
+- A move that a guess does not allow ends the turn there. This happens when a turn goes on into a treasure that nobody has seen yet.
+- `TurnPlan.Outcomes` has the answer, the situation and the score in each guess, so that a game can say why. One guess chooses the same as `Begin`, and **the measured battles of Turned Earth, 6 for each question, are the same in every line** as before.
+
+**The parts in the game**
+
+| Part | What it does |
+|---|---|
+| `Duel.Imagine` | Fills a duel from a `SideView` and a guess of the hidden cards and treasures. It refuses a guess with the wrong number of them |
+| `DuelGuesser` | Counts which cards are still out and lets chance deal them |
+| `DuelTurnGame`, `DuelJudge` | Explain a duel to the search. Only honey, treasures within one card's reach and the end of the game count. Of two equal cards only one is tried |
+| `ComputerPlayer` | One player for one duel. It gets a `SideView` and nothing else, gives `DuelCommand`s, and keeps its best three turns with reasons |
+| `WatchedTurn` | Thinks, shows a card above its hole, plays it, waits, and goes on. It knows no picture |
+| `DuelDesk` | Plays the commands of both, so the same code tells what happened |
+
+**How it stays fair**
+
+- **The guesses have a seed of their own,** which is never one that a deck can have. With the seed of the deck, a guess could have been the real cards.
+- **It waits equally long before every plan,** counted in steps. A shorter wait would tell the player something about its cards.
+- Its hidden hand closes up when a card leaves it, so nobody sees which card it was and for how long it was held.
+- When a treasure comes up or it looks through the spectacles, it forgets the rest of its plan and thinks again.
+- What it saw through the spectacles it uses only in that turn, as the plan says. In its next turn it guesses the whole hand again.
+
+**The levels** are `TurnPlannerSettings`, a number of guesses and `reachPercent` in `planning.json`. Easy and normal differ only in `reachPercent`, 0 and 45. Hard also imagines the answer to 40 turns in 10 guesses. These are the numbers of the trial, and nothing was tuned.
+
+**The quick look.** 100 games for each pair, with the baker's cards, played once. The test `ComputerDuelTests` plays them again in about 5 seconds:
+
+| Who | Wins of 100 | In the trial |
+|---|---|---|
+| Hard against easy | 78 | 84 |
+| Hard against normal | 70 | 76 |
+| Normal against easy | 73 | 67 |
+| Random against hard | 0 | 0 |
+| Whoever begins, hard against hard | 52 | 50 |
+
+Every game ended. With 100 games, each number can be about 9 away from the true one, so this fits to the trial.
+
+**How long it thinks:** one plan takes about 0.1 milliseconds on easy and normal, and 4 to 5 on hard. The longest one took 8.2, on csb's PC. It is spread over steps of 1,000 situations, which took less than 1 millisecond each. So the pause before its card is there only for the player: 0.9 seconds, and then its card stays above the hole for 1.3 seconds.
+
+**The keys for making the game:** F6 lets one person play both sides again, which the tests of dragging need. F7 shows the best three turns with their reasons. `ReportState` has them too.
+
+**What only csb can say** is whether it is fun, whether it seems fair, whether its turn is too slow or too quick to follow, and which rule is hard to understand. **This is the best moment to change the rules,** because nothing is drawn yet.
 
 ***
 
@@ -5973,6 +6024,8 @@ Tests show: hidden changes never change a turn; the same number gives the same g
 Done when csb can play against the computer on Windows on all three levels. In your report, say how the quick look ended and how long it thinks. Ask csb to play a few games and to say whether it is fun, whether it seemed fair, and which rule was hard to understand. Say that this is the best moment to change the rules.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/CallASpade/docs/manual.md) against the computer, on easy, normal and hard. Turned Earth plays the same battles as before. [What step 65 settled](#what-step-65-settled) has the decisions, the quick look and how long it thinks. It was tested without a window and looked at in pictures. Nobody has played against it by hand yet.
+
 ### Step 66: Invite the guests
 
 **Model:** `claude-sonnet-5-6`, because the rules and the cards exist, and this puts them together in data files · **Effort:** medium, because five ways of playing have to feel different
@@ -5984,7 +6037,11 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 Build "The evening", still with plain cards: the baker, the beekeeper, the smith, grandmother and the badger, each with their three cards and their own way of playing in guests.json. The game against the baker introduces the rules one at a time, with one short sentence when each is needed for the first time, and its first deck is chosen so that this works. The game says openly that this one deck is prepared. Before the badger, the player chooses a neighbor who lends three cards. After a lost game, the player can try again at once. Afterwards there are free games against anybody, with any level and any guest's cards. A page shows which cards are still out, and after a game both hands and the rest of the deck can be looked at.
 
+How the computer plays exists since step 65, in src/Opponent. DuelJudge has three weights: honey, winning, and how much a treasure within one card's reach counts. They are in planning.json, the last one for each level. Give each guest weights of their own in guests.json, and add a question to DuelJudge only where a guest needs it, such as the badger's love for deep treasures. The level decides how well a guest thinks, and the guest what is important to them. It must keep getting nothing but a SideView. Until now the game calls the other side "Computer": use the name of the guest. The pause menu already changes the level, and "Play with other cards" already chooses a guest's cards.
+
 Save by itself who was beaten, won and lost games, and a running game after every turn, with Shvlchck.SavedGames, so that somebody can quit and continue exactly there. Continuing must not show or change hidden cards. A damaged file never stops the game.
+
+A running game needs the Duel with everything hidden, the seed of the computer's guesses (ComputerPlayer.Seed), the level, and the guest. Each plan follows from that seed and the number of played cards, so a game that goes on at the beginning of a turn goes on in the same way. Whoever opens the file could read the hidden cards, so write them so that nobody sees them by accident.
 
 Do not balance the guests, as "Rules for every step" says. Watch one game of each guest as text or pictures, and check that a person could tell them apart.
 
@@ -6000,9 +6057,9 @@ Done when csb can play the whole evening on Windows. In your report, ask csb who
 ```text
 Do step 67 of the SHVLCHCK game engine: fluid movement and clear pictures for the cards.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "Drawing 2D and 3D together", "Light and shadows", "Smooth edges", "Pixel art", "What step 64 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\SpriteAndAnimation\Apos.Tweens (Source\EasedValue.cs and Source\RetargetTween.cs, for a movement that gets a new goal while it runs) and D:\Repositories\SHVLCHCK_DEV\Examples\SDL_gpu_examples (Examples\GenerateMipmaps.c).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "Drawing 2D and 3D together", "Light and shadows", "Smooth edges", "Pixel art", "What step 64 settled", "What step 65 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\SpriteAndAnimation\Apos.Tweens (Source\EasedValue.cs and Source\RetargetTween.cs, for a movement that gets a new goal while it runs) and D:\Repositories\SHVLCHCK_DEV\Examples\SDL_gpu_examples (Examples\GenerateMipmaps.c).
 
-Make the cards feel like things. Until now every card is drawn where TableLayout in src/Drawing says, and jumps there at once. DragAndDrop in src/Dragging says what is carried and how a drag ended. A card lifts when the mouse is over it, follows the hand softly, tilts with the movement, casts a shadow that shows how high it is, falls into a hole, and slides back when it is not accepted. Cards are dealt, drawn, spread out in the hand and turned over. Earth flies when somebody digs, with Shvlchck.Particles and its view for a 3D space, a hole caves in, and a treasure goes to whoever gets it. The computer's cards move in the same way, and turn over in the air. Movements that follow a goal and can change it on the way know nothing about cards, because they move into the engine in step 70. Shvlchck.Graphics already has such a movement for its cameras, SmoothedValue, which only the engine can use: open it instead of writing a second one. How fast and how strong is in motion.json.
+Make the cards feel like things. Until now every card is drawn where TableLayout in src/Drawing says, and jumps there at once. DragAndDrop in src/Dragging says what is carried and how a drag ended. A card lifts when the mouse is over it, follows the hand softly, tilts with the movement, casts a shadow that shows how high it is, falls into a hole, and slides back when it is not accepted. Cards are dealt, drawn, spread out in the hand and turned over. Earth flies when somebody digs, with Shvlchck.Particles and its view for a 3D space, a hole caves in, and a treasure goes to whoever gets it. The computer's cards move in the same way, and turn over in the air: until now its card appears above the hole at once, face up. WatchedTurn says which card it shows and for how long (pace in planning.json), and DuelDesk.CarriedPose is where it is. It must come from the middle of the hidden hand, so that nobody sees for how long the computer has held it. Movements that follow a goal and can change it on the way know nothing about cards, because they move into the engine in step 70. Shvlchck.Graphics already has such a movement for its cameras, SmoothedValue, which only the engine can use: open it instead of writing a second one. How fast and how strong is in motion.json.
 
 No movement makes the player wait: a new drag or click finishes what is still running. Movement never decides what happens in the rules, and a game without a window gives the same result. A setting makes movements short and calm, for people who do not like them. The same setting stops shaking, flashes and the flickering of the fire. The engine has no switch of its own for that.
 
@@ -6024,7 +6081,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 Draw pixel art pictures for all cards: six numbers for each of three tools, the heap, the five special cards, the treasures and the back. The number is the first thing one sees, and each tool has its own shape as well as its own color. The program games/CallASpade/art draws the plain cards and the first pixel art card of step 64, and look.json says where each card is in its picture. Leave no clear pixels in that picture, because the engine then draws the cards without shadows. Make the table, the tray of earth with its four holes and depth scales, and a corner of grandmother's room on a winter evening, with a painted hearth, a window with snow, and a shelf with honey jars. The light is warm, comes from one side, and changes a little like a fire. Use the glow, color moods and dark corners of step 60b for the hearth, a candle, the honey and the evening, and never where they make a card harder to read. Glow works only on sprites and texts, and lamps do not work with a perspective camera, so the warm light is the one light of the 3D world, which LampFlicker.GetBrightness can move.
 
-Draw the baker, the beekeeper, the smith, grandmother and the giant honey badger behind the table, from the chest up and much larger than in Deep Sett, but clearly the same people as there and in Turned Earth. Each has a calm movement while waiting, and shows thinking, being pleased, being shocked, winning and losing, with fluid changes. The badger is too large for its chair and holds its cards in its claws. A face never tells what is in the hidden hand: it reacts only to what is on the table, and a test checks it.
+Draw the baker, the beekeeper, the smith, grandmother and the giant honey badger behind the table, from the chest up and much larger than in Deep Sett, but clearly the same people as there and in Turned Earth. Each has a calm movement while waiting, and shows thinking, being pleased, being shocked, winning and losing, with fluid changes. The badger is too large for its chair and holds its cards in its claws. DuelDesk.IsComputerThinking says when to look thoughtful, and it always lasts equally long. A face never tells what is in the hidden hand: it reacts only to what is on the table, and a test checks it.
 
 Everything can be read in every window shape and by people who see red and green alike. Rules and recordings do not change, and no picture of another game changes.
 
@@ -6060,7 +6117,7 @@ Do step 70 of the SHVLCHCK game engine: move what other games can use into the e
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "Exporting a game" and "Rules for every step". The finished game is games/CallASpade. For ideas only, look at how D:\Repositories\SHVLCHCK_DEV\Engine\godot names such parts (scene\gui).
 
-csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way, together with the SmoothedValue that they are built on. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there, also for guessing what is hidden in the search of step 65.
+csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way, together with the SmoothedValue that they are built on. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Guessing what is hidden, from step 65, has its example already.
 
 Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
 

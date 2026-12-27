@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.6.0.
+This covers versions 26.12.0.1 to 26.12.6.1.
 
 | Version | What it brought |
 |---|---|
+| 26.12.6.1 | Call a Spade, still unfinished, can be played against the computer on three levels. The computer sees no hidden card: it guesses hands that you could have, and shows each of its cards before it plays it. The computer opponent of the engine can try a turn in several guesses of what is hidden, in any game |
 | 26.12.6.0 | The start of Call a Spade, an unfinished card game on a 3D table: all its rules in plain pictures, and one person plays both sides by dragging cards into holes. The engine tells when a button was let go, and finds the point below the mouse on level ground |
 | 26.12.5.14 | The first round of cleaning up the code between two games, for everything that draws. Games load their pictures in a little more than half the time, and effects together with smooth edges need less time and memory. No picture changes |
 | 26.12.5.13 | Documentation is easier to find your way in: contents tables, links to examples in finished games, a first move in Turned Earth and a new page that shows how to read the results of a run |

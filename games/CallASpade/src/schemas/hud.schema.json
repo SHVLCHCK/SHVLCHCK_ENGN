@@ -309,6 +309,106 @@
       ],
       "additionalProperties": false
     },
+    "plans": {
+      "description": "The panel with the plans of the computer. Only a development key shows it.",
+      "type": "object",
+      "properties": {
+        "panel": {
+          "description": "The panel. {text} is all plans, or that there is none.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "The left edge.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "y": {
+              "description": "The top edge.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "width": {
+              "description": "The width. A longer text goes on in the next line, and the panel becomes higher.",
+              "type": "number",
+              "minimum": 10,
+              "maximum": 10000
+            },
+            "growsUp": {
+              "description": "True when the panel grows up from its place, and not down. Then 'y' is its lower edge.",
+              "type": "boolean"
+            },
+            "text": {
+              "description": "The text.",
+              "type": "string"
+            },
+            "style": {
+              "description": "The size and color of the text.",
+              "type": "object",
+              "properties": {
+                "lineHeight": {
+                  "description": "The distance from one line to the next. The letters are a bit smaller.",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1000
+                },
+                "color": {
+                  "description": "The color.",
+                  "type": "string",
+                  "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                  "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                  "format": "color-hex"
+                }
+              },
+              "required": [
+                "lineHeight",
+                "color"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "growsUp",
+            "text",
+            "style"
+          ],
+          "additionalProperties": false
+        },
+        "chosen": {
+          "description": "The plan that the computer plays. {cards} are its cards, {score} is how good it is, and {honey}, {reach} and {end} are how much of it comes from honey, from treasures that one card could reach, and from the end of the game.",
+          "type": "string"
+        },
+        "notChosen": {
+          "description": "A plan that it does not play, with the same names in braces.",
+          "type": "string"
+        },
+        "answer": {
+          "description": "The answer that it expects. {cards} is the most frequent one, in {count} of its {guesses} guesses.",
+          "type": "string"
+        },
+        "and": {
+          "description": "What stands between two cards of a turn.",
+          "type": "string"
+        },
+        "none": {
+          "description": "The computer has made no plan yet.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "panel",
+        "chosen",
+        "notChosen",
+        "answer",
+        "and",
+        "none"
+      ],
+      "additionalProperties": false
+    },
     "notice": {
       "description": "The panel for whoever changes the data files. {text} is what it has to say.",
       "type": "object",
@@ -664,11 +764,19 @@
       "type": "object",
       "properties": {
         "near": {
-          "description": "The name of the player in front.",
+          "description": "The name of the player in front, when one person plays both sides.",
           "type": "string"
         },
         "far": {
-          "description": "The name of the player at the back.",
+          "description": "The name of the player at the back, when one person plays both sides.",
+          "type": "string"
+        },
+        "you": {
+          "description": "The name of the player, against the computer.",
+          "type": "string"
+        },
+        "computer": {
+          "description": "The name of the computer.",
           "type": "string"
         },
         "showHand": {
@@ -679,12 +787,20 @@
           "description": "It is somebody's turn.",
           "type": "string"
         },
+        "thinks": {
+          "description": "The computer thinks about its turn.",
+          "type": "string"
+        },
+        "plays": {
+          "description": "The computer plays its cards.",
+          "type": "string"
+        },
         "onceMore": {
           "description": "Somebody has to play one more card.",
           "type": "string"
         },
         "digging": {
-          "description": "A card that digs. {number} is how deep.",
+          "description": "A card that digs. {tool} is the name of its tool, and {number} is how deep.",
           "type": "string"
         },
         "shovel": {
@@ -723,12 +839,64 @@
           "description": "The claw. It digs from {least} to {most} deep.",
           "type": "string"
         },
+        "cardNames": {
+          "description": "The short names of the cards, for telling what was played.",
+          "type": "object",
+          "properties": {
+            "digging": {
+              "description": "A card that digs. {tool} is the name of its tool, and {number} is how deep.",
+              "type": "string"
+            },
+            "heap": {
+              "description": "The heap.",
+              "type": "string"
+            },
+            "honeyCake": {
+              "description": "The honey cake.",
+              "type": "string"
+            },
+            "bees": {
+              "description": "The bees.",
+              "type": "string"
+            },
+            "hammer": {
+              "description": "The hammer.",
+              "type": "string"
+            },
+            "spectacles": {
+              "description": "The spectacles.",
+              "type": "string"
+            },
+            "claw": {
+              "description": "The claw. {number} is how deep somebody has chosen.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "digging",
+            "heap",
+            "honeyCake",
+            "bees",
+            "hammer",
+            "spectacles",
+            "claw"
+          ],
+          "additionalProperties": false
+        },
+        "inHole": {
+          "description": "A card and its hole. {card} is one of the short names, and {hole} the number of the hole, from 1 at the left.",
+          "type": "string"
+        },
         "digs": {
           "description": "The hole will be {dug} of {depth} deep.",
           "type": "string"
         },
         "takes": {
           "description": "Whoever plays gets the treasure with {honey} honey.",
+          "type": "string"
+        },
+        "computerTakes": {
+          "description": "The computer gets the treasure with {honey} honey.",
           "type": "string"
         },
         "cavesIn": {
@@ -744,11 +912,15 @@
           "type": "string"
         },
         "closes": {
-          "description": "The hole will be closed for {other}.",
+          "description": "The hole will be closed for the other one.",
           "type": "string"
         },
         "shows": {
           "description": "The spectacles show the other hand.",
+          "type": "string"
+        },
+        "computerSees": {
+          "description": "The spectacles show the hand of the player to the computer.",
           "type": "string"
         },
         "asksDepth": {
@@ -784,12 +956,18 @@
           "type": "string"
         },
         "hasPlayed": {
-          "description": "{side} played a card and got nothing. {card} describes it.",
+          "description": "{side} played a card and got nothing. {card} is its short name with its hole.",
           "type": "string"
         },
         "wasSkipped": {
           "description": "{side} could play nothing and was skipped.",
           "type": "string"
+        },
+        "mostNews": {
+          "description": "How many of the last cards of a turn the news tell about, when somebody plays several.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
         },
         "dataWasReadAgain": {
           "description": "The key that reads the data files again has worked.",
@@ -809,8 +987,12 @@
       "required": [
         "near",
         "far",
+        "you",
+        "computer",
         "showHand",
         "turn",
+        "thinks",
+        "plays",
         "onceMore",
         "digging",
         "shovel",
@@ -822,13 +1004,17 @@
         "hammer",
         "spectacles",
         "claw",
+        "cardNames",
+        "inHole",
         "digs",
         "takes",
+        "computerTakes",
         "cavesIn",
         "throwsBack",
         "sweetens",
         "closes",
         "shows",
+        "computerSees",
         "asksDepth",
         "oneMoreCard",
         "lastCard",
@@ -839,6 +1025,7 @@
         "hasCavedIn",
         "hasPlayed",
         "wasSkipped",
+        "mostNews",
         "dataWasReadAgain",
         "duelBeganAgain",
         "noticeSeconds"
@@ -858,6 +1045,7 @@
     "far",
     "piles",
     "news",
+    "plans",
     "notice",
     "preview",
     "depths",

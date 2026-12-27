@@ -10,7 +10,7 @@ public sealed class DuelTextsTests
 {
     private static readonly Card[] Picks = [Pick(1), Pick(2), Pick(3), Pick(4)];
     private static readonly Card[] Deck = [Hoe(1), Hoe(2), Hoe(3), Hoe(4), Hoe(5)];
-    private readonly DuelTexts texts = new(TestFiles.Game.Hud.Texts);
+    private readonly DuelTexts texts = new(TestFiles.Game.Hud.Texts, isComputerPlaying: false);
 
     [Fact]
     public void EveryCardIsExplained()
@@ -38,11 +38,11 @@ public sealed class DuelTextsTests
         Duel duel = Start([Shovel(6), Heap, Cake, Bees], Picks, Deck, treasures);
 
         Assert.Equal("Yours! +2 honey", Preview(duel, card: 0, hole: 0));
-        Assert.Equal("Caves in! Back gets 3", Preview(duel, card: 0, hole: 1));
+        Assert.Equal("Caves in! Back: +3 honey", Preview(duel, card: 0, hole: 1));
         Assert.Equal("6 of 9", Preview(duel, card: 0, hole: 2));
         Assert.Equal("Now 13 deep", Preview(duel, card: 1, hole: 2));
         Assert.Equal("Worth 7 honey", Preview(duel, card: 2, hole: 2));
-        Assert.Equal("Closed for Back", Preview(duel, card: 3, hole: 2));
+        Assert.Equal("Closed for one turn", Preview(duel, card: 3, hole: 2));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public sealed class DuelTextsTests
 
         Treasure[] shallow = [new("A", 1, 2), new("B", 1, 2), new("C", 1, 2), new("D", 2, 2)];
         Duel last = Start([Shovel(1), Shovel(1), Hammer, Shovel(1)], Picks, treasures: shallow);
-        Assert.Equal("Caves in! Back gets 2\nThe game ends", Preview(last, card: 2, Duel.EveryHole, target: 0));
+        Assert.Equal("Caves in! Back: +2 honey\nThe game ends", Preview(last, card: 2, Duel.EveryHole, target: 0));
     }
 
     [Fact]
@@ -68,12 +68,31 @@ public sealed class DuelTextsTests
         Treasure[] treasures = [new("A", 6, 2), new("a boot", 5, 3), new("C", 1, 4), new("a ring", 2, 5), new("E", 9, 6)];
         Duel duel = Start([Shovel(6), Heap, Hammer, Bees], Picks, Deck, treasures);
 
-        Assert.Equal("Back gets a boot: 3 honey.", Tell(duel, 0, 1).Replace("Too deep! ", string.Empty));
-        Assert.Equal("Front played: A heap: the treasure lies 4 deeper than before.", Tell(duel, 1, 2));
-        Assert.Equal("Too deep! Back gets C: 4 honey.\nFront found a ring: 5 honey.", Tell(duel, 2, Duel.EveryHole));
+        Assert.Equal("Back got a boot: 3 honey.", Tell(duel, 0, 1).Replace("Too deep! ", string.Empty));
+        Assert.Equal("Front played: heap in hole 3", Tell(duel, 1, 2));
+        Assert.Equal("Too deep! Back got C: 4 honey.\nFront found a ring: 5 honey.", Tell(duel, 2, Duel.EveryHole));
         Assert.Equal(
-            ["Back could play nothing and was skipped.", "Front could play nothing and was skipped."],
+            ["Back had nothing to play and lost the turn.", "Front had nothing to play and lost the turn."],
             texts.DescribeSkipped(Side.Near, 2));
+    }
+
+    [Fact]
+    public void AgainstTheComputerTheTextsSayWhoIsWho()
+    {
+        DuelTexts computerTexts = new(TestFiles.Game.Hud.Texts, isComputerPlaying: true);
+        Treasure[] treasures = [new("A", 6, 2), new("B", 5, 3), new("a ring", 9, 4), new("D", 9, 5), new("E", 9, 6)];
+        Duel duel = Start([Shovel(6), Spectacles, Cake, Bees], [Pick(5), Spectacles, Claw, Hammer], Deck, treasures);
+        PlayOutcome mine = DuelRules.Foresee(duel, new DuelCommand(0, 1));
+        Assert.Equal("Caves in! Computer: +3 honey", computerTexts.DescribePreview(mine, hole: 1, isTarget: true));
+        Assert.Equal("Too deep! Computer got B: 3 honey.", computerTexts.DescribePlayed(duel, mine));
+        Play(duel, card: 3, hole: 3);
+
+        PlayOutcome takes = DuelRules.Foresee(duel, new DuelCommand(4, 1));
+        Assert.Equal("Taken! +3 honey", computerTexts.DescribePreview(takes, hole: 1, isTarget: true));
+        PlayOutcome looks = DuelRules.Foresee(duel, new DuelCommand(5, Duel.EveryHole));
+        Assert.Equal("Looks at your hand\nOne more card", computerTexts.DescribePreview(looks, hole: 0, isTarget: true));
+        Assert.Equal("Computer played: spectacles", computerTexts.DescribePlayed(duel, looks));
+        Assert.Equal("Computer played: claw 4 in hole 1", computerTexts.DescribePlayed(duel, DuelRules.Foresee(duel, new DuelCommand(6, 0, 4))));
     }
 
     [Fact]

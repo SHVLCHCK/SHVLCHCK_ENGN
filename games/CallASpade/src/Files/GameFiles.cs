@@ -15,7 +15,8 @@ internal sealed record GameFiles(
     TableFile Table,
     LookFile Look,
     HudFile Hud,
-    MenusFile Menus)
+    MenusFile Menus,
+    PlanningFile Planning)
 {
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data)
@@ -43,6 +44,7 @@ internal sealed record GameFiles(
             data.Read(TableFile.FileName, TableFile.Format),
             look,
             data.Read(HudFile.FileName, HudFile.Format),
-            data.Read(MenusFile.FileName, MenusFile.Format));
+            data.Read(MenusFile.FileName, MenusFile.Format),
+            data.Read(PlanningFile.FileName, PlanningFile.Format));
     }
 }

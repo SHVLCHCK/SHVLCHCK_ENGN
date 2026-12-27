@@ -4,6 +4,7 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
@@ -11,8 +12,8 @@ using Shvlchck.Menus;
 namespace Shvlchck.Games.CallASpade;
 
 /// <summary>
-/// A duel with cards about digging for treasures. One person plays both sides. This class connects the duel and the menus to the player
-/// and the picture.
+/// A duel with cards about digging for treasures, against the computer. This class connects the duel and the menus to the player and the
+/// picture.
 /// </summary>
 internal sealed class CallASpadeGame : Game
 {
@@ -37,8 +38,8 @@ internal sealed class CallASpadeGame : Game
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
-        Flow = new GameFlow(files.Menus, files.Guests, settings);
-        Desk = BeginDuel(guest: 0, Side.Near);
+        Flow = new GameFlow(files.Menus, files.Guests, settings, files.Planning.Level);
+        Desk = BeginDuel(guest: 0, Side.Near, isComputerPlaying: true);
     }
 
     /// <summary>The menus and the way into them.</summary>
@@ -63,14 +64,17 @@ internal sealed class CallASpadeGame : Game
     {
         bool wasFullScreen = Settings.IsFullScreen;
 
-        if (!isExported && input.WasPressed("read-data-again"))
+        if (!isExported)
         {
-            ReadDataAgain();
+            UseDevelopmentKeys(input);
         }
 
-        if (Flow.Step(ReadMenuInput(input)))
+        bool goesOn = Flow.Step(ReadMenuInput(input));
+        Desk.Level = Flow.Level;
+
+        if (goesOn)
         {
-            StepDuel(input);
+            StepDuel(input, time.StepSeconds);
         }
         else
         {
@@ -80,7 +84,9 @@ internal sealed class CallASpadeGame : Game
         if (Flow.IsNewDuelRequested)
         {
             // Beginning is a small disadvantage, so the two take turns.
-            Desk = BeginDuel(Flow.ChosenGuest ?? Desk.Guest, Desk.Duel.Beginner.GetOther());
+            bool werePlansShown = Desk.ArePlansShown;
+            Desk = BeginDuel(Flow.ChosenGuest ?? Desk.Guest, Desk.Duel.Beginner.GetOther(), Desk.IsComputerPlaying);
+            Desk.ArePlansShown = werePlansShown;
         }
 
         ApplyRequests(GetDevices().Window, wasFullScreen);
@@ -120,14 +126,37 @@ internal sealed class CallASpadeGame : Game
         Settings.ReportState(state.AddGroup("settings"));
     }
 
-    private DuelDesk BeginDuel(int guest, Side beginner)
+    private DuelDesk BeginDuel(int guest, Side beginner, bool isComputerPlaying)
     {
-        return new DuelDesk(files, guest, random.NextInteger(1, HighestSeed), beginner);
+        int seed = random.NextInteger(1, HighestSeed);
+
+        // The guesses of the computer follow from a number that no deck can have, so they say nothing about the real cards.
+        int computerSeed = random.NextInteger(HighestSeed + 1, 2 * HighestSeed);
+        return new DuelDesk(files, guest, seed, beginner, new OpponentChoice(isComputerPlaying, Flow.Level, computerSeed));
     }
 
-    private void StepDuel(InputState input)
+    /// <summary>Does what helps whoever develops the game.</summary>
+    private void UseDevelopmentKeys(InputState input)
     {
-        Desk.Step(input);
+        if (input.WasPressed("read-data-again"))
+        {
+            ReadDataAgain();
+        }
+
+        if (input.WasPressed("play-both-sides"))
+        {
+            Desk.IsComputerPlaying = !Desk.IsComputerPlaying;
+        }
+
+        if (input.WasPressed("show-plans"))
+        {
+            Desk.ArePlansShown = !Desk.ArePlansShown;
+        }
+    }
+
+    private void StepDuel(InputState input, float seconds)
+    {
+        Desk.Step(input, seconds);
 
         if (Desk.IsMenuRequested)
         {
@@ -136,7 +165,7 @@ internal sealed class CallASpadeGame : Game
         }
         else if (Desk.Duel.Winner is Side winner)
         {
-            Flow.ShowWinner(winner, Desk.Duel.GetHoney(Side.Near), Desk.Duel.GetHoney(Side.Far));
+            Flow.ShowWinner(winner, Desk.Duel.GetHoney(Side.Near), Desk.Duel.GetHoney(Side.Far), Desk.IsComputerPlaying);
         }
     }
 

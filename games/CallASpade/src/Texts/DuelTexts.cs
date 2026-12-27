@@ -2,12 +2,15 @@
 // 261227_documentation
 using System.Globalization;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 
 namespace Shvlchck.Games.CallASpade.Texts;
 
 /// <summary>Puts what happens in a duel into words.</summary>
-internal sealed class DuelTexts(HudTexts texts)
+/// <param name="texts">The texts of the file.</param>
+/// <param name="isComputerPlaying">True when the player plays against the computer, and not both sides.</param>
+internal sealed class DuelTexts(HudTexts texts, bool isComputerPlaying)
 {
     /// <summary>Replaces names in braces.</summary>
     /// <param name="template">The text with the names.</param>
@@ -26,7 +29,20 @@ internal sealed class DuelTexts(HudTexts texts)
 
     public string GetName(Side side)
     {
-        return side == Side.Near ? texts.Near : texts.Far;
+        return (side, isComputerPlaying) switch
+        {
+            (ComputerPlayer.ItsSide, true) => texts.Computer,
+            (_, true) => texts.You,
+            (Side.Near, false) => texts.Near,
+            _ => texts.Far,
+        };
+    }
+
+    /// <summary>Names a card and its hole, such as for telling what somebody has played.</summary>
+    public string DescribeCommand(DuelSetup setup, DuelCommand command)
+    {
+        string card = GetCardName(setup.Cards[command.Card], command.Digs);
+        return command.Hole == Duel.EveryHole ? card : Fill(texts.InHole, ("card", card), ("hole", command.Hole + 1));
     }
 
     /// <summary>Explains what a card does.</summary>
@@ -34,7 +50,7 @@ internal sealed class DuelTexts(HudTexts texts)
     {
         return card.Kind switch
         {
-            CardKind.Digging => $"{GetToolName(card.Tool)} {Fill(texts.Digging, ("number", card.Number))}",
+            CardKind.Digging => Fill(texts.Digging, ("tool", GetToolName(card.Tool)), ("number", card.Number)),
             CardKind.Heap => Fill(texts.Heap, ("number", numbers.HeapDepth)),
             CardKind.HoneyCake => Fill(texts.HoneyCake, ("number", numbers.CakeHoney)),
             CardKind.Bees => texts.Bees,
@@ -54,14 +70,15 @@ internal sealed class DuelTexts(HudTexts texts)
     {
         HoleChange change = outcome.Holes[hole];
         string other = GetName(outcome.Side.GetOther());
+        bool isComputer = isComputerPlaying && outcome.Side == ComputerPlayer.ItsSide;
         string? text = change.Kind switch
         {
             HoleChangeKind.Digs => Fill(texts.Digs, ("dug", change.Dug), ("depth", change.Depth)),
-            HoleChangeKind.Takes => Fill(texts.Takes, ("honey", change.Worth)),
+            HoleChangeKind.Takes => Fill(isComputer ? texts.ComputerTakes : texts.Takes, ("honey", change.Worth)),
             HoleChangeKind.CavesIn => Fill(texts.CavesIn, ("other", other), ("honey", change.Worth)),
             HoleChangeKind.ThrowsBack => Fill(texts.ThrowsBack, ("depth", change.Depth)),
             HoleChangeKind.Sweetens => Fill(texts.Sweetens, ("honey", change.Worth)),
-            HoleChangeKind.Closes => Fill(texts.Closes, ("other", other)),
+            HoleChangeKind.Closes => texts.Closes,
             _ => null,
         };
 
@@ -71,7 +88,7 @@ internal sealed class DuelTexts(HudTexts texts)
         }
 
         // Only the spectacles change nothing in any hole.
-        text ??= texts.Shows;
+        text ??= isComputer ? texts.ComputerSees : texts.Shows;
         return outcome.EndsDuel ? $"{text}\n{texts.LastCard}"
             : outcome.PlaysOnceMore ? $"{text}\n{texts.OneMoreCard}"
             : text;
@@ -107,11 +124,10 @@ internal sealed class DuelTexts(HudTexts texts)
 
         if (sentences.Count == 0)
         {
-            Card card = before.Setup.Cards[outcome.Command.Card];
             sentences.Add(Fill(
                 texts.HasPlayed,
                 ("side", GetName(outcome.Side)),
-                ("card", DescribeCard(card, before.Setup.Numbers))));
+                ("card", DescribeCommand(before.Setup, outcome.Command))));
         }
 
         return string.Join('\n', sentences);
@@ -124,6 +140,22 @@ internal sealed class DuelTexts(HudTexts texts)
     {
         return Enumerable.Range(0, skippedTurns)
             .Select(turn => Fill(texts.WasSkipped, ("side", GetName(turn % 2 == 0 ? player.GetOther() : player))));
+    }
+
+    private string GetCardName(Card card, int digs)
+    {
+        CardNames names = texts.CardNames;
+        return card.Kind switch
+        {
+            CardKind.Digging => Fill(names.Digging, ("tool", GetToolName(card.Tool)), ("number", card.Number)),
+            CardKind.Heap => names.Heap,
+            CardKind.HoneyCake => names.HoneyCake,
+            CardKind.Bees => names.Bees,
+            CardKind.Hammer => names.Hammer,
+            CardKind.Spectacles => names.Spectacles,
+            CardKind.Claw => Fill(names.Claw, ("number", digs)),
+            _ => throw new ArgumentOutOfRangeException(nameof(card), card, "There is no name for this card."),
+        };
     }
 
     private string GetToolName(Tool tool)

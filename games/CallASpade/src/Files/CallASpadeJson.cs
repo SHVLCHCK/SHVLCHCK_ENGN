@@ -12,6 +12,7 @@ namespace Shvlchck.Games.CallASpade.Files;
 [JsonSerializable(typeof(HudFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
+[JsonSerializable(typeof(PlanningFile))]
 [JsonSerializable(typeof(TableFile))]
 [JsonSerializable(typeof(TreasuresFile))]
 internal sealed partial class CallASpadeJson : JsonSerializerContext;

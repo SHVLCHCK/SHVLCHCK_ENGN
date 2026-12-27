@@ -1,6 +1,6 @@
 # Call a Spade
 
-A small card game that is not finished yet. Two sides dig for treasures in four holes on a wooden table. So far one person plays both sides, with plain cards. There is no computer opponent, no story and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
+A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. So far the cards are plain, and there is no story and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
 
 ## Start the game
 
@@ -20,20 +20,18 @@ The game is made for dragging with the mouse. Clicking, the keyboard and a gamep
 | Choose a card, a hole or a number | Point at it | Left and right arrow keys, or A and D | Left stick or direction buttons |
 | Pick up a card, or put it down | Left button | Enter or Space | Bottom button |
 | Put a card back into the hand | Right button, or let go beside the holes | Escape or Backspace | Right face button |
-| Hide or show the hand of the side that waits | **Hide other hand** | H | Top button |
 | Pause | **Menu** | P, or Escape when no card is picked up | Start button |
-| Read the data files again | | F5 | |
 
-A card also goes back when the mouse leaves the window, when the game pauses, and when you switch to another window. F5 is for making the game and does nothing in an exported one.
+A card also goes back when the mouse leaves the window, when the game pauses, and when you switch to another window.
 
-The pause menu can begin again, change the special cards, switch to full screen and show the licenses. With **Play again** or **Begin again**, the other side begins.
+The pause menu can begin again, change the special cards and [the level of the computer](#the-computer), switch to full screen and show the licenses. You begin the first game. After that, you and the computer take turns with beginning.
 
 ## A turn
 
-1. **The blue field** says who plays: the front hand or the back hand. The cards of the other side are darker.
+1. **The blue field** says who plays. The cards of whoever waits are darker.
 2. **Drag a card over a hole.** The game shows what it will do: how deep the hole will be, "Yours!", "Caves in!" or "One more card".
 3. **Let go.** The card is played, and cannot be taken back.
-4. Your hand is filled up to four cards when your turn is over. Then the other side plays.
+4. Your hand is filled up to four cards when your turn is over. Then the computer plays. It shows each of its cards above a hole for a moment, with what it will do, and the text at the lower right says what happened.
 
 Behind each hole lies its treasure, with its depth and its honey. In front of it stand the tool that dug there last, and how deep the hole is.
 
@@ -59,6 +57,21 @@ Behind each hole lies its treasure, with its depth and its honey. In front of it
 | Spectacles | Show the other hand for this turn, and then you play one more card. Put them into any hole |
 | Claw | Digs 1 to 6 deep. After you let go, choose the number |
 
+## The computer
+
+It plays on three levels. The pause menu shows the level, and **Change how the computer plays** goes to the next one. It counts from the computer's next turn on.
+
+| Level | How it plays |
+|---|---|
+| Easy | Takes what it can get now, and does not think about you |
+| Normal | Also avoids leaving a treasure that one card can reach |
+| Hard | Also guesses ten hands that you could have, and thinks about your best answer to each |
+
+- **It does not cheat.** It knows its own cards, the table, and every card that was played, and nothing else. It sees your hand only with its spectacles, until its turn is over.
+- No level gets better cards or other rules.
+- It always waits equally long before its first card, so the wait tells you nothing.
+- You see its hand only when you play the spectacles.
+
 ## Change the game
 
 All numbers, texts and colors are in `games/CallASpade/src/data`. Change a file, save it and press F5 in the game. The game goes on, unless its cards or treasures have changed. When a file has a mistake, the game says so at the top and keeps the old numbers.
@@ -72,7 +85,18 @@ All numbers, texts and colors are in `games/CallASpade/src/data`. Change a file,
 | `table.json` | Where everything lies on the table, and the camera |
 | `look.json` | Colors, light, and where each card is in the picture `art/cards.png` |
 | `hud.json` | Texts, panels and buttons |
+| `planning.json` | How the computer thinks on each level, and how long it shows its cards |
 | `menus.json`, `input.json` | The menus, and the keys and buttons |
+
+**Keys for making the game.** They do nothing in an exported game:
+
+| Key | What it does |
+|---|---|
+| F5 | Reads the data files again |
+| F6 | One person plays both sides. H or a button then hides the hand that waits. F6 again brings the computer back |
+| F7 | Shows the best three turns that the computer thought about last, with reasons. This also shows which cards it held |
+
+In the reasons, 100 is worth one honey. "Reach" is for treasures that one card can reach: good for whoever plays next, bad for whoever left them. "End" is for winning or losing. On the hard level there is also the answer that it expects most often from you.
 
 This command checks the files without starting the game:
 

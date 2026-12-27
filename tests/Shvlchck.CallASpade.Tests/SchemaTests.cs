@@ -18,6 +18,7 @@ public sealed class SchemaTests
             (HudFile.Format.CreateSchema(), "games/CallASpade/src/schemas/hud.schema.json"),
             (LookFile.Format.CreateSchema(), "games/CallASpade/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/CallASpade/src/schemas/menus.schema.json"),
+            (PlanningFile.Format.CreateSchema(), "games/CallASpade/src/schemas/planning.schema.json"),
             (TableFile.Format.CreateSchema(), "games/CallASpade/src/schemas/table.schema.json"),
             (TreasuresFile.Format.CreateSchema(), "games/CallASpade/src/schemas/treasures.schema.json"));
     }

@@ -197,6 +197,43 @@ internal sealed class Duel
         PlayedCount = other.PlayedCount;
     }
 
+    /// <summary>
+    /// Becomes a situation that could be true for somebody who knows only a view. What the view does not have comes from a guess. It makes
+    /// no garbage.
+    /// </summary>
+    /// <param name="view">What one side knows.</param>
+    /// <param name="hiddenCards">
+    /// Every card that the side does not see, in a guessed order. The first ones fill the other hand, and the others are the deck.
+    /// </param>
+    /// <param name="hiddenTreasures">Every treasure that has not been on the table, in a guessed order.</param>
+    /// <exception cref="ArgumentException">Thrown when there are more or fewer cards or treasures than the view says.</exception>
+    public void Imagine(SideView view, ReadOnlySpan<byte> hiddenCards, ReadOnlySpan<byte> hiddenTreasures)
+    {
+        int cardsToGuess = view.OtherHandCount - view.GetOtherHand().Length;
+
+        if (hiddenCards.Length != view.DeckCount + cardsToGuess || hiddenTreasures.Length != view.HiddenTreasureCount)
+        {
+            throw new ArgumentException("The guess does not have as many cards and treasures as are hidden.", nameof(hiddenCards));
+        }
+
+        // The number of the shuffling is hidden, and nobody may find it here.
+        Seed = 0;
+        Beginner = view.Beginner;
+        TurnNumber = view.TurnNumber;
+        MustPlayOnceMore = view.MustPlayOnceMore;
+        IsOtherHandSeen = view.IsOtherHandSeen;
+        SkippedTurns = 0;
+        IsOver = view.IsOver;
+        PlayedCount = view.GetPlayed().Length;
+        view.GetPlayed().CopyTo(played);
+        SetHand(view.Side, view.GetHand(), []);
+        SetHand(view.Side.GetOther(), view.GetOtherHand(), hiddenCards[..cardsToGuess]);
+        ImagineDeck(hiddenCards[cardsToGuess..]);
+        ImagineTreasures(view, hiddenTreasures);
+        honey[(int)Side.Near] = view.GetHoney(Side.Near);
+        honey[(int)Side.Far] = view.GetHoney(Side.Far);
+    }
+
     /// <summary>Goes on with other numbers for the cards, after the data files were read again.</summary>
     /// <param name="setup">The same cards and treasures, as <see cref="DuelSetup.CanTakeOver"/> says.</param>
     public Duel ContinueWith(DuelSetup setup)
@@ -334,6 +371,51 @@ internal sealed class Duel
         int number = treasures[shownTreasureCount++];
         Treasure treasure = Setup.Treasures[number];
         holes[hole] = new Hole(number, Dug: 0, treasure.Depth, treasure.Worth, Tool.None, Hole.None);
+    }
+
+    private void SetHand(Side side, ReadOnlySpan<byte> seen, ReadOnlySpan<byte> guessed)
+    {
+        Span<byte> hand = hands.AsSpan((int)side * Setup.HandSize, Setup.HandSize);
+        seen.CopyTo(hand);
+        guessed.CopyTo(hand[seen.Length..]);
+        handCounts[(int)side] = seen.Length + guessed.Length;
+    }
+
+    /// <summary>The order of the cards that are drawn already means nothing, so any will do.</summary>
+    private void ImagineDeck(ReadOnlySpan<byte> guessed)
+    {
+        drawnCount = deck.Length - guessed.Length;
+        GetPlayed().CopyTo(deck);
+        GetHand(Side.Near).CopyTo(deck.AsSpan(PlayedCount));
+        GetHand(Side.Far).CopyTo(deck.AsSpan(PlayedCount + handCounts[(int)Side.Near]));
+        guessed.CopyTo(deck.AsSpan(drawnCount));
+    }
+
+    private void ImagineTreasures(SideView view, ReadOnlySpan<byte> guessed)
+    {
+        shownTreasureCount = 0;
+
+        for (int treasure = 0; treasure < treasureOwners.Length; treasure++)
+        {
+            treasureOwners[treasure] = view.GetOwner(treasure) is Side owner ? (byte)owner : Nobody;
+
+            if (treasureOwners[treasure] != Nobody)
+            {
+                treasures[shownTreasureCount++] = (byte)treasure;
+            }
+        }
+
+        for (int hole = 0; hole < HoleCount; hole++)
+        {
+            holes[hole] = view.GetHole(hole);
+
+            if (holes[hole].HasTreasure)
+            {
+                treasures[shownTreasureCount++] = (byte)holes[hole].Treasure;
+            }
+        }
+
+        guessed.CopyTo(treasures.AsSpan(shownTreasureCount));
     }
 
     /// <summary>Takes a card out of a hand. The others keep their order.</summary>

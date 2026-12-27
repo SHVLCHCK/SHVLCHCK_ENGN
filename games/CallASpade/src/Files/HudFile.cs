@@ -43,6 +43,9 @@ internal sealed record HudFile
     [DataValue("The panel that explains the card that the player points at, or says what happened last. {text} is one of the texts below.")]
     public required HudPanel News { get; init; }
 
+    [DataValue("The panel with the plans of the computer. Only a development key shows it.")]
+    public required PlansLook Plans { get; init; }
+
     [DataValue("The panel for whoever changes the data files. {text} is what it has to say.")]
     public required HudPanel Notice { get; init; }
 
@@ -79,6 +82,30 @@ internal sealed record HudPanel
 
     [DataValue("The size and color of the text.")]
     public required TextStyle Style { get; init; }
+}
+
+/// <summary>The panel with the plans of the computer.</summary>
+internal sealed record PlansLook
+{
+    [DataValue("The panel. {text} is all plans, or that there is none.")]
+    public required HudPanel Panel { get; init; }
+
+    [DataValue(
+        "The plan that the computer plays. {cards} are its cards, {score} is how good it is, and {honey}, {reach} and {end} are how much of it "
+            + "comes from honey, from treasures that one card could reach, and from the end of the game.")]
+    public required string Chosen { get; init; }
+
+    [DataValue("A plan that it does not play, with the same names in braces.")]
+    public required string NotChosen { get; init; }
+
+    [DataValue("The answer that it expects. {cards} is the most frequent one, in {count} of its {guesses} guesses.")]
+    public required string Answer { get; init; }
+
+    [DataValue("What stands between two cards of a turn.")]
+    public required string And { get; init; }
+
+    [DataValue("The computer has made no plan yet.")]
+    public required string None { get; init; }
 }
 
 /// <summary>What stands at a hole while a card is above it.</summary>
@@ -169,11 +196,17 @@ internal sealed record HudButton
 /// <summary>What the panels say. Names in braces are replaced.</summary>
 internal sealed record HudTexts
 {
-    [DataValue("The name of the player in front.")]
+    [DataValue("The name of the player in front, when one person plays both sides.")]
     public required string Near { get; init; }
 
-    [DataValue("The name of the player at the back.")]
+    [DataValue("The name of the player at the back, when one person plays both sides.")]
     public required string Far { get; init; }
+
+    [DataValue("The name of the player, against the computer.")]
+    public required string You { get; init; }
+
+    [DataValue("The name of the computer.")]
+    public required string Computer { get; init; }
 
     [DataValue("The name of the button while the waiting hand is hidden.")]
     public required string ShowHand { get; init; }
@@ -181,10 +214,16 @@ internal sealed record HudTexts
     [DataValue("It is somebody's turn.")]
     public required string Turn { get; init; }
 
+    [DataValue("The computer thinks about its turn.")]
+    public required string Thinks { get; init; }
+
+    [DataValue("The computer plays its cards.")]
+    public required string Plays { get; init; }
+
     [DataValue("Somebody has to play one more card.")]
     public required string OnceMore { get; init; }
 
-    [DataValue("A card that digs. {number} is how deep.")]
+    [DataValue("A card that digs. {tool} is the name of its tool, and {number} is how deep.")]
     public required string Digging { get; init; }
 
     [DataValue("The name of the shovel.")]
@@ -214,11 +253,20 @@ internal sealed record HudTexts
     [DataValue("The claw. It digs from {least} to {most} deep.")]
     public required string Claw { get; init; }
 
+    [DataValue("The short names of the cards, for telling what was played.")]
+    public required CardNames CardNames { get; init; }
+
+    [DataValue("A card and its hole. {card} is one of the short names, and {hole} the number of the hole, from 1 at the left.")]
+    public required string InHole { get; init; }
+
     [DataValue("The hole will be {dug} of {depth} deep.")]
     public required string Digs { get; init; }
 
     [DataValue("Whoever plays gets the treasure with {honey} honey.")]
     public required string Takes { get; init; }
+
+    [DataValue("The computer gets the treasure with {honey} honey.")]
+    public required string ComputerTakes { get; init; }
 
     [DataValue("The hole caves in, and {other} gets the treasure with {honey} honey.")]
     public required string CavesIn { get; init; }
@@ -229,11 +277,14 @@ internal sealed record HudTexts
     [DataValue("The treasure will be worth {honey} honey.")]
     public required string Sweetens { get; init; }
 
-    [DataValue("The hole will be closed for {other}.")]
+    [DataValue("The hole will be closed for the other one.")]
     public required string Closes { get; init; }
 
     [DataValue("The spectacles show the other hand.")]
     public required string Shows { get; init; }
+
+    [DataValue("The spectacles show the hand of the player to the computer.")]
+    public required string ComputerSees { get; init; }
 
     [DataValue("The claw asks how deep it digs once it is let go.")]
     public required string AsksDepth { get; init; }
@@ -259,11 +310,14 @@ internal sealed record HudTexts
     [DataValue("A hole caved in, and {other} has got {treasure}, worth {honey} honey.")]
     public required string HasCavedIn { get; init; }
 
-    [DataValue("{side} played a card and got nothing. {card} describes it.")]
+    [DataValue("{side} played a card and got nothing. {card} is its short name with its hole.")]
     public required string HasPlayed { get; init; }
 
     [DataValue("{side} could play nothing and was skipped.")]
     public required string WasSkipped { get; init; }
+
+    [DataValue("How many of the last cards of a turn the news tell about, when somebody plays several.", Minimum = 1, Maximum = 20)]
+    public required int MostNews { get; init; }
 
     [DataValue("The key that reads the data files again has worked.")]
     public required string DataWasReadAgain { get; init; }
@@ -273,4 +327,29 @@ internal sealed record HudTexts
 
     [DataValue("How long these two stay on the screen.", Minimum = 0.1, Maximum = 60)]
     public required float NoticeSeconds { get; init; }
+}
+
+/// <summary>The short names of the cards.</summary>
+internal sealed record CardNames
+{
+    [DataValue("A card that digs. {tool} is the name of its tool, and {number} is how deep.")]
+    public required string Digging { get; init; }
+
+    [DataValue("The heap.")]
+    public required string Heap { get; init; }
+
+    [DataValue("The honey cake.")]
+    public required string HoneyCake { get; init; }
+
+    [DataValue("The bees.")]
+    public required string Bees { get; init; }
+
+    [DataValue("The hammer.")]
+    public required string Hammer { get; init; }
+
+    [DataValue("The spectacles.")]
+    public required string Spectacles { get; init; }
+
+    [DataValue("The claw. {number} is how deep somebody has chosen.")]
+    public required string Claw { get; init; }
 }

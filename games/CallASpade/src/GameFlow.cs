@@ -1,6 +1,7 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Texts;
 using Shvlchck.Menus;
@@ -24,13 +25,15 @@ internal sealed class GameFlow
     private Side winner;
     private int nearHoney;
     private int farHoney;
+    private bool wasAgainstComputer;
 
     /// <summary>The screen from which the player went to the guests.</summary>
     private GameScreen screenBefore;
 
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
-    public GameFlow(MenusFile menus, IReadOnlyList<Guest> guests, SettingsKeeper settings)
+    public GameFlow(MenusFile menus, IReadOnlyList<Guest> guests, SettingsKeeper settings, ComputerLevel level)
     {
+        Level = level;
         Settings = settings;
 
         // A mistake in a menu stops the game at the start, and not when the player gets there.
@@ -40,6 +43,9 @@ internal sealed class GameFlow
     }
 
     public SettingsKeeper Settings { get; }
+
+    /// <summary>How well the computer plays. The player changes it in the pause menu.</summary>
+    public ComputerLevel Level { get; private set; }
 
     public GameScreen Screen { get; private set; }
 
@@ -97,11 +103,16 @@ internal sealed class GameFlow
     }
 
     /// <summary>Shows who has won.</summary>
-    public void ShowWinner(Side side, int honeyInFront, int honeyAtBack)
+    /// <param name="side">Who has won.</param>
+    /// <param name="honeyInFront">The honey of the player in front.</param>
+    /// <param name="honeyAtBack">The honey of the other one.</param>
+    /// <param name="isAgainstComputer">True when the computer played, and not one person for both sides.</param>
+    public void ShowWinner(Side side, int honeyInFront, int honeyAtBack, bool isAgainstComputer)
     {
         winner = side;
         nearHoney = honeyInFront;
         farHoney = honeyAtBack;
+        wasAgainstComputer = isAgainstComputer;
         Open(GameScreen.DuelOver);
     }
 
@@ -111,10 +122,12 @@ internal sealed class GameFlow
         Open(GameScreen.Playing);
     }
 
-    /// <summary>The text below the heading of the menu, with the honey in it.</summary>
+    /// <summary>The text below the heading of the menu, with the honey and the level in it.</summary>
     public string? GetNote()
     {
-        return Menu?.Screen.Note is string note ? DuelTexts.Fill(note, ("near", nearHoney), ("far", farHoney)) : null;
+        return Menu?.Screen.Note is string note
+            ? DuelTexts.Fill(note, ("near", nearHoney), ("far", farHoney), ("level", menus.Levels.GetName(Level)))
+            : null;
     }
 
     private static MenuScreen<MenuAction> AddGuests(MenuScreen<MenuAction> screen, IReadOnlyList<Guest> guests)
@@ -168,6 +181,10 @@ internal sealed class GameFlow
                 ShowDuel();
                 break;
 
+            case MenuAction.ChangeLevel:
+                Level = Level == ComputerLevel.Hard ? ComputerLevel.Easy : Level + 1;
+                break;
+
             case MenuAction.Back:
                 Open(screenBefore);
                 break;
@@ -196,8 +213,19 @@ internal sealed class GameFlow
         {
             GameScreen.Paused => CreateMenu(menus.Paused, menus),
             GameScreen.ChoosingGuest => CreateMenu(AddGuests(menus.ChooseGuest, guests), menus),
-            GameScreen.DuelOver => CreateMenu(winner == Side.Near ? menus.NearWon : menus.FarWon, menus),
+            GameScreen.DuelOver => CreateMenu(GetResult(), menus),
             _ => null,
+        };
+    }
+
+    private MenuScreen<MenuAction> GetResult()
+    {
+        return (winner, wasAgainstComputer) switch
+        {
+            (Side.Near, true) => menus.Won,
+            (_, true) => menus.Lost,
+            (Side.Near, false) => menus.NearWon,
+            _ => menus.FarWon,
         };
     }
 
@@ -210,6 +238,8 @@ internal sealed class GameFlow
     {
         _ = CreateMenu(file.Paused, file);
         _ = CreateMenu(AddGuests(file.ChooseGuest, newGuests), file);
+        _ = CreateMenu(file.Won, file);
+        _ = CreateMenu(file.Lost, file);
         _ = CreateMenu(file.NearWon, file);
         _ = CreateMenu(file.FarWon, file);
     }

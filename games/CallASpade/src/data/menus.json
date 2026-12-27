@@ -21,18 +21,21 @@
   },
   "paused": {
     "heading": "Paused",
-    "headingTop": 90,
-    "noteTop": 215,
-    "itemsTop": 250,
+    "headingTop": 60,
+    "note": "The computer plays: {level}",
+    "noteTop": 180,
+    "itemsTop": 245,
     "items": [
       { "text": "Continue", "action": "continue" },
       { "text": "Begin again", "action": "playAgain" },
       { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Change how the computer plays", "action": "changeLevel" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
   },
+  "levels": { "easy": "Easy", "normal": "Normal", "hard": "Hard" },
   "chooseGuest": {
     "heading": "Whose cards?",
     "headingTop": 90,
@@ -41,6 +44,30 @@
     "itemsTop": 290,
     "items": [
       { "text": "Back", "action": "back" }
+    ]
+  },
+  "won": {
+    "heading": "You won",
+    "headingTop": 90,
+    "note": "Your honey: {near}, the computer: {far}",
+    "noteTop": 215,
+    "itemsTop": 300,
+    "items": [
+      { "text": "Play again", "action": "playAgain" },
+      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
+  "lost": {
+    "heading": "The computer won",
+    "headingTop": 90,
+    "note": "Your honey: {near}, the computer: {far}",
+    "noteTop": 215,
+    "itemsTop": 300,
+    "items": [
+      { "text": "Play again", "action": "playAgain" },
+      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Quit", "action": "quit" }
     ]
   },
   "nearWon": {

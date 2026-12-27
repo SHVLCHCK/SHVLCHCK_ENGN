@@ -226,7 +226,7 @@
       "additionalProperties": false
     },
     "paused": {
-      "description": "The pause menu.",
+      "description": "The pause menu. {level} in its note is replaced by how well the computer plays now.",
       "type": "object",
       "properties": {
         "heading": {
@@ -266,6 +266,7 @@
                   "playAgain",
                   "chooseGuest",
                   "guest",
+                  "changeLevel",
                   "back",
                   "licenses",
                   "quit"
@@ -303,6 +304,30 @@
         "noteTop",
         "items",
         "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "levels": {
+      "description": "The names of the levels of the computer, for {level}.",
+      "type": "object",
+      "properties": {
+        "easy": {
+          "description": "The name of the level for beginners.",
+          "type": "string"
+        },
+        "normal": {
+          "description": "The name of the level for most players.",
+          "type": "string"
+        },
+        "hard": {
+          "description": "The name of the hardest level.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "easy",
+        "normal",
+        "hard"
       ],
       "additionalProperties": false
     },
@@ -347,6 +372,171 @@
                   "playAgain",
                   "chooseGuest",
                   "guest",
+                  "changeLevel",
+                  "back",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "won": {
+      "description": "The screen after the player won against the computer. {near} in its note is replaced by the honey of the player, and {far} by the honey of the computer.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "continue",
+                  "playAgain",
+                  "chooseGuest",
+                  "guest",
+                  "changeLevel",
+                  "back",
+                  "licenses",
+                  "quit"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "lost": {
+      "description": "The screen after the computer won, with the same names in braces.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "continue",
+                  "playAgain",
+                  "chooseGuest",
+                  "guest",
+                  "changeLevel",
                   "back",
                   "licenses",
                   "quit"
@@ -388,7 +578,7 @@
       "additionalProperties": false
     },
     "nearWon": {
-      "description": "The screen after a game that the player in front won. {near} and {far} in its note are replaced by the honey of both.",
+      "description": "The screen after a game that the player in front won, when one person plays both sides. {near} and {far} in its note are replaced by the honey of both.",
       "type": "object",
       "properties": {
         "heading": {
@@ -428,6 +618,7 @@
                   "playAgain",
                   "chooseGuest",
                   "guest",
+                  "changeLevel",
                   "back",
                   "licenses",
                   "quit"
@@ -469,7 +660,7 @@
       "additionalProperties": false
     },
     "farWon": {
-      "description": "The screen after a game that the player at the back won. {near} and {far} in its note are replaced by the honey of both.",
+      "description": "The screen after a game that the player at the back won, when one person plays both sides. {near} and {far} in its note are replaced by the honey of both.",
       "type": "object",
       "properties": {
         "heading": {
@@ -509,6 +700,7 @@
                   "playAgain",
                   "chooseGuest",
                   "guest",
+                  "changeLevel",
                   "back",
                   "licenses",
                   "quit"
@@ -605,7 +797,10 @@
     "formatVersion",
     "style",
     "paused",
+    "levels",
     "chooseGuest",
+    "won",
+    "lost",
     "nearWon",
     "farWon",
     "playerFiles"

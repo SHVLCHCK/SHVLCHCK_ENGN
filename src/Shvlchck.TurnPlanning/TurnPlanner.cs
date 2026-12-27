@@ -13,7 +13,8 @@ namespace Shvlchck.TurnPlanning;
 /// same situation, settings and random numbers give the same plan on every computer.
 /// <para>
 /// It knows only what is in the situation that it gets. A game in which something is hidden has to give it a situation that holds
-/// only what the side can know.
+/// only what the side can know. When it matters what is hidden, such as the cards of the other side, give several guesses to
+/// <see cref="BeginWithGuesses"/>.
 /// </para>
 /// <para>
 /// It looks one answer ahead and no further, so it is a good opponent in games with many moves in a turn, and a weak one in games such
@@ -34,11 +35,22 @@ public sealed class TurnPlanner<TSituation, TMove>
     private readonly ITurnGame<TSituation, TMove> game;
     private readonly TurnSearch<TSituation, TMove> ownTurn;
     private readonly TurnSearch<TSituation, TMove> answer;
+    private readonly TurnReplay<TSituation, TMove> replay;
+
+    /// <summary>The guesses after the first one. There can be more than are used now, so that they can be used again.</summary>
+    private readonly List<TSituation> otherGuesses = [];
+
+    /// <summary>What came out for the plan that is answered now, one for each guess so far.</summary>
+    private readonly List<TurnOutcome<TSituation, TMove>> outcomes = [];
+
+    /// <summary>Outcomes that nobody needs now.</summary>
+    private readonly Stack<TurnOutcome<TSituation, TMove>> spareOutcomes = new();
     private TurnPlannerSettings settings = new() { PlansKept = 1, PlansAnswered = 0, AnswersKept = 1, MostSituations = 1, AlmostEqual = 0 };
     private RandomNumbers random = new(0);
     private int side;
+    private int guessCount;
 
-    /// <summary>The plan whose answer it looks for, or -1 while it still puts its own turn together.</summary>
+    /// <summary>The plan whose answers it looks for, or -1 while it still puts its own turn together.</summary>
     private int answeredPlan;
     private int situationsBeforeAnswer;
 
@@ -50,6 +62,7 @@ public sealed class TurnPlanner<TSituation, TMove>
         this.game = game;
         ownTurn = new TurnSearch<TSituation, TMove>(game, isAnswer: false);
         answer = new TurnSearch<TSituation, TMove>(game, isAnswer: true);
+        replay = new TurnReplay<TSituation, TMove>(game);
     }
 
     /// <summary>Gets whether it has finished thinking. Then <see cref="ChosenPlan"/> is what it wants to do.</summary>
@@ -83,14 +96,50 @@ public sealed class TurnPlanner<TSituation, TMove>
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(random);
         settings.ThrowIfWrong();
-        this.settings = settings;
-        this.random = random;
-        side = game.GetSide(start);
-        ownTurn.Begin(start, settings.PlansKept);
-        SituationCount = 0;
-        ChosenIndex = 0;
-        answeredPlan = -1;
-        IsDone = false;
+        guessCount = 1;
+        BeginOwnTurn(start, settings, random);
+    }
+
+    /// <summary>
+    /// Begins to think about a turn in a game in which something is hidden, such as the cards of the other side. It tries each of its
+    /// best turns in every guess, imagines the best answer there, and compares the averages.
+    /// </summary>
+    /// <remarks>
+    /// Each guess is a situation that could be true: all that the side knows is the same in every one, and what it does not know is
+    /// filled in by chance. Make them only from what the side knows, or else it cheats.
+    /// <para>
+    /// It puts its own turn together in the first guess, so a move there must not be one that only this guess allows. When something
+    /// hidden comes to light in the middle of a turn, begin again with new guesses. Without answers, only the first guess counts.
+    /// </para>
+    /// <para>The limit of the settings is for all guesses together, so ten guesses need about ten times as many situations.</para>
+    /// </remarks>
+    /// <param name="guesses">The guesses, at least one. They are copied, so they can change afterwards.</param>
+    /// <param name="settings">How much to compare.</param>
+    /// <param name="random">Chooses between plans that are almost equally good.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when there is no guess, when it is not the same side's turn in all of them, or when a setting makes no sense. The message
+    /// says what to do.
+    /// </exception>
+    public void BeginWithGuesses(IReadOnlyList<TSituation> guesses, TurnPlannerSettings settings, RandomNumbers random)
+    {
+        ArgumentNullException.ThrowIfNull(guesses);
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(random);
+        settings.ThrowIfWrong();
+        ThrowIfWrong(guesses);
+        guessCount = guesses.Count;
+
+        for (int index = 1; index < guesses.Count; index++)
+        {
+            if (otherGuesses.Count < index)
+            {
+                otherGuesses.Add(game.CreateSituation());
+            }
+
+            game.Copy(guesses[index], otherGuesses[index - 1]);
+        }
+
+        BeginOwnTurn(guesses[0], settings, random);
     }
 
     /// <summary>Goes on thinking. Call it once in every step of the game until <see cref="IsDone"/> is true.</summary>
@@ -107,7 +156,7 @@ public sealed class TurnPlanner<TSituation, TMove>
         while (!IsDone && count < mostSituations)
         {
             int most = Math.Min(mostSituations - count, settings.MostSituations - SituationCount);
-            int looked = answeredPlan < 0 ? StepOwnTurn(most) : StepAnswer(most);
+            int looked = answeredPlan < 0 ? StepOwnTurn(most) : replay.IsDone ? StepAnswer(most) : StepReplay(most);
             count += looked;
             SituationCount += looked;
 
@@ -118,6 +167,45 @@ public sealed class TurnPlanner<TSituation, TMove>
         }
 
         return count;
+    }
+
+    private void ThrowIfWrong(IReadOnlyList<TSituation> guesses)
+    {
+        if (guesses.Count == 0)
+        {
+            throw new ArgumentException("There must be at least one guess of what is hidden.", nameof(guesses));
+        }
+
+        for (int index = 1; index < guesses.Count; index++)
+        {
+            if (game.GetSide(guesses[index]) != game.GetSide(guesses[0]))
+            {
+                throw new ArgumentException(
+                    FormattableString.Invariant($"In guess {index} it is another side's turn than in guess 0. A side knows whose turn it is."),
+                    nameof(guesses));
+            }
+        }
+    }
+
+    private void BeginOwnTurn(TSituation start, TurnPlannerSettings newSettings, RandomNumbers newRandom)
+    {
+        settings = newSettings;
+        random = newRandom;
+        side = game.GetSide(start);
+
+        // Only plans in this list were ever answered.
+        for (int index = 0; index < Plans.Count; index++)
+        {
+            Plans[index].ReturnOutcomes(spareOutcomes);
+        }
+
+        ReturnUnusedOutcomes();
+        replay.Stop();
+        ownTurn.Begin(start, settings.PlansKept);
+        SituationCount = 0;
+        ChosenIndex = 0;
+        answeredPlan = -1;
+        IsDone = false;
     }
 
     private int StepOwnTurn(int mostSituations)
@@ -138,6 +226,19 @@ public sealed class TurnPlanner<TSituation, TMove>
 
         if (ownTurn.IsDone)
         {
+            answeredPlan = 0;
+            BeginNextAnswer(SituationCount + looked);
+        }
+
+        return looked;
+    }
+
+    private int StepReplay(int mostSituations)
+    {
+        int looked = replay.Step(mostSituations);
+
+        if (replay.IsDone && !TryBeginAnswer(replay.Situation))
+        {
             BeginNextAnswer(SituationCount + looked);
         }
 
@@ -146,9 +247,9 @@ public sealed class TurnPlanner<TSituation, TMove>
 
     private int StepAnswer(int mostSituations)
     {
-        // Each plan gets an equal share of what is left. Whoever needs much more than that looks at fewer answers.
-        int plansLeft = Math.Min(settings.PlansAnswered, Plans.Count) - answeredPlan;
-        int share = (settings.MostSituations - situationsBeforeAnswer) / plansLeft / 2;
+        // Each answer gets an equal share of what is left. Whoever needs much more than that looks at fewer answers.
+        int answersLeft = ((CountAnsweredPlans() - answeredPlan) * guessCount) - outcomes.Count;
+        int share = (settings.MostSituations - situationsBeforeAnswer) / answersLeft / 2;
         int most = mostSituations;
 
         if (SituationCount - situationsBeforeAnswer >= share)
@@ -165,41 +266,94 @@ public sealed class TurnPlanner<TSituation, TMove>
         if (answer.IsDone)
         {
             TurnPlan<TSituation, TMove> best = answer.Found.Plans[0];
-            TurnPlan<TSituation, TMove> plan = Plans[answeredPlan];
-            game.Copy(best.Situation, plan.Situation);
-            plan.SetAnswer(best.Moves, game.Judge(plan.Situation, side));
+            KeepOutcome(best.OwnSituation, best.Moves);
             BeginNextAnswer(SituationCount + looked);
         }
 
         return looked;
     }
 
+    private int CountAnsweredPlans()
+    {
+        return Math.Min(settings.PlansAnswered, Plans.Count);
+    }
+
+    /// <summary>Goes on with the next guess for the same plan, or with the next plan, until there is something to look at.</summary>
     private void BeginNextAnswer(int situations)
     {
-        answeredPlan++;
-
-        if (answeredPlan >= Math.Min(settings.PlansAnswered, Plans.Count))
+        while (answeredPlan < CountAnsweredPlans())
         {
-            Finish();
-            return;
+            TurnPlan<TSituation, TMove> plan = Plans[answeredPlan];
+            situationsBeforeAnswer = situations;
+
+            if (outcomes.Count > 0)
+            {
+                replay.Begin(otherGuesses[outcomes.Count - 1], plan.Moves);
+
+                if (!replay.IsDone)
+                {
+                    return;
+                }
+            }
+
+            // The plan itself was made in the first guess, so its situation is there already.
+            if (TryBeginAnswer(outcomes.Count == 0 ? plan.OwnSituation : replay.Situation))
+            {
+                return;
+            }
         }
 
-        TSituation situation = Plans[answeredPlan].Situation;
-        situationsBeforeAnswer = situations;
+        Finish();
+    }
 
+    /// <summary>Begins to look for the answer in a situation after a plan.</summary>
+    /// <returns>False when the other side can do nothing, because its turn is over already or did not come.</returns>
+    private bool TryBeginAnswer(TSituation situation)
+    {
         if (game.GetSide(situation) == side)
         {
-            // The other side can do nothing, so its turn is over already.
-            Plans[answeredPlan].SetAnswer([], Plans[answeredPlan].Score);
-            BeginNextAnswer(situations);
-            return;
+            KeepOutcome(situation, []);
+            return false;
         }
 
         answer.Begin(situation, settings.AnswersKept);
+        return true;
+    }
+
+    /// <summary>Keeps what came out for a guess. After the last guess the plan is answered.</summary>
+    private void KeepOutcome(TSituation situation, IReadOnlyList<TMove> answerMoves)
+    {
+        if (!spareOutcomes.TryPop(out TurnOutcome<TSituation, TMove>? outcome))
+        {
+            outcome = new TurnOutcome<TSituation, TMove>(game.CreateSituation());
+        }
+
+        game.Copy(situation, outcome.Situation);
+        outcome.Set(answerMoves, game.Judge(outcome.Situation, side));
+        outcomes.Add(outcome);
+
+        if (outcomes.Count == guessCount)
+        {
+            Plans[answeredPlan].SetOutcomes(outcomes);
+            outcomes.Clear();
+            answeredPlan++;
+        }
+    }
+
+    /// <summary>Gives back the outcomes of a plan that was not tried in every guess. An average of fewer would not be fair.</summary>
+    private void ReturnUnusedOutcomes()
+    {
+        foreach (TurnOutcome<TSituation, TMove> outcome in outcomes)
+        {
+            spareOutcomes.Push(outcome);
+        }
+
+        outcomes.Clear();
     }
 
     private void Finish()
     {
+        ReturnUnusedOutcomes();
         ownTurn.Stop();
         ownTurn.Found.Sort();
         ChosenIndex = Choose();

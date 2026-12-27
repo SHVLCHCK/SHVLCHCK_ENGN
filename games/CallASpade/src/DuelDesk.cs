@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Dragging;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Texts;
 
@@ -18,16 +19,22 @@ internal readonly record struct DepthQuestion(int Card, int Hole, int Digs);
 
 /// <summary>
 /// A duel with everything that the player needs to play it: cards that can be carried, what each will do, and what has happened. This is
-/// where the actions of <c>input.json</c> get their meaning. For now one person plays both sides.
+/// where the actions of <c>input.json</c> get their meaning. The computer plays at the back, or one person plays both sides.
 /// </summary>
 internal sealed class DuelDesk
 {
     private readonly DraggingFile dragging;
-    private readonly DuelTexts texts;
+    private readonly HudFile hud;
     private readonly HudLayout hudLayout;
     private readonly CardDragTable dragTable;
     private readonly SideView nearView;
     private readonly SideView farView;
+    private readonly WatchedTurn computersTurn;
+    private readonly List<string> news = [];
+
+    /// <summary>The number of the turn that the news are about.</summary>
+    private int newsTurn;
+    private bool isComputerPlaying;
 
     /// <summary>From where the mouse picked up a card to the middle of the card, as shares of the height of the picture.</summary>
     private Vector2 wayToCardCenter;
@@ -37,25 +44,33 @@ internal sealed class DuelDesk
     /// <param name="guest">The place of the guest whose cards are in the deck.</param>
     /// <param name="seed">The number from which the cards are shuffled.</param>
     /// <param name="beginner">Who has the first turn.</param>
-    public DuelDesk(GameFiles files, int guest, int seed, Side beginner)
-        : this(files, guest, Duel.Deal(files.Setups[guest], seed, beginner), files.Hud.Texts.Begin)
+    /// <param name="opponent">Who plays at the back.</param>
+    public DuelDesk(GameFiles files, int guest, int seed, Side beginner, OpponentChoice opponent)
+        : this(files, guest, Duel.Deal(files.Setups[guest], seed, beginner), opponent, [files.Hud.Texts.Begin])
     {
     }
 
-    private DuelDesk(GameFiles files, int guest, Duel duel, string news)
+    private DuelDesk(GameFiles files, int guest, Duel duel, OpponentChoice opponent, IEnumerable<string> news)
     {
         Guest = guest;
         Duel = duel;
-        News = news;
+        this.news.AddRange(news);
+        newsTurn = duel.TurnNumber;
         dragging = files.Dragging;
-        texts = new DuelTexts(files.Hud.Texts);
+        hud = files.Hud;
         hudLayout = new HudLayout(files.Hud);
         Layout = new TableLayout(files.Table, files.Dragging);
         dragTable = new CardDragTable(Layout, duel);
         Drag = new DragAndDrop<int, int>(files.Dragging.Drag);
         nearView = new SideView(duel.Setup, Side.Near);
         farView = new SideView(duel.Setup, Side.Far);
+        Computer = new ComputerPlayer(duel.Setup, files.Planning, opponent.Seed);
+        computersTurn = new WatchedTurn(Computer, files.Planning.Pace);
+        Level = opponent.Level;
+        isComputerPlaying = opponent.IsComputer;
+        Texts = new DuelTexts(hud.Texts, isComputerPlaying);
         LookAgain();
+        BeginComputersTurn();
     }
 
     /// <summary>The place of the guest whose cards are in the deck.</summary>
@@ -70,7 +85,33 @@ internal sealed class DuelDesk
     /// <summary>The claw that waits for its number, or null.</summary>
     public DepthQuestion? Question { get; private set; }
 
-    /// <summary>True when the hand of the side that waits is hidden.</summary>
+    /// <summary>The computer as a player. It is there also while a person plays its side.</summary>
+    public ComputerPlayer Computer { get; }
+
+    /// <summary>How well the computer thinks, from its next plan on.</summary>
+    public ComputerLevel Level { get; set; }
+
+    /// <summary>True when the computer plays at the back, and false when one person plays both sides.</summary>
+    public bool IsComputerPlaying
+    {
+        get => isComputerPlaying;
+        set => SetComputerPlaying(value);
+    }
+
+    public bool IsComputersTurn => isComputerPlaying && !Duel.IsOver && Duel.Turn == ComputerPlayer.ItsSide;
+
+    public bool IsComputerThinking => computersTurn.IsThinking;
+
+    /// <summary>True when the plans of the computer are on the screen, for whoever develops the game.</summary>
+    public bool ArePlansShown { get; set; }
+
+    /// <summary>Puts this duel into words, with the names of those who play it.</summary>
+    public DuelTexts Texts { get; private set; }
+
+    /// <summary>How the plans of the computer are written.</summary>
+    public PlansLook PlansLook => hud.Plans;
+
+    /// <summary>True when the hand of the side that waits is hidden. The hand of the computer always is.</summary>
     public bool HidesWaitingHand { get; private set; }
 
     /// <summary>How the last card that was carried got away. It stays until the next one.</summary>
@@ -80,7 +121,7 @@ internal sealed class DuelDesk
     public PlayOutcome? Preview { get; private set; }
 
     /// <summary>What has happened last, in words.</summary>
-    public string News { get; private set; }
+    public string News => string.Join('\n', news);
 
     /// <summary>The button below the mouse, or null.</summary>
     public HudAction? PointedButton { get; private set; }
@@ -94,14 +135,16 @@ internal sealed class DuelDesk
     /// <summary>Where the carried card was one step before, for drawing between two steps, or null.</summary>
     public CardPose? PreviousCarriedPose { get; private set; }
 
-    /// <summary>The number of the card that is carried or waits for its number, or null.</summary>
-    public int? CarriedCard => Question?.Card ?? Drag.Carried;
+    /// <summary>The number of the card above the table: one that the player carries, one that waits for its number, or one of the computer.</summary>
+    public int? CarriedCard => computersTurn.Shown?.Card ?? PlayersCard;
 
-    /// <summary>The hole that the carried card is above, or null.</summary>
-    public int? TargetHole => Question?.Hole ?? Drag.Place;
+    /// <summary>The hole that this card is above, or null.</summary>
+    public int? TargetHole => computersTurn.Shown is DuelCommand shown ? FindHoleFor(shown) : Question?.Hole ?? Drag.Place;
 
     /// <summary>True when the button for going back has something to do.</summary>
-    public bool CanGoBack => CarriedCard is not null;
+    public bool CanGoBack => PlayersCard is not null;
+
+    private int? PlayersCard => Question?.Card ?? Drag.Carried;
 
     /// <summary>Gives what one side may know.</summary>
     public SideView GetView(Side side)
@@ -109,40 +152,60 @@ internal sealed class DuelDesk
         return side == Side.Near ? nearView : farView;
     }
 
-    /// <summary>Gives the cards of a hand as far as they may be seen now. The spectacles show a hand that is hidden.</summary>
+    /// <summary>Counts the cards that are still in a hand on the picture. What the computer shows has left its hand.</summary>
+    public int CountCardsInHand(Side side)
+    {
+        int count = GetView(side.GetOther()).OtherHandCount;
+        return side == ComputerPlayer.ItsSide && computersTurn.Shown is not null ? count - 1 : count;
+    }
+
+    /// <summary>
+    /// Gives the cards of a hand as far as they may be seen now. The hand of the computer is always hidden, and one person who plays both
+    /// sides can hide the hand that waits. The spectacles show a hidden hand.
+    /// </summary>
     /// <returns>The numbers of the cards, or nothing for a hidden hand.</returns>
     public ReadOnlySpan<byte> GetOpenHand(Side side)
     {
-        return !HidesWaitingHand || side == Duel.Turn ? GetView(side).GetHand() : GetView(side.GetOther()).GetOtherHand();
+        bool isOpen = isComputerPlaying ? side != ComputerPlayer.ItsSide : !HidesWaitingHand || side == Duel.Turn;
+        return isOpen ? GetView(side).GetHand() : GetView(side.GetOther()).GetOtherHand();
     }
 
     /// <summary>Explains the card that the player points at or carries, or tells what has happened last.</summary>
     public string DescribeNow()
     {
-        return (CarriedCard ?? Drag.Pointed) is int card ? texts.DescribeCard(Duel.Setup.Cards[card], Duel.Setup.Numbers) : News;
+        return (PlayersCard ?? Drag.Pointed) is int card ? Texts.DescribeCard(Duel.Setup.Cards[card], Duel.Setup.Numbers) : News;
     }
 
     /// <summary>Goes on with the same duel after the data files were read again, or begins a new one from the same number.</summary>
     public DuelDesk ContinueWith(GameFiles files)
     {
         int guest = Math.Min(Guest, files.Setups.Count - 1);
+        OpponentChoice opponent = new(isComputerPlaying, Level, Computer.Seed);
         DuelDesk desk = files.Setups[guest].CanTakeOver(Duel.Setup)
-            ? new DuelDesk(files, guest, Duel.ContinueWith(files.Setups[guest]), News)
-            : new DuelDesk(files, guest, Duel.Seed, Duel.Beginner);
+            ? new DuelDesk(files, guest, Duel.ContinueWith(files.Setups[guest]), opponent, news)
+            : new DuelDesk(files, guest, Duel.Seed, Duel.Beginner, opponent);
         desk.HidesWaitingHand = HidesWaitingHand;
+        desk.ArePlansShown = ArePlansShown;
         return desk;
     }
 
     /// <summary>Plays one step.</summary>
-    public void Step(InputState input)
+    /// <param name="input">What the player does.</param>
+    /// <param name="seconds">How long the step is.</param>
+    public void Step(InputState input, float seconds)
     {
         bool isClicked = input.WasPressed("grab");
-        PointedButton = input.MousePosition is Vector2 mouse ? hudLayout.FindButton(mouse, input.ScreenSize) : null;
+        PointedButton = input.MousePosition is Vector2 mouse ? hudLayout.FindButton(mouse, input.ScreenSize, isComputerPlaying) : null;
         IsMenuRequested = isClicked && PointedButton == HudAction.Menu;
 
-        if (input.WasPressed("hide-hand") || (isClicked && PointedButton == HudAction.HideHand))
+        if (!isComputerPlaying && (input.WasPressed("hide-hand") || (isClicked && PointedButton == HudAction.HideHand)))
         {
             HidesWaitingHand = !HidesWaitingHand;
+        }
+
+        if (IsComputersTurn && computersTurn.Step(seconds) is DuelCommand command)
+        {
+            Play(command);
         }
 
         // A button never picks up or drops what lies below it.
@@ -164,12 +227,20 @@ internal sealed class DuelDesk
     /// <summary>Puts a carried card back, because the game does not go on. Call it instead of <see cref="Step"/>.</summary>
     public void Interrupt()
     {
+        IsMenuRequested = false;
+        PointedButton = null;
+
+        if (IsComputersTurn)
+        {
+            // Its card stays where it is until the game goes on.
+            PreviousCarriedPose = CarriedPose;
+            return;
+        }
+
         bool wasCarrying = CanGoBack;
         Drag.Interrupt();
         PutBack();
         LastEnd = wasCarrying ? DragEnd.Interrupted : LastEnd;
-        IsMenuRequested = false;
-        PointedButton = null;
     }
 
     private static DragInput ReadDragInput(InputState input, bool isGrabPressed)
@@ -252,16 +323,74 @@ internal sealed class DuelDesk
 
     private void Play(DuelCommand command)
     {
+        int turn = Duel.TurnNumber;
         PlayOutcome outcome = DuelRules.Foresee(Duel, command);
-        string played = texts.DescribePlayed(Duel, outcome);
+        string played = Texts.DescribePlayed(Duel, outcome);
         DuelRules.Play(Duel, command);
-        News = string.Join('\n', texts.DescribeSkipped(outcome.Side, Duel.SkippedTurns).Prepend(played));
+        Tell(turn, played, Texts.DescribeSkipped(outcome.Side, Duel.SkippedTurns));
         LookAgain();
+        LeadComputer(outcome, isSameTurn: Duel.TurnNumber == turn);
+    }
+
+    /// <summary>Says what a card has done. The other cards of the same turn stay in the news, so that nobody misses one.</summary>
+    private void Tell(int turn, string played, IEnumerable<string> skipped)
+    {
+        if (newsTurn != turn || Duel.PlayedCount == 1)
+        {
+            news.Clear();
+            newsTurn = turn;
+        }
+
+        news.Add(played);
+        news.RemoveRange(0, Math.Max(0, news.Count - hud.Texts.MostNews));
+        news.AddRange(skipped);
+    }
+
+    /// <summary>Lets the computer begin its turn, go on with it, or rest.</summary>
+    private void LeadComputer(in PlayOutcome outcome, bool isSameTurn)
+    {
+        if (!IsComputersTurn)
+        {
+            computersTurn.Stop();
+        }
+        else if (isSameTurn)
+        {
+            bool isPlanStillGood = !ComputerPlayer.HasShownSomethingNew(Duel.Setup, outcome);
+            computersTurn.GoOn(GetView(ComputerPlayer.ItsSide), Level, isPlanStillGood);
+        }
+        else
+        {
+            BeginComputersTurn();
+        }
+    }
+
+    private void BeginComputersTurn()
+    {
+        if (IsComputersTurn)
+        {
+            computersTurn.Begin(GetView(ComputerPlayer.ItsSide), Level);
+        }
+    }
+
+    private void SetComputerPlaying(bool isPlaying)
+    {
+        if (isPlaying == isComputerPlaying)
+        {
+            return;
+        }
+
+        isComputerPlaying = isPlaying;
+        Texts = new DuelTexts(hud.Texts, isPlaying);
+        Drag.Interrupt();
+        PutBack();
+        computersTurn.Stop();
+        LookAgain();
+        BeginComputersTurn();
     }
 
     private void LookAgain()
     {
-        dragTable.Update();
+        dragTable.Update(!IsComputersTurn);
         nearView.Update(Duel);
         farView.Update(Duel);
     }
@@ -274,8 +403,19 @@ internal sealed class DuelDesk
         PreviousCarriedPose = null;
     }
 
+    /// <summary>A card that does the same everywhere is shown above the first open hole.</summary>
+    private int FindHoleFor(DuelCommand command)
+    {
+        return command.Hole == Duel.EveryHole ? Enumerable.Range(0, Duel.HoleCount).First(Duel.IsOpen) : command.Hole;
+    }
+
     private PlayOutcome? ForeseeNow()
     {
+        if (computersTurn.Shown is DuelCommand shown)
+        {
+            return DuelRules.Foresee(Duel, shown);
+        }
+
         if (Question is DepthQuestion question)
         {
             return DuelRules.Foresee(Duel, new DuelCommand(question.Card, question.Hole, question.Digs));
@@ -311,7 +451,7 @@ internal sealed class DuelDesk
                 ?? GetPoseInHand(card, dragging.ChosenLift);
         }
 
-        bool isAboveHole = Question is not null || Drag.IsAccepted;
+        bool isAboveHole = computersTurn.Shown is not null || Question is not null || Drag.IsAccepted;
         return isAboveHole && TargetHole is int hole ? Layout.GetPoseAboveHole(hole) : GetPoseInHand(card, dragging.ChosenLift);
     }
 

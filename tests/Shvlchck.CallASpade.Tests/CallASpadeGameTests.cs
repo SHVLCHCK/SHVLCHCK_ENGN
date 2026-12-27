@@ -13,7 +13,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.CallASpade.Tests;
 
-/// <summary>Plays the real game with its real data, without a window, with the actions of its input.json.</summary>
+/// <summary>Plays the real game with its real data, without a window, with the actions of its input.json. One person plays both sides here.</summary>
 public sealed class CallASpadeGameTests
 {
     /// <summary>With this number, nobody can finish a hole with their first card, and the first hand has only digging cards.</summary>
@@ -391,6 +391,7 @@ public sealed class CallASpadeGameTests
             folder.Replace("guests.json", "\"honeyCake\", \"count\": 3", "\"claw\", \"count\": 20");
             using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(
                 start => new CallASpadeGame(start), Seed, canTakeScreenshots: true, data: folder.Data);
+            game.Play("press play-both-sides");
             List<Image> pictures = [game.TakeScreenshot()];
             Carry(game, index: 0, hole: 1);
             pictures.Add(game.TakeScreenshot());
@@ -414,7 +415,10 @@ public sealed class CallASpadeGameTests
 
     private static HeadlessGame<CallASpadeGame> Start(GameData? data = null, PlayerFiles? playerFiles = null, ScreenSize? screen = null)
     {
-        return HeadlessGame.Start(start => new CallASpadeGame(start), Seed, screenSize: screen, data: data, playerFiles: playerFiles);
+        HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(
+            start => new CallASpadeGame(start), Seed, screenSize: screen, data: data, playerFiles: playerFiles);
+        game.Play("press play-both-sides");
+        return game;
     }
 
     /// <summary>Starts a game in which nearly every card is the same, and chooses a number with which both hands have one at the left.</summary>
@@ -428,6 +432,7 @@ public sealed class CallASpadeGameTests
         for (int seed = 0; seed < 100; seed++)
         {
             HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), seed, data: folder.Data);
+            game.Play("press play-both-sides");
             Duel duel = game.Game.Desk.Duel;
 
             if (duel.Setup.Cards[duel.GetHand(Side.Near)[0]].Tool == Tool.None && duel.Setup.Cards[duel.GetHand(Side.Far)[0]].Tool == Tool.None)
@@ -487,7 +492,7 @@ public sealed class CallASpadeGameTests
         return FormattableString.Invariant($"move mouse to {(int)place.X} {(int)place.Y}");
     }
 
-    private static void AssertDiffer(Image first, Image second)
+    internal static void AssertDiffer(Image first, Image second)
     {
         IEnumerable<(int X, int Y)> everyFourthPixel =
             from y in Enumerable.Range(0, first.Height / 4)

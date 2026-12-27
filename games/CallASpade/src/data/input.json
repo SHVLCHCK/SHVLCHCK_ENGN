@@ -9,6 +9,8 @@
     "back": ["mouseRight", "keyEscape", "keyBackspace", "gamepadEast"],
     "hide-hand": ["keyH", "gamepadNorth"],
     "read-data-again": ["keyF5"],
+    "play-both-sides": ["keyF6"],
+    "show-plans": ["keyF7"],
     "pause": ["keyEscape", "keyP", "gamepadStart"],
     "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
     "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],

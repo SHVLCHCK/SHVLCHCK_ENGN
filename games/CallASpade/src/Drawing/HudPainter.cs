@@ -14,19 +14,25 @@ namespace Shvlchck.Games.CallASpade.Drawing;
 internal sealed class HudPainter(HudFile hud, SpriteSheet white, Font font)
 {
     private readonly HudLayout layout = new(hud);
-    private readonly DuelTexts texts = new(hud.Texts);
 
     /// <summary>Draws everything but a notice.</summary>
     public void Draw(Frame frame, DuelDesk desk)
     {
         Duel duel = desk.Duel;
-        DrawSide(frame, hud.Near, duel, Side.Near);
-        DrawSide(frame, hud.Far, duel, Side.Far);
+        DrawSide(frame, hud.Near, desk, Side.Near);
+        DrawSide(frame, hud.Far, desk, Side.Far);
         DrawPanel(frame, hud.Piles, hud.PanelColor, DuelTexts.Fill(
             hud.Piles.Text, ("cards", duel.DeckCount), ("treasures", duel.HiddenTreasureCount)));
         DrawPanel(frame, hud.News, hud.PanelColor, DuelTexts.Fill(hud.News.Text, ("text", desk.DescribeNow())));
 
-        foreach ((HudAction action, HudButton button) in layout.Buttons)
+        if (desk.ArePlansShown)
+        {
+            PlanText plans = new(desk.PlansLook, desk.Texts, duel.Setup);
+            HudPanel panel = hud.Plans.Panel;
+            DrawPanel(frame, panel, hud.PanelColor, DuelTexts.Fill(panel.Text, ("text", plans.Describe(desk.Computer.Explanation))));
+        }
+
+        foreach ((HudAction action, HudButton button) in layout.GetButtons(desk.IsComputerPlaying))
         {
             string text = action == HudAction.HideHand && desk.HidesWaitingHand ? hud.Texts.ShowHand : button.Text;
             Color color = action == desk.PointedButton ? hud.Buttons.PointedColor : hud.Buttons.Color;
@@ -57,12 +63,27 @@ internal sealed class HudPainter(HudFile hud, SpriteSheet white, Font font)
         return color with { Alpha = color.Alpha * share };
     }
 
-    private void DrawSide(Frame frame, HudPanel panel, Duel duel, Side side)
+    private string DescribeTurn(DuelDesk desk, Side side)
     {
-        bool isTurn = duel.Turn == side && !duel.IsOver;
-        string turn = !isTurn ? string.Empty : duel.MustPlayOnceMore ? hud.Texts.OnceMore : hud.Texts.Turn;
-        string text = DuelTexts.Fill(panel.Text, ("side", texts.GetName(side)), ("honey", duel.GetHoney(side)), ("turn", turn));
-        DrawPanel(frame, panel, isTurn ? hud.TurnColor : hud.PanelColor, text.TrimEnd());
+        if (desk.Duel.IsOver || side != desk.Duel.Turn)
+        {
+            return string.Empty;
+        }
+
+        if (desk.IsComputersTurn)
+        {
+            return desk.IsComputerThinking ? hud.Texts.Thinks : hud.Texts.Plays;
+        }
+
+        return desk.Duel.MustPlayOnceMore ? hud.Texts.OnceMore : hud.Texts.Turn;
+    }
+
+    private void DrawSide(Frame frame, HudPanel panel, DuelDesk desk, Side side)
+    {
+        string turn = DescribeTurn(desk, side);
+        string text = DuelTexts.Fill(
+            panel.Text, ("side", desk.Texts.GetName(side)), ("honey", desk.Duel.GetHoney(side)), ("turn", turn));
+        DrawPanel(frame, panel, turn.Length > 0 ? hud.TurnColor : hud.PanelColor, text.TrimEnd());
     }
 
     private void DrawPreview(Frame frame, DuelDesk desk, int hole)
@@ -72,7 +93,7 @@ internal sealed class HudPainter(HudFile hud, SpriteSheet white, Font font)
 
         if (desk.Preview is PlayOutcome outcome)
         {
-            if (texts.DescribePreview(outcome, hole, isTarget) is string text)
+            if (desk.Texts.DescribePreview(outcome, hole, isTarget) is string text)
             {
                 DrawAtHole(frame, desk.Layout, hole, text, ChooseColor(outcome.Holes[hole].Kind));
             }
@@ -85,7 +106,7 @@ internal sealed class HudPainter(HudFile hud, SpriteSheet white, Font font)
                 frame,
                 desk.Layout,
                 hole,
-                isOpen ? hud.Texts.AsksDepth : texts.DescribeRefusal(state),
+                isOpen ? hud.Texts.AsksDepth : desk.Texts.DescribeRefusal(state),
                 isOpen ? hud.Preview.Plain : hud.Preview.Refused);
         }
     }

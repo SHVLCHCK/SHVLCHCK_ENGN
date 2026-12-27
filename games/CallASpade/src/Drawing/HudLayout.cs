@@ -17,12 +17,21 @@ internal enum HudAction
 /// <summary>Knows where the buttons over the table are, for drawing them and for the mouse.</summary>
 internal sealed class HudLayout(HudFile hud)
 {
-    /// <summary>The buttons in the order in which they are drawn.</summary>
-    public IReadOnlyList<(HudAction Action, HudButton Button)> Buttons { get; } =
+    /// <summary>All buttons, for one person who plays both sides, in the order in which they are drawn.</summary>
+    private readonly (HudAction Action, HudButton Button)[] buttons =
     [
         (HudAction.HideHand, hud.Buttons.Hide),
         (HudAction.Menu, hud.Buttons.Menu),
     ];
+
+    /// <summary>The hand of the computer is always hidden, so it needs no button for that.</summary>
+    private readonly (HudAction Action, HudButton Button)[] buttonsAgainstComputer = [(HudAction.Menu, hud.Buttons.Menu)];
+
+    /// <summary>Lists the buttons that are on the screen.</summary>
+    public IReadOnlyList<(HudAction Action, HudButton Button)> GetButtons(bool isComputerPlaying)
+    {
+        return isComputerPlaying ? buttonsAgainstComputer : buttons;
+    }
 
     /// <summary>Finds how the places in the file fit into a window.</summary>
     public DesignFit GetFit(ScreenSize screen)
@@ -31,12 +40,15 @@ internal sealed class HudLayout(HudFile hud)
     }
 
     /// <summary>Finds the button below the mouse.</summary>
+    /// <param name="mouse">Where the mouse is, in pixels.</param>
+    /// <param name="screen">The size of the picture.</param>
+    /// <param name="isComputerPlaying">True when the player plays against the computer.</param>
     /// <returns>What the button does, or null when there is none.</returns>
-    public HudAction? FindButton(Vector2 mouse, ScreenSize screen)
+    public HudAction? FindButton(Vector2 mouse, ScreenSize screen, bool isComputerPlaying)
     {
         Vector2 place = GetFit(screen).FromScreen(mouse);
 
-        foreach ((HudAction action, HudButton button) in Buttons)
+        foreach ((HudAction action, HudButton button) in GetButtons(isComputerPlaying))
         {
             if (IsInside(place, new Vector2(button.X, button.Y), new Vector2(button.Width, button.Height)))
             {
