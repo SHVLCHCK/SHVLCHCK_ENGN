@@ -15,9 +15,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Platforms](#platforms) |
 | [Making and testing games](#making-and-testing-games) |
 | [Drawing](#drawing) |
+| [Games seen from above](#games-seen-from-above) |
 | [Sound](#sound) |
 | [Input](#input) |
 | [Data and player files](#data-and-player-files) |
+| [Roadworks](#roadworks) |
+| [Cars and roads](#cars-and-roads) |
+| [Turned Earth](#turned-earth) |
+| [Games with turns](#games-with-turns) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -45,7 +50,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Drawing
 
 - No model files can be loaded.
-- There is one light, from one direction, and no lamps. Sprites and texts are not lit, and see-through models throw no shadow.
+- 3D shapes have one light, from one direction. See-through models throw no shadow.
+- [Lamps](man/AI-Guide.md#night-lamps-and-glow) need a flat camera. Walls do not stop their light, and they do not light one side of a sprite more than the other.
+- Night, lamps and glow have been tried on one computer with an NVIDIA card, and never on a Mac or a weak graphics card.
 - Shadows reach only so far around the place that the camera looks at. Behind that, they fade out.
 - The light and shadows have never been drawn on a Mac.
 - Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
@@ -55,14 +62,22 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
-- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/DeepSett/docs/manual.md), which is not finished.
+- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/DeepSett/docs/manual.md).
 - Boxes in a tile map do not notice each other. A box that is wider than one tile works, but it rests on the highest ground below it, so on a slope its middle hangs in the air. A map has one layer, no walls between two tiles and no ceilings with a slope.
 - All frames of an animation sheet have the same size and are in one picture. Backgrounds repeat only to the sides, and `LevelCamera` looks ahead only to the sides.
+
+## Games seen from above
+
+- [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/DeepSett/docs/manual.md).
+- People who walk do not notice each other. There is no jumping over a gap, and no floor above another one.
+- Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
+- A conversation has no faces, voices or colors within a text, and cannot show a number such as a price. It has at most three choices, and the mouse cannot choose one.
+- A saved game holds facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
 
 ## Sound
 
 - Only uncompressed WAV files work, not MP3 or OGG.
-- A sound effect that does not repeat cannot be stopped early, and music cannot fade into other music.
+- A sound effect that does not repeat cannot be stopped early. Music fades into other music, but it cannot fade into silence.
 - Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
 - A change of a song waits for the next beat or bar, as in the Soundtrack Editor. A game cannot make it happen at once or wait for a phrase of four bars. The editor's own buttons for sections wait for such a phrase.
 - A game stands still for a moment while it reads a song that was dragged onto the window. This was at most a few hundredths of a second for our songs, and longer for the first one. The music goes on.
@@ -71,6 +86,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - That a song sounds exactly as in the editor was checked only on Windows.
 - The `sounds` command cannot write loop points, so its tunes repeat as a whole.
 - The sounds of Marble Run were made from descriptions by an AI model that cannot hear. A person has to judge them.
+- A sound with high tones gets false ones when it is played at a higher pitch. Sounds that change their pitch a lot should have few tones above about 2,000 vibrations in a second.
 
 ## Input
 
@@ -79,26 +95,93 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
-- The engine only tells a game that its window lost focus, and the game has to pause itself. Breakout, Paddle Duel, Marble Run, Spadework, Deep Sett and the Starter game do, and so do games made with `new`.
+- The engine only tells a game that its window lost focus, and the game has to pause itself. Fixin', Paddle Duel, Marble Run, Spadework, Deep Sett, Turned Earth and the Starter game do, and so do games made with `new`.
 - On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.
 
 ## Data and player files
 
+- [Deep Sett](../games/DeepSett/docs/manual.md#saved-games) stands still for about 0.2 seconds when the hero enters another area, and up to 0.5 the first time, because it reads all its files again. The picture is covered meanwhile.
+- While the hero of Deep Sett talks, the box covers the lower part of the picture. Somebody who stands near the lower edge of an area can be behind it. The conversations and the inventory can be used with the keyboard and a gamepad, but not with the mouse.
+- [Deep Sett](../games/DeepSett/docs/manual.md#items-and-quests) saves only on entering an area, at a campfire and when the badger gives up, so somebody who quits right after finding something has to find it again. Its gates are one tile wide and cannot be turned.
+- [The fight against the giant honey badger](../games/DeepSett/docs/manual.md#the-giant-honey-badger) in Deep Sett stops at the edge of its chamber, so she is safe in the passage at its entrance, also when a blow knocked her there. Its pictures are so many that going to its den takes about 0.6 seconds and needs about 210 MB of the graphics card's memory. When it stands high above her in the picture, its back is cut off at the upper edge, but its warning sign always shows. Whether the fight is fair and fun was tested only by an automatic player.
+- How long [Deep Sett](../games/DeepSett/docs/manual.md) takes and whether its hints are enough were not tried by a person. An automatic player that knows where everything is finishes it in about 5 minutes. 
+- [The sounds](../games/DeepSett/docs/manual.md#sounds-and-effects) of Deep Sett are simple ones made from descriptions, and nobody has listened to them in the game yet. Villagers, the fire and water are silent, and what happens far away is as loud as what happens beside her.
+- Nobody has listened to [the songs](../games/DeepSett/docs/manual.md#music) of Deep Sett yet, neither alone nor in the game. For two seconds after a change of place, two songs with different speeds are heard together. A song that goes on after a while can still have the drums of a fight for up to one bar. An item, a hit and resting have a sound and a short tune at once.
 - A game cannot list or delete the player's files, or read a very large file in parts.
+
+## Roadworks
+
+- Nobody has listened to the song of [Roadworks](../games/Roadworks/docs/manual.md) in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
+- Its models have plain colors and no fine pattern, because the engine has no smaller copies of textures for far things, and a fine pattern would flicker. Gravel, grass and the squares of the town look flat up close.
+- Trees and the windmill stand still, and wheels leave no marks on the road.
+- Every car has the same shape, and all three computer drivers wear the same clothes.
+- Small things beside the road, such as posts, signs, cones, lamps and bushes, can be driven through.
+- Nobody has raced in it yet. The computer drivers finish every race in the tests, which does not show whether they are fun, too easy or too hard.
+- The computer drivers make no mistakes by themselves. They do not block, and do not make room for a faster car behind them.
+- [Its sounds](../games/Roadworks/docs/manual.md#sounds) were made from descriptions by an AI model that cannot hear, and nobody has listened to them yet. The engine is made of plain tones, so it can sound more like an organ than like a car.
+- The three other cars share one engine sound at different pitches, and only the player's car can be heard sliding and hitting something.
+- Best race times are kept for each number of laps. The track list shows only those for the number that `race.json` has now.
+- Its roads have no bridges and no crossings, and their corners do not lean.
+- A best lap stays when its track is changed, also when it can no longer be reached.
+- A car that jumps over the fence around the land falls and is put back on the road.
+
+## Cars and roads
+
+- [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in one game, [Roadworks](../games/Roadworks/docs/manual.md). Nobody has said yet how its car feels to drive.
+- A car has four wheels, and its front wheels steer. There is no handbrake, no damage and no way to change gears by hand.
+- Wheels stand only on ground that never moves, and not on platforms or other cars.
+- A road always goes around once. It has no crossings, bridges, forks or loose ends, and its corners do not lean.
+- The camera behind a car looks for walls, but not for other cars, so one can be in the way.
+
+## Turned Earth
+
+- [Turned Earth](../games/TurnedEarth/docs/manual.md) has only three battles.
+- The lanterns shine through walls. The light of the three battles was judged only on saved pictures so far.
+- Nobody has judged its music in the game yet. It changes at the next bar, so up to 2.6 seconds after what caused it.
+- Nobody has listened to its sounds or read its conversations in the game yet. They were written and made without hearing them.
+- The effects were judged only on saved pictures so far.
+- People are two tiles tall. When two stand one above the other, the front one covers most of the other.
+- The hearts are small, and the hearts of somebody who stands behind others can lie on their heads.
+- Raiders appear on a hole without climbing out, and a ditch is there as soon as the digging begins.
+- The game takes a few seconds to start, because it loads the pictures of everybody at once.
+- Nobody has played it by hand yet, so it is not known whether choosing with the mouse is quick enough.
+- The view cannot be made larger or smaller while playing, because the engine has no mouse wheel. `camera.json` has the size.
+- It is a test for the engine, so its battles are balanced only roughly. In a quick look at 50 battles of each between two computers, the villagers won 82 of 100 in the orchard and in the burrow, and 94 in the mill. So the mill is probably too easy.
+- The computer opponent does not think of the player digging in its way, and it looks no farther than one answer of the player. Without anybody in sight, its raiders often arrive one after the other.
+- The giant honey badger is not very dangerous. It sometimes digs itself in on the same spot again and again.
+- A battle is saved at the start of each round, so what was done in a round is lost when the game is closed in it. The list of what happened in the raiders’ turn is not saved.
+- A level that is chosen after somebody has acted changes who comes only when the battle begins again.
+- When only a few are left on both sides, the raiders sometimes keep their distance until round 12. After that everybody dares more in every round.
+- The level that is chosen in the pause menu is forgotten when the game closes. `planning.json` has the level that it starts with.
+- The danger that the game marks is rather too much than too little. It does not know what the raiders can see, and takes unknown ground for easy ground. It is right for the first raider who does something, and a later one can reach more when the first has cleared the way.
+- The panels at the edges can cover people and tiles. Moving the view helps.
+- A strike and everything special cannot be taken back.
+
+## Games with turns
+
+- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/TurnedEarth/docs/manual.md).
+- Tiles are squares. There are no hexagons, no slanting steps and no floors above each other.
+- Nobody can see farther than 12 tiles.
+- The view over a map cannot zoom or turn.
+- The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. It cannot guess what is hidden or count on chance.
+- The tool that measures games cannot be used by a game with [a folder of its own](man/README.md#where-a-game-can-be).
 
 ## Menus
 
-- A menu is one list of lines. There are no columns, pages, scrolling or text fields, so a long list does not fit.
+- A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
 - The only settings that a menu changes by itself are the two volumes and full screen.
-- When a game is paused, moving things can tremble slightly on a fast screen. Breakout does this. Marble Run does not.
+- When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
 
 ## Physics
 
-- Only balls move freely. There are no boxes that fall over, people that walk, joints, vehicles or 2D physics.
+- Only balls, and bodies made of balls, move freely. There are no exact boxes, no people that walk, no joints and no 2D physics. Cars are in [a library of their own](#cars-and-roads).
+- Bodies touch only surfaces that never move, and each other. They go through balls, moving surfaces and areas.
+- Two bodies touch with bars and balls and not with their exact shape. A small part that sticks out goes through the other body.
+- Something that is thinner than the gap between two balls of a body can get into the gap.
 - Platforms cannot turn, tilt or swing. They pass through the ground and through each other, and a ball never pushes them.
 - Nothing can be removed from a world. A new level needs a new one.
 - Areas are upright boxes that notice the center of a ball, not its edge.
-- A game cannot ask what is at a place or along a line.
+- A game can look along a line, but not ask what is inside a space. The line finds only surfaces, and no balls, bodies or areas.
 - A big heap of balls takes much time and never lies completely still.
 - Nobody has compared the results of Windows and a Mac yet.
 
@@ -111,7 +194,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Missing altogether
 
-Physics for anything but [balls](#physics), scenes and entities, particles, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
+Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
 
 ***
 

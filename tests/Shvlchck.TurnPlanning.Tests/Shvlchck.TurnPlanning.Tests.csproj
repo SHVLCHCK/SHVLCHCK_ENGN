@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shvlchck.Samples.Tests/Guide/RowGame.cs" Link="RowGame.cs" />
+    <Compile Include="../Shared/SettingsLimits.cs" Link="SettingsLimits.cs" />
+    <ProjectReference Include="../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+  </ItemGroup>
+
+</Project>

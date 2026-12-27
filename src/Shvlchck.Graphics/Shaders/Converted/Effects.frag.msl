@@ -1,0 +1,65 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Effects
+{
+    packed_float3 LightEverywhere;
+    float HaloStrength;
+    packed_float3 MoodTint;
+    float Colorfulness;
+    float4 Flash;
+    float Contrast;
+    float DarkCorners;
+    float2 Unused;
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Effects& Effects [[buffer(0)]], texture2d<float> World [[texture(0)]], texture2d<float> OwnColors [[texture(1)]], texture2d<float> Lamps [[texture(2)]], texture2d<float> Halos [[texture(3)]], sampler WorldSampler [[sampler(0)]], sampler OwnColorsSampler [[sampler(1)]], sampler LampsSampler [[sampler(2)]], sampler HalosSampler [[sampler(3)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    float4 _89 = World.sample(WorldSampler, in.in_var_TEXCOORD0);
+    float3 _94 = OwnColors.sample(OwnColorsSampler, in.in_var_TEXCOORD0).xyz;
+    float3 _99 = Lamps.sample(LampsSampler, in.in_var_TEXCOORD0).xyz;
+    float3 _107 = Halos.sample(HalosSampler, in.in_var_TEXCOORD0).xyz * Effects.HaloStrength;
+    float3 _110 = precise::max(_89.xyz - _94, float3(0.0));
+    float3 _122 = fast::clamp(mix(powr((precise::max(_110, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _110 * float3(0.077399380505084991455078125), step(_110, float3(0.040449999272823333740234375))) * (float3(Effects.LightEverywhere) + _99), float3(0.0), float3(1.0));
+    float3 _130 = mix((powr(precise::max(_122, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _122 * 12.9200000762939453125, step(_122, float3(0.003130800090730190277099609375))) + _94;
+    float3 _139 = fast::clamp(mix(powr((precise::max(_130, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _130 * float3(0.077399380505084991455078125), step(_130, float3(0.040449999272823333740234375))) + _107, float3(0.0), float3(1.0));
+    float3 _149 = mix((powr(precise::max(_139, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _139 * 12.9200000762939453125, step(_139, float3(0.003130800090730190277099609375))) * float3(Effects.MoodTint);
+    float _169 = Effects.DarkCorners * smoothstep(0.4000000059604644775390625, 1.0, length((in.in_var_TEXCOORD0 * 2.0) - float2(1.0)) * 0.707106769084930419921875);
+    bool _186;
+    if (!any((_99 + _107) != float3(0.0)))
+    {
+        _186 = _169 == 0.0;
+    }
+    else
+    {
+        _186 = false;
+    }
+    float _217;
+    if (_186)
+    {
+        _217 = 0.0;
+    }
+    else
+    {
+        uint2 _191 = uint2(gl_FragCoord.xy);
+        uint _193 = _191.y;
+        uint _194 = _191.x ^ _193;
+        _217 = (((float(((((((_194 & 1u) << 5u) | ((_193 & 1u) << 4u)) | ((_194 & 2u) << 2u)) | ((_193 & 2u) << 1u)) | ((_194 & 4u) >> 1u)) | ((_193 & 4u) >> 2u)) + 0.5) * 0.015625) - 0.5) * 0.0039215688593685626983642578125;
+    }
+    out.out_var_SV_Target0 = float4(mix(fast::clamp(((mix(float3(dot(_149, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875))), _149, float3(Effects.Colorfulness)) - float3(0.5)) * Effects.Contrast) + float3(0.5), float3(0.0), float3(1.0)) * (1.0 - _169), Effects.Flash.xyz, float3(Effects.Flash.w)) + float3(_217), _89.w);
+    return out;
+}
+

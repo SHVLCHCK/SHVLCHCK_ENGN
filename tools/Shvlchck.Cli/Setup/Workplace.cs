@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.Setup;
 
 /// <summary>Where the engine is, and where commands may save what they make.</summary>

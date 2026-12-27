@@ -1,3 +1,6 @@
+// 261226_code
+// 261226_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
@@ -129,6 +132,149 @@ public sealed unsafe class InputDevicesTests : IDisposable
         Assert.Equal(0f, Read(InputControl.GamepadLeftStickDown));
     }
 
+    /// <summary>A trigger can be a pedal, because it says how far it is pressed.</summary>
+    [Fact]
+    public void ATriggerHasAStrengthAndIgnoresSmallMovements()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadRightTrigger);
+
+        gamepad.SetAxis(SdlGamepadAxis.RightTrigger, GetTriggerPlace(0.6f));
+        Assert.Equal(0.5f, Read(InputControl.GamepadRightTrigger), tolerance: 0.001f);
+        Assert.Equal(0f, Read(InputControl.GamepadLeftTrigger));
+
+        gamepad.SetAxis(SdlGamepadAxis.RightTrigger, GetTriggerPlace(0.15f));
+        Assert.Equal(0f, Read(InputControl.GamepadRightTrigger));
+
+        gamepad.SetAxis(SdlGamepadAxis.RightTrigger, short.MaxValue);
+        Assert.Equal(1f, Read(InputControl.GamepadRightTrigger));
+
+        // The trigger of a pretend gamepad goes from the lowest number to the highest one.
+        static short GetTriggerPlace(float share)
+        {
+            return (short)(short.MinValue + (share * ushort.MaxValue));
+        }
+    }
+
+    /// <summary>The places are parts of the whole way, where Y points down.</summary>
+    [Theory]
+    [InlineData(0.15f, 0.1f, 0f, 0f)]
+    [InlineData(0.6f, 0f, 0.5f, 0f)]
+    [InlineData(0f, -0.6f, 0f, -0.5f)]
+    [InlineData(0.18f, 0.18f, 0.0482f, 0.0482f)]
+    [InlineData(0.6f, 0.15f, 0.5065f, 0.1266f)]
+    [InlineData(-0.70711f, 0.70711f, -0.7071f, 0.7071f)]
+    [InlineData(1f, -1f, 0.7071f, -0.7071f)]
+    public void SteeringWithAStickKeepsItsDirection(float x, float y, float expectedX, float expectedY)
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadLeftStickSteerUp);
+
+        MoveStick(gamepad, SdlGamepadAxis.LeftX, x, SdlGamepadAxis.LeftY, y);
+        AssertClose(new Vector2(expectedX, expectedY), ReadLeftSteering());
+
+        MoveStick(gamepad, SdlGamepadAxis.LeftY, 0f, SdlGamepadAxis.LeftX, 0f);
+        Assert.Equal(Vector2.Zero, ReadLeftSteering());
+    }
+
+    [Fact]
+    public void TheOrderOfTheTwoAxesMakesNoDifferenceForSteering()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadLeftStickSteerUp);
+
+        MoveStick(gamepad, SdlGamepadAxis.LeftX, -0.5f, SdlGamepadAxis.LeftY, 0.3f);
+        Vector2 sideFirst = ReadLeftSteering();
+        MoveStick(gamepad, SdlGamepadAxis.LeftX, 0f, SdlGamepadAxis.LeftY, 0f);
+        Assert.Equal(Vector2.Zero, ReadLeftSteering());
+        MoveStick(gamepad, SdlGamepadAxis.LeftY, 0.3f, SdlGamepadAxis.LeftX, -0.5f);
+
+        Assert.Equal(sideFirst, ReadLeftSteering());
+    }
+
+    [Fact]
+    public void AStickThatIsPushedToTheEndSteersWithFullStrength()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadLeftStickSteerUp);
+
+        gamepad.SetAxis(SdlGamepadAxis.LeftX, short.MinValue);
+        Assert.Equal(new Vector2(-1f, 0f), ReadLeftSteering());
+
+        gamepad.SetAxis(SdlGamepadAxis.LeftX, short.MaxValue);
+        Assert.Equal(new Vector2(1f, 0f), ReadLeftSteering());
+    }
+
+    [Fact]
+    public void ThePlainDirectionsStillIgnoreASmallMovementToTheSide()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadLeftStickUp);
+
+        MoveStick(gamepad, SdlGamepadAxis.LeftX, 0.6f, SdlGamepadAxis.LeftY, 0.15f);
+        window.ProcessEvents();
+
+        Assert.Equal(0.5f, window.Input.GetStrength(InputControl.GamepadLeftStickRight), tolerance: 0.001f);
+        Assert.Equal(0f, window.Input.GetStrength(InputControl.GamepadLeftStickDown));
+    }
+
+    [Fact]
+    public void TheRightStickSteersForItself()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadRightStickSteerUp);
+
+        MoveStick(gamepad, SdlGamepadAxis.RightX, 0.6f, SdlGamepadAxis.RightY, -0.15f);
+        window.ProcessEvents();
+
+        Assert.Equal(0.5065f, window.Input.GetStrength(InputControl.GamepadRightStickSteerRight), tolerance: 0.001f);
+        Assert.Equal(0.1266f, window.Input.GetStrength(InputControl.GamepadRightStickSteerUp), tolerance: 0.001f);
+        Assert.Equal(0f, window.Input.GetStrength(InputControl.GamepadRightStickSteerLeft));
+        Assert.Equal(0f, window.Input.GetStrength(InputControl.GamepadRightStickSteerDown));
+        Assert.Equal(Vector2.Zero, ReadLeftSteering());
+    }
+
+    [Fact]
+    public void AShortPushOfAStickSteersForOneStep()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadLeftStickSteerUp);
+
+        gamepad.SetAxis(SdlGamepadAxis.LeftX, short.MaxValue);
+        window.ProcessEvents();
+        gamepad.SetAxis(SdlGamepadAxis.LeftX, 0);
+
+        Assert.Equal(new Vector2(1f, 0f), ReadLeftSteering());
+        Assert.Equal(Vector2.Zero, ReadLeftSteering());
+    }
+
+    [Fact]
+    public void LettingGoOfAStickInACornerDoesNotPushItSomewhereElse()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadLeftStickSteerUp);
+        MoveStick(gamepad, SdlGamepadAxis.LeftX, 1f, SdlGamepadAxis.LeftY, 1f);
+        ReadLeftSteering();
+
+        MoveStick(gamepad, SdlGamepadAxis.LeftX, 0f, SdlGamepadAxis.LeftY, 0f);
+
+        Assert.Equal(Vector2.Zero, ReadLeftSteering());
+    }
+
+    [Fact]
+    public void AShortPushIntoACornerSteersThereForOneStep()
+    {
+        using PretendGamepad gamepad = new();
+        Read(InputControl.GamepadLeftStickSteerUp);
+
+        MoveStick(gamepad, SdlGamepadAxis.LeftX, 1f, SdlGamepadAxis.LeftY, 1f);
+        window.ProcessEvents();
+        MoveStick(gamepad, SdlGamepadAxis.LeftX, 0f, SdlGamepadAxis.LeftY, 0f);
+
+        AssertClose(new Vector2(0.7071f, 0.7071f), ReadLeftSteering());
+        Assert.Equal(Vector2.Zero, ReadLeftSteering());
+    }
+
     /// <summary>
     /// Someone can play with a real gamepad while the tests run, which would change what they read. This can only fail on a PC
     /// that has one.
@@ -151,6 +297,30 @@ public sealed unsafe class InputDevicesTests : IDisposable
     {
         window.Input.Dispose();
         window.Input.Dispose();
+    }
+
+    private static void MoveStick(PretendGamepad gamepad, SdlGamepadAxis first, float firstPart, SdlGamepadAxis second, float secondPart)
+    {
+        gamepad.SetAxis(first, (short)(firstPart * short.MaxValue));
+        gamepad.SetAxis(second, (short)(secondPart * short.MaxValue));
+    }
+
+    private static void AssertClose(Vector2 expected, Vector2 actual)
+    {
+        Assert.Equal(expected.X, actual.X, tolerance: 0.001f);
+        Assert.Equal(expected.Y, actual.Y, tolerance: 0.001f);
+    }
+
+    /// <summary>Reads all four directions in one step. X points right and Y points down.</summary>
+    private Vector2 ReadLeftSteering()
+    {
+        window.ProcessEvents();
+        InputDevices input = window.Input;
+        Vector2 steering = new(
+            input.GetStrength(InputControl.GamepadLeftStickSteerRight) - input.GetStrength(InputControl.GamepadLeftStickSteerLeft),
+            input.GetStrength(InputControl.GamepadLeftStickSteerDown) - input.GetStrength(InputControl.GamepadLeftStickSteerUp));
+        input.EndStep();
+        return steering;
     }
 
     /// <summary>Reads a control the way a simulation step does.</summary>

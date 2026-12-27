@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli;
 
 /// <summary>What a command returns to the shell.</summary>

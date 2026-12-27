@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.DeepSett.Tests.Fighting;
@@ -5,7 +7,7 @@ using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests.Animating;
 

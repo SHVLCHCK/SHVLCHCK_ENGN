@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>Plays music that is made while it plays. At full volume its samples are not changed at all.</summary>
@@ -6,17 +8,31 @@ internal sealed class LiveVoice
     private LiveMusic? music;
     private bool isStopping;
     private GlidingValue volume;
-    private float loudness;
+    private MusicFade fade;
+
+    public bool IsPlaying => music is not null;
+
+    /// <summary>Gets whether the music was told to stop. It still plays while it fades out.</summary>
+    public bool IsStopping => isStopping;
+
+    /// <summary>Gets what the last sample was multiplied with.</summary>
+    public float Loudness { get; private set; }
 
     /// <summary>Starts music, whatever this voice did before.</summary>
-    public void Start(LiveMusic newMusic, float newVolume, float groupVolume)
+    /// <param name="newMusic">The music.</param>
+    /// <param name="newVolume">The volume of this music.</param>
+    /// <param name="groupVolume">The volume of all music.</param>
+    /// <param name="fadeSeconds">How long it fades in, or 0 to be there at once.</param>
+    public void Start(LiveMusic newMusic, float newVolume, float groupVolume, float fadeSeconds)
     {
         music = newMusic;
         volume = new GlidingValue(newVolume);
         isStopping = false;
+        fade = MusicFade.Silent;
+        fade.GoIn(fadeSeconds);
 
         // Music that goes on in the middle would click without a short rise from silence. A beginning needs no change.
-        loudness = newMusic.HasStarted ? 0f : newVolume * groupVolume;
+        Loudness = newMusic.HasStarted ? 0f : newVolume * groupVolume * fade.Share;
     }
 
     /// <summary>Says whether this voice plays the music and was not told to stop.</summary>
@@ -36,17 +52,20 @@ internal sealed class LiveVoice
         volume.GlideTo(newVolume);
     }
 
-    /// <summary>Lets the music fade out quickly.</summary>
-    public void Stop()
+    /// <summary>Lets the music fade out.</summary>
+    /// <param name="fadeSeconds">How long that takes, or 0 for only as long as it needs not to click.</param>
+    public void Stop(float fadeSeconds)
     {
         isStopping = true;
+        fade.GoOut(fadeSeconds);
     }
 
     /// <summary>Lets music that fades out go on after all.</summary>
-    public void Resume(float newVolume)
+    public void Resume(float newVolume, float fadeSeconds)
     {
         isStopping = false;
         volume.GlideTo(newVolume);
+        fade.GoIn(fadeSeconds);
     }
 
     /// <summary>Adds the next part of the music to what is there.</summary>
@@ -62,7 +81,7 @@ internal sealed class LiveVoice
             music.MoveOn(length / SoundMixer.ChannelCount);
             output = output[length..];
 
-            if (isStopping && loudness == 0f)
+            if (isStopping && Loudness == 0f)
             {
                 music = null;
             }
@@ -74,9 +93,10 @@ internal sealed class LiveVoice
         for (int index = 0; index < samples.Length; index += SoundMixer.ChannelCount)
         {
             volume.MoveOn();
-            loudness = Voice.MoveToward(loudness, isStopping ? 0f : volume.Current * groupVolume);
-            output[index] += samples[index] * loudness;
-            output[index + 1] += samples[index + 1] * loudness;
+            fade.MoveOn();
+            Loudness = Voice.MoveToward(Loudness, volume.Current * groupVolume * fade.Share);
+            output[index] += samples[index] * Loudness;
+            output[index + 1] += samples[index + 1] * Loudness;
         }
     }
 }

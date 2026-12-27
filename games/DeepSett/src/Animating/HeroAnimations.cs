@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Animation;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Files;
@@ -80,6 +82,7 @@ internal sealed class HeroAnimations
             (HeroMotion.Swing, HeroMotion.SwingMoment),
             (HeroMotion.Swing, HeroMotion.SwingOverMoment),
             (HeroMotion.Roll, HeroMotion.FootDownMoment),
+            (HeroMotion.Dig, HeroMotion.ThrowMoment),
         ];
 
         return needed

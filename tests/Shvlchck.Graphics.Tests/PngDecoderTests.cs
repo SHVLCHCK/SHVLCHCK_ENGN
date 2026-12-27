@@ -1,3 +1,5 @@
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Png;
 
@@ -128,6 +130,21 @@ public sealed class PngDecoderTests
         // Paeth predicts 10 (above), 20 (above is closest to 11 + 20 - 10 = 21) and 30 (closest to 21 + 30 - 20 = 31).
         byte[] expected = [10, 20, 30, 10, 20, 30, 10, 20, 30, 10, 20, 30, 11, 21, 31];
         Assert.Equal(expected.Select(Gray), ReadPixels(file));
+    }
+
+    /// <summary>Rows are undone in groups of bytes, and what is left over one by one. Both must fit together at every width.</summary>
+    [Fact]
+    public void ARowOfAnyLengthIsAddedToTheRowAbove()
+    {
+        for (int length = 1; length <= 150; length++)
+        {
+            byte[] rowAbove = [.. Enumerable.Range(0, length).Select(index => (byte)(index * 7))];
+            byte[] row = [.. Enumerable.Range(0, length).Select(index => (byte)(200 + (index * 3)))];
+            byte[] expected = [.. Enumerable.Range(0, length).Select(index => (byte)(200 + (index * 10)))];
+
+            Assert.True(PngRowFilter.TryUndo(PngFilter.Up, row, rowAbove, distance: 4));
+            Assert.Equal(expected, row);
+        }
     }
 
     [Theory]

@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
+    <Compile Include="../Shared/Spectrum.cs" Link="Spectrum.cs" />
     <ProjectReference Include="../../src/Shvlchck.Audio/Shvlchck.Audio.csproj" />
   </ItemGroup>
 

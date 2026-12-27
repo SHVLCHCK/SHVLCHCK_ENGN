@@ -4,15 +4,28 @@
 Texture2D<float4> MeshTexture : register(t0, space2);
 SamplerState MeshSampler : register(s0, space2);
 
+#ifdef HAS_HAZE
+#include "Haze.hlsli"
+#endif
+
 struct MeshCorner
 {
     // With smooth edges, the middle of a pixel can be outside the triangle. A centroid is always inside, so that the edge
     // does not show the other side of the texture. With one sample for each pixel, it is the middle.
     centroid float2 TextureCoordinates : TEXCOORD0;
     centroid float4 Color : TEXCOORD1;
+#ifdef HAS_HAZE
+    centroid float3 WorldPosition : TEXCOORD2;
+#endif
 };
 
 float4 main(MeshCorner input) : SV_Target0
 {
-    return MeshTexture.Sample(MeshSampler, input.TextureCoordinates) * input.Color;
+    float4 color = MeshTexture.Sample(MeshSampler, input.TextureCoordinates) * input.Color;
+
+#ifdef HAS_HAZE
+    color.rgb = AddHaze(color.rgb, color.a, input.WorldPosition);
+#endif
+
+    return color;
 }

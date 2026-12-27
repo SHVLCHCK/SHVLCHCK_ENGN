@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core;
 
 /// <summary>How a game is drawn as pixel art.</summary>

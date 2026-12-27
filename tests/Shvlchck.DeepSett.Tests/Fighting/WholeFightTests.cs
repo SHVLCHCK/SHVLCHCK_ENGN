@@ -1,9 +1,11 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Tests.Shared;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests.Fighting;
 
@@ -35,8 +37,9 @@ public sealed class WholeFightTests
             }
         });
 
-        // Otherwise the fights would not have tried everything out.
-        Assert.All(Enum.GetValues<FightEventKind>(), kind => Assert.True(happened.GetValueOrDefault(kind) >= 5, $"{kind} happened hardly ever."));
+        // Otherwise the fights would not have tried everything out. There is no campfire to rest at, and the badger has its own tests.
+        IEnumerable<FightEventKind> possible = Enum.GetValues<FightEventKind>().Except([FightEventKind.Rested, .. BadgerFightTests.KindsOfBadger]);
+        Assert.All(possible, kind => Assert.True(happened.GetValueOrDefault(kind) >= 5, $"{kind} happened hardly ever."));
     }
 
     /// <summary>Whatever happens, nothing hurts her that did not warn long enough before.</summary>

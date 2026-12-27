@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Input;
 
 /// <summary>The contents of an input recording. It lists only what changed, so that people and AI models can read it.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Graphics;

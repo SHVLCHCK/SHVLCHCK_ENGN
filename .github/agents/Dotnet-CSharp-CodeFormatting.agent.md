@@ -6,7 +6,7 @@ description: Applies whitespace and layout formatting to C# code without changin
   .NET/C# Code Formatting Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261226
 -->
 
 # C# / .NET Code Formatting Agent
@@ -16,6 +16,8 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 ## Role and scope
 
 Apply formatting only: preserve syntax tokens where feasible, comments, names and documentation meaning. Do not perform analyzer-driven refactoring, using cleanup, syntax modernization or warning suppression unless separately authorized.
+
+A file that you reformat gets a new date in its date line for code, as [Date lines in C# files](../../AGENTS.md#date-lines-in-c-files) says.
 
 ## Formatting authority
 

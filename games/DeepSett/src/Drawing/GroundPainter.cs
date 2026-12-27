@@ -1,3 +1,5 @@
+// 261227_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Files;
@@ -37,7 +39,7 @@ internal sealed class GroundPainter : IDisposable
     {
         this.area = area;
         place = file.Places[area.Place];
-        layout = new GroundLayout(area, [.. place.Marks.Keys]);
+        layout = new GroundLayout(new AreaGrounds(area, [.. place.Marks.Keys]));
         patternTiles = file.PatternTiles;
         groundTiles = file.GroundTiles;
         tileSize = pixelsPerTile;

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Animating;
@@ -9,7 +11,7 @@ namespace Shvlchck.DeepSett.Tests.Animating;
 internal static class TestFigures
 {
     private static readonly HashSet<string> EveryMark =
-        ["rat", "boar", "toad", "honeyguide", "baker", "beekeeper", "child", "grandmother", "smith"];
+        ["rat", "boar", "toad", "badger", "honeyguide", "baker", "beekeeper", "child", "grandmother", "smith"];
 
     private static readonly Lazy<(LookFile Look, FigureFiles Files)> Loaded = new(() =>
     {

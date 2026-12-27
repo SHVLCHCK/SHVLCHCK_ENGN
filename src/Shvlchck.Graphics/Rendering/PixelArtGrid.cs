@@ -1,3 +1,5 @@
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -31,18 +33,29 @@ internal readonly struct PixelArtGrid
     private readonly double left;
     private readonly double bottom;
 
+    private readonly ScreenSize screen;
+
     private PixelArtGrid(int pixelsPerUnit, Vector3 target, ScreenSize screen)
     {
         this.pixelsPerUnit = pixelsPerUnit;
+        this.screen = screen;
         wishedLeft = MoveOffTheMiddle(((double)target.X * pixelsPerUnit) - (screen.Width / 2.0));
         wishedBottom = MoveOffTheMiddle(((double)target.Y * pixelsPerUnit) - (screen.Height / 2.0));
         left = Round(wishedLeft);
         bottom = Round(wishedBottom);
         ViewHeight = (float)screen.Height / pixelsPerUnit;
-        Target = new Vector3(
-            (float)((left + (screen.Width / 2.0)) / pixelsPerUnit),
-            (float)((bottom + (screen.Height / 2.0)) / pixelsPerUnit),
-            target.Z);
+        Target = FindTarget(target.Z);
+    }
+
+    /// <summary>Copies a grid, and moves its view by whole pixels of the picture.</summary>
+    private PixelArtGrid(in PixelArtGrid from, double pixelsRight, double pixelsUp)
+    {
+        this = from;
+        wishedLeft += pixelsRight;
+        wishedBottom += pixelsUp;
+        left += pixelsRight;
+        bottom += pixelsUp;
+        Target = FindTarget(from.Target.Z);
     }
 
     /// <summary>How much of the world fits between the bottom and the top of the picture.</summary>
@@ -67,6 +80,13 @@ internal readonly struct PixelArtGrid
         double wishedEnlargement = screen.Height / ((double)wishedViewHeight * artPixelsPerUnit);
         int enlargement = (int)Math.Max(1.0, Math.Floor(wishedEnlargement / SmallestVisiblePart));
         return new PixelArtGrid(enlargement * artPixelsPerUnit, camera.Target, screen);
+    }
+
+    /// <summary>Gives the same grid for a view that is moved a little. All of the picture moves by the same whole number of pixels.</summary>
+    /// <param name="offset">How far the view moves, in units of the world.</param>
+    public PixelArtGrid Move(Vector2 offset)
+    {
+        return new PixelArtGrid(this, Round((double)offset.X * pixelsPerUnit), Round((double)offset.Y * pixelsPerUnit));
     }
 
     /// <summary>Moves a sprite to whole pixels of the picture, if it is pixel art that stands straight.</summary>
@@ -99,6 +119,12 @@ internal readonly struct PixelArtGrid
     private static double MoveOffTheMiddle(double place)
     {
         return (Math.Floor(place * PlacesPerPixel) + 0.5) / PlacesPerPixel;
+    }
+
+    private Vector3 FindTarget(float z)
+    {
+        return new Vector3(
+            (float)((left + (screen.Width / 2.0)) / pixelsPerUnit), (float)((bottom + (screen.Height / 2.0)) / pixelsPerUnit), z);
     }
 
     private float PlaceAlongOneDirection(float center, float size, double wishedViewStart, double viewStart)

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What belongs together: the things to draw, their order, and the sprites on the graphics card.</summary>

@@ -1,6 +1,28 @@
-# Spadework
+<div align="center">
+
+  <img src="../img/Spadework-Cartridge.png" alt="Spadework" width="346">
+
+</div>
+
 
 A small 2D platformer about a woman with a shovel. It has three levels with loose earth to dig, moving platforms, spikes, three kinds of creatures, seeds, checkpoints and an exit, and each hides a golden egg. It has menus, sounds, small effects, kept progress and a song that follows what happens.
+
+| CONTENTS | |
+|---|---|
+| Play | [Start](#start-the-game) · [Controls](#controls) · [Menus and progress](#the-menus) · [Levels](#the-levels) · [What there is](#what-there-is) |
+| Make a level | [Change a level](#change-a-level) · [Rules](#change-the-rules) · [How it feels](#change-how-it-feels) · [Camera](#change-the-camera) |
+| Change the presentation | [Menus](#change-the-menus) · [Sounds](#change-the-sounds) · [Music](#change-the-music) · [Dust and sparks](#change-the-dust-and-sparks) |
+| Draw and animate | [See each animation](#see-each-animation) · [Heroine](#change-how-she-looks-and-moves) · [Creatures and things](#change-the-creatures-and-things) · [World](#change-how-the-world-looks) |
+
+## Start the game
+
+**To play it on Windows,** download [`Spadework.zip`](../release/Spadework.zip), unpack it and start `Spadework.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+
+**To work on it,** run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+
+```sh
+dotnet run --project games/Spadework/src
+```
 
 ## Controls
 
@@ -70,16 +92,6 @@ The line at the bottom says how many hits you have left, how many seeds you have
 - **After three hits or one fall** she is back at the last checkpoint with all her hits. What she dug, collected and removed stays that way.
 - **Digging takes a moment.** Until the blade hits, a jump calls it off. When you hold the button, she digs on.
 - **No hole in the three levels is too deep to leave.** In a level of your own that can happen. R, or **Start again** in the pause menu, starts it again, with all its earth and seeds.
-
-## Start the game
-
-**To play it on Windows,** download [`Spadework.zip`](../release/Spadework.zip), unpack it and start `Spadework.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
-
-**To work on it,** run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
-
-```sh
-dotnet run --project games/Spadework/src
-```
 
 ## Change the menus
 

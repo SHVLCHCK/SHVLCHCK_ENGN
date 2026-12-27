@@ -18,10 +18,10 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 2 | A program exported as a single file |
 | 3 | Sprites and a 3D shape in one scene |
 | 4 | Game data outside the code, with clear errors |
-| 5 | Breakout, playable with keyboard, mouse and gamepad |
+| 5 | Fixin', then called Breakout, playable with keyboard, mouse and gamepad |
 | 6 | Sound, text and menus |
 | 7 | Running and testing a game without a window, and a guide for AI models |
-| 8 | Breakout exported as a game that players can start |
+| 8 | Fixin' exported as a game that players can start |
 | 9 | A second game, Paddle Duel, built from the guide alone |
 | 10 | This front page, manual, roadmap and list of known issues |
 | 11 | [What the first two games taught us](dev/Engine-Design.md#what-the-first-two-games-taught-us), and a corrected plan |
@@ -54,32 +54,114 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 37 | [Fighting](../games/DeepSett/docs/manual.md#fighting): she swings the shovel and rolls away from rats, boars and toads, each with a warning before it attacks |
 | 38 | [A village, a forest and a burrow](../games/DeepSett/docs/manual.md#the-areas) in pixel art, with animated enemies, five villagers and a small bird that will show the way |
 | 38b | Games that are made in [a folder of their own](man/README.md#where-a-game-can-be), without changing the engine, and [a prompt](man/New-Game-Prompt.md) for AI models that make them |
+| 39 | [Ways between the areas](../games/DeepSett/docs/manual.md#the-areas), campfires to rest at, and [three saved games](../games/DeepSett/docs/manual.md#saved-games) that can be continued |
+| 40 | [Conversations](../games/DeepSett/docs/manual.md#talking) with choices, and five villagers who remember what was said |
+| 41 | [Items and quests](../games/DeepSett/docs/manual.md#items-and-quests): digging, chests, a gate that needs a key, an inventory, and a quest page with two small test quests |
+| 42 | [The fight against the giant honey badger](../games/DeepSett/docs/manual.md#the-giant-honey-badger) in three stages, which digging wins and not hitting |
+| 43 | [The whole adventure](../games/DeepSett/docs/manual.md) of Deep Sett from start to end, with its story, two quests and a honeyguide that gives hints |
+| 44 | [Sounds](../games/DeepSett/docs/manual.md#sounds-and-effects), dust and sparks, a volume setting and a screen at the end of Deep Sett |
+| 45 | [Music](../games/DeepSett/docs/manual.md#music) for each place of Deep Sett, which changes in a fight, and a fade from one song to the next |
+| 46 | [Deep Sett](../games/DeepSett/docs/manual.md) as a download, and [parts for games seen from above](man/README.md#games-seen-from-above) that any game can use: walking, areas, saved games and conversations |
+| 47 | A gray car that [drives around a test area](../games/Roadworks/docs/manual.md) with hills, a banked curve, a ramp and walls, the first part of the racing game below |
+| 48 | [Three tracks](../games/Roadworks/docs/manual.md#the-tracks) for it, with laps, a clock, checkpoints and best laps |
+| 49 | [Races](../games/Roadworks/docs/manual.md#races) against three computer drivers, with a countdown, places and results. Things such as cars push each other |
+| 50 | [The look of the racing game](../games/Roadworks/docs/manual.md#change-how-it-looks): buggies, the hero, scenery on three tracks and dust, and [a sky and a haze](man/AI-Guide.md#sky-and-haze) that any 3D game can use |
+| 51 | [Menus and sounds](../games/Roadworks/docs/manual.md) for the racing game: a title, car colors, results, best race times, a map, a speed dial, and engines that can be heard |
+| 52 | [Music](../games/Roadworks/docs/manual.md#music) for the racing game that follows the menus, the race and the last lap |
+| 53 | [Roadworks](../games/Roadworks/docs/manual.md) as a download, and [parts for games with cars](man/README.md#cars-and-roads) that any game can use: cars, a camera behind them, and roads from a few points |
+| 54 | A small battle on a grid in which one person [leads both sides](../games/TurnedEarth/docs/manual.md) with the mouse, the first part of the strategy game |
+| 55 | Ditches, heaps, special actions, raiders who come out of holes, and [hidden areas](../games/TurnedEarth/docs/manual.md#what-each-side-sees) in the strategy game |
+| 56 | A [computer opponent](../games/TurnedEarth/docs/manual.md#the-raiders-turn) that plans ahead, on three levels, in the strategy game |
+| 57 | A program that plays [thousands of battles](../games/TurnedEarth/docs/balance.md) of the strategy game against itself, and new numbers for its people |
+| 58 | The [giant honey badger](../games/TurnedEarth/docs/manual.md#the-giant-honey-badger) in the strategy game, on a test map |
+| 59 | The [three battles](../games/TurnedEarth/docs/manual.md#the-three-battles) of the strategy game, on three levels |
+| 60 | The strategy game [in pixel art](../games/TurnedEarth/docs/manual.md#what-the-marks-and-signs-mean), and ground that fits together at its edges for every game with a tile map |
+| 60b | [Night, lamps, glow and color moods](man/AI-Guide.md#night-lamps-and-glow) for every game, and [the light](../games/TurnedEarth/docs/manual.md#change-the-light) of the three battles |
+| 60c | [Particles and a view that shakes](man/AI-Guide.md#particles-and-shaking) for every game, and [flying earth, dust and fireflies](../games/TurnedEarth/docs/manual.md#change-what-flies) in the strategy game |
+| 61 | The [story, menus, saving](../games/TurnedEarth/docs/manual.md#the-story-the-menus-and-saving) and sounds of the strategy game |
+| 62 | [Music](../games/TurnedEarth/docs/manual.md#the-music) for the strategy game that follows the battle |
+| 63 | [Turned Earth](../games/TurnedEarth/docs/manual.md) as a download, and [parts for games with turns](man/README.md#games-with-turns) that any game can use: ways and sight on a grid, a view over a map, a computer opponent, and a tool that measures games |
 
 All of it was made and tried on Windows.
 
-## Next: a role-playing game
+The order of the next games is settled: Call a Spade, "Well, Spoken", and then Demo Scenes.
 
-The next game is Deep Sett. The hero of Spadework, now seen from above, saves the world from a giant honey badger. She walks, fights with her shovel in real time, digs, talks to people and finds things, in a game of about 20 minutes that can be saved and continued.
+## Next: a card game
+
+Call a Spade is a short duel with rules of our own and one small deck that both sides share, with pixel art cards on a 3D table. The heroine plays against four villagers and at last against the badger.
 
 | Step | What it will give |
 |---|---|
-| 39 | Several areas, and a game that can be continued |
-| 40 | Conversations with choices |
-| 41 | Items, quests and things to dig up |
-| 42 | The fight against the badger |
-| 43 | The whole adventure from start to end |
-| 44 | Menus and sounds |
-| 45 | Music for each place and fight |
-| 46 | A download, and more parts that any game can use |
+| 64 | The rules, and cards that can be dragged |
+| 65 | A computer opponent that guesses hidden cards |
+| 66 | Five opponents with cards of their own |
+| 67 | Cards that lift, tilt and turn over |
+| 68 | The table and the guests in pixel art |
+| 69 | The story, menus, sounds and music |
+| 70 | A download, and drag and drop for any game |
 
-After it comes Roadworks, a 3D racing game with three courses of our own, in steps 47 to 53. [Its plan](dev/Engine-Design.md#the-racing-game) is still a proposal, except for its name, the courses, and that it has no split screen.
+[The engine design](dev/Engine-Design.md#the-card-game) has the plan.
 
-[The engine design](dev/Engine-Design.md#the-honey-badger-rpg) has the plan and what it depends on, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+## Later: a visual novel
+
+"Well, Spoken" is a short story with large, moving people in pixel art. The heroine finds old clay jars in the village well, and each one speaks only once. The player chooses who hears it. The voices come from a voice editor of our own.
+
+| Step | What it will give |
+|---|---|
+| 71 | Voices in the engine that are made while a game runs |
+| 72 | A stage for scenes, with choices, looking back and saving at every line |
+| 73 | The whole story, with three endings |
+| 74 | People who breathe, look at each other and show feelings |
+| 75 | The places, and jars that are opened by hand |
+| 76 | Menus, sounds and music |
+| 77 | A download, and parts for any game that tells a story |
+
+[The engine design](dev/Engine-Design.md#the-visual-novel) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+
+## After the games: Demo Scenes
+
+Demo Scenes is one program with three rooms, for 2D, 3D and sound. It shows the effects of the engine and their recipes. An effect is something the engine can do, such as rain. A recipe is a set of values for it, such as a drizzle or hard rain.
+
+| Step | What it will give |
+|---|---|
+| 78 | The program with its three rooms, and every effect that the engine has by then |
+| 79 | Light brighter than white, and background blur |
+| 80 | A lake that mirrors its shore |
+| 81 | Rivers, and the sea with things that float |
+| 82 | Metal, glass and polished wood, and lamps in 3D |
+| 83 | Sun, clouds, fog and sunbeams |
+| 84 | Wind, and grass that bends in it |
+| 85 | Rain and snow in 3D |
+| 86 | Fire, smoke, explosions, light trails and fireworks |
+| 87 | Water, weather and lightning in 2D |
+| 88 | Things that shatter and dissolve, and effects for the whole picture |
+| 89 | Sounds of weather, water, fire and steps, all made by ourselves |
+| 90 | Rooms, walls and distance for sounds |
+| 91 | Mixed scenes, a tour, a command that copies recipes into a game, and a download |
+
+[The engine design](dev/Engine-Design.md#demo-scenes) has the plan.
+
+Four rules say how it grows together with the games:
+
+1. **A game needs a new effect,** such as rain. The effect is added to the engine, the game uses it from there, and Demo Scenes is updated to use it too.
+2. **A game needs a new recipe,** such as a drizzle. The recipe is added to the game, and Demo Scenes is updated to include it.
+3. **A game needs an effect that exists.** It uses the one in the engine.
+4. **A game needs a recipe that exists.** It copies the recipe from Demo Scenes.
+
+## Ideas we are still thinking about
+
+Nothing here is decided.
+
+- **FixinRunPong:** new versions of Breakout, Marble Run and Paddle Duel in one program. The three originals stay as they are.
+- **A sequel to Roadworks.** Two things could come with it:
+  - Cars that look realistic. They would be made up and not real brands, and use the materials and reflections from Demo Scenes.
+  - Loading 3D models into the engine, which it cannot do today. Then the shape of a car can come from a model file. Later 3D games could use that too.
 
 ## To revisit
 
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
 - **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine first needs what such a program uses, such as typed text, scrolling, general buttons, tabs and file dialogs.
+- **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. It could be a reason for a sequel to Roadworks, perhaps with split screen. We would take the ideas, not the code.
 
 ## Not planned for now
 

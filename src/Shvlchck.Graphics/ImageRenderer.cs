@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -14,6 +16,7 @@ internal sealed unsafe class ImageRenderer : IDisposable
     private readonly SceneRenderer scene;
     private readonly SdlGpuTexture* target;
     private readonly SdlGpuTransferBuffer* transferBuffer;
+    private bool isDisposed;
 
     public ImageRenderer(GraphicsDevice device, ScreenSize size, EdgeSmoothing? smoothing = null)
     {
@@ -61,6 +64,12 @@ internal sealed unsafe class ImageRenderer : IDisposable
 
     public void Dispose()
     {
+        if (isDisposed)
+        {
+            return;
+        }
+
+        isDisposed = true;
         scene.Dispose();
         SdlGpu.ReleaseTransferBuffer(device.Handle, transferBuffer);
         SdlGpu.ReleaseTexture(device.Handle, target);

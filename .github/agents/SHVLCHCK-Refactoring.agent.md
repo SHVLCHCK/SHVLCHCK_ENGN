@@ -1,0 +1,136 @@
+---
+description: The rules for a refactoring round, one chunk of the repository at a time, for every model that does one.
+---
+
+<!--
+  SHVLCHCK Refactoring Agent
+  Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
+  Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
+  Last updated: 261227
+-->
+
+# SHVLCHCK Refactoring Agent
+
+Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
+
+## Role and scope
+
+**Every model that does a refactoring round follows these rules, Claude and ChatGPT alike.** A round is work on the engine, so `AGENTS.md` counts in full. The rules for [outside code reviews](SHVLCHCK-CodeReview.agent.md) and [documentation work](SHVLCHCK-Documentation.agent.md) do not apply to it.
+
+A round cleans up one [chunk](#the-chunks). It looks for:
+
+- things that nobody uses
+- code that exists twice
+- files that have grown too big
+- slow code, only where a measurement shows that it matters, before and after
+
+It adds no features. A bug that you find is reported, not fixed in the round, unless the user says so.
+
+## When
+
+One chunk per round, between games, in this order:
+
+1. The [code review](SHVLCHCK-CodeReview.agent.md) of the last game, and its fixes.
+2. The refactoring round.
+3. The [documentation round](SHVLCHCK-Documentation.agent.md), so that the documents describe the cleaned-up code.
+4. The user pushes.
+
+Every chunk gets one turn per cycle, and after the sixth the cycle starts again. The order within a cycle may change to suit the next game: take the chunk that it builds on most among those that have not had their turn.
+
+## A round
+
+The user's usage is limited, so a round is what fits in one sitting.
+
+1. **Check the start.** `git status` shows no changes of others in the chunk, and its tests pass. Ask before a long or heavy run, because it can disturb other work on the computer.
+2. **List the findings first.** Read what was left over last time. For each finding give the place, the gain, the risk and roughly the size. [KNOWN-ISSUES.md](../../docs/KNOWN-ISSUES.md) and [Engine-Design.md](../../docs/dev/Engine-Design.md) explain many choices that look odd.
+3. **Do the most useful ones.** You need not wait for an answer, except before changing a public engine name or removing something that the user might still want.
+4. **Write down the rest** in [the chunk's row](#done-and-left-over), with the date and the version.
+
+[Dotnet-Janitor.agent.md](Dotnet-Janitor.agent.md) says how to clean up safely.
+
+## What must stay the same
+
+- **Nothing changes for a player.** All tests pass, and pictures and recorded runs are the same before and after. Do not change a test or a saved picture to make a change pass. A test of something that was removed or renamed changes with it.
+- **Public engine names** that games or the AI guide use change only with a good reason, and then everywhere in the same commit: code, games, templates, tests, examples and documents.
+- **Finished games stay as history.** Touch one only where it carries a copy of something that the engine now has, or where a changed engine name makes you. A round does not make downloads again.
+- The [code rules](../../AGENTS.md#code-rules), the [date lines](../../AGENTS.md#date-lines-in-c-files) and [Record the work](../../AGENTS.md#record-the-work) apply.
+
+## Commits
+
+Make one commit for each library, tool or game, with its tests, so that each can be checked or undone alone. This needs the user's permission. Without it, stage as [Stage changes, never commit](../../AGENTS.md#stage-changes-never-commit) says. Never push.
+
+## The chunks
+
+Every project belongs to exactly one chunk. A library or tool brings its test project along.
+
+| Chunk | Code | Tests |
+|---|---|---|
+| **1. Drawing** | `src/Shvlchck.Graphics`, `src/Shvlchck.Animation`, `src/Shvlchck.Particles` | `tests/Shvlchck.Graphics.Tests`, `tests/Shvlchck.Animation.Tests`, `tests/Shvlchck.Particles.Tests` |
+| **2. Foundation** | `src/Shvlchck.Core`, `src/Shvlchck.Platform`, `src/Shvlchck.Engine`, `src/Shvlchck.Menus`, `src/Shvlchck.Conversations`, `src/Shvlchck.SavedGames` | `tests/Shvlchck.Core.Tests`, `tests/Shvlchck.Platform.Tests`, `tests/Shvlchck.Engine.Tests`, `tests/Shvlchck.Menus.Tests`, `tests/Shvlchck.Conversations.Tests`, `tests/Shvlchck.SavedGames.Tests` |
+| **3. 2D worlds and pixel art** | `src/Shvlchck.TileMaps`, `src/Shvlchck.TopDown`, `src/Shvlchck.Travel`, `src/Shvlchck.Grids`, `src/Shvlchck.TurnPlanning`, `tools/Shvlchck.PixelArt`, `tools/Shvlchck.Measuring` | `tests/Shvlchck.TileMaps.Tests`, `tests/Shvlchck.TopDown.Tests`, `tests/Shvlchck.Travel.Tests`, `tests/Shvlchck.Grids.Tests`, `tests/Shvlchck.TurnPlanning.Tests`, `tests/Shvlchck.Measuring.Tests`. PixelArt has no test project: the art tests of the games check it |
+| **4. 3D worlds** | `src/Shvlchck.Physics`, `src/Shvlchck.Cars`, `src/Shvlchck.Roads`, `src/Shvlchck.ChaseCameras` | `tests/Shvlchck.Physics.Tests`, `tests/Shvlchck.Cars.Tests`, `tests/Shvlchck.Roads.Tests`, `tests/Shvlchck.ChaseCameras.Tests` |
+| **5. Sound and command line** | `src/Shvlchck.Audio`, `src/Shvlchck.Music`, `tools/Shvlchck.Cli`, `tools/Shvlchck.SongReferences` | `tests/Shvlchck.Audio.Tests`, `tests/Shvlchck.Music.Tests`, `tests/Shvlchck.Cli.Tests` |
+| **6. Games and shared parts** | everything in `games/`, and the shared build files (`Directory.*`, `global.json`, `Shvlchck.slnx`, `.github/workflows`) | `tests/Shared`, `tests/Shvlchck.Samples.Tests` and the test projects of the games |
+
+Chunk 6 is by far the most code, but most of it is finished games. Do not read them all for things to tidy. Look for copies of what the engine has, for slow or doubled tests, and at the living parts: `games/Starter`, which the `new` command copies, the test programs `Window`, `MixedScene` and `ManySprites`, and the shared test code.
+
+`tools/Shvlchck.SongReferences` needs the Soundtrack Editor next to this repository and is not in the solution.
+
+## Done and left over
+
+| Chunk | Last done | Version | Left over |
+|---|---|---|---|
+| 1. Drawing | 2026-12-27 | 26.12.5.14 | Glow with smooth edges: the world and the glow each keep a depth with four samples, and sharing one could save about 59 MB at 2560 by 1440 for each picture in progress. `ScenePipelines` and `GlowPipelines` have the same three properties and `Dispose`. `Particles/NumberCheck` repeats five methods of the one in Graphics, and seven more libraries have their own, so decide once for all, best with chunk 2. |
+| 2. Foundation | never | | |
+| 3. 2D worlds and pixel art | never | | |
+| 4. 3D worlds | never | | |
+| 5. Sound and command line | never | | |
+| 6. Games and shared parts | never | | Found during chunk 1: `PlayingAndDrawingMakeNoGarbage` of Spadework can fail by a few kilobytes when all tests run at once, because it does not allow for what the runtime counts by mistake, as `GarbageCheck` does |
+
+Replace a row's left-over list at each round. Keep it to a short line per finding.
+
+## Prompts
+
+Paste one of these to start. The sentence about commits gives the permission; leave it out to commit yourself.
+
+Chunk 1:
+
+```text
+Do a refactoring round for chunk 1, Drawing, as .github/agents/SHVLCHCK-Refactoring.agent.md says. You may commit, one commit per library, tool or game. Do not push.
+```
+
+Chunk 2:
+
+```text
+Do a refactoring round for chunk 2, Foundation, as .github/agents/SHVLCHCK-Refactoring.agent.md says. You may commit, one commit per library, tool or game. Do not push.
+```
+
+Chunk 3:
+
+```text
+Do a refactoring round for chunk 3, 2D worlds and pixel art, as .github/agents/SHVLCHCK-Refactoring.agent.md says. You may commit, one commit per library, tool or game. Do not push.
+```
+
+Chunk 4:
+
+```text
+Do a refactoring round for chunk 4, 3D worlds, as .github/agents/SHVLCHCK-Refactoring.agent.md says. You may commit, one commit per library, tool or game. Do not push.
+```
+
+Chunk 5:
+
+```text
+Do a refactoring round for chunk 5, Sound and command line, as .github/agents/SHVLCHCK-Refactoring.agent.md says. You may commit, one commit per library, tool or game. Do not push.
+```
+
+Chunk 6:
+
+```text
+Do a refactoring round for chunk 6, Games and shared parts, as .github/agents/SHVLCHCK-Refactoring.agent.md says. You may commit, one commit per library, tool or game. Do not push.
+```
+
+To check the chunk list, now and then:
+
+```text
+Check whether the chunk list in .github/agents/SHVLCHCK-Refactoring.agent.md still fits the repository: every project in src, tools, games and tests is in exactly one chunk, the folders exist, and no chunk has grown far bigger than the others. Propose changes to me and change nothing until I agree.
+```

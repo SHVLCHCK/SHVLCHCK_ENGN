@@ -1,0 +1,32 @@
+{
+  "formatVersion": 1,
+  "stepsInTurn": 6,
+  "sight": 8,
+  "rows": [
+    "########################",
+    "#......#...............#",
+    "#......#.......mm......#",
+    "#......#......mmmm.....#",
+    "#...........mmmmmm.....#",
+    "#......#...mmmmm.......#",
+    "#......#....mm.....#####",
+    "###..###...........#...#",
+    "#..................#...#",
+    "#....mm................#",
+    "#...mmmm...........#...#",
+    "#..@.mm............#...#",
+    "#..................#...#",
+    "########################"
+  ],
+  "pointing": { "secondsBeforeRepeat": 0.3, "secondsBetweenRepeats": 0.1 },
+  "camera": {
+    "viewHeight": 9,
+    "minimumViewWidth": 12,
+    "tilesPerSecond": 14,
+    "secondsToFullSpeed": 0.15,
+    "tilesPerSecondToTile": 20,
+    "mouseEdge": 0.03,
+    "spaceAroundTile": 2,
+    "spaceAroundMap": { "left": 0, "right": 0, "top": 0, "bottom": 0 }
+  }
+}

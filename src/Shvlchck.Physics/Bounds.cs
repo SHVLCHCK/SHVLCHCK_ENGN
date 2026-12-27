@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Physics;
 
 /// <summary>A box whose sides are parallel to the axes of the world. It quickly tells what is too far away to matter.</summary>
@@ -32,6 +34,23 @@ internal readonly record struct Bounds(PreciseVector Lowest, PreciseVector Highe
         return entry < exit;
     }
 
+    /// <summary>
+    /// Tells whether a straight line between two places goes through the box or touches it. A box without any height, such as that
+    /// of a level triangle, counts too.
+    /// </summary>
+    /// <param name="start">One end of the line.</param>
+    /// <param name="end">The other end.</param>
+    /// <param name="margin">How far beside the box still counts.</param>
+    public bool IsTouchedBy(PreciseVector start, PreciseVector end, double margin)
+    {
+        PreciseVector way = end - start;
+        double entry = 0.0;
+        double exit = 1.0;
+        return KeepBetween(start.X, way.X, Lowest.X - margin, Highest.X + margin, ref entry, ref exit)
+            && KeepBetween(start.Y, way.Y, Lowest.Y - margin, Highest.Y + margin, ref entry, ref exit)
+            && KeepBetween(start.Z, way.Z, Lowest.Z - margin, Highest.Z + margin, ref entry, ref exit);
+    }
+
     public Bounds Include(Bounds other)
     {
         return new Bounds(PreciseVector.Minimum(Lowest, other.Lowest), PreciseVector.Maximum(Highest, other.Highest));
@@ -42,6 +61,19 @@ internal readonly record struct Bounds(PreciseVector Lowest, PreciseVector Highe
         return Lowest.X <= other.Highest.X && Highest.X >= other.Lowest.X
             && Lowest.Y <= other.Highest.Y && Highest.Y >= other.Lowest.Y
             && Lowest.Z <= other.Highest.Z && Highest.Z >= other.Lowest.Z;
+    }
+
+    /// <summary>Does the same as <see cref="Shorten"/>.</summary>
+    /// <returns>Whether anything is left of the way. A single point is enough.</returns>
+    private static bool KeepBetween(double start, double way, double lowest, double highest, ref double entry, ref double exit)
+    {
+        if (way == 0.0)
+        {
+            return start >= lowest && start <= highest;
+        }
+
+        Shorten(start, way, lowest, highest, ref entry, ref exit);
+        return entry <= exit;
     }
 
     /// <summary>Keeps only the part of the way that is between two opposite sides of the box.</summary>

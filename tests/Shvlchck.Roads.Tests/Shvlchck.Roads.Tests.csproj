@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/RoadPlans.cs" Link="RoadPlans.cs" />
+    <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
+  </ItemGroup>
+
+</Project>

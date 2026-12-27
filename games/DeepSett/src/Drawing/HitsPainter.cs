@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Fighting;
@@ -25,11 +27,11 @@ internal sealed class HitsPainter : IDisposable
         lost = new ShapePicture(look.Lost, pixelsPerTile, graphics);
     }
 
-    public void Draw(Frame frame, Hero hero, int mostHits)
+    public void Draw(Frame frame, Hero hero)
     {
         float tileSize = view.GetTileSize(frame.ScreenSize);
 
-        for (int hit = 0; hit < mostHits; hit++)
+        for (int hit = 0; hit < hero.MostHits; hit++)
         {
             Vector2 feet = new Vector2(look.Right + (hit * look.Distance), (frame.ScreenSize.Height / tileSize) - look.Up) * tileSize;
             (hit < hero.HitsLeft ? left : lost).DrawOnScreen(frame, feet, tileSize);

@@ -1,8 +1,13 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.DeepSett.Drawing;
 
 /// <summary>What covers what. A higher layer is in front.</summary>
 internal static class DrawLayer
 {
+    /// <summary>What covers the world, but not a menu. A menu is on layer 0 of the screen, and the screen is always in front of the world.</summary>
+    public const int BehindMenu = -1;
+
     public const int Ground = 0;
 
     /// <summary>Everything that stands on the ground. <see cref="DrawOrder{T}"/> decides what is in front of what.</summary>

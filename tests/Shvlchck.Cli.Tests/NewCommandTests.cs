@@ -1,3 +1,6 @@
+// 261227_code
+// 261227_documentation
+using System.Globalization;
 using System.Xml.Linq;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.New;
@@ -73,6 +76,22 @@ public sealed class NewCommandTests : IDisposable
             File.ReadAllBytes(folder.PathTo("games", "Starter", "src", "data", "art", "parts.png")), data.ReadBytes("art/parts.png"));
     }
 
+    /// <summary>The name of the new game can contain the name of Starter, which must not be replaced a second time.</summary>
+    [Fact]
+    public void ANameThatBeginsWithStarterKeepsItsTitle()
+    {
+        Run("StarterKit");
+        string gameFolder = folder.PathTo("games", "StarterKit");
+
+        using GameData data = GameData.OpenFolder(Path.Combine(gameFolder, "src", "data"));
+        Assert.Equal(("starter-kit", "Starter Kit"), (data.ReadGameFile().Id, data.ReadGameFile().Title));
+        Assert.Contains("\"heading\": \"Starter Kit\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
+        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "manual.md"));
+        Assert.StartsWith("# Starter Kit", manual);
+        Assert.Contains("dotnet run --project games/StarterKit/src", manual);
+        Assert.Contains("namespace Shvlchck.Games.StarterKit;", File.ReadAllText(Path.Combine(gameFolder, "src", "StarterKitGame.cs")));
+    }
+
     [Fact]
     public void TheNewGameHasItsSourceAndAManual()
     {
@@ -84,6 +103,26 @@ public sealed class NewCommandTests : IDisposable
         string manual = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "docs", "manual.md"));
         Assert.StartsWith("# Space Rocks", manual);
         Assert.Contains("dotnet run --project games/SpaceRocks/src", manual);
+    }
+
+    [Fact]
+    public void TheCartridgeOfStarterStaysWithStarter()
+    {
+        string starterManualPath = folder.PathTo("games", "Starter", "docs", "manual.md");
+        string starterManual = File.ReadAllText(starterManualPath);
+
+        Run("SpaceRocks");
+
+        string gameFolder = folder.PathTo("games", "SpaceRocks");
+        Assert.DoesNotContain(
+            Directory.GetFiles(gameFolder, "*", SearchOption.AllDirectories),
+            file => file.Contains("Cartridge", StringComparison.OrdinalIgnoreCase));
+        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "manual.md"));
+        Assert.DoesNotContain("<div", manual);
+        Assert.DoesNotContain("<img", manual);
+        Assert.Contains("## Controls", manual);
+        Assert.Equal(starterManual, File.ReadAllText(starterManualPath));
+        Assert.True(File.Exists(folder.PathTo("games", "Starter", "img", "Starter-Cartridge.png")));
     }
 
     [Fact]
@@ -140,6 +179,24 @@ public sealed class NewCommandTests : IDisposable
         Assert.Contains(expected, errors.ToString());
         Assert.Equal([folder.PathTo("games", "Starter")], Directory.GetDirectories(folder.PathTo("games")));
         Assert.Equal(Solution, File.ReadAllText(folder.PathTo("Shvlchck.slnx")));
+    }
+
+    [Fact]
+    public void TheCSharpFilesOfTheNewGameAreDatedToday()
+    {
+        string dayBefore = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+
+        Run("SpaceRocks");
+
+        string dayAfter = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+        string[] files = Directory.GetFiles(folder.PathTo("games", "SpaceRocks"), "*.cs", SearchOption.AllDirectories);
+        Assert.NotEmpty(files);
+        Assert.All(files, file =>
+        {
+            string[] lines = File.ReadAllLines(file);
+            Assert.Contains(lines[0], new[] { $"// {dayBefore}_code", $"// {dayAfter}_code" });
+            Assert.Contains(lines[1], new[] { $"// {dayBefore}_documentation", $"// {dayAfter}_documentation" });
+        });
     }
 
     [Fact]

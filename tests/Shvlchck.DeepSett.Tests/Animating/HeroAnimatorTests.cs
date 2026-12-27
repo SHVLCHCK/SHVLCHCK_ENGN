@@ -1,11 +1,14 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.DeepSett.Tests.Walking;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Animating;
+using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.Tests.Shared;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests.Animating;
 
@@ -35,8 +38,8 @@ public sealed class HeroAnimatorTests
 
     public HeroAnimatorTests()
     {
-        TileMap field = TestFeel.CreateField(columns: 60, rows: 60);
-        walker = new Walker(field, TestFeel.Usual, new Vector2(30f), TestFeel.StepsPerSecond);
+        TileMap field = TestWalk.CreateField(columns: 60, rows: 60);
+        walker = new Walker(field, TestWalk.Usual, new Vector2(30f), TestWalk.StepsPerSecond);
         animator = CreateAnimator(walker);
     }
 
@@ -70,7 +73,7 @@ public sealed class HeroAnimatorTests
     [Fact]
     public void SheChangesBetweenWalkingAndRunningAtTwoDifferentSpeeds()
     {
-        float between = 3f / TestFeel.Usual.TilesPerSecond;
+        float between = 3f / TestWalk.Usual.TilesPerSecond;
         Go(Right * 0.4f, 60);
         Go(Right * between, 30);
         Assert.Equal("walk", animator.Shown.Motion);
@@ -89,7 +92,7 @@ public sealed class HeroAnimatorTests
     {
         for (int stepsBefore = 60; stepsBefore < 90; stepsBefore++)
         {
-            Walker other = new(TestFeel.CreateField(60, 60), TestFeel.Usual, new Vector2(30f), TestFeel.StepsPerSecond);
+            Walker other = new(TestWalk.CreateField(60, 60), TestWalk.Usual, new Vector2(30f), TestWalk.StepsPerSecond);
             HeroAnimator otherAnimator = CreateAnimator(other);
 
             for (int step = 0; step < stepsBefore; step++)
@@ -228,7 +231,7 @@ public sealed class HeroAnimatorTests
     [Fact]
     public void SheStandsInFrontOfAWallThatStopsHer()
     {
-        Walker blocked = new(TestFeel.ReadMap("...#", "...#", "...#"), TestFeel.Usual, new Vector2(1.5f, 1.5f), TestFeel.StepsPerSecond);
+        Walker blocked = new(TestWalk.ReadMap("...#", "...#", "...#"), TestWalk.Usual, new Vector2(1.5f, 1.5f), TestWalk.StepsPerSecond);
         HeroAnimator blockedAnimator = CreateAnimator(blocked);
 
         for (int step = 0; step < 120; step++)
@@ -245,7 +248,7 @@ public sealed class HeroAnimatorTests
     public void AlongAWallSheLooksToWhereSheGoes()
     {
         Walker sliding = new(
-            TestFeel.ReadMap([.. Enumerable.Repeat("...#", 40)]), TestFeel.Usual, new Vector2(1.5f, 1.5f), TestFeel.StepsPerSecond);
+            TestWalk.ReadMap([.. Enumerable.Repeat("...#", 40)]), TestWalk.Usual, new Vector2(1.5f, 1.5f), TestWalk.StepsPerSecond);
         HeroAnimator slidingAnimator = CreateAnimator(sliding);
 
         for (int step = 0; step < 90; step++)
@@ -300,7 +303,7 @@ public sealed class HeroAnimatorTests
     [Fact]
     public void AtAWallSheTurnsWhileSheStands()
     {
-        Walker standing = new(TestFeel.ReadMap("#.#"), TestFeel.Usual, new Vector2(1.6875f, 0.5f), TestFeel.StepsPerSecond);
+        Walker standing = new(TestWalk.ReadMap("#.#"), TestWalk.Usual, new Vector2(1.6875f, 0.5f), TestWalk.StepsPerSecond);
         standing.Step(Vector2.Zero);
         HeroAnimator standingAnimator = CreateAnimator(standing);
         List<string> names = [];
@@ -343,7 +346,7 @@ public sealed class HeroAnimatorTests
         using TemporaryDataFolder folder = new();
         folder.Change("animations/hero.json", "\"run-up-3\":", "\"run-upward\":");
 
-        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data, TestFeel.StepsPerSecond));
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data, TestWalk.StepsPerSecond));
 
         Assert.Contains("run-up-3", exception.Message, StringComparison.Ordinal);
     }
@@ -356,7 +359,36 @@ public sealed class HeroAnimatorTests
 
     private static HeroAnimator CreateAnimator(Walker walker)
     {
-        return new HeroAnimator(Animations.Value, Rules, walker.Facing, TestFeel.StepsPerSecond);
+        return new HeroAnimator(Animations.Value, Rules, walker.Facing, TestWalk.StepsPerSecond);
+    }
+
+    /// <summary>Its sounds and dust need each moment once, also when the pictures skip the one that has it.</summary>
+    [Theory]
+    [InlineData(false, "dig")]
+    [InlineData(false, "throw")]
+    [InlineData(true, "foot-down")]
+    public void AMomentOfAnActionIsToldOnceEvenWhenItsPictureIsSkipped(bool isRolling, string name)
+    {
+        HeroAction action = isRolling ? HeroAction.Roll : HeroAction.Dig;
+        int told = 0;
+
+        foreach (float progress in new[] { 0f, 0.9f, 0.99f, 0.99f })
+        {
+            walker.Step(Vector2.Zero);
+            animator.Step(walker, new ActionMoment(action, Number: 1, ActionPart.Before, progress));
+            told += animator.Moments.Count(moment => moment == name);
+        }
+
+        // The rest of the pictures goes on at its own speed.
+        for (int step = 0; step < 60; step++)
+        {
+            walker.Step(Vector2.Zero);
+            // A roll is over by then, and she stands.
+            animator.Step(walker, isRolling ? default : new ActionMoment(action, Number: 1, ActionPart.After, Progress: 0.5f));
+            told += animator.Moments.Count(moment => moment == name);
+        }
+
+        Assert.Equal(1, told);
     }
 
     private static Vector2 ChooseSteering(Random random)

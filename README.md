@@ -1,13 +1,11 @@
-# SHVLCHCK
-
 <div align="center">
   <img src=".github/logo/SHVLCHCK-ENGN-Logo.jpeg" alt="SHVLCHCK engine logo" width="420">
 
   <br>
   <br>
 
-[![Release 26.12.3.0](https://img.shields.io/badge/Release-26.12.3.0-teal)](docs/CHANGELOG.md)
-[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)
+[![Release 26.12.5.14](https://img.shields.io/badge/Release-26.12.5.14-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
 ---
@@ -32,7 +30,7 @@ You can try some of the game [demos](games/README.md) built with the engine. You
 
 Use a Windows x64 computer with Direct3D 12 graphics, the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), and an internet connection for initial setup and dependency restore. The repository specifies SDK 11.0.100 in [global.json](global.json).
 
-Clone or download the repository and open a terminal in the directory containing `Shvlchck.slnx`. The first command installs and verifies SDL3. The second launches Breakout.
+Clone or download the repository and open a terminal in the directory containing `Shvlchck.slnx`. The first command installs and verifies SDL3. The second launches Fixin', the game formerly called Breakout.
 
 ```powershell
 dotnet run --project tools/Shvlchck.Cli -- setup
@@ -87,10 +85,10 @@ dotnet run --project engine -- export .
 | Area | Capabilities |
 | --- | --- |
 | Game loop and input | Fixed simulation steps, interpolated rendering, seeded randomness, and named keyboard, mouse, and gamepad actions with recording and playback |
-| 2D and 3D rendering | Sprites, sprite sheets, basic meshes, bitmap text, orthographic and perspective cameras, and directional lighting and shadows |
+| 2D and 3D rendering | Sprites, sprite sheets, basic meshes, bitmap text, orthographic and perspective cameras, directional lighting and shadows, and 2D lamps, glow and color moods |
 | Audio and music | Uncompressed WAV effects and looping music, separate volume controls, sound effects defined in JSON, and optional Soundtrack Editor song playback |
 | Game and player data | External assets, JSON schemas and validation, data packs, and separate storage for settings, high scores, and saves |
-| Optional libraries | Menus for title, pause, and settings screens, tile maps with 2D collisions, sprite animations, and 3D rolling-ball physics with collisions, moving platforms, bumpers, and triggers |
+| Optional libraries | Menus for title, pause, and settings screens, tile maps with 2D collisions, sprite animations, top-down movement with pathfinding, area transitions, saved games, conversations with choices, cars with springs and tires, a camera that follows them, roads built from a few points, paths and lines of sight on a grid, a computer opponent for turn-based games, and 3D physics for rolling balls and for bodies such as cars, with collisions, moving platforms, bumpers, triggers, and line checks |
 | Developer tools | Game scaffolding, data checks, headless runs, and standalone export |
 
 ### Testing without a game window
@@ -120,7 +118,7 @@ dotnet test
 | [docs/](docs/) | Manuals, engine design, and release documentation |
 
 - **Build a game** · [Manual](docs/man/README.md) · [CLI reference](docs/man/Command-Line.md) · [AI guide](docs/man/AI-Guide.md) · [Prompt for a new game](docs/man/New-Game-Prompt.md)
-- **Work on the engine** · [Development guide](docs/dev/DEVELOPMENT.md) · [Engine design](docs/dev/Engine-Design.md) · [Repository instructions](AGENTS.md)
+- **Work on the engine** · [Development guide](docs/dev/DEVELOPMENT.md) · [Engine design](docs/dev/Engine-Design.md) · [How we add a game](docs/dev/Adding-a-Game.md) · [Repository instructions](AGENTS.md)
 - **Follow development** · [Changelog](docs/CHANGELOG.md) · [Release notes](docs/rn/README.md) · [Roadmap](docs/ROADMAP.md)
 - **Get help** · [Known issues](docs/KNOWN-ISSUES.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [FAQ](docs/FAQ.md) · [Support](docs/SUPPORT.md)
 

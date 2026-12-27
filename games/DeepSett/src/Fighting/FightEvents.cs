@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
@@ -22,6 +24,9 @@ internal enum FightEventKind
 
     /// <summary>The area started again after the hero was beaten.</summary>
     StartedAgain,
+
+    /// <summary>The hero rested at a campfire.</summary>
+    Rested,
 
     /// <summary>An enemy noticed the hero.</summary>
     EnemyNoticed,
@@ -49,6 +54,42 @@ internal enum FightEventKind
 
     /// <summary>The shovel swept the spit of a toad away.</summary>
     SpitSweptAway,
+
+    /// <summary>The badger noticed the hero, and the fight begins.</summary>
+    BadgerNoticed,
+
+    /// <summary>The badger warns that it will charge, burst up or burst out of a hole.</summary>
+    BadgerWarned,
+
+    /// <summary>The badger charges now.</summary>
+    BadgerCharged,
+
+    /// <summary>The badger begins to dig in.</summary>
+    BadgerDugIn,
+
+    /// <summary>The badger bursts up now.</summary>
+    BadgerBurstUp,
+
+    /// <summary>The charge of the badger ended in a hole or in soft ground.</summary>
+    BadgerGotStuck,
+
+    /// <summary>A blow did nothing, because the badger was not stuck.</summary>
+    BlowBouncedOff,
+
+    /// <summary>The shovel hurt the badger.</summary>
+    BadgerHit,
+
+    /// <summary>The next stage of the fight began.</summary>
+    BadgerStageBegan,
+
+    /// <summary>That was the last blow. The badger gives up.</summary>
+    BadgerDefeated,
+
+    /// <summary>The badger has fled and is gone for good.</summary>
+    BadgerDrivenOff,
+
+    /// <summary>The badger left a stink cloud.</summary>
+    CloudLeft,
 }
 
 /// <summary>Something that happened.</summary>

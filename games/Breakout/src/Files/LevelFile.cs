@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.Breakout.Files;
@@ -6,7 +8,7 @@ namespace Shvlchck.Games.Breakout.Files;
 internal sealed record LevelFile
 {
     public static DataFormat<LevelFile> Format { get; } = new(
-        "level", version: 1, "One level of Breakout.", BreakoutJson.Default.LevelFile);
+        "level", version: 1, "One level of Fixin'.", BreakoutJson.Default.LevelFile);
 
     [DataValue("The color behind everything.")]
     public required Color Background { get; init; }

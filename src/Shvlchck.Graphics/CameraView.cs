@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>How a camera turns the world into a picture.</summary>

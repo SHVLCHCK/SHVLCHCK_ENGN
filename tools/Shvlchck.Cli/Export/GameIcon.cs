@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Buffers.Binary;
 using System.Text;
 using Shvlchck.Graphics;

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Rules;
 
 /// <summary>How many hits the hero can still take, and whether something can hurt her now.</summary>

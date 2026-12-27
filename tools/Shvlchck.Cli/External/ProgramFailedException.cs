@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.External;
 
 /// <summary>Another program failed, with a message that is ready to show to the user.</summary>

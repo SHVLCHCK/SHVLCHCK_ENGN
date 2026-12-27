@@ -1,3 +1,5 @@
+// 261227_code
+// 261226_documentation
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
@@ -78,7 +80,7 @@ internal sealed class ShadersCommand(
             foreach (string extension in ConvertedExtensions)
             {
                 string convertedPath = Path.Combine(convertedFolder, shaderName + extension);
-                await programs.RunAsync(converter, shaderPath, "-o", convertedPath);
+                await programs.RunAsync(converter, shaderPath, "-o", convertedPath, "-I", shaderFolder);
                 output.WriteLine($"Converted {shaderName}{extension}");
             }
         }

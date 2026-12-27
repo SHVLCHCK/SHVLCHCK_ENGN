@@ -1,6 +1,8 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests.Fighting;
 
@@ -51,7 +53,7 @@ internal sealed class PracticedPlayer(AreaRun run, BoxSize box, bool rolls = tru
             return new HeroInput(toEnemy, IsSwingPressed: swings);
         }
 
-        way.LeadTo(nearest.Box.Middle);
+        way.SetGoal(nearest.Box.Middle);
         return new HeroInput(way.FindNextFeet(run.Hero.Feet) is Vector2 next ? (next - run.Hero.Feet) * 10f : Vector2.Zero);
     }
 

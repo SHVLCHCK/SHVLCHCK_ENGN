@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.PixelArt;
 
 /// <summary>Numbers that look random but follow only from a place, so the pictures are the same every time.</summary>

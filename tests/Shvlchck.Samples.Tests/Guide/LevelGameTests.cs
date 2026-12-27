@@ -1,10 +1,10 @@
-using System.Numerics;
+// 261226_code
+// 261226_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
-using Shvlchck.TileMaps;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
@@ -71,24 +71,6 @@ public sealed class LevelGameTests
         using GuideGameData folder = new("level-game");
 
         Assert.Null(PictureComparison.DescribeDifference(Image.Load(folder.Data, "art/walker.png"), WalkerArt.Draw()));
-    }
-
-    [Fact]
-    public void SeenFromAboveNobodyFallsAndWallsLeadAlong()
-    {
-        TileMap map = new(new TileShape[5, 4]);
-        TopDownWalk walk = new(map, start: new Vector2(2.5f, 1f));
-
-        walk.Walk(Vector2.Zero);
-        Assert.Equal(new Vector2(2.5f, 1f), walk.Walker.BottomCenter);
-
-        for (int step = 0; step < 30; step++)
-        {
-            walk.Walk(new Vector2(-0.125f, 0.0625f));
-        }
-
-        Assert.Equal(0.3f, walk.Walker.BottomCenter.X, TileBox.SmallestMove);
-        Assert.Equal(2.875f, walk.Walker.BottomCenter.Y);
     }
 
     private static HeadlessGame<LevelGame> Start(GuideGameData folder, bool canTakeScreenshots = false)

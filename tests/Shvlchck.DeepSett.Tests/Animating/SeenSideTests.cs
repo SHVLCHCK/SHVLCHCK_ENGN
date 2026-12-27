@@ -1,6 +1,8 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.DeepSett.Animating;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests.Animating;
 

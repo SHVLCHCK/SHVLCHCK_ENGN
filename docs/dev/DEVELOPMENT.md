@@ -16,7 +16,7 @@ Download SDL3 and check it. This is needed once, and again when the engine moves
 dotnet run --project tools/Shvlchck.Cli -- setup
 ```
 
-Play Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after a level. Escape, P or the gamepad's Start button pauses. The menus work with the same keys, the mouse and a gamepad:
+Play Fixin', the game formerly called Breakout. The arrow keys, A and D, the mouse or a gamepad move the paddle. Space, Enter, the left mouse button or the bottom gamepad button starts the ball and goes on after a level. Escape, P or the gamepad's Start button pauses. The menus work with the same keys, the mouse and a gamepad:
 
 ```sh
 dotnet run --project games/Breakout/src
@@ -36,7 +36,7 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 
 With a folder after the name, such as `new StarCatch "C:/Games/Star Catch"`, the game is made there and not in this repository. [A game outside the repository](#a-game-outside-the-repository) says how that works.
 
-[The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too.
+[The guide for AI models](../man/AI-Guide.md) explains how to go on from there. It is the shortest introduction to the engine, for people too. [How we add a game](Adding-a-Game.md) tells how a new game of ours joins this repository.
 
 [The list of games](../../games/README.md) has everything made with the engine. Add each new game to it.
 
@@ -127,7 +127,7 @@ protected override void Update(StepTime time, InputState input)
 
 `start.PlayerFiles` reads and writes settings and saves in the player's own folder, with the same kind of record and `DataFormat`. These files have no `$schema`. Recordings, runs without a window and tests get `PlayerFiles.InMemory()` instead, which starts empty and keeps nothing.
 
-Breakout keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh.
+Fixin' keeps its settings and high scores in `%APPDATA%\Shovelchick\breakout` on Windows, and Marble Run its settings and best times in `marble-run` next to it. Delete a file there to start fresh.
 
 ## Sound and text
 
@@ -174,6 +174,12 @@ The icon of the jukebox has a program too, which shares the drawing code of Marb
 dotnet run --project games/Jukebox/art -- games/Jukebox/src/data/art
 ```
 
+The icon of Roadworks is a picture of its buggy, taken with the game's own shapes. After a change to the buggy, a test fails and names the file with the new picture. Look at it, and copy it to `games/Roadworks/src/data/art/icon.png`:
+
+```sh
+dotnet test --project tests/Shvlchck.Roadworks.Tests
+```
+
 The hero of Spadework is a puppet in text files, in `games/Spadework/art/hero`. The creatures and everything to touch are in `games/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose:
 
 ```sh
@@ -186,7 +192,15 @@ The hero of Deep Sett is a puppet too, with round parts that can be seen from ev
 dotnet run --project games/DeepSett/art -- games/DeepSett
 ```
 
-Both programs use `tools/Shvlchck.PixelArt`. After a change there, run both and look at `git status`: a picture that changed is listed, and so are the files with the animations.
+The people, raiders and places of Turned Earth are drawn in the same way, from its own copies of such files in `games/TurnedEarth/art`:
+
+```sh
+dotnet run --project games/TurnedEarth/art -- games/TurnedEarth
+```
+
+The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
+
+All three programs use `tools/Shvlchck.PixelArt`, and most of the last two is there. After a change there, run all three and look at `git status`: a picture that changed is listed, and so are the files with the animations.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 
@@ -223,6 +237,8 @@ dotnet run --project games/Breakout/src -- --record artifacts/my-game.json
 dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
 ```
 
+A recording that is already there is replaced only when the new one is complete, so it stays when the game cannot start.
+
 A recording starts like a new player and does not change the settings or high scores that are kept. It also holds the number that the random numbers follow from. It gives the same game only with the same program and data files. `tests/Shvlchck.Breakout.Tests/Recordings/` therefore has its own copy of the data that its recordings were made with. Changing a level of the real game does not break that test, but changing the rules in the code does. `RecordedGameTests.cs` says how to replace the recording.
 
 ## Change the guide for AI models
@@ -250,19 +266,68 @@ dotnet test --project tests/Shvlchck.Animation.Tests
 
 The recorded run of Spadework shows whether a change alters how boxes move. Keep a copy of `artifacts/recorded-runs/Spadework.txt` before the change, run `dotnet test --project tests/Shvlchck.Spadework.Tests` after it, and compare. `DeepSett.txt`, `DeepSett-fight.txt` and `tests/Shvlchck.DeepSett.Tests` do the same for walking and fighting seen from above.
 
+## Change the particles
+
+`src/Shvlchck.Particles` is carried only by games that name it in their project. Marble Run, Spadework, Deep Sett, Roadworks and Turned Earth do. [Particles and shaking](../man/AI-Guide.md#particles-and-shaking) in the guide shows how a game uses it. The four older games make each particle themselves, so a change to `ParticleCloud` can change their pictures. Compare screenshots of them before and after it. Its own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Particles.Tests
+```
+
+## Change the parts for games seen from above
+
+Walking and finding a way (`src/Shvlchck.TopDown`), going between areas (`src/Shvlchck.Travel`), saved games (`src/Shvlchck.SavedGames`) and conversations (`src/Shvlchck.Conversations`) are four libraries that do not know each other. Only games that name them in their project carry them. [Games seen from above](../man/AI-Guide.md#games-seen-from-above) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.TopDown.Tests
+dotnet test --project tests/Shvlchck.Travel.Tests
+dotnet test --project tests/Shvlchck.SavedGames.Tests
+dotnet test --project tests/Shvlchck.Conversations.Tests
+```
+
+`DeepSett.txt` and `DeepSett-fight.txt` in `artifacts/recorded-runs` show whether a change alters how somebody walks. Compare them from before and after, as for the tile maps.
+
 ## Change the physics
 
-`src/Shvlchck.Physics` moves balls, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:
+`src/Shvlchck.Physics` moves balls and bodies, and only games that name it in their project carry it. [Physics](../man/AI-Guide.md#physics) in the guide shows how a game uses it, and [its rules](../../.github/agents/SHVLCHCK-Physics.agent.md) say what a change must keep. Its own tests need no game:
 
 ```sh
 dotnet test --project tests/Shvlchck.Physics.Tests
 ```
 
-The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same.
+The recorded runs of Marble Run show whether a change alters how balls roll. Keep a copy of the files in `artifacts/recorded-runs` before the change, run `dotnet test --project tests/Shvlchck.MarbleRun.Tests` after it, and compare. When every digit is the same, the games play the same. `Roadworks.txt` in the same folder shows it for bodies and for cars. It comes from `tests/Shvlchck.Roadworks.Tests`. `Roadworks-tracks.txt` shows it for the tracks: an automatic driver on each of them for 30 seconds. `Roadworks-race.txt` shows it for bodies that push each other: four cars in the first 30 seconds of a race. Both also change when the car, a track or a computer driver is changed on purpose.
+
+## Change the parts for cars and roads
+
+Cars (`src/Shvlchck.Cars`), the camera behind them (`src/Shvlchck.ChaseCameras`) and roads (`src/Shvlchck.Roads`) are three libraries that do not know each other. Only games that name them in their project carry them. [Cars and roads](../man/AI-Guide.md#cars-and-roads) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Driving.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Cars.Tests
+dotnet test --project tests/Shvlchck.ChaseCameras.Tests
+dotnet test --project tests/Shvlchck.Roads.Tests
+```
+
+`Roadworks.txt`, `Roadworks-tracks.txt` and `Roadworks-race.txt` in `artifacts/recorded-runs` show whether a change alters how a car drives or how a road is built. Compare them from before and after, as for the physics.
+
+## Change the parts for games with turns
+
+Ways, sight, pointing and the view on a grid (`src/Shvlchck.Grids`) and the computer opponent (`src/Shvlchck.TurnPlanning`) are two libraries that do not know each other. Only games that name them in their project carry them. The tool that measures games (`tools/Shvlchck.Measuring`) is only for programs beside a game. [Games with turns on a grid](../man/AI-Guide.md#games-with-turns-on-a-grid) in the guide shows how to use them, and [their rules](../../.github/agents/SHVLCHCK-Turns.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Grids.Tests
+dotnet test --project tests/Shvlchck.TurnPlanning.Tests
+dotnet test --project tests/Shvlchck.Measuring.Tests
+```
+
+The battles of Turned Earth show whether a change alters how the opponent plays. Run this before and after the change with two different folders, and compare `battles.csv` in them. When every line is the same, the computer plays the same:
+
+```sh
+dotnet run --project games/TurnedEarth/balance -- --battles 6 --output artifacts/balance-before
+```
 
 ## Change a shader
 
-Shaders are small programs for the graphics card. They are the `.hlsl` files in `src/Shvlchck.Graphics/Shaders/`. The engine uses the converted files in `Converted/` next to them: `.dxil` for Direct3D 12 and `.msl` for Metal. After changing a shader, convert them all again and keep the new files:
+Shaders are small programs for the graphics card. They are the `.hlsl` files in `src/Shvlchck.Graphics/Shaders/`. Parts that several of them share are in `.hlsli` files there. The engine uses the converted files in `Converted/` next to them: `.dxil` for Direct3D 12 and `.msl` for Metal. After changing a shader, convert them all again and keep the new files:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- shaders
@@ -326,7 +391,7 @@ An editor knows the engine's types after the first build. The files that every s
 
 ## Automatic builds
 
-After a push to `development` or `main`, GitHub builds, tests and exports Breakout on Windows. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. To get the exported program, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
+After a push to `development` or `main`, GitHub builds, tests and exports Fixin' on Windows. It also starts the exported game alone in another folder, but a failure there does not turn the run red, because GitHub's computers may have no usable graphics card. The step **See whether the exported game starts** has the answer. To get the exported program, open the repository's **Actions** tab, choose the newest **Build and export** run and look under **Artifacts** at the bottom. The steps are in `.github/workflows/build.yml`.
 
 Nothing is built on a Mac automatically. Mac versions are built and tested by hand on a Mac, with `dotnet test` and then the [export command](../man/Exporting.md).
 

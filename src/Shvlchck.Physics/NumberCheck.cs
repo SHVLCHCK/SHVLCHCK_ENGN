@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
@@ -9,6 +11,19 @@ internal static class NumberCheck
     {
         ThrowIfNotFinite(value, name);
         return PreciseVector.From(value);
+    }
+
+    /// <returns>The same direction with a length of 1.</returns>
+    public static PreciseVector ToExactDirection(Vector3 value, string name)
+    {
+        PreciseVector direction = ToExact(value, name);
+
+        if (direction.LengthSquared == 0.0)
+        {
+            throw new ArgumentException($"{name} is 0, so it points nowhere. Give a direction of any length above 0.", name);
+        }
+
+        return direction.Normalize();
     }
 
     public static void ThrowIfNotFinite(Vector3 value, string name)

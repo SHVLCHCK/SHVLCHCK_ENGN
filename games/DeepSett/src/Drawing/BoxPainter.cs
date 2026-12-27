@@ -1,10 +1,12 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Graphics;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Drawing;
 
@@ -28,6 +30,18 @@ internal sealed class BoxPainter(BoxesLook look, RunRules rules, int pixelsPerTi
         for (int index = 0; index < run.Enemies.All.Count; index++)
         {
             DrawEnemy(frame, run.Enemies.All[index], blend);
+        }
+
+        if (run.Badger is { IsDrivenOff: false } badger)
+        {
+            DrawBadger(frame, badger, blend);
+        }
+
+        for (int index = 0; index < run.Clouds.All.Count; index++)
+        {
+            StinkCloud cloud = run.Clouds.All[index];
+            Color color = run.Clouds.GetGrowth(cloud) >= 1f ? look.Attack : look.Enemy;
+            DrawCircle(frame, cloud.Place, run.Clouds.Tiles, color);
         }
 
         for (int index = 0; index < run.Spits.All.Count; index++)
@@ -61,6 +75,34 @@ internal sealed class BoxPainter(BoxesLook look, RunRules rules, int pixelsPerTi
         GroundBox box = GroundBox.At(GetPlace(enemy.Walker, blend), common.Walk.Box);
         bool isHurting = enemy.State == EnemyState.Attacking;
         Fill(frame, isHurting ? box.Grow(common.Attack.TilesOfReach) : box, isHurting ? look.Attack : look.Enemy);
+    }
+
+    private void DrawBadger(Frame frame, Badger badger, float blend)
+    {
+        Vector2 shift = Vector2.Lerp(badger.PreviousFeet, badger.Feet, blend) - badger.Feet;
+        GroundBox box = new(badger.Box.LowerLeft + shift, badger.Box.UpperRight + shift);
+
+        if (badger.State == BadgerState.Bursting)
+        {
+            DrawCircle(frame, box.Middle, badger.TilesOfBurst, look.Attack);
+        }
+
+        bool isCharging = badger.State == BadgerState.Charging;
+        Fill(frame, isCharging ? box.Grow(badger.TilesOfReach) : box, isCharging ? look.Attack : look.Enemy);
+    }
+
+    private void DrawCircle(Frame frame, Vector2 middle, float radius, Color color)
+    {
+        float rowHeight = 1f / pixelsPerTile;
+        int rows = (int)(radius * pixelsPerTile);
+
+        for (int row = -rows; row < rows; row++)
+        {
+            float up = (row + 0.5f) * rowHeight;
+            float halfWidth = MathF.Sqrt((radius * radius) - (up * up));
+            Vector2 lowerLeft = middle + new Vector2(-halfWidth, row * rowHeight);
+            rectangles.Fill(frame, lowerLeft, new Vector2(2f * halfWidth, rowHeight), color, DrawLayer.Boxes);
+        }
     }
 
     /// <summary>Draws the round area as rows that are one pixel high.</summary>

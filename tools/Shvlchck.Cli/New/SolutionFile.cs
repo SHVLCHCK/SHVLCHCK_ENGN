@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.New;
 
 /// <summary>Adds projects to Shvlchck.slnx, and leaves everything else in it as it is.</summary>

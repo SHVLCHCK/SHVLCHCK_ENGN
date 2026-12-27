@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["has-bread"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "lines": [
+        { "who": "Baker", "says": "Good morning! The bread is still warm. Would you like some?" }
+      ],
+      "choices": [
+        { "text": "Yes, please.", "goTo": "bread" },
+        { "text": "Not today.", "goTo": "end" }
+      ]
+    },
+    "bread": {
+      "sets": ["has-bread"],
+      "lines": [{ "who": "Baker", "says": "Here you are. Do not let the dog have it." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Baker", "says": "How was the bread?" }],
+      "goTo": "end"
+    }
+  }
+}

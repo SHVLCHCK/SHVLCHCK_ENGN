@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
+  </ItemGroup>
+
+</Project>

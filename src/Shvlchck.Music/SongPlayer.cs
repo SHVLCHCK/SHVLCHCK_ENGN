@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Music.Rendering;
@@ -7,7 +9,7 @@ namespace Shvlchck.Music;
 
 /// <summary>
 /// Plays a song while it makes the sound, changes it to fit the game, and tells where the song is. Give it to
-/// <see cref="SoundMixer.PlayMusic(LiveMusic, float)"/>.
+/// <see cref="SoundMixer.PlayMusic(LiveMusic, float, float)"/>.
 /// </summary>
 /// <remarks>
 /// It plays the intro once, and then the sections A, B, A and C again and again, until <see cref="End"/> or <see cref="GoTo"/> is

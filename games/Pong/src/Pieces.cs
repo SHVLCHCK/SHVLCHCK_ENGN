@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Pong;
 
 /// <summary>A paddle. It only moves up and down, and 0 is the middle of the field.</summary>

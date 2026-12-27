@@ -1,3 +1,5 @@
+// 261227_code
+// 261227_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -19,6 +21,10 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
     /// <summary>The kind of pixels in the picture, or null to draw only depth.</summary>
     public SdlGpuTextureFormat? ColorFormat { get; init; }
 
+    /// <summary>True to draw on two pictures of the same kind at once.</summary>
+    public bool HasSecondPicture { get; init; }
+
+    /// <summary>The kind of depth, or <see cref="SdlGpuTextureFormat.Invalid"/> for a pass that keeps none.</summary>
     public SdlGpuTextureFormat DepthFormat { get; init; }
 
     /// <summary>How many samples the picture and its depth keep for each pixel.</summary>
@@ -26,6 +32,12 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
 
     /// <summary>True for things that are mixed with what is behind them, and that hide nothing.</summary>
     public bool IsSeeThrough { get; init; }
+
+    /// <summary>True to add the colors to what is there already, as light does.</summary>
+    public bool AddsUp { get; init; }
+
+    /// <summary>True for what is drawn before everything else and is farther away than anything.</summary>
+    public bool IsBehindEverything { get; init; }
 
     /// <summary>True to leave out the triangles that are seen from behind.</summary>
     public bool HidesBacks { get; init; }

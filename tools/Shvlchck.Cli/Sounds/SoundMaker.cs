@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.Sounds;
 
 /// <summary>Makes the samples of a sound from its description. The same description always gives the same samples.</summary>

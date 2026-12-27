@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Physics;
 
 /// <summary>
@@ -32,6 +34,23 @@ internal sealed class BoundsTree
     /// <summary>Adds the numbers of all items that overlap the area. Their order is always the same.</summary>
     public void FindOverlapping(in Bounds area, List<int> found)
     {
+        Find(new InArea(area), found);
+    }
+
+    /// <summary>Adds the numbers of all items that a straight line touches. Their order is always the same.</summary>
+    /// <param name="start">One end of the line.</param>
+    /// <param name="end">The other end.</param>
+    /// <param name="margin">How far beside an item the line may be.</param>
+    /// <param name="found">The list to add to.</param>
+    public void FindOnLine(PreciseVector start, PreciseVector end, double margin, List<int> found)
+    {
+        Find(new OnLine(start, end, margin), found);
+    }
+
+    /// <typeparam name="TPlace">What to look for. It is a type of its own, so that the compiler makes fast code for each one.</typeparam>
+    private void Find<TPlace>(in TPlace place, List<int> found)
+        where TPlace : struct, IPlace
+    {
         if (nodes.Count == 0)
         {
             return;
@@ -47,14 +66,14 @@ internal sealed class BoundsTree
             int index = waiting[waitingCount];
             Node node = nodes[index];
 
-            if (!node.Bounds.Overlaps(area))
+            if (!place.Meets(node.Bounds))
             {
                 continue;
             }
 
             if (node.IsLeaf)
             {
-                AddOverlappingItems(node, area, found);
+                AddItems(node, place, found);
                 continue;
             }
 
@@ -64,11 +83,12 @@ internal sealed class BoundsTree
         }
     }
 
-    private void AddOverlappingItems(in Node leaf, in Bounds area, List<int> found)
+    private void AddItems<TPlace>(in Node leaf, in TPlace place, List<int> found)
+        where TPlace : struct, IPlace
     {
         for (int position = leaf.Start; position < leaf.Start + leaf.Count; position++)
         {
-            if (items[order[position]].Overlaps(area))
+            if (place.Meets(items[order[position]]))
             {
                 found.Add(order[position]);
             }
@@ -114,6 +134,29 @@ internal sealed class BoundsTree
             int difference = getPlace(items[left].Center).CompareTo(getPlace(items[right].Center));
             return difference != 0 ? difference : left.CompareTo(right);
         }));
+    }
+
+    /// <summary>A part of the world to look in.</summary>
+    private interface IPlace
+    {
+        /// <summary>Tells whether something in the box can be there.</summary>
+        bool Meets(in Bounds box);
+    }
+
+    private readonly record struct InArea(Bounds Area) : IPlace
+    {
+        public bool Meets(in Bounds box)
+        {
+            return box.Overlaps(Area);
+        }
+    }
+
+    private readonly record struct OnLine(PreciseVector Start, PreciseVector End, double Margin) : IPlace
+    {
+        public bool Meets(in Bounds box)
+        {
+            return box.IsTouchedBy(Start, End, Margin);
+        }
     }
 
     /// <param name="Bounds">The box around everything below this node.</param>

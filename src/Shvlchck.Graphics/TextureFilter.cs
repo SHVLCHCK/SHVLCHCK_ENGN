@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>How a texture looks when it is drawn larger, smaller or turned.</summary>

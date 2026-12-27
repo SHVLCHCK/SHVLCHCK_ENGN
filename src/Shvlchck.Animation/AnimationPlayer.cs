@@ -1,3 +1,5 @@
+// 261227_code
+// 261227_documentation
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Animation;
@@ -108,6 +110,14 @@ public sealed class AnimationPlayer
                 $"'{name}' has only {other.FrameCount} frames, and '{Animation.Name}' is at frame {Frame}. Use {nameof(Play)}.", nameof(name));
         }
 
+        bool isOverThereToo = Frame == other.FrameCount - 1 && other.Next is null;
+
+        if (HasEnded && !isOverThereToo)
+        {
+            // It has stood still since its end, so the time and distance since then do not count.
+            Begin(other, Frame);
+        }
+
         Animation = other;
     }
 
@@ -160,51 +170,66 @@ public sealed class AnimationPlayer
         HasEnded = false;
     }
 
+    /// <summary>Finds where the steps and the distance lead to. It is not rounded, and it can be beyond the end.</summary>
     private double FindPosition()
     {
         double frames = Animation.FramesPerUnit is float framesPerUnit
             ? distance * framesPerUnit
             : stepCount * (double)Animation.FramesPerSecond!.Value / stepsPerSecond;
-        return Math.Round(startPosition + frames, Digits);
+        return startPosition + frames;
     }
 
-    private void MoveTo(double newPosition)
+    private void MoveTo(double exactPosition)
     {
         int firstNewFrame = (int)position + 1;
-        int endFrame = Animation.FrameCount;
 
-        if (newPosition < endFrame || Animation.Repeats)
+        // One step can go through several short animations.
+        while (!Animation.Repeats && RoundPosition(exactPosition) >= Animation.FrameCount)
         {
-            position = newPosition;
-            AddMoments(firstNewFrame, (int)newPosition);
-            return;
+            AddMoments(firstNewFrame, Animation.FrameCount - 1);
+
+            if (Animation.Next is not NextEntry next)
+            {
+                position = Animation.FrameCount - 1;
+                HasEnded = true;
+                return;
+            }
+
+            SpriteAnimation following = sheet[next.Animation];
+            exactPosition = next.Frame + ConvertFrames(exactPosition - Animation.FrameCount, following);
+            Begin(following, exactPosition);
+            firstNewFrame = next.Frame;
         }
 
-        AddMoments(firstNewFrame, endFrame - 1);
-
-        if (Animation.Next is NextEntry next)
-        {
-            GoOnWith(next, newPosition - endFrame);
-        }
-        else
-        {
-            position = endFrame - 1;
-            HasEnded = true;
-        }
+        position = RoundPosition(exactPosition);
+        AddMoments(firstNewFrame, (int)position);
     }
 
-    /// <param name="next">What to go on with.</param>
-    /// <param name="framesOver">How far the last step went beyond the end.</param>
-    private void GoOnWith(NextEntry next, double framesOver)
+    /// <summary>
+    /// Finds how many frames of the following animation belong to the same time or distance as some frames of this one.
+    /// </summary>
+    /// <param name="framesOver">How far the step went beyond the end. Rounding can make it a little less than 0.</param>
+    /// <param name="following">The animation that comes next.</param>
+    private double ConvertFrames(double framesOver, SpriteAnimation following)
     {
-        SpriteAnimation following = sheet[next.Animation];
+        // Time says nothing about distance, so only the same kind is carried over.
+        if (following.FramesPerUnit is null != Animation.FramesPerUnit is null)
+        {
+            return 0;
+        }
 
-        // Frames of time say nothing about frames of distance, so only the same kind is carried over.
-        bool isSameKind = following.FramesPerUnit is null == Animation.FramesPerUnit is null;
-        double start = next.Frame + (isSameKind ? framesOver : 0);
+        return Math.Max(framesOver, 0) * GetRate(following) / GetRate(Animation);
+    }
 
-        Begin(following, start < following.FrameCount || following.Repeats ? start : following.FrameCount - 1);
-        AddMoments(next.Frame, (int)position);
+    /// <summary>Gives how many frames belong to one second, or to one unit of distance when the animation follows that.</summary>
+    private static double GetRate(SpriteAnimation animation)
+    {
+        return (animation.FramesPerUnit ?? animation.FramesPerSecond)!.Value;
+    }
+
+    private static double RoundPosition(double exactPosition)
+    {
+        return Math.Round(exactPosition, Digits);
     }
 
     /// <summary>Notes the moments of some frames. In an animation that repeats, the frames count on after the last one.</summary>

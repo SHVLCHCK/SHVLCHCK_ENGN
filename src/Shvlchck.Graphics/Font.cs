@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;

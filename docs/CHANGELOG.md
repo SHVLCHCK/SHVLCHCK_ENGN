@@ -12,10 +12,42 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.3.0.
+This covers versions 26.12.0.1 to 26.12.5.14.
 
 | Version | What it brought |
 |---|---|
+| 26.12.5.14 | The first round of cleaning up the code between two games, for everything that draws. Games load their pictures in a little more than half the time, and effects together with smooth edges need less time and memory. No picture changes |
+| 26.12.5.13 | Documentation is easier to find your way in: contents tables, links to examples in finished games, a first move in Turned Earth and a new page that shows how to read the results of a run |
+| 26.12.5.12 | Fixes after a code review. A damaged save of Turned Earth no longer stops the game some turns later. Animations keep the right frame and all their moments when one step goes on into the next ones, and a longer one goes on where a shorter one ended. `new` gives a name such as StarterKit the right title |
+| 26.12.5.11 | Turned Earth is finished and has a download and an icon. The engine has a library for games on a grid, with ways, sight, pointing at tiles and a view over a map, and one for a computer opponent in any game with turns. A new tool plays games many times and says how sure the result is |
+| 26.12.5.10 | Turned Earth, still unfinished, has music that follows the battle: calm while you plan, with drums in the raiders' turn, a darker song against the badger, and short tunes for a battle won or lost. The settings have a volume for the music |
+| 26.12.5.9 | Turned Earth, still unfinished, can be played from its title to the end of its story: conversations before and after the battles, sounds, settings with calm effects, a choice of won battles, and saving that continues a battle at the start of its round. Conversations and scrolling lists of the engine can be used with the mouse |
+| 26.12.5.8 | Turned Earth, still unfinished, has earth that flies when she digs, dust, sparks, fireflies at the mill, and a view that shakes when the badger bursts up or gets stuck. The engine has a library for particles, which five games now share, and a view that shakes for every game |
+| 26.12.5.7 | Turned Earth, still unfinished, has light: a golden afternoon in the orchard, a blue night at the mill and a dark burrow, with lanterns, lit windows and a morning after a victory. The engine has darkness, lamps, glow, color moods, dark corners and flashes for every game |
+| 26.12.5.6 | Turned Earth, still unfinished, is drawn in pixel art: its people and raiders with all their movements, the badger, three places, and every mark and sign. The engine can fit ground together at its edges for any game with a tile map |
+| 26.12.5.5 | Turned Earth, still unfinished, has its first three battles: the orchard, the mill and the burrow, each on three levels, with a goal, a last round and a way on to the next one |
+| 26.12.5.4 | Turned Earth, still unfinished, has the giant honey badger. It shows what it will do one round before, charges and bursts out of the ground, and can be hurt only while it is stuck in a ditch. A key begins a test battle against it |
+| 26.12.5.3 | Turned Earth, still unfinished, has new numbers for its people and raiders that make digging matter. They come from thousands of battles that the computer played against itself. Everybody dares more in long battles, so that no battle goes on forever. A program measures how fair the battles are, and saves, shows and takes pictures of each one |
+| 26.12.5.2 | Turned Earth, still unfinished, has a computer opponent that leads the raiders on three levels. It knows only what the raiders see. The player watches their turn, can speed it up or skip it, and can read afterwards what happened |
+| 26.12.5.1 | Turned Earth, still unfinished, has digging, three more villagers with special actions, raiders who charge, spit and come out of holes, and hidden areas. It shows which tiles the others can strike next |
+| 26.12.5.0 | The start of Turned Earth, an unfinished turn-based strategy game: one battle in plain shapes, in which one person leads both sides with the mouse, the keyboard or a gamepad |
+| 26.12.4.6 | Roadworks is finished and has a download and an icon. The engine has libraries for cars, a camera that follows a car, and roads and land built from a few points |
+| 26.12.4.5 | Roadworks, still unfinished, has music: a song with its own state for the menus, the race and the last lap, and short tunes for a new best lap and the finish. The settings have a volume for it |
+| 26.12.4.4 | Roadworks, still unfinished, has a title, menus, six car colors, results, best race times, a map of the track and a speed dial. It has sounds: engines that follow speed and gear, sliding tires, hits, the other cars, the countdown and the finish |
+| 26.12.4.3 | Roadworks, still unfinished, has its look: open buggies in four colors, the hero with ponytail and shovel at the wheel, trees, signs, houses, hills and dust on all three tracks. The engine can draw a sky and a haze in the distance |
+| 26.12.4.2 | Roadworks, still unfinished, has races of three laps against three computer drivers, with a countdown, places and a result list, besides the time trial. In the physics, bodies such as cars push each other |
+| 26.12.4.1 | Roadworks, still unfinished, has three tracks to drive laps on: a lap clock, checkpoints, a notice for the wrong way, best laps and a choice of tracks. A corner can be moved while the game runs |
+| 26.12.4.0 | The start of Roadworks, an unfinished 3D racing game: a gray car to drive around a test area. The physics has bodies that turn and are pushed at several points, and can look along a line |
+| 26.12.3.10 | Deep Sett is finished and has a download and an icon. The engine has libraries for walking and finding a way seen from above, going between areas, saved games and conversations, and a list that scrolls |
+| 26.12.3.9 | Deep Sett, still unfinished, has music: a song for the village, the forest and the burrow that changes in a fight, with a volume setting. The engine can fade one piece of music into another |
+| 26.12.3.8 | Deep Sett, still unfinished, has sounds, dust and sparks, a volume setting and a screen at its end |
+| 26.12.3.7 | Deep Sett, still unfinished, can be played from start to end: its story, people and conversations, six areas, two quests and a honeyguide that gives hints |
+| 26.12.3.6 | Deep Sett, still unfinished, has its boss: a fight against the giant honey badger in three stages. The list of games shows the cartridge of each game |
+| 26.12.3.5 | Deep Sett, still unfinished, has items, digging, chests, a door with a key, an inventory, a quest page and a small test quest. Each game's folder has a short README |
+| 26.12.3.4 | Deep Sett, still unfinished, has five villagers to talk to, with choices, who remember what was said |
+| 26.12.3.3 | Deep Sett, still unfinished, has connected areas, campfires to rest at, and three saved games that can be continued |
+| 26.12.3.2 | Marble Run and Deep Sett follow the exact direction of a gamepad's stick, which other games can choose too, and a new download of Marble Run |
+| 26.12.3.1 | The engine's new address, the new name Fixin' for Breakout, cartridge pictures in the manuals, and recordings that no longer erase an older one when a game cannot start |
 | 26.12.3.0 | A smaller game to start new ones from, games in a folder of their own with a prompt for AI models, and the unfinished start of Deep Sett: walking seen from above, its animated hero, fighting, and a village, a forest and a burrow |
 | 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, and new downloads |
 | 26.12.0.8 | Songs that change with the game, files dragged onto the window, a jukebox for any song with a download, the first eight steps of Spadework with crisp pixel art and the command line tool page |
@@ -31,18 +63,20 @@ This covers versions 26.12.0.1 to 26.12.3.0.
 
 - Game loop with fixed simulation steps, smooth drawing between them and seeded random numbers.
 - 2D and 3D drawing in one scene, with flat and perspective cameras, a camera that follows something, one light with shadows, smooth edges that a game can turn on, and pixel art that stays crisp in a window of any size.
-- Text, sound effects, sounds that go on and change while they play, and music, which can have an intro that plays once before the rest repeats.
+- Text, sound effects, sounds that go on and change while they play, and music, which can have an intro that plays once before the rest repeats, and can fade into another piece.
 - Keyboard, mouse and gamepad input, with recording and playback. A game can read a file that the player drags onto its window. A game is told when its window loses focus, and the games with a pause open it.
 - Game data in JSON files with schemas and clear error messages, and settings and saves kept for each player.
 - Parts for 2D levels, seen from the side or from above: a camera that waits, looks ahead and stays inside the level, and backgrounds that repeat and scroll more slowly.
-- Optional libraries for tile maps that boxes move through, for animations from a picture with many frames, for menus, for the physics of balls and for songs of the Soundtrack Editor, which can change state and play stingers as the game goes on.
+- Optional libraries for tile maps that boxes move through, for animations from a picture with many frames, for menus, for the physics of balls and of bodies such as cars, and for songs of the Soundtrack Editor, which can change state and play stingers as the game goes on.
 - Running and testing games without a window, with scripted input, screenshots, state reports and sound checks.
 - Commands to set up, make, check, run, pack and export games, to make simple sounds from descriptions, and to write a song to a WAV file.
 - Games that are made in any folder of the computer and never change the engine, and a prompt that lets an AI model make one.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
-- The games Breakout, Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
+- The games Fixin' (formerly Breakout), Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
-- Deep Sett is the unfinished start of a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow and fights rats, boars and toads with her shovel. The areas are not connected yet, and there is no story, talking or saving. It has no download.
+- Deep Sett is a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks, music that changes with the place and in a fight, a screen at its end, and a download.
+- Roadworks is an unfinished 3D racing game. So far a car with springs, tires, gears and steering races against three computer drivers, or drives alone against the clock, on three plain tracks: an easy one, a hilly one and one through a town. Checkpoints stop shortcuts, and the best lap on each track is kept. There is also a test area with hills, a banked curve, a ramp, walls and rough ground. All of its numbers and tracks can be changed while it runs.
+- Turned Earth is an unfinished turn-based strategy game. So far it is three battles on a grid of tiles in pixel art, in which you lead the villagers against raiders of the computer. The heroine digs ditches and throws up heaps, four villagers help her in their own ways, raiders come out of holes, and each side sees only what is near its own people. The game shows exactly what each blow will do, and a way can be taken back.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

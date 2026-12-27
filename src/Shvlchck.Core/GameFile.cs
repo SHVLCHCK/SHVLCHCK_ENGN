@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core;
 
 /// <summary>The contents of <c>game.json</c>, the file that every game's data folder starts with.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Music.Notes;
 
 /// <summary>Calculates with the notes of a key. A tonic is the first note of a key, from 0 for C to 11 for B.</summary>

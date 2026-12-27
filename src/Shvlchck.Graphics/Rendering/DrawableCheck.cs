@@ -1,0 +1,112 @@
+// 261227_code
+// 261227_documentation
+namespace Shvlchck.Graphics.Rendering;
+
+/// <summary>Finds the mistakes in what a game wants to draw, so that <see cref="Frame"/> can stop them where they are made.</summary>
+internal static class DrawableCheck
+{
+    /// <summary>Checks that a mesh instance is complete and has a place, a size and a direction.</summary>
+    /// <exception cref="ArgumentException">
+    /// Thrown when something is missing or a number is not possible.
+    /// </exception>
+    public static void ThrowIfWrong(in MeshInstance mesh)
+    {
+        if (mesh.Mesh is null || mesh.Texture is null)
+        {
+            throw new ArgumentException(
+                "The mesh instance has no mesh or no texture. Create it with new MeshInstance(mesh, texture).", nameof(mesh));
+        }
+
+        NumberCheck.ThrowIfNotFinite(mesh.Position, nameof(mesh.Position));
+        NumberCheck.ThrowIfNotFinite(mesh.Scale, nameof(mesh.Scale));
+        NumberCheck.ThrowIfNotRotation(mesh.Rotation, nameof(mesh.Rotation));
+
+        if (mesh.Scale.X < 0f || mesh.Scale.Y < 0f || mesh.Scale.Z < 0f)
+        {
+            throw new ArgumentException(
+                $"The scale is {mesh.Scale}, but no part of it can be below 0, because that turns a mesh inside out.",
+                nameof(mesh));
+        }
+    }
+
+    /// <summary>Checks that a texture still exists and belongs to the device that draws.</summary>
+    /// <param name="texture">The texture.</param>
+    /// <param name="device">The device that draws, or null in tests without one.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when it belongs to another device.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when it was freed.
+    /// </exception>
+    public static void ThrowIfUnusable(Texture texture, GraphicsDevice? device)
+    {
+        ThrowIfFromAnotherDevice(texture.Device, device);
+        ThrowIfFreed(texture, "The game called Dispose on it. Free a texture only when nothing draws it anymore.");
+    }
+
+    /// <summary>Checks that a mesh still exists and belongs to the device that draws.</summary>
+    /// <param name="mesh">The mesh.</param>
+    /// <param name="device">The device that draws, or null in tests without one.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when it belongs to another device.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when it was freed.
+    /// </exception>
+    public static void ThrowIfUnusable(Mesh mesh, GraphicsDevice? device)
+    {
+        ThrowIfFromAnotherDevice(mesh.Device, device);
+        ThrowIfFreed(mesh, "The game called Dispose on it. Free a mesh only when nothing draws it anymore.");
+    }
+
+    /// <summary>Looks through a whole list for something that was freed after it was drawn.</summary>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when something on it no longer exists.
+    /// </exception>
+    public static void ThrowIfSomethingWasFreed(DrawList list)
+    {
+        const string Remedy = "It was freed after it was drawn on this picture. Free it in the game's Update method instead.";
+
+        foreach (Texture texture in list.SpriteTextures)
+        {
+            ThrowIfFreed(texture, Remedy);
+        }
+
+        foreach (MeshInstance mesh in list.Meshes)
+        {
+            ThrowIfFreed(mesh.Mesh, Remedy);
+            ThrowIfFreed(mesh.Texture, Remedy);
+        }
+    }
+
+    private static void ThrowIfFreed(Texture texture, string remedy)
+    {
+        if (texture.IsFreed)
+        {
+            throw CreateFreedError(nameof(Texture), $"This {texture.Width} by {texture.Height} texture", remedy);
+        }
+    }
+
+    private static void ThrowIfFreed(Mesh mesh, string remedy)
+    {
+        if (mesh.IsFreed)
+        {
+            throw CreateFreedError(nameof(Mesh), $"This mesh with {mesh.IndexCount / 3} triangles", remedy);
+        }
+    }
+
+    private static ObjectDisposedException CreateFreedError(string type, string description, string remedy)
+    {
+        return new ObjectDisposedException(type, $"{description} no longer exists. {remedy}");
+    }
+
+    private static void ThrowIfFromAnotherDevice(GraphicsDevice owner, GraphicsDevice? device)
+    {
+        if (owner != device)
+        {
+            throw new InvalidOperationException(
+                "This texture or mesh was made with another GraphicsDevice. Make textures and meshes in the game's Load "
+                    + "method, which runs again each time the game starts.");
+        }
+    }
+}

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.Spadework.Creatures;
 
 namespace Shvlchck.Games.Spadework;

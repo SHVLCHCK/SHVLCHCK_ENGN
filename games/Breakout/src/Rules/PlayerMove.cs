@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Breakout.Rules;
 
 /// <summary>What the player wants in one step. Tests can play the game with only this.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
@@ -10,10 +12,12 @@ namespace Shvlchck.Games.DeepSett.Animating;
 /// <param name="Enemies">The enemies, by their kind.</param>
 /// <param name="Villagers">The villagers, by the mark of their tile.</param>
 /// <param name="Honeyguide">The bird, or null when it is not there.</param>
+/// <param name="Badger">The giant honey badger with everything that belongs to it, or null when it is not there.</param>
 internal sealed record FigureFiles(
     IReadOnlyDictionary<EnemyKind, FigureAnimations> Enemies,
     IReadOnlyDictionary<string, FigureAnimations> Villagers,
-    FigureAnimations? Honeyguide)
+    FigureAnimations? Honeyguide,
+    BadgerFigures? Badger)
 {
     /// <param name="data">The game's data.</param>
     /// <param name="look">Which files to read.</param>
@@ -30,6 +34,26 @@ internal sealed record FigureFiles(
                 villager => FigureAnimations.Load(data, villager.Value, FigureMotion.OfVillagers, SeenSide.Main)),
             marks.Contains(AreaMark.Honeyguide)
                 ? FigureAnimations.Load(data, look.Honeyguide.Animations, FigureMotion.OfHoneyguide, SeenSide.All)
-                : null);
+                : null,
+            marks.Contains(AreaMark.Badger) ? BadgerFigures.Load(data, look.Badger) : null);
+    }
+}
+
+/// <summary>The animations of the giant honey badger.</summary>
+/// <param name="Body">The badger itself.</param>
+/// <param name="Mound">The mound that shows while it is below the ground. It looks the same from every side.</param>
+/// <param name="Cloud">A stink cloud. It looks the same from every side too.</param>
+internal sealed record BadgerFigures(FigureAnimations Body, FigureAnimations Mound, FigureAnimations Cloud)
+{
+    /// <summary>The side from which the mound and the clouds show.</summary>
+    public static readonly SeenSide OnlySide = new(0);
+
+    /// <exception cref="ShvlchckException">Thrown when a file has a mistake.</exception>
+    public static BadgerFigures Load(GameData data, BadgerLook look)
+    {
+        return new BadgerFigures(
+            FigureAnimations.Load(data, look.Animations, FigureMotion.OfBadger, SeenSide.All),
+            FigureAnimations.Load(data, look.MoundAnimations, FigureMotion.OfMound, [OnlySide]),
+            FigureAnimations.Load(data, look.CloudAnimations, FigureMotion.OfCloud, [OnlySide]));
     }
 }

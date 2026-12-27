@@ -8,25 +8,27 @@ The downloads are for 64-bit Windows 10 or newer. Unpack the zip and start the p
 
 ## Games
 
-| Game | What it is | | | |
+| Game&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | | | |
 |---|---|---|---|---|
-| **Breakout** | A complete game with three levels, menus, sounds and high scores | [Manual](Breakout/docs/manual.md) | [Source](Breakout/src) | [Download](Breakout/release/Breakout.zip) |
-| **Paddle Duel** | Table tennis against the computer, with sounds, a title screen and a winner screen | [Manual](Pong/docs/manual.md) | [Source](Pong/src) | [Download](Pong/release/Pong.zip) |
-| **Marble Run** | Roll a marble to the finish of three 3D courses before the time runs out. It has menus, best times, sounds and scenery | [Manual](MarbleRun/docs/manual.md) | [Source](MarbleRun/src) | [Download](MarbleRun/release/MarbleRun.zip) |
-| **Jukebox** | Plays songs of the Soundtrack Editor, also your own when you drag them onto the window. Buttons change the song while it plays, and a bar shows each of its seven layers | [Manual](Jukebox/docs/manual.md) | [Source](Jukebox/src) | [Download](Jukebox/release/Jukebox.zip) |
-| **Spadework** | A 2D platformer in pixel art. Its hero digs, jumps and rides platforms through three levels with creatures, seeds and hidden golden eggs, with menus, sounds, kept progress and music that follows what happens | [Manual](Spadework/docs/manual.md) | [Source](Spadework/src) | [Download](Spadework/release/Spadework.zip) |
-| **Deep Sett** | Unfinished: the start of a role-playing game seen from above. So far its hero fights three kinds of enemy in a village, a forest and a burrow that are not connected yet | [Manual](DeepSett/docs/manual.md) | [Source](DeepSett/src) | |
-| **Starter** | The game that the `new` command copies: a title screen, a ball to steer until the time is up, a pause menu and a result screen | [Manual](Starter/docs/manual.md) | [Source](Starter/src) | [Download](Starter/release/Starter.zip) |
+| <a href="Breakout/README.md"><img src="Breakout/img/Fixin-Cartridge.png" alt="Fixin'" width="192"></a> | Formerly Breakout. A complete game with three levels, menus, sounds and high scores | [Manual](Breakout/docs/manual.md) | [Source](Breakout/src) | [Download](Breakout/release/Breakout.zip) |
+| <a href="Pong/README.md"><img src="Pong/img/Pong-Cartridge.png" alt="Paddle Duel" width="192"></a> | Table tennis against the computer, with sounds, a title screen and a winner screen | [Manual](Pong/docs/manual.md) | [Source](Pong/src) | [Download](Pong/release/Pong.zip) |
+| <a href="MarbleRun/README.md"><img src="MarbleRun/img/MarbleRun-Cartridge.png" alt="Marble Run" width="192"></a> | Roll a marble to the finish of three 3D courses before the time runs out. It has menus, best times, sounds and scenery | [Manual](MarbleRun/docs/manual.md) | [Source](MarbleRun/src) | [Download](MarbleRun/release/MarbleRun.zip) |
+| <a href="Jukebox/README.md"><img src="Jukebox/img/Jukebox-Cartridge.png" alt="Jukebox" width="192"></a> | Plays songs of the Soundtrack Editor, also your own when you drag them onto the window. Buttons change the song while it plays, and a bar shows each of its seven layers | [Manual](Jukebox/docs/manual.md) | [Source](Jukebox/src) | [Download](Jukebox/release/Jukebox.zip) |
+| <a href="Spadework/README.md"><img src="Spadework/img/Spadework-Cartridge.png" alt="Spadework" width="192"></a> | A 2D platformer in pixel art. Its hero digs, jumps and rides platforms through three levels with creatures, seeds and hidden golden eggs, with menus, sounds, kept progress and music that follows what happens | [Manual](Spadework/docs/manual.md) | [Source](Spadework/src) | [Download](Spadework/release/Spadework.zip) |
+| <a href="DeepSett/README.md"><img src="DeepSett/img/DeepSett-Cartridge.png" alt="Deep Sett" width="192"></a> | A role-playing game seen from above, about 20 minutes long. Its hero talks to villagers, fights three kinds of enemy, digs, opens chests, follows two quests and drives off a giant honey badger, and the game can be saved and continued. It has sounds and a song for each place | [Manual](DeepSett/docs/manual.md) | [Source](DeepSett/src) | [Download](DeepSett/release/DeepSett.zip) |
+| <a href="Roadworks/README.md"><img src="Roadworks/img/Roadworks-Cartridge.png" alt="Roadworks" width="192"></a> | A 3D racing game. You race open buggies against three computer drivers, or alone against the clock, on three tracks through meadows, hills and an old town. It has menus, six car colors, best times, sounds and music | [Manual](Roadworks/docs/manual.md) | [Source](Roadworks/src) | [Download](Roadworks/release/Roadworks.zip) |
+| <a href="TurnedEarth/README.md"><img src="TurnedEarth/img/TurnedEarth-Cartridge.png" alt="Turned Earth" width="192"></a> | A turn-based strategy game on a grid. It has a story in three battles in pixel art, with sounds, saving and music that follows the battle, against a computer opponent. The heroine digs ditches and heaps, and four villagers help her against rats, boars, toads and, at the end, the giant honey badger | [Manual](TurnedEarth/docs/manual.md) | [Source](TurnedEarth/src) | [Download](TurnedEarth/release/TurnedEarth.zip) |
+| <a href="Starter/README.md"><img src="Starter/img/Starter-Cartridge.png" alt="Starter" width="192"></a> | The game that the `new` command copies: a title screen, a ball to steer until the time is up, a pause menu and a result screen | [Manual](Starter/docs/manual.md) | [Source](Starter/src) | [Download](Starter/release/Starter.zip) |
 
 ## Test programs
 
 These are not games. Each one was made to try one part of the engine.
 
-| Program | What it shows | | | |
+| Program&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it shows | | | |
 |---|---|---|---|---|
-| **Window** | A window whose background slowly changes color. It was the first thing the engine could do | [Manual](Window/docs/manual.md) | [Source](Window/src) | [Download](Window/release/Window.zip) |
-| **MixedScene** | Flat pictures and a turning 3D crate in the same world | [Manual](MixedScene/docs/manual.md) | [Source](MixedScene/src) | [Download](MixedScene/release/MixedScene.zip) |
-| **ManySprites** | 20,000 moving dots, to measure how fast the engine draws | [Manual](ManySprites/docs/manual.md) | [Source](ManySprites/src) | [Download](ManySprites/release/ManySprites.zip) |
+| <a href="Window/README.md"><img src="Window/img/Window-Cartridge.png" alt="Window" width="192"></a> | A window whose background slowly changes color. It was the first thing the engine could do | [Manual](Window/docs/manual.md) | [Source](Window/src) | [Download](Window/release/Window.zip) |
+| <a href="MixedScene/README.md"><img src="MixedScene/img/MixedScene-Cartridge.png" alt="Mixed Scene" width="192"></a> | Flat pictures and a turning 3D crate in the same world | [Manual](MixedScene/docs/manual.md) | [Source](MixedScene/src) | [Download](MixedScene/release/MixedScene.zip) |
+| <a href="ManySprites/README.md"><img src="ManySprites/img/ManySprites-Cartridge.png" alt="Many Sprites" width="192"></a> | 20,000 moving dots, to measure how fast the engine draws | [Manual](ManySprites/docs/manual.md) | [Source](ManySprites/src) | [Download](ManySprites/release/ManySprites.zip) |
 
 ## How the folders work
 

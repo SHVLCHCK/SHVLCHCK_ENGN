@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Setup;
 
@@ -38,8 +40,7 @@ internal static partial class OutsideGame
 
         string sourceFolder = Path.Combine(engineFolder, StarterCopy.StarterFolder);
         string testsFolder = Path.Combine(engineFolder, StarterCopy.StarterTestsFolder);
-        StarterCopy.CopyFolder(
-            sourceFolder, gameFolder, name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
+        StarterCopy.CopyGame(engineFolder, gameFolder, name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
         StarterCopy.CopyFolder(
             testsFolder, Path.Combine(gameFolder, "tests"), name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
 

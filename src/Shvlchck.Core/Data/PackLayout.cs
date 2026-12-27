@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>How a pack file is laid out. All numbers are little-endian.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Platform;
 
 /// <summary>The error codes for windows, SDL3 and the speakers. docs/TROUBLESHOOTING.md explains each one.</summary>

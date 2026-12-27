@@ -1,13 +1,14 @@
+// 261227_code
+// 261226_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 using Shvlchck.DeepSett.Tests.Fighting;
 using Shvlchck.Games.DeepSett;
-using Shvlchck.Games.DeepSett.Art.Files;
-using Shvlchck.Games.DeepSett.Art.Scenery;
 using Shvlchck.Games.DeepSett.Drawing;
 using Shvlchck.Graphics;
-using ArtQuarterCase = Shvlchck.Games.DeepSett.Art.Scenery.QuarterCase;
-using QuarterCase = Shvlchck.Games.DeepSett.Drawing.QuarterCase;
+using Shvlchck.PixelArt.Files;
+using Shvlchck.PixelArt.Scenery;
+using Shvlchck.TileMaps;
 
 namespace Shvlchck.DeepSett.Tests.Art;
 
@@ -27,13 +28,6 @@ public sealed class WorldArtTests
         ArtPictures.AssertIsSaved(ArtPictures.World.Things.Picture, "art/things.png");
         ArtPictures.AssertIsSaved(WorldText.Write(ArtPictures.World.Grounds), "world/grounds.json");
         ArtPictures.AssertIsSaved(WorldText.Write(ArtPictures.World.Things), "world/things.json");
-    }
-
-    /// <summary>The game finds a pattern by its number, so both must count the same way.</summary>
-    [Fact]
-    public void TheGameKnowsTheSameEdges()
-    {
-        Assert.Equal(Enum.GetNames<ArtQuarterCase>(), Enum.GetNames<QuarterCase>());
     }
 
     [Fact]
@@ -56,7 +50,7 @@ public sealed class WorldArtTests
         string[] rows = [.. Enumerable.Range(0, Tiles).Select(row => string.Concat(
             Enumerable.Range(0, Tiles).Select(column => (row, column) == (0, 0) ? 'S' : random.Next(100) < 60 ? '~' : '.')))];
         Area area = Arena.Draw(rows);
-        GroundLayout layout = new(area, ["water"]);
+        GroundLayout layout = new(new AreaGrounds(area, ["water"]));
 
         foreach ((string mark, LaidGroundPieces pieces) in ArtPictures.World.Grounds.Places[place].Marks)
         {
@@ -98,7 +92,7 @@ public sealed class WorldArtTests
         const double SmallestDistance = 0.15;
         const double DarkShare = 0.12;
 
-        foreach (string name in new[] { "hero", "rat", "boar", "toad" })
+        foreach (string name in new[] { "hero", "rat", "boar", "toad", "badger" })
         {
             using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
             Color[] pixels = [.. ArtPictures.ListPixels(Image.Load(data, $"art/{name}.png"))

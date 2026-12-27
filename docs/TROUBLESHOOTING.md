@@ -46,13 +46,20 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `SHV7006` | A project that was dragged onto the window is from a newer version of the Soundtrack Editor than the engine knows | Get a newer version of the game. If you make the game, update the engine and export the game again |
 | `SHV8001` | A tile map in a data file has a mistake, such as a row that is too short or a character that the legend does not explain | The message lists each mistake with its line and column, and says how to correct it |
 | `SHV9001` | A file with animations does not fit its picture, has impossible values, or lacks an animation that the game needs | The message names the file and the animation. Correct the file, or make the picture again if a program draws it |
-| `BREAKOUT1` | A data file of Breakout has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
+| `SHV10001` | An exit in the file of an area leads to an area or a place that is not there | The message lists every such exit with its file, line and column, and says how to correct it |
+| `SHV11001` | A conversation has a mistake that no schema can find, such as an answer that leads nowhere or is too long for its line, or a part from which the conversation never ends | The message lists each mistake with its line and says how to correct it |
+| `SHV12001` | A file that says how a car drives has numbers that do not fit together, such as gears in the wrong order, or an empty list of gears | The message lists each mistake with its line and column, and says how to correct it |
+| `SHV13001` | A road cannot be built from its points, because a corner is too tight for its width, the road crosses itself, or a name in the plan does not exist | The message names the points or the building, and says how to correct each mistake |
+| `BREAKOUT1` | A data file of Fixin' has a mistake that the check command cannot find, such as a row of bricks with the wrong length | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `MARBLERUN1` | A data file of Marble Run has a mistake that the check command cannot find, such as a course whose finish is in a pit | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `JUKEBOX1` | A data file of the jukebox has a mistake that the check command cannot find, such as a `music.json` without songs | The message names the file and says how to correct it. The error comes from the game and not from the engine |
 | `SPADEWORK1` | A data file of Spadework has a mistake that the check command cannot find, such as a level without an exit or spikes in the air | The message names the file and says how to correct it. For a map, it also has the line and the column. The error comes from the game and not from the engine |
 | `SPADEWORK2` | A text file of the hero, the creatures or the world has a mistake that no schema can find, such as key poses in the wrong order or a material without colors. It comes from the program in `games/Spadework/art` | The message names the file and says how to correct it |
-| `DEEPSETT1` | A data file of Deep Sett has a mistake that the check command cannot find, such as an area without a start, or a house whose tiles do not fit its picture | The message names the file and says how to correct it. The error comes from the game and not from the engine |
-| `DEEPSETT2` | A text file of the hero, the animals, the villagers or the world of Deep Sett has a mistake that no schema can find, such as key poses in the wrong order or a movement that copies a pose from one that does not exist. It comes from the program in `games/DeepSett/art` | The message names the file and says how to correct it |
+| `DEEPSETT1` | A data file of Deep Sett has a mistake that the check command cannot find, such as an area without a start, a quest that waits for something that never happens, a gate whose key nobody can get, a den in which nobody could win against the giant honey badger, hints for a honeyguide in an area without one, or a house whose tiles do not fit its picture | The message names the file and says how to correct it. The error comes from the game and not from the engine |
+| `PIXELART1` | A text file of the hero, the animals, the villagers or the world of Deep Sett or Turned Earth has a mistake that no schema can find, such as key poses in the wrong order or a movement that copies a pose from one that does not exist. It comes from the program in the `art` folder of that game | The message names the file and says how to correct it |
+| `ROADWORKS1` | A data file of Roadworks has a mistake that the check command cannot find, such as a corner that is too tight for its road, a road that crosses itself or a place at the start that does not exist | The message names the file and the value and says how to correct it. The error comes from the game and not from the engine |
+| `TURNEDEARTH1` | A data file of Turned Earth has a mistake that the check command cannot find, such as a map whose rows need the same length, somebody who stands in a wall, a letter that nothing explains, somebody who comes out of a hole that does not exist, a special without its numbers, somebody without weights in `planning.json`, or something in `look.json` that has no picture | The message names the file and the place in it, and says how to correct it. The error comes from the game and not from the engine |
+| `TURNEDEARTH2` | The program that measures the battles of Turned Earth does not know the contest, or the numbers, the map or the rules have changed since a battle was saved, so it cannot be shown any more | The message lists the contests that exist. Save the battle again with its number. [Its page](../games/TurnedEarth/docs/balance.md) says how |
 
 ## A gamepad does not work
 
@@ -63,7 +70,7 @@ On Windows, a game does not look for gamepads with DirectInput. This old part of
 
 ```powershell
 $env:SDL_JOYSTICK_DIRECTINPUT = "1"
-.\Breakout.exe
+& ".\Fixin'.exe"
 ```
 
 If the window then takes very long to react, DirectInput hangs on that computer. Restarting the computer has helped before. The cause is usually the driver of a connected device, and it does not have to be a gamepad. Unplug USB devices one at a time to find it.

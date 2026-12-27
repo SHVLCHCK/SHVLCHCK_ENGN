@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Cli.Setup;
 
 namespace Shvlchck.Cli.Tests;

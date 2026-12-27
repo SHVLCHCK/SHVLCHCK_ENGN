@@ -1,5 +1,7 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
 
@@ -88,7 +90,7 @@ internal sealed record ToadRules
 internal sealed record CommonEnemyRules
 {
     [DataValue("How it walks. 'slowShare' is for strolling around while it has not noticed her.")]
-    public required WalkFeel Walk { get; init; }
+    public required WalkSettings Walk { get; init; }
 
     [DataValue("How many blows beat it.", Minimum = 1, Maximum = 100)]
     public required int MostHits { get; init; }

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>The place of one item in the drawing order. A smaller key is drawn earlier.</summary>

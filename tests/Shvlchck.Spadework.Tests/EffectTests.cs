@@ -1,3 +1,5 @@
+// 261227_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -5,6 +7,7 @@ using Shvlchck.Games.Spadework;
 using Shvlchck.Games.Spadework.Drawing;
 using Shvlchck.Games.Spadework.Files;
 using Shvlchck.Graphics;
+using Shvlchck.Particles;
 
 namespace Shvlchck.Spadework.Tests;
 
@@ -23,16 +26,16 @@ public sealed class EffectTests : IDisposable
     [Fact]
     public void ABurstFliesAndIsGoneAfterItsTime()
     {
-        EffectCloud cloud = new(mostAtOnce: 100, StepsPerSecond, pixelsPerTile: 32);
+        BurstMaker bursts = new(mostAtOnce: 100, pixelsPerTile: 32);
 
-        cloud.Add(CreateBurst(count: 10), new Vector2(3f, 2f));
-        Assert.Equal(10, cloud.Count);
-        Steps(cloud, StepsPerSecond / 5);
-        Assert.Equal(10, cloud.Count);
+        bursts.Add(CreateBurst(count: 10), new Vector2(3f, 2f));
+        Assert.Equal(10, bursts.Cloud.Count);
+        Steps(bursts.Cloud, StepsPerSecond / 5);
+        Assert.Equal(10, bursts.Cloud.Count);
 
         // None lives longer than the burst says.
-        Steps(cloud, StepsPerSecond);
-        Assert.Equal(0, cloud.Count);
+        Steps(bursts.Cloud, StepsPerSecond);
+        Assert.Equal(0, bursts.Cloud.Count);
     }
 
     [Theory]
@@ -40,12 +43,12 @@ public sealed class EffectTests : IDisposable
     [InlineData(25)]
     public void ThereAreNeverMoreThanTheDataAllows(int mostAtOnce)
     {
-        EffectCloud cloud = new(mostAtOnce, StepsPerSecond, pixelsPerTile: 32);
+        BurstMaker bursts = new(mostAtOnce, pixelsPerTile: 32);
 
-        cloud.Add(CreateBurst(count: 20), Vector2.Zero);
-        cloud.Add(CreateBurst(count: 20), Vector2.Zero);
+        bursts.Add(CreateBurst(count: 20), Vector2.Zero);
+        bursts.Add(CreateBurst(count: 20), Vector2.Zero);
 
-        Assert.Equal(mostAtOnce, cloud.Count);
+        Assert.Equal(mostAtOnce, bursts.Cloud.Count);
     }
 
     [Theory]
@@ -100,11 +103,11 @@ public sealed class EffectTests : IDisposable
         };
     }
 
-    private static void Steps(EffectCloud cloud, int count)
+    private static void Steps(ParticleCloud cloud, int count)
     {
         for (int step = 0; step < count; step++)
         {
-            cloud.Step();
+            cloud.Step(1f / StepsPerSecond);
         }
     }
 

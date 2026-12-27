@@ -1,3 +1,5 @@
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -20,6 +22,10 @@ public sealed class Frame
     private readonly Camera screenCamera = new() { View = CameraView.Flat };
     private int freedCountAtStart;
 
+    /// <summary>What the camera shows without shaking.</summary>
+    private CameraPose calmPose;
+    private Vector2 shakeOffset;
+
     /// <param name="device">The only device whose textures and meshes can be drawn. Tests without one use null.</param>
     internal Frame(GraphicsDevice? device)
     {
@@ -39,10 +45,19 @@ public sealed class Frame
     /// <summary>The color behind everything else.</summary>
     internal Color BackgroundColor { get; private set; }
 
-    internal CameraPose CameraPose { get; private set; }
+    internal CameraPose CameraPose => shakeOffset == Vector2.Zero ? calmPose : calmPose.Move(shakeOffset);
 
     /// <summary>The light on the meshes of the world, or null when every mesh has its own colors.</summary>
     internal LightPose? LightPose { get; private set; }
+
+    /// <summary>The sky behind the world, or null for the background color.</summary>
+    internal SkyPose? SkyPose { get; private set; }
+
+    /// <summary>The haze in the world, or null when the distance changes no color.</summary>
+    internal HazePose? HazePose { get; private set; }
+
+    /// <summary>What happens to the colors of the world, or null when they stay as they are.</summary>
+    internal EffectsPose? EffectsPose { get; private set; }
 
     internal DrawList DrawList { get; } = new();
 
@@ -69,7 +84,23 @@ public sealed class Frame
     public void UseCamera(Camera camera)
     {
         ArgumentNullException.ThrowIfNull(camera);
-        CameraPose = new CameraPose(camera, ScreenSize);
+        calmPose = new CameraPose(camera, ScreenSize);
+    }
+
+    /// <summary>Moves the finished view a little, for a view that shakes. Use it with a <see cref="ViewShake"/>.</summary>
+    /// <remarks>
+    /// It changes only what is seen. The camera stays as it is, so <see cref="Camera.ScreenToWorld"/> still finds the same place below the
+    /// mouse, and nothing moves on the screen. Pixel art moves by whole pixels of the picture.<br/>
+    /// One offset counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts.
+    /// </remarks>
+    /// <param name="offset">How far to the right and up the view moves, in units of the world at the target of the camera.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when a part of it is not an ordinary number.
+    /// </exception>
+    public void ShakeView(Vector2 offset)
+    {
+        NumberCheck.ThrowIfNotFinite(offset, nameof(offset));
+        shakeOffset = offset;
     }
 
     /// <summary>Chooses the light on this picture's meshes. Without this call every mesh has its own colors.</summary>
@@ -83,6 +114,56 @@ public sealed class Frame
     {
         ArgumentNullException.ThrowIfNull(light);
         LightPose = new LightPose(light);
+    }
+
+    /// <summary>Draws a sky behind everything, in place of the color from <see cref="Clear"/>.</summary>
+    /// <remarks>
+    /// One sky counts for the whole picture. If a game calls this again, the last sky counts. Changing the sky afterwards has no
+    /// effect on this picture.<br/>
+    /// It is made for a perspective camera. A flat one looks the same way everywhere, so it shows one color of the sky.
+    /// </remarks>
+    /// <param name="sky">The sky.</param>
+    public void UseSky(Sky sky)
+    {
+        ArgumentNullException.ThrowIfNull(sky);
+        SkyPose = new SkyPose(sky);
+    }
+
+    /// <summary>Fills the air with a haze, so that things far away get its color.</summary>
+    /// <remarks>
+    /// One haze counts for the whole picture and all its layers, also for what was drawn before this call. If a game calls this
+    /// again, the last haze counts. Changing the haze afterwards has no effect on this picture.<br/>
+    /// It changes meshes, sprites and texts of the world, but not the sky and nothing on the screen.
+    /// <see cref="MeshInstance.HasHaze"/> takes a mesh out. A flat camera shows no haze, because nothing is far from it.
+    /// </remarks>
+    /// <param name="haze">The haze.</param>
+    public void UseHaze(Haze haze)
+    {
+        ArgumentNullException.ThrowIfNull(haze);
+        HazePose = new HazePose(haze);
+    }
+
+    /// <summary>Changes the colors of the world: a light everywhere, <see cref="Lamp"/>s, glow, a mood, dark corners and a flash.</summary>
+    /// <remarks>
+    /// One set of effects counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last
+    /// one counts. Changing the effects afterwards has no effect on this picture.<br/>
+    /// Without this call, the picture is drawn without any extra work.
+    /// </remarks>
+    /// <param name="effects">The effects.</param>
+    public void UseEffects(WorldEffects effects)
+    {
+        ArgumentNullException.ThrowIfNull(effects);
+        EffectsPose = new EffectsPose(effects);
+    }
+
+    /// <summary>Lights the world around a place. The picture also needs <see cref="UseEffects"/> and a flat camera.</summary>
+    /// <param name="lamp">The lamp.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of its numbers is not possible.
+    /// </exception>
+    public void Draw(in Lamp lamp)
+    {
+        DrawList.Add(LampInstance.Create(lamp));
     }
 
     /// <summary>Draws a sprite.</summary>
@@ -99,8 +180,9 @@ public sealed class Frame
     public void Draw(in Sprite sprite)
     {
         SpriteInstance instance = SpriteInstance.Create(sprite);
-        ThrowIfUnusable(sprite.Sheet.Texture);
-        DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
+        sprite.Glow.ThrowIfImpossible();
+        DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
+        DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer, sprite.Glow);
     }
 
     /// <summary>Draws a mesh.</summary>
@@ -116,9 +198,9 @@ public sealed class Frame
     /// </exception>
     public void Draw(in MeshInstance mesh)
     {
-        CheckMesh(mesh);
-        ThrowIfUnusable(mesh.Mesh);
-        ThrowIfUnusable(mesh.Texture);
+        DrawableCheck.ThrowIfWrong(mesh);
+        DrawableCheck.ThrowIfUnusable(mesh.Mesh, device);
+        DrawableCheck.ThrowIfUnusable(mesh.Texture, device);
         DrawList.Add(mesh);
     }
 
@@ -155,7 +237,7 @@ public sealed class Frame
     public void DrawOnScreen(in Sprite sprite)
     {
         SpriteInstance instance = SpriteInstance.Create(sprite);
-        ThrowIfUnusable(sprite.Sheet.Texture);
+        DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
         instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
         instance.Center.Y = -instance.Center.Y;
         ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
@@ -181,15 +263,32 @@ public sealed class Frame
         Blend = blend;
         ScreenSize = screenSize;
         BackgroundColor = Color.Black;
-        CameraPose = new CameraPose(DefaultCamera, screenSize);
+        calmPose = new CameraPose(DefaultCamera, screenSize);
+        shakeOffset = Vector2.Zero;
         LightPose = null;
+        SkyPose = null;
+        HazePose = null;
+        EffectsPose = null;
         ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();
         ScreenDrawList.Clear();
         freedCountAtStart = device?.FreedCount ?? 0;
     }
 
-    /// <summary>Notices a texture or mesh that was drawn on this picture and then freed. The engine asks after the game has drawn.</summary>
+    /// <summary>Notices mistakes that show only when the whole picture is known. The engine asks after the game has drawn.</summary>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the picture has lamps that cannot shine.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when something on this picture no longer exists.
+    /// </exception>
+    internal void ThrowIfWrong()
+    {
+        ThrowIfSomethingWasFreed();
+        ThrowIfLampsCannotShine();
+    }
+
+    /// <summary>Notices a texture or mesh that was drawn on this picture and then freed.</summary>
     /// <exception cref="ObjectDisposedException">
     /// Thrown when something on this picture no longer exists.
     /// </exception>
@@ -201,8 +300,30 @@ public sealed class Frame
             return;
         }
 
-        CheckForFreed(DrawList);
-        CheckForFreed(ScreenDrawList);
+        DrawableCheck.ThrowIfSomethingWasFreed(DrawList);
+        DrawableCheck.ThrowIfSomethingWasFreed(ScreenDrawList);
+    }
+
+    private void ThrowIfLampsCannotShine()
+    {
+        if (DrawList.Lamps.IsEmpty)
+        {
+            return;
+        }
+
+        if (EffectsPose is null)
+        {
+            throw new InvalidOperationException(
+                "This picture has a lamp but no effects, so the lamp lights nothing. Call frame.UseEffects(effects), where "
+                    + "effects.LightColor says how dark the world is without lamps.");
+        }
+
+        if (CameraPose.Eye is not null)
+        {
+            throw new InvalidOperationException(
+                "Lamps work only with a flat camera, but this picture has a perspective one. Set the camera's View to CameraView.Flat, "
+                    + "or light the meshes with frame.UseLight(light). The other effects work with both cameras.");
+        }
     }
 
     private CameraPose CreateScreenPose(ScreenSize screenSize)
@@ -210,84 +331,5 @@ public sealed class Frame
         screenCamera.Target = new Vector3(screenSize.Width / 2f, -screenSize.Height / 2f, 0f);
         screenCamera.ViewHeight = screenSize.Height;
         return new CameraPose(screenCamera, screenSize.AspectRatio);
-    }
-
-    private static void CheckMesh(in MeshInstance mesh)
-    {
-        if (mesh.Mesh is null || mesh.Texture is null)
-        {
-            throw new ArgumentException(
-                "The mesh instance has no mesh or no texture. Create it with new MeshInstance(mesh, texture).", nameof(mesh));
-        }
-
-        NumberCheck.ThrowIfNotFinite(mesh.Position, nameof(mesh.Position));
-        NumberCheck.ThrowIfNotFinite(mesh.Scale, nameof(mesh.Scale));
-        NumberCheck.ThrowIfNotRotation(mesh.Rotation, nameof(mesh.Rotation));
-
-        if (mesh.Scale.X < 0f || mesh.Scale.Y < 0f || mesh.Scale.Z < 0f)
-        {
-            throw new ArgumentException(
-                $"The scale is {mesh.Scale}, but no part of it can be below 0, because that turns a mesh inside out.",
-                nameof(mesh));
-        }
-    }
-
-    private static void CheckForFreed(DrawList list)
-    {
-        const string Remedy = "It was freed after it was drawn on this picture. Free it in the game's Update method instead.";
-
-        foreach (Texture texture in list.SpriteTextures)
-        {
-            ThrowIfFreed(texture, Remedy);
-        }
-
-        foreach (MeshInstance mesh in list.Meshes)
-        {
-            ThrowIfFreed(mesh.Mesh, Remedy);
-            ThrowIfFreed(mesh.Texture, Remedy);
-        }
-    }
-
-    private static void ThrowIfFreed(Texture texture, string remedy)
-    {
-        if (texture.IsFreed)
-        {
-            throw CreateFreedError(nameof(Texture), $"This {texture.Width} by {texture.Height} texture", remedy);
-        }
-    }
-
-    private static void ThrowIfFreed(Mesh mesh, string remedy)
-    {
-        if (mesh.IsFreed)
-        {
-            throw CreateFreedError(nameof(Mesh), $"This mesh with {mesh.IndexCount / 3} triangles", remedy);
-        }
-    }
-
-    private static ObjectDisposedException CreateFreedError(string type, string description, string remedy)
-    {
-        return new ObjectDisposedException(type, $"{description} no longer exists. {remedy}");
-    }
-
-    private void ThrowIfUnusable(Texture texture)
-    {
-        ThrowIfFromAnotherDevice(texture.Device);
-        ThrowIfFreed(texture, "The game called Dispose on it. Free a texture only when nothing draws it anymore.");
-    }
-
-    private void ThrowIfUnusable(Mesh mesh)
-    {
-        ThrowIfFromAnotherDevice(mesh.Device);
-        ThrowIfFreed(mesh, "The game called Dispose on it. Free a mesh only when nothing draws it anymore.");
-    }
-
-    private void ThrowIfFromAnotherDevice(GraphicsDevice owner)
-    {
-        if (owner != device)
-        {
-            throw new InvalidOperationException(
-                "This texture or mesh was made with another GraphicsDevice. Make textures and meshes in the game's Load "
-                    + "method, which runs again each time the game starts.");
-        }
     }
 }

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core;
 
 /// <summary>What went wrong with a player's files. The game goes on anyway.</summary>

@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Animation;
 
 /// <summary>The error codes for animations. docs/TROUBLESHOOTING.md explains each one.</summary>

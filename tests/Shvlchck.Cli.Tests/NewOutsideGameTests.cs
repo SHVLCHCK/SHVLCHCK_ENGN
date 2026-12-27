@@ -1,3 +1,6 @@
+// 261226_code
+// 261226_documentation
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -69,6 +72,24 @@ public sealed partial class NewOutsideGameTests : IDisposable
             Assert.DoesNotContain("starter", File.ReadAllText(file), StringComparison.OrdinalIgnoreCase));
         Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "AGENTS.md")));
         Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "docs", "manual.md")));
+    }
+
+    [Fact]
+    public void TheCSharpFilesOfTheNewGameAreDatedToday()
+    {
+        string dayBefore = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+
+        Create();
+
+        string dayAfter = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+        string[] files = Directory.GetFiles(GameFolder, "*.cs", SearchOption.AllDirectories);
+        Assert.NotEmpty(files);
+        Assert.All(files, file =>
+        {
+            string[] lines = File.ReadAllLines(file);
+            Assert.Contains(lines[0], new[] { $"// {dayBefore}_code", $"// {dayAfter}_code" });
+            Assert.Contains(lines[1], new[] { $"// {dayBefore}_documentation", $"// {dayAfter}_documentation" });
+        });
     }
 
     [Fact]
@@ -145,6 +166,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
 
         string manual = File.ReadAllText(Path.Combine(GameFolder, "docs", "manual.md"));
         Assert.DoesNotContain("](..", manual);
+        Assert.DoesNotContain("<img", manual);
         Assert.Contains("dotnet run --project src", manual);
         Assert.Contains("](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/", manual);
     }

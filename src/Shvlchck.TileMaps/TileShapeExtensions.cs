@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.TileMaps;
 
 /// <summary>Says more about the shapes of tiles.</summary>

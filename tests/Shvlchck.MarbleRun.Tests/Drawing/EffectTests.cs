@@ -1,3 +1,5 @@
+// 261227_code
+// 261226_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
@@ -5,6 +7,7 @@ using Shvlchck.Engine;
 using Shvlchck.Games.MarbleRun;
 using Shvlchck.Games.MarbleRun.Drawing;
 using Shvlchck.Games.MarbleRun.Files;
+using Shvlchck.Particles;
 
 namespace Shvlchck.MarbleRun.Tests.Drawing;
 
@@ -36,27 +39,27 @@ public sealed class EffectTests : IDisposable
     public void ABurstDisappearsAfterItsTime()
     {
         Burst burst = file.Landing with { Count = 5, Seconds = 0.5f };
-        ParticleCloud cloud = new(mostAtOnce: 100);
-        cloud.Add(burst, Vector3.Zero);
-        Assert.Equal(5, cloud.Count);
+        BurstMaker bursts = new(mostAtOnce: 100);
+        bursts.Add(burst, Vector3.Zero);
+        Assert.Equal(5, bursts.Cloud.Count);
 
-        Step(cloud, 29);
-        Assert.Equal(5, cloud.Count);
+        Step(bursts.Cloud, 29);
+        Assert.Equal(5, bursts.Cloud.Count);
 
-        Step(cloud, 2);
-        Assert.Equal(0, cloud.Count);
+        Step(bursts.Cloud, 2);
+        Assert.Equal(0, bursts.Cloud.Count);
     }
 
     [Fact]
     public void ThereAreNeverTooMany()
     {
-        ParticleCloud cloud = new(mostAtOnce: 12);
-        cloud.Add(file.Landing with { Count = 10 }, Vector3.Zero);
-        cloud.Add(file.Landing with { Count = 10 }, Vector3.Zero);
-        Assert.Equal(12, cloud.Count);
+        BurstMaker bursts = new(mostAtOnce: 12);
+        bursts.Add(file.Landing with { Count = 10 }, Vector3.Zero);
+        bursts.Add(file.Landing with { Count = 10 }, Vector3.Zero);
+        Assert.Equal(12, bursts.Cloud.Count);
 
-        cloud.Clear();
-        Assert.Equal(0, cloud.Count);
+        bursts.Cloud.Clear();
+        Assert.Equal(0, bursts.Cloud.Count);
     }
 
     [Fact]

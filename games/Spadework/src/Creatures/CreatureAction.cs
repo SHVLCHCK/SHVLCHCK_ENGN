@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Creatures;
 
 /// <summary>What a creature does. The name in small letters is also the name of its animation.</summary>

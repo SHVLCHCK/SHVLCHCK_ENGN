@@ -1,3 +1,5 @@
+// 261227_code
+// 261227_documentation
 using System.Net;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
@@ -58,6 +60,21 @@ public sealed class ShadersCommandTests : IDisposable
         Assert.NotEqual(record, ShaderRecord.Create(ShaderFolder, ShaderConverterSource.Pinned));
     }
 
+    /// <summary>A shader that includes a file is out of date when only that file changes.</summary>
+    [Fact]
+    public async Task TheRecordChangesWithAPartThatShadersShare()
+    {
+        string sharedPart = Path.Combine(ShaderFolder, "Glow.hlsli");
+        File.WriteAllText(sharedPart, "glow\n");
+        await RunAsync(ExportPlatform.Windows, ConvertPretendShader);
+        string record = ReadRecord();
+        Assert.False(File.Exists(Path.Combine(ConvertedFolder, "Glow.dxil")));
+
+        File.WriteAllText(sharedPart, "more glow\n");
+
+        Assert.NotEqual(record, ShaderRecord.Create(ShaderFolder, ShaderConverterSource.Pinned));
+    }
+
     [Fact]
     public async Task AMistakeInAShaderIsShownAndLeavesNoRecord()
     {
@@ -102,6 +119,7 @@ public sealed class ShadersCommandTests : IDisposable
     {
         Assert.Equal(ShaderConverterBuilder.ProgramFileName, Path.GetFileName(program));
         Assert.Equal("-o", arguments[1]);
+        Assert.Equal(["-I", Path.GetDirectoryName(arguments[0])!], arguments.Skip(3));
         File.WriteAllText(arguments[2], "converted");
         return "";
     }

@@ -1,11 +1,13 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Files;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.DeepSett.Tests;
 
@@ -43,6 +45,23 @@ public sealed class DeepSettGameTests
         game.Play("press menu-select\nhold move-right for 30 steps");
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
         Assert.True(game.Game.Hero.Feet.X > place.X);
+    }
+
+    /// <summary>The stick keeps its exact direction for walking, and favors straight lines in menus.</summary>
+    [Theory]
+    [InlineData("left", InputControl.GamepadLeftStickSteerLeft, InputControl.GamepadLeftStickLeft)]
+    [InlineData("right", InputControl.GamepadLeftStickSteerRight, InputControl.GamepadLeftStickRight)]
+    [InlineData("up", InputControl.GamepadLeftStickSteerUp, InputControl.GamepadLeftStickUp)]
+    [InlineData("down", InputControl.GamepadLeftStickSteerDown, InputControl.GamepadLeftStickDown)]
+    public void TheStickSteersExactlyButNotInMenus(string direction, InputControl steering, InputControl plain)
+    {
+        using GameData data = GameData.Open(typeof(DeepSettGame).Assembly);
+        IReadOnlyDictionary<string, IReadOnlyList<InputControl>> actions = data.ReadInputFile()!.Actions;
+
+        Assert.Contains(steering, actions["move-" + direction]);
+        Assert.DoesNotContain(plain, actions["move-" + direction]);
+        Assert.Contains(plain, actions["menu-" + direction]);
+        Assert.DoesNotContain(steering, actions["menu-" + direction]);
     }
 
     [Fact]
@@ -124,14 +143,14 @@ public sealed class DeepSettGameTests
         using HeadlessGame<DeepSettGame> game = StartWalking();
         List<string> names = [];
 
-        for (int press = 0; press < 5; press++)
+        for (int press = 0; press < 8; press++)
         {
             names.Add(game.Game.Area.Name);
             game.Play("hold move-down for 10 steps\npress next-area");
             Assert.Equal((game.Game.Area.Start, game.Game.Area.Name), (game.Game.Hero.Feet, game.Game.Notice!.Text));
         }
 
-        Assert.Equal(["Village", "Forest", "Burrow", "Test area", "Village"], names);
+        Assert.Equal(["Village", "Forest path", "Old grove", "Hollow", "Burrow", "Badger's den", "Test area", "Village"], names);
     }
 
     [Fact]

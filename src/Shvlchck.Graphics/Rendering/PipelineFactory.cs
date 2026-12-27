@@ -1,3 +1,5 @@
+// 261227_code
+// 261227_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Graphics.Sdl3;
 
@@ -6,27 +8,28 @@ namespace Shvlchck.Graphics.Rendering;
 /// <summary>Prepares the graphics card for one way of drawing. Release a pipeline when nothing draws with it anymore.</summary>
 internal static unsafe class PipelineFactory
 {
+    /// <summary>Where a pipeline for glowing sprites expects how each one shines.</summary>
+    public const uint GlowBufferSlot = 1;
+
+    private static readonly SdlGpuVertexAttribute[] SpriteAttributes =
+    [
+        Attribute<SpriteInstance>(0, nameof(SpriteInstance.Center), SdlGpuVertexElementFormat.Float3),
+        Attribute<SpriteInstance>(1, nameof(SpriteInstance.Rotation), SdlGpuVertexElementFormat.Float1),
+        Attribute<SpriteInstance>(2, nameof(SpriteInstance.Size), SdlGpuVertexElementFormat.Float2),
+        Attribute<SpriteInstance>(3, nameof(SpriteInstance.TextureArea), SdlGpuVertexElementFormat.Float4),
+        Attribute<SpriteInstance>(4, nameof(SpriteInstance.Tint), SdlGpuVertexElementFormat.NormalizedByte4),
+        Attribute<SpriteInstance>(5, nameof(SpriteInstance.Facing), SdlGpuVertexElementFormat.UnsignedInteger1),
+    ];
+
     /// <summary>Makes a pipeline for a buffer of <see cref="SpriteInstance"/>.</summary>
     public static SdlGpuPipeline* CreateForSprites(GraphicsDevice device, in PipelineSettings settings)
     {
-        // One entry of the buffer is a whole sprite, and the shader makes its four corners.
-        SdlGpuVertexBufferDescription buffer = new()
-        {
-            Pitch = (uint)sizeof(SpriteInstance),
-            InputRate = SdlGpuVertexInputRate.Instance,
-        };
-
-        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
-        [
-            Attribute<SpriteInstance>(0, nameof(SpriteInstance.Center), SdlGpuVertexElementFormat.Float3),
-            Attribute<SpriteInstance>(1, nameof(SpriteInstance.Rotation), SdlGpuVertexElementFormat.Float1),
-            Attribute<SpriteInstance>(2, nameof(SpriteInstance.Size), SdlGpuVertexElementFormat.Float2),
-            Attribute<SpriteInstance>(3, nameof(SpriteInstance.TextureArea), SdlGpuVertexElementFormat.Float4),
-            Attribute<SpriteInstance>(4, nameof(SpriteInstance.Tint), SdlGpuVertexElementFormat.NormalizedByte4),
-            Attribute<SpriteInstance>(5, nameof(SpriteInstance.Facing), SdlGpuVertexElementFormat.UnsignedInteger1),
-        ];
-
-        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, buffer, attributes);
+        return Create(
+            device,
+            settings,
+            SdlGpuPrimitiveType.TriangleStrip,
+            [DescribeInstances<SpriteInstance>(slot: 0)],
+            SpriteAttributes);
     }
 
     /// <summary>Makes a pipeline for a buffer of <see cref="GpuMeshVertex"/>.</summary>
@@ -47,22 +50,66 @@ internal static unsafe class PipelineFactory
             Attribute<GpuMeshVertex>(3, nameof(GpuMeshVertex.Normal), SdlGpuVertexElementFormat.Float3),
         ];
 
-        return Create(device, settings, SdlGpuPrimitiveType.TriangleList, buffer, attributes);
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleList, [buffer], attributes);
+    }
+
+    /// <summary>Makes a pipeline for a buffer of <see cref="SpriteInstance"/> and one of <see cref="Glow"/>.</summary>
+    public static SdlGpuPipeline* CreateForGlowingSprites(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexBufferDescription> buffers =
+        [
+            DescribeInstances<SpriteInstance>(slot: 0),
+            DescribeInstances<Glow>(slot: GlowBufferSlot),
+        ];
+
+        // The shader reads both numbers of a glow at once.
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            .. SpriteAttributes,
+            new SdlGpuVertexAttribute
+            {
+                Location = (uint)SpriteAttributes.Length,
+                BufferSlot = GlowBufferSlot,
+                Format = SdlGpuVertexElementFormat.Float2,
+            },
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, buffers, attributes);
+    }
+
+    /// <summary>Makes a pipeline for a buffer of <see cref="LampInstance"/>.</summary>
+    public static SdlGpuPipeline* CreateForLamps(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<LampInstance>(0, nameof(LampInstance.Center), SdlGpuVertexElementFormat.Float3),
+            Attribute<LampInstance>(1, nameof(LampInstance.Reach), SdlGpuVertexElementFormat.Float2),
+            Attribute<LampInstance>(2, nameof(LampInstance.Light), SdlGpuVertexElementFormat.Float3),
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<LampInstance>(slot: 0)], attributes);
+    }
+
+    /// <summary>Makes a pipeline for one triangle that covers the picture behind everything. The shader makes its corners.</summary>
+    public static SdlGpuPipeline* CreateForWholePicture(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings with { IsBehindEverything = true }, SdlGpuPrimitiveType.TriangleList, [], []);
     }
 
     private static SdlGpuPipeline* Create(
         GraphicsDevice device,
         in PipelineSettings settings,
         SdlGpuPrimitiveType primitiveType,
-        SdlGpuVertexBufferDescription buffer,
+        ReadOnlySpan<SdlGpuVertexBufferDescription> buffers,
         ReadOnlySpan<SdlGpuVertexAttribute> attributes)
     {
         SdlGpuColorTargetDescription colorTarget = new()
         {
             Format = settings.ColorFormat ?? SdlGpuTextureFormat.Invalid,
-            BlendState = settings.IsSeeThrough ? CreateSeeThroughBlending() : default,
+            BlendState = CreateBlending(settings),
         };
-
+        SdlGpuColorTargetDescription* colorTargets = stackalloc[] { colorTarget, colorTarget };
+        uint pictureCount = settings.HasSecondPicture ? 2u : 1u;
         SdlGpuShader* vertexShader = null;
         SdlGpuShader* fragmentShader = null;
 
@@ -82,6 +129,7 @@ internal static unsafe class PipelineFactory
                 settings.FragmentUniformBufferCount);
 
             fixed (SdlGpuVertexAttribute* firstAttribute = attributes)
+            fixed (SdlGpuVertexBufferDescription* firstBuffer = buffers)
             {
                 SdlGpuPipelineCreateInfo createInfo = new()
                 {
@@ -89,8 +137,8 @@ internal static unsafe class PipelineFactory
                     FragmentShader = fragmentShader,
                     VertexInputState = new SdlGpuVertexInputState
                     {
-                        VertexBufferDescriptions = &buffer,
-                        VertexBufferCount = 1,
+                        VertexBufferDescriptions = firstBuffer,
+                        VertexBufferCount = (uint)buffers.Length,
                         VertexAttributes = firstAttribute,
                         VertexAttributeCount = (uint)attributes.Length,
                     },
@@ -101,13 +149,13 @@ internal static unsafe class PipelineFactory
                         EnableDepthClip = (byte)(settings.KeepsWhatIsOutOfReach ? 0 : 1),
                     },
                     MultisampleState = new SdlGpuMultisampleState { SampleCount = settings.SampleCount },
-                    DepthStencilState = CreateDepthState(settings.IsSeeThrough),
+                    DepthStencilState = CreateDepthState(settings),
                     TargetInfo = new SdlGpuPipelineTargetInfo
                     {
-                        ColorTargetDescriptions = &colorTarget,
-                        ColorTargetCount = settings.ColorFormat is null ? 0u : 1u,
+                        ColorTargetDescriptions = colorTargets,
+                        ColorTargetCount = settings.ColorFormat is null ? 0u : pictureCount,
                         DepthStencilFormat = settings.DepthFormat,
-                        HasDepthStencilTarget = 1,
+                        HasDepthStencilTarget = (byte)(KeepsDepth(settings) ? 1 : 0),
                     },
                 };
 
@@ -125,6 +173,23 @@ internal static unsafe class PipelineFactory
         }
     }
 
+    /// <summary>One entry of such a buffer is a whole sprite or lamp, and the shader makes its four corners.</summary>
+    private static SdlGpuVertexBufferDescription DescribeInstances<TInstance>(uint slot)
+        where TInstance : unmanaged
+    {
+        return new SdlGpuVertexBufferDescription
+        {
+            Slot = slot,
+            Pitch = (uint)sizeof(TInstance),
+            InputRate = SdlGpuVertexInputRate.Instance,
+        };
+    }
+
+    private static bool KeepsDepth(in PipelineSettings settings)
+    {
+        return settings.DepthFormat != SdlGpuTextureFormat.Invalid;
+    }
+
     private static SdlGpuVertexAttribute Attribute<TBuffer>(
         uint location, string fieldName, SdlGpuVertexElementFormat format)
         where TBuffer : unmanaged
@@ -138,28 +203,38 @@ internal static unsafe class PipelineFactory
     }
 
     /// <summary>Everything is hidden by solid things in front of it, but only solid things hide others.</summary>
-    private static SdlGpuDepthStencilState CreateDepthState(bool isSeeThrough)
+    private static SdlGpuDepthStencilState CreateDepthState(in PipelineSettings settings)
     {
+        bool ignoresDepth = settings.IsBehindEverything || !KeepsDepth(settings);
+
         return new SdlGpuDepthStencilState
         {
             // Nearer things have a larger depth. CameraPose explains why.
             CompareOperation = SdlGpuCompareOperation.GreaterOrEqual,
-            EnableDepthTest = 1,
-            EnableDepthWrite = (byte)(isSeeThrough ? 0 : 1),
+            EnableDepthTest = (byte)(ignoresDepth ? 0 : 1),
+            EnableDepthWrite = (byte)(settings.IsSeeThrough || ignoresDepth ? 0 : 1),
         };
     }
 
     /// <summary>Colors are already scaled by their alpha, so they are added to what is left of the picture behind.</summary>
-    private static SdlGpuColorTargetBlendState CreateSeeThroughBlending()
+    private static SdlGpuColorTargetBlendState CreateBlending(in PipelineSettings settings)
     {
+        if (!settings.IsSeeThrough && !settings.AddsUp)
+        {
+            return default;
+        }
+
+        // Light takes nothing away from the light that is there already.
+        SdlGpuBlendFactor whatIsLeft = settings.AddsUp ? SdlGpuBlendFactor.One : SdlGpuBlendFactor.OneMinusSourceAlpha;
+
         return new SdlGpuColorTargetBlendState
         {
             EnableBlend = 1,
             SourceColorFactor = SdlGpuBlendFactor.One,
-            DestinationColorFactor = SdlGpuBlendFactor.OneMinusSourceAlpha,
+            DestinationColorFactor = whatIsLeft,
             ColorOperation = SdlGpuBlendOperation.Add,
             SourceAlphaFactor = SdlGpuBlendFactor.One,
-            DestinationAlphaFactor = SdlGpuBlendFactor.OneMinusSourceAlpha,
+            DestinationAlphaFactor = whatIsLeft,
             AlphaOperation = SdlGpuBlendOperation.Add,
         };
     }

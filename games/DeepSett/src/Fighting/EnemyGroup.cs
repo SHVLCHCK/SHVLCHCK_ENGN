@@ -1,5 +1,7 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
 
@@ -13,7 +15,8 @@ internal sealed class EnemyGroup
 
     /// <param name="rules">How they behave.</param>
     /// <param name="surroundings">Where they are.</param>
-    public EnemyGroup(EnemyRules rules, EnemySurroundings surroundings)
+    /// <param name="beatenHomes">The tiles of those who were beaten before, and are not there.</param>
+    public EnemyGroup(EnemyRules rules, EnemySurroundings surroundings, IReadOnlySet<(int Column, int Row)> beatenHomes)
     {
         this.rules = rules;
         this.surroundings = surroundings;
@@ -23,9 +26,15 @@ internal sealed class EnemyGroup
         WayFinder boarWay = new(surroundings.Area.Map, rules.Boar.Common.Walk.Box);
         WayFinder toadWay = new(surroundings.Area.Map, rules.Toad.Common.Walk.Box);
 
-        foreach ((EnemyKind kind, (int Column, int Row) tile) in surroundings.Area.Enemies)
+        // Everybody keeps the same number, whoever else is there.
+        foreach ((int index, (EnemyKind kind, (int Column, int Row) tile)) in surroundings.Area.Enemies.Index())
         {
-            int number = enemies.Count + 1;
+            if (beatenHomes.Contains(tile))
+            {
+                continue;
+            }
+
+            int number = index + 1;
             enemies.Add(kind switch
             {
                 EnemyKind.Rat => new Rat(number, tile, rules.Rat, ratWay, surroundings),
@@ -53,6 +62,22 @@ internal sealed class EnemyGroup
 
             return false;
         }
+    }
+
+    /// <summary>Lets all of them find their ways again, after something that was in the way is gone.</summary>
+    public void CountWaysAgain()
+    {
+        for (int index = 0; index < enemies.Count; index++)
+        {
+            enemies[index].CountWaysAgain();
+        }
+    }
+
+    /// <summary>Lists the tiles where the beaten ones lived, also those who were beaten before.</summary>
+    public IReadOnlySet<(int Column, int Row)> ListBeatenHomes()
+    {
+        HashSet<int> numbersLeft = [.. enemies.Where(enemy => enemy.State != EnemyState.Beaten).Select(enemy => enemy.Number)];
+        return surroundings.Area.Enemies.Index().Where(home => !numbersLeft.Contains(home.Index + 1)).Select(home => home.Item.Tile).ToHashSet();
     }
 
     /// <summary>Lets all of them live for one step.</summary>
@@ -143,6 +168,6 @@ internal sealed class EnemyGroup
 
         // Two in the same place go to different sides, because their numbers are different.
         Vector2 toOneSide = new(enemy.Number % 2 == 0 ? 1f : -1f, 0f);
-        enemy.Walker.MakeRoom(Ground.GetDirection(enemy.Box.Middle - other.Middle, otherwise: toOneSide) * mostTiles);
+        enemy.Walker.MoveAside(Ground.GetDirection(enemy.Box.Middle - other.Middle, otherwise: toOneSide) * mostTiles);
     }
 }

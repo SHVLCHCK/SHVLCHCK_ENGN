@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <ProjectReference Include="../Shvlchck.Physics/Shvlchck.Physics.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.Cars.Tests" />
+  </ItemGroup>
+
+</Project>

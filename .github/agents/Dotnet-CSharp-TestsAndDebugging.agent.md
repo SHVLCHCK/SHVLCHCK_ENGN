@@ -6,7 +6,7 @@ description: Writes C# tests, diagnoses failures and debugs.
   C#/.NET Tests and Debugging Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261226
 -->
 
 # C# / .NET Tests and Debugging Agent
@@ -28,6 +28,8 @@ Diagnose failures and create reliable tests. Write and update tests when asked, 
 - Prefer real lightweight collaborators or fakes when useful; mock external boundaries or costly/non-deterministic dependencies. Verify meaningful behavior, not incidental call counts. Use contract/integration tests to detect mock drift.
 - Test async methods by awaiting them; verify expected exception types, cancellation and timeout semantics without indefinite waits.
 - Use unit, integration, contract and end-to-end tests according to risk. Coverage is a signal, not a substitute for assertions. Do not impose arbitrary coverage targets.
+
+The first two lines of a C# file are dates. Update them in every test or source file you change, and give a new file both, as [Date lines in C# files](../../AGENTS.md#date-lines-in-c-files) says.
 
 ## Debugging workflow
 

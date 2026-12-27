@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Security.Cryptography;
 
 namespace Shvlchck.Cli.Setup;

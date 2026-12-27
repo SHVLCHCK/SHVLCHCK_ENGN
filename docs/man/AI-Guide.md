@@ -8,6 +8,18 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work. If something is missing, say so.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
+**Find your place again**
+
+| When you need to | Read |
+|---|---|
+| Start a project | [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
+| Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
+| Put something on screen | [Draw](#draw) · [Input](#input) · [Menus](#menus) · [Sound](#sound) |
+| Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
+| Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
+| Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
+| Give the game to players | [Export](#export) · [Before you give it to players](Exporting.md#before-you-give-it-to-players) |
+
 ## Where the game is
 
 A game is in one of two places, and works the same in both:
@@ -286,7 +298,7 @@ internal sealed class AimGame(GameStart start) : Game
 }
 ```
 
-- The `Position` of a text is the **top** of its first line, and `Alignment` says what X is. `\n` starts a new line, and so does `WrapWidth`. `Measure()` gives the size.
+- The `Position` of a text is the **top** of its first line, and `Alignment` says what X is. `\n` starts a new line, and so does `WrapWidth`. `Measure()` gives the size, and `SplitIntoLines()` the lines as they are drawn, to show a long text a few lines at a time.
 - The font of a new game has the characters of a US keyboard, without accented letters. Any other character is an error. `font.CanDraw(text)` finds out.
 - The player can make the window larger. Work with `frame.ScreenSize`, never with fixed pixel sizes.
 - The width of the world changes with the shape of the window. To keep a whole field visible in every window, set `ViewHeight` to the height of the field and `MinimumViewWidth` to its width. In a narrow window the camera then shows more height. Without `MinimumViewWidth`, the sides are cut off there.
@@ -381,6 +393,151 @@ frame.UseLight(sun);
 - Shadows are drawn around the `Target` of the camera. `ShadowDistance` says how far, in units, and is twice the height of the view when you leave it out. Farther shadows are less sharp.
 - Shadows show how high something is. A shadow needs ground below it: over a gap there is none to see.
 - Sprites and texts are never lit, and see-through models throw no shadow.
+
+### Sky and haze
+
+A sky changes its color from the horizon to the top, and a haze takes the color from what is far away. Together they give a 3D world its distance:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ValleyGame.cs -->
+```csharp
+private readonly Sky sky = new()
+{
+    TopColor = new Color(0.3f, 0.55f, 0.85f),
+    HorizonColor = new Color(0.8f, 0.88f, 0.92f),
+    GroundColor = new Color(0.55f, 0.65f, 0.5f),
+};
+
+// 40 units behind the first 10, half of every color is gone.
+private readonly Haze haze = new() { StartDistance = 10f, HalfDistance = 40f };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ValleyGame.cs -->
+```csharp
+frame.UseSky(sky);
+frame.UseHaze(haze);
+```
+
+- Both need a camera with `CameraView.Perspective`. There is one of each in a picture, for all layers, and the last one given counts.
+- The sky takes the place of the color from `Clear`. It is only colors. For clouds, draw models of your own.
+- The haze has the color of the sky's horizon, so far things fade into the sky. Set `Color` for another one, such as brown for dust.
+- `MostHaze` below 1 keeps mountains visible, however far away they are.
+- `HasHaze = false` on a `MeshInstance` takes it out of the haze, such as a cloud or the sun.
+- The haze changes models, sprites and texts of the world, but nothing on the screen. A game that uses neither looks exactly as it would without them.
+
+### Night, lamps and glow
+
+`WorldEffects` changes the light of the whole world. Make it once, change it in `Update`, and give it to every picture:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NightGame.cs -->
+```csharp
+// Everything above layer 5 keeps its colors, such as hearts above people.
+private readonly WorldEffects effects = new() { LightColor = Night, DarkCorners = 0.3f, LastLayer = 5 };
+
+// A quarter of the light comes and goes, up to 3 times in one second.
+private readonly LampFlicker flame = new(amount: 0.25f, changesPerSecond: 3f);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NightGame.cs -->
+```csharp
+frame.UseCamera(camera);
+frame.UseEffects(effects);
+
+// The night makes the grass dark, except around the lantern.
+frame.Draw(new Sprite(white!) { Size = new Vector2(30f, 20f), Tint = new Color(0.4f, 0.6f, 0.3f) });
+
+// The lantern shines by itself with a halo, and its lamp lights what is around it.
+Color yellow = new(1f, 0.85f, 0.45f);
+frame.Draw(new Sprite(white!) { Size = new Vector2(0.4f, 0.6f), Layer = 1, Tint = yellow, Glow = new Glow(1f, Halo: 1f) });
+frame.Draw(new Lamp(Reach: 4f)
+{
+    Color = yellow,
+    Strength = 0.9f * flame.GetBrightness(seconds, lampNumber: 1),
+});
+```
+
+- **`LightColor`** is the light where no lamp shines. White changes nothing, and a dark blue is a night.
+- **A `Lamp`** lights only what is already there. Draw the lantern itself as a sprite. Lamps add up, shine through walls, and need `UseEffects` in the same picture and a camera with `CameraView.Flat`.
+- **`Glow`** of a `Sprite` or `Text` keeps its own brightness in the dark. With `Halo` it also gets a soft shine around it. Something in front covers it.
+- **`Mood`** changes all colors: a tint, how colorful, how much contrast. `ColorMood.Blend` goes from one to another. `DarkCorners` and `Flash` do what their names say.
+- **`LastLayer`** is the highest layer that is changed. Whatever is above it, and everything from `DrawOnScreen`, keeps its colors.
+- **Never flash more than three times in one second,** and let players turn flashes and flickering off. `LampFlicker` stays below that limit by itself.
+- Only sprites, models and texts of the world are changed. Everything but lamps also works with `CameraView.Perspective`. A game that uses none of this looks exactly as it would without it.
+
+### Particles and shaking
+
+`Shvlchck.Particles` lets many little pictures fly: dust, sparks, smoke, leaves or fireflies. It works in 2D and 3D, and needs a line in the `.csproj` file:
+
+<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
+```
+
+A burst begins all at once, and a stream goes on:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SparksGame.cs -->
+```csharp
+// Little pictures of one kind that begin together. In a real game, this is in a data file.
+private static readonly ParticleBurst Sparks = new()
+{
+    Color = new Color(1f, 0.9f, 0.6f),
+    EndColor = new Color(1f, 0.4f, 0.1f),
+    Count = 30,
+    Size = 0.12f,
+    Seconds = 0.6f,
+    Spread = 0.1f,
+    Speed = 4f,
+    UpwardSpeed = 5f,
+    Gravity = 15f,
+    Fade = ParticleFade.Late,
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SparksGame.cs -->
+```csharp
+// There are never more than 500 at once. When it is full, new ones are left out.
+private readonly ParticleMaker maker = new(new ParticleCloud(mostAtOnce: 500, ParticleView.Flat));
+private readonly ViewShake shake = new();
+```
+
+Move everything in `Update`, and begin a burst or a shake when something happens:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SparksGame.cs -->
+```csharp
+float seconds = time.StepSeconds;
+maker.Cloud.Step(seconds);
+shake.Step(seconds);
+maker.AddStream(Smoke, Anvil, seconds);
+secondsUntilBlow -= seconds;
+
+if (secondsUntilBlow <= 0.0)
+{
+    secondsUntilBlow += SecondsBetweenBlows;
+    maker.AddBurst(Sparks, Anvil);
+
+    if (!IsCalm)
+    {
+        shake.Begin(strength: 0.2f, seconds: 0.4f);
+    }
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SparksGame.cs -->
+```csharp
+frame.UseCamera(camera);
+frame.ShakeView(shake.GetOffset(frame.Blend));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SparksGame.cs -->
+```csharp
+maker.Cloud.Draw(frame, white!, frame.Blend, layer: 1);
+```
+
+- **Put bursts and streams into a data file.** `ParticleBurst` and `ParticleStream` describe themselves for the schema. `games/TurnedEarth/src/data/effects.json` is an example.
+- **`ParticleView`** is `Flat` for a game seen from the side, `FromAbove` for one seen from above, where a particle has a place on the ground and a height, and `Space` for 3D. `ParticleCloud.GetPlace` makes a place from the ground and a height.
+- **They have random numbers of their own,** so a recorded game plays the same with and without them. Never let a rule depend on them.
+- **`ShakeView` comes after `UseCamera`.** It moves only the picture. The camera stays, so the mouse still finds the right place, and `DrawOnScreen` stands still. The strength is in units of the world.
+- **Let players turn shaking off,** as `IsCalm` does here.
+- To sort particles with people and trees, do not call `Draw` of the cloud. Take each one with `CreateSprite`, as `games/TurnedEarth/src/Drawing/BattlePicture.cs` does.
 
 ### Smooth edges
 
@@ -523,6 +680,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - `input.WasPressed("jump")` is true only in the first step of a press of an action named `jump`. Use it for jumping and shooting.
 - `input.IsDown("jump")` is true in every step while it is held.
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
+- A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
 
@@ -753,6 +911,60 @@ internal sealed class MenuGame : Game
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
 - In a script, use `press menu-down` and `press menu-select`.
 
+### A list that scrolls
+
+A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. For the mouse, `FindLine` says which line is at a place in the picture, and `Select` selects it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/bag-game/bag.json -->
+```json
+  "list": {
+    "visibleLines": 4,
+    "rowHeight": 60,
+    "rowMargin": 16,
+    "text": { "lineHeight": 44, "color": "#c9d1e6" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#4a5f99",
+    "barWidth": 12,
+    "barColor": "#2a3248",
+    "barThumbColor": "#ffd257"
+  }
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BagGame.cs -->
+```csharp
+list = new ScrollingList(style.VisibleLines, things.Count);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BagGame.cs -->
+```csharp
+painter = new ScrollingListPainter(style, Font.Load(data, "fonts/plain.json", devices.Graphics), devices.Graphics);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BagGame.cs -->
+```csharp
+if (menuInput.IsUpPressed || menuInput.IsDownPressed)
+{
+    list.MoveBy(menuInput.IsDownPressed ? 1 : -1);
+}
+else if (menuInput.IsSelectPressed && list.Count > 0)
+{
+    things.RemoveAt(list.Selected);
+    list.SetCount(things.Count);
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BagGame.cs -->
+```csharp
+// All sizes are for a picture of 1280 by 720, which fits itself into every window.
+DesignFit fit = DesignFit.Create(designWidth: 1280f, designHeight: 720f, frame.ScreenSize);
+painter!.Draw(frame, list, fit, place: new Vector2(340f, 200f), width: 600f, getName: line => things[line]);
+```
+
+- Call `SetCount` whenever a line is added or removed. Otherwise `getName` is asked for a line that is gone.
+- Give `Draw` a `getValue` for a second text at the right end, such as how many there are.
+- `DesignFit` is what menus use too: it fits a picture of a size that you choose into every window. Use it for every screen of your own. `ToScreen` gives the pixel of a place, `FromScreen` the place of a pixel, and `Scale` the size of one unit.
+- The list has no panel behind it. For the mouse, `FindLine` says which line is below it, and `Select` selects that one.
+
 ## 2D levels
 
 Three parts help a game with levels that are larger than the window. Use only what you need:
@@ -854,6 +1066,39 @@ for (int column = visible.FirstColumn; column <= visible.LastColumn; column++)
 }
 ```
 
+### Ground that fits together
+
+Water, roads and fields look best with edges that follow their shape. `GroundLayout` in `Shvlchck.TileMaps` finds them for any map, also one without a `TileMap`. The game says which ground lies on each tile:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PondGround.cs -->
+```csharp
+// Null is the grass, which lies below everything and needs no edges.
+public string? GetGround(int column, int row)
+{
+    return isWater[column, row] ? "water" : null;
+}
+
+public bool IsWall(int column, int row)
+{
+    return false;
+}
+```
+
+Draw every tile in four quarters, one for each of `TileQuarter.All`. A picture of a ground needs only five tiles beside each other, in the order of `QuarterCase`: inside, an edge above and below, an edge at the sides, a tile alone, and one with only its corners cut out:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/PondGround.cs -->
+```csharp
+// The picture has the five cases beside each other. Each is a whole tile, so every quarter finds its own part in it.
+int pattern = (int)layout.FindCaseOfGround("water", column, row, quarter);
+int x = (pattern * 2 * QuarterPixels) + (quarter.IsRight ? QuarterPixels : 0);
+int y = quarter.IsUpper ? 0 : QuarterPixels;
+return new PixelRegion(x, y, QuarterPixels, QuarterPixels);
+```
+
+- It looks at the tiles anew each time, so ground that changes while the game runs has the right edges at once.
+- A ground goes on below walls and past the edge of the map. `FindCaseOfWall` does the same for the upper side of walls.
+- It draws nothing. `GroundPainter` in `games/DeepSett/src/Drawing` and in `games/TurnedEarth/src/Drawing` show how to.
+
 ### A character that walks on it
 
 `TileBox` is a box that moves through the map. Say how far it goes in this step, and it stops at walls, walks up and down slopes and stands on ledges. **It has no speed and no gravity.** Those are yours, so that each game can feel its own way:
@@ -881,35 +1126,7 @@ if (!isFree)
 - After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
 - `games/Spadework/src/Platforming` has a character with everything that good jumps need, such as jumping a moment too late.
 
-Seen from above, nothing falls. Close the map on all sides, and move in both directions:
-
-<!-- from tests/Shvlchck.Samples.Tests/Guide/TopDownWalk.cs -->
-```csharp
-// Seen from above, the map needs a wall on all four sides.
-map.IsSolidAboveAndBelow = true;
-
-// The box is only around the feet, so the head can cover the wall behind.
-Walker = new TileBox(map, width: 0.6f, height: 0.4f, start);
-```
-
-<!-- from tests/Shvlchck.Samples.Tests/Guide/TopDownWalk.cs -->
-```csharp
-// Each direction on its own, so that somebody who walks against a wall at an angle goes on along it.
-Walker.MoveSideways(way.X, staysOnGround: false);
-
-if (way.Y > 0f)
-{
-    Walker.MoveUp(way.Y);
-}
-else
-{
-    Walker.MoveDown(-way.Y);
-}
-```
-
-Slopes and ledges are for the view from the side. Do not use them in such a map.
-
-Make `way` no longer than the speed allows, or walking diagonally is faster than walking straight: when its length is more than 1 before it is multiplied by the speed, divide it by its length. Draw things in the order of the lower edges of their boxes, the highest place first, so that whoever stands lower on the screen covers what is behind. `games/DeepSett` does both, and helps the player around corners.
+Slopes and ledges are for the view from the side. For a map that is seen from above, there is a [`Walker`](#walk-in-every-direction).
 
 ### An animation
 
@@ -1027,7 +1244,7 @@ background.Draw(frame, view, layer: -1);
 - `JumpTo` looks at another place right away, such as after a fall.
 - Seen from above, leave `isOnGround` out. The view then follows up and down as it does to the sides. Looking ahead works only to the sides, so set its `distance` to 0.
 
-### What these parts cannot do
+### What the parts for levels cannot do
 
 - Boxes do not notice each other. Compare their places yourself, such as for an enemy that touches the player.
 - There are no walls between two tiles, no ceilings with a slope, and no tiles that turn or have another size.
@@ -1035,9 +1252,596 @@ background.Draw(frame, view, layer: -1);
 - All frames of an animation sheet have the same size and are in one picture.
 - Backgrounds repeat only to the sides. Above them is the color that `frame.Clear` was given, so give it `Air`.
 
+## Games seen from above
+
+Four parts help a game in which somebody walks around, talks to people and goes from one area to the next, such as a role-playing game. They do not know each other, so use only what you need:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.TopDown` | Walks in every direction through a [tile map](#a-level-from-text), and finds the way around walls |
+| `Shvlchck.Travel` | Goes from one area to another, while the picture fades out and in |
+| `Shvlchck.Conversations` | Shows what people say, letter by letter, with answers to choose from |
+| `Shvlchck.SavedGames` | Keeps saved games in slots |
+
+Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchck.TileMaps`, and a menu needs `Shvlchck.Menus`:
+
+<!-- from games/DeepSett/src/DeepSett.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
+```
+
+<!-- from games/DeepSett/src/DeepSett.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
+```
+
+The next examples are parts of one small game. Its code is in the files that begin with `Village` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `village-game` there. `games/DeepSett` is a large one.
+
+### Walk in every direction
+
+Seen from above, nothing falls. Close the map on all sides, and use only the shapes `empty` and `solid` in it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageArea.cs -->
+```csharp
+// Seen from above, the map needs a wall on all four sides.
+Map = TileMap.Load(data, fileName, File.Map);
+Map.IsSolidAboveAndBelow = true;
+```
+
+How somebody walks is a `WalkSettings`, which can be a part of a data file of yours:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/village-game/village.json -->
+```json
+  "walk": {
+    "box": { "tilesWide": 0.6, "tilesHigh": 0.4 },
+    "tilesPerSecond": 5,
+    "slowShare": 0.4,
+    "secondsToFullSpeed": 0.1,
+    "secondsToStop": 0.07,
+    "secondsToTurn": 0.05,
+    "cornerHelp": { "tilesAside": 0.35, "mostLean": 0.3 },
+    "leanToTurn": 1.2
+  },
+```
+
+A `Walker` speeds up, stops, slides along walls and gets around a corner that is only just in the way. Tell it in each step where the player steers:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+Vector2 steering = new(
+    input.GetStrength("move-right") - input.GetStrength("move-left"),
+    input.GetStrength("move-up") - input.GetStrength("move-down"));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageVisit.cs -->
+```csharp
+Walker.Step(steering, isSlow);
+```
+
+- `Feet` is the middle of the lower side of the box. The box is only around the feet, so the head can cover the wall behind.
+- For smooth drawing, use `Vector2.Lerp(walker.PreviousFeet, walker.Feet, frame.Blend)`. Draw everything in the order of its feet, the highest first, so that whoever is lower in the picture stands in front.
+- `Step` is for a player, `StepTo` for somebody who goes to a place by themselves, `StepWithoutTurning` for somebody who is busy, and `Glide` for a jump or a push. Call exactly one of them in each step, and `Step(Vector2.Zero)` for somebody who stands.
+- `Facing` is one of four sides, and `Velocity` has the exact direction. `WantedVelocity` says earlier whether somebody walks or stands.
+- A walker belongs to one map. To put somebody somewhere else, create another one there. `IsFree` is false when that place is inside a wall.
+- Walkers do not notice each other. Compare their places yourself, and call `MoveAside` for one that is too close.
+
+### Find the way around walls
+
+A `WayFinder` leads any number of walkers with the same box to one goal. This dog follows her:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageVisit.cs -->
+```csharp
+// The goal is the middle of her box, because her feet can be on the edge between two tiles.
+wayToHer.SetGoal(Walker.Feet + new Vector2(0f, boxHeight / 2f));
+bool isNear = Vector2.Distance(Dog.Feet, Walker.Feet) < DogDistance;
+
+if (!isNear && wayToHer.FindNextFeet(Dog.Feet) is Vector2 next)
+{
+    Dog.StepTo(next);
+}
+else
+{
+    // Without this step the dog would tremble in the picture, because its previous place would stay behind.
+    Dog.Step(Vector2.Zero);
+}
+```
+
+- `FindNextFeet` gives a place that can be reached in a straight line, or null when no way leads to the goal. `CountTilesLeft` says how far it is.
+- Give it the goal in every step when the goal moves. That costs little while the goal stays in the same tile.
+- After `SetShape` of the map, such as for a door that opens, call `UpdateAfterMapChange`.
+- It knows only walls, so it does not lead around other walkers. The box must be smaller than a tile.
+
+### Go from one area to another
+
+Each area is a file with a tile map. An exit has the mark of its tiles. It says to which file it leads, and at which mark somebody arrives there:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/village-game/areas/village.json -->
+```json
+  "exits": {
+    "road": { "leadsTo": "areas/meadow.json", "place": "from-village" }
+  },
+```
+
+In the C# record of the file, this is an `IReadOnlyDictionary<string, AreaExit>`. An `ExitWatcher` notices when somebody goes into an exit. Make a new one with the mark of the tile where somebody arrives, and give it the mark of the tile below the feet in each step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageVisit.cs -->
+```csharp
+exits = new ExitWatcher(area.File.Exits, area.GetMark(feet));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageVisit.cs -->
+```csharp
+return exits.Step(Area.GetMark(Walker.Feet));
+```
+
+When it returns an exit, begin an `AreaJourney`. It counts the steps while the picture is covered. Let nothing else move meanwhile:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+private void StepJourney(AreaJourney current)
+{
+    current.Step();
+
+    if (current.IsTimeToChangeArea)
+    {
+        visit = Arrive(current.Exit.LeadsTo, current.Exit.Place);
+    }
+
+    if (current.IsOver)
+    {
+        journey = null;
+    }
+}
+```
+
+Your game draws the cover, with the color of the `FadeSettings`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+frame.DrawOnScreen(new Sprite(square!)
+{
+    Position = new Vector3(size / 2f, 0f),
+    Size = size,
+    Tint = village.Fade.Color with { Alpha = journey.Cover },
+});
+```
+
+Let the game look for exits that lead nowhere when it starts. The message has all of them with their lines:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+ExitCheck.ThrowIfWrong(data, areas.Values.Select(area => area.Links));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageArea.cs -->
+```csharp
+public AreaLinks Links => new(FileName, File.Exits, [.. Map.Marks.Select(mark => mark.Name)]);
+```
+
+### Talk to people
+
+What somebody can say is a file of its own. This is the baker's:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/village-game/conversations/baker.json -->
+```json
+{
+  "$schema": "../../../../../schemas/conversation.schema.json",
+  "formatVersion": 1,
+  "beginnings": [
+    { "needs": ["has-bread"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "lines": [
+        { "who": "Baker", "says": "Good morning! The bread is still warm. Would you like some?" }
+      ],
+      "choices": [
+        { "text": "Yes, please.", "goTo": "bread" },
+        { "text": "Not today.", "goTo": "end" }
+      ]
+    },
+    "bread": {
+      "sets": ["has-bread"],
+      "lines": [{ "who": "Baker", "says": "Here you are. Do not let the dog have it." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [{ "who": "Baker", "says": "How was the bread?" }],
+      "goTo": "end"
+    }
+  }
+}
+```
+
+- A **fact** is a name that is either set or not, such as `has-bread`. A part can set facts with `sets`. A beginning or a choice is only there when all facts in `needs` are set, and none in `unless`.
+- The first beginning that is open counts. The last one has no `needs` and no `unless`, so there always is one.
+- `goTo` names the next part, or `end`. A part has either `goTo` or up to three `choices`. The code must do everything else, such as putting the bread into a bag: look for the fact when the conversation is over.
+- The `$schema` line lets an editor and **check** find mistakes. The game finds the rest when it starts.
+
+Read all files at once. This finds answers that lead nowhere, conversations that never end, facts that nothing sets, and words that do not fit or that the font does not have. Facts that your code sets go into `otherFacts`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+conversations = ConversationFile.LoadAll(data, [BakerFile], village.Talk);
+```
+
+A `Conversation` follows a file, and a `ConversationBox` shows it. The facts can be anywhere, such as in the memory of a [saved game](#save-the-game):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+Conversation conversation = new(conversations[BakerFile], memory.HasFact, memory.AddFact);
+talk = new ConversationBox(conversation, village.Talk, measuringFont, stepsPerSecond);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+private void StepTalk(ConversationBox box, InputState input)
+{
+    box.Step(new ConversationInput(input.WasPressed("use"), input.WasPressed("move-up"), input.WasPressed("move-down")));
+
+    if (box.IsOver)
+    {
+        talk = null;
+    }
+}
+```
+
+Make the font and the painter in `Load`, and draw the box last:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+talkPainter = new ConversationPainter(
+    village.Talk, Font.Load(data, village.Talk.Font, devices.Graphics), devices.Graphics);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+talkPainter!.Draw(frame, talk);
+```
+
+- The box needs a font in the constructor of the game, to know where lines end. `Font.Load(data, style.Font, graphics: null)` gives one that can only measure.
+- The look of the box is a `ConversationStyle` in a data file. Copy the one in `village-game/village.json`.
+- For the mouse, give `ConversationInput` also `IsClickPressed`, `HasMouseMoved`, `Pointer` and `ScreenSize`. Then a click goes on, and moving and clicking choose an answer.
+- `HasNewWords` is true in steps in which the speaker could be heard. `ReportState` adds what is said to the state report.
+
+### Save the game
+
+A `GameMemory` holds what a game must not forget: facts, whole numbers, and the tiles where something changed. `SaveSlots` writes it to the player's files, with the place where the player stood:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+slots = new SaveSlots(start.PlayerFiles, count: 1);
+SavedGame? saved = slots.GetGame(0);
+memory = saved is null ? new GameMemory() : new GameMemory(saved);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VillageGame.cs -->
+```csharp
+Vector2 feet = visit.Walker.Feet;
+SavedPlace place = new(
+    visit.Area.File.Name, visit.Area.FileName, feet.X, feet.Y, Direction: visit.Walker.Facing.ToString());
+slots.Save(0, memory, place);
+```
+
+- The first slot is 0. `Newest` is the one that was saved last, and `FirstEmpty` one without a file. `GetState` says whether a slot is empty, used or unreadable.
+- `memory.SetNumber("coins", 12)` keeps a number, and `memory.SetTiles(areaFile, "dug", tiles)` keeps the tiles where something was dug. Only what is in the memory is saved.
+- A damaged file or a full disk never stops the game. `Problem` says what went wrong, and `MenuPainter.DrawProblem` shows it.
+- The next version of your game reads old saved games too, but an area can be gone or have a wall somewhere else. Look whether `Walker.IsFree` is true, and let the player begin at a safe place otherwise.
+- To show the slots in a menu, make its lines in code with `menus.Title with { Items = [...] }`.
+
+### What the parts for games seen from above cannot do
+
+- Walkers have a box, and no other shape. There is no jumping over a gap, no floor above another one, and no ground that slows somebody down.
+- A way finder has one goal, and every tile takes equally long. It does not avoid water, enemies or other walkers.
+- `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
+- Conversations have no pictures of faces, no voices, no words in another color and no numbers in a text. The box is at the lower edge.
+- A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
+- What somebody carries, quests, fights and enemies are not in the engine. `games/DeepSett` has them in its own folders.
+
+## Games with turns on a grid
+
+Two parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A third one is a tool for you and is not in the game. They do not know each other, so use only what you need:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.Grids` | Finds every tile within reach and what can be seen, lets the player point at a tile, and moves the view over a map |
+| `Shvlchck.TurnPlanning` | A computer opponent for any game with turns, also one without a grid |
+| `tools/Shvlchck.Measuring` | Plays a game many times on several cores, and says how sure the result is |
+
+The first two each need a line in the `.csproj` file of the game:
+
+<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
+```
+
+<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+```
+
+A tile is a `GridPlace` with a column and a row. Row 0 is the lowest one. The library has no map: yours can be a [tile map](#a-level-from-text), an array or a drawing made of text. The examples about tiles are parts of one small game, in the files that begin with `Steps` in `tests/Shvlchck.Samples.Tests/Guide`.
+
+### Find everything within reach
+
+Your game says what each tile costs. Write it as a `readonly struct`, which is faster:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsMap.cs -->
+```csharp
+internal readonly struct StepsGround(StepsMap map) : IGridGround
+{
+    public int GetSteps(GridPlace tile)
+    {
+        return map[tile] switch
+        {
+            '#' => GridWays.Closed,
+            'm' => 2,
+            _ => 1,
+        };
+    }
+
+    public bool EndsWay(GridPlace tile)
+    {
+        return false;
+    }
+}
+```
+
+`GridWays` then finds every tile that somebody can reach with their steps. Make it once and use it again:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+ways.Find(new StepsGround(map), walker, file.StepsInTurn);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+if (pointer.Tile is GridPlace tile && ways.IsReached(tile))
+{
+    ways.CopyWay(tile, way);
+}
+```
+
+- `Reached` has all tiles within reach, `GetSteps` says what the way to one of them costs, and `CopyWay` gives the tiles of that way without the first one.
+- Ways go left, right, up and down, and never slanting.
+- `EndsWay` is true for a tile that somebody can enter but not leave in the same turn, such as one beside an enemy.
+- Somebody who stands on several tiles is a `GridArea`, a square. `Find` takes one too, and gives the tiles that its lower left corner can reach.
+- A tile where a friend stands can be passed but not chosen: let `GetSteps` give its steps, and check it yourself before the player may go there.
+
+**`GridWays` or `WayFinder`?** Use `GridWays` when somebody goes from tile to tile, tiles take a different number of steps, or you need everything within reach. Use the [`WayFinder`](#find-the-way-around-walls) when somebody walks freely through a tile map and only needs to know where to put their feet next, above all when many of them have the same goal.
+
+### See from a tile
+
+What hides is a struct of your game as well:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsMap.cs -->
+```csharp
+internal readonly struct StepsCover(StepsMap map) : IGridCover
+{
+    public bool Contains(GridPlace tile)
+    {
+        return map.Contains(tile);
+    }
+
+    public bool Hides(GridPlace tile)
+    {
+        return map[tile] == '#';
+    }
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+Array.Clear(seen);
+GridSight.MarkSeen(new StepsCover(map), new GridArea(walker, 1), file.Sight, map.Columns, seen);
+```
+
+- `seen` is a `bool[]` with one place for each tile: the row times the number of columns, plus the column.
+- `MarkSeen` only adds. Call it once for each member of a side to get what the whole side sees.
+- A tile that hides is seen itself, but nothing behind it. `GridSight.MostDistance` is the farthest that anybody can see.
+- `GridLine.IsClear` says whether a straight line between two tiles is free, such as for a throw.
+
+### Point at a tile, and move the view
+
+A `GridPointer` is the tile that the player chooses with the mouse, the keys or a gamepad. A `MapCamera` is the view of a map that is larger than the window. Their settings can be parts of a data file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/steps-game/steps.json -->
+```json
+  "pointing": { "secondsBeforeRepeat": 0.3, "secondsBetweenRepeats": 0.1 },
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+pointer = new GridPointer(file.Pointing, map.Columns, map.Rows, walker);
+camera = new MapCamera(file.Camera, map.Columns, map.Rows, GetMiddle(walker));
+```
+
+Move both in each step, the pointer first:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+pointer.Step(
+    new GridPointerInput
+    {
+        StepsRight = (input.IsDown("move-right") ? 1 : 0) - (input.IsDown("move-left") ? 1 : 0),
+        StepsUp = (input.IsDown("move-up") ? 1 : 0) - (input.IsDown("move-down") ? 1 : 0),
+        MousePlace = input.MousePosition is Vector2 mouse ? camera.FindPlace(mouse, input.ScreenSize) : null,
+        IsMouseUsed = input.HasMouseMoved || input.WasPressed("menu-click"),
+    },
+    time.StepSeconds);
+camera.Step(
+    new MapCameraInput
+    {
+        Steering = new Vector2(
+            input.GetStrength("view-right") - input.GetStrength("view-left"),
+            input.GetStrength("view-up") - input.GetStrength("view-down")),
+        Mouse = pointer.IsLedByMouse ? input.MousePosition : null,
+        TileToShow = pointer.IsLedByMouse ? null : pointer.Tile,
+        ScreenSize = input.ScreenSize,
+    },
+    time.StepSeconds);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/StepsGame.cs -->
+```csharp
+frame.UseCamera(camera.GetCamera(frame.Blend, frame.ScreenSize));
+```
+
+- `Tile` is null while the mouse is outside the map. `IsLedByMouse` says whether the player used the mouse last. Show the way back to them in that form, such as "Click" or "Press Enter".
+- The view goes with the keys, and with a mouse at the edge of the window. `TileToShow` is a tile that it goes to by itself, such as the chosen one, or an enemy who does something.
+- It never shows more than `spaceAroundMap` beyond the map. A map that is smaller than the window is in the middle.
+
+### A computer opponent
+
+A `TurnPlanner` plays any game with two sides that take turns. It puts whole turns together, imagines the best answer of the other side to the most promising ones, and chooses the turn that is best after that answer. Your game tells it about itself through `ITurnGame`. This is a whole game, in which two people take coins from the ends of a row. The class `RowSituation` in the same file holds what changes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowGame.cs -->
+```csharp
+public void Copy(RowSituation from, RowSituation to)
+{
+    (to.First, to.Last, to.Turn, to.TakenInTurn) = (from.First, from.Last, from.Turn, from.TakenInTurn);
+    from.Points.CopyTo(to.Points, 0);
+}
+
+public int GetTurn(RowSituation situation)
+{
+    return situation.Turn;
+}
+
+public int GetSide(RowSituation situation)
+{
+    return situation.Turn % 2;
+}
+
+// It stays empty when no coin is left, so the planner knows that the game is over.
+public void ListMoves(RowSituation situation, bool isAnswer, List<RowEnd> moves)
+{
+    if (situation.First <= situation.Last)
+    {
+        moves.Add(RowEnd.Left);
+        moves.Add(RowEnd.Right);
+    }
+}
+
+public bool TryMove(RowSituation situation, RowEnd move)
+{
+    int coin = move == RowEnd.Left ? coins[situation.First++] : coins[situation.Last--];
+    situation.Points[GetSide(situation)] += coin;
+    situation.TakenInTurn++;
+
+    if (situation.TakenInTurn == coinsInTurn || situation.First > situation.Last)
+    {
+        situation.TakenInTurn = 0;
+        situation.Turn++;
+    }
+
+    return true;
+}
+
+public int Judge(RowSituation situation, int side)
+{
+    return situation.Points[side] - situation.Points[1 - side];
+}
+```
+
+`GetKey` gives equal situations the same number, so that the planner looks at each only once. Let it think a little in each step, so that the picture never stops:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowOpponent.cs -->
+```csharp
+private readonly TurnPlanner<RowSituation, RowEnd> planner = new(game);
+
+public void BeginTurn(RowSituation situation)
+{
+    planner.Begin(situation, settings, random);
+}
+
+/// <summary>Thinks for one step of the game.</summary>
+/// <returns>The moves of the turn, or null while it still thinks.</returns>
+public IReadOnlyList<RowEnd>? Step()
+{
+    planner.Step(situationsPerStep);
+    return planner.IsDone ? planner.ChosenPlan.Moves : null;
+}
+```
+
+- **It counts situations and not time.** So the same game and the same random numbers give the same turn on every computer. With a larger `situationsPerStep` it is done sooner, but each step takes longer.
+- `TurnPlannerSettings` make it better or worse, and can be a part of a data file. `PlansAnswered` of 0 is a player who never thinks about the answer. With a larger `AlmostEqual` it chooses by chance among turns that are nearly as good, so that it is not always the same.
+- Its strength is in `Judge`. Count what matters in your game, such as who is hurt, who stands safely and how near the goal is, with whole numbers.
+- `ListMoves` can leave out moves that are never useful, above all when `isAnswer` is true. Fewer moves mean that it sees more.
+- `Plans` has the turns that it compared, with a score and the answer that it expects. Show them with a development key when you do not understand what it does.
+- **It must not cheat.** When something is hidden, give `Begin` a situation that holds only what its side knows.
+
+### Measure whether a game is fair
+
+A few games by hand do not show whether the first player has an advantage, or whether a new number helps. Let the computer play against itself. Make a small console program beside the game that refers to `tools/Shvlchck.Measuring`. `games/TurnedEarth/balance` is a large one. The game itself never refers to it.
+
+The program needs one method that plays a whole game without a window. It gets what is compared and the number of the game, and everything in it must follow from the two, so that any game can be played again:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowMeasuring.cs -->
+```csharp
+private static int Play(RowContest contest, int number)
+{
+    RandomNumbers random = new(number);
+```
+
+A question has a goal, and a way to find the answer in the games:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowMeasuring.cs -->
+```csharp
+RowContest equal = new("equal", Careful, Careful);
+RowContest careful = new("careful", Careful, Greedy);
+Question<RowContest, int>[] questions =
+[
+    new("equal", "Two equal players win equally often", "45 to 55", new Goal(45, 55), [equal], games => MeasureWins(games[equal])),
+    new(
+        "careful",
+        "Whoever thinks about the answer wins",
+        "more than 50",
+        new Goal(50, null) { IsMoreThanLeast = true },
+        [careful],
+        games => MeasureWins(games[careful])),
+];
+
+Measurement<RowContest, int> measurement = new([equal, careful], gamesOfEach, Play, cores);
+MeasuredGames<RowContest, int> played = measurement.Finish();
+
+StringBuilder report = new();
+ReportText.AddQuestions(report, "Contest", questions, played);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RowMeasuring.cs -->
+```csharp
+private static MeasuredShare MeasureWins(IReadOnlyList<int> leads)
+{
+    int[] decided = [.. leads.Where(lead => lead != 0)];
+    return MeasuredShare.OfYesAndNo(decided.Count(lead => lead > 0), decided.Length);
+}
+```
+
+The report is a table in Markdown. It says for each question what came out, between which values the true one very likely is, and whether the goal was reached.
+
+- **"Close" means that more games are needed** before you can trust the answer, whether it says yes or no. Four times as many games make the range half as wide.
+- `MeasuredShare.OfYesAndNo` is for something that happens or not, `OfRatio` for two sums, such as how many blows were hits, and `OfAverage` for the average of a number, times 100, such as by how much one player does better than another in the same games.
+- `Begin()` plays a few games first and says how long all of them will take.
+- The number of cores never changes the result.
+- Change one number of the game at a time, and measure with the same game numbers before and after.
+
+### What the parts for games with turns cannot do
+
+- Tiles are squares. There are no hexagons, no slanting steps and no floors above each other. An area is always as wide as it is high.
+- `GridWays` looks at every tile within reach. For one far goal on a huge map it does more work than needed.
+- Nobody sees farther than 12 tiles, counted like steps, and a tile hides completely or not at all.
+- `MapCamera` does not zoom or turn. Buttons, marks on tiles, and people who move over the map are in your game.
+- The opponent is for two sides that take whole turns. It thinks one turn and one answer ahead, so it is good at games where position and numbers count, and weak in chess. It has no notion of chance or of what is hidden: it knows the situation that you give it as if it were all true.
+- The tool for measuring is only in the engine's repository. A game [in a folder of its own](#where-the-game-is) cannot refer to it.
+
 ## Physics
 
-The library `Shvlchck.Physics` moves balls. They roll, slide, bounce, spin and push each other on a ground of any shape. Only balls move freely: there are no falling boxes, no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
+The library `Shvlchck.Physics` moves balls and bodies. Balls roll, slide, bounce, spin and push each other on a ground of any shape. [Bodies](#a-body-and-a-look-along-a-line) are things that turn and are pushed at several points. [Cars](#cars-and-roads) are made with them. There are no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
 
 <!-- from games/MarbleRun/src/MarbleRun.csproj -->
 ```xml
@@ -1052,7 +1856,12 @@ The library `Shvlchck.Physics` moves balls. They roll, slide, bounce, spin and p
 | `SurfaceMaterial` | How a surface feels: `Friction`, `RollingResistance` and `Bounciness`. It can be a property of your data files |
 | `MovingSurface` | A surface that your game moves, such as a platform |
 | `Area` | An upright box that notices balls and pushes nothing, such as a finish |
-| `Contact` | A push that a ball got from something, for sounds and sparks |
+| `Contact` | A push that a ball or a body got from something, for sounds and sparks |
+| `Body` | A thing that turns and that your game pushes at any place, such as a sled. It touches surfaces that never move, and other bodies. For cars there is [a library](#cars-and-roads) |
+| `BodyShape` | The mass, the size, the balls and the bars of a body |
+| `BodyBall` | A ball that is a fixed part of a body. A body touches the ground and walls only with these |
+| `BodyBar` | A ball that was pulled along a line, such as the side of a car. Only other bodies touch it |
+| `LineHit` | What `PhysicsWorld.LookAlong` found on a line: the place, the distance, the way that the surface faces and its material |
 
 The next examples are parts of one small class. In a real game its numbers belong in a data file.
 
@@ -1189,12 +1998,415 @@ frame.Draw(new MeshInstance(ball!, stripes!)
 });
 ```
 
+### A body and a look along a line
+
+A `Body` does nothing by itself but fall, turn and slide along the ground. Everything else comes from your game. This crate floats, because each corner looks down for the ground and pushes the crate away from it. The car of `games/Roadworks` stands on its wheels in the same way.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HoverWorld.cs -->
+```csharp
+// Four balls stand for a flat crate that is 2.6 wide and long and 0.6 high.
+private static readonly BodyShape CrateShape = new()
+{
+    Mass = CrateMass,
+    Size = new Vector3(2.6f, 0.6f, 2.6f),
+    Balls = [.. Corners.Select(corner => new BodyBall(corner, Radius: 0.3f))],
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HoverWorld.cs -->
+```csharp
+private float GetPush(Vector3 corner)
+{
+    Vector3 down = -Crate.GetDirection(Vector3.UnitY);
+
+    if (world.LookAlong(corner, down, LookDistance) is not LineHit hit)
+    {
+        return 0f;
+    }
+
+    float closeness = 1f - (hit.Distance / LookDistance);
+    float fallingSpeed = -Crate.GetVelocityAt(corner).Y;
+    float push = CrateMass * ((closeness * SpringPush) + (fallingSpeed * SpringCalming));
+
+    // Without the maximum, a corner that moves away quickly would be pulled back.
+    return MathF.Max(push, 0f);
+}
+```
+
+The world makes its step after the pushes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HoverWorld.cs -->
+```csharp
+public void Step(float seconds)
+{
+    // First all corners look, and then all of them push. Otherwise the second one would already feel the push of the first.
+    for (int index = 0; index < Corners.Length; index++)
+    {
+        pushes[index] = GetPush(Crate.GetPlace(Corners[index]));
+    }
+
+    for (int index = 0; index < Corners.Length; index++)
+    {
+        Crate.Shove(Vector3.UnitY * pushes[index] * seconds, Crate.GetPlace(Corners[index]));
+    }
+
+    world.Step(seconds);
+}
+```
+
+- A body has its own axes: X to its right, Y up and Z to its back, so its front is `(0, 0, -1)`. `GetPlace` and `GetDirection` turn a place or a direction in the body into one in the world, and `GetVelocityAt` says how fast a place on the body moves.
+- `Shove` changes the speed at once. It is a mass times a speed: a shove of `Mass * 3` through the middle makes the body 3 units per second faster. For a force that lasts, shove in every step with the force times the seconds.
+- `GetMassAt` says how heavy the body is for a shove at a place. A shove of that mass times 2 makes this place 2 units per second faster, which is how a tire can stop a car from sliding sideways.
+- `Size` is the box that decides how hard the body is to turn. `Balls` are what touches the ground. A thing that is thinner than the gap between two balls can get in there, so let them overlap.
+- `Roughness` and `Springiness` of the shape multiply the friction and the bounciness of what the body touches.
+- `LookAlong` sees surfaces from their front only, also moving ones, and no balls, bodies or areas. It is fast: a car of `Shvlchck.Cars` looks four times in each small step, once for each wheel.
+- Computer drivers and other opponents use the same `Body` and the same pushes as the player. `games/Roadworks/src/Racing` has drivers that only steer and use the pedals.
+- With springs, several small steps of the world in one step of the game are calmer than one long one. Then keep the position from before the first of them for drawing, because `PreviousPosition` belongs to the last small step.
+
+### Bodies that push each other
+
+Bodies in the same world push each other when they touch, and a heavy one pushes harder. Nothing has to be turned on. Give each long side a `BodyBar`, so that two bodies slide along each other. Without bars they touch with their balls, which catch on each other:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BumpWorld.cs -->
+```csharp
+// Balls for the ground, and a bar along each side for other sleds.
+private static readonly BodyShape SledShape = new()
+{
+    Mass = 100f,
+    Size = new Vector3(1.8f, 0.6f, 3f),
+    Balls =
+    [
+        new BodyBall(new Vector3(-Side, 0f, -End), 0.3f), new BodyBall(new Vector3(Side, 0f, -End), 0.3f),
+        new BodyBall(new Vector3(-Side, 0f, End), 0.3f), new BodyBall(new Vector3(Side, 0f, End), 0.3f),
+    ],
+    Bars =
+    [
+        new BodyBar(new Vector3(-Side, 0f, -End), new Vector3(-Side, 0f, End), 0.3f),
+        new BodyBar(new Vector3(Side, 0f, -End), new Vector3(Side, 0f, End), 0.3f),
+        new BodyBar(new Vector3(-Side, 0f, -End), new Vector3(Side, 0f, -End), 0.3f),
+        new BodyBar(new Vector3(-Side, 0f, End), new Vector3(Side, 0f, End), 0.3f),
+    ],
+    Roughness = 0.1f,
+};
+```
+
+The world says how much bodies bounce off each other and how strongly they rub:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BumpWorld.cs -->
+```csharp
+private readonly PhysicsWorld world = new()
+{
+    Gravity = new Vector3(0f, -20f, 0f),
+    BodyBounciness = 0.3f,
+    BodyFriction = 0.2f,
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BumpWorld.cs -->
+```csharp
+// For the sound of a hit. The ground is in the list too, but it has no other body.
+public static float GetHardestHit(Body sled)
+{
+    float hardest = 0f;
+
+    foreach (Contact contact in sled.Contacts)
+    {
+        if (contact.OtherBody is not null)
+        {
+            hardest = MathF.Max(hardest, contact.Strength);
+        }
+    }
+
+    return hardest;
+}
+```
+
+- `Contacts` has only the pushes of the last step of the world. With several small steps in one step of the game, look after each of them, or you miss the short hits.
+- Bars inside each other at the start are pushed apart gently. Still, put bodies where there is room.
+- A look along a line does not see bodies. Your game knows where they are.
+
 ### What the physics cannot do
 
+- Bodies go through balls, through moving surfaces and through areas. They touch only surfaces that never move, and each other.
 - Nothing can be removed from a world. For a new level, make a new `PhysicsWorld`.
 - Platforms go through the ground and through each other, and balls never push them.
 - It is made for some dozens of balls. A big heap of them takes much time and never lies completely still.
-- It cannot tell what is at a place or along a line.
+- It cannot tell what is inside a space. It can only look [along a line](#a-body-and-a-look-along-a-line), and that finds only surfaces.
+
+## Cars and roads
+
+Three parts help a game in which somebody drives. They do not know each other, so use only what you need:
+
+| Part | What it does |
+|---|---|
+| `Shvlchck.Cars` | A car with four wheels, springs, gears, brakes and tires that can slide. It moves in a world of the [physics](#physics) |
+| `Shvlchck.ChaseCameras` | A camera that stays behind something that turns, such as a car, and never goes through a wall |
+| `Shvlchck.Roads` | Builds a road, the land beside it, walls and buildings from a few points, and says where on the road something is |
+
+Each needs a line in the `.csproj` file, and so does the physics:
+
+<!-- from games/Roadworks/src/Roadworks.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
+```
+
+<!-- from games/Roadworks/src/Roadworks.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
+```
+
+The next examples are parts of one small game with a road that goes around, a car of boxes and laps. Its code is in the files that begin with `Drive` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `drive-game` there. `games/Roadworks` is a large one.
+
+### A road from a few points
+
+A road is a line of points that goes around once and comes back to the first one. Between them it is straight, and each point is a corner. Its `radius` says how round it is, and without one it is as round as its neighbors allow. This is a `RoadPlan`, which can be the type of a property in your data file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/drive-game/drive.json -->
+```json
+"road": {
+  "surface": "asphalt",
+  "edgeSurface": "curb",
+  "groundSurface": "grass",
+  "points": [
+    { "name": "start", "x": 0, "z": 10, "height": 0, "width": 10 },
+    { "name": "hill", "x": 0, "z": -60, "height": 5, "width": 10 },
+    { "name": "far", "x": 90, "z": -90, "height": 5, "width": 10, "radius": 25 },
+    { "name": "home", "x": 90, "z": 60, "height": 0, "width": 12 },
+    { "name": "near", "x": 0, "z": 60, "height": 0, "width": 10 }
+  ],
+  "stretches": [{ "from": "hill", "to": "far", "leftWall": true }],
+  "hills": [{ "x": -70, "z": -60, "radius": 50, "height": 12 }],
+  "buildings": [
+    {
+      "height": 7,
+      "surface": "brick",
+      "outline": [{ "x": 30, "z": 0 }, { "x": 30, "z": -20 }, { "x": 55, "z": -20 }, { "x": 55, "z": 0 }]
+    }
+  ]
+}
+```
+
+`stretches` give a part of the road another surface or walls, `hills` raise the land beside it, and `buildings` stand on it. What a surface such as `grass` is, only your game knows. `RoadBuildSettings` has the sizes that all roads of a game share, such as how high a wall is. Look for mistakes when you read the file, because a road can be impossible, such as a corner that is too tight:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveFile.cs -->
+```csharp
+public static DriveFile Load(GameData data)
+{
+    DriveFile file = data.Read(FileName, Format);
+    IReadOnlyList<string> mistakes = RoadBuilder.FindMistakes(file.Road, file.Building, [.. file.Surfaces.Keys]);
+
+    if (mistakes.Count > 0)
+    {
+        throw new ShvlchckException("DRIVE1", $"{FileName}: {string.Join(Environment.NewLine, mistakes)}");
+    }
+
+    return file;
+}
+```
+
+`RoadBuilder.Build` makes the land once, when a track begins:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+world = new PhysicsWorld { Gravity = new Vector3(0f, -file.Gravity, 0f) };
+Land = RoadBuilder.Build(file.Road, file.Building);
+world.Add(BuildSurface(Land.Ground));
+world.Add(BuildSurface(Land.Walls));
+```
+
+It gives triangles with the names of their surfaces. Put the same ones into the physics and into a mesh, so the wheels stand on what the player sees:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+private Surface BuildSurface(IEnumerable<LandTriangle> triangles)
+{
+    SurfaceBuilder builder = new();
+
+    foreach (LandTriangle triangle in triangles)
+    {
+        builder.AddTriangle(triangle.First, triangle.Second, triangle.Third, file.Surfaces[triangle.Surface].Feel);
+    }
+
+    return builder.Build();
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+private MeshData CreateLandMesh()
+{
+    List<MeshVertex> corners = [];
+
+    foreach (LandTriangle triangle in world.Land.Ground.Concat(world.Land.Walls))
+    {
+        Color color = Color.Blend(file.Surfaces[triangle.Surface].Color, Color.Black, triangle.IsDark ? 0.15f : 0f);
+        corners.Add(new MeshVertex(triangle.First, Vector2.Zero, color));
+        corners.Add(new MeshVertex(triangle.Second, Vector2.Zero, color));
+        corners.Add(new MeshVertex(triangle.Third, Vector2.Zero, color));
+    }
+
+    return new MeshData([.. corners], [.. Enumerable.Range(0, corners.Count)]);
+}
+```
+
+- Give the points in the order in which the cars drive. Each corner needs room for its radius on both sides.
+- `Land.Ground` is the road, its edges and the fields as one piece without a gap. `Land.Walls` is everything that stands on it. `Land.Fields`, `Land.Strip`, `Land.RoadWalls`, `Land.Buildings` and `Land.Fence` are the parts, when each should look different.
+- `IsDark` is true for every second piece of a road's edges and walls, for a pattern that shows the speed.
+- The land ends at a fence. Below `Land.LowestHeight` there is nothing, so a car that is there has fallen out of the world.
+- A road is a line without crossings and without bridges, and always goes around.
+
+### Where on the road something is
+
+`Land.Line` is the middle of the road. Places on it are distances in units from the first point. This puts the car on the middle of the road, and turns it the way that the road goes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+private void PutCarOnRoad(float distance)
+{
+    RoadPlace place = Land.Line.GetPlace(distance);
+    Car.StandAt(new StandingPlace(place.Middle, Land.Line.GetRotation(distance)));
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+public void PutBack()
+{
+    PutCarOnRoad(Land.Line.FindNearest(Car.Body.Position).Place.Distance);
+    Camera.JumpTo(Car.Body.Position, Car.Forward);
+}
+```
+
+Gates across the road find out whether a lap was really driven. This makes some at even distances:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+gates = RoadGate.CreateEvenly(Land.Line, firstDistance: 0f, file.Gates, reachBeside: 3f);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+private void CountLap(Vector3 before, Vector3 after)
+{
+    if (!gates[nextGate].IsCrossed(before, after, out _))
+    {
+        return;
+    }
+
+    if (nextGate == 0)
+    {
+        Laps++;
+    }
+
+    nextGate = (nextGate + 1) % gates.Count;
+}
+```
+
+- `IsCrossed` gives the share of the step at which the gate was passed, so a clock can be more exact than one step.
+- `FindNearest` gives the place on the middle line and how far to the right of it something is. `IsOnRoad` says whether that is still on the road.
+- `GetWayAhead` is how far it is from one place to another in the direction of driving, also past the first point. `GetPlace` takes any distance, also one that is longer than the road.
+- `Land.GetDistanceOf("hill")` finds a point of the plan by its name.
+- A computer driver looks at `GetPlace` a little ahead and steers there. `DriveAlong` in `DriveGameTests.cs` is one in four lines, and `games/Roadworks/src/Racing` has better ones.
+
+### A car
+
+Everything about how a car drives is in one data file. Its schema is `schemas/car.schema.json`, and `tests/Shvlchck.Samples.Tests/Guide/drive-game/car.json` is a car to begin with. This reads it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+carSettings = CarSettings.Load(start.Data, "car.json");
+```
+
+Several small steps of the physics in one step of the game keep the springs calm. Call `BeginStep` once, and then `Drive` before each small step of the world:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+private void StepCar(CarControls controls, float seconds)
+{
+    float smallStep = seconds / file.SmallSteps;
+    Car.BeginStep();
+    hits.Clear();
+
+    for (int step = 0; step < file.SmallSteps; step++)
+    {
+        Car.Drive(controls, smallStep);
+        world.Step(smallStep);
+        hits.Add(Car.Body.Contacts);
+    }
+}
+```
+
+What the player presses becomes `CarControls`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+CarControls controls = new(
+    Throttle: input.GetStrength("move-up"),
+    Brake: input.GetStrength("move-down"),
+    Steering: input.GetStrength("move-right") - input.GetStrength("move-left"));
+world.Step(controls, time.StepSeconds);
+```
+
+Draw the car between its last two places, and each wheel where its spring holds it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+private void DrawCar(Frame frame)
+{
+    Car car = world.Car;
+    Vector3 position = Vector3.Lerp(car.PreviousPosition, car.Body.Position, frame.Blend);
+    Quaternion rotation = Quaternion.Slerp(car.PreviousRotation, car.Body.Rotation, frame.Blend);
+    frame.Draw(new MeshInstance(box!, white!) { Position = position, Rotation = rotation, Tint = BoxColor });
+
+    foreach (Wheel each in car.Wheels)
+    {
+        frame.Draw(new MeshInstance(wheel!, white!)
+        {
+            Position = position + Vector3.Transform(each.PlaceInCar, rotation),
+            Rotation = rotation * each.RotationInCar,
+            Tint = WheelColor,
+        });
+    }
+}
+```
+
+- The brake also drives backward when the car stands. There is no button for the gears, because the car changes them itself.
+- With several cars, call `BeginStep` for all, then in each small step `Drive` for all and `Step` of the world once. They [push each other](#bodies-that-push-each-other).
+- `HardestHits` keeps the hardest hit on a wall, on the ground and on other bodies over all small steps of one step. Use it for sounds, sparks and a shaking camera.
+- `Wheels` say what each wheel does: `Ground` is the surface below it, and `Slip` is how much of the speed goes sideways. Above the `slidingSlip` of the tires it slides, for smoke and a squeal. `Gear`, `ForwardSpeed` and `IsPulling` are for the sound of the engine.
+- To try other numbers while the game runs, read the file again, make a new `Car` in a new world, and call `ContinueFrom` with the old one.
+- What the wheels stand on decides the grip: the `Friction` of its material is multiplied with the grip of the tires, and `RollingResistance` slows the car down.
+- Useful changes: more `rearGrip` than `frontGrip` is calmer, and less makes the rear come around. A smaller `slidingGrip` makes slides longer.
+
+### A camera behind the car
+
+The numbers of the camera are a `ChaseCameraSettings` in your data file. Follow in each step, after the car has moved:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveWorld.cs -->
+```csharp
+Camera.Follow(Car.Body.Position, Car.Forward, Car.Body.Velocity, world, seconds);
+```
+
+In `Draw`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DriveGame.cs -->
+```csharp
+frame.UseCamera(world.Camera.GetCamera(frame.Blend));
+```
+
+- It gets the world of the physics to look for walls between the car and itself, and comes closer when there is one.
+- `JumpTo` is for a car that was put somewhere else. `ChangeView` takes other settings at once, for a key that changes the view.
+- The bigger `secondsToTurn` is, the more the player sees of a slide. `lookAlongWay` turns the camera to where the car really goes.
+- To put any camera somewhere and let it look at a point, use `Camera.LookFrom`.
+
+### What the parts for cars and roads cannot do
+
+- A car has four wheels, and the front ones steer. There are no motorcycles, trucks with trailers, handbrakes or damage, and nobody can change the gears by hand.
+- Wheels stand on surfaces that never move. They do not stand on a moving platform or on another car.
+- Roads have no crossings, bridges, tunnels, forks or loose ends, and do not lean in corners.
+- Races, computer drivers, a map, trees beside the road, engine sounds and the picture of a road with its lines are not in the engine. `games/Roadworks` has them in its own folders.
 
 ## Data files
 
@@ -1270,7 +2482,7 @@ The engine has two records for parts of your own files. Use them as the type of 
 
 ## What is kept for the player
 
-`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. This keeps a best score:
+`start.PlayerFiles` reads and writes settings, high scores and saves with the same kind of record. They need no schema file. `SafePlayerFiles` makes sure that a damaged file or a full disk never stops the game. A file that cannot be read, or does not exist yet, is `null`. A new game keeps the settings this way, through `SettingsKeeper`. For the saves of a role-playing game, see [Save the game](#save-the-game). This keeps a best score:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BestScore.cs -->
 ```csharp
@@ -1317,6 +2529,15 @@ if (Flow.HasBumped)
 ```
 
 `PlayEffect` also takes a `volume`, a `pan` from -1 for left to 1 for right, and a `pitch`. `PlayMusic(sound)` repeats a piece until `StopMusic()`. It can be called in every step. `EffectsVolume` and `MusicVolume` are for the player's settings.
+
+Another piece takes the place of the one that plays. With `fadeSeconds`, one fades into the other, up to 60 seconds long. This works for sounds and for [songs of the Soundtrack Editor](#play-a-song-of-the-soundtrack-editor). Say in every step what should play, and it fades only when that changes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TwoSongsGame.cs -->
+```csharp
+mixer!.PlayMusic(isInForest ? forestSong! : villageSong!, fadeSeconds: FadeSeconds);
+```
+
+A song that comes back goes on from where it was, and a sound starts from its beginning. `PlayedSounds` lists the new piece in the step in which the fade begins, and that is also the `StoppedStep` of the old one.
 
 Music can have an intro that plays only once. The WAV file itself says which part repeats, with loop points that a music program writes in its `smpl` chunk. The code stays the same: `PlayMusic` plays from the start of the file, then repeats only that part. Without loop points, the whole file repeats. Loop points that cannot be right are an error, which **check** finds too.
 
@@ -1434,7 +2655,7 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch
 
 A sound is one or more `tones` at the same time. Each has a `kind`, which is `sine`, `triangle`, `square` or `noise`, and either a `pitch` in Hertz, which can move to an `endPitch`, or `notes` such as `"E5 A5 C#6"` with `secondsPerNote`. `schemas/sound.schema.json` explains every value. The same description always makes the same file. `games/MarbleRun/src/sounds` has 14 examples, among them a short tune. Say in your report that a person has to listen to the sounds, and which file to change when one is wrong.
 
-The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does. `games/Spadework/art` draws a person who moves, from key poses in text files, small creatures made of parts, and tiles, plants and backgrounds that repeat without a seam. `games/DeepSett/art` draws the same person with round parts, seen from 16 sides, for a game seen from above, and also animals, villagers, houses, trees, and ground with edges that fit in every shape. What both use is in `tools/Shvlchck.PixelArt`. [An animation](#an-animation) says how to play pictures with many frames.
+The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does. `games/Spadework/art` draws a person who moves, from key poses in text files, small creatures made of parts, and tiles, plants and backgrounds that repeat without a seam. `games/DeepSett/art` draws the same person with round parts, seen from 16 sides, for a game seen from above, and also animals, villagers, houses, trees, and ground with edges that fit in every shape. `games/TurnedEarth/art` draws people, animals and places from its own text files with the same program, which shows how a new game can use it: its `Program.cs` only calls `GameArt.Save`. What they share is in `tools/Shvlchck.PixelArt`. [An animation](#an-animation) says how to play pictures with many frames.
 
 ## Report the state
 
@@ -1522,11 +2743,21 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
+| A lamp stops the game with an error | Call `UseEffects` in every picture with lamps, and use a flat camera |
+| Marks, bars or letters are too dark at night | Give them a `Glow`, put them above `LastLayer`, or use `DrawOnScreen` |
 | A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
 | A ball falls through the floor | The corners of the triangles run the wrong way around. Seen from above, they must run counterclockwise |
 | A ball flies away when the player pushes | `Push` and `Velocity` were mixed up. `Push` goes on in every step, and `Velocity` is changed once |
 | A platform jumps to the end of its way | `NextPosition` is the place after one step. Give it a place a little farther along in each step |
 | A character sinks into the ground or shakes on a slope | Move a `TileBox` through the map, and draw at its `BottomCenter`. Pass `IsOnGround` to `MoveSideways` |
+| Somebody who stands trembles, although nothing moves | Call `Step(Vector2.Zero)` of a `Walker` in every step in which it does nothing else |
+| Somebody goes back into the area that they came from | Give a new `ExitWatcher` the mark of the tile where they arrive |
+| A car shakes, or jumps when it lands | Make several small steps of the world in each step, and call `Drive` before each one of them |
+| A car is drawn in jerks, although it drives well | Call `BeginStep` once in each step of the game, before the small steps |
+| A road has a mistake that names two points | Put them farther apart, or give their corners a smaller `radius` |
+| The computer opponent takes a different turn in a test than in the game | Give both the same situation, settings and random numbers. How many situations it looks at in each step does not matter |
+| The computer opponent does something silly | It is good only at what `Judge` counts. Look at `Plans` and their answers |
+| Something from a saved game is gone | Only what is in the `GameMemory` is saved |
 | An animation stays at its first frame | `Play` begins it again. Call it only when the name changes |
 | A map is upside down in the code | Row 0 is the lowest row, which is the last line of the drawing |
 | `protected internal override` does not build | Write `protected override` |
@@ -1540,9 +2771,12 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 
 Do not look for these. Write a small version in your game, or leave it out:
 
-- Physics for anything but [balls](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
-- Scenes, entities, components, particles, and finding a way through a level.
-- More than one light, lamps, lit sprites, model files such as glTF, shaders made by a game, and letters from TTF files.
+- Physics for anything but [balls and bodies on 3D ground](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
+- Scenes, entities, components, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
+- Inventories, quests, fights and enemies. `games/DeepSett` has some of its own.
+- Battles, hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is, and `games/TurnedEarth` has a battle.
+- Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
+- More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, shaders made by a game, and letters from TTF files.
 - MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
 - Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
@@ -1550,11 +2784,13 @@ Do not look for these. Write a small version in your game, or leave it out:
 
 ## Larger examples
 
-- `games/Breakout` is a complete game with menus, levels, settings and high scores.
+- `games/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
-- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/ParticleCloud.cs`.
+- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
+- `games/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
+- `games/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
-- `games/DeepSett` is the start of a role-playing game seen from above, with a village, a forest and a burrow in pixel art, a finished hero, villagers and three kinds of enemy to fight. Moving in every direction is in `src/Walking/Walker.cs`, with speeding up, stopping, sliding along walls and help around corners. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. `src/Walking/WayFinder.cs` finds the way around walls for any number of walkers. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
+- `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.

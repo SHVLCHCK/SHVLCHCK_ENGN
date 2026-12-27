@@ -1,9 +1,12 @@
-using System.Text;
+// 261227_code
+// 261227_documentation
+using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Shvlchck.Cli.New;
 
 /// <summary>Copies files of games/Starter for a new game, and gives them its name.</summary>
-internal static class StarterCopy
+internal static partial class StarterCopy
 {
     public const string StarterName = "Starter";
     public const string StarterFolder = "games/Starter";
@@ -12,9 +15,31 @@ internal static class StarterCopy
     /// <summary>What a build and an export make. It belongs to Starter and not to the new game.</summary>
     private static readonly string[] OutputFolders = ["bin", "obj", "release"];
 
+    /// <summary>What a new game gets. The rest of Starter's folder is only for Starter, such as its cartridge picture in img.</summary>
+    private static readonly string[] GameFolders = ["docs", "src"];
+
     /// <summary>In these the name is replaced. Pictures and sounds are copied as they are.</summary>
     private static readonly string[] TextExtensions = [".cs", ".csproj", ".json", ".md", ".slnx", ".txt"];
 
+    /// <summary>Copies the game itself. Its manual begins with the title instead of Starter's cartridge picture.</summary>
+    /// <param name="engineFolder">The engine's repository.</param>
+    /// <param name="target">The full path of the new game's folder.</param>
+    /// <param name="name">The name of the new game.</param>
+    /// <param name="adapt">The same as for <see cref="CopyFolder"/>.</param>
+    public static void CopyGame(string engineFolder, string target, GameName name, Func<string, string, string>? adapt = null)
+    {
+        foreach (string folder in GameFolders)
+        {
+            CopyFolder(
+                Path.Combine(engineFolder, StarterFolder, folder),
+                Path.Combine(target, folder),
+                name,
+                (path, text) => ReplaceCartridge(path, adapt?.Invoke(path, text) ?? text));
+        }
+    }
+
+    /// <summary>Copies a folder with everything in it, except what a build or an export made.</summary>
+    /// <remarks>The copies of C# files are new files, so both of their date lines get today's date.</remarks>
     /// <param name="source">The full path of the folder to copy.</param>
     /// <param name="target">The full path of the new folder.</param>
     /// <param name="name">The name of the new game.</param>
@@ -44,7 +69,8 @@ internal static class StarterCopy
             if (TextExtensions.Contains(Path.GetExtension(sourcePath)))
             {
                 string text = File.ReadAllText(sourcePath);
-                File.WriteAllText(targetPath, ReplaceName(adapt?.Invoke(sourcePath, text) ?? text, name));
+                string newText = ReplaceName(adapt?.Invoke(sourcePath, text) ?? text, name);
+                File.WriteAllText(targetPath, Path.GetExtension(sourcePath) == ".cs" ? DateToday(newText) : newText);
             }
             else
             {
@@ -56,13 +82,33 @@ internal static class StarterCopy
     /// <summary>Writes the name of the new game wherever a text has the name of Starter.</summary>
     public static string ReplaceName(string text, GameName name)
     {
-        // The name alone comes last, because the others contain it.
-        return new StringBuilder(text)
-            .Replace($"# {StarterName}", $"# {name.Title}")
-            .Replace($"\"title\": \"{StarterName}\"", $"\"title\": \"{name.Title}\"")
-            .Replace($"\"heading\": \"{StarterName}\"", $"\"heading\": \"{name.Title}\"")
-            .Replace("\"id\": \"starter\"", $"\"id\": \"{name.Id}\"")
-            .Replace(StarterName, name.Code)
-            .ToString();
+        // All of them in one go, because the new name can contain the old one, as in StarterKit.
+        return StarterNames().Replace(text, found =>
+            found.Groups["title"].Success ? name.Title
+            : found.Groups["id"].Success ? name.Id
+            : name.Code);
     }
+
+    /// <summary>Writes today's local date in the two date lines that a C# file begins with.</summary>
+    private static string DateToday(string code)
+    {
+        string today = DateTime.Now.ToString("yyMMdd", CultureInfo.InvariantCulture);
+        return DateLines().Replace(code, $"// {today}_code${{newline}}// {today}_documentation");
+    }
+
+    private static string ReplaceCartridge(string path, string text)
+    {
+        return Path.GetExtension(path) == ".md" ? CartridgeAtTheTop().Replace(text, $"# {StarterName}") : text;
+    }
+
+    /// <summary>The places for the title, for the id in game.json and for the name alone, which is everywhere else.</summary>
+    [GeneratedRegex("""(?<=# )(?<title>Starter)|(?<="title": "|"heading": ")(?<title>Starter)(?=")|(?<="id": ")(?<id>starter)(?=")|Starter""")]
+    private static partial Regex StarterNames();
+
+    [GeneratedRegex(@"\A// \d{6}_code(?<newline>\r?\n)// \d{6}_documentation")]
+    private static partial Regex DateLines();
+
+    /// <summary>The centered block with the picture, but only when a page begins with it.</summary>
+    [GeneratedRegex(@"\A<div align=""center"">.*?</div>", RegexOptions.Singleline)]
+    private static partial Regex CartridgeAtTheTop();
 }

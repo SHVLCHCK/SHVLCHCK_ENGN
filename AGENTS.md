@@ -2,7 +2,7 @@
   .NET / C# Agent Instructions
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261226
 -->
 
 # .NET / C# Agent Instructions
@@ -39,8 +39,8 @@ Keep a record of what we do for each version in `docs/dev/makingof/`, one file p
 
 For every task, step or prompt that another AI model will work on, and for the agents that you start:
 
-- **Model:** start from Claude Sonnet 5.6. Use Claude Opus 5.6 whenever there is a reason or a benefit, and do not shy away from it. Use Claude Haiku 5.5 when Sonnet and Opus are obviously too much, such as for a typo or a new version number.
-- **Effort:** start from low. Use medium or high whenever there is a reason or a benefit, and without hesitation. Ask the user before you go above high.
+- **Model:** start from Claude Sonnet 5.6. Use Claude Opus 5.6 whenever there is a reason or a benefit. Use Claude Haiku 5.5 when Sonnet and Opus are obviously too much, such as for a typo or a new version number.
+- **Effort:** start from low. Use medium or high whenever there is a reason or a benefit. Ask the user before you go above high.
 - Good reasons are a format or public name that others will rely on, something new in the engine, work that touches many parts, and results that are hard to check. Saving effort is never worth doing the work again.
 - Say in a few words why you chose the model and the effort, also when you did not choose Opus or high.
 
@@ -62,6 +62,22 @@ These apply to all code in this repository, including the engine, its tools, gam
 - **Use descriptive names** for classes, methods, variables and everything else that has a name. A name says what the thing is or does without the reader having to look elsewhere.
 - **Always use braces.** Put `{ }` around the body of every `if`, `else`, `for`, `foreach`, `while`, `do`, `using` and `lock` statement, even when the body is one line. `else if` and `using` declarations need no extra braces. `.editorconfig` has the matching setting.
 
+## Date lines in C# files
+
+Every C# file we wrote begins with two lines, each with a date as YYMMDD:
+
+```csharp
+// 261226_code
+// 261226_documentation
+```
+
+- `_code` is the date of the last change to the code. `_documentation` is the date of the last change to the comments, XML documentation comments included.
+- Update only the line that applies: `_code` for a change to the code, `_documentation` for a change to the comments, and both when you change both. Code is everything that is not a comment, so formatting counts as code. Changing these two lines counts as neither.
+- A new file gets both lines, with the day it is made.
+- The date is the local date on the user's computer, not UTC.
+- The lines are the first two of the file, above the `using` lines and any other comment.
+- This covers every `.cs` file in `src`, `games`, `tools` and `tests`, also one without a class, such as `Program.cs` or a file with only an enum. It does not cover `bin`, `obj`, generated files or files from another project.
+
 ## Route the task
 
 Read this master file first, then the relevant specialist before acting. Specialists are intentionally complementary, not standalone; load this master whenever a specialist is invoked. Keep shared rules here and domain-specific rules in their owning specialist. Do not load every agent by default. For a mixed task, use the smallest necessary set, apply each role in its appropriate phase, and retain the strictest applicable boundary until the user authorizes broader work.
@@ -71,12 +87,19 @@ Read this master file first, then the relevant specialist before acting. Special
 | Requirements, design, architecture, implementation planning | [Dotnet-CSharp-ArchitectureAndImplementationPlanning.agent.md](.github/agents/Dotnet-CSharp-ArchitectureAndImplementationPlanning.agent.md) |
 | Implement features, fix defects, review code | [Dotnet-CSharp-Coding.agent.md](.github/agents/Dotnet-CSharp-Coding.agent.md) |
 | Engine runtime work: engine/game boundary, public API, main loop, per-frame performance, native resources | [SHVLCHCK-Development.agent.md](.github/agents/SHVLCHCK-Development.agent.md) |
-| Physics library: how balls move, its public API, accuracy, speed and identical results | [SHVLCHCK-Physics.agent.md](.github/agents/SHVLCHCK-Physics.agent.md) |
+| Physics library: how balls and bodies move, its public API, accuracy, speed and identical results | [SHVLCHCK-Physics.agent.md](.github/agents/SHVLCHCK-Physics.agent.md) |
 | Tile map library: its map format, how boxes move through tiles, its public API and identical results | [SHVLCHCK-TileMaps.agent.md](.github/agents/SHVLCHCK-TileMaps.agent.md) |
+| Libraries for games seen from above: walking and finding a way, going between areas, saved games and conversations | [SHVLCHCK-SeenFromAbove.agent.md](.github/agents/SHVLCHCK-SeenFromAbove.agent.md) |
+| Libraries for games with cars: how a car drives, the camera behind it, and building roads and land from points | [SHVLCHCK-Driving.agent.md](.github/agents/SHVLCHCK-Driving.agent.md) |
+| Parts for games with turns: ways and sight on a grid, pointing at tiles, the view over a map, the computer opponent, and the tool that measures games | [SHVLCHCK-Turns.agent.md](.github/agents/SHVLCHCK-Turns.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
+| Refactoring rounds between games, one chunk of the repository at a time: the chunks, the rules and the prompts, for every model | [SHVLCHCK-Refactoring.agent.md](.github/agents/SHVLCHCK-Refactoring.agent.md) |
+| Planning or starting a new game that adds features to the engine: what must happen first, for every model | [SHVLCHCK-NewGame.agent.md](.github/agents/SHVLCHCK-NewGame.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |
 | Exporting games: single-file builds, data packs, signing, Windows and Apple Silicon | [SHVLCHCK-Export.agent.md](.github/agents/SHVLCHCK-Export.agent.md) |
+| Documentation-only work next to the engine's steps, now done by ChatGPT. Work on the engine, its documents included, does not follow this one | [SHVLCHCK-Documentation.agent.md](.github/agents/SHVLCHCK-Documentation.agent.md) |
+| Code reviews by another model such as ChatGPT, which reports and changes nothing. Work on the engine does not follow this one | [SHVLCHCK-CodeReview.agent.md](.github/agents/SHVLCHCK-CodeReview.agent.md) |
 | Write tests, diagnose failures, debug | [Dotnet-CSharp-TestsAndDebugging.agent.md](.github/agents/Dotnet-CSharp-TestsAndDebugging.agent.md) |
 | Whitespace, formatting and style-only work | [Dotnet-CSharp-CodeFormatting.agent.md](.github/agents/Dotnet-CSharp-CodeFormatting.agent.md) |
 | Add or update C# XML comments | [Dotnet-CSharp-XmlDocumentation.agent.md](.github/agents/Dotnet-CSharp-XmlDocumentation.agent.md) |

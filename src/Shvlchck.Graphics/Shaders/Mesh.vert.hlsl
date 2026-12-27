@@ -27,6 +27,9 @@ struct MeshCorner
     // does not show the other side of the texture. With one sample for each pixel, it is the middle.
     centroid float2 TextureCoordinates : TEXCOORD0;
     centroid float4 Color : TEXCOORD1;
+#ifdef HAS_HAZE
+    centroid float3 WorldPosition : TEXCOORD2;
+#endif
     float4 Position : SV_Position;
 };
 
@@ -38,5 +41,8 @@ MeshCorner main(MeshInput input)
     output.Position = mul(WorldToClip, mul(MeshToWorld, float4(input.Position, 1.0)));
     output.TextureCoordinates = input.TextureCoordinates;
     output.Color = float4(color.rgb * color.a, color.a);
+#ifdef HAS_HAZE
+    output.WorldPosition = mul(MeshToWorld, float4(input.Position, 1.0)).xyz;
+#endif
     return output;
 }

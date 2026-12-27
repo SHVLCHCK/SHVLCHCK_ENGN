@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Globalization;
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -284,6 +286,22 @@ public sealed class MenuTests : IDisposable
             Assert.Contains(controls, control => control.StartsWith("Gamepad", StringComparison.Ordinal));
         });
         Assert.Equal([InputControl.MouseLeft], data.ReadInputFile()!.Actions["menu-click"]);
+    }
+
+    /// <summary>The stick keeps its exact direction for pushing the marble, and favors straight lines in menus.</summary>
+    [Theory]
+    [InlineData("left", InputControl.GamepadLeftStickSteerLeft, InputControl.GamepadLeftStickLeft)]
+    [InlineData("right", InputControl.GamepadLeftStickSteerRight, InputControl.GamepadLeftStickRight)]
+    [InlineData("up", InputControl.GamepadLeftStickSteerUp, InputControl.GamepadLeftStickUp)]
+    [InlineData("down", InputControl.GamepadLeftStickSteerDown, InputControl.GamepadLeftStickDown)]
+    public void TheStickSteersExactlyButNotInMenus(string direction, InputControl steering, InputControl plain)
+    {
+        IReadOnlyDictionary<string, IReadOnlyList<InputControl>> actions = data.ReadInputFile()!.Actions;
+
+        Assert.Contains(steering, actions["push-" + direction]);
+        Assert.DoesNotContain(plain, actions["push-" + direction]);
+        Assert.Contains(plain, actions["menu-" + direction]);
+        Assert.DoesNotContain(steering, actions["menu-" + direction]);
     }
 
     [Fact]

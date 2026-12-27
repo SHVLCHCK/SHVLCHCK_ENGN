@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>The error codes for drawing. docs/TROUBLESHOOTING.md explains each one.</summary>

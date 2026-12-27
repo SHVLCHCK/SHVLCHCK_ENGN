@@ -1,3 +1,5 @@
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -25,6 +27,9 @@ public readonly record struct Text(Font Font, string Content)
 
     /// <summary>Gets the color. The font's pictures are multiplied by it, and a lower alpha fades the text.</summary>
     public Color Color { get; init; } = Color.White;
+
+    /// <summary>Gets how the text shines by itself in a dark world. It counts only for pictures with <see cref="WorldEffects"/>.</summary>
+    public Glow Glow { get; init; }
 
     /// <summary>Gets which part of each line is at the position.</summary>
     public TextAlignment Alignment { get; init; }
@@ -59,6 +64,27 @@ public readonly record struct Text(Font Font, string Content)
         }
 
         return new Vector2(width, lineCount * Font.LineHeight) * Scale;
+    }
+
+    /// <summary>Gives the lines as they are drawn, such as for a text that appears bit by bit without a word that jumps to the next line.</summary>
+    /// <returns>The lines from top to bottom, without the line breaks and the spaces where a line was wrapped. There is always at least one.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the font or content is missing, or a size is not an ordinary number above 0.
+    /// </exception>
+    /// <exception cref="ShvlchckException">
+    /// Thrown when the font does not have one of the characters.
+    /// </exception>
+    public IReadOnlyList<string> SplitIntoLines()
+    {
+        ThrowIfImpossible();
+        List<string> lines = [];
+
+        foreach (TextLine line in GetLines())
+        {
+            lines.Add(Content.Substring(line.Start, line.Length));
+        }
+
+        return lines;
     }
 
     /// <summary>How much larger the text is than in the font's picture.</summary>

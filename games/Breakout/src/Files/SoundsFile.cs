@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 
@@ -9,7 +11,7 @@ internal sealed record SoundsFile
     public const string FileName = "sounds/sounds.json";
 
     public static DataFormat<SoundsFile> Format { get; } = new(
-        "sounds", version: 1, "The sounds and the music of Breakout.", BreakoutJson.Default.SoundsFile);
+        "sounds", version: 1, "The sounds and the music of Fixin'.", BreakoutJson.Default.SoundsFile);
 
     [DataValue("The tune that plays again and again.")]
     public required MusicSettings Music { get; init; }

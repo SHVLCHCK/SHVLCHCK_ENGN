@@ -1,10 +1,13 @@
+// 261227_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
+using Shvlchck.Particles;
 using Shvlchck.TileMaps;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Drawing;
 
@@ -19,49 +22,75 @@ internal sealed class AreaPainter : IDisposable
     private readonly ThingPainter things;
     private readonly FighterPainter fighters;
     private readonly BystanderPainter bystanders;
+    private readonly BadgerPainter? badgerPainter;
     private readonly DrawOrder<StandingThing> standing = new();
+    private readonly SpriteSheet plainSquare;
 
     /// <param name="data">The game's data.</param>
     /// <param name="files">The area, and how everything looks.</param>
     /// <param name="fighters">What draws the hero and the enemies. It belongs to somebody else.</param>
+    /// <param name="times">How many steps make one second.</param>
     /// <param name="pixelsPerTile">How many pixels a tile is wide and high.</param>
     /// <param name="graphics">The graphics card.</param>
+    /// <param name="plainSquare">One white pixel, which becomes each square of dust.</param>
     /// <exception cref="ShvlchckException">Thrown when a picture has a mistake.</exception>
-    public AreaPainter(GameData data, GameFiles files, FighterPainter fighters, int pixelsPerTile, GraphicsDevice graphics)
+    public AreaPainter(
+        GameData data,
+        GameFiles files,
+        FighterPainter fighters,
+        StepTimes times,
+        int pixelsPerTile,
+        GraphicsDevice graphics,
+        SpriteSheet plainSquare)
     {
+        this.plainSquare = plainSquare;
         area = files.Area;
         this.fighters = fighters;
         ground = new GroundPainter(data, files.Pictures.Grounds, area, pixelsPerTile, graphics);
         things = new ThingPainter(data, files.Pictures.Things, pixelsPerTile, graphics);
         bystanders = new BystanderPainter(files.Look, files.Figures, pixelsPerTile, graphics);
+        badgerPainter = files.Figures.Badger is BadgerFigures figures
+            ? new BadgerPainter(files.Look, figures, times, pixelsPerTile, graphics)
+            : null;
     }
 
     /// <summary>Finds the tiles that a picture shows.</summary>
     public static TileRange FindVisibleTiles(Frame frame, Camera camera)
     {
-        Vector2 middle = new(camera.Target.X, camera.Target.Y);
-        Vector2 halfView = camera.GetViewSize(frame.ScreenSize) / 2f;
+        GroundBox view = FindView(frame, camera);
 
         // One more on each side, because the engine moves the view to whole pixels.
-        return TileRange.Find(middle - halfView, middle + halfView).Grow(1);
+        return TileRange.Find(view.LowerLeft, view.UpperRight).Grow(1);
+    }
+
+    private static GroundBox FindView(Frame frame, Camera camera)
+    {
+        Vector2 middle = new(camera.Target.X, camera.Target.Y);
+        Vector2 halfView = camera.GetViewSize(frame.ScreenSize) / 2f;
+        return new GroundBox(middle - halfView, middle + halfView);
     }
 
     /// <param name="frame">The frame. It already uses the camera.</param>
-    /// <param name="visible">The tiles that the picture shows.</param>
+    /// <param name="camera">The camera, which decides what the picture shows.</param>
     /// <param name="run">Who is where.</param>
     /// <param name="hero">What the hero does.</param>
     /// <param name="others">What everybody else does.</param>
+    /// <param name="effects">The dust, earth and sparks that fly.</param>
     /// <param name="blend">How far the picture is between the last two steps.</param>
-    public void Draw(Frame frame, TileRange visible, AreaRun run, HeroAnimator hero, AreaAnimator others, float blend)
+    public void Draw(
+        Frame frame, Camera camera, AreaRun run, HeroAnimator hero, AreaAnimator others, ParticleCloud effects, float blend)
     {
+        TileRange visible = FindVisibleTiles(frame, camera);
         ground.DrawGround(frame, visible, others.WaterPicture);
         standing.Clear();
 
         // Something below the picture can reach up into it.
         ListWalls(visible.Grow(TilesOfWall));
-        ListThings(frame, visible.Grow(things.MostTilesAround));
+        ListThings(frame, run.Area, visible.Grow(things.MostTilesAround));
         ListFighters(run, blend);
         ListBystanders(others, blend);
+        ListBadger(run, blend);
+        ListEffects(effects);
         standing.Sort();
 
         for (int index = 0; index < standing.Count; index++)
@@ -75,7 +104,7 @@ internal sealed class AreaPainter : IDisposable
                     break;
 
                 case ThingKind.Thing:
-                    things.DrawStanding(frame, area.GetMark(thing.Column, thing.Row)!, thing.Column, thing.Row);
+                    things.DrawStanding(frame, run.Area.GetShownMark(thing.Column, thing.Row)!, thing.Column, thing.Row);
                     break;
 
                 case ThingKind.Hero:
@@ -91,12 +120,24 @@ internal sealed class AreaPainter : IDisposable
                     fighters.DrawSpit(frame, thing.Feet);
                     break;
 
+                case ThingKind.Badger:
+                    badgerPainter?.DrawBadger(frame, FindView(frame, camera), run.Badger!, others.Badger!, thing.Feet, blend);
+                    break;
+
+                case ThingKind.Cloud:
+                    badgerPainter?.DrawCloud(frame, run.Clouds.All[thing.Index], run.Clouds, others.Badger!, blend);
+                    break;
+
                 case ThingKind.Villager:
                     bystanders.DrawVillager(frame, others.Villagers[thing.Index]);
                     break;
 
                 case ThingKind.Honeyguide:
                     bystanders.DrawHoneyguide(frame, others.Honeyguides[thing.Index], blend);
+                    break;
+
+                case ThingKind.Particle:
+                    frame.Draw(effects.CreateSprite(thing.Index, plainSquare, blend) with { Layer = DrawLayer.Standing });
                     break;
             }
         }
@@ -107,6 +148,7 @@ internal sealed class AreaPainter : IDisposable
         ground.Dispose();
         things.Dispose();
         bystanders.Dispose();
+        badgerPainter?.Dispose();
     }
 
     private void ListWalls(TileRange range)
@@ -123,14 +165,17 @@ internal sealed class AreaPainter : IDisposable
         }
     }
 
-    /// <summary>Lists what stands there. What lies flat is drawn right away, because it covers only the ground.</summary>
-    private void ListThings(Frame frame, TileRange range)
+    /// <summary>
+    /// Lists what stands there, in the area as it is now, with what she has dug and opened. What lies flat is drawn right away, because it
+    /// covers only the ground.
+    /// </summary>
+    private void ListThings(Frame frame, Area asItIs, TileRange range)
     {
         for (int column = range.FirstColumn; column <= range.LastColumn; column++)
         {
             for (int row = range.FirstRow; row <= range.LastRow; row++)
             {
-                if (area.GetMark(column, row) is not string mark)
+                if (asItIs.GetShownMark(column, row) is not string mark)
                 {
                     continue;
                 }
@@ -177,6 +222,29 @@ internal sealed class AreaPainter : IDisposable
         }
     }
 
+    private void ListBadger(AreaRun run, float blend)
+    {
+        if (run.Badger is not { IsDrivenOff: false } badger)
+        {
+            return;
+        }
+
+        Add(ThingKind.Badger, index: 0, Vector2.Lerp(badger.PreviousFeet, badger.Feet, blend));
+
+        for (int index = 0; index < run.Clouds.All.Count; index++)
+        {
+            Add(ThingKind.Cloud, index, run.Clouds.All[index].Place);
+        }
+    }
+
+    private void ListEffects(ParticleCloud effects)
+    {
+        for (int index = 0; index < effects.Count; index++)
+        {
+            Add(ThingKind.Particle, index, ParticleCloud.GetGround(effects.Particles[index].Position));
+        }
+    }
+
     private void AddFighter(ThingKind kind, Walker walker, int index, float blend)
     {
         Add(kind, index, Vector2.Lerp(walker.PreviousFeet, walker.Feet, blend));
@@ -208,7 +276,10 @@ internal sealed class AreaPainter : IDisposable
         Hero,
         Enemy,
         Spit,
+        Badger,
+        Cloud,
         Villager,
         Honeyguide,
+        Particle,
     }
 }

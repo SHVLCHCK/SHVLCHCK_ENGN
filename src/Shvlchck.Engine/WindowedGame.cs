@@ -1,3 +1,5 @@
+// 261227_code
+// 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 using Shvlchck.Platform;
@@ -61,7 +63,7 @@ internal sealed class WindowedGame(
         soundDevice?.Play();
         frame.Begin(blend, WindowScreenSize.Read(window, artPixelsPerUnit));
         game.Draw(frame);
-        frame.ThrowIfSomethingWasFreed();
+        frame.ThrowIfWrong();
         renderer.Present(frame);
     }
 }

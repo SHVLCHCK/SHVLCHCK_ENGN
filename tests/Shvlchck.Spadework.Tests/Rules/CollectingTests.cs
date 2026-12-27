@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.Spadework.Rules;
 
 namespace Shvlchck.Spadework.Tests.Rules;

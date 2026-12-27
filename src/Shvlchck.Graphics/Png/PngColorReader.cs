@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Buffers.Binary;
 
 namespace Shvlchck.Graphics.Png;

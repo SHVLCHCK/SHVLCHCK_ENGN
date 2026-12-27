@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.TileMaps;
 
 /// <summary>The top side of a tile, as its heights above the bottom of the tile at the left and the right.</summary>

@@ -1,5 +1,7 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Fighting;
 
@@ -53,10 +55,10 @@ internal abstract class Enemy
         this.rules = rules;
         this.wayToHero = wayToHero;
         Surroundings = surroundings;
-        homeFeet = wayToHero.GetFeetInTile(tile);
+        homeFeet = wayToHero.GetFeetInTile(tile.Column, tile.Row);
         Walker = new Walker(surroundings.Area.Map, rules.Walk, homeFeet, Times.StepsPerSecond);
         wayHome = new WayFinder(surroundings.Area.Map, rules.Walk.Box);
-        wayHome.LeadTo(Box.Middle);
+        wayHome.SetGoal(Box.Middle);
         HitsLeft = rules.MostHits;
         Aim = Facing.Down.GetDirection();
         stepsLeft = PickRest();
@@ -85,6 +87,19 @@ internal abstract class Enemy
 
     /// <summary>Gets how much of the attack is over, from 0 to 1, or null when nobody can know when it ends. Only the pictures use it.</summary>
     public virtual float? AttackProgress => null;
+
+    /// <summary>Gets how many tiles a place is from where it lives, on the way around the walls.</summary>
+    public int CountTilesHome(Vector2 feet)
+    {
+        return wayHome.CountTilesLeft(feet);
+    }
+
+    /// <summary>Finds its ways again, after something that was in the way is gone.</summary>
+    public void CountWaysAgain()
+    {
+        wayToHero.UpdateAfterMapChange();
+        wayHome.UpdateAfterMapChange();
+    }
 
     /// <summary>Gets how many steps are left until the attack, or null when it does not warn.</summary>
     public int? StepsUntilAttack => State == EnemyState.Warning ? stepsLeft : null;
@@ -370,7 +385,7 @@ internal abstract class Enemy
             return;
         }
 
-        wayToHero.LeadTo(Surroundings.Hero.Box.Middle);
+        wayToHero.SetGoal(Surroundings.Hero.Box.Middle);
         bool wantsToAttack = stepsUntilAttack == 0 && Surroundings.IsAttackAllowed;
 
         if (wantsToAttack && distance <= rules.Attack.StartsWithinTiles && CanAttackReach())

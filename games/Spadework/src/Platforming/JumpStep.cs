@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Platforming;
 
 /// <summary>How something moves in one step in the air. It first rises and then falls, and most steps have only one of them.</summary>

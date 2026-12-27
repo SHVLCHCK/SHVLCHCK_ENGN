@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "music",
+  "description": "The music of the game, and how it follows what happens.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "song": {
+      "description": "The song, which is a project file of the Soundtrack Editor.",
+      "type": "string",
+      "x-dataFile": ".song"
+    },
+    "volume": {
+      "description": "How loud the music is while driving, from 0 for silent to 1 for as loud as in the song. Keep it low enough to hear the engines. The player's setting comes on top.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "menuVolume": {
+      "description": "How loud the music is on the title and the menus that lead from it.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "pauseVolume": {
+      "description": "How loud the music is while a drive is paused.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "states": {
+      "description": "Which state of the song belongs to what. The names are those in the Soundtrack Editor.",
+      "type": "object",
+      "properties": {
+        "menus": {
+          "description": "On the title and the menus that lead from it.",
+          "type": "string"
+        },
+        "race": {
+          "description": "In a race or a time trial.",
+          "type": "string"
+        },
+        "lastLap": {
+          "description": "In the last lap of a race, and after its finish.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "menus",
+        "race",
+        "lastLap"
+      ],
+      "additionalProperties": false
+    },
+    "stingers": {
+      "description": "The short tunes that play over the song, each in place of a sound of sounds/sounds.json.",
+      "type": "object",
+      "properties": {
+        "bestLap": {
+          "description": "The player finishes the best lap on this track. Leave it out for the sound.",
+          "enum": [
+            "victory",
+            "levelUp",
+            "gameOver",
+            "itemGet",
+            "questComplete",
+            "danger",
+            "bossAppears",
+            "discovery",
+            "checkpoint",
+            "playerDeath",
+            "lowTime",
+            "puzzleSolved",
+            "areaEntered",
+            "failure",
+            "reinforcements"
+          ]
+        },
+        "win": {
+          "description": "The player wins a race. Leave it out for the sound.",
+          "enum": [
+            "victory",
+            "levelUp",
+            "gameOver",
+            "itemGet",
+            "questComplete",
+            "danger",
+            "bossAppears",
+            "discovery",
+            "checkpoint",
+            "playerDeath",
+            "lowTime",
+            "puzzleSolved",
+            "areaEntered",
+            "failure",
+            "reinforcements"
+          ]
+        },
+        "finish": {
+          "description": "The player is at the finish of a race, but not first. Leave it out for the sound.",
+          "enum": [
+            "victory",
+            "levelUp",
+            "gameOver",
+            "itemGet",
+            "questComplete",
+            "danger",
+            "bossAppears",
+            "discovery",
+            "checkpoint",
+            "playerDeath",
+            "lowTime",
+            "puzzleSolved",
+            "areaEntered",
+            "failure",
+            "reinforcements"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "song",
+    "volume",
+    "menuVolume",
+    "pauseVolume",
+    "states",
+    "stingers"
+  ],
+  "additionalProperties": false
+}

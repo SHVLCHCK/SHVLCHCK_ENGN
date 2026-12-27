@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "name": "Village",
+  "exits": {
+    "road": { "leadsTo": "areas/meadow.json", "place": "from-village" }
+  },
+  "map": {
+    "legend": {
+      ".": { "shape": "empty" },
+      "#": { "shape": "solid" },
+      "S": { "shape": "empty", "mark": "start" },
+      "B": { "shape": "solid", "mark": "baker" },
+      "A": { "shape": "empty", "mark": "from-meadow" },
+      "E": { "shape": "empty", "mark": "road" }
+    },
+    "rows": [
+      "################",
+      "#....#.........#",
+      "#.B..#..####...#",
+      "#..............#",
+      "#.S..#..####..AE",
+      "################"
+    ]
+  }
+}

@@ -1,3 +1,5 @@
+// 261227_code
+// 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -220,6 +222,48 @@ public sealed class CameraTests
             Assert.InRange(target.Y, 359f - PixelTolerance, 360f + PixelTolerance);
             AssertNear(new Vector2(MathF.Round(origin.X), MathF.Round(origin.Y)), origin);
         }
+    }
+
+    /// <summary>Two points on the same line of sight are on the same pixel, wherever the camera is.</summary>
+    [Fact]
+    public void ACameraCanBePutSomewhereToLookAtAPoint()
+    {
+        Vector3 position = new(4f, 7f, 9f);
+        Vector3 target = new(-2f, 1f, -5f);
+        Camera camera = new() { View = CameraView.Perspective, FieldOfView = 1f };
+
+        camera.LookFrom(position, target);
+
+        Assert.Equal(target, camera.Target);
+        AssertNear(new Vector2(800f, 400f), camera.WorldToScreen(Vector3.Lerp(position, target, 0.1f), Screen));
+        AssertNear(new Vector2(800f, 400f), camera.WorldToScreen(Vector3.Lerp(position, target, 5f), Screen));
+
+        // Behind the position there is nothing to see.
+        Assert.Null(camera.WorldToScreen(Vector3.Lerp(position, target, -0.01f), Screen));
+        Assert.Equal(Vector3.Distance(position, target), camera.ViewHeight / (2f * MathF.Tan(0.5f)), 0.001f);
+    }
+
+    [Fact]
+    public void ACameraLooksStraightDownToo()
+    {
+        Camera camera = new() { View = CameraView.Perspective };
+
+        camera.LookFrom(new Vector3(3f, 10f, 2f), new Vector3(3f, 0f, 2f));
+
+        Vector2 farther = camera.WorldToScreen(new Vector3(3f, 0f, 1f), Screen)!.Value;
+        Assert.Equal(800f, farther.X, 0.01f);
+        Assert.True(farther.Y < 400f);
+    }
+
+    [Fact]
+    public void ACameraCannotBeAtItsTarget()
+    {
+        Camera camera = new() { View = CameraView.Perspective };
+
+        string message = Assert.Throws<ArgumentException>(() => camera.LookFrom(Vector3.One, Vector3.One)).Message;
+
+        Assert.Contains("cannot be at its target", message, StringComparison.Ordinal);
+        Assert.Throws<ArgumentException>(() => camera.LookFrom(new Vector3(float.NaN), Vector3.One));
     }
 
     private static Camera CreateTiltedCamera(CameraView view)

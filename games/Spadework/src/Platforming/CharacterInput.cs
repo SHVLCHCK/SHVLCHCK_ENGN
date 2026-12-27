@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Games.Spadework.Platforming;
 
 /// <summary>What the player wants the character to do in one step.</summary>

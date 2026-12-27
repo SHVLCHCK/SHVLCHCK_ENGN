@@ -47,6 +47,7 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | RPGCreator | In-development MonoGame RPG toolkit with an editor, entity components, and separate player and plugin projects | `RPGCreator.Core/ECS/`, `RPGCreator.UI/`, `RPGCreator.Player/`, `RPGCreator.SDK/` | C# | Apache-2.0 (see `NOTICE.md`) |
 | scummvm | Point-and-click adventure engines with shared graphics and platform services. Runs on original game data | `engines/scumm/`, `graphics/`, `backends/` | C++ | GPL-3.0-or-later for core code (see `COPYING` and `LICENSES/`) |
 | SimplexRpgEngine | Room and object editing, autotiles, collision shapes, and particle effects | `SimplexCore/GameRoom.cs`, `SimplexCore/Autotile.cs`, `SimplexCore/ParticleEngine.cs`, `SimplexIde/` | C# | **RESTRICTED**. The bundled `LICENSE.md` names version 2 and describes custom OPEN-EDU and commercial terms. The README identifies version 3 |
+| veloren | Generating a voxel RPG world and simulating NPCs even in unloaded chunks | `world/src/sim/`, `rtsim/src/lib.rs`, `rtsim/src/rule/simulate_npcs.rs`, `server/src/rtsim/` | Rust | GPL-3.0-or-later (see `Cargo.toml`) |
 | WickedEngine | Real-time 3D renderer, scene management, and shader examples | `WickedEngine/wiRenderer.cpp`, `WickedEngine/wiScene.cpp`, `WickedEngine/shaders/`, `Samples/` | C++, HLSL | MIT (see `third_party_software.txt`) |
 
 ## Examples
@@ -87,6 +88,7 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 |---|---|---|---|---|
 | NAudio | Deep audio library: mixing, resampling, DSP and effects, file formats, device output (Windows, Linux) | `src/NAudio.Core/`, `src/NAudio.Wasapi/`, `src/NAudio.Sampler/` | C# | MIT |
 | Duack | Game audio layer: crossfades, ducking, buses, playlists, voice limits, 2D positional sound | `src/Duack/` (`BusMixer.cs`, `DuckMixer.cs`, `MusicManager.cs`, `SfxManager.cs`) | C# | MIT |
+| firing-order | Synthesizing vehicle sounds in real time from cylinder firing order, exhaust pipe reflections, and microphone position | `firing-order.cpp` (Engine, Pipe, Studio) | C++ | MIT |
 | MonoSound | Loading many audio formats, streaming, sound filters ported from SoLoud | `Audio/`, `Streaming/`, `Filters/`, `XACT/` | C# | MIT; some files are MonoGame's under Ms-PL |
 
 ## SpriteAndAnimation
@@ -146,6 +148,7 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | 2D physics and collision | Aether.Physics2D, Monogame-Extended, Nez |
 | 3D physics | box3d first, then joltphysics, reactphysics3d and jitterphysics2 |
 | Audio | Duack (game behaviour), NAudio (low level) |
+| Procedural vehicle audio | firing-order |
 | Text | FontStashSharp, Apos.Shapes |
 | UI | Gum, Apos.Gui, NanoUI, Myra, MLEM.Ui |
 | Cameras, tilemaps, particles | Monogame-Extended, Nez |
@@ -155,10 +158,11 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | Visual game authoring | GDevelop, RPGCreator, SimplexRpgEngine |
 | 2D level editing and JSON export | ldtk |
 | Turn-based games | boardgame.io |
-| RPGs and adventure games | DGEngine, OpenDiablo2, RPGCreator, scummvm |
+| RPGs and adventure games | DGEngine, OpenDiablo2, RPGCreator, scummvm, veloren |
 | Branching dialogue | YarnSpinner |
 | Strategy simulation and pathfinding | openage |
 | 3D navigation and crowd movement | recastnavigation |
-| Voxel worlds and multiplayer | horizon |
+| Voxel worlds and multiplayer | horizon, veloren |
+| NPC simulation outside loaded chunks | veloren |
 | Hot reload of game code | sbox-public (`Sandbox.Hotload`) |
 | Export and data packing | Dungine |

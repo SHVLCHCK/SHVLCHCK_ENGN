@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core;
 
 /// <summary>Describes one value in a data file, and says what is allowed. Every property of a data type needs it.</summary>

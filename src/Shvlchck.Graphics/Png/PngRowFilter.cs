@@ -1,3 +1,8 @@
+// 261227_code
+// 261227_documentation
+using System.Numerics;
+using System.Runtime.InteropServices;
+
 namespace Shvlchck.Graphics.Png;
 
 /// <summary>Turns the rows of a PNG file back into their real values.</summary>
@@ -40,9 +45,18 @@ internal static class PngRowFilter
         }
     }
 
+    /// <summary>Adds many bytes at once, because our own files use only this filter and it took most of the time to load them.</summary>
     private static void UndoUp(Span<byte> row, ReadOnlySpan<byte> rowAbove)
     {
-        for (int index = 0; index < row.Length; index++)
+        Span<Vector<byte>> groups = MemoryMarshal.Cast<byte, Vector<byte>>(row);
+        ReadOnlySpan<Vector<byte>> groupsAbove = MemoryMarshal.Cast<byte, Vector<byte>>(rowAbove);
+
+        for (int index = 0; index < groups.Length; index++)
+        {
+            groups[index] += groupsAbove[index];
+        }
+
+        for (int index = groups.Length * Vector<byte>.Count; index < row.Length; index++)
         {
             row[index] += rowAbove[index];
         }

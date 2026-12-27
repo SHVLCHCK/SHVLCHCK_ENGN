@@ -1,7 +1,9 @@
+// 261226_code
+// 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
 using Shvlchck.Graphics;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Files;
 
@@ -9,13 +11,23 @@ namespace Shvlchck.Games.DeepSett.Files;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(AreaFile))]
 [JsonSerializable(typeof(AreasFile))]
+[JsonSerializable(typeof(EffectsFile))]
+[JsonSerializable(typeof(SoundsFile))]
+[JsonSerializable(typeof(BadgerRules))]
 [JsonSerializable(typeof(EnemyRules))]
 [JsonSerializable(typeof(FightRules))]
+[JsonSerializable(typeof(FindingRules))]
 [JsonSerializable(typeof(GroundsFile))]
 [JsonSerializable(typeof(HeroFile))]
+[JsonSerializable(typeof(InventoryFile))]
+[JsonSerializable(typeof(ItemsFile))]
 [JsonSerializable(typeof(LevelCameraSettings))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
+[JsonSerializable(typeof(MusicFile))]
+[JsonSerializable(typeof(QuestsFile))]
+[JsonSerializable(typeof(TalkFile))]
 [JsonSerializable(typeof(ThingsFile))]
-[JsonSerializable(typeof(WalkFeel))]
+[JsonSerializable(typeof(TravelFile))]
+[JsonSerializable(typeof(WalkSettings))]
 internal sealed partial class DeepSettJson : JsonSerializerContext;

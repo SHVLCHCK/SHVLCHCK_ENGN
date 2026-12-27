@@ -1,6 +1,8 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Fighting;
-using Shvlchck.Games.DeepSett.Walking;
+using Shvlchck.TopDown;
 
 namespace Shvlchck.Games.DeepSett.Files;
 

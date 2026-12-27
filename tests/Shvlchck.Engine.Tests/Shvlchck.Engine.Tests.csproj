@@ -15,6 +15,16 @@
     <ProjectReference Include="../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
   </ItemGroup>
 
 </Project>

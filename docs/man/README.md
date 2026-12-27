@@ -14,10 +14,16 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 |---|
 | [What you need](#what-you-need) |
 | [Your first game](#your-first-game) |
+| [Where a game can be](#where-a-game-can-be) |
+| [Find an example](#find-an-example) |
 | [How a game works](#how-a-game-works) |
 | [Drawing](#drawing) |
+| [2D levels](#2d-levels) |
+| [Games seen from above](#games-seen-from-above) |
 | [Input](#input) |
 | [Physics](#physics) |
+| [Cars and roads](#cars-and-roads) |
+| [Games with turns](#games-with-turns) |
 | [Menus](#menus) |
 | [Sound](#sound) |
 | [Text](#text) |
@@ -62,6 +68,8 @@ dotnet run --project src
 
 **3. Change something.** Open `src/data/rules.json` and make `playerSize` larger. Play again, and the ball is bigger. No code changed. The texts and colors of the menus are in `data/menus.json`.
 
+The code to change is in `src/`. `Match.cs` has the rules, `GameFlow.cs` says which screen follows which, `StarCatchGame.cs` connects both to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
+
 **4. Check the data.** A spelling mistake or a missing value is found without starting the game:
 
 ```sh
@@ -88,6 +96,8 @@ Then give it to the game:
 dotnet run --project engine -- run . --input play.txt --screenshots end
 ```
 
+[Read the results of a run](Reading-a-Run.md) follows the ball through this script. It shows which picture to open and how to tell whether the ball reached the edge.
+
 **6. Test it.** The new game brings its own tests:
 
 ```sh
@@ -95,8 +105,6 @@ dotnet test
 ```
 
 **7. Tell players who made it.** `src/data/game.json` has the title and the publisher. Write your own name there before anyone else plays the game, because their settings are kept in a folder with that name.
-
-The code to change is in `src/`. `Match.cs` has the rules, `GameFlow.cs` says which screen follows which, `StarCatchGame.cs` connects both to input, picture and sound, and `DataFiles.cs` describes the data files. [The guide](AI-Guide.md#the-files-of-a-game) explains each one.
 
 ### Where a game can be
 
@@ -109,6 +117,20 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
 This makes the game in `games/StarCatch/` and its tests in `tests/Shvlchck.StarCatch.Tests/`, and adds both to the solution. Add a row for it to [games/README.md](../../games/README.md), with links to `StarCatch/docs/manual.md`, `StarCatch/src` and, after the first export, `StarCatch/release/StarCatch.zip`. A test of the engine fails until you do. Commands then run in the engine's folder and name the game, such as `dotnet run --project tools/Shvlchck.Cli -- check games/StarCatch`. The other pages of this manual show commands in this way, and [the guide](AI-Guide.md#where-the-game-is) has a table with both.
+
+## Find an example
+
+Pick the part you want to try. The middle column shows how to build it. The last column shows how a player uses it in a finished game.
+
+| I want to | Start here | Try it in a game |
+|---|---|---|
+| Keep a high score | [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | [Fixin'](../../games/Breakout/docs/manual.md#bricks) |
+| Roll a ball down a slope | [A ball on a floor with a slope](AI-Guide.md#a-ball-on-a-floor-with-a-slope) | [Marble Run](../../games/MarbleRun/docs/manual.md#what-is-on-the-course) |
+| Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/Jukebox/docs/manual.md#play-your-own-songs) |
+| Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/Spadework/docs/manual.md#change-a-level) |
+| Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/DeepSett/docs/manual.md#change-what-somebody-says) |
+| Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/Roadworks/docs/manual.md#laps) |
+| Show where a villager can go | [Find everything within reach](AI-Guide.md#find-everything-within-reach) | [Turned Earth](../../games/TurnedEarth/docs/manual.md#your-first-move-in-the-orchard) |
 
 ## How a game works
 
@@ -133,7 +155,7 @@ Because `Update` runs at a fixed rate and `Draw` follows the screen, draw moving
 
 Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
 
-One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes, or [pixel art](AI-Guide.md#pixel-art), which stays crisp in a window of any size.
+One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes, or [pixel art](AI-Guide.md#pixel-art), which stays crisp in a window of any size. A flat world can be dark, with [lamps and things that glow](AI-Guide.md#night-lamps-and-glow). Dust, sparks and smoke can fly, and [the view can shake](AI-Guide.md#particles-and-shaking) for a moment. The particles are in a library of their own, `Shvlchck.Particles`, so a game without them does not carry it.
 
 [Draw](AI-Guide.md#draw) has complete examples, including 3D, light and shadows.
 
@@ -146,7 +168,18 @@ For a game with 2D levels, seen from the side or from above, the engine has four
 - **A camera** that waits, looks ahead and stays inside the level.
 - **Backgrounds** that repeat and scroll more slowly than the level.
 
-The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/Spadework/docs/manual.md) is a whole one. [Deep Sett](../../games/DeepSett/docs/manual.md), which is seen from above, has a village, a forest and a burrow with fights so far.
+The game decides how things fall and jump. Tile maps and animations are in libraries of their own, `Shvlchck.TileMaps` and `Shvlchck.Animation`, so a game without them does not carry them. [2D levels](AI-Guide.md#2d-levels) builds a small game with all four, and [Spadework](../../games/Spadework/docs/manual.md) is a whole one. [Deep Sett](../../games/DeepSett/docs/manual.md), which is seen from above, has a village, a forest and a burrow with fights, a boss, conversations, items and quests, and can be played from start to end.
+
+### Games seen from above
+
+Four more libraries are for games such as Deep Sett, and none of them needs another:
+
+- **Walking,** `Shvlchck.TopDown`: somebody walks in every direction, slides along walls and helps itself around corners. Others find their way around walls to a goal.
+- **Areas,** `Shvlchck.Travel`: an exit leads to a place in another area, with a short fade. Exits that lead nowhere are found before the game starts.
+- **Saved games,** `Shvlchck.SavedGames`: slots that keep where the player was, and what the game wants to remember.
+- **Conversations,** `Shvlchck.Conversations`: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file.
+
+Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
 
 ## Input
 
@@ -155,6 +188,8 @@ Code asks for actions, such as `move-left`, and never for keys. `data/input.json
 ```json
 "move-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
 ```
+
+A game that moves freely in every direction can use the steering directions of a stick, such as `gamepadLeftStickSteerLeft`, which keep its exact direction.
 
 A few old or uncommon gamepads are [not found on Windows](../TROUBLESHOOTING.md#a-gamepad-does-not-work). The names of all controls are in [`input.schema.json`](../../schemas/input.schema.json). [Input](AI-Guide.md#input) says which question to ask in code.
 
@@ -174,7 +209,28 @@ dotnet run --project games/Breakout/src -- --play artifacts/my-game.json
 
 The engine can move balls: they roll, slide, bounce, spin and push each other. The ground can have any shape made of triangles, with slopes, walls and gaps. Platforms carry balls, bumpers push them away, and areas notice them, for example at a finish. How a surface feels is a few numbers, which belong in a data file.
 
-Only balls move freely. There are no boxes that fall over, no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/MarbleRun/docs/manual.md) is a whole game made with it.
+A body is a thing that turns and that the game pushes at any place, such as a car. Bodies push each other. The game can also look along a line to see where the ground or a wall is. There are no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/MarbleRun/docs/manual.md) is a whole game made with it.
+
+### Cars and roads
+
+Three more libraries are for games such as Roadworks, and none of them needs another:
+
+- **Cars,** `Shvlchck.Cars`: a car with springs, gears, brakes and tires that can slide, on any ground of the physics. How it drives is one data file.
+- **A camera behind a car,** `Shvlchck.ChaseCameras`: it turns with the car, stays back a little when the car slides, and never goes through a wall.
+- **Roads,** `Shvlchck.Roads`: a list of points becomes a road with edges, walls, hills and buildings beside it. It also says where on the road a car is, for laps and computer drivers.
+
+[Cars and roads](AI-Guide.md#cars-and-roads) builds a small driving game with all three, and [Roadworks](../../games/Roadworks/docs/manual.md) is a whole racing game.
+
+### Games with turns
+
+Two libraries are for games in which everybody stands on tiles or takes turns. Neither needs the other:
+
+- **Grids,** `Shvlchck.Grids`: every tile that somebody can reach when ground takes a different number of steps, what can be seen from a tile, a tile that the player chooses with the mouse, the keys or a gamepad, and a view that moves over a large map.
+- **A computer opponent,** `Shvlchck.TurnPlanning`: it plans whole turns and thinks about the answer of the other side. It works for any game with two sides that take turns, also without a grid.
+
+A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.
+
+[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples, and [Turned Earth](../../games/TurnedEarth/docs/manual.md) is a whole strategy game.
 
 ## Menus
 
@@ -182,9 +238,11 @@ The engine has menus that work with the keyboard, the mouse and a gamepad. A men
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
+The same library has a list that scrolls, for things such as an inventory. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
+
 ## Sound
 
-Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. Effects and music each have a volume for the player's settings. On a computer without sound the game goes on in silence.
+Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. One piece can fade into the next. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. Effects and music each have a volume for the player's settings. On a computer without sound the game goes on in silence.
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 

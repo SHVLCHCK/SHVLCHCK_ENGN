@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Games.DeepSett.Fighting;
 
 namespace Shvlchck.Games.DeepSett.Animating;
@@ -22,6 +24,12 @@ internal static class HeroMotion
     /// <summary>The moment of a roll at which she stands on her feet again.</summary>
     public const string FootDownMoment = "foot-down";
 
+    /// <summary>The moment of digging at which the hole is there.</summary>
+    public const string ThrowMoment = "throw";
+
+    /// <summary>The moment of digging at which the blade goes into the ground.</summary>
+    public const string DigMoment = "dig";
+
     public static Gait Walk { get; } = new(
         "walk", "start-walking", ["stop-walking-1", "stop-walking-2", "stop-walking-3", "stop-walking-4"]);
 
@@ -44,6 +52,7 @@ internal static class HeroMotion
         {
             HeroAction.Swing => Swing,
             HeroAction.Roll => Roll,
+            HeroAction.Dig => Dig,
             HeroAction.Hurt => Hurt,
             HeroAction.Beaten => Beaten,
             _ => throw new ArgumentOutOfRangeException(nameof(action), action, "Only an action has a movement of its own."),

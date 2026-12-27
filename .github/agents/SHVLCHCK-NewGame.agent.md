@@ -1,0 +1,42 @@
+---
+description: The rules for starting a new game that adds features to the engine, for every model that plans or starts one.
+---
+
+<!--
+  SHVLCHCK New Game Agent
+  Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
+  Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
+  Last updated: 261227
+-->
+
+# SHVLCHCK New Game Agent
+
+Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
+
+## Role and scope
+
+**Every model that plans or starts a new game that adds features to the engine follows these rules, Claude included.** They cover what happens before the first step is built. [SHVLCHCK-Prototypes.agent.md](SHVLCHCK-Prototypes.agent.md) says how to choose, scope and build the game.
+
+These rules are not for a game made outside the engine's folder that only uses the engine. [New-Game-Prompt.md](../../docs/man/New-Game-Prompt.md) is for that, and such a game never changes the engine.
+
+## Before a new game starts
+
+Go through these in order.
+
+1. **Finish the last game**, in this order. Nothing new starts in between.
+   - The [code review](SHVLCHCK-CodeReview.agent.md) by another model, in a fresh copy of the repository, and its fixes.
+   - A [refactoring round](SHVLCHCK-Refactoring.agent.md) of one chunk.
+   - The [documentation round](SHVLCHCK-Documentation.agent.md), in a fresh copy of the repository.
+   - All tests pass, and the user pushes.
+2. **Say what the game is for.** Name the features that the engine gains. The game stays only as big as it has to be to prove them. Rule 8 of "Rules for every step" in [Engine-Design.md](../../docs/dev/Engine-Design.md#rules-for-every-step) says how much to test it.
+3. **Check what is already there.** Say which parts of the engine the game can use again, and whether something that stayed in an older game is now needed twice and should move into the engine. The Prototypes agent says when a feature may move.
+4. **Review the reference library** in `D:\Repositories\SHVLCHCK_DEV`. Only read it: do not change, build or run anything there.
+   - Bring [Reference-Catalog.md](../../docs/dev/Reference-Catalog.md) up to date: projects that are new, removed or changed, and their licenses.
+   - Decide which projects would help this game, and name them in the steps that use them. We take ideas, never code, and each idea that is used goes into `docs/dev/Inspiration.md`, as "Ideas from other projects" in `AGENTS.md` says.
+   - Ask too whether a new or changed project would improve something that the engine or an older game already has, and tell the user about each find.
+   - The user decides what happens to a find. It goes into the engine as work of its own, apart from the new game, when it makes something better or faster without changing how a game plays. Older games then get it too. If it changes the feel a little, the engine offers it and each game chooses, as with the exact direction of a stick.
+   - Or a new game or sequel is built around it, usually with something else that is new, and the older games stay as they are.
+   - A find that has to wait goes under "To revisit" in [ROADMAP.md](../../docs/ROADMAP.md#to-revisit).
+5. **Write the plan.** Describe the game in plain words, what goes into data files, and the risks. Split the work into small steps, each with a prompt, a model, an effort and the reason for both, as "Choose the model and the effort" in `AGENTS.md` and "How the steps work" in `Engine-Design.md` say. The riskiest part comes early.
+6. **The user decides** the name, the idea and the open questions. Nothing gets built before the user's yes.
+7. **Start clean.** Raise the version to the next x.x.X.0, add the plan to `Engine-Design.md`, and ask for what only the user can supply, such as a cartridge or a song.

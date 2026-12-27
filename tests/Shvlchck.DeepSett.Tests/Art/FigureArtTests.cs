@@ -1,10 +1,11 @@
+// 261227_code
+// 261226_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
-using Shvlchck.Games.DeepSett.Art;
-using Shvlchck.Games.DeepSett.Art.Figures;
-using Shvlchck.Games.DeepSett.Art.Puppets;
 using Shvlchck.Graphics;
 using Shvlchck.PixelArt;
+using Shvlchck.PixelArt.Figures;
+using Shvlchck.PixelArt.Puppets;
 
 namespace Shvlchck.DeepSett.Tests.Art;
 
@@ -12,7 +13,7 @@ namespace Shvlchck.DeepSett.Tests.Art;
 public sealed class FigureArtTests
 {
     public static TheoryData<string> Names { get; } =
-        ["baker", "beekeeper", "boar", "child", "grandmother", "honeyguide", "rat", "smith", "toad"];
+        ["badger", "baker", "beekeeper", "boar", "child", "cloud", "grandmother", "honeyguide", "mound", "rat", "smith", "toad"];
 
     [Fact]
     public void EveryFigureIsTested()
@@ -61,10 +62,14 @@ public sealed class FigureArtTests
     /// <summary>A jump between two pictures is what makes a movement look stiff.</summary>
     [Theory]
     [InlineData("rat", "walk")]
+    [InlineData("badger", "walk")]
+    [InlineData("badger", "attack")]
+    [InlineData("badger", "stuck")]
     [InlineData("boar", "walk")]
     [InlineData("toad", "walk")]
     [InlineData("honeyguide", "fly")]
     [InlineData("rat", "warn")]
+    [InlineData("badger", "warn")]
     [InlineData("boar", "warn")]
     [InlineData("toad", "warn")]
     public void EveryPictureIsAnotherOne(string name, string motion)

@@ -1,3 +1,5 @@
+// 261227_code
+// 261226_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
@@ -76,6 +78,8 @@ public sealed class HeadlessGame<TGame> : IDisposable
 
     /// <summary>The step that runs now, or the last one that did. 0 while the game loads.</summary>
     private long currentStep;
+
+    private bool isDisposed;
 
     internal HeadlessGame(
         Func<GameStart, TGame> createGame, GameStart start, ScreenSize? screenSize, bool canTakeScreenshots, GameData? ownData)
@@ -214,9 +218,15 @@ public sealed class HeadlessGame<TGame> : IDisposable
         return renderer.Draw(frame);
     }
 
-    /// <summary>Ends the game.</summary>
+    /// <summary>Ends the game. Calling it again does nothing.</summary>
     public void Dispose()
     {
+        if (isDisposed)
+        {
+            return;
+        }
+
+        isDisposed = true;
         CloseDevices();
         ownData?.Dispose();
     }
@@ -227,7 +237,7 @@ public sealed class HeadlessGame<TGame> : IDisposable
         // A blend of 1 shows the game exactly as the last step left it.
         frame.Begin(blend: 1f, screenSize);
         Game.Draw(frame);
-        frame.ThrowIfSomethingWasFreed();
+        frame.ThrowIfWrong();
     }
 
     private SoundMixer CreateMixer()

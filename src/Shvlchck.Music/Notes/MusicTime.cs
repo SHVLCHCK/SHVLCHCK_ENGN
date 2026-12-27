@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Music.Notes;
 
 /// <summary>How songs count time. Every bar has four beats, and a beat has four steps.</summary>

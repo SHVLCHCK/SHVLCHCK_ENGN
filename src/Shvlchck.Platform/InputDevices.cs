@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -44,7 +46,7 @@ internal sealed class InputDevices : IDisposable
 
         foreach (Gamepad gamepad in gamepads.Values)
         {
-            strength = Math.Max(strength, gamepad.Strengths.Get(control));
+            strength = Math.Max(strength, gamepad.GetStrength(control));
         }
 
         return strength;
@@ -59,7 +61,7 @@ internal sealed class InputDevices : IDisposable
 
         foreach (Gamepad gamepad in gamepads.Values)
         {
-            gamepad.Strengths.EndStep();
+            gamepad.EndStep();
         }
     }
 

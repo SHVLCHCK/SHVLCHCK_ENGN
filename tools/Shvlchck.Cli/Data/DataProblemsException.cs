@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.Data;
 
 /// <summary>Stops a command because the game's data has problems. The message lists all of them.</summary>

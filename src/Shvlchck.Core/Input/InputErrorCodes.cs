@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Input;
 
 /// <summary>The error codes for input. docs/TROUBLESHOOTING.md explains each one.</summary>

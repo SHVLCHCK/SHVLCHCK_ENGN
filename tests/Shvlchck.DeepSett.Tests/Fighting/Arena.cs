@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett;
 using Shvlchck.Games.DeepSett.Fighting;
@@ -19,6 +21,8 @@ internal static class Arena
         ['r'] = (TileShape.Empty, "rat"),
         ['b'] = (TileShape.Empty, "boar"),
         ['t'] = (TileShape.Empty, "toad"),
+        [','] = (TileShape.Empty, "soft-ground"),
+        ['D'] = (TileShape.Empty, "badger"),
     };
 
     /// <param name="rows">The rows from the top to the bottom. Outside of them everything is solid.</param>

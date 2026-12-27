@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>The names of all the files in a game's data. Upper and lower case must match on every system.</summary>

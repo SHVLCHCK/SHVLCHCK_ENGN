@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Cli.Export;
 
 /// <summary>Reads which parts of the operating system a program needs when SDL3 is built into it.</summary>

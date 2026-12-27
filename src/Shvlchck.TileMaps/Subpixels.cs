@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.TileMaps;
 
 /// <summary>The small whole units in which boxes move through a tile map.</summary>

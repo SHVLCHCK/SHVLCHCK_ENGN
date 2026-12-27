@@ -1,3 +1,5 @@
+// 261226_code
+// 261226_documentation
 namespace Shvlchck.Core;
 
 /// <summary>Random numbers that always follow from the seed. The same seed gives the same numbers in the same order.</summary>
