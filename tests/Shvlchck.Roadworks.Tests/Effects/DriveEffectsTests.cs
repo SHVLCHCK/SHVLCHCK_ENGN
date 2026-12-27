@@ -30,7 +30,7 @@ public sealed class DriveEffectsTests
     {
         Run(120, default);
 
-        Assert.Equal(0, effects.Dust.Count);
+        Assert.Equal(0, effects.Dust.Puffs.Count);
     }
 
     /// <summary>The test area has no surface with dust, so only sliding wheels make smoke there.</summary>
@@ -39,17 +39,17 @@ public sealed class DriveEffectsTests
     {
         Run(240, new CarControls(1f, 0f, 0f));
         Run(60, new CarControls(1f, 1f, 1f));
-        Assert.InRange(effects.Dust.Count, 1, Look.Most);
-        Assert.All(effects.Dust.Puffs.ToArray(), puff => Assert.InRange(puff.Age, 0f, Look.Seconds));
-        Color color = effects.Dust.Puffs[0].Color;
+        Assert.InRange(effects.Dust.Puffs.Count, 1, Look.Most);
+        Assert.All(effects.Dust.Puffs.Particles.ToArray(), puff => Assert.InRange(puff.Age, 0f, Look.Seconds));
+        Color color = effects.Dust.Puffs.Particles[0].Color;
         Assert.Equal((Look.Smoke.Red, Look.Smoke.Green, Look.Smoke.Blue), (color.Red, color.Green, color.Blue));
 
         for (float seconds = 0f; seconds < Look.Seconds + 0.1f; seconds += StepSeconds)
         {
-            effects.Dust.Step(StepSeconds);
+            effects.Dust.Puffs.Step(StepSeconds);
         }
 
-        Assert.Equal(0, effects.Dust.Count);
+        Assert.Equal(0, effects.Dust.Puffs.Count);
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public sealed class DriveEffectsTests
             dust.Raise(drive.Car, StepSeconds);
         }
 
-        Assert.Equal(5, dust.Count);
+        Assert.Equal(5, dust.Puffs.Count);
     }
 
     [Fact]

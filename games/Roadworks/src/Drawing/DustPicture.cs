@@ -2,9 +2,9 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Games.Roadworks.Effects;
 using Shvlchck.Games.Roadworks.Files;
 using Shvlchck.Graphics;
+using Shvlchck.Particles;
 
 namespace Shvlchck.Games.Roadworks.Drawing;
 
@@ -12,9 +12,6 @@ namespace Shvlchck.Games.Roadworks.Drawing;
 internal sealed class DustPicture : IDisposable
 {
     private const int TextureSize = 48;
-
-    /// <summary>How fast a spot appears, as a share of its time. Without it, spots would pop up.</summary>
-    private const float AppearingShare = 0.08f;
 
     private readonly DustLook look;
     private readonly Texture spot;
@@ -32,20 +29,14 @@ internal sealed class DustPicture : IDisposable
         spot.Dispose();
     }
 
-    public void Draw(Frame frame, DustCloud dust, float blend)
+    public void Draw(Frame frame, ParticleCloud puffs, float blend)
     {
-        foreach (DustPuff puff in dust.Puffs)
+        for (int index = 0; index < puffs.Count; index++)
         {
-            float share = puff.Age / look.Seconds;
-            float strength = MathF.Min(share / AppearingShare, 1f) * (1f - share) * (1f - share);
-            frame.Draw(new Sprite(sheet)
-            {
-                Position = Vector3.Lerp(puff.PreviousPosition, puff.Position, blend),
-                Size = new Vector2(float.Lerp(look.Size, look.EndSize, MathF.Sqrt(share))),
-                Rotation = puff.Turn,
-                Facing = SpriteFacing.Camera,
-                Tint = puff.Color with { Alpha = puff.Color.Alpha * strength },
-            });
+            // A real cloud grows fast at first and then slowly.
+            float grown = MathF.Sqrt(puffs.Particles[index].Share);
+            Sprite sprite = puffs.CreateSprite(index, sheet, blend);
+            frame.Draw(sprite with { Size = new Vector2(float.Lerp(look.Size, look.EndSize, grown)) });
         }
     }
 

@@ -9,6 +9,7 @@ using Shvlchck.Games.TurnedEarth.Files;
 using Shvlchck.Games.TurnedEarth.Grid;
 using Shvlchck.Games.TurnedEarth.Rules;
 using Shvlchck.Graphics;
+using Shvlchck.Particles;
 
 namespace Shvlchck.Games.TurnedEarth.Drawing;
 
@@ -33,6 +34,7 @@ internal sealed class BattlePicture : IDisposable
     private readonly MarkPainter marks;
     private readonly SignPainter signs;
     private readonly LightPainter light;
+    private readonly SpriteSheet plainSquare;
     private readonly DrawOrder<Standing> standing = new();
     private PlaceLook place;
     private IReadOnlyList<DecorationLook> decorations;
@@ -51,6 +53,9 @@ internal sealed class BattlePicture : IDisposable
         things = new ThingPainter(data, data.Read(ThingPicturesFile.FileName, ThingPicturesFile.Format), grayShines, graphics);
         light = new LightPainter(files.Lighting, look.GetPlaceName(files.BattleName));
         figures = new FigurePainter(files.Figures, look.Figure, things, light, graphics);
+        Image whitePixel = new(1, 1);
+        whitePixel.SetPixel(0, 0, Color.White);
+        plainSquare = new SpriteSheet(graphics.CreateTexture(whitePixel, TextureFilter.Pixelated), pixelsPerUnit: 1f);
         marks = new MarkPainter(things);
         signs = new SignPainter(things, figures, look.Figure);
         GoTo(files);
@@ -72,9 +77,10 @@ internal sealed class BattlePicture : IDisposable
     /// <param name="frame">The picture.</param>
     /// <param name="desk">The battle and everything that is chosen in it.</param>
     /// <param name="clock">How the light has changed.</param>
+    /// <param name="effects">What flies.</param>
     /// <param name="blend">How far the drawn moment is between the last two steps.</param>
     /// <param name="mound">The middle of a mound that moves away, in tiles, or null.</param>
-    public void Draw(Frame frame, BattleDesk desk, LightClock clock, float blend, Vector2? mound = null)
+    public void Draw(Frame frame, BattleDesk desk, LightClock clock, BattleEffects effects, float blend, Vector2? mound = null)
     {
         Commander commander = desk.Commander;
         SideView view = commander.View;
@@ -83,14 +89,15 @@ internal sealed class BattlePicture : IDisposable
         standing.Clear();
         light.Use(frame, clock);
 
-        DrawTiles(frame, view, desk.Acts.Seconds);
+        DrawTiles(frame, view, desk.Acts, effects);
         DrawCloud(frame, commander, desk.Acts.Seconds);
         marks.DrawAnnounced(frame, view);
         DrawBurst(frame, view, desk.Acts.Seconds);
         marks.Draw(frame, commander, tileMarks, desk.Pointer.Tile);
         AddDecorations(frame, view, clock);
         AddFigures(desk, blend);
-        DrawStanding(frame, view);
+        AddParticles(view, effects.Cloud);
+        DrawStanding(frame, view, effects.Cloud, blend);
         DrawFlying(frame, desk.Acts);
         DrawSigns(frame, desk, blend);
 
@@ -106,6 +113,7 @@ internal sealed class BattlePicture : IDisposable
         ground.Dispose();
         things.Dispose();
         figures.Dispose();
+        plainSquare.Texture.Dispose();
     }
 
     private static Vector2 GetCorner(GridPlace tile)
@@ -118,9 +126,9 @@ internal sealed class BattlePicture : IDisposable
         return GetCorner(tile) + new Vector2(decoration.Right ?? 0f, decoration.Up ?? 0f);
     }
 
-    private void DrawTiles(Frame frame, SideView view, float seconds)
+    private void DrawTiles(Frame frame, SideView view, FigureActs acts, BattleEffects effects)
     {
-        int waterPicture = (int)(seconds * look.WaterPicturesPerSecond);
+        int waterPicture = (int)(acts.Seconds * look.WaterPicturesPerSecond);
         int grainTilesBefore = 0;
 
         for (int row = view.Rows - 1; row >= 0; row--)
@@ -138,7 +146,9 @@ internal sealed class BattlePicture : IDisposable
 
                 bool isGray = seen.Sight != TileSight.Seen;
                 ground.DrawGround(frame, column, row, waterPicture, isGray);
-                DrawEarth(frame, tile, seen, isGray);
+
+                bool isEarthComing = acts.IsEarthAwaited(tile) || effects.IsEarthFlyingTo(tile);
+                DrawEarth(frame, tile, seen, isGray, isEarthComing);
 
                 if (isGray)
                 {
@@ -162,14 +172,15 @@ internal sealed class BattlePicture : IDisposable
         }
     }
 
-    private void DrawEarth(Frame frame, GridPlace tile, SeenTile seen, bool isGray)
+    /// <summary>Draws a hole and a heap. A hole stays open and a heap is not there until the thrown earth lands.</summary>
+    private void DrawEarth(Frame frame, GridPlace tile, SeenTile seen, bool isGray, bool isEarthComing)
     {
         if (seen.Hole != HoleKind.None)
         {
-            things.Draw(frame, seen.Hole == HoleKind.Open ? "hole-open" : "hole-closed", GetCorner(tile), DrawLayer.Earth, isGray);
+            things.Draw(frame, seen.Hole == HoleKind.Open || isEarthComing ? "hole-open" : "hole-closed", GetCorner(tile), DrawLayer.Earth, isGray);
         }
 
-        if (seen.Earth == Earth.Heap)
+        if (seen.Earth == Earth.Heap && !isEarthComing)
         {
             things.Draw(frame, "heap", GetCorner(tile), DrawLayer.Earth, isGray);
         }
@@ -268,7 +279,7 @@ internal sealed class BattlePicture : IDisposable
     {
         for (int number = 0; number < desk.Commander.Battle.PieceCount; number++)
         {
-            if (FindWhoeverIsDrawn(desk, number) is SeenPiece piece)
+            if (desk.FindShown(number) is SeenPiece piece)
             {
                 Vector2 corner = desk.Figures.GetPlace(number, blend);
                 float height = GetHeight(desk.Commander.View, piece, corner);
@@ -287,12 +298,18 @@ internal sealed class BattlePicture : IDisposable
         }
     }
 
-    /// <summary>Gives somebody as they are drawn, or null when they are in the dark, out, or not in the battle yet.</summary>
-    private static SeenPiece? FindWhoeverIsDrawn(BattleDesk desk, int number)
+    /// <summary>Adds what flies above the tiles that are seen, so that somebody hides the dust behind them.</summary>
+    private void AddParticles(SideView view, ParticleCloud cloud)
     {
-        SeenPiece? seen = desk.Commander.View.FindPiece(number);
-        return seen is { State.IsHere: true } ? seen
-            : desk.Acts.FindWhoeverGoes(number) ?? (seen is null ? desk.Figures.FindOnTheWay(number) : null);
+        for (int index = 0; index < cloud.Count; index++)
+        {
+            Vector2 below = ParticleCloud.GetGround(cloud.Particles[index].Position);
+
+            if (BattleEffects.IsSeen(view, below))
+            {
+                standing.Add(new Standing(StandingKind.Particle, default) { Index = index }, below.Y);
+            }
+        }
     }
 
     /// <summary>Whoever stands on a heap or on the mound of the badger stands higher, so that both can still be seen.</summary>
@@ -310,13 +327,20 @@ internal sealed class BattlePicture : IDisposable
             : 0f;
     }
 
-    private void DrawStanding(Frame frame, SideView view)
+    private void DrawStanding(Frame frame, SideView view, ParticleCloud cloud, float blend)
     {
         standing.Sort();
 
         for (int index = 0; index < standing.Count; index++)
         {
             Standing item = standing[index];
+
+            if (item.Kind == StandingKind.Particle)
+            {
+                frame.Draw(cloud.CreateSprite(item.Index, plainSquare, blend) with { Layer = DrawLayer.Standing });
+                continue;
+            }
+
             bool isGray = item.Kind != StandingKind.Figure && view.GetTile(item.Tile).Sight != TileSight.Seen;
 
             switch (item.Kind)
@@ -422,12 +446,16 @@ internal sealed class BattlePicture : IDisposable
         Thing,
         Decoration,
         Figure,
+        Particle,
     }
 
     /// <summary>Something that stands on the ground.</summary>
     private readonly record struct Standing(StandingKind Kind, GridPlace Tile)
     {
         public string? Name { get; init; }
+
+        /// <summary>Which one of the cloud a particle is.</summary>
+        public int Index { get; init; }
 
         public DecorationLook? Decoration { get; init; }
 

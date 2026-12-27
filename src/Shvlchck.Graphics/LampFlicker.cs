@@ -50,21 +50,11 @@ public readonly record struct LampFlicker
     public float GetBrightness(double seconds, int lampNumber)
     {
         // Each lamp begins at another moment, so that they do not all turn at the same time.
-        double time = (seconds * ChangesPerSecond) + FindNumber(lampNumber, 0);
+        double time = (seconds * ChangesPerSecond) + SteadyNoise.FindNumber(lampNumber, 0);
         long change = (long)Math.Floor(time);
         float way = (float)(time - change);
         float smoothWay = way * way * (3f - (2f * way));
-        float missing = float.Lerp(FindNumber(lampNumber, change), FindNumber(lampNumber, change + 1), smoothWay);
+        float missing = float.Lerp(SteadyNoise.FindNumber(lampNumber, change), SteadyNoise.FindNumber(lampNumber, change + 1), smoothWay);
         return 1f - (Amount * missing);
-    }
-
-    /// <summary>Gives a number from 0 to 1 that looks random, but is always the same for the same lamp and change.</summary>
-    private static float FindNumber(int lampNumber, long change)
-    {
-        // Multiplying by large odd numbers and folding the upper bits down spreads neighbors far apart.
-        ulong bits = ((ulong)change * 0x9E3779B97F4A7C15UL) ^ ((ulong)(uint)lampNumber * 0xD6E8FEB86659FD93UL);
-        bits = (bits ^ (bits >> 32)) * 0xD6E8FEB86659FD93UL;
-        bits ^= bits >> 32;
-        return (uint)bits / (float)uint.MaxValue;
     }
 }

@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Animation;
@@ -18,14 +18,15 @@ internal sealed class RoomEffects(EffectsFile file, int stepsPerSecond, int pixe
     /// <summary>The height of her chest above her feet, in tiles. The blade comes from there.</summary>
     private const float ChestHeight = 1f;
 
-    private readonly EffectCloud cloud = new(file.MostAtOnce, stepsPerSecond, pixelsPerTile);
+    private readonly BurstMaker bursts = new(file.MostAtOnce, pixelsPerTile);
+    private readonly float stepSeconds = 1f / stepsPerSecond;
 
     /// <summary>Gets how many little squares there are now.</summary>
-    public int Count => cloud.Count;
+    public int Count => bursts.Cloud.Count;
 
     public void Clear()
     {
-        cloud.Clear();
+        bursts.Cloud.Clear();
     }
 
     /// <summary>Shows what the last step of the level needs. Call this once after every step of it.</summary>
@@ -33,7 +34,7 @@ internal sealed class RoomEffects(EffectsFile file, int stepsPerSecond, int pixe
     /// <param name="hero">The hero's animation after the step, which says when a foot touches the ground.</param>
     public void Step(RoomRun room, AnimationPlayer hero)
     {
-        cloud.Step();
+        bursts.Cloud.Step(stepSeconds);
         bool hasLanded = false;
 
         for (int index = 0; index < room.Events.Current.Count; index++)
@@ -45,13 +46,13 @@ internal sealed class RoomEffects(EffectsFile file, int stepsPerSecond, int pixe
 
         if (!hasLanded && IsRunningStep(room, hero))
         {
-            cloud.Add(file.Step, room.Character.Feet);
+            bursts.Add(file.Step, room.Character.Feet);
         }
     }
 
     public void Draw(Frame frame, SpriteSheet plainSquare, float blend)
     {
-        cloud.Draw(frame, plainSquare, blend);
+        bursts.Cloud.Draw(frame, plainSquare, blend, DrawLayer.Effects);
     }
 
     private void Show(RoomEvent roomEvent, RoomRun room)
@@ -59,48 +60,48 @@ internal sealed class RoomEffects(EffectsFile file, int stepsPerSecond, int pixe
         switch (roomEvent.Kind)
         {
             case RoomEventKind.Jumped:
-                cloud.Add(file.Jump, roomEvent.Place);
+                bursts.Add(file.Jump, roomEvent.Place);
                 break;
 
             case RoomEventKind.Landed:
-                cloud.Add(file.Landing, roomEvent.Place);
+                bursts.Add(file.Landing, roomEvent.Place);
                 break;
 
             case RoomEventKind.LooseEarthDug:
-                cloud.Add(file.Earth, roomEvent.Place);
+                bursts.Add(file.Earth, roomEvent.Place);
                 break;
 
             case RoomEventKind.HardGroundHit:
-                cloud.Add(file.Sparks, FindSideToHer(roomEvent.Place, room.Character.Feet));
+                bursts.Add(file.Sparks, FindSideToHer(roomEvent.Place, room.Character.Feet));
                 break;
 
             case RoomEventKind.CreatureStomped:
-                cloud.Add(file.Stomp, roomEvent.Place);
+                bursts.Add(file.Stomp, roomEvent.Place);
                 break;
 
             case RoomEventKind.Hurt:
-                cloud.Add(file.Hurt, roomEvent.Place + new Vector2(0f, ChestHeight));
+                bursts.Add(file.Hurt, roomEvent.Place + new Vector2(0f, ChestHeight));
                 break;
 
             case RoomEventKind.SeedCollected:
-                cloud.Add(file.Seed, roomEvent.Place);
+                bursts.Add(file.Seed, roomEvent.Place);
                 break;
 
             case RoomEventKind.GoldenEggCollected:
-                cloud.Add(file.GoldenEgg, roomEvent.Place);
+                bursts.Add(file.GoldenEgg, roomEvent.Place);
                 break;
 
             case RoomEventKind.CheckpointReached:
-                cloud.Add(file.Checkpoint, roomEvent.Place);
+                bursts.Add(file.Checkpoint, roomEvent.Place);
                 break;
 
             case RoomEventKind.LevelFinished:
-                cloud.Add(file.Exit, roomEvent.Place);
+                bursts.Add(file.Exit, roomEvent.Place);
                 break;
 
             case RoomEventKind.Fell or RoomEventKind.Beaten:
                 // She is at the checkpoint already, and the place of the event is where it happened.
-                cloud.Add(file.Return, room.Character.Feet);
+                bursts.Add(file.Return, room.Character.Feet);
                 break;
         }
     }

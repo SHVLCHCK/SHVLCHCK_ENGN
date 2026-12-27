@@ -1,14 +1,15 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Drawing;
 using Shvlchck.Games.DeepSett.Files;
 using Shvlchck.Graphics;
+using Shvlchck.Particles;
 
-namespace Shvlchck.DeepSett.Tests.Playback;
+namespace Shvlchck.DeepSett.Tests.Drawing;
 
-public sealed class EffectCloudTests
+public sealed class BurstMakerTests
 {
     private static readonly Burst Burst = new()
     {
@@ -25,48 +26,50 @@ public sealed class EffectCloudTests
     [Fact]
     public void ABurstAddsItsSquaresAsFarAsThereIsRoom()
     {
-        EffectCloud cloud = new(mostAtOnce: 15, stepsPerSecond: 60, pixelsPerTile: 32);
+        BurstMaker bursts = new(mostAtOnce: 15, pixelsPerTile: 32);
 
-        cloud.Add(Burst, Vector2.Zero);
-        Assert.Equal(10, cloud.Count);
+        bursts.Add(Burst, Vector2.Zero);
+        Assert.Equal(10, bursts.Cloud.Count);
 
-        cloud.Add(Burst, Vector2.Zero);
-        Assert.Equal(15, cloud.Count);
+        bursts.Add(Burst, Vector2.Zero);
+        Assert.Equal(15, bursts.Cloud.Count);
     }
 
     [Fact]
     public void TheSquaresGoAwayWhenTheirTimeIsOver()
     {
-        EffectCloud cloud = new(mostAtOnce: 40, stepsPerSecond: 60, pixelsPerTile: 32);
-        cloud.Add(Burst, Vector2.Zero);
+        BurstMaker bursts = new(mostAtOnce: 40, pixelsPerTile: 32);
+        bursts.Add(Burst, Vector2.Zero);
 
         for (int step = 0; step < 31; step++)
         {
-            cloud.Step();
+            bursts.Cloud.Step(1f / 60f);
         }
 
-        Assert.Equal(0, cloud.Count);
+        Assert.Equal(0, bursts.Cloud.Count);
     }
 
     [Fact]
     public void TheSquaresStayNearWhereTheyBegan()
     {
-        EffectCloud cloud = new(mostAtOnce: 40, stepsPerSecond: 60, pixelsPerTile: 32);
-        cloud.Add(Burst, new Vector2(5f, 5f));
+        BurstMaker bursts = new(mostAtOnce: 40, pixelsPerTile: 32);
+        bursts.Add(Burst, new Vector2(5f, 5f));
 
         for (int step = 0; step < 12; step++)
         {
-            cloud.Step();
+            bursts.Cloud.Step(1f / 60f);
         }
 
-        Assert.All(Enumerable.Range(0, cloud.Count), index => Assert.True(Vector2.Distance(cloud.GetGround(index), new(5f, 5f)) < 1f));
+        Assert.All(
+            bursts.Cloud.Particles.ToArray(),
+            square => Assert.True(Vector2.Distance(ParticleCloud.GetGround(square.Position), new(5f, 5f)) < 1f));
     }
 
     /// <summary>Garbage in every step would make the game stutter when it is collected.</summary>
     [Fact]
     public void MovingThemMakesNoGarbage()
     {
-        EffectCloud cloud = new(mostAtOnce: 40, stepsPerSecond: 60, pixelsPerTile: 32);
+        BurstMaker bursts = new(mostAtOnce: 40, pixelsPerTile: 32);
         PlayRound();
         long before = GC.GetAllocatedBytesForCurrentThread();
 
@@ -76,11 +79,11 @@ public sealed class EffectCloudTests
 
         void PlayRound()
         {
-            cloud.Add(Burst, Vector2.Zero);
+            bursts.Add(Burst, Vector2.Zero);
 
             for (int step = 0; step < 60; step++)
             {
-                cloud.Step();
+                bursts.Cloud.Step(1f / 60f);
             }
         }
     }

@@ -1,10 +1,11 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.DeepSett.Animating;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Graphics;
+using Shvlchck.Particles;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 
@@ -77,7 +78,7 @@ internal sealed class AreaPainter : IDisposable
     /// <param name="effects">The dust, earth and sparks that fly.</param>
     /// <param name="blend">How far the picture is between the last two steps.</param>
     public void Draw(
-        Frame frame, Camera camera, AreaRun run, HeroAnimator hero, AreaAnimator others, EffectCloud effects, float blend)
+        Frame frame, Camera camera, AreaRun run, HeroAnimator hero, AreaAnimator others, ParticleCloud effects, float blend)
     {
         TileRange visible = FindVisibleTiles(frame, camera);
         ground.DrawGround(frame, visible, others.WaterPicture);
@@ -136,7 +137,7 @@ internal sealed class AreaPainter : IDisposable
                     break;
 
                 case ThingKind.Particle:
-                    effects.Draw(frame, thing.Index, plainSquare, blend);
+                    frame.Draw(effects.CreateSprite(thing.Index, plainSquare, blend) with { Layer = DrawLayer.Standing });
                     break;
             }
         }
@@ -236,11 +237,11 @@ internal sealed class AreaPainter : IDisposable
         }
     }
 
-    private void ListEffects(EffectCloud effects)
+    private void ListEffects(ParticleCloud effects)
     {
         for (int index = 0; index < effects.Count; index++)
         {
-            Add(ThingKind.Particle, index, effects.GetGround(index));
+            Add(ThingKind.Particle, index, ParticleCloud.GetGround(effects.Particles[index].Position));
         }
     }
 

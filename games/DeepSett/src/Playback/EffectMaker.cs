@@ -1,9 +1,10 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using Shvlchck.Games.DeepSett.Drawing;
 using Shvlchck.Games.DeepSett.Fighting;
 using Shvlchck.Games.DeepSett.Files;
+using Shvlchck.Particles;
 
 namespace Shvlchck.Games.DeepSett.Playback;
 
@@ -17,15 +18,17 @@ internal sealed class EffectMaker(EffectsFile file, int stepsPerSecond, int pixe
     private const float Behind = 0.1f;
 
     private readonly int stepsBetweenTrail = Math.Max(1, (int)MathF.Round(file.SecondsBetweenTrail * stepsPerSecond));
+    private readonly float stepSeconds = 1f / stepsPerSecond;
+    private readonly BurstMaker bursts = new(file.MostAtOnce, pixelsPerTile);
     private int stepsSinceTrail;
 
     /// <summary>Gets the squares that fly.</summary>
-    public EffectCloud Cloud { get; } = new(file.MostAtOnce, stepsPerSecond, pixelsPerTile);
+    public ParticleCloud Cloud => bursts.Cloud;
 
     /// <summary>Follows a step of the run: moves what flies, and adds what the step needs.</summary>
     public void Step(AreaRun run)
     {
-        Cloud.Step();
+        Move();
 
         for (int index = 0; index < run.Events.Current.Count; index++)
         {
@@ -33,7 +36,7 @@ internal sealed class EffectMaker(EffectsFile file, int stepsPerSecond, int pixe
 
             if (Find(happened.Kind) is Burst burst)
             {
-                Cloud.Add(burst, InFront(happened.Place));
+                bursts.Add(burst, InFront(happened.Place));
             }
         }
 
@@ -42,8 +45,14 @@ internal sealed class EffectMaker(EffectsFile file, int stepsPerSecond, int pixe
         if (run.Badger is { State: BadgerState.Charging } badger && stepsSinceTrail >= stepsBetweenTrail)
         {
             stepsSinceTrail = 0;
-            Cloud.Add(file.Trail, badger.Feet + new Vector2(0f, Behind));
+            bursts.Add(file.Trail, badger.Feet + new Vector2(0f, Behind));
         }
+    }
+
+    /// <summary>Only moves what flies already, while nothing happens in the run.</summary>
+    public void Move()
+    {
+        Cloud.Step(stepSeconds);
     }
 
     /// <summary>A foot of the hero touches the ground. Only a run raises dust.</summary>
@@ -51,23 +60,23 @@ internal sealed class EffectMaker(EffectsFile file, int stepsPerSecond, int pixe
     {
         if (hero.Walker.Velocity.Length() >= file.DustFromTilesPerSecond)
         {
-            Cloud.Add(file.Step, hero.Feet + new Vector2(0f, Behind));
+            bursts.Add(file.Step, hero.Feet + new Vector2(0f, Behind));
         }
     }
 
     public void AddDig(Vector2 ground)
     {
-        Cloud.Add(file.Dig, InFront(ground));
+        bursts.Add(file.Dig, InFront(ground));
     }
 
     public void AddThrow(Vector2 ground)
     {
-        Cloud.Add(file.Throw, InFront(ground));
+        bursts.Add(file.Throw, InFront(ground));
     }
 
     public void AddSparkle(Vector2 ground)
     {
-        Cloud.Add(file.Sparkle, InFront(ground));
+        bursts.Add(file.Sparkle, InFront(ground));
     }
 
     private static Vector2 InFront(Vector2 ground)

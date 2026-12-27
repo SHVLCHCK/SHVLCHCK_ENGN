@@ -31,7 +31,7 @@ internal sealed class DriveEffects
     /// <summary>Follows all cars. Call it after each step of the drive.</summary>
     public void Step(float seconds)
     {
-        Dust.Step(seconds);
+        Dust.Puffs.Step(seconds);
 
         for (int index = 0; index < drivers.Length; index++)
         {

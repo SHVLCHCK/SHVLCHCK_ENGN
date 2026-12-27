@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 60b are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 build. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Steps 60b and 60c will give the engine [lighting and screen effects](#2d-lighting-and-screen-effects), and after Turned Earth come [a card game](#the-card-game) and [a visual novel](#the-visual-novel).
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 60c are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 build. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). After Turned Earth come [a card game](#the-card-game), [a visual novel](#the-visual-novel) and [Demo Scenes](#demo-scenes), a program that shows special effects.
 
 | CONTENTS |
 |---|
@@ -25,6 +25,7 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [2D lighting and screen effects](#2d-lighting-and-screen-effects) |
 | [The card game](#the-card-game) |
 | [The visual novel](#the-visual-novel) |
+| [Demo Scenes](#demo-scenes) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -86,6 +87,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | A 3D racing game, Roadworks, comes after Deep Sett | Decided on 2026-12-26 | csb chose it. It has three courses of our own, no real map data for now and no split screen. On the same day csb agreed to start [the rest of its plan](#the-racing-game), which Claude proposed |
 | A small turn-based strategy game, Turned Earth, comes after Roadworks | Decided on 2026-12-26 | csb agreed to [its plan](#the-strategy-game), with the giant honey badger as the enemy and without any chance. Card, board and strategy games can use its computer opponent later. On 2026-12-27 csb said to start |
 | A visual novel, "Well, Spoken", comes after the card game | Decided on 2026-12-27 | csb agreed to [its plan](#the-visual-novel). Its voices come from csb's own voice editor, and its large, moving people and its scenes can serve later games |
+| A program that shows special effects, "Demo Scenes", comes after the visual novel | Decided on 2026-12-27 | csb agreed to [its plan](#demo-scenes). Each new effect goes into the engine, and later games copy its recipes. We make all sounds ourselves, and no recording is used without asking csb |
 | Games can also be made outside the engine's folder | Done, step 38b | Other people and other AI models can then use the engine without changing it |
 | Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
 
@@ -106,6 +108,7 @@ src/
   Shvlchck.Menus/       menus, scrolling lists and the player's settings, only for games that ask for them
   Shvlchck.TileMaps/    levels made of tiles and boxes that move through them, only for games that ask for them
   Shvlchck.Animation/   pictures with many frames, only for games that ask for them
+  Shvlchck.Particles/   dust, sparks and other little pictures that fly, only for games that ask for them
   Shvlchck.TopDown/     walking and finding the way seen from above, only for games that ask for it
   Shvlchck.Travel/      going from one area to another, only for games that ask for it
   Shvlchck.SavedGames/  saved games in slots, only for games that ask for them
@@ -1824,7 +1827,7 @@ Step 44 gave Deep Sett sounds, small effects, a volume setting and a screen at i
 - **Voices** are one short sound while words appear, higher or lower for each villager, and a chirp for the honeyguide.
 - **Nothing has a place in the picture.** What happens far away is as loud as what happens beside her. It can be added when somebody misses it.
 
-**The effects** (`Drawing/EffectCloud.cs`) are little squares with a place on the ground and a height above it, sorted with everything that stands there, so that a tree hides the dust behind it. They have random numbers of their own, so that a recorded game plays the same with and without them.
+**The effects** (`Drawing/BurstMaker.cs`, in a cloud of `Shvlchck.Particles` since [step 60c](#what-step-60c-settled)) are little squares with a place on the ground and a height above it, sorted with everything that stands there, so that a tree hides the dust behind it. They have random numbers of their own, so that a recorded game plays the same with and without them.
 
 **Menus**
 
@@ -3114,7 +3117,7 @@ A battle that is won changes its mood slowly: at the mill, the morning comes.
 - **Step 60b changes how the engine draws,** and must not change any other game. **Step 60c tidies up code that four finished games already have.** They have nothing in common, and either is enough work for one thread. If something goes wrong in one, the other is not affected.
 - **After step 60,** because light can only be judged on finished pictures. **Before step 61,** because its settings include calm effects, and its sounds belong to what is seen.
 - **The light goes straight into the engine.** Games cannot add shaders. The sky and the haze of step 50 were built in the same way. Turned Earth proves it, and the card game after it will use the glow and the moods.
-- **Shared particles are overdue.** Marble Run, Spadework, Deep Sett and Roadworks each have a cloud of their own (`ParticleCloud`, two called `EffectCloud`, and `DustCloud`). Turned Earth would be the fifth.
+- **Shared particles were overdue.** Before step 60c, Marble Run, Spadework, Deep Sett and Roadworks each had a cloud of their own. Turned Earth would have been the fifth.
 
 **The version** goes up by one for each step, as csb likes it. If nothing else is added: step 60 is 26.12.5.6, 60b is 26.12.5.7, 60c is 26.12.5.8, 61 is 26.12.5.9, 62 is 26.12.5.10 and 63 is 26.12.5.11.
 
@@ -3192,7 +3195,7 @@ A setting turns off shaking, flashes and flickering. For everybody, nothing flas
 
 - **One cloud for 2D and 3D,** in a library that only games that ask for it carry: `Shvlchck.Particles`. It has a fixed number of places, so it makes no garbage, and random numbers of its own.
 - **Two ways to use it.** A game can describe bursts and streams in a data file. Or it can add each particle by itself, with its place, speed and time. The four finished games differ in how they draw their random numbers, so they use the second way, and their pictures stay the same.
-- **A particle can** fall, rise, slow down, stop at the ground, turn, grow or shrink, change its color, fade and glow.
+- **A particle can** fall, rise, slow down, bend its way, stop at the ground, turn, appear slowly, grow or shrink, change its color, fade and glow.
 - **The game says in which order they are drawn.** In Deep Sett a tree hides the dust behind it.
 
 #### Shaking
@@ -3268,7 +3271,7 @@ A screen with 60 pictures a second leaves 16.7. Pixel art needs no smooth edges,
 **In Turned Earth**
 
 - **`lighting.json` has all values,** for each place in battle and after a victory. **Where lamps stand is in `look.json`,** as the lanterns and windows among the decorations of each battle. `battles/*.json` know nothing of light.
-- **`LightClock` counts the time of the light** in the steps of the game and is not part of the battle. **Its `IsCalm` is the one switch for calm effects.** It stops flickering and flashes, and is off until step 61 adds it to the settings. The game has it as `Light`.
+- **`LightClock` counts the time of the light** in the steps of the game and is not part of the battle. **Its `IsCalm` is the one switch for calm effects.** It stops flickering and flashes, since step 60c also shaking and most of what drifts, and is off until step 61 adds it to the settings. The game has it as `Light`.
 - **`LightPainter` says how much something shines:** marks fully and without a halo, people by `peopleShine`, lanterns and windows with a halo. The last layer with effects is `DrawLayer.Flying`.
 - **Hidden areas have a brightness of their own,** `unknown`, and take no light. Areas seen before stay gray, also by night.
 - **A lamp is lit only when its tile was seen.** A test compares pictures with and without a hidden lantern.
@@ -3281,6 +3284,46 @@ A screen with 60 pictures a second leaves 16.7. Pixel art needs no smooth edges,
 - Beside a dark night, the gray of hidden areas is still a large part of the picture at the beginning of a battle.
 
 **How it was checked:** on saved pictures and with tests. **csb has not judged the night yet.**
+
+### What step 60c settled
+
+Five games share one kind of particle, and every game can let its view shake. The four older games look and play as before.
+
+**In the engine**
+
+- **`Shvlchck.Particles` is a library of its own,** which needs only `Core` and `Graphics`. [The guide](../man/AI-Guide.md#particles-and-shaking) has an example.
+- **`ParticleCloud` moves and draws.** It has a fixed number of places. When it is full, a new particle is left out, so nothing that already flies disappears.
+- **`ParticleView` says what the third number of a place means:** depth in a picture seen from the side (`Flat`), height above the ground seen from above (`FromAbove`), or a place in space (`Space`).
+- **`ParticleBurst` and `ParticleStream` are for data files,** and `ParticleMaker` makes particles from them with random numbers of its own. A game can also add each `Particle` itself.
+- **`ViewShake` and `frame.ShakeView` are in `Shvlchck.Graphics`.** The game owns the shake and steps it. Only the picture moves: the camera stays where it is, so the mouse finds the same place. In pixel art it moves by whole pixels of the window.
+- **`SteadyNoise`** changes softly from one random value to the next, without a memory. Lamps already used it, and the shake does too.
+
+**What is shared, and what stayed in a game**
+
+| Game | Shared now | Its own |
+|---|---|---|
+| Marble Run, Spadework, Deep Sett | Moving, fading, growing, drawing and the limit | How each burst draws its random numbers (`BurstMaker`), and which event makes which burst |
+| Roadworks | Moving, fading and the limit | Which wheel raises how much dust, how a puff grows quickly at first and slowly later, and its picture with soft spots (`DustPicture`) |
+| Turned Earth | All of it, from `effects.json` | When something flies (`BattleEffects`) |
+
+**In Turned Earth**
+
+- **`effects.json` has all values,** and F5 reads it again. `mostAtOnce` of 0 turns everything that flies off.
+- **`FigureActs.Happened` lists what has just happened in the picture:** a blow lands, the shovel enters the earth, the earth flies, the badger bursts up, gets stuck, digs itself in or climbs out. It says only what her side sees, and nothing when the player skips. **Sounds of step 61 can begin there.**
+- **`BattleEffects` turns that into particles.** The game has it as `Effects`. It does not know the rules and changes nothing in them.
+- **The heap is there when the earth lands,** and a hole that she fills stays open until then. The next command shows both at once, so nobody waits. The ditch is there at once, as before.
+- **Particles are drawn only above tiles that are seen,** sorted with the people. The badger is known to both sides, so its shake can be felt also when it is far away.
+- **Sparks** fly when the shovel or the hammer hits a boar or the badger. `metal` and `solid` name them.
+- **`LightClock` keeps its name.** It still counts only the light. Its `IsCalm` also stops shaking and leaves `calmShare` of what drifts, 0.3 now.
+- **Fireflies go with the night** when the mill is won.
+
+**What looks poor**
+
+- When the badger bursts up, the flash covers the first moment of the flying earth.
+- Dust in the burrow is easy to miss, because it is small and slow.
+- Earth that she throws straight up or down in the picture is partly hidden behind her.
+
+**How it was checked:** on saved pictures and with tests. The particles of the four older games were counted in each step before and after, and are the same. **csb has not judged the effects yet.**
 
 ***
 
@@ -3716,6 +3759,305 @@ csb says with which version number step 71 begins.
 
 ***
 
+## Demo Scenes
+
+A program and not a game, planned on 2026-12-27. It comes after "Well, Spoken", when csb says so, and steps 78 to 91 build it. **Nothing of it is built yet.**
+
+### What csb decided about Demo Scenes
+
+| Choice | Decision |
+|---|---|
+| A program that shows special effects | Yes, after "Well, Spoken" |
+| Its name | "Demo Scenes", for now |
+| One program or several | One program with three rooms: 2D, 3D and sound |
+| How much | Packed with lots of effects, but realistic. The rest can go into a "Demo Scenes 2" |
+| The effects | csb: "I think your list is great", about a first list. [What changed since](#what-changed-from-the-first-list) is small |
+| Demo Scenes 2 | On the back burner, until the engine has a lot more |
+| Tweaking | csb wants to tweak the effects together with Claude: "That will be fun" |
+| This plan, with its five stops for tweaking | Approved. Building starts when csb says so |
+| Sounds | We make all of them ourselves. If one still isn't good after tweaking, we discuss it then. No recording is used without asking csb |
+| Where things live | The four rules below |
+
+**The four rules, in csb's words:**
+
+1. **Game needs a new effect** (e.g., rain): The effect is added to engine, the game references it, and "Demo Scenes" is updated to reference it.
+2. **Game needs a new effect recipe** (drizzle, hard): The recipe is added to the game, and "Demo Scenes" is updated to include it.
+3. **Game needs an existing effect**: The game references the effect in the engine.
+4. **Game needs an existing recipe**: The game pulls the recipe from "Demo Scenes".
+
+"Pulls" means that the game gets a copy. Changing a recipe in Demo Scenes later never changes a finished game.
+
+**Everything else was suggested by Claude,** and csb agreed to the plan. Details can still change. "Realistic" was read as "what we can really build". The water should also look real, which csb named as an example.
+
+### What Demo Scenes is
+
+You choose a room, then an effect, and see or hear it at once. Every effect has a few recipes, and sliders for its most important numbers.
+
+| Part | Plan |
+|---|---|
+| Rooms | 2D, 3D and sound |
+| Effects | 14 in the 2D room, 14 in the 3D room, 10 in the sound room |
+| Recipes | Two to five for each effect, about 110 in all |
+| Sliders | The four to eight numbers that matter most, and a second page with every other number of the effect |
+| Compare | One key turns the effect off and on |
+| Cost | A small display says how long the graphics card and the processor need for a picture |
+| Save | A button keeps what you made, as a change to the recipe or as a new one with its own name |
+| Mix | Some scenes put several effects together, such as a storm at the lake |
+| Controls | Mouse, keyboard and gamepad. The camera can be turned in the 3D room |
+| Tour | It can play all scenes by itself, one after the other |
+
+There is no goal, no score and no story.
+
+### Tweaking together
+
+Trying things out is part of the plan, and not something for the end.
+
+- **Everything can be changed while it runs,** colors too. Nothing needs a restart.
+- **Two versions side by side in time:** one key jumps between the saved recipe and what you have now. Undo goes back one change, and another key back to the saved recipe.
+- **Saving writes the real recipe file** when the program runs from the repository, so csb's version is the one that games get. The download saves into the player's own folder.
+- **csb can also just say it:** "the smoke is too thick, and the sparks should fly higher". Claude changes the recipe, and F5 shows it.
+- **What a slider cannot do is noted.** If an effect needs something new, it goes into the step that is running or the next one that fits.
+
+**Good moments to stop and play,** each with a thread that stays open until csb is happy:
+
+| After step | What to tweak |
+|---|---|
+| 81 | Lake, river and sea |
+| 85 | Materials, sky, wind, rain and snow |
+| 86 | Fire, blasts, trails and fireworks in both rooms |
+| 88 | The rest of the 2D room, and shattering in 3D |
+| 90 | The whole sound room |
+
+The next step waits at these five moments until csb says so. After the other steps it can go straight on, if csb likes that as before. The rule against long balancing is about the rules of a game. It does not stop csb from tweaking here.
+
+### The effects of Demo Scenes
+
+"There" means that an earlier step already puts it into the engine. Demo Scenes then only adds the scene and the recipes.
+
+#### The 2D room
+
+Everything works on pixel art, and on smooth pictures too.
+
+| Effect | Recipes, for example | New? |
+|---|---|---|
+| Lamps and glow | Lantern, torch, neon sign, magic stone | There (60b) |
+| Time of day and color moods | Golden evening, blue night, cold morning, old photo | There (60b) |
+| Dust, sparks and fireflies | Drifting dust, sparks from metal, fireflies, falling leaves | There (60c) |
+| Shaking and flashes | Small hit, heavy hit, earthquake | There (60b, 60c) |
+| Fire and smoke | Candle, campfire, burning house, chimney | New |
+| Explosions | Small pop, big blast with a shock wave, magic burst | New |
+| Fireworks and glitter | Golden willow, colored ball, crackling stars, finale | New |
+| Water | Calm pond with a mirror picture, stream, waves with splashes, seen from under water | New |
+| Rain, snow and fog | Drizzle, downpour, soft snow, blizzard, ground fog | New |
+| Lightning | Far flicker, bolt that forks, electric arc between two points | New |
+| Light trails | Sword swing, comet, neon ball | New |
+| Breaking and dissolving | Glass, clay and metal that shatter, burning away, crumbling to sand | New |
+| Hits and marks on a figure | White flash, outline, copies that stay behind a fast move, frozen, poisoned | New |
+| Screen effects | Heat haze, old TV, broken signal, and ways from one picture to the next: circle, wipe, big pixels, melting | New |
+
+#### The 3D room
+
+| Effect | Recipes, for example | New? |
+|---|---|---|
+| Bright light | Sun glare, glowing metal, eyes that get used to the dark | New |
+| Lamps in 3D | Street lamp, flickering torch, colored stage lights | New |
+| Background blur | Close-up, toy world, focus that moves from near to far | New |
+| Still water | Mountain lake, muddy pond, swimming pool, puddle | New |
+| Moving water | Quiet river, rapids, gentle sea, stormy sea with foam. Things float on it | New |
+| Materials | Polished metal, scratched metal, clear and colored glass, polished wood, wet stone | New |
+| Sky and clouds | Clear noon, sunset, gray day, starry night with a moon, a whole day in one minute | New, on top of the sky of step 50 |
+| Haze, ground fog and sunbeams | Morning mist, beams through trees, dusty room | New, on top of the haze of step 50 |
+| Wind in grass and trees | Light breeze, gusts that run over a meadow, storm | New |
+| Rain | Drizzle, downpour, with wet ground, puddles and rings | New |
+| Snow | Soft snow, blizzard, snow that slowly covers things | New |
+| Fire, smoke and explosions | Campfire, torch, chimney, blast with flying pieces | New |
+| Fireworks | The recipes of the 2D room over a lake that mirrors them | New |
+| Light trails | Comet, neon ball, tail lights at night | New |
+
+#### The sound room
+
+| Effect | Recipes, for example | New? |
+|---|---|---|
+| Rain and thunder | Drizzle on leaves, downpour on a roof, thunder near and far | New |
+| Wind | Breeze, gusts, howling through a gap | New |
+| Water | Stream, rapids, waves on a beach, drops in a cave | New |
+| Fire | Candle, campfire, burning house | New |
+| Explosions and fireworks | Rocket, bang with an echo between houses, crackling | New |
+| Footsteps | Grass, stone, wood, gravel, mud, snow. Never twice the same | New |
+| Rooms | Cave, church, small room, forest, long corridor | One echo is there (71). New: rooms that everything in them shares |
+| Behind and below | Behind a wall, under water, old radio, telephone | New |
+| Sounds that move | Bee around your head, car that passes, thunder that comes later than its light | New |
+| Music that steps back | For a voice, for a big bang, slow motion | Partly there (71) |
+
+**How a sound is shown:** a picture of the room with the listener and the source, which you drag around, and a moving picture of the sound itself.
+
+#### What changed from the first list
+
+- **Clouds are painted on the sky and move.** One cannot fly through them. Real clouds with a body need a lot of the graphics card, and would take steps of their own.
+- **Lamps in 3D came in.** The engine has only one light, the sun. Fire that does not light the ground would look wrong.
+- **Hits, marks and changes from one picture to the next came in.** Nearly every game can use them, and they are small.
+- **Fire, smoke, fireworks and trails are built once for 2D and 3D.**
+
+#### Left for a Demo Scenes 2
+
+Only a list, so that nothing is forgotten. There is no plan for it, and csb wants to look at it again when the engine has a lot more.
+
+| Left out | Why |
+|---|---|
+| Water that one can pour and splash around freely | A big job of its own, with thousands of drops that push each other |
+| Cloth, flags and ropes | Needs a new part of the physics |
+| Realistic engine sounds | Belong to a Roadworks sequel, with the ideas from `firing-order` |
+| Clouds one can fly through, large waterfalls, breaking waves on a beach | See clouds above |
+| Footprints in snow and sand, marks from wheels | The ground has to remember what happened to it |
+| Walls that stop the light of a 2D lamp | The lighting plan keeps it for a Spadework sequel |
+| Sound that seems to come from above or behind in headphones | Needs measured data of human ears |
+| Shiny things that mirror each other exactly | Needs new graphics cards or much more work |
+
+### Which later games need what
+
+The two ideas after Demo Scenes are not decided. The table only shows that nothing here is built for show alone.
+
+| Idea | What it could take from here |
+|---|---|
+| A new version of Breakout, Marble Run and Paddle Duel | Shattering clay, glass and metal, fireworks, light trails, neon glow, polished wood, reflections, a blurred workshop |
+| A Roadworks sequel | Wet roads, rain, sunsets, tail lights, dust, sounds that pass by |
+| Older games, only if csb wants a new version of one | Rain for Deep Sett, water at the mill of Turned Earth |
+
+### How Demo Scenes works
+
+#### Recipes
+
+- **One recipe is one small JSON file.** It says which effect it is for, its name, one sentence about it, and the numbers.
+- **The engine knows how each effect is described,** with a schema for each. So `check` finds a mistake in a recipe in every game, with its line.
+- **A game copies the file into its own data folder** and loads it by its name. It never needs Demo Scenes to run. That keeps the rule that no game depends on another one.
+- **A command helps:** it lists all recipes, and copies one into a game, also into a game outside the engine's folder. An AI model can use it as easily as csb.
+- **A test loads every recipe and draws or plays it once,** so none can go stale when the engine changes.
+- **Demo Scenes also gathers the light of Turned Earth's three battles,** as the first recipes that come from a game.
+
+#### Pictures in Demo Scenes
+
+What the engine lacks today was checked in its code on 2026-12-27, before steps 60b and 60c were built. They added nothing of this list. Step 78 looks again.
+
+| What is missing | Needed for | Step |
+|---|---|---|
+| Colors brighter than white. Every picture has 256 steps for each color today, and a sun on water is not brighter than paper | Sun glare, metal, fire, sea | 79 |
+| Reading how far away each pixel is | Water that gets darker with its depth, soft smoke, blur, fog | 79 |
+| A copy of the picture that a shader can bend | Water, glass, heat haze | 79 |
+| Drawing the world a second time from below the water | Lake, pond, puddles | 80 |
+| Smaller copies of textures for far things | Everything with a fine pattern in the distance | 82 |
+| More than one light in 3D | Fire, street lamps | 82 |
+| Drawing one shape thousands of times with one command | Grass | 84 |
+
+- **All of it is asked for by a game, as with the light, the sky and the haze.** A game that does not ask is drawn as before, byte for byte.
+- **Smooth edges need care.** The graphics library cannot hand over the distances of a picture with four samples for each pixel, neither directly nor mixed ([SDL's own notes](https://github.com/libsdl-org/SDL/blob/release-3.4.x/include/SDL3/SDL_gpu.h) say so for depth, and its code refuses the rest). So the solid things are drawn once more for their distances alone, as the shadow picture already does. This is known now and not in the middle of the water.
+- **Water moves by formula.** A sea is a sum of waves, each with a length, height and direction. The same formula runs in the shader and in C#, so a boat floats exactly on the wave that one sees. The other known way, simulating the sea with a Fourier transform, looks a little richer from far above and costs a new kind of shader program. It is not needed for these scenes.
+- **Rain and snow are calculated in the shader** from the time alone. Tens of thousands of drops then cost the processor almost nothing. Only splashes and flakes near something are particles.
+- **Everything that needs chance has its own random numbers,** so that recordings and tests stay the same.
+
+#### Sounds in Demo Scenes
+
+- **Weather, water and fire are made while they play,** from noise, drops and crackles. So rain can get stronger without a seam and never repeats. The mixer can play such sounds from step 71 on.
+- **Footsteps are made from many tiny grains,** with small differences each time.
+- **Rooms, walls and distance** are calculated by the mixer: an echo that all sounds in a room share, a filter that takes the high tones away, and a delay for far sounds.
+- **Nobody but csb can judge them.** That is the honest limit: a made campfire can sound like a campfire, or like frying eggs. If a sound stays poor after tweaking, we discuss with csb what to do.
+
+#### The scenes
+
+- **Shapes and pictures are made by code,** as in all our games. The engine loads no model files.
+- **What to expect:** the light, the water and the weather should look real. The things around them stay simple shapes, as in Roadworks. It will not look like a photo.
+- **3D room:** a lake with rocks, a pier and a hut; a river; open sea with a buoy and a small boat; a workbench with balls and blocks; a meadow with trees; a street at night.
+- **2D room:** a few pixel art places. Art can be copied from Spadework and Deep Sett into the folder of Demo Scenes, as csb agreed for sequels. The originals do not change.
+
+#### Calm effects in Demo Scenes
+
+The switch from step 60b counts here too. It softens flashes, lightning, shaking and the broken signal. For everybody, nothing flashes more than three times in one second. The scenes with flashes say so before they start.
+
+### What is in the data files of Demo Scenes
+
+| File in `games/DemoScenes/src/data` | What it says |
+|---|---|
+| `recipes/<effect>/*.json` | One file for each recipe. This is what games copy |
+| `scenes/2d`, `scenes/3d`, `scenes/sound` | Which place, which recipes, which sliders with their limits, where the camera stands |
+| `rooms.json` | The order of the scenes in each room, and the tour |
+| `menus.json`, `input.json`, `settings.json` | As in the other games |
+
+F5 reads everything again, so csb can change a file and see it at once.
+
+### What the engine gains from Demo Scenes
+
+| New | Step |
+|---|---|
+| The format of recipes, with a check | 78 |
+| Bright light, distances and a copy of the picture for shaders, background blur | 79 |
+| Water: still, flowing and high waves, and floating on it | 80, 81 |
+| Materials, glass, mirror pictures of the surroundings, lamps in 3D, smaller copies of textures | 82 |
+| A sky with sun, moon, stars and clouds, ground fog, sunbeams | 83 |
+| Wind for everything, and grass | 84 |
+| Rain, snow, wet ground and puddles in 3D | 85 |
+| Particles that burst into others, soft smoke, fire, trails, fireworks | 86 |
+| 2D water, 2D weather and lightning | 87 |
+| Breaking, dissolving, outlines, bending the picture, old TV, changes of picture | 88 |
+| Sounds of weather, water, fire and steps that are made while they play | 89 |
+| Rooms, walls, distance and movement for sounds | 90 |
+| The command for recipes | 91 |
+
+**By rule 1 the effects go into the engine at once.** So there is no large move at the end. The scenes, the sliders and the texts stay in Demo Scenes.
+
+**Used again:** particles and shaking (60c), light, glow and moods (60b), sky, haze and shadows, physics for flying pieces, menus, scrolling lists, the animated sprites and scrolling backgrounds, the echo and the made sounds of step 71.
+
+### csb's part in Demo Scenes
+
+- Saying when the building starts, and with which version number.
+- **After step 80 and 81: judging the water.** This is the most important moment.
+- **Tweaking the effects** at the five moments in [Tweaking together](#tweaking-together), and any time in between.
+- **After steps 89 and 90: listening.** Do the made sounds hold up? If one doesn't, even after tweaking, we discuss it.
+- A cartridge picture. A song is not needed, because one from an earlier game plays where the music steps back.
+
+### Ideas from other projects for Demo Scenes
+
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once they are used. It was checked on 2026-12-27 that these files exist in `D:\Repositories\SHVLCHCK_DEV`. **Their code has not been read.** Licenses are as the catalog states them.
+
+| Source | License | What to look for | Step |
+|---|---|---|---|
+| `Engine\WickedEngine` (`WickedEngine\shaders`) | MIT | The main reference for the 3D room. `oceanSurfacePS.hlsl` for the color of water, `tonemapCS.hlsl` for bright light, `depthoffield_*` for blur, `volumetricLight_DirectionalPS.hlsl` for beams, `wetmap_updateCS.hlsl` for wet ground, `emittedparticlePS_soft.hlsl` for smoke | 79 to 86 |
+| `Extension\three.js` (`examples\jsm`) | MIT | `objects\Water.js` and `objects\Reflector.js` for the mirror, `objects\Sky.js` for sunsets, `postprocessing\BokehPass.js`, `tsl\display\GodraysNode.js` | 79, 80, 83 |
+| `Engine\raylib` (`examples\shaders`) | zlib | Small and readable: `shaders_gerstner_waves.c`, `shaders_basic_pbr.c`, `shaders_mesh_instancing.c` | 81, 82, 84 |
+| `Engine\Nez` (`Nez.Portable`, `DefaultContentSource\effects`) | MIT | `WaterReflectionEffect.cs`, `HeatDistortion.fx`, `Dissolve.fx`, `Scanlines.fx`, `PixelGlitch.fx`, `TrailRibbon.cs`, `SpriteTrail.cs` | 86 to 88 |
+| `Engine\godot` | MIT | `scene\3d\audio_stream_player_3d.cpp` for sounds that move, `scene\resources\audio\audio_stream_randomizer.cpp` for steps, `servers\audio\effects\reverb_filter.cpp` for rooms | 89, 90 |
+| `Sound\MonoSound`, `Sound\Duack` | MIT, some files of MonoSound Ms-PL | Filters, and music that steps back | 90 |
+
+Before step 78, rule 4 of the new-game rules applies: the catalog is brought up to date, and new projects are looked at.
+
+### Risks of Demo Scenes
+
+| Risk | What we do about it |
+|---|---|
+| The water does not look real | It comes right after its groundwork, in steps 80 and 81, and csb judges it. The way out is a more painted look, which costs little |
+| Water edges look torn, or far waves flicker | Known trouble spots. Moving pictures are compared with ones that have many more pixels, as in step 50 |
+| Another game looks or sounds different | Nothing new runs unless a game asks. Pictures, recordings and sounds of all games are compared before and after each step |
+| It is slow | Each scene shows its cost. Goal: below 4 milliseconds for a picture at 2560 by 1440 on csb's PC, the heaviest mixed scene included. Effects have a cheaper setting |
+| Slow on weaker computers and never seen on a Mac | Only csb's PC can be tried. The plan uses no kind of shader that the engine does not use already |
+| An effect is fine alone and too much in a game | The mixed scenes, the cost display and the recipes from real games show it |
+| Made sounds sound poor | Judged after step 89 and tweaked. What still isn't good is discussed with csb |
+| It never ends, because one can always add another effect | The lists above are the limit. New wishes go on the list for Demo Scenes 2, or wait until a game needs them. Tweaking changes recipes, not the list |
+| 14 steps are many | Each step leaves a program that can be shown. It can be finished early after step 81, 86 or 88 with step 91 |
+
+### Why these steps for Demo Scenes
+
+**Why so much Opus:** steps 78 to 90 add something new to the engine that many games will keep, mostly shaders or sound calculations, where it is hard to tell what is wrong. The last step only puts together what is there.
+
+**Why this order:** the groundwork first, then the water, because it is the greatest risk. Everything after it uses parts of these first four steps. Fire comes after the wind, because the wind bends smoke. Sounds come near the end, because they belong to scenes that exist by then.
+
+**The version:** the next x.x.X.0 for step 78, and one higher for each step. csb says which number it is.
+
+**For every step from 79 on,** add one line to the prompt: "Every number of a new effect can be changed live, as step 78 built it, and your report names the three sliders that change the most." To steps 81, 85, 86, 88 and 90, also add: "csb will tweak these effects with you in this thread. Commit only the recipes that csb likes, and leave the thread open until csb is happy."
+
+### After Demo Scenes
+
+Following the rules between two games, csb has the code reviewed and the documents updated, and then says what comes next. The new version of the three oldest games would be the first one to use many recipes from here. From then on, the four rules keep Demo Scenes up to date.
+
+***
+
 ## Risks
 
 | Risk | What we do about it |
@@ -3849,8 +4191,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [59. Build the three battles](#step-59-build-the-three-battles) | Done | Three battles to win, still in plain shapes | Sonnet 5.6 | medium | |
 | [60. Draw the battles](#step-60-draw-the-battles) | Done | Villagers, raiders and the badger in pixel art | Opus 5.6 | medium | |
 | [60b. Light the night](#step-60b-light-the-night) | Done | The mill by night with lanterns, and a mood for each battle | Opus 5.6 | high | Nez, three.js, godot |
-| [60c. Share the particles](#step-60c-share-the-particles) | Next | Flying earth, dust, fireflies, and a badger that shakes the ground | Opus 5.6 | medium | Monogame-Extended, Nez |
-| [61. Add the story, menus and sounds](#step-61-add-the-story-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | |
+| [60c. Share the particles](#step-60c-share-the-particles) | Done | Flying earth, dust, fireflies, and a badger that shakes the ground | Opus 5.6 | medium | Monogame-Extended, Nez |
+| [61. Add the story, menus and sounds](#step-61-add-the-story-menus-and-sounds) | Next | A complete game | Sonnet 5.6 | medium | |
 | [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Waiting | Music for planning, danger and the badger | Sonnet 5.6 | low | |
 | [63. Move shared code into the engine and release](#step-63-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game with turns | Opus 5.6 | high | Nez, MLEM, godot |
 | [64. Drag the cards](#step-64-drag-the-cards) | Waiting | Plain cards on a 3D table. csb plays both sides | Opus 5.6 | high | godot, boardgame.io |
@@ -3867,6 +4209,20 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [75. Paint the places and open the jars](#step-75-paint-the-places-and-open-the-jars) | Waiting | The finished look | Opus 5.6 | medium | |
 | [76. Add menus, sounds and music](#step-76-add-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
 | [77. Move shared code into the engine and release](#step-77-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that tells a story | Opus 5.6 | high | |
+| [78. Open the three rooms](#step-78-open-the-three-rooms) | Waiting | The program, with every effect the engine already has | Opus 5.6 | high | |
+| [79. Let light be brighter than white](#step-79-let-light-be-brighter-than-white) | Waiting | Sun glare, glowing metal and background blur | Opus 5.6 | high | WickedEngine, three.js |
+| [80. Fill the lake](#step-80-fill-the-lake) | Waiting | A lake that mirrors its shore. csb judges it | Opus 5.6 | high | WickedEngine, three.js |
+| [81. Raise the waves](#step-81-raise-the-waves) | Waiting | A river, a gentle and a stormy sea, and a boat on it. csb judges it | Opus 5.6 | high | WickedEngine, raylib |
+| [82. Polish metal, glass and wood](#step-82-polish-metal-glass-and-wood) | Waiting | A workbench full of materials, and a street with lamps | Opus 5.6 | high | WickedEngine, raylib |
+| [83. Paint the sky](#step-83-paint-the-sky) | Waiting | A whole day in one minute, mist and sunbeams | Opus 5.6 | high | WickedEngine, three.js |
+| [84. Let the wind blow](#step-84-let-the-wind-blow) | Waiting | A meadow with gusts | Opus 5.6 | medium | raylib |
+| [85. Let it rain and snow](#step-85-let-it-rain-and-snow) | Waiting | Wet ground, puddles, and snow that covers things | Opus 5.6 | medium | WickedEngine |
+| [86. Light the fire and the fireworks](#step-86-light-the-fire-and-the-fireworks) | Waiting | Fire, smoke, blasts, trails and fireworks in both rooms | Opus 5.6 | high | WickedEngine, Nez |
+| [87. Bring water and weather to 2D](#step-87-bring-water-and-weather-to-2d) | Waiting | Pond, waves, rain, snow, fog and lightning in pixel art | Opus 5.6 | medium | Nez |
+| [88. Break, bend and dissolve](#step-88-break-bend-and-dissolve) | Waiting | Shattering, heat haze, old TV and changes of picture | Opus 5.6 | medium | Nez |
+| [89. Make the weather heard](#step-89-make-the-weather-heard) | Waiting | Rain, wind, water, fire, bangs and footsteps. csb judges them | Opus 5.6 | high | godot |
+| [90. Put sounds into rooms](#step-90-put-sounds-into-rooms) | Waiting | Caves, walls and a bee around your head | Opus 5.6 | high | godot, MonoSound, Duack |
+| [91. Finish and release](#step-91-finish-and-release) | Waiting | Mixed scenes, the tour, the command for recipes, a download | Sonnet 5.6 | medium | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -5381,6 +5737,8 @@ Tests check that a battle is the same with and without effects, that nothing hid
 Done when csb can see the effects on Windows. In your report, attach a short animated picture of digging and of the badger, list what is now shared and what stayed in a game, and ask csb whether anything is too much.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to judge the effects. `dotnet run --project games/TurnedEarth/src` shows them, and [What step 60c settled](#what-step-60c-settled) says what later steps have to know.
+
 ### Step 61: Add the story, menus and sounds
 
 **Model:** `claude-sonnet-5-6`, because conversations, menus and sounds follow the examples of finished games · **Effort:** medium, because an interrupted battle has to be continued exactly as it was
@@ -5390,7 +5748,7 @@ Do step 61 of the SHVLCHCK game engine: story, menus, sounds and finishing touch
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 59 settled", "What step 60b settled", "What step 60c settled", "Menus", "Sound and text" and "Rules for every step". The game is games/TurnedEarth.
 
-Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle, for somebody who never played Deep Sett, that a ditch stops it, that no blow counts before that, that a ditch has to be dug after it has announced something, and that it climbs out after only one turn of the villagers. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the orchard. Step 59 gave it "Go to the next battle" in that menu and "Next battle" after a victory, to try the three battles; replace the first with your choice of battle. A battle file already has a `goal` with the texts for winning. A level also changes who comes, so a saved battle keeps the level it was begun with. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. The pause menu changes the level since step 56, but the game forgets it when it closes, so save it. Add "calm effects" to the settings. It sets the one switch of steps 60b and 60c, which began as `IsCalm` of `LightClock` and which the game has as `Light`. Also use it for everything new that moves or flashes. The light after a victory changes within `secondsToWonLight` of lighting.json, behind the menu, so a scene after the battle can begin in it. Sounds of digging, the charge and bursting up begin together with what is seen: `FigureActs` in src/Animating knows when each blow lands, and the animations have moments such as `foot-down`, `hit`, `special` and `throw`. Show the first use of each rule in the first battle in one short sentence.
+Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle, for somebody who never played Deep Sett, that a ditch stops it, that no blow counts before that, that a ditch has to be dug after it has announced something, and that it climbs out after only one turn of the villagers. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the orchard. Step 59 gave it "Go to the next battle" in that menu and "Next battle" after a victory, to try the three battles; replace the first with your choice of battle. A battle file already has a `goal` with the texts for winning. A level also changes who comes, so a saved battle keeps the level it was begun with. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. The pause menu changes the level since step 56, but the game forgets it when it closes, so save it. Add "calm effects" to the settings. It sets the one switch of steps 60b and 60c, `Light.IsCalm` of the game, which stops flickering, flashes and shaking and thins out what drifts. Also use it for everything new that moves or flashes. The light after a victory changes within `secondsToWonLight` of lighting.json, behind the menu, so a scene after the battle can begin in it. Sounds of blows, digging, bursting up, being stuck and climbing out begin together with what is seen: `Happened` of `FigureActs` in src/Animating lists them in each step, only for what her side sees and not when the player skips, and `BattleEffects` shows how to follow it. For the rest, the animations have moments such as `foot-down`. Show the first use of each rule in the first battle in one short sentence.
 
 Save by itself which battles are won, and the whole battle at the start of each round, with a format number, so that somebody can quit and continue exactly there. Shvlchck.SavedGames holds facts, whole numbers and tiles, which is enough for the battles that are won. The battle itself needs a file of its own in PlayerFiles, also with the ditches and heaps, the closed holes, everything about the badger (what it has announced, its last deed, its cloud, how long it is stuck and whom it has called), what each side remembers, the SideNotes of the computer, and the state of the random numbers. A damaged file never stops the game. Make sounds with the "sounds" command for choosing, steps, each strike and special, digging, a dazed boar, being out, the badger's announcement, charge, bursting up, being stuck and its cloud, a new round, won and lost.
 
@@ -5422,7 +5780,7 @@ Do step 63 of the SHVLCHCK game engine: move what other games with turns can use
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game" with "What step 56 settled", "Exporting a game" and "Rules for every step". The finished game is games/TurnedEarth. "What step 53 settled" shows how the last game did this. Ways, what can be seen from a tile (GridSight), clear straight lines (GridLine), choosing a tile and the view are in src/Grid, and the search of the computer player is in src/Planning. Both are free of the game already. What a side remembers (SideMemory, SideView) and DangerFinder know the rules and stay in the game. For ideas only, look at how others name such parts: D:\Repositories\SHVLCHCK_DEV\Engine\Nez (Nez.Portable\AI\Pathfinding), D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM (MLEM\Pathfinding) and D:\Repositories\SHVLCHCK_DEV\Engine\godot (core\math\a_star_grid_2d.h).
 
-csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The general half of the measuring program in games/TurnedEarth/balance moves too, as a tool beside the engine that no game carries: playing numbered games on several cores, saying how sure a share is, comparing two shares, and the table. csb wants it for a game that will be made for the public. The rules, the people, the badger, the battles, the test players and the questions about the battles stay in the game. Put the parts where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide, also for measuring. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. `LightClock` and `LightPainter` know the places and marks of this game and stay there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, and GroundLayout since step 60, so nothing of them has to move. Look at their names once more together with the others.
+csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The general half of the measuring program in games/TurnedEarth/balance moves too, as a tool beside the engine that no game carries: playing numbered games on several cores, saying how sure a share is, comparing two shares, and the table. csb wants it for a game that will be made for the public. The rules, the people, the badger, the battles, the test players and the questions about the battles stay in the game. Put the parts where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide, also for measuring. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. `LightClock`, `LightPainter` and `BattleEffects` know the places, marks and rules of this game and stay there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, and GroundLayout since step 60, so nothing of them has to move. Look at their names once more together with the others.
 
 Show that Turned Earth gives the same battles as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
 
@@ -5718,6 +6076,293 @@ Done when the exported game runs on Windows from an empty folder and all tests p
 | Move to SDL 3.6 | On its own, after its first bug-fix release. The platformer does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
 | Rebuild the Soundtrack Editor with SHVLCHCK | When the engine has what such a program uses. [The roadmap](../ROADMAP.md#to-revisit) says what that is |
 
+### Step 78: Open the three rooms
+
+**Model:** `claude-opus-5-6`, because every later game will keep the format of recipes · **Effort:** high, because it has to fit effects that do not exist yet
+
+```text
+Do step 78 of the SHVLCHCK game engine: start Demo Scenes, a program with three rooms that shows the engine's effects.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "2D lighting and screen effects", "What step 60b settled", "What step 60c settled", "What step 71 settled", "Menus" and "Rules for every step". First compare the plan with what the engine can do now, and correct the plan where something turned out differently.
+
+Create games/DemoScenes with the "new" command. The player chooses the 2D, 3D or sound room, then a scene from a scrolling list, then one of its recipes, and sees or hears it at once. Each scene has four to eight sliders for its most important numbers, and a second page with every other number and color of the recipe. A key turns the effect off and on, F5 reads all files again, and a small display shows how long the processor needs for a picture. Show the time of the graphics card only if the graphics library can tell it, and otherwise say what is shown instead. In the 3D room the camera can be turned and moved closer. All of it works with mouse, keyboard and gamepad. Add sliders for the mouse to Shvlchck.Menus if they are missing.
+
+Decide the format of a recipe: one JSON file that names its effect, a name, one sentence and its numbers. The engine has a schema and a type for each effect, so that the check command finds mistakes in every game. Recipes live in data/recipes/<effect>. A game copies a file and loads it by name, and never depends on Demo Scenes. csb wants to tweak every effect together with Claude, so make that a pleasure: every change shows at once, undo goes back one change, one key jumps between the saved recipe and the current values, and another goes back to the saved one. Saving changes the recipe or makes a new one with a name. When the program runs from the repository, it writes into data/recipes, keeps the order and layout of the file so that Git shows only what changed, and never writes a file that the check would refuse. In an exported game it writes into the player's folder. It says where. The design document gets the format and the reasons.
+
+Fill the rooms with what is already there: lamps, glow, moods, dark corners, flashes, shaking, particles, scrolling backgrounds, light and shadows, sky and haze, an echo, and music that gets quieter for a voice. Take the three moods of Turned Earth as recipes. Copy art from finished games into this game where it helps, and do not change those games. The switch for calm effects works here, and a scene that flashes says so before it starts.
+
+Tests load every recipe and draw or play it once without a window, move every number to both ends, and check that a saved recipe gives the same picture as the sliders did, and that saving without a change leaves the file the same byte for byte. No other game changes.
+
+Add to .github/agents/SHVLCHCK-NewGame.agent.md the four rules of csb from "Demo Scenes", word for word.
+
+Done when csb can walk through all three rooms on Windows. In your report, give the command, show one picture of each room, and ask csb whether choosing a scene and moving a slider feels easy.
+```
+
+### Step 79: Let light be brighter than white
+
+**Model:** `claude-opus-5-6`, because it changes how a whole picture is put together · **Effort:** high, because steps 80 to 86 build on it, and no other game may change
+
+```text
+Do step 79 of the SHVLCHCK game engine: the groundwork for realistic 3D pictures.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Drawing 2D and 3D together", "Light and shadows", "Smooth edges", "What step 60b settled", "What step 78 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\WickedEngine\WickedEngine\shaders (tonemapCS.hlsl, depthoffield_*) and D:\Repositories\SHVLCHCK_DEV\Extension\three.js\examples\jsm\postprocessing\BokehPass.js.
+
+Save pictures of all other games first. Then add a way of drawing that a game asks for, in Shvlchck.Graphics: the world is drawn with colors that can be brighter than white and mixed on the scale of real light, and a last pass turns them into what a screen can show, with a brightness that the game sets or that adapts slowly. It works together with the glow, moods, dark corners and flash of step 60b, and what is drawn on the screen keeps its exact colors. Say clearly in the guide which colors of a file look different this way.
+
+In this way of drawing, later shaders can read how far away each pixel is, and a copy of the picture behind them. Smooth edges must work. SDL cannot hand over a depth picture with four samples, so draw the solid things once more for their distances, or find a better way and give the reason. Only games that need it pay for it.
+
+Use both at once: background blur with a distance and a strength, where near things stay sharp and do not bleed into the blur, and a sun that glares. Build three scenes in the 3D room with recipes: sun glare, glowing metal, and a toy world with blur whose focus moves. The scenes are shapes made by code.
+
+Tests check the colors of the last pass with known values, that distances are right with and without smooth edges, that the size of the window can change, that drawing makes no garbage, and that all other games give the same pictures. 3D pictures of Roadworks can differ by 1 or 2 of 255 between two runs of the same code. Measure the cost at 1280 by 720, 1920 by 1080 and 2560 by 1440.
+
+Done when the three scenes run on Windows. In your report, show each with the effect on and off, and say what looks poor.
+```
+
+### Step 80: Fill the lake
+
+**Model:** `claude-opus-5-6`, because water is new and the greatest risk of this plan · **Effort:** high, because mirror, color and shore have to fit together before it looks like water
+
+```text
+Do step 80 of the SHVLCHCK game engine: realistic still water in 3D.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Sky and haze", "What step 79 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\WickedEngine\WickedEngine\shaders\oceanSurfacePS.hlsl and D:\Repositories\SHVLCHCK_DEV\Extension\three.js\examples\jsm\objects (Water.js, Reflector.js).
+
+Add water to the engine as an effect with recipes. A flat surface mirrors the world by drawing it a second time from below, at a size that the recipe sets. Looking down, one sees the ground through it, bent by small ripples, and the color gets deeper with the depth of the water. Looking along it, it mirrors more. The sun glitters on it, haze and shadows reach it, and the shore has a soft edge without a hard line. Rings spread where something touches it, and a game can start one with one call. Its surface is a shape that the game gives, so a pond can have any outline. One flat mirror in a picture is enough. Say clearly what happens with a second one.
+
+Avoid the known mistakes: things in front of the water must not bleed into the bent picture, nothing below the water may show up in the mirror, ripples far away must not flicker, and the edge of the picture must not smear.
+
+Build a lake with rocks, a pier, a hut and trees, and the recipes mountain lake, muddy pond, swimming pool and puddle. Clicking on the water makes rings.
+
+Tests check the mirror with known shapes, the color at known depths, that rings are the same in each run, that nothing makes garbage, and that all other games give the same pictures. Compare 24 moving pictures in a row with ones that have nine times as many pixels, as step 50 did, and report the flicker. Measure the cost at three sizes.
+
+Done when csb can look at the lake from all sides on Windows. In your report, show the four recipes, also from close to the shore and far away, say honestly what looks wrong, and ask csb whether it looks like water.
+```
+
+### Step 81: Raise the waves
+
+**Model:** `claude-opus-5-6`, because what floats and what is seen have to agree exactly · **Effort:** high, because foam and large waves show every mistake
+
+```text
+Do step 81 of the SHVLCHCK game engine: rivers and the sea.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Physics", "What step 80 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\raylib\examples\shaders\shaders_gerstner_waves.c and D:\Repositories\SHVLCHCK_DEV\Engine\WickedEngine\WickedEngine\shaders (oceanSurfaceVS.hlsl, oceanSurfacePS.hlsl).
+
+Extend the water of step 80. A sea is a sum of waves with a length, a height, a direction and a steepness, in the shader and in C# from the same numbers, so that a game can ask how high the water is at a place and time. Light shines through thin crests, foam appears where waves get steep and fades slowly, and a sea reaches the horizon without a visible edge or pattern. Waves mirror the sky and not every single thing. Say so in the guide.
+
+Water can also flow: a river follows a line of points, faster in the middle and in narrow places, with foam behind rocks. Look at how Shvlchck.Roads builds its ground from a line, and share code only if it fits.
+
+Things float: a body of Shvlchck.Physics is lifted by the water it is in, slowed down, and carried along by a river. Keep this apart, so that a game with water alone does not carry the physics.
+
+Build an open sea with a buoy and a small boat, and a river with rocks and floating logs. Recipes: gentle sea, stormy sea, quiet river, rapids. The player can drop a ball into the water.
+
+Tests compare the height in C# with the drawn one, check that a floating body comes to rest at the right depth and that a storm never throws it out of the world, that runs are the same each time, and that all other games are unchanged. Measure flicker and cost as in step 80.
+
+Done when csb can watch all four on Windows. In your report, attach a short animated picture of the stormy sea and one of the river, say what looks poor, and ask csb whether the water is good enough or should become more painted.
+```
+
+### Step 82: Polish metal, glass and wood
+
+**Model:** `claude-opus-5-6`, because it adds materials and lamps that every 3D game will use · **Effort:** high, because light that is added up wrongly only looks "somehow odd"
+
+```text
+Do step 82 of the SHVLCHCK game engine: materials and lamps in 3D.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Light and shadows", "What step 79 settled", "What step 80 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\raylib\examples\shaders\shaders_basic_pbr.c and D:\Repositories\SHVLCHCK_DEV\Engine\WickedEngine\WickedEngine\shaders.
+
+Add a material that a mesh can have: color, how rough and how metallic it is, a clear coat for polished wood, a glow, and fine bumps. It shines in the light and mirrors its surroundings from a picture of them that the engine takes at a place the game names, once or again when asked. Rough things mirror softly. Glass shows what is behind it, bent and in its color. Textures get smaller copies for far things, only when a game asks, so that old pictures stay the same.
+
+Add lamps for 3D: points and cones with a color, a strength and a reach, and flickering as in step 60b. Say how many can light one thing, and what happens with more. They throw no shadows. Look at whether one cone with a shadow is easy, and if not, leave it out and say so. Water, haze and glow work with lamps.
+
+Patterns such as wood and scratches are made by code and described in recipes. Build a workbench with balls and blocks of every material, and a street at night with lamps. Recipes: polished and scratched metal, clear and colored glass, polished wood, wet stone, street lamp, torch, stage lights.
+
+Tests check known values: a white rough ball gives back no more light than it gets, a perfect mirror shows the surroundings, two lamps add up. Meshes without a material look as before, and so do all other games. Measure the cost with 1, 8 and 32 lamps.
+
+Done when both scenes run on Windows. In your report, show every material, say what looks like plastic although it should not, and name what glass cannot do.
+```
+
+### Step 83: Paint the sky
+
+**Model:** `claude-opus-5-6`, because sun, sky, fog and beams have to follow from one time of day · **Effort:** high, because sunbeams are new and can easily get slow or grainy
+
+```text
+Do step 83 of the SHVLCHCK game engine: sun, clouds, fog and sunbeams.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Sky and haze", "Light and shadows", "What step 79 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Extension\three.js\examples\jsm (objects\Sky.js, tsl\display\GodraysNode.js) and D:\Repositories\SHVLCHCK_DEV\Engine\WickedEngine\WickedEngine\shaders\volumetricLight_DirectionalPS.hlsl.
+
+Extend the sky with a sun, a moon, stars, and clouds that are painted on it, move with the wind and take on the colors of the sun. One cannot fly through them. A time of day gives matching numbers for sky, light, haze and mood, and every single one can still be set by hand. Moving through a whole day has no jumps, also in the shadows.
+
+Add fog that lies on the ground and in hollows, with a height and slow movement, and beams of sunlight that become visible in haze where something throws a shadow. Both read the distances from step 79 and the shadow picture. Water mirrors the new sky.
+
+Recipes: clear noon, sunset, gray day, starry night, a whole day in one minute, morning mist, beams through trees, dusty room. Use the lake and a new clearing in a wood.
+
+Tests check that a day ends as it began, that nothing jumps between two pictures, that the old sky and haze give the same pictures as before, and that no other game changes. Compare moving pictures for flicker and grain, and measure the cost of each part alone.
+
+Done when csb can move the time of day with a slider on Windows. In your report, show the lake at five times of the day, and say what looks poor.
+```
+
+### Step 84: Let the wind blow
+
+**Model:** `claude-opus-5-6`, because drawing one shape thousands of times is new in the engine · **Effort:** medium, because the result can be seen at once and is well known
+
+```text
+Do step 84 of the SHVLCHCK game engine: wind, grass and moving trees.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "What step 50 settled", "What step 83 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\raylib\examples\shaders\shaders_mesh_instancing.c.
+
+Add one wind to the engine, with a direction, a strength and gusts that travel over the land. Everything can ask it: grass, trees, clouds, water and particles, in the shader and in C# with the same answer. Add drawing the same mesh many times with one command, each with its own place, turn, size and color.
+
+Build grass on any ground from it: blades that bend from the root, get fewer and wider in the distance without popping, and take light and shadow. It bends away from a few things that move through it. Trees and bushes sway, their trunks less than their leaves.
+
+Build a meadow with trees and a ball that the player can roll. Recipes: light breeze, gusts, storm.
+
+Tests check that the wind is the same in the shader and in C#, that the same number gives the same meadow, that nothing makes garbage, and that no other game changes. Measure the cost with 10,000, 50,000 and 200,000 blades, and look for flicker in the distance.
+
+Done when csb can stand in the meadow on Windows. In your report, attach a short animated picture of gusts, and say how much grass a game can afford.
+```
+
+### Step 85: Let it rain and snow
+
+**Model:** `claude-opus-5-6`, because it changes the look of every material and of the ground · **Effort:** medium, because water, materials and wind already exist
+
+```text
+Do step 85 of the SHVLCHCK game engine: rain and snow in 3D.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "What step 80 settled", "What step 82 settled", "What step 84 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\WickedEngine\WickedEngine\shaders\wetmap_updateCS.hlsl.
+
+Rain and snow fall around the camera, calculated in the shader from the time, the wind and a number for chance, so that they cost the processor almost nothing. None falls under a roof: draw the world once from above to know what is covered. Drops splash on the ground and make rings on water.
+
+Things get wet slowly and dry slowly: darker and shinier, also below a roof's edge but not under it. Puddles fill in hollows and mirror. Use the mirror of step 80 for them where the ground is flat, and the picture of the surroundings elsewhere. Snow slowly covers what faces up, softly at the edges, and melts again. It leaves no footprints.
+
+Use the street, the lake and the meadow. Recipes: drizzle, downpour, soft snow, blizzard. Each says how it changes the sky, the haze and the wind, and a game can leave that out.
+
+Tests check that nothing falls under a roof, that wet, dry and snowed-in states come back exactly in a second run, that materials without weather look as before, and that no other game changes. Measure the cost of the heaviest recipe at three sizes.
+
+Done when csb can turn a dry street into a wet one with a slider on Windows. In your report, attach a short animated picture of it, and say what looks poor.
+```
+
+### Step 86: Light the fire and the fireworks
+
+**Model:** `claude-opus-5-6`, because one description has to work for 2D and 3D and for pixel art · **Effort:** high, because the format of these effects will be used by nearly every game
+
+```text
+Do step 86 of the SHVLCHCK game engine: fire, smoke, explosions, light trails and fireworks, in 2D and 3D.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Particles", "What step 60c settled", "What step 82 settled", "What step 84 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\WickedEngine\WickedEngine\shaders\emittedparticlePS_soft.hlsl, and in D:\Repositories\SHVLCHCK_DEV\Engine\Nez\Nez.Portable\ECS\Components\Renderables at TrailRibbon.cs and Sprites\SpriteTrail.cs.
+
+Extend Shvlchck.Particles: a particle can burst into others when its time is over or at a chosen moment, leave a trail, bounce, follow the wind, and be a small solid piece in 3D. Smoke fades softly where it meets the ground, takes the color of the light, and hides less when it is thin. An effect can have several parts with delays, a lamp that follows it, a shake and a flash, all in one recipe. Add trails as ribbons behind anything that moves, for 2D and 3D.
+
+Build with it, for both rooms: fire with sparks, smoke and a flickering lamp, explosions with a shock wave of dust and flying pieces, and fireworks with rockets, several stages, and stars that glow, fade and crackle. The heat above a fire comes in step 88.
+
+Recipes: candle, campfire, torch, burning house, chimney; small pop, big blast, magic burst; golden willow, colored ball, crackling stars, finale; sword swing, comet, neon ball, tail lights. In the 3D room the fireworks are above the lake, which mirrors them. In pixel art, everything keeps to whole pixels when the recipe says so.
+
+The switch for calm effects softens flashes, and nothing flashes more than three times in one second, also in the finale.
+
+Tests check limits, that nothing makes garbage, that the same number gives the same fireworks, and that games with particles from step 60c look and play as before. Measure the finale and the burning house on the processor and on the graphics card.
+
+Done when csb can start each one with a click on Windows. In your report, attach short animated pictures of the finale, the campfire and the big blast, and ask csb which ones need more punch.
+```
+
+### Step 87: Bring water and weather to 2D
+
+**Model:** `claude-opus-5-6`, because it adds shaders that must respect pixel art · **Effort:** medium, because the 3D steps have already settled the hard questions
+
+```text
+Do step 87 of the SHVLCHCK game engine: water, rain, snow, fog and lightning in 2D.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Pixel art", "2D lighting and screen effects", "What step 80 settled", "What step 85 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\Nez\Nez.Portable\Graphics\Effects\WaterReflectionEffect.cs.
+
+Add to the engine, for a flat camera: water seen from the side whose surface moves like a row of springs, so that a jump makes a splash and waves that run away; a mirror picture below a line, for ponds seen from the side and from slightly above; and a view from under water, with a color, slow bending and light from above. Rain, snow and fog lie in several depths and move with the camera, follow the wind of step 84, and can land on what a game says is ground. Snow can lie on ledges. Lightning is a bolt that forks, the same again for the same number, with a glow and a flash. Between two points it is an electric arc.
+
+Everything can be drawn in the size of the pixels of the art, or smoothly, as the recipe says. Pictures of the art themselves are never blurred.
+
+Recipes: calm pond, stream, waves with splashes, under water; drizzle, downpour, soft snow, blizzard, ground fog; far flicker, forked bolt, electric arc. In one scene the player jumps into the water, with a figure copied from Spadework.
+
+Tests check that pixels stay whole where they should, that springs come to rest, that runs are the same each time, the limit for flashes, and that no other game changes. Measure the cost at three sizes.
+
+Done when csb can play with all of them on Windows. In your report, show each in both styles, and ask csb which style should be the usual one.
+```
+
+### Step 88: Break, bend and dissolve
+
+**Model:** `claude-opus-5-6`, because it touches the last pass of every picture · **Effort:** medium, because each part is small and well known
+
+```text
+Do step 88 of the SHVLCHCK game engine: effects on things and on the whole picture.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "2D lighting and screen effects", "What step 60b settled", "What step 86 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\Nez\DefaultContentSource\effects (Dissolve.fx, HeatDistortion.fx, Scanlines.fx, PixelGlitch.fx).
+
+On a sprite: a flash of one color, an outline, a pattern through which it dissolves with a glowing edge, a tint such as frozen or poisoned, and copies that stay behind a fast move. On things that break: a sprite falls into pieces of its own picture, and a 3D box or ball into solid pieces, with the pattern of glass, clay or metal. The pieces start from the place of the hit, fall, bounce and fade.
+
+On the whole picture: bending by heat, by a shock wave from a point, and under water; an old TV with a curved screen, lines and soft colors; a broken signal; and ways from one picture to the next, such as circle, wipe, big pixels and melting. Each of the last kind can start from any screen, also from a menu. Texts and menus stay readable where the game wants it. Heat now belongs to the recipes for fire.
+
+Make one scene with a row of bricks of clay, glass and metal that a glowing ball breaks, in 2D and in 3D.
+
+Recipes: at least two for each effect. The switch for calm effects softens the broken signal, and nothing flashes more than three times in one second.
+
+Tests check that a sprite without these effects is the same byte for byte, that pieces together are the whole picture, that a change of picture ends exactly on the new one, that nothing makes garbage, and that no other game changes. Measure all screen effects together at three sizes.
+
+Done when csb can break and dissolve everything on Windows. In your report, attach a short animated picture of the bricks and of four changes of picture.
+```
+
+### Step 89: Make the weather heard
+
+**Model:** `claude-opus-5-6`, because sounds that nobody here can hear have to be judged from measurements · **Effort:** high, because the calculations run while a game plays, and mistakes click or hum
+
+```text
+Do step 89 of the SHVLCHCK game engine: sounds of weather, water, fire, bangs and steps that are made while they play.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Sound and text", "What step 51 settled", "What step 71 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot\scene\resources\audio\audio_stream_randomizer.cpp.
+
+Build a library that only games with such sounds carry. Sounds that go on: rain from single drops to a roar, with the ground it falls on; wind with gusts, which can follow the wind of step 84; streams, rapids, waves on a beach and drops; fire with crackles. Each has a strength that can change at any time without a click, never repeats audibly, and gives the same samples for the same number. Sounds that play once: thunder, explosions, rockets and bangs, and steps on grass, stone, wood, gravel, mud and snow, for light and heavy people, a little different each time and never the same twice in a row.
+
+Describe all of them in recipes with a few plain numbers. The sounds command can also write one as a WAV file. The sound room shows a moving picture of what is heard, its loudness and its tones from low to high.
+
+Nobody here can listen. So compare with what is known: how the loudness of tones falls from low to high in wind and rain, how long thunder lasts, how many crackles a campfire has. Name your sources. Look for clicks, hum, steady tones and moments that are too loud. Recipes: at least three for each kind, as the plan lists them. Connect them to the scenes of the 2D and 3D rooms, with thunder that comes later than its light.
+
+Tests check the same samples for the same number, no clicks when the strength changes, no garbage, the time that ten sounds at once need, and that no other game sounds different.
+
+Done when csb can listen on Windows. In your report, give the command and a list to tick off, one line for each sound. Ask csb which are good and which need work. Use no recordings: if a sound still isn't good after tweaking, csb wants to discuss it.
+```
+
+### Step 90: Put sounds into rooms
+
+**Model:** `claude-opus-5-6`, because it adds a second way through the mixer · **Effort:** high, because a mistake in the mixer can be heard in every game
+
+```text
+Do step 90 of the SHVLCHCK game engine: rooms, walls, distance and movement for sounds.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "Sound and text", "What step 71 settled", "What step 89 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\3d\audio_stream_player_3d.cpp, servers\audio\effects\reverb_filter.cpp), D:\Repositories\SHVLCHCK_DEV\Sound\MonoSound (Filters, Default) and D:\Repositories\SHVLCHCK_DEV\Sound\Duack\src\Duack\DuckMixer.cs. The echo of Shvlchck.Music has to stay exactly as it is, because songs must sound as in the editor.
+
+Add to the engine, only for games that ask for it: a listener and sources with places, in 2D and 3D. Distance makes a sound quieter and duller, the side makes it louder on one ear, movement changes its pitch as with a car that passes, and far sounds can come later. One room for all sounds in it, with a size, a hardness and a strength, and a soft change from one room to the next. A filter for one sound or for all: behind a wall, under water, old radio, telephone. Whether a wall is in between is something the game says. Music and chosen sounds can step back for a voice or a big bang, and a slow motion lowers sounds together with the game.
+
+In the sound room, csb drags the source and the listener on a small map and hears the change at once. Recipes: cave, church, small room, forest, long corridor; behind a wall, under water, old radio, telephone; bee, passing car, far thunder; for a voice, for a bang, slow motion. Connect rooms to scenes that have one, such as the burrow and the dusty room.
+
+Tests check loudness, delay and pitch against calculated values, that an echo dies away and never grows, that nothing clicks when a source jumps or a room changes, no garbage, the cost of 64 effects and 32 loops in a room, and that no other game sounds different, sample for sample.
+
+Done when csb can listen on Windows with speakers and headphones. In your report, give a list to tick off, and say what cannot work without measured data of human ears.
+```
+
+### Step 91: Finish and release
+
+**Model:** `claude-sonnet-5-6`, because everything it needs exists · **Effort:** medium, because it touches documents, a command and an export at once
+
+```text
+Do step 91 of the SHVLCHCK game engine: finish and release Demo Scenes.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, docs/man/Command-Line.md and docs/dev/Engine-Design.md, above all "Demo Scenes" with everything its steps settled, "Exporting a game" and "Rules for every step".
+
+Build the mixed scenes from existing recipes: a storm at the lake with rain, wind, lightning and thunder, a winter evening with lamps, a night with fireworks and a crowd of lanterns, and a cave with drops, a torch and an echo. Add the tour that shows all scenes by itself and stops at any key.
+
+Add a command to tools/Shvlchck.Cli that lists all recipes with their sentences and copies one into a game, also into a game with a folder of its own. It never overwrites a file without being told to. Document it in Command-Line.md.
+
+Go through all recipes: each has a clear name, a sentence and sensible sliders, and none is a near copy of another. Write into the guide a table of all effects, with what each is for, what it costs and what it cannot do, and a short tested example of using a recipe in a game. Check that the four rules in SHVLCHCK-NewGame.agent.md match how recipes and the command work now. Correct explanations around the rules if needed, but not csb's words.
+
+Bring the documents up to date, give the program an icon, a manual, a README like the other games, and the file about the Mac version, add it to games/README.md, and export it for Windows. Check that every license is in the export.
+
+Tests start every scene, run the whole tour without a window, and copy a recipe into a new game that then draws it. No other game changes.
+
+Done when the exported program runs on Windows from an empty folder and all tests pass. In your report, list all effects and recipes, the heaviest scenes with their cost, and what csb should try on a Mac.
+```
 
 ***
 

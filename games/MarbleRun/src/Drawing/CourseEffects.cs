@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Games.MarbleRun.Files;
@@ -9,11 +9,11 @@ namespace Shvlchck.Games.MarbleRun.Drawing;
 /// <summary>Shows dust and sparks for what happens to the marble. It never changes the game.</summary>
 internal sealed class CourseEffects(EffectsFile file)
 {
-    private readonly ParticleCloud particles = new(file.MostAtOnce);
+    private readonly BurstMaker bursts = new(file.MostAtOnce);
     private float distanceSinceDust;
 
     /// <summary>Gets how many little pictures there are now.</summary>
-    public int Count => particles.Count;
+    public int Count => bursts.Cloud.Count;
 
     /// <summary>Shows what the last step needs. Call this once after every step.</summary>
     /// <param name="flow">The game after the step.</param>
@@ -22,7 +22,7 @@ internal sealed class CourseEffects(EffectsFile file)
     {
         if (flow.HasJumped)
         {
-            particles.Clear();
+            bursts.Cloud.Clear();
         }
 
         // Behind most menus everything stands still.
@@ -32,7 +32,7 @@ internal sealed class CourseEffects(EffectsFile file)
         }
 
         CourseAttempt attempt = flow.Series.Attempt;
-        particles.Step(seconds);
+        bursts.Cloud.Step(seconds);
         AddDust(attempt.Run, seconds);
         AddHits(attempt.Run);
 
@@ -40,7 +40,7 @@ internal sealed class CourseEffects(EffectsFile file)
         {
             if (Choose(attempt.Events[index]) is Burst burst)
             {
-                particles.Add(burst, GetFoot(attempt.Run));
+                bursts.Add(burst, GetFoot(attempt.Run));
             }
         }
     }
@@ -50,7 +50,7 @@ internal sealed class CourseEffects(EffectsFile file)
     /// <param name="blend">How far the drawn moment is between the last two steps, or 1 while everything stands still.</param>
     public void Draw(Frame frame, SpriteSheet sheet, float blend)
     {
-        particles.Draw(frame, sheet, blend);
+        bursts.Cloud.Draw(frame, sheet, blend);
     }
 
     private void AddDust(CourseRun run, float seconds)
@@ -65,7 +65,7 @@ internal sealed class CourseEffects(EffectsFile file)
 
         if (distanceSinceDust >= file.DustDistance)
         {
-            particles.Add(file.Dust, GetFoot(run));
+            bursts.Add(file.Dust, GetFoot(run));
             distanceSinceDust -= file.DustDistance;
         }
     }
@@ -83,7 +83,7 @@ internal sealed class CourseEffects(EffectsFile file)
     {
         if (Hit.FindHardest(run.Marble.Contacts, kind) is Hit hit && hit.Strength >= file.WeakestHit)
         {
-            particles.Add(burst, hit.Place);
+            bursts.Add(burst, hit.Place);
         }
     }
 

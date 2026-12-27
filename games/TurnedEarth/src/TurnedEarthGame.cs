@@ -1,5 +1,6 @@
 // 261227_code
 // 261227_documentation
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -87,8 +88,11 @@ internal sealed class TurnedEarthGame : Game
         }
     }
 
-    /// <summary>How the light changes. Setting <see cref="LightClock.IsCalm"/> stops everything that flickers or flashes.</summary>
+    /// <summary>How the light changes. Setting <see cref="LightClock.IsCalm"/> stops everything that flickers, flashes or shakes.</summary>
     public LightClock Light { get; } = new();
+
+    /// <summary>What flies, drifts and shakes. It never changes the battle.</summary>
+    public BattleEffects Effects { get; private set; }
 
     /// <summary>What the development key has to say, or null.</summary>
     public Notice? Notice { get; private set; }
@@ -111,12 +115,14 @@ internal sealed class TurnedEarthGame : Game
             StepDevelopmentKeys(input);
         }
 
-        if (Flow.Step(ReadMenuInput(input)))
+        bool isPlayed = Flow.Step(ReadMenuInput(input));
+
+        if (isPlayed)
         {
             StepBattle(input, time.StepSeconds);
         }
 
-        StepLight(time.StepSeconds);
+        StepLight(isPlayed, time.StepSeconds);
         ApplyBattleRequests();
         Desk.Level = Flow.Level;
 
@@ -132,7 +138,8 @@ internal sealed class TurnedEarthGame : Game
         float blend = Flow.Screen == GameScreen.Playing ? frame.Blend : 1f;
         frame.Clear(files.Look.Background);
         frame.UseCamera(Desk.View.GetCamera(blend, frame.ScreenSize));
-        loaded.Battle.Draw(frame, Desk, Light, blend, MoundPlace);
+        frame.ShakeView(Effects.GetShake(blend));
+        loaded.Battle.Draw(frame, Desk, Light, Effects, blend, MoundPlace);
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -161,6 +168,8 @@ internal sealed class TurnedEarthGame : Game
         state.Add("battleFile", battleName);
         state.Add("mound", MoundPlace is Vector2 place ? $"{place.X:0.0} {place.Y:0.0}" : null);
         state.Add("wonLight", Light.WonShare);
+        state.Add("particles", Effects.Cloud.Count);
+        state.Add("isShaking", Effects.IsShaking);
         state.Add("playerFileProblem", playerFiles.Problem);
         Settings.ReportState(state.AddGroup("settings"));
     }
@@ -171,10 +180,12 @@ internal sealed class TurnedEarthGame : Game
         return recorded is null ? read : read with { Battle = recorded.Setup };
     }
 
+    [MemberNotNull(nameof(Effects))]
     private BattleDesk BeginBattle(bool isComputerPlaying, bool arePlansShown)
     {
         moundSeconds = 0f;
         Light.BeginBattle();
+        Effects = new BattleEffects(files);
 
         if (recorded is not null)
         {
@@ -334,14 +345,16 @@ internal sealed class TurnedEarthGame : Game
     }
 
     /// <summary>
-    /// Behind the menu of a pause nothing moves. After the battle the light goes on changing, also behind the menu that says who has won.
+    /// Behind the menu of a pause nothing moves. After the battle the light goes on changing, also behind the menu that says who has won,
+    /// and so does what drifts.
     /// </summary>
-    private void StepLight(float seconds)
+    private void StepLight(bool isPlayed, float seconds)
     {
         if (Flow.Screen != GameScreen.Paused)
         {
             bool hasWon = Desk.Commander.Battle.Winner == Side.Villagers && !Desk.IsWatching && !Desk.IsAnybodyMoving;
             Light.Step(files.Lighting, hasWon, Flow.Screen == GameScreen.Playing ? Desk.Commander.Done : [], seconds);
+            Effects.Step(Desk, Light, isPlayed, seconds);
         }
     }
 
@@ -409,6 +422,7 @@ internal sealed class TurnedEarthGame : Game
             painters = newPainters;
             files = newFiles;
             Flow.BattleTitle = files.Title;
+            Effects = new BattleEffects(files);
             Desk = recorded is null ? Desk.ContinueWith(files) : BeginBattle(isComputerPlaying: false, arePlansShown: false);
             Notice = new Notice(
                 goesOn ? files.Hud.Texts.DataWasReadAgain : files.Hud.Texts.BattleBeganAgain,

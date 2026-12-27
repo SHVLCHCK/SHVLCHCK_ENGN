@@ -136,10 +136,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 - [Turned Earth](../games/TurnedEarth/docs/manual.md) is not finished. It has no download, three battles and no sound.
 - The lanterns shine through walls. The light of the three battles was judged only on saved pictures so far.
-- Flashes and flickering can be turned off only in the code. Step 61 adds a setting.
+- Flashes, flickering and shaking can be turned off only in the code, or in `lighting.json` and `effects.json`. Step 61 adds a setting.
+- The effects were judged only on saved pictures so far. When the badger bursts up, the flash covers the first moment of the flying earth.
 - People are two tiles tall. When two stand one above the other, the front one covers most of the other.
 - The hearts are small, and the hearts of somebody who stands behind others can lie on their heads.
-- Raiders appear on a hole without climbing out, and a ditch and its heap are there as soon as the digging begins.
+- Raiders appear on a hole without climbing out, and a ditch is there as soon as the digging begins.
 - The game takes a few seconds to start, because it loads the pictures of everybody at once.
 - Nobody has played it by hand yet, so it is not known whether choosing with the mouse is quick enough.
 - The view cannot be made larger or smaller while playing, because the engine has no mouse wheel. `camera.json` has the size.
@@ -182,7 +183,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Missing altogether
 
-Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, particles, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
+Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
 
 ***
 

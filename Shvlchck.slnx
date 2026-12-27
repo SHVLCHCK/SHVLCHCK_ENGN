@@ -10,6 +10,7 @@
     <Project Path="src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <Project Path="src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <Project Path="src/Shvlchck.Music/Shvlchck.Music.csproj" />
+    <Project Path="src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <Project Path="src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
     <Project Path="src/Shvlchck.Platform/Shvlchck.Platform.csproj" />
     <Project Path="src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
@@ -55,6 +56,7 @@
     <Project Path="tests/Shvlchck.Graphics.Tests/Shvlchck.Graphics.Tests.csproj" />
     <Project Path="tests/Shvlchck.Menus.Tests/Shvlchck.Menus.Tests.csproj" />
     <Project Path="tests/Shvlchck.Music.Tests/Shvlchck.Music.Tests.csproj" />
+    <Project Path="tests/Shvlchck.Particles.Tests/Shvlchck.Particles.Tests.csproj" />
     <Project Path="tests/Shvlchck.Physics.Tests/Shvlchck.Physics.Tests.csproj" />
     <Project Path="tests/Shvlchck.Platform.Tests/Shvlchck.Platform.Tests.csproj" />
     <Project Path="tests/Shvlchck.Roads.Tests/Shvlchck.Roads.Tests.csproj" />

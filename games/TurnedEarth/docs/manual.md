@@ -210,6 +210,21 @@ Everything is in [`lighting.json`](../src/data/lighting.json). Change it, save i
 
 The game never flashes more than three times in one second.
 
+## Change what flies
+
+Earth flies onto the heap when she digs, feet raise dust, and a charge raises more. Sparks fly when a shovel or a hammer hits a boar or the badger. Fireflies drift over the grass at the mill until the morning comes, and dust drifts through the burrow. The view shakes when the badger bursts up or gets stuck. **All of this is only a picture.** Nobody waits for it, and it never shows what happens in a hidden area.
+
+Everything is in [`effects.json`](../src/data/effects.json). Change it, save it and press F5:
+
+| To do this | Change this |
+|---|---|
+| **Make the shaking weaker** | `strength` of `burstUpShake` and `stuckShake`, in tiles. 0 turns it off |
+| **More or less of something** | `count` of `throw`, `dig`, `land`, `step`, `charge`, `sparks`, `burstUp`, `digIn` or `stuck` |
+| Change how it looks | `color` and `otherColor`, `size` in tiles, and `seconds` |
+| Change how it flies | `speed` to the sides, `upwardSpeed` and `gravity`. The heap is there when `throw` lands |
+| More or fewer fireflies | `perSecond` under `mill` in `drifts`, for 100 tiles |
+| Turn off everything that flies | `mostAtOnce` of 0 |
+
 ## Change the game
 
 All numbers and texts are in `games/TurnedEarth/src/data`. Change a file, save it and press F5 in the game. The battle goes on, unless its map or its people have changed. When a file has a mistake, the game says so at the top and keeps the old numbers.
@@ -226,6 +241,7 @@ All numbers and texts are in `games/TurnedEarth/src/data`. Change a file, save i
 | `pointing.json` | What needs a second click, and how fast the chosen tile moves with the keys |
 | `camera.json` | How much of the map is visible, and how fast the view moves |
 | `lighting.json` | [The light](#change-the-light) of each place, lanterns, windows and the flash |
+| `effects.json` | [What flies](#change-what-flies), and how the view shakes |
 | `look.json` | Which pictures belong to each ground, person and battle, where lanterns and other decorations stand, and how fast everybody goes in the picture |
 | `hud.json` | Texts, panels and buttons |
 | `planning.json` | The level at the start, how much each level compares, what is important to each kind of raider, such as a rat that dares more than a toad, and after how many rounds everybody becomes bolder |

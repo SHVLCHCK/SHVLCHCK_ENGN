@@ -22,6 +22,10 @@ public sealed class Frame
     private readonly Camera screenCamera = new() { View = CameraView.Flat };
     private int freedCountAtStart;
 
+    /// <summary>What the camera shows without shaking.</summary>
+    private CameraPose calmPose;
+    private Vector2 shakeOffset;
+
     /// <param name="device">The only device whose textures and meshes can be drawn. Tests without one use null.</param>
     internal Frame(GraphicsDevice? device)
     {
@@ -41,7 +45,7 @@ public sealed class Frame
     /// <summary>The color behind everything else.</summary>
     internal Color BackgroundColor { get; private set; }
 
-    internal CameraPose CameraPose { get; private set; }
+    internal CameraPose CameraPose => shakeOffset == Vector2.Zero ? calmPose : calmPose.Move(shakeOffset);
 
     /// <summary>The light on the meshes of the world, or null when every mesh has its own colors.</summary>
     internal LightPose? LightPose { get; private set; }
@@ -80,7 +84,23 @@ public sealed class Frame
     public void UseCamera(Camera camera)
     {
         ArgumentNullException.ThrowIfNull(camera);
-        CameraPose = new CameraPose(camera, ScreenSize);
+        calmPose = new CameraPose(camera, ScreenSize);
+    }
+
+    /// <summary>Moves the finished view a little, for a view that shakes. Use it with a <see cref="ViewShake"/>.</summary>
+    /// <remarks>
+    /// It changes only what is seen. The camera stays as it is, so <see cref="Camera.ScreenToWorld"/> still finds the same place below the
+    /// mouse, and nothing moves on the screen. Pixel art moves by whole pixels of the picture.<br/>
+    /// One offset counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts.
+    /// </remarks>
+    /// <param name="offset">How far to the right and up the view moves, in units of the world at the target of the camera.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when a part of it is not an ordinary number.
+    /// </exception>
+    public void ShakeView(Vector2 offset)
+    {
+        NumberCheck.ThrowIfNotFinite(offset, nameof(offset));
+        shakeOffset = offset;
     }
 
     /// <summary>Chooses the light on this picture's meshes. Without this call every mesh has its own colors.</summary>
@@ -243,7 +263,8 @@ public sealed class Frame
         Blend = blend;
         ScreenSize = screenSize;
         BackgroundColor = Color.Black;
-        CameraPose = new CameraPose(DefaultCamera, screenSize);
+        calmPose = new CameraPose(DefaultCamera, screenSize);
+        shakeOffset = Vector2.Zero;
         LightPose = null;
         SkyPose = null;
         HazePose = null;

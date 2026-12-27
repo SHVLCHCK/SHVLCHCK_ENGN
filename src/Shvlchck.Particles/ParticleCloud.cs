@@ -1,0 +1,147 @@
+// 261227_code
+// 261227_documentation
+using System.Numerics;
+using Shvlchck.Core;
+using Shvlchck.Graphics;
+
+namespace Shvlchck.Particles;
+
+/// <summary>Moves and draws many little pictures, such as dust, earth and sparks.</summary>
+/// <remarks>
+/// It has a fixed number of places and makes no garbage. It uses no random numbers, so it is the same for the same particles. Fill it with
+/// a <see cref="ParticleMaker"/> from descriptions in a data file, or add each particle by itself. It is only for the eye: nothing in the
+/// rules of a game may depend on it.
+/// </remarks>
+public sealed class ParticleCloud
+{
+    private readonly Particle[] particles;
+
+    /// <summary>Makes an empty cloud.</summary>
+    /// <param name="mostAtOnce">The most particles at once. When there are that many, no new ones appear.</param>
+    /// <param name="view">From where they are seen.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the number is below 0.
+    /// </exception>
+    public ParticleCloud(int mostAtOnce, ParticleView view)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(mostAtOnce);
+        particles = new Particle[mostAtOnce];
+        View = view;
+    }
+
+    /// <summary>Gets from where the particles are seen.</summary>
+    public ParticleView View { get; }
+
+    /// <summary>Gets how many there are now.</summary>
+    public int Count { get; private set; }
+
+    /// <summary>Gets whether there is no place for another one.</summary>
+    public bool IsFull => Count == particles.Length;
+
+    /// <summary>Gets all that there are now. The oldest are first.</summary>
+    public ReadOnlySpan<Particle> Particles => particles.AsSpan(0, Count);
+
+    /// <summary>Gives the place for a particle in <see cref="ParticleView.FromAbove"/>.</summary>
+    /// <param name="ground">The place on the ground, in the units of the world, with Y pointing up the picture.</param>
+    /// <param name="height">How high above the ground it is.</param>
+    /// <returns>The place.</returns>
+    public static Vector3 GetPlace(Vector2 ground, float height = 0f)
+    {
+        return new Vector3(ground.X, height, ground.Y);
+    }
+
+    /// <summary>Gives the place on the ground below a place in <see cref="ParticleView.FromAbove"/>.</summary>
+    /// <remarks>It decides what a particle is in front of.</remarks>
+    /// <param name="place">The place, such as <see cref="Particle.Position"/>.</param>
+    /// <returns>The place on the ground, with Y pointing up the picture.</returns>
+    public static Vector2 GetGround(Vector3 place)
+    {
+        return new Vector2(place.X, place.Z);
+    }
+
+    /// <summary>Lets a particle fly. When the cloud is full, nothing happens.</summary>
+    /// <param name="particle">The particle.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of its numbers is not possible.
+    /// </exception>
+    public void Add(in Particle particle)
+    {
+        particle.ThrowIfWrong();
+
+        if (!IsFull)
+        {
+            particles[Count] = particle with { PreviousPosition = particle.Position };
+            Count++;
+        }
+    }
+
+    /// <summary>Removes all at once, for example because the player is suddenly somewhere else.</summary>
+    public void Clear()
+    {
+        Count = 0;
+    }
+
+    /// <summary>Moves all of them on, and removes those whose time is over. Call it once in every step in which the game goes on.</summary>
+    /// <param name="seconds">The length of the step.</param>
+    public void Step(float seconds)
+    {
+        int kept = 0;
+
+        for (int index = 0; index < Count; index++)
+        {
+            ref readonly Particle particle = ref particles[index];
+
+            if (particle.Age + seconds < particle.Seconds)
+            {
+                particles[kept] = particle.Move(seconds);
+                kept++;
+            }
+        }
+
+        Count = kept;
+    }
+
+    /// <summary>Draws all of them on one layer.</summary>
+    /// <param name="frame">The picture. It already uses the camera.</param>
+    /// <param name="sheet">The picture file, such as one white pixel.</param>
+    /// <param name="blend">How far the drawn moment is between the last two steps, or 1 while everything stands still.</param>
+    /// <param name="layer">The layer.</param>
+    public void Draw(Frame frame, SpriteSheet sheet, float blend, int layer = 0)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+
+        for (int index = 0; index < Count; index++)
+        {
+            frame.Draw(CreateSprite(index, sheet, blend) with { Layer = layer });
+        }
+    }
+
+    /// <summary>
+    /// Gives the sprite of one particle, for a game that draws each by itself, such as between the people that stand in front of it and
+    /// behind it.
+    /// </summary>
+    /// <param name="index">Which one of <see cref="Particles"/>.</param>
+    /// <param name="sheet">The picture file.</param>
+    /// <param name="blend">How far the drawn moment is between the last two steps, or 1 while everything stands still.</param>
+    /// <returns>The sprite.</returns>
+    public Sprite CreateSprite(int index, SpriteSheet sheet, float blend)
+    {
+        ref readonly Particle particle = ref Particles[index];
+        float share = particle.Share;
+        float opacity = particle.GetOpacity();
+        Color color = particle.EndColor is Color endColor ? Color.Blend(particle.Color, endColor, share) : particle.Color;
+        float size = particle.EndSize is float endSize ? float.Lerp(particle.Size, endSize, share) : particle.Size;
+        Vector3 place = Vector3.Lerp(particle.PreviousPosition, particle.Position, blend);
+
+        return new Sprite(sheet)
+        {
+            Region = particle.Region,
+            Position = View == ParticleView.FromAbove ? new Vector3(place.X, place.Z + place.Y, 0f) : place,
+            Size = new Vector2(size),
+            Rotation = particle.Turn + (particle.TurnSpeed * particle.Age),
+            Facing = View == ParticleView.Space ? SpriteFacing.Camera : SpriteFacing.Front,
+            Tint = color with { Alpha = color.Alpha * opacity },
+            Glow = particle.Glow with { Halo = particle.Glow.Halo * opacity },
+        };
+    }
+}

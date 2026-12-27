@@ -17,6 +17,7 @@ public sealed class SchemaTests
             (BattleFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/battle.schema.json"),
             (BattlesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/battles.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/camera.schema.json"),
+            (EffectsFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/effects.schema.json"),
             (FairnessFile.Format.CreateSchema(), "games/TurnedEarth/balance/schemas/fairness.schema.json"),
             (GroundFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/ground.schema.json"),
             (GroundPicturesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/grounds.schema.json"),

@@ -33,6 +33,9 @@ internal sealed record GameFiles(
     /// <summary>The light of all places.</summary>
     public required LightingFile Lighting { get; init; }
 
+    /// <summary>What flies, drifts and shakes.</summary>
+    public required EffectsFile Effects { get; init; }
+
     /// <summary>The mound that moves away when the villagers have won, or null.</summary>
     public MoundEntry? Mound { get; init; }
 
@@ -43,7 +46,7 @@ internal sealed record GameFiles(
     /// <param name="data">The data of the game.</param>
     /// <param name="battleName">The file of the battle, or null for the first one in <c>battles.json</c>.</param>
     /// <param name="level">The level of the computer, which decides who is there, or null for the one in <c>planning.json</c>.</param>
-    /// <param name="before">What was read for the battle before, whose look, light and movements stay, or null to read them too. Pictures take time.</param>
+    /// <param name="before">What was read for the battle before, whose look, light, effects and movements stay, or null to read them too. Pictures take time.</param>
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data, string? battleName = null, ComputerLevel? level = null, GameFiles? before = null)
     {
@@ -61,6 +64,8 @@ internal sealed record GameFiles(
         ThrowIfWrong(LookFile.FileName, lookChecks.FindMistakes(grounds));
         LightingFile lighting = before?.Lighting ?? data.Read(LightingFile.FileName, LightingFile.Format);
         ThrowIfWrong(LightingFile.FileName, lighting.FindMistakes(look));
+        EffectsFile effects = before?.Effects ?? data.Read(EffectsFile.FileName, EffectsFile.Format);
+        ThrowIfWrong(EffectsFile.FileName, effects.FindMistakes(look, grounds, [.. everybody.Select(piece => piece.Key)]));
         PlanningFile planning = data.Read(PlanningFile.FileName, PlanningFile.Format);
         ThrowIfWeightsAreMissing(planning, everybody);
 
@@ -98,6 +103,7 @@ internal sealed record GameFiles(
             Title = battle.Title,
             Figures = before?.Figures ?? FigureSheets.Read(data, look, pieces),
             Lighting = lighting,
+            Effects = effects,
             Mound = battle.MoundLeaves,
             Goal = battle.Goal,
         };

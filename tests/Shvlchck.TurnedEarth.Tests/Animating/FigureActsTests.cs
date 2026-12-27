@@ -232,6 +232,112 @@ public sealed class FigureActsTests
     }
 
     [Fact]
+    public void ABlowSaysWhenItLandsAndWhoStruckWhom()
+    {
+        Scene scene = new(Draw("Ar...", Named(Somebody("A"), "smith"), Named(Somebody("r"), "boar")));
+
+        scene.Do(BattleCommand.Strike(First, Second));
+        Assert.Empty(scene.Moments);
+        scene.WaitUntil(() => !scene.Acts.IsAnybodyActing);
+
+        ActMoment blow = Assert.Single(scene.Moments);
+        Assert.Equal((ActMomentKind.Struck, First, Second), (blow.Kind, blow.Piece, blow.Struck));
+        Assert.Equal((new Vector2(1.5f, 0.5f), new Vector2(0.5f, 0.5f)), (blow.Place, blow.OtherPlace));
+    }
+
+    /// <summary>The skin of a badger that is not stuck is too thick, but the hammer still hits it.</summary>
+    [Fact]
+    public void ABlowThatIsShruggedOffLandsToo()
+    {
+        Scene scene = new(Draw("..........\n....Ab....\n..........", Named(Badger(), "badger"), Named(Somebody("A"), "smith")));
+
+        scene.Do(BattleCommand.Strike(Second, First));
+        scene.WaitUntil(() => !scene.Acts.IsAnybodyActing);
+
+        Assert.Equal(ActMomentKind.Struck, Assert.Single(scene.Moments).Kind);
+        Assert.StartsWith("stand", scene.GetMovement(First));
+    }
+
+    [Fact]
+    public void ABlowFromTheDarkSaysNothing()
+    {
+        Battle battle = Draw(isHidden: true, "A...b", Named(Somebody("A", sight: 2), "smith"), Named(Thrower("b", reach: 4, sight: 5), "toad"));
+        new BattleRules(battle.Setup).Do(battle, BattleCommand.EndTurn);
+        Scene scene = new(battle);
+
+        scene.Show(BattleCommand.Strike(Second, First));
+        scene.WaitUntil(() => !scene.Acts.IsAnybodyActing);
+
+        Assert.Empty(scene.Moments);
+    }
+
+    [Fact]
+    public void DiggingLoosensTheEarthAndThenThrowsIt()
+    {
+        Scene scene = new(Draw(".A..r", Named(Digger("A"), "heroine"), Named(Somebody("r"), "rat")));
+        GridPlace dug = new(2, 0);
+        GridPlace onto = new(0, 0);
+
+        scene.Do(BattleCommand.Dig(First, dug, onto));
+        Assert.True(scene.Acts.IsEarthAwaited(onto));
+        Assert.False(scene.Acts.IsEarthAwaited(dug));
+        scene.WaitUntil(() => !scene.Acts.IsAnybodyActing);
+
+        Assert.Equal([ActMomentKind.EarthLoosened, ActMomentKind.EarthThrown], scene.Moments.Select(moment => moment.Kind));
+        Assert.Equal((new Vector2(2.5f, 0.5f), new Vector2(0.5f, 0.5f)), (scene.Moments[1].Place, scene.Moments[1].OtherPlace));
+        Assert.False(scene.Acts.IsEarthAwaited(onto));
+    }
+
+    [Fact]
+    public void WhatIsSkippedSaysNothing()
+    {
+        Scene scene = new(Draw(".A..r", Named(Digger("A"), "heroine"), Named(Somebody("r"), "rat")));
+        scene.Do(BattleCommand.Dig(First, new GridPlace(2, 0), new GridPlace(0, 0)));
+
+        scene.Acts.Step(scene.View, [], float.PositiveInfinity);
+
+        Assert.Empty(scene.Acts.Happened);
+        Assert.False(scene.Acts.IsEarthAwaited(new GridPlace(0, 0)));
+    }
+
+    [Fact]
+    public void TheBadgerSaysWhenItIsStuckAndWhenItClimbsOut()
+    {
+        Scene scene = StartWithBadger("..........\nb...-A....\n..........");
+        scene.Do(BattleCommand.AnnounceCharge(First, new GridPlace(6, 1)));
+        scene.Do(BattleCommand.EndTurn);
+        scene.EndTurnOfVillagers();
+
+        scene.Do(BattleCommand.CarryOut(First));
+        Assert.Empty(scene.Moments);
+        scene.WaitUntil(() => scene.Moments.Count > 0);
+        Assert.False(scene.Places.IsAnybodyGoing);
+        Assert.Equal(ActMomentKind.GotStuck, Assert.Single(scene.Moments).Kind);
+
+        while (scene.View.FindPiece(First)!.Value.State.IsStuck)
+        {
+            scene.Do(BattleCommand.EndTurn);
+        }
+
+        scene.WaitUntil(() => scene.Moments.Count > 1);
+        Assert.Equal(ActMomentKind.ClimbsOut, scene.Moments[1].Kind);
+    }
+
+    [Fact]
+    public void TheBadgerSaysWhenItDigsItselfInAndBurstsUp()
+    {
+        Scene scene = StartWithBadger("..........\nb.....A...\n..........");
+        scene.Do(BattleCommand.DigIn(First, new GridPlace(5, 1)));
+        scene.WaitUntil(() => scene.Acts.FindWhoeverGoes(First) is null);
+        scene.Do(BattleCommand.EndTurn);
+        scene.EndTurnOfVillagers();
+        scene.Do(BattleCommand.CarryOut(First));
+        scene.WaitUntil(() => !scene.Acts.IsAnybodyActing);
+
+        Assert.Equal([ActMomentKind.DigsIn, ActMomentKind.BurstUp], scene.Moments.Where(moment => moment.Kind != ActMomentKind.Struck).Select(moment => moment.Kind));
+    }
+
+    [Fact]
     public void StandingAndWalkingMakeNoGarbage()
     {
         Scene scene = new(Draw("A....r", Named(Somebody("A"), "smith"), Named(Somebody("r"), "rat")));
@@ -298,6 +404,9 @@ public sealed class FigureActsTests
 
         public FigureActs Acts { get; }
 
+        /// <summary>Everything that has happened in the picture since the beginning.</summary>
+        public List<ActMoment> Moments { get; } = [];
+
         public string GetMovement(int piece)
         {
             return Acts.GetPose(piece).Movement;
@@ -355,6 +464,7 @@ public sealed class FigureActsTests
         {
             Places.Step(battle, done, Files.Look.Figure.TilesPerSecond * OneStep);
             Acts.Step(View, done, OneStep);
+            Moments.AddRange(Acts.Happened);
         }
     }
 }

@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
@@ -14,6 +14,7 @@ using Shvlchck.Games.DeepSett.Items;
 using Shvlchck.Games.DeepSett.Playback;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Particles;
 using Shvlchck.SavedGames;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
@@ -92,7 +93,7 @@ internal sealed class DeepSettGame : Game
     public Area Area => files.Area;
 
     /// <summary>Gets the dust, earth and sparks that fly.</summary>
-    public EffectCloud Effects => effects.Cloud;
+    public ParticleCloud Effects => effects.Cloud;
 
     /// <summary>Gets how loud the effects are, from 0 to 1.</summary>
     public float EffectsVolume => GetDevices().Mixer.EffectsVolume;
@@ -652,7 +653,7 @@ internal sealed class DeepSettGame : Game
             input.WasPressed("use") || input.WasPressed("menu-select"), input.WasPressed("menu-up"), input.WasPressed("menu-down"));
         current.Step(talkInput);
         PlayConversation(current, selectedBefore, hadChoices && talkInput.IsGoOnPressed);
-        effects.Cloud.Step();
+        effects.Move();
         Animator.Step(Hero.Walker, Hero.Moment);
         AreaAnimator.StepBystanders(Hero.Feet);
         camera.Follow(Hero.Feet, input.ScreenSize);

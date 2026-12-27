@@ -71,7 +71,7 @@ internal sealed class WorldPicture : IDisposable
             }
         }
 
-        dust.Draw(frame, effects.Dust, blend);
+        dust.Draw(frame, effects.Dust.Puffs, blend);
     }
 
     /// <summary>Builds the meshes of a place.</summary>

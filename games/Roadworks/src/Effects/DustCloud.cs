@@ -4,21 +4,12 @@ using System.Numerics;
 using Shvlchck.Cars;
 using Shvlchck.Core;
 using Shvlchck.Games.Roadworks.Files;
+using Shvlchck.Particles;
 using Shvlchck.Physics;
 
 namespace Shvlchck.Games.Roadworks.Effects;
 
-/// <summary>A small cloud of dust or smoke.</summary>
-/// <param name="PreviousPosition">Where it was one step ago.</param>
-/// <param name="Position">Where it is now.</param>
-/// <param name="Velocity">How fast it moves.</param>
-/// <param name="Color">Its color. The alpha says how solid it is at first.</param>
-/// <param name="Age">For how long it has been there, in seconds.</param>
-/// <param name="Turn">How far it is turned, in radians.</param>
-internal readonly record struct DustPuff(
-    Vector3 PreviousPosition, Vector3 Position, Vector3 Velocity, Color Color, float Age, float Turn);
-
-/// <summary>Moves the dust behind the wheels of all cars. It has a fixed place for each puff, so driving makes no garbage.</summary>
+/// <summary>Raises dust and smoke behind the wheels of all cars.</summary>
 internal sealed class DustCloud
 {
     private const int Seed = 1;
@@ -32,9 +23,10 @@ internal sealed class DustCloud
     /// <summary>How much of its speed a puff loses in one second.</summary>
     private const float Slowing = 2.2f;
 
-    private readonly DustLook look;
-    private readonly DustPuff[] puffs;
+    /// <summary>How fast a puff appears, as a share of its time. Without it, puffs would pop up.</summary>
+    private const float AppearingShare = 0.08f;
 
+    private readonly DustLook look;
     private readonly SurfaceFinder surfaces;
 
     /// <summary>Its own, because the numbers of the race must stay the same with and without dust.</summary>
@@ -43,36 +35,12 @@ internal sealed class DustCloud
     public DustCloud(DustLook look, RoadsFile roads)
     {
         this.look = look;
-        puffs = new DustPuff[look.Most];
+        Puffs = new ParticleCloud(look.Most, ParticleView.Space);
         surfaces = new SurfaceFinder(roads);
     }
 
-    /// <summary>All puffs that there are now.</summary>
-    public ReadOnlySpan<DustPuff> Puffs => puffs.AsSpan(0, Count);
-
-    public int Count { get; private set; }
-
-    /// <summary>Moves all puffs on for one step, and removes the old ones.</summary>
-    public void Step(float seconds)
-    {
-        int kept = 0;
-
-        for (int index = 0; index < Count; index++)
-        {
-            DustPuff puff = puffs[index];
-            float age = puff.Age + seconds;
-
-            if (age < look.Seconds)
-            {
-                Vector3 velocity = puff.Velocity * MathF.Max(1f - (Slowing * seconds), 0f);
-                Vector3 step = (velocity + new Vector3(0f, look.Rising, 0f)) * seconds;
-                puffs[kept] = puff with { PreviousPosition = puff.Position, Position = puff.Position + step, Velocity = velocity, Age = age };
-                kept++;
-            }
-        }
-
-        Count = kept;
-    }
+    /// <summary>Gets all puffs that there are now.</summary>
+    public ParticleCloud Puffs { get; }
 
     /// <summary>Lets the wheels of a car raise dust, or smoke when they slide on a hard road.</summary>
     public void Raise(Car car, float seconds)
@@ -92,7 +60,7 @@ internal sealed class DustCloud
             {
                 (Color color, float amount) = GetDust(ground, wheel.Slip, speed);
 
-                if (Count < puffs.Length && random.NextFloat() < look.PerSecond * amount * seconds)
+                if (!Puffs.IsFull && random.NextFloat() < look.PerSecond * amount * seconds)
                 {
                     Add(car, wheel, color);
                 }
@@ -118,13 +86,19 @@ internal sealed class DustCloud
         Vector3 down = car.Body.GetDirection(-Vector3.UnitY);
         Vector3 aside = new(random.NextFloat(-0.6f, 0.6f), random.NextFloat(0f, 0.6f), random.NextFloat(-0.6f, 0.6f));
         Vector3 position = place + (down * 0.3f) + (aside * 0.3f);
-        puffs[Count] = new DustPuff(
-            position,
-            position,
-            (car.Body.Velocity * look.SpeedShare) + aside,
-            color with { Alpha = look.Strength * random.NextFloat(0.6f, 1f) },
-            Age: 0f,
-            random.NextFloat(0f, MathF.Tau));
-        Count++;
+        float strength = look.Strength * random.NextFloat(0.6f, 1f);
+
+        Puffs.Add(new Particle(look.Seconds)
+        {
+            Position = position,
+            Velocity = (car.Body.Velocity * look.SpeedShare) + aside,
+            Drift = new Vector3(0f, look.Rising, 0f),
+            Slowing = Slowing,
+            Size = look.Size,
+            Color = color with { Alpha = strength },
+            Turn = random.NextFloat(0f, MathF.Tau),
+            Fade = ParticleFade.Early,
+            AppearShare = AppearingShare,
+        });
     }
 }

@@ -33,8 +33,12 @@ internal sealed class FigureActs
     private readonly List<Effect> flying = [];
     private readonly List<Effect> touching = [];
     private readonly List<Effect> atTheEnd = [];
+    private readonly List<ActMoment> happened = [];
     private readonly float[] distances;
     private double waitingSteps;
+
+    /// <summary>Who digs, and which tiles, until the earth leaves the shovel.</summary>
+    private Digging? digging;
 
     /// <param name="battle">The battle.</param>
     /// <param name="places">Where everybody is. From now on, whoever is pushed goes only when the blow has landed.</param>
@@ -62,12 +66,17 @@ internal sealed class FigureActs
     /// <summary>What flies through the air now.</summary>
     public IReadOnlyList<Effect> Flying => flying;
 
+    /// <summary>What has happened in the picture in the last step. A movement that was skipped says nothing.</summary>
+    public IReadOnlyList<ActMoment> Happened => happened;
+
     /// <summary>Plays one step. <see cref="FigurePlaces.Step"/> comes before it.</summary>
     /// <param name="view">What the watching side knows after the commands.</param>
     /// <param name="done">The commands of this step.</param>
     /// <param name="seconds">How much time passes for the movements. It is infinite when the player skips them.</param>
     public void Step(SideView view, IReadOnlyList<DoneCommand> done, float seconds)
     {
+        happened.Clear();
+
         if (done.Count > 0 || !float.IsFinite(seconds))
         {
             Finish();
@@ -107,6 +116,7 @@ internal sealed class FigureActs
         flying.Clear();
         touching.Clear();
         atTheEnd.Clear();
+        digging = null;
 
         foreach (Figure figure in figures)
         {
@@ -146,6 +156,12 @@ internal sealed class FigureActs
     public SeenPiece? FindWhoeverGoes(int piece)
     {
         return figures[piece].IsAwaited || figures[piece].IsLeavingTheMap ? figures[piece].Seen : null;
+    }
+
+    /// <summary>Says whether somebody is about to throw earth on a tile, and it is not in the air yet.</summary>
+    public bool IsEarthAwaited(GridPlace tile)
+    {
+        return digging is Digging earth && earth.Onto == tile;
     }
 
     private static Vector2 GetStep(GridDirection direction)
@@ -228,6 +244,8 @@ internal sealed class FigureActs
             IsOut = blow.IsOut,
             Hearts = blow.Hearts,
             IsFelt = !blow.IsShruggedOff,
+            IsBlowSeen = done.Actor is not null,
+            Striker = done.Command.Piece,
             From = done.Actor is SeenPiece actor ? GetMiddle(actor.Area) : null,
             Thrown = done.Actor is SeenPiece thrower ? sheets.FindThrown(thrower.Kind) : null,
         };
@@ -262,6 +280,11 @@ internal sealed class FigureActs
         bool hasGoal = done.Command.Kind != CommandKind.Whistle && place != actor.State.Place;
         GridDirection? side = hasGoal ? FindDirection(GetMiddle(actor.Area), GetMiddle(new GridArea(place, 1))) : null;
         figures[done.Command.Piece].Begin(new Act(MovementNames.Special, side, null), actor);
+
+        if (done.Command.Kind == CommandKind.Dig)
+        {
+            digging = new Digging(done.Command.Piece, done.Command.Place, done.Command.Onto);
+        }
     }
 
     private void FollowBadger(DoneCommand done)
@@ -295,6 +318,10 @@ internal sealed class FigureActs
         if (isBurst)
         {
             figures[done.Command.Piece].Begin(new Act(MovementNames.BurstUp, null, null), badger);
+        }
+        else
+        {
+            figures[done.Command.Piece].IsRunningIntoDitch = deed.IsStuck;
         }
     }
 
@@ -378,7 +405,13 @@ internal sealed class FigureActs
 
         if (figure.Next is Act next && !places.IsGoing(piece))
         {
-            figure.StartNext(next);
+            StartNext(piece, next);
+        }
+
+        if (figure.IsRunningIntoDitch && !places.IsGoing(piece))
+        {
+            figure.IsRunningIntoDitch = false;
+            AddMoment(ActMomentKind.GotStuck, piece);
         }
 
         if (figure.Playing is null)
@@ -395,11 +428,64 @@ internal sealed class FigureActs
                 Land(effect);
             }
 
+            FollowDigging(piece, figure.Player);
+
             if (figure.Player.HasEnded || figure.HasGoneOn)
             {
                 figure.End();
                 ShowWhatGoesOn(view, piece);
             }
+        }
+    }
+
+    private void StartNext(int piece, Act act)
+    {
+        figures[piece].StartNext(act);
+
+        ActMomentKind? kind = act.Movement switch
+        {
+            MovementNames.BurstUp => ActMomentKind.BurstUp,
+            MovementNames.DigIn => ActMomentKind.DigsIn,
+            MovementNames.ClimbOut => ActMomentKind.ClimbsOut,
+            _ => null,
+        };
+
+        if (kind is ActMomentKind begins)
+        {
+            AddMoment(begins, piece);
+        }
+    }
+
+    private void AddMoment(ActMomentKind kind, int piece)
+    {
+        int size = figures[piece].Size;
+        Vector2 feet = places.GetPlace(piece, blend: 1f) + new Vector2(size / 2f, size > 1 ? look.LargeFeetHeight : look.FeetHeight);
+        happened.Add(new ActMoment(kind, feet) { Piece = piece });
+    }
+
+    /// <summary>Says when the shovel enters the ground, and when the earth leaves it.</summary>
+    private void FollowDigging(int piece, AnimationPlayer player)
+    {
+        if (digging is not Digging earth || earth.Piece != piece)
+        {
+            return;
+        }
+
+        Vector2 dug = GetMiddle(new GridArea(earth.Dug, 1));
+
+        if (player.Moments.Contains(MovementNames.SpecialMoment))
+        {
+            happened.Add(new ActMoment(ActMomentKind.EarthLoosened, dug) { Piece = piece });
+        }
+
+        if (player.Moments.Contains(MovementNames.ThrowMoment))
+        {
+            happened.Add(new ActMoment(ActMomentKind.EarthThrown, dug) { OtherPlace = GetMiddle(new GridArea(earth.Onto, 1)), Piece = piece });
+            digging = null;
+        }
+        else if (player.HasEnded)
+        {
+            digging = null;
         }
     }
 
@@ -450,6 +536,11 @@ internal sealed class FigureActs
         places.LetGo(effect.Piece);
         figures[effect.Piece].HeartsStillThere -= effect.Hearts;
 
+        if (effect is { IsBlowSeen: true, Who: SeenPiece struck, From: Vector2 blowFrom })
+        {
+            happened.Add(new ActMoment(ActMomentKind.Struck, GetMiddle(struck.Area)) { OtherPlace = blowFrom, Piece = effect.Striker, Struck = effect.Piece });
+        }
+
         // Nobody may learn anything about somebody in the dark.
         if (effect.Who is not SeenPiece who || !effect.IsFelt && !effect.IsClimbingOut)
         {
@@ -471,7 +562,7 @@ internal sealed class FigureActs
 
         // The badger can only be hit while it is stuck, and then it cannot turn.
         figure.Begin(new Act(effect.IsOut ? MovementNames.Leave : MovementNames.Hit, figure.Size > 1 ? null : side, null), who);
-        figure.StartNext(figure.Next!);
+        StartNext(effect.Piece, figure.Next!);
     }
 
     private Vector2 GetMiddleNow(int piece)
@@ -492,6 +583,9 @@ internal sealed class FigureActs
         /// <summary>False when the thick skin of the badger shrugs it off.</summary>
         public bool IsFelt { get; init; }
 
+        /// <summary>True for a blow of somebody whom the watching side sees.</summary>
+        public bool IsBlowSeen { get; init; }
+
         public bool IsClimbingOut { get; init; }
 
         /// <summary>Where it comes from, in tiles, or null when nobody can tell.</summary>
@@ -502,7 +596,7 @@ internal sealed class FigureActs
         /// <summary>The file of what flies, or null.</summary>
         public string? Thrown { get; init; }
 
-        /// <summary>Who runs into them.</summary>
+        /// <summary>Who strikes them or runs into them.</summary>
         public int Striker { get; init; }
 
         public float Flown { get; init; }
@@ -521,6 +615,12 @@ internal sealed class FigureActs
             return FindDirection(From ?? To, To);
         }
     }
+
+    /// <summary>Somebody digs, and has not thrown the earth yet.</summary>
+    /// <param name="Piece">Who digs.</param>
+    /// <param name="Dug">The tile that is dug up.</param>
+    /// <param name="Onto">The tile that gets the earth.</param>
+    private readonly record struct Digging(int Piece, GridPlace Dug, GridPlace Onto);
 
     /// <summary>A movement that is played once.</summary>
     /// <param name="Movement">Which one.</param>
@@ -564,6 +664,9 @@ internal sealed class FigureActs
         public bool IsAwaited { get; private set; }
 
         public bool IsStillStuck { get; set; }
+
+        /// <summary>True for the badger during a charge that ends in a ditch.</summary>
+        public bool IsRunningIntoDitch { get; set; }
 
         /// <summary>The hearts that blows take which have not landed yet.</summary>
         public int HeartsStillThere { get; set; }
@@ -628,6 +731,7 @@ internal sealed class FigureActs
             Playing = null;
             IsAwaited = false;
             IsStillStuck = false;
+            IsRunningIntoDitch = false;
             HeartsStillThere = 0;
         }
     }

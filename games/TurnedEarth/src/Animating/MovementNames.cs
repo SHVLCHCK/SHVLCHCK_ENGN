@@ -32,6 +32,12 @@ internal static class MovementNames
     /// <summary>The moment of a movement at which somebody is struck or helped.</summary>
     public const string HitMoment = "hit";
 
+    /// <summary>The moment of a special at which the shovel enters the ground.</summary>
+    public const string SpecialMoment = "special";
+
+    /// <summary>The moment of a special at which the earth leaves the shovel.</summary>
+    public const string ThrowMoment = "throw";
+
     /// <summary>The names are put together only once, because every figure needs one in each step.</summary>
     private static readonly Dictionary<(string Movement, GridDirection Side), string> Names = [];
 

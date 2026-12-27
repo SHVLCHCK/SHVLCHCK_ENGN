@@ -77,6 +77,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 59 | The [three battles](../games/TurnedEarth/docs/manual.md#the-three-battles) of the strategy game, on three levels |
 | 60 | The strategy game [in pixel art](../games/TurnedEarth/docs/manual.md#what-the-marks-and-signs-mean), and ground that fits together at its edges for every game with a tile map |
 | 60b | [Night, lamps, glow and color moods](man/AI-Guide.md#night-lamps-and-glow) for every game, and [the light](../games/TurnedEarth/docs/manual.md#change-the-light) of the three battles |
+| 60c | [Particles and a view that shakes](man/AI-Guide.md#particles-and-shaking) for every game, and [flying earth, dust and fireflies](../games/TurnedEarth/docs/manual.md#change-what-flies) in the strategy game |
 
 All of it was made and tried on Windows.
 
@@ -88,7 +89,6 @@ The next game is Turned Earth, a small turn-based strategy game in the world of 
 
 | Step | What it will give |
 |---|---|
-| 60c | Particles for every game, and a view that shakes |
 | 61 | The story, menus and sounds |
 | 62 | Music |
 | 63 | A download, and more parts that any game can use |
@@ -129,7 +129,26 @@ Call a Spade is a short duel with rules of our own and one small deck that both 
 
 ## After the games: Demo Scenes
 
-Demo Scenes is one program with three rooms, for 2D, 3D and sound. It shows the effects of the engine and their recipes. An effect is something the engine can do, such as rain. A recipe is a set of values for it, such as a drizzle or hard rain. It has no steps yet, and its plan will be added to the engine design later.
+Demo Scenes is one program with three rooms, for 2D, 3D and sound. It shows the effects of the engine and their recipes. An effect is something the engine can do, such as rain. A recipe is a set of values for it, such as a drizzle or hard rain.
+
+| Step | What it will give |
+|---|---|
+| 78 | The program with its three rooms, and every effect that the engine has by then |
+| 79 | Light brighter than white, and background blur |
+| 80 | A lake that mirrors its shore |
+| 81 | Rivers, and the sea with things that float |
+| 82 | Metal, glass and polished wood, and lamps in 3D |
+| 83 | Sun, clouds, fog and sunbeams |
+| 84 | Wind, and grass that bends in it |
+| 85 | Rain and snow in 3D |
+| 86 | Fire, smoke, explosions, light trails and fireworks |
+| 87 | Water, weather and lightning in 2D |
+| 88 | Things that shatter and dissolve, and effects for the whole picture |
+| 89 | Sounds of weather, water, fire and steps, all made by ourselves |
+| 90 | Rooms, walls and distance for sounds |
+| 91 | Mixed scenes, a tour, a command that copies recipes into a game, and a download |
+
+[The engine design](dev/Engine-Design.md#demo-scenes) has the plan.
 
 Four rules say how it grows together with the games:
 

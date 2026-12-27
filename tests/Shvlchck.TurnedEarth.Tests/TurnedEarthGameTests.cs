@@ -683,7 +683,7 @@ public sealed class TurnedEarthGameTests
         return $"move mouse to {button.X + 5} {button.Y + 5}\npress click";
     }
 
-    private static string MoveMouseTo(GridPlace tile, MapView view)
+    internal static string MoveMouseTo(GridPlace tile, MapView view)
     {
         ScreenSize screen = new(1280, 720);
         Vector2 place = view.GetCamera(1f, screen).WorldToScreen(new Vector3(tile.Column + 0.5f, tile.Row + 0.5f, 0f), screen)

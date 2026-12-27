@@ -160,6 +160,14 @@ internal sealed class BattleDesk
         Commander.SetViewer(null);
     }
 
+    /// <summary>Gives somebody as they are drawn, or null when they are in the dark, out, or not in the battle yet.</summary>
+    public SeenPiece? FindShown(int number)
+    {
+        SeenPiece? seen = Commander.View.FindPiece(number);
+        return seen is { State.IsHere: true } ? seen
+            : Acts.FindWhoeverGoes(number) ?? (seen is null ? Figures.FindOnTheWay(number) : null);
+    }
+
     /// <summary>Ends every movement in the picture at once.</summary>
     public void FinishMovements()
     {

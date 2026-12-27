@@ -58,6 +58,24 @@ internal readonly struct CameraPose
         }
     }
 
+    /// <summary>Copies a pose, and moves the view a little.</summary>
+    private CameraPose(in CameraPose from, Vector2 offset)
+    {
+        this = from;
+
+        if (from.Grid is PixelArtGrid grid)
+        {
+            Grid = grid.Move(offset);
+            Target = Grid.Value.Target;
+            origin = Target;
+            return;
+        }
+
+        Vector3 way = (Right * offset.X) + (Up * offset.Y);
+        Target += way;
+        origin += way;
+    }
+
     /// <summary>What puts the view and its sprites on whole pixels, or null when the view is not drawn as pixel art.</summary>
     public PixelArtGrid? Grid { get; }
 
@@ -78,6 +96,13 @@ internal readonly struct CameraPose
 
     /// <summary>The direction in the world that points up on the picture.</summary>
     public Vector3 Up => Vector3.Transform(Vector3.UnitY, rotation);
+
+    /// <summary>Gives the same view from a place a little to the side. Pixel art moves by whole pixels of the picture.</summary>
+    /// <param name="offset">How far to the right and up on the picture, in units of the world at the target.</param>
+    public CameraPose Move(Vector2 offset)
+    {
+        return new CameraPose(this, offset);
+    }
 
     /// <summary>Gives the matrix that places the world on the picture, for multiplying with a row vector on the left.</summary>
     /// <param name="aspectRatio">
