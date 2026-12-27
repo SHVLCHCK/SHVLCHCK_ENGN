@@ -35,8 +35,11 @@ Nothing to do here.
 3. Give ChatGPT this prompt
 
 ```text
-Read AGENTS.md and then .github/agents/SHVLCHCK-CodeReview.agent.md, and follow them. Change nothing in the repository, and give me your findings as one Markdown document.
-Review: everything that changed since version <X.X.X.X>
+Read AGENTS.md and then .github/agents/SHVLCHCK-CodeReview.agent.md, and follow them. Change nothing in the repository, and give me your findings as one Markdown document. Review the whole current version, in this order:
+1. The engine in src/, one library at a time
+2. The tools in tools/
+3. The games in games/, mainly for bugs a player would run into
+Work through it in parts if it is too much at once. Say clearly at the end what you covered and what you did not.
 ```
 
 4. Give Claude the markdown file ChatGPT generated.
