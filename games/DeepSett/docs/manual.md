@@ -4,7 +4,7 @@
 
 </div>
 
-A short role-playing game that is seen from above, about 20 minutes long. Something is digging under the village toward the Heartroot, which holds up the ground of the whole world. A woman takes her grandmother's advice and her good shovel, goes through the forest and down into a burrow, and drives off a giant honey badger. The game can be played from start to end. It has sounds, and no music yet.
+A short role-playing game that is seen from above, about 20 minutes long. Something is digging under the village toward the Heartroot, which holds up the ground of the whole world. A woman takes her grandmother's advice and her good shovel, goes through the forest and down into a burrow, and drives off a giant honey badger. The game can be played from start to end. It has sounds, and music that follows the places and the fights.
 
 [The plan](../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says what the game will be.
 
@@ -168,6 +168,38 @@ She can be heard when she steps, swings, rolls, digs, gets hurt, opens something
 - [`effects.json`](../src/data/effects.json) says how the dust, earth and sparks fly.
 
 F5 reads all of these again while the game runs.
+
+## Music
+
+The village, the forest and the burrow have a song each. When she goes from one to another, the old song fades into the new one within two seconds. A song goes on from its place when she comes back. The areas of one place share its song, so the forest path, the old grove and the hollow sound as one.
+
+| When | State of the song |
+|---|---|
+| Nothing special, in conversations and on the title screen | `exploration` |
+| An enemy is after her | `combat` |
+| The giant honey badger fights | `boss` |
+
+A new state begins with the next bar. When a fight is over, the music waits three more seconds before it gets calm. Short tunes play over the song when she is hurt, gets an item, rests, finishes a quest or is beaten, and when the badger appears and gives up. When several things happen at once, only the most important one has its tune.
+
+"Music" on the title screen and in the pause menu sets how loud it is. It starts at 60, in [`settings.json`](../src/data/settings.json). The music never changes the game.
+
+**To change what plays,** edit [`music.json`](../src/data/music.json) and press F5, which starts the song anew:
+
+| Value | Now | What changes |
+|---|---|---|
+| `songs` | | Which song each place has |
+| `fadeSeconds` | 2 | How long one song fades into another. 0 is at once |
+| `volume` | 0.8 | How loud the music is while she plays. If it covers the sounds, try 0.6 |
+| `menuVolume` | 0.5 | How loud it is behind the title, the pause and the inventory |
+| `secondsBeforeCalm` | 3 | How long nobody must be after her before the music gets calm again |
+| `states` | | Which state of the songs means calm, a fight and the badger. Every song must have all three |
+| `stingers` | | Which short tune plays for what. Take a line out for no tune |
+
+**To change a song,** use the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). Open a copy of a file in [`songs`](../src/data/songs) whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over the old one. To only listen to a song, make a WAV file of it:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- song games/DeepSett/src/data/songs/forest.song
+```
 
 ## Saved games
 
@@ -454,4 +486,4 @@ Run the program after a change, as above, and press F5.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled) [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled), [how the adventure is put together](../../../docs/dev/Engine-Design.md#what-step-43-settled) and [how it sounds](../../../docs/dev/Engine-Design.md#what-step-44-settled).
+The design document has the reasons for [how she walks](../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../docs/dev/Engine-Design.md#what-step-41-settled), [how the badger fights](../../../docs/dev/Engine-Design.md#what-step-42-settled), [how the adventure is put together](../../../docs/dev/Engine-Design.md#what-step-43-settled), [how it sounds](../../../docs/dev/Engine-Design.md#what-step-44-settled) and [how the music follows](../../../docs/dev/Engine-Design.md#what-step-45-settled).

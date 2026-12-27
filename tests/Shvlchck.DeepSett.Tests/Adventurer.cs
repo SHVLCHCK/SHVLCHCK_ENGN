@@ -38,12 +38,15 @@ internal sealed class Adventurer : IDisposable
             start => new DeepSettGame(start), playerFiles: playerFiles ?? PlayerFiles.InMemory(), isExported: isExported);
         Files = GameFiles.Read(data, stepsPerSecond: 60);
         areas = AreasFile.Read(data).Areas.ToDictionary(fileName => fileName, fileName => data.Read(fileName, AreaFile.Format));
-        game.Play("press menu-select");
+        Play("press menu-select");
     }
 
     public GameFiles Files { get; }
 
     public DeepSettGame Game => game.Game;
+
+    /// <summary>Gets what the songs were asked for since the beginning.</summary>
+    public MusicListener Music { get; } = new();
 
     public double MinutesPlayed => game.StepCount / 60.0 / 60.0;
 
@@ -80,7 +83,7 @@ internal sealed class Adventurer : IDisposable
     {
         if (WalkTo(GetMiddle(FindMark(AreaMark.Honeyguide)), () => Run.CanTalkTo?.Mark == AreaMark.Honeyguide))
         {
-            game.Play("press use\nwait 5 steps");
+            Play("press use\nwait 5 steps");
             Assert.True(IsTalking(), "The honeyguide said nothing.");
             ListenToTheEnd();
         }
@@ -123,7 +126,7 @@ internal sealed class Adventurer : IDisposable
                 return false;
             }
 
-            game.Play("wait 90 steps");
+            Play("wait 90 steps");
         }
 
         return true;
@@ -152,7 +155,7 @@ internal sealed class Adventurer : IDisposable
 
         if (fires.Length > 0 && WalkUpTo(fires[0], () => Run.CanRest))
         {
-            game.Play("press use\nwait 10 steps");
+            Play("press use\nwait 10 steps");
         }
     }
 
@@ -185,7 +188,7 @@ internal sealed class Adventurer : IDisposable
     {
         if (Area.IsClosed(tile.Column, tile.Row) && WalkUpTo(tile, () => Run.CanOpen == tile))
         {
-            game.Play("press use\nwait 10 steps");
+            Play("press use\nwait 10 steps");
         }
     }
 
@@ -201,7 +204,7 @@ internal sealed class Adventurer : IDisposable
 
             if (isThere)
             {
-                game.Play("press use\nwait 60 steps");
+                Play("press use\nwait 60 steps");
             }
         }
     }
@@ -338,7 +341,7 @@ internal sealed class Adventurer : IDisposable
                 held.Add(push ?? Directions[step % Directions.Length].Action);
             }
 
-            game.Play($"hold {string.Join(" and ", held)} for 1 step");
+            Play($"hold {string.Join(" and ", held)} for 1 step");
         }
 
         Assert.True(isThere(), $"She did not get to {goal} in {area.Name}, and stands at {Run.Hero.Feet}.");
@@ -361,7 +364,7 @@ internal sealed class Adventurer : IDisposable
         }
 
         // Somebody who was beaten lies for a moment before she is back at the last save.
-        game.Play("wait 200 steps");
+        Play("wait 200 steps");
     }
 
     private void Press(in HeroInput input)
@@ -374,7 +377,12 @@ internal sealed class Adventurer : IDisposable
             .. input.IsRollPressed ? ["roll"] : Array.Empty<string>(),
             .. input.IsUsePressed ? ["use"] : Array.Empty<string>(),
         ];
-        game.Play(held.Length == 0 ? "wait 1 step" : $"hold {string.Join(" and ", held)} for 1 step");
+        Play(held.Length == 0 ? "wait 1 step" : $"hold {string.Join(" and ", held)} for 1 step");
+    }
+
+    private void Play(string script)
+    {
+        game.Play(script, afterStep: () => Music.Listen(Game));
     }
 
     private bool IsTalking()
@@ -384,11 +392,11 @@ internal sealed class Adventurer : IDisposable
 
     private void ListenToTheEnd()
     {
-        game.Play("press use\nwait 5 steps");
+        Play("press use\nwait 5 steps");
 
         for (int press = 0; press < 100 && IsTalking(); press++)
         {
-            game.Play("press use\nwait 5 steps");
+            Play("press use\nwait 5 steps");
         }
 
         Assert.False(IsTalking(), "The conversation did not end.");

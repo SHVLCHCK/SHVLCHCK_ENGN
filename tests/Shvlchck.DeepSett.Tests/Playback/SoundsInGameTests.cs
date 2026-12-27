@@ -116,8 +116,8 @@ public sealed class SoundsInGameTests : IDisposable
         using HeadlessGame<DeepSettGame> game = HeadlessGame.Start(start => new DeepSettGame(start), data: folder.Data);
         int before = game.Game.Flow.Settings.Current.EffectsVolume;
 
-        // The second line of the title screen of a new player.
-        game.Play("press menu-down\npress menu-left");
+        // The third line of the title screen of a new player, below the music.
+        game.Play("press menu-down\npress menu-down\npress menu-left");
 
         Assert.True(game.Game.Flow.Settings.Current.EffectsVolume < before);
         Assert.Equal(game.Game.Flow.Settings.Current.EffectsLoudness, game.Game.EffectsVolume);

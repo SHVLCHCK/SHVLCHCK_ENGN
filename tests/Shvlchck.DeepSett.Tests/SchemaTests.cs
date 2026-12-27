@@ -29,6 +29,7 @@ public sealed class SchemaTests
             (ItemsFile.Format.CreateSchema(), "games/DeepSett/src/schemas/items.schema.json"),
             (LookFile.Format.CreateSchema(), "games/DeepSett/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/DeepSett/src/schemas/menus.schema.json"),
+            (MusicFile.Format.CreateSchema(), "games/DeepSett/src/schemas/music.schema.json"),
             (QuestsFile.Format.CreateSchema(), "games/DeepSett/src/schemas/quests.schema.json"),
             (SoundsFile.Format.CreateSchema(), "games/DeepSett/src/schemas/sounds.schema.json"),
             (TalkFile.Format.CreateSchema(), "games/DeepSett/src/schemas/talk.schema.json"),

@@ -25,6 +25,9 @@ public sealed class SoundMixer
     /// <summary>The fastest and highest that a sound can be played, compared to its normal pitch.</summary>
     public const float HighestPitch = 8f;
 
+    /// <summary>The longest time, in seconds, in which one piece of music can fade into another.</summary>
+    public const float LongestMusicFade = 60f;
+
     /// <summary>What the mixer makes. SDL turns it into what the speakers need.</summary>
     internal const int SamplesPerSecond = 48_000;
 
@@ -35,6 +38,11 @@ public sealed class SoundMixer
     /// How many samples, left and right together, are mixed with live music at once. The sound device usually asks for this many.
     /// </summary>
     private const int LongestLivePart = 1024;
+
+    /// <summary>
+    /// One for the music that plays, one for older music that fades out slowly, and one for even older music, which then has to hurry.
+    /// </summary>
+    private const int MusicVoiceCount = 3;
 
     /// <summary>Quieter samples are not changed. Louder ones are bent, so that they get close to 1 but never above it.</summary>
     private const float LoudestUnchanged = 0.8f;
@@ -49,11 +57,10 @@ public sealed class SoundMixer
 
     private readonly Voice[] loops = CreateVoices(MostLoops);
 
-    /// <summary>One for the music, and one for older music that is still fading out.</summary>
-    private readonly Voice[] music = CreateVoices(2);
+    private readonly Voice[] music = CreateVoices(MusicVoiceCount);
 
-    /// <summary>The same for music that is made while it plays. Only one of all four music voices is not fading out.</summary>
-    private readonly LiveVoice[] liveMusic = [new LiveVoice(), new LiveVoice()];
+    /// <summary>The same for music that is made while it plays. Only one of all music voices is not fading out.</summary>
+    private readonly LiveVoice[] liveMusic = [.. Enumerable.Range(0, MusicVoiceCount).Select(_ => new LiveVoice())];
 
     private readonly float[] liveSamples = new float[LongestLivePart];
 
@@ -216,13 +223,17 @@ public sealed class SoundMixer
     /// </remarks>
     /// <param name="sound">The music. The end of what repeats should fit to its beginning.</param>
     /// <param name="volume">How loud it is, from 0 for silent to 1 for as loud as in the file.</param>
+    /// <param name="fadeSeconds">
+    /// How long it fades in while the music before it fades out, from 0 for a quick change to <see cref="LongestMusicFade"/>.
+    /// </param>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when the volume is not from 0 to 1.
+    /// Thrown when the volume is not from 0 to 1, or the time is outside its limits.
     /// </exception>
-    public void PlayMusic(Sound sound, float volume = 1f)
+    public void PlayMusic(Sound sound, float volume = 1f, float fadeSeconds = 0f)
     {
         ArgumentNullException.ThrowIfNull(sound);
         ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+        ThrowIfOutside(fadeSeconds, 0f, LongestMusicFade, nameof(fadeSeconds));
 
         long numberOfOldMusic;
         long numberOfNewMusic;
@@ -235,9 +246,8 @@ public sealed class SoundMixer
                 return;
             }
 
-            numberOfOldMusic = StopCurrentMusic();
-            currentMusic = 1 - currentMusic;
-            music[currentMusic].Start(sound, volume, newPan: 0f, newPitch: 1f, loops: true, musicVolume);
+            numberOfOldMusic = StopCurrentMusic(fadeSeconds);
+            StartMusic(sound, volume, fadeSeconds);
             lastSoundNumber++;
             currentMusicNumber = lastSoundNumber;
             numberOfNewMusic = lastSoundNumber;
@@ -250,19 +260,23 @@ public sealed class SoundMixer
 
     /// <summary>Plays music that is made while it plays, until <see cref="StopMusic"/> is called or other music starts.</summary>
     /// <remarks>
-    /// If the same music is already playing, it goes on, and only its volume changes. If it was stopped, it goes on from
-    /// there.<br/>
+    /// If the same music is already playing, it goes on, and only its volume changes. If it was stopped, or other music took its place,
+    /// it goes on from there.<br/>
     /// At full volume, and as long as no other sound plays, the speakers get exactly the samples of the music.
     /// </remarks>
     /// <param name="music">The music, such as a <c>SongPlayer</c>.</param>
     /// <param name="volume">How loud it is, from 0 for silent to 1 for as loud as it was made.</param>
+    /// <param name="fadeSeconds">
+    /// How long it fades in while the music before it fades out, from 0 for a quick change to <see cref="LongestMusicFade"/>.
+    /// </param>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// Thrown when the volume is not from 0 to 1.
+    /// Thrown when the volume is not from 0 to 1, or the time is outside its limits.
     /// </exception>
-    public void PlayMusic(LiveMusic music, float volume = 1f)
+    public void PlayMusic(LiveMusic music, float volume = 1f, float fadeSeconds = 0f)
     {
         ArgumentNullException.ThrowIfNull(music);
         ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+        ThrowIfOutside(fadeSeconds, 0f, LongestMusicFade, nameof(fadeSeconds));
 
         long numberOfOldMusic;
         long numberOfNewMusic;
@@ -275,8 +289,8 @@ public sealed class SoundMixer
                 return;
             }
 
-            numberOfOldMusic = StopCurrentMusic();
-            StartLiveMusic(music, volume);
+            numberOfOldMusic = StopCurrentMusic(fadeSeconds, next: music);
+            StartLiveMusic(music, volume, fadeSeconds);
             lastSoundNumber++;
             currentMusicNumber = lastSoundNumber;
             numberOfNewMusic = lastSoundNumber;
@@ -294,7 +308,7 @@ public sealed class SoundMixer
 
         lock (access)
         {
-            number = StopCurrentMusic();
+            number = StopCurrentMusic(fadeSeconds: 0f);
         }
 
         TellThatMusicStopped(number);
@@ -396,7 +410,13 @@ public sealed class SoundMixer
     private void AddLiveMusic(Span<float> output)
     {
         // Older live music that fades out counts as another sound, because two songs together can be too loud.
-        liveMusic[1 - currentLiveMusic].AddTo(output, musicVolume);
+        for (int index = 0; index < liveMusic.Length; index++)
+        {
+            if (index != currentLiveMusic)
+            {
+                liveMusic[index].AddTo(output, musicVolume);
+            }
+        }
 
         Span<float> live = liveSamples.AsSpan(0, output.Length);
         live.Clear();
@@ -409,32 +429,82 @@ public sealed class SoundMixer
         }
     }
 
-    /// <summary>Starts live music, or lets it go on when it is still fading out, so that it is never played twice at once.</summary>
-    private void StartLiveMusic(LiveMusic newMusic, float volume)
+    private void StartMusic(Sound sound, float volume, float fadeSeconds)
     {
-        if (liveMusic[currentLiveMusic].Holds(newMusic))
+        currentMusic = 0;
+
+        for (int index = 1; index < music.Length; index++)
         {
-            liveMusic[currentLiveMusic].Resume(volume);
-            return;
+            if (IsBetterToUse(music[index].IsPlaying, music[index].Loudness, music[currentMusic].IsPlaying, music[currentMusic].Loudness))
+            {
+                currentMusic = index;
+            }
         }
 
-        currentLiveMusic = 1 - currentLiveMusic;
+        music[currentMusic].Start(sound, volume, newPan: 0f, newPitch: 1f, loops: true, musicVolume);
 
-        if (liveMusic[currentLiveMusic].Holds(newMusic))
+        if (fadeSeconds > 0f)
         {
-            liveMusic[currentLiveMusic].Resume(volume);
-        }
-        else
-        {
-            liveMusic[currentLiveMusic].Start(newMusic, volume, musicVolume);
+            music[currentMusic].FadeIn(fadeSeconds);
         }
     }
 
-    /// <summary>Returns the number of the music that this stops, or 0 when no music was playing.</summary>
-    private long StopCurrentMusic()
+    /// <summary>Starts live music, or lets it go on when it is still fading out, so that it is never played twice at once.</summary>
+    private void StartLiveMusic(LiveMusic newMusic, float volume, float fadeSeconds)
     {
-        music[currentMusic].Stop();
-        liveMusic[currentLiveMusic].Stop();
+        currentLiveMusic = 0;
+
+        for (int index = 0; index < liveMusic.Length; index++)
+        {
+            LiveVoice voice = liveMusic[index];
+            LiveVoice best = liveMusic[currentLiveMusic];
+
+            if (voice.Holds(newMusic))
+            {
+                currentLiveMusic = index;
+                voice.Resume(volume, fadeSeconds);
+                return;
+            }
+
+            if (IsBetterToUse(voice.IsPlaying, voice.Loudness, best.IsPlaying, best.Loudness))
+            {
+                currentLiveMusic = index;
+            }
+        }
+
+        liveMusic[currentLiveMusic].Start(newMusic, volume, musicVolume, fadeSeconds);
+    }
+
+    /// <summary>
+    /// Says whether new music should take one voice and not another one. A free one is best, and then the quietest one, because what
+    /// it plays is cut off.
+    /// </summary>
+    private static bool IsBetterToUse(bool isPlaying, float loudness, bool isOtherPlaying, float otherLoudness)
+    {
+        return isPlaying == isOtherPlaying ? loudness < otherLoudness : !isPlaying;
+    }
+
+    /// <summary>
+    /// Lets the music fade out. Older music that is still fading out has to hurry, so that there is always a voice for the next one.
+    /// </summary>
+    /// <param name="fadeSeconds">How long the music takes to fade out.</param>
+    /// <param name="next">Music that will play next, and so must not hurry, or null.</param>
+    /// <returns>The number of the music that this stops, or 0 when no music was playing.</returns>
+    private long StopCurrentMusic(float fadeSeconds, LiveMusic? next = null)
+    {
+        foreach (Voice voice in music)
+        {
+            voice.Stop(voice.IsStopping ? 0f : fadeSeconds);
+        }
+
+        foreach (LiveVoice voice in liveMusic)
+        {
+            if (next is null || !voice.Holds(next))
+            {
+                voice.Stop(voice.IsStopping ? 0f : fadeSeconds);
+            }
+        }
+
         long number = currentMusicNumber;
         currentMusicNumber = 0;
         return number;

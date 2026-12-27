@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 44 are done, and step 45 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 45 are done, and step 46 comes next. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The next game is [Deep Sett](#the-honey-badger-rpg), an RPG that is seen from above, which steps 34 to 46 build. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. After it comes [Roadworks](#the-racing-game), a 3D racing game, in steps 47 to 53.
 
 | CONTENTS |
 |---|
@@ -1812,9 +1812,42 @@ Step 44 gave Deep Sett sounds, small effects, a volume setting and a screen at i
 - Step 45 adds a line "Music" with the setting `musicVolume` beside "Sounds" in both menus, and sets `SoundMixer.MusicVolume`.
 - `AreaRun.HasOpened`, `HeroAnimator.Moments` and `TalkBox.HasNewWords` are what the sounds follow. `TalkBox` moves into the engine in step 46 with its new value.
 
+### What step 45 settled
+
+Step 45 gave Deep Sett music, and the engine a fade from one piece of music to the next, on 2026-12-26. [The manual](../../games/DeepSett/docs/manual.md#music) shows how to change it. csb asked Claude to write the three songs, knowing that they go into the public repository. Claude chose everything below that the prompt of the step did not ask for.
+
+**The fade in the engine**
+
+- **`PlayMusic` has `fadeSeconds`,** for WAV files and for songs, from 0 to `SoundMixer.LongestMusicFade`, which is 60 seconds. It is 0 unless a game gives it, and then everything sounds as before, sample for sample.
+- **Both together stay about equally loud.** The squares of the two shares add up to 1, which fits two pieces that have nothing to do with each other.
+- **The fade between two songs can be turned around** and goes on from where it is. A WAV file fades in again from its beginning. The mixer has three places for each kind of music. When a game changes its mind faster than that, the oldest one ends sooner.
+- **A song that comes back goes on from its place.** For a new start, make a new `SongPlayer`.
+
+**The music of the game**
+
+- **The place decides the song,** and not the area. The forest path, the grove and the hollow share one. Behind the title plays the song of the area that shows there.
+- **States:** `exploration` for calm, `combat` while an enemy is after her, and `boss` while the badger fights. Three seconds pass before calm, but none when she comes to a place with another song, has been beaten or goes to the title.
+- **Short tunes** for a hit, an item and a finished quest, as planned, and also for resting, for the badger that appears and gives up, and for being beaten. One step has at most one tune, and the most important one wins.
+- **Quieter** behind the menus and the inventory, but not in conversations.
+- **Left out:** a state for one hit left, because she can walk around like that for a long time, and the outro after the badger, because the game goes on. `victory` plays instead.
+- **The rules never depend on it.** The music has random numbers of its own, and a test plays the recorded fight with and without music and compares them.
+
+**Where it is not perfect yet**
+
+- Nobody has listened to the songs, neither alone nor in the game.
+- During the fade, two songs with different speeds are heard together.
+- A song that goes on can still have the drums of a fight for up to one bar.
+- An item, a hit and resting have a sound of step 44 and a short tune at once. Take the line out of `music.json` or `sounds.json` when that is too much.
+
+**What later steps have to know**
+
+- The music stays in the game in step 46. `MusicPlayer` and `MoodChooser` in `src/Playback` are a pattern for step 52.
+- `QuestWatcher` in `src/Items` says when a quest has been finished.
+- The tests of a whole game take longer, because its songs are made while it plays, also without a window.
+
 ## The honey badger RPG
 
-The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are [connected](#what-step-39-settled) since step 39. Since step 40 she [talks](#what-step-40-settled) to the villagers, and since step 41 she [carries things and follows quests](#what-step-41-settled). Since step 42 she can [fight the giant honey badger](#what-step-42-settled), and since step 43 [the whole story](#what-step-43-settled) can be played.
+The fifth game, planned on 2026-12-26. csb agreed to the plan on the same day. It comes after Spadework, and steps 34 to 46 build it. Since step 38 its hero, [drawn from 16 sides](#what-step-36-settled), [fights](#what-step-37-settled) in [a village, a forest and a burrow](#what-step-38-settled), which are [connected](#what-step-39-settled) since step 39. Since step 40 she [talks](#what-step-40-settled) to the villagers, and since step 41 she [carries things and follows quests](#what-step-41-settled). Since step 42 she can [fight the giant honey badger](#what-step-42-settled), and since step 43 [the whole story](#what-step-43-settled) can be played. Since step 45 it has [music](#what-step-45-settled).
 
 **Decided by csb:** a top-down RPG, fights in real time, and Spadework's hero saving the world from a giant honey badger. csb also agreed to the three choices below. Everything else was proposed by Claude.
 
@@ -1894,16 +1927,16 @@ Step 33 already moved animated sprites, tile maps, moving a box through them and
 | Conversations read from data | Game, in `src/Talking` | Step 46 |
 | Scrolling text | Game, `ScrollingText` in `src/Talking` | Step 46 |
 | Scrolling lists | Game, in `src/Listing` | Step 46, into the menus library |
-| One song fading into another | Engine at once, because a game cannot do it | Step 45 |
+| One song fading into another | Engine at once, because a game cannot do it | Done in step 45, in `SoundMixer` |
 | Inventory, quests, fighting, enemies | Game | Stays, until a second game needs it |
 
 By agreeing to this plan, csb agreed that later games will use the parts marked "Step 46".
 
 **For the Soundtrack Editor rebuild:** the scrolling list and scrolling text are a start. The editor will still need typed text, tabs and file dialogs.
 
-### The music csb makes
+### The songs
 
-Three songs from the Soundtrack Editor, needed before step 45. Any time before that is fine.
+Three songs of the Soundtrack Editor. csb was to make them, and then asked Claude to. They are in `games/DeepSett/src/data/songs` since step 45.
 
 | Song | States it needs |
 |---|---|
@@ -1911,14 +1944,14 @@ Three songs from the Soundtrack Editor, needed before step 45. Any time before t
 | Forest | Calm, and a fight |
 | Burrow | Calm, a fight, and the badger |
 
-The exact state names can be the editor's own. A data file says which is which. Stingers come from the editor's set, so there is nothing extra to make for them. Until the songs exist, the steps use a placeholder song.
+The exact state names can be the editor's own. A data file says which is which. Stingers come from the editor's set, so there is nothing extra to make for them.
 
 ### csb's part
 
 - Playing after steps 35, 37, 42 and 43, to say how it feels.
 - Judging the art after steps 36 and 38.
 - Reading the conversations after step 43.
-- The three songs before step 45.
+- Listening to the three songs after step 45, alone and in the game.
 - Committing between steps.
 
 ### Ideas from other projects for the RPG
@@ -2170,10 +2203,10 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [40. Talk](#step-40-talk) | Done | Conversations with choices | Opus 5.6 | high | YarnSpinner |
 | [41. Carry items and quests](#step-41-carry-items-and-quests) | Done | Item list, quest page, digging things up | Sonnet 5.6 | high | Gum, Myra |
 | [42. Fight the badger](#step-42-fight-the-badger) | Done | The boss | Opus 5.6 | high | |
-| [43. Build the adventure](#step-43-build-the-adventure) | Next | The whole game, start to end | Sonnet 5.6 | high | |
-| [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Waiting | A complete game | Sonnet 5.6 | medium | |
-| [45. Let the music follow](#step-45-let-the-music-follow) | Waiting | Music for each place and fight | Opus 5.6 | medium | Duack |
-| [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts any game can use | Opus 5.6 | high | |
+| [43. Build the adventure](#step-43-build-the-adventure) | Done | The whole game, start to end | Sonnet 5.6 | high | |
+| [44. Add menus and sounds](#step-44-add-menus-and-sounds) | Done | A complete game | Sonnet 5.6 | medium | |
+| [45. Let the music follow](#step-45-let-the-music-follow) | Done | Music for each place and fight | Opus 5.6 | medium | Duack |
+| [46. Move shared code into the engine and release](#step-46-move-shared-code-into-the-engine-and-release) | Next | A download, and parts any game can use | Opus 5.6 | high | |
 | [47. Drive](#step-47-drive) | Waiting | A gray car on a test area with hills | Opus 5.6 | high | joltphysics, box3d, jitterphysics2 |
 | [48. Lay the tracks](#step-48-lay-the-tracks) | Waiting | Three tracks of our own with laps and a clock | Opus 5.6 | high | godot, three.js |
 | [49. Race](#step-49-race) | Waiting | Three computer drivers, countdown and places | Opus 5.6 | high | recastnavigation |
@@ -3365,6 +3398,8 @@ csb's three songs (village, forest, burrow) are Soundtrack Editor projects. Ask 
 Done when tests show which songs, states and stingers a recorded game asks for, and csb can hear it on Windows.
 ```
 
+**Result:** done on 2026-12-26, except that nobody has listened to it. Each place of Deep Sett has a song that follows the fights, one song fades into the next, and both menus have a line for how loud the music is. [What step 45 settled](#what-step-45-settled) has the decisions. It was run without a window only, and nothing was tried on a Mac.
+
 ### Step 46: Move shared code into the engine and release
 
 **Model:** `claude-opus-5-6`, because public names are hard to change, and somebody has to judge what other games need · **Effort:** high, because it touches the engine, the game and the guide at once
@@ -3374,7 +3409,7 @@ Do step 46 of the SHVLCHCK game engine: move the RPG's reusable parts into the e
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "What step 39 settled", "What step 40 settled", "The honey badger RPG", "Exporting a game" and "Rules for every step". The finished game is games/DeepSett.
 
-csb agreed that later games will use these, so they move now: top-down movement (src/Walking), moving between areas (src/Traveling), saved games with slots (src/Saving), conversations with their scrolling text (src/Talking, which uses Shvlchck.Menus), and scrolling lists (src/Listing, into Shvlchck.Menus). DesignFit in src/Talking is shared with the inventory. Inventory, quests, fighting and enemies stay in the game. Keep dependencies one way, so that a game carries only what it uses. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. The game plays as before, and other games are unchanged. Bring the documents up to date, give the game an icon and export it for Windows.
+csb agreed that later games will use these, so they move now: top-down movement (src/Walking), moving between areas (src/Traveling), saved games with slots (src/Saving), conversations with their scrolling text (src/Talking, which uses Shvlchck.Menus), and scrolling lists (src/Listing, into Shvlchck.Menus). DesignFit in src/Talking is shared with the inventory. Inventory, quests, fighting, enemies and the music (src/Playback) stay in the game. Keep dependencies one way, so that a game carries only what it uses. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. The game plays as before, and other games are unchanged. Bring the documents up to date, give the game an icon and export it for Windows.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should check on a Mac.
 ```
@@ -3466,7 +3501,7 @@ Do step 52 of the SHVLCHCK game engine: music for the racing game.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The racing game" and "Rules for every step". The game is games/Roadworks.
 
-Play csb's racing song with a state for menus, for the race and for the last lap, and stingers for a new best lap and the finish. A data file says which state is which. If the song does not exist, use a copy of one that the repository already has, and say so.
+Play csb's racing song with a state for menus, for the race and for the last lap, and stingers for a new best lap and the finish. A data file says which state is which. MusicPlayer and MoodChooser in games/DeepSett/src/Playback show how, with a fade between songs. If the song does not exist, use a copy of one that the repository already has, and say so.
 
 Done when the music changes with the race on Windows. Tell csb what to listen for.
 ```

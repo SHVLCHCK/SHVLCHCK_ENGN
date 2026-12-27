@@ -24,6 +24,7 @@ namespace Shvlchck.Games.DeepSett.Files;
 [JsonSerializable(typeof(LevelCameraSettings))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
+[JsonSerializable(typeof(MusicFile))]
 [JsonSerializable(typeof(QuestsFile))]
 [JsonSerializable(typeof(TalkFile))]
 [JsonSerializable(typeof(ThingsFile))]

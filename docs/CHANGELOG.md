@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.3.8.
+This covers versions 26.12.0.1 to 26.12.3.9.
 
 | Version | What it brought |
 |---|---|
+| 26.12.3.9 | Deep Sett, still unfinished, has music: a song for the village, the forest and the burrow that changes in a fight, with a volume setting. The engine can fade one piece of music into another |
 | 26.12.3.8 | Deep Sett, still unfinished, has sounds, dust and sparks, a volume setting and a screen at its end |
 | 26.12.3.7 | Deep Sett, still unfinished, can be played from start to end: its story, people and conversations, six areas, two quests and a honeyguide that gives hints |
 | 26.12.3.6 | Deep Sett, still unfinished, has its boss: a fight against the giant honey badger in three stages. The list of games shows the cartridge of each game |
@@ -39,7 +40,7 @@ This covers versions 26.12.0.1 to 26.12.3.8.
 
 - Game loop with fixed simulation steps, smooth drawing between them and seeded random numbers.
 - 2D and 3D drawing in one scene, with flat and perspective cameras, a camera that follows something, one light with shadows, smooth edges that a game can turn on, and pixel art that stays crisp in a window of any size.
-- Text, sound effects, sounds that go on and change while they play, and music, which can have an intro that plays once before the rest repeats.
+- Text, sound effects, sounds that go on and change while they play, and music, which can have an intro that plays once before the rest repeats, and can fade into another piece.
 - Keyboard, mouse and gamepad input, with recording and playback. A game can read a file that the player drags onto its window. A game is told when its window loses focus, and the games with a pause open it.
 - Game data in JSON files with schemas and clear error messages, and settings and saves kept for each player.
 - Parts for 2D levels, seen from the side or from above: a camera that waits, looks ahead and stays inside the level, and backgrounds that repeat and scroll more slowly.
@@ -50,7 +51,7 @@ This covers versions 26.12.0.1 to 26.12.3.8.
 - Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
 - The games Fixin' (formerly Breakout), Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
 - Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
-- Deep Sett is an unfinished role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks and a screen at its end, and no music or download yet.
+- Deep Sett is an unfinished role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks, music that changes with the place and in a fight, and a screen at its end, and no download yet.
 - A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
 
 ***

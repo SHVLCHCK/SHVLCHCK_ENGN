@@ -193,6 +193,148 @@ public sealed class LiveMusicTests
     }
 
     [Fact]
+    public void ALongFadeKeepsBothSongsTogetherAsLoudAsOne()
+    {
+        CountingMusic older = CreateSteadyMusic(0.5f);
+        CountingMusic newer = CreateSteadyMusic(0.5f);
+        mixer.PlayMusic(older);
+        Mix(100);
+
+        mixer.PlayMusic(newer, fadeSeconds: 1f);
+        float[] change = GetLeft(Mix(Rate));
+
+        // Both have the same steady sample here, so it shows the sum of the two shares, which is highest in the middle.
+        Assert.Equal(0.5f, change[0], tolerance: 0.001f);
+        Assert.Equal(0.5f * MathF.Sqrt(2f), change[Rate / 2], tolerance: 0.001f);
+        Assert.Equal(0.5f, change[^1], tolerance: 0.001f);
+        Assert.InRange(GetLargestJump(change), 0f, 0.0001f);
+    }
+
+    [Theory]
+    [InlineData(0.25f)]
+    [InlineData(0.5f)]
+    [InlineData(0.75f)]
+    public void TheSquaresOfTheTwoSharesOfAFadeAddUpToOne(float partOfFade)
+    {
+        MusicFade coming = MusicFade.Silent;
+        MusicFade going = MusicFade.AllIn;
+        coming.GoIn(seconds: 0.1f);
+        going.GoOut(seconds: 0.1f);
+
+        for (int sample = 0; sample < partOfFade * 0.1f * Rate; sample++)
+        {
+            coming.MoveOn();
+            going.MoveOn();
+        }
+
+        Assert.Equal(MathF.Sin(partOfFade * MathF.PI / 2f), coming.Share, tolerance: 0.001f);
+        Assert.Equal(1f, (coming.Share * coming.Share) + (going.Share * going.Share), tolerance: 0.001f);
+    }
+
+    [Fact]
+    public void AfterALongFadeTheNewSongIsUntouchedAndTheOldOneStandsStill()
+    {
+        CountingMusic older = CreateSteadyMusic(0.5f);
+        float[] samples = CreateNoise(seed: 4, length: 3000, loudest: 1f);
+        CountingMusic newer = new(samples);
+        mixer.PlayMusic(older);
+        mixer.PlayMusic(newer, fadeSeconds: 0.1f);
+        Mix(Rate / 5);
+        long placeOfOlder = older.Played;
+        int start = (int)(newer.Played * SoundMixer.ChannelCount % samples.Length);
+
+        float[] output = Mix(100);
+
+        Assert.InRange(placeOfOlder, Rate / 10, (Rate / 10) + LongEnoughToFade);
+        Assert.Equal(placeOfOlder, older.Played);
+        Assert.Equal(Enumerable.Range(start, output.Length).Select(index => samples[index % samples.Length]), output);
+    }
+
+    [Fact]
+    public void MusicCanFadeInFromSilence()
+    {
+        mixer.PlayMusic(CreateSteadyMusic(0.5f), fadeSeconds: 0.5f);
+
+        float[] rising = GetLeft(Mix(Rate));
+
+        Assert.InRange(rising[0], 0f, 0.001f);
+        Assert.InRange(GetLargestJump(rising), 0f, 0.0001f);
+        Assert.Equal(0.5f, rising[^1]);
+    }
+
+    [Fact]
+    public void GoingBackInTheMiddleOfALongFadeGoesOnFromThere()
+    {
+        CountingMusic older = CreateSteadyMusic(0.5f);
+        CountingMusic newer = CreateSteadyMusic(0.25f);
+        mixer.PlayMusic(older);
+        Mix(100);
+        mixer.PlayMusic(newer, fadeSeconds: 1f);
+        float[] going = GetLeft(Mix(Rate / 2));
+
+        mixer.PlayMusic(older, fadeSeconds: 1f);
+        float[] back = GetLeft(Mix(Rate));
+
+        Assert.InRange(GetLargestJump([.. going, .. back]), 0f, 0.0001f);
+        Assert.Equal(0.5f, back[^1]);
+        Assert.Equal(100 + (Rate / 2) + Rate, older.Played);
+    }
+
+    /// <summary>A third song comes while the first one still fades out. Nothing may be cut off, because that clicks.</summary>
+    [Fact]
+    public void ManySongsInARowNeverClick()
+    {
+        List<float> heard = [];
+
+        for (int song = 0; song < 6; song++)
+        {
+            mixer.PlayMusic(CreateSteadyMusic(0.1f), fadeSeconds: 1f);
+            heard.AddRange(GetLeft(Mix(Rate / 20)));
+        }
+
+        heard.AddRange(GetLeft(Mix(2 * Rate)));
+
+        Assert.InRange(GetLargestJump([.. heard]), 0f, 0.0005f);
+        Assert.Equal(0.1f, heard[^1]);
+    }
+
+    [Fact]
+    public void MusicFromFilesFadesToo()
+    {
+        CountingMusic live = CreateSteadyMusic(0.25f);
+        Sound first = new("first.wav", [0.5f, 0.5f], channelCount: 1, Rate);
+        Sound second = new("second.wav", [0.25f, 0.25f], channelCount: 1, Rate);
+        mixer.PlayMusic(first);
+        List<float> heard = [.. GetLeft(Mix(100))];
+
+        mixer.PlayMusic(second, fadeSeconds: 0.5f);
+        heard.AddRange(GetLeft(Mix(Rate)));
+        Assert.Equal(0.25f, heard[^1]);
+        mixer.PlayMusic(live, fadeSeconds: 0.5f);
+        heard.AddRange(GetLeft(Mix(Rate)));
+        Assert.Equal(0.25f, heard[^1]);
+        mixer.PlayMusic(first, fadeSeconds: 0.5f);
+        heard.AddRange(GetLeft(Mix(Rate)));
+
+        Assert.Equal(0.5f, heard[^1]);
+        Assert.InRange(GetLargestJump([.. heard]), 0f, 0.0001f);
+    }
+
+    [Fact]
+    public void StoppingTheMusicAlsoEndsALongFade()
+    {
+        mixer.PlayMusic(CreateSteadyMusic(0.5f));
+        Mix(100);
+        mixer.PlayMusic(CreateSteadyMusic(0.25f), fadeSeconds: 10f);
+        Mix(Rate);
+
+        mixer.StopMusic();
+        Mix(LongEnoughToFade);
+
+        Assert.All(Mix(100), sample => Assert.Equal(0f, sample));
+    }
+
+    [Fact]
     public void MusicFromAFileAndLiveMusicReplaceEachOther()
     {
         CountingMusic live = CreateSteadyMusic(0.25f);
@@ -263,6 +405,17 @@ public sealed class LiveMusicTests
         Assert.Throws<ArgumentOutOfRangeException>(() => mixer.PlayMusic(CreateSteadyMusic(0.5f), volume));
     }
 
+    [Theory]
+    [InlineData(-0.1f)]
+    [InlineData(SoundMixer.LongestMusicFade + 1f)]
+    [InlineData(float.NaN)]
+    public void AnImpossibleFadeIsRefused(float seconds)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => mixer.PlayMusic(CreateSteadyMusic(0.5f), fadeSeconds: seconds));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => mixer.PlayMusic(new Sound("music.wav", [0.5f], channelCount: 1, Rate), fadeSeconds: seconds));
+    }
+
     [Fact]
     public void PlayingItMakesNoGarbage()
     {
@@ -281,7 +434,7 @@ public sealed class LiveMusicTests
     {
         mixer.PlayMusic(first);
         mixer.Mix(output);
-        mixer.PlayMusic(second, volume: 0.5f);
+        mixer.PlayMusic(second, volume: 0.5f, fadeSeconds: 0.5f);
         mixer.Mix(output);
         mixer.StopMusic();
         mixer.SkipLiveMusic(1000);

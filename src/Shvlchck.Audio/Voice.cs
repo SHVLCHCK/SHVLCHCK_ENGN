@@ -17,6 +17,7 @@ internal sealed class Voice
     private GlidingValue volume;
     private GlidingValue pan;
     private GlidingValue pitch;
+    private MusicFade fade;
 
     /// <summary>The place in the sound. It is between two samples most of the time.</summary>
     private double position;
@@ -32,6 +33,9 @@ internal sealed class Voice
     /// <summary>Gets whether the sound was told to stop. It still plays for a moment, to fade out.</summary>
     public bool IsStopping => isStopping;
 
+    /// <summary>Gets what the last sample was multiplied with, on the louder side.</summary>
+    public float Loudness => MathF.Max(leftLoudness, rightLoudness);
+
     /// <summary>Starts a sound from its beginning, whatever this voice did before.</summary>
     public void Start(Sound newSound, float newVolume, float newPan, float newPitch, bool loops, float groupVolume)
     {
@@ -41,6 +45,7 @@ internal sealed class Voice
         pitch = new GlidingValue(newPitch);
         isLooping = loops;
         isStopping = false;
+        fade = MusicFade.AllIn;
         position = 0d;
         samplesPerOutput = (double)newSound.SamplesPerSecond / SoundMixer.SamplesPerSecond;
         (leftLoudness, rightLoudness) = GetWantedLoudness(groupVolume);
@@ -54,6 +59,15 @@ internal sealed class Voice
     {
         leftLoudness = 0f;
         rightLoudness = 0f;
+    }
+
+    /// <summary>Makes music that just started fade in slowly.</summary>
+    /// <param name="fadeSeconds">How long that takes, more than 0.</param>
+    public void FadeIn(float fadeSeconds)
+    {
+        FadeIn();
+        fade = MusicFade.Silent;
+        fade.GoIn(fadeSeconds);
     }
 
     /// <summary>Says whether this voice plays the sound and was not told to stop.</summary>
@@ -77,10 +91,12 @@ internal sealed class Voice
         pitch.GlideTo(newPitch);
     }
 
-    /// <summary>Lets the sound fade out quickly.</summary>
-    public void Stop()
+    /// <summary>Lets the sound fade out.</summary>
+    /// <param name="fadeSeconds">How long that takes, or 0 for only as long as it needs not to click.</param>
+    public void Stop(float fadeSeconds = 0f)
     {
         isStopping = true;
+        fade.GoOut(fadeSeconds);
     }
 
     /// <summary>Adds the next part of the sound to what the other voices play.</summary>
@@ -93,6 +109,7 @@ internal sealed class Voice
             volume.MoveOn();
             pan.MoveOn();
             pitch.MoveOn();
+            fade.MoveOn();
             (float wantedLeft, float wantedRight) = GetWantedLoudness(groupVolume);
             leftLoudness = MoveToward(leftLoudness, wantedLeft);
             rightLoudness = MoveToward(rightLoudness, wantedRight);
@@ -105,7 +122,7 @@ internal sealed class Voice
     /// <summary>At the middle both sides are as loud as in the file. Toward one side, only the other one gets quieter.</summary>
     private (float Left, float Right) GetWantedLoudness(float groupVolume)
     {
-        float loudness = isStopping ? 0f : volume.Current * groupVolume;
+        float loudness = volume.Current * groupVolume * fade.Share;
         return (loudness * MathF.Min(1f, 1f - pan.Current), loudness * MathF.Min(1f, 1f + pan.Current));
     }
 

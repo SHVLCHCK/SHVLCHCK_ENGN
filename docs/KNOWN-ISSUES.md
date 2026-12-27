@@ -62,7 +62,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Sound
 
 - Only uncompressed WAV files work, not MP3 or OGG.
-- A sound effect that does not repeat cannot be stopped early, and music cannot fade into other music.
+- A sound effect that does not repeat cannot be stopped early. Music fades into other music, but it cannot fade into silence.
 - Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
 - A change of a song waits for the next beat or bar, as in the Soundtrack Editor. A game cannot make it happen at once or wait for a phrase of four bars. The editor's own buttons for sections wait for such a phrase.
 - A game stands still for a moment while it reads a song that was dragged onto the window. This was at most a few hundredths of a second for our songs, and longer for the first one. The music goes on.
@@ -90,6 +90,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [The fight against the giant honey badger](../games/DeepSett/docs/manual.md#the-giant-honey-badger) in Deep Sett stops at the edge of its chamber, so she is safe in the passage at its entrance, also when a blow knocked her there. Its pictures are so many that going to its den takes about 0.6 seconds and needs about 210 MB of the graphics card's memory. When it stands high above her in the picture, its back is cut off at the upper edge, but its warning sign always shows. Whether the fight is fair and fun was tested only by an automatic player.
 - How long [Deep Sett](../games/DeepSett/docs/manual.md) takes and whether its hints are enough were not tried by a person. An automatic player that knows where everything is finishes it in about 5 minutes. 
 - [The sounds](../games/DeepSett/docs/manual.md#sounds-and-effects) of Deep Sett are simple ones made from descriptions, and nobody has listened to them in the game yet. Villagers, the fire and water are silent, and what happens far away is as loud as what happens beside her.
+- Nobody has listened to [the songs](../games/DeepSett/docs/manual.md#music) of Deep Sett yet, neither alone nor in the game. For two seconds after a change of place, two songs with different speeds are heard together. A song that goes on after a while can still have the drums of a fight for up to one bar. An item, a hit and resting have a sound and a short tune at once.
 - A game cannot list or delete the player's files, or read a very large file in parts.
 
 ## Menus

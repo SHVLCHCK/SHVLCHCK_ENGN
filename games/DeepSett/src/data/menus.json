@@ -21,14 +21,15 @@
   },
   "title": {
     "heading": "Deep Sett",
-    "headingTop": 110,
+    "headingTop": 80,
     "note": "The beginning of an adventure",
-    "noteTop": 240,
-    "itemsTop": 320,
+    "noteTop": 200,
+    "itemsTop": 260,
     "items": [
       { "text": "Continue", "action": "continueNewest" },
       { "text": "Play", "action": "play" },
       { "text": "Saved games", "action": "slots" },
+      { "text": "Music", "setting": "musicVolume" },
       { "text": "Sounds", "setting": "effectsVolume" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Licenses", "action": "licenses" },
@@ -66,6 +67,7 @@
     "itemsTop": 320,
     "items": [
       { "text": "Continue", "action": "continue" },
+      { "text": "Music", "setting": "musicVolume" },
       { "text": "Sounds", "setting": "effectsVolume" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Title screen", "action": "title" }

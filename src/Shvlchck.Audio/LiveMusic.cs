@@ -3,7 +3,7 @@
 namespace Shvlchck.Audio;
 
 /// <summary>
-/// Music that is made while it plays, instead of being read from a WAV file. <see cref="SoundMixer.PlayMusic(LiveMusic, float)"/>
+/// Music that is made while it plays, instead of being read from a WAV file. <see cref="SoundMixer.PlayMusic(LiveMusic, float, float)"/>
 /// plays it.
 /// </summary>
 /// <remarks>

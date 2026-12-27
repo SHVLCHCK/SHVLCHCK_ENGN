@@ -37,6 +37,10 @@ internal sealed class DeepSettGame : Game
     private Painters? painters;
     private bool areBoxesShown;
     private ExitWatcher exits;
+    private readonly QuestWatcher questWatcher = new();
+
+    /// <summary>What plays the songs. They go on from area to area, so it is made again only when the data files are read again.</summary>
+    private MusicPlayer? music;
 
     /// <summary>The way to another area, while the picture is covered and comes back.</summary>
     private AreaJourney? journey;
@@ -69,6 +73,7 @@ internal sealed class DeepSettGame : Game
         pixelsPerTile = gameFile.PixelArt?.PixelsPerUnit
             ?? throw DataMistake.In("game.json", "The game needs 'pixelArt', which says how many pixels a tile has.");
         files = GameFiles.Read(data, stepsPerSecond);
+        Moods = CreateMoodChooser(files);
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
@@ -91,6 +96,15 @@ internal sealed class DeepSettGame : Game
 
     /// <summary>Gets how loud the effects are, from 0 to 1.</summary>
     public float EffectsVolume => GetDevices().Mixer.EffectsVolume;
+
+    /// <summary>Gets how loud the music is, from 0 to 1.</summary>
+    public float MusicVolume => GetDevices().Mixer.MusicVolume;
+
+    /// <summary>Gets what says to what the music should fit.</summary>
+    public MoodChooser Moods { get; private set; }
+
+    /// <summary>Gets what plays the songs.</summary>
+    public MusicPlayer Music => music ?? throw CreateNotLoadedError();
 
     /// <summary>Gets what she carries, or null on the title screen.</summary>
     public Inventory? Inventory => Playthrough is null ? null : new Inventory(files.Pictures.Items, Playthrough.Memory);
@@ -120,7 +134,8 @@ internal sealed class DeepSettGame : Game
 
         devices = new Devices(gameDevices.Window, gameDevices.Graphics, gameDevices.Mixer, plainSquare);
         painters = CreatePainters(devices, files);
-        devices.Mixer.EffectsVolume = Flow.Settings.Current.EffectsLoudness;
+        music = new MusicPlayer(data, files.Music, devices.Mixer);
+        SetVolumes(devices.Mixer);
         devices.Window.IsFullScreen = Flow.Settings.Current.IsFullScreen;
     }
 
@@ -143,6 +158,35 @@ internal sealed class DeepSettGame : Game
             isMoving = false;
             UseAnimationScreen(AnimationScreen, input);
         }
+
+        StepMusic();
+    }
+
+    /// <summary>Lets the music follow what just happened. Nothing in the game follows the music.</summary>
+    private void StepMusic()
+    {
+        if (!Music.PlaysSongOf(Area.Place))
+        {
+            // The fight that she ran away from belongs to the other song.
+            Moods.Reset();
+        }
+
+        if (isMoving)
+        {
+            Moods.Step(Run);
+        }
+
+        if (questWatcher.Step(files.Quests, Playthrough))
+        {
+            Music.Add(MusicMoment.QuestFinished);
+        }
+
+        Music.Step(Area.Place, Moods.Mood, isBehindMenu: Flow.Menu is not null || inventoryScreen is not null);
+    }
+
+    private MoodChooser CreateMoodChooser(GameFiles from)
+    {
+        return new MoodChooser(from.Music.SecondsBeforeCalm, stepsPerSecond);
     }
 
     protected override void Draw(Frame frame)
@@ -332,6 +376,8 @@ internal sealed class DeepSettGame : Game
         state.Add("playerFileProblem", playerFiles.Problem);
         state.Add("saveProblem", slots.Problem);
         Flow.Settings.Current.ReportState(state.AddGroup("settings"));
+        state.Add("mood", Moods.Mood);
+        Music.ReportState(state.AddGroup("music"));
     }
 
     private void Play(InputState input)
@@ -373,6 +419,7 @@ internal sealed class DeepSettGame : Game
             Run.Step(ReadHeroInput(input));
             isMoving = !Run.StoodStill;
             GetPainters().Sounds.PlayEvents(Run.Events);
+            Music.AddEvents(Run.Events);
         }
 
         if (isMoving)
@@ -386,6 +433,7 @@ internal sealed class DeepSettGame : Game
         if (Run.HasStartedAgain)
         {
             Playthrough?.GoBackToLastSave();
+            Moods.Reset();
             CreateAnimators();
             effects = new EffectMaker(files.Effects, stepsPerSecond, pixelsPerTile);
             exits = CreateExitWatcher();
@@ -548,6 +596,7 @@ internal sealed class DeepSettGame : Game
 
         ShowNotice(files.Look.Texts.Found.Replace("{item}", item.Name, StringComparison.Ordinal));
         GetPainters().Sounds.PlayItem();
+        Music.Add(MusicMoment.Item);
         effects.AddSparkle(Hero.Feet);
     }
 
@@ -766,6 +815,7 @@ internal sealed class DeepSettGame : Game
             Playthrough = null;
             journey = null;
             inventoryScreen = null;
+            Moods.Reset();
             StartRun();
         }
 
@@ -774,7 +824,7 @@ internal sealed class DeepSettGame : Game
             Begin(choice);
         }
 
-        GetDevices().Mixer.EffectsVolume = Flow.Settings.Current.EffectsLoudness;
+        SetVolumes(GetDevices().Mixer);
 
         // The window may refuse, so this is asked for only when the player switches it.
         if (Flow.Settings.Current.IsFullScreen != wasFullScreen)
@@ -792,6 +842,12 @@ internal sealed class DeepSettGame : Game
         {
             window.Close();
         }
+    }
+
+    private void SetVolumes(SoundMixer mixer)
+    {
+        mixer.EffectsVolume = Flow.Settings.Current.EffectsLoudness;
+        mixer.MusicVolume = Flow.Settings.Current.MusicLoudness;
     }
 
     /// <summary>Begins a new game, or goes on with a saved one. When its area cannot be read, the title screen comes back.</summary>
@@ -840,7 +896,7 @@ internal sealed class DeepSettGame : Game
             }
 
             ShowNotice(files.Look.Texts.DataWasReadAgain);
-        });
+        }, readsMusic: true);
     }
 
     /// <summary>Makes a new start of the same area keep what she has dug, opened and found, for the keys of whoever makes the game.</summary>
@@ -878,14 +934,22 @@ internal sealed class DeepSettGame : Game
     /// <summary>Reads the data files and goes on with them, or shows what is wrong with them.</summary>
     /// <param name="areaFileName">The area to be in.</param>
     /// <param name="start">Starts there.</param>
+    /// <param name="readsMusic">Whether to read the songs again too, which starts them anew.</param>
     /// <returns>Whether there was no mistake.</returns>
-    private bool UseFiles(string areaFileName, Action start)
+    private bool UseFiles(string areaFileName, Action start, bool readsMusic = false)
     {
         try
         {
             GameFiles newFiles = GameFiles.Read(data, stepsPerSecond, areaFileName);
+            MusicPlayer newMusic = readsMusic ? new MusicPlayer(data, newFiles.Music, GetDevices().Mixer) : Music;
             Painters newPainters = CreatePainters(GetDevices(), newFiles);
             Flow.UseMenus(newFiles.Menus);
+
+            if (readsMusic)
+            {
+                music = newMusic;
+                Moods = CreateMoodChooser(newFiles);
+            }
 
             GetPainters().DisposePictures();
             painters = newPainters;

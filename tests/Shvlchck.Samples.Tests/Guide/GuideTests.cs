@@ -110,6 +110,19 @@ public sealed class GuideTests
     }
 
     [Fact]
+    public void OneSongFadesIntoTheOther()
+    {
+        using GameData data = GameData.OpenFolder(Path.Combine(Repository, "games/DeepSett/src/data"));
+        using HeadlessGame<TwoSongsGame> game = HeadlessGame.Start(start => new TwoSongsGame(start), data: data);
+
+        game.Play("wait 60 steps\npress use\nwait 60 steps");
+
+        Assert.Equal(["songs/village.song", "songs/forest.song"], game.PlayedSounds.Select(song => song.File));
+        Assert.Equal(game.PlayedSounds[1].Step, game.PlayedSounds[0].StoppedStep);
+        Assert.Null(game.PlayedSounds[1].StoppedStep);
+    }
+
+    [Fact]
     public void TheSongFollowsTheGame()
     {
         using GameData data = OpenJukeboxData();
