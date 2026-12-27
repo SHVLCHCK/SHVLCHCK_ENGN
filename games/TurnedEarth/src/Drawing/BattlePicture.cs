@@ -28,6 +28,8 @@ internal sealed class BattlePicture(LookFile look, HudStates texts, SpriteSheet 
         DrawGround(frame, view);
         DrawArrivals(frame, view);
         DrawDanger(frame, commander);
+        DrawCloud(frame, commander);
+        DrawAnnounced(frame, view);
         DrawMarks(frame, commander);
 
         foreach (SeenPiece piece in view.Pieces)
@@ -126,6 +128,41 @@ internal sealed class BattlePicture(LookFile look, HudStates texts, SpriteSheet 
                     CoverArea(frame, new GridArea(tile, 1), look.Marks.Danger);
                 }
             }
+        }
+    }
+
+    /// <summary>Covers the tiles of the stink cloud, also in the dark. A cloud at the edge can be larger than the map.</summary>
+    private void DrawCloud(Frame frame, Commander commander)
+    {
+        GridArea cloud = commander.View.Cloud.Area;
+
+        for (int index = 0; index < cloud.TileCount; index++)
+        {
+            GridArea tile = new(cloud.GetTile(index), 1);
+
+            if (commander.Battle.Setup.Map.Contains(tile.Place) && commander.Battle.IsInCloud(tile))
+            {
+                CoverArea(frame, tile, look.Marks.Cloud);
+            }
+        }
+    }
+
+    /// <summary>Marks what the badger does next, also in the dark. A mound shows where it bursts up.</summary>
+    private void DrawAnnounced(Frame frame, SideView view)
+    {
+        Announcement announced = view.Announced;
+
+        for (int index = 0; index < announced.TileCount; index++)
+        {
+            CoverArea(frame, new GridArea(announced.GetTile(index), 1), look.Marks.Announced);
+        }
+
+        if (announced.Deed == AnnouncedDeed.Burst)
+        {
+            EarthLook earth = look.Earth;
+            Vector2 middle = GetMiddle(announced.From);
+            DrawRound(frame, middle, announced.From.Size * earth.MiddleSize, earth.HeapFoot);
+            DrawRound(frame, middle, announced.From.Size * earth.MiddleSize * earth.MiddleSize, earth.HeapTop);
         }
     }
 

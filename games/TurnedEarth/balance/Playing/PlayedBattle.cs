@@ -30,6 +30,9 @@ internal sealed record PlayedBattle
     /// <summary>How many hearts the raiders have left.</summary>
     public required int RaiderHeartsLeft { get; init; }
 
+    /// <summary>How often the badger was stuck in a ditch. It is 0 in a battle without it.</summary>
+    public int TimesBadgerStuck { get; init; }
+
     /// <summary>What each one of the battle did, in the order of their numbers.</summary>
     public required IReadOnlyList<PieceDeeds> Deeds { get; init; }
 

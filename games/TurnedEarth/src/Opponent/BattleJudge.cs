@@ -102,7 +102,7 @@ internal sealed class BattleJudge
             together += HasFriendNear(battle, piece) ? weights[piece].FriendNear : 0;
         }
 
-        return new Judgment(standing, hearts, missedTurns, ownDanger, theirDanger, wayToGoal, together);
+        return new Judgment(standing, hearts, missedTurns, ownDanger, theirDanger, wayToGoal, together, JudgeBadger(battle, side));
     }
 
     /// <summary>
@@ -121,6 +121,31 @@ internal sealed class BattleJudge
         return battle.Turn;
     }
 
+    /// <summary>Says whether a ditch is waiting on one of the tiles that the badger has announced.</summary>
+    private static bool LeadsIntoDitch(Battle battle)
+    {
+        for (int index = 0; index < battle.Announced.TileCount; index++)
+        {
+            if (battle.GetEarth(battle.Announced.GetTile(index)) == Earth.Ditch)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Says whether somebody can still go away before the badger does what it has announced.</summary>
+    private static bool CanStillGoAway(Battle battle, int piece)
+    {
+        if (battle.HasToCarryOut)
+        {
+            return false;
+        }
+
+        return battle.GetSide(piece) == battle.Turn ? !battle.GetPiece(piece).IsFinished : battle.Turn == Side.Raiders;
+    }
+
     /// <summary>Counts how many of a number of turns are left in the next turn of somebody.</summary>
     private static int CountTurnsLeft(Battle battle, int piece, int turns)
     {
@@ -134,6 +159,7 @@ internal sealed class BattleJudge
         int price = weights[piece].MissedTurn;
         int lost = CountTurnsLeft(battle, piece, state.TurnsDazed) * price;
         lost += CountTurnsLeft(battle, piece, state.TurnsHeld) * price / 2;
+        lost += CountTurnsLeft(battle, piece, state.TurnsStuck) * price;
 
         // Fewer steps count as a part of not being able to go.
         int steps = Math.Max(battle.GetKind(piece).Steps, 1);
@@ -149,7 +175,8 @@ internal sealed class BattleJudge
         {
             PieceState state = battle.GetPiece(piece);
 
-            if (!state.IsHere || CountTurnsLeft(battle, piece, state.TurnsDazed) > 0)
+            // What the badger will do next is a question of its own.
+            if (!state.IsHere || battle.GetKind(piece).Badger is not null || CountTurnsLeft(battle, piece, state.TurnsDazed) > 0)
             {
                 strikeTiles[piece] = null;
                 continue;
@@ -166,9 +193,72 @@ internal sealed class BattleJudge
         }
     }
 
+    /// <summary>
+    /// Says what will come of the badger: who loses hearts where it has announced to come or in its cloud, and whether it gets stuck.
+    /// </summary>
+    private int JudgeBadger(Battle battle, Side side)
+    {
+        int badger = battle.Setup.Badger;
+
+        if (badger == Battle.Nobody)
+        {
+            return 0;
+        }
+
+        BadgerKind kind = battle.GetKind(badger).Badger!;
+        int heartsForDeed = battle.Announced.Deed == AnnouncedDeed.Charge ? kind.HeartsForCharge : kind.HeartsForBurst;
+        int worth = 0;
+
+        for (int piece = 0; piece < battle.PieceCount; piece++)
+        {
+            if (piece == badger || !battle.GetPiece(piece).IsHere)
+            {
+                continue;
+            }
+
+            GridArea area = battle.GetArea(piece);
+            int lost = (battle.Announced.Touches(area) ? heartsForDeed : 0) + (battle.IsInCloud(area) ? kind.Cloud.Hearts : 0);
+
+            if (lost > 0)
+            {
+                int price = FindPrice(battle, piece, lost) * (CanStillGoAway(battle, piece) ? settings.LaterPercent : 100) / 100;
+                worth += battle.GetSide(piece) == side ? -price : price * settings.AttackPercent / 100;
+            }
+        }
+
+        if (LeadsIntoDitch(battle))
+        {
+            int price = weights[badger].MissedTurn * (kind.TurnsStuck + 1);
+            worth += battle.GetSide(badger) == side ? -price : price;
+        }
+
+        return worth;
+    }
+
+    /// <summary>Says what it costs when somebody loses hearts.</summary>
+    private int FindPrice(Battle battle, int piece, int hearts)
+    {
+        int left = battle.GetPiece(piece).Hearts;
+        return (Math.Min(hearts, left) * weights[piece].Heart) + (hearts >= left ? weights[piece].Standing : 0);
+    }
+
+    /// <summary>
+    /// Says whether no blow will count against the badger in the next turn of the villagers, because it is not stuck or climbs out before.
+    /// </summary>
+    private static bool ShrugsOffNextBlows(Battle battle, PieceState badger)
+    {
+        bool isTheirTurn = battle.Turn == Side.Villagers && FindNextSide(battle) == Side.Villagers;
+        return badger.TurnsStuck == 0 || (badger.TurnsStuck == 1 && !isTheirTurn);
+    }
+
     /// <summary>Says how much of somebody the others could take in their next turn, as far as this piece cares about it.</summary>
     private int FindDanger(Battle battle, int piece)
     {
+        if (piece == battle.Setup.Badger && ShrugsOffNextBlows(battle, battle.GetPiece(piece)))
+        {
+            return 0;
+        }
+
         GridArea area = battle.GetArea(piece);
         Side side = battle.GetSide(piece);
         int heartsLeft = battle.GetPiece(piece).Hearts;
@@ -199,24 +289,32 @@ internal sealed class BattleJudge
 
         for (int other = 0; other < battle.PieceCount; other++)
         {
-            if (battle.GetSide(other) == battle.GetSide(piece) || !battle.GetPiece(other).IsHere)
+            if (battle.GetSide(other) == battle.GetSide(piece) || !IsSomewhere(battle.GetPiece(other)))
             {
                 continue;
             }
 
-            if (strikeTiles[piece] is ulong[] tiles && strikes.Contains(tiles, battle.GetArea(other)))
+            // Below the ground the badger is on its way to where it bursts up.
+            GridArea otherArea = battle.GetPiece(other).IsUnderground ? battle.Announced.From : battle.GetArea(other);
+
+            if (strikeTiles[piece] is ulong[] tiles && strikes.Contains(tiles, otherArea))
             {
                 return 0;
             }
 
             knowsSomebody = true;
-            fewest = Math.Min(fewest, ways.GetSteps(place, battle.GetPiece(other).Place, kind.Size) - kind.Blow.Reach);
+            fewest = Math.Min(fewest, ways.GetSteps(place, otherArea.Place, kind.Size) - kind.Blow.Reach);
         }
 
         // Whoever is too far away to strike has at least one step to go.
         return knowsSomebody ? Math.Max(fewest, 1)
             : goal is GridPlace searched ? ways.GetSteps(place, searched, kind.Size)
             : 0;
+    }
+
+    private static bool IsSomewhere(PieceState state)
+    {
+        return state.IsHere || (state.IsUnderground && !state.IsOut);
     }
 
     private bool HasFriendNear(Battle battle, int piece)

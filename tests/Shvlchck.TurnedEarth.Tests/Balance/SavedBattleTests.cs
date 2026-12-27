@@ -23,7 +23,7 @@ public sealed class SavedBattleTests
     private static readonly Contest Contest = new("orchard-beginner-easy", SmallBattles.Real.Battles[0], PlayerRole.Beginner, PlayerRole.Beginner);
 
     public static TheoryData<string> Texts { get; } =
-        ["go 0 5,7", "strike 0 6", "dig 0 5,7 5,8", "feed 3 1", "whistle 4 1", "finish 2", "end turn"];
+        ["go 0 5,7", "strike 0 6", "dig 0 5,7 5,8", "feed 3 1", "whistle 4 1", "finish 2", "charge 5 6,1", "burrow 5 3,4", "deed 5", "end turn"];
 
     [Theory]
     [MemberData(nameof(Texts))]
@@ -43,6 +43,9 @@ public sealed class SavedBattleTests
     [InlineData("dig 0 5,7")]
     [InlineData("strike 0 5,7")]
     [InlineData("finish 2 1")]
+    [InlineData("charge 5")]
+    [InlineData("burrow 5 3,4 5,6")]
+    [InlineData("deed 5 1,1")]
     [InlineData("jump 0 5,7")]
     [InlineData("go 0 99999999999,7")]
     public void AnythingElseIsNoCommand(string text)

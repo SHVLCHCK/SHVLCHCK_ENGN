@@ -96,6 +96,18 @@ internal static class DrawnBattle
         return kind with { Blow = kind.Blow with { Way = BlowWay.Charge, Reach = reach } };
     }
 
+    /// <summary>Describes a badger. Without other stages it never gets angrier.</summary>
+    public static PieceKind Badger(string letter = "b", int turnsStuck = 1, int sight = GridSight.MostDistance, params BadgerStage[] stages)
+    {
+        BadgerStage[] all = stages.Length > 0 ? stages : [new BadgerStage(Hearts: 12, ChargeSteps: 6, BurrowSteps: 8, LeavesCloud: false)];
+        ChoosingNumbers choosing = new(
+            HeartTaken: 50, SomebodyOut: 100, HeartOfFriend: 25, FriendNear: 30, NearSteps: 3, StepAway: 10, DitchInTheWay: 300, AlmostEqual: 0);
+        return new PieceKind(letter, letter, Size: 2, all[0].Hearts, Steps: 0, sight, new Blow("", 0, Pushes: false))
+        {
+            Badger = new BadgerKind(HeartsForCharge: 3, HeartsForBurst: 2, turnsStuck, all, new CloudNumbers(Hearts: 1, Reach: 1, Rounds: 2), choosing),
+        };
+    }
+
     public static PieceKind Digger(string letter, int steps = 4, int sight = GridSight.MostDistance)
     {
         return Somebody(letter, steps: steps, sight: sight) with { Special = new Special(SpecialKind.Dig, "dig") };

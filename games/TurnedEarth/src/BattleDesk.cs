@@ -225,14 +225,19 @@ internal sealed class BattleDesk
         if (!turn.IsGoingOn)
         {
             // A person whose turn begins looks at what happened first, and then at their own people.
-            IsHistoryShown = files.Watching.OpensHistory && Computer is not null && Commander.Happened.Count > 0;
+            OpenHistory();
             ShowSide();
         }
     }
 
+    private void OpenHistory()
+    {
+        IsHistoryShown = files.Watching.OpensHistory && Computer is not null && Commander.Happened.Count > 0;
+    }
+
     private void Lead(in CommanderInput command, float seconds)
     {
-        Side turn = Commander.Battle.Turn;
+        (Side turn, int round) = (Commander.Battle.Turn, Commander.Battle.Round);
         Commander.Step(command);
         secondsLeftToShowSide -= seconds;
 
@@ -250,6 +255,12 @@ internal sealed class BattleDesk
         if (Commander.Done.Count > 0)
         {
             Computer?.Watch(Commander.GetView(ComputerSide));
+        }
+
+        if (Commander.Battle.Round != round && Commander.IsLed)
+        {
+            // The raiders could do nothing in their turn, such as a badger that is stuck and alone, so there was nothing to watch.
+            OpenHistory();
         }
 
         if (command.StepsToNext != 0 && Commander.Chosen != Battle.Nobody)

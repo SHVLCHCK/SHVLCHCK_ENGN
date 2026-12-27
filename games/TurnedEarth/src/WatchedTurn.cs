@@ -100,6 +100,17 @@ internal sealed class WatchedTurn(ITurnLeader leader, Commander commander, Watch
     /// <summary>Finds the last place of the command that the player sees, so that the view tells nothing about the dark either.</summary>
     private static GridPlace? FindPlaceToShow(DoneCommand done)
     {
+        // What the badger announces counts where it will be.
+        if (done.Announced.Deed != AnnouncedDeed.None)
+        {
+            return done.Announced.EndsAt.Place;
+        }
+
+        if (done.Deed is BadgerDeed deed)
+        {
+            return deed.EndsAt.Place;
+        }
+
         for (int index = done.Way.Count - 1; index >= 0; index--)
         {
             if (!done.IsHidden(index))
@@ -108,6 +119,6 @@ internal sealed class WatchedTurn(ITurnLeader leader, Commander commander, Watch
             }
         }
 
-        return done.Target?.State.Place ?? done.Actor?.State.Place;
+        return done.Target?.State.Place ?? done.Actor?.State.Place ?? done.EndOfTurn.WhoClimbsOut?.State.Place;
     }
 }

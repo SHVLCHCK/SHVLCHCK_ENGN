@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.5.3.
+This covers versions 26.12.0.1 to 26.12.5.4.
 
 | Version | What it brought |
 |---|---|
+| 26.12.5.4 | Turned Earth, still unfinished, has the giant honey badger. It shows what it will do one round before, charges and bursts out of the ground, and can be hurt only while it is stuck in a ditch. A key begins a test battle against it |
 | 26.12.5.3 | Turned Earth, still unfinished, has new numbers for its people and raiders that make digging matter. They come from thousands of battles that the computer played against itself. Everybody dares more in long battles, so that no battle goes on forever. A program measures how fair the battles are, and saves, shows and takes pictures of each one |
 | 26.12.5.2 | Turned Earth, still unfinished, has a computer opponent that leads the raiders on three levels. It knows only what the raiders see. The player watches their turn, can speed it up or skip it, and can read afterwards what happened |
 | 26.12.5.1 | Turned Earth, still unfinished, has digging, three more villagers with special actions, raiders who charge, spit and come out of holes, and hidden areas. It shows which tiles the others can strike next |

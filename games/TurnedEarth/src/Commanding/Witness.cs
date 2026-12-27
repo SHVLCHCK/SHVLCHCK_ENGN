@@ -21,12 +21,20 @@ internal static class Witness
         BlowResult? blow = command.Kind == CommandKind.Strike
             ? Blows.Foresee(battle, command.Piece, battle.GetPiece(command.Piece).Place, command.Target)
             : null;
-        DoneCommand done = new(command, FindWay(battle, rules, command, blow), blow);
+        DoneEndOfTurn endOfTurn = battle.Setup.Badger == Battle.Nobody ? DoneEndOfTurn.Nothing : DescribeEndOfTurn(battle, rules, command, side);
 
         if (command.Piece == Battle.Nobody)
         {
-            return done with { IsSeen = battle.Turn == side };
+            return new DoneCommand(command, [], blow) { EndOfTurn = endOfTurn, IsSeen = battle.Turn == side || endOfTurn.IsAnything };
         }
+
+        if (command.Piece == battle.Setup.Badger)
+        {
+            DoneCommand deed = DescribeBadger(battle, command, side);
+            return deed with { EndOfTurn = endOfTurn, IsSeen = deed.IsSeen || endOfTurn.IsAnything };
+        }
+
+        DoneCommand done = new(command, FindWay(battle, rules, command, blow), blow) { EndOfTurn = endOfTurn };
 
         bool[] hiddenOnWay = [.. done.Way.Select(place => !SeesArea(battle, side, new GridArea(place, battle.GetKind(command.Piece).Size)))];
         bool isOwn = battle.GetSide(command.Piece) == side;
@@ -38,8 +46,81 @@ internal static class Witness
             HiddenOnWay = isOwn || !hiddenOnWay.Contains(true) ? [] : hiddenOnWay,
             Actor = isActorSeen ? SideView.Describe(battle, command.Piece, side) : null,
             Target = isTargetSeen ? SideView.Describe(battle, command.Target, side) : null,
-            IsSeen = isOwn || (isActorSeen && command.Kind != CommandKind.Finish) || IsNoticed(battle, side, command),
+            IsSeen = isOwn
+                || (isActorSeen && command.Kind != CommandKind.Finish)
+                || endOfTurn.IsAnything
+                || IsNoticed(battle, side, command),
         };
+    }
+
+    /// <summary>Describes what the badger does. Both sides always know where it is, so nothing of its way is hidden.</summary>
+    private static DoneCommand DescribeBadger(Battle battle, BattleCommand command, Side side)
+    {
+        SeenPiece badger = SideView.Describe(battle, command.Piece, side);
+        Battle after = battle.Copy();
+
+        if (command.Kind != CommandKind.CarryOut)
+        {
+            BattleRules.DoLastThing(after, command);
+            bool isAnything = command.Kind != CommandKind.Finish || badger.Side == side;
+            return new DoneCommand(command, [], null) { Actor = badger, Announced = after.Announced, IsSeen = isAnything };
+        }
+
+        List<BadgerHit> hits = [];
+        BadgerDeed deed = Badgers.CarryOut(after, hits);
+        return new DoneCommand(command, deed.Announced.Deed == AnnouncedDeed.Charge ? ListPlaces(badger.State.Place, deed.EndsAt.Place) : [], null)
+        {
+            Actor = badger,
+            Deed = deed,
+            Hits = [.. hits.Select(hit => new DoneHit(hit, DescribeIfSeen(battle, hit.Piece, side)))],
+        };
+    }
+
+    /// <summary>Finds out what the end of the turn brings, by comparing the battle just before it with the one after it.</summary>
+    private static DoneEndOfTurn DescribeEndOfTurn(Battle battle, BattleRules rules, BattleCommand command, Side side)
+    {
+        Battle before = battle.Copy();
+        BattleRules.DoLastThing(before, command);
+        Battle after = battle.Copy();
+        rules.Do(after, command);
+
+        if (after.Turn == battle.Turn && after.Round == battle.Round)
+        {
+            return DoneEndOfTurn.Nothing;
+        }
+
+        // Somebody who goes and ends the turn with that stands somewhere else already, but they still are who they were.
+        (SeenPiece, int)[] inCloud =
+        [
+            .. from piece in Enumerable.Range(0, before.PieceCount)
+               let lost = before.GetPiece(piece).Hearts - after.GetPiece(piece).Hearts
+               where lost > 0
+               let seen = DescribeIfSeen(before, piece, side)
+               where seen is not null
+               select (seen.Value, lost),
+        ];
+        int badger = battle.Setup.Badger;
+        bool climbsOut = before.GetPiece(badger).IsStuck && !after.GetPiece(badger).IsStuck && !after.GetPiece(badger).IsOut;
+        return new DoneEndOfTurn(climbsOut ? SideView.Describe(before, badger, side) : null, climbsOut && after.Cloud != before.Cloud, inCloud);
+    }
+
+    private static SeenPiece? DescribeIfSeen(Battle battle, int piece, Side side)
+    {
+        return battle.GetSide(piece) == side || battle.SeesPiece(side, piece) ? SideView.Describe(battle, piece, side) : null;
+    }
+
+    /// <summary>Lists each place of a way straight ahead, with the first and the last one.</summary>
+    private static List<GridPlace> ListPlaces(GridPlace from, GridPlace to)
+    {
+        GridPlace step = new(Math.Sign(to.Column - from.Column), Math.Sign(to.Row - from.Row));
+        List<GridPlace> places = [from];
+
+        while (places[^1] != to)
+        {
+            places.Add(new GridPlace(places[^1].Column + step.Column, places[^1].Row + step.Row));
+        }
+
+        return places;
     }
 
     private static List<GridPlace> FindWay(Battle battle, BattleRules rules, BattleCommand command, BlowResult? blow)
@@ -58,15 +139,7 @@ internal static class Witness
         else if (blow?.StrikerGoesTo is GridPlace end)
         {
             // A charge goes straight ahead.
-            GridPlace place = battle.GetPiece(command.Piece).Place;
-            GridPlace step = new(Math.Sign(end.Column - place.Column), Math.Sign(end.Row - place.Row));
-            way.Add(place);
-
-            while (place != end)
-            {
-                place = new GridPlace(place.Column + step.Column, place.Row + step.Row);
-                way.Add(place);
-            }
+            return ListPlaces(battle.GetPiece(command.Piece).Place, end);
         }
 
         return way;

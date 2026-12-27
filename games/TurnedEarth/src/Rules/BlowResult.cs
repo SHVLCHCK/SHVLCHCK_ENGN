@@ -34,6 +34,9 @@ internal readonly record struct BlowResult
     /// <summary>How many more are lost, because whoever is struck is pushed against something.</summary>
     public int HeartsFromPush { get; init; }
 
+    /// <summary>True when the blow does nothing, because the badger is not stuck and its thick skin shrugs off everything.</summary>
+    public bool IsShruggedOff { get; init; }
+
     /// <summary>True when no hearts are left. Nobody who is out is pushed.</summary>
     public bool IsOut { get; init; }
 

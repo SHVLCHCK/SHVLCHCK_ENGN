@@ -10,17 +10,23 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 1
+      "const": 2
     },
     "first": {
       "description": "The file of the battle with which the game begins.",
+      "type": "string",
+      "x-dataFile": ".json"
+    },
+    "badger": {
+      "description": "The file of the battle that a development key begins, to try the badger. No player ever sees it.",
       "type": "string",
       "x-dataFile": ".json"
     }
   },
   "required": [
     "formatVersion",
-    "first"
+    "first",
+    "badger"
   ],
   "additionalProperties": false
 }

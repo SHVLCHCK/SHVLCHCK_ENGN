@@ -137,6 +137,7 @@ internal sealed class Commander
     public void Step(in CommanderInput input)
     {
         done.Clear();
+        CarryOutWhatIsAnnounced();
 
         if (input.IsDangerPressed)
         {
@@ -176,6 +177,18 @@ internal sealed class Commander
         }
 
         LookAt(input.Tile);
+    }
+
+    /// <summary>
+    /// Lets the badger do what it has announced, when a person leads it. There is nothing to choose about it, so nobody has to press anything.
+    /// </summary>
+    private void CarryOutWhatIsAnnounced()
+    {
+        if (IsLed && Battle.HasToCarryOut && Battle.Winner is null)
+        {
+            Do(BattleCommand.CarryOut(Battle.Setup.Badger));
+            Choose(Battle.Nobody);
+        }
     }
 
     /// <summary>Counts who of the side that has its turn could still do something.</summary>
@@ -218,12 +231,7 @@ internal sealed class Commander
             throw new InvalidOperationException($"A person leads the {Battle.Turn} now, so the computer cannot do {command}.");
         }
 
-        if (roundOfHappened != Battle.Round)
-        {
-            roundOfHappened = Battle.Round;
-            happened.Clear();
-        }
-
+        ForgetOlderRounds(Battle.Round);
         Do(command);
 
         if (done[^1].IsSeen)
@@ -232,6 +240,16 @@ internal sealed class Commander
         }
 
         return done[^1];
+    }
+
+    /// <summary>Empties the list of what happened when it is about an earlier round.</summary>
+    private void ForgetOlderRounds(int round)
+    {
+        if (roundOfHappened != round)
+        {
+            roundOfHappened = round;
+            happened.Clear();
+        }
     }
 
     private bool IsIdle(int piece)
@@ -251,10 +269,11 @@ internal sealed class Commander
         return Enumerable.Range(0, Battle.PieceCount).Any(target => HitsFrom(piece, place, target));
     }
 
-    /// <summary>Says whether a blow from a place is allowed and not a charge that something stops.</summary>
+    /// <summary>Says whether a blow from a place is allowed and does something, and is not a charge that something stops.</summary>
     private bool HitsFrom(int piece, GridPlace place, int target)
     {
-        return Blows.Check(Battle, piece, place, target) == Refusal.None
+        return !Blows.IsShruggedOff(Battle, target)
+            && Blows.Check(Battle, piece, place, target) == Refusal.None
             && Blows.Foresee(Battle, piece, place, target).StoppedBy == ChargeStop.Nothing;
     }
 
@@ -492,6 +511,13 @@ internal sealed class Commander
                 ChooseTileToDigUp(offer.Place);
                 break;
 
+            case OfferKind.Announce:
+                Do(offer.Announcement.Deed == AnnouncedDeed.Charge
+                    ? BattleCommand.AnnounceCharge(offer.Piece, offer.Place)
+                    : BattleCommand.DigIn(offer.Piece, offer.Place));
+                Choose(Battle.Nobody);
+                break;
+
             case OfferKind.Dig:
                 Do(BattleCommand.Dig(offer.Piece, offer.Place, offer.Onto));
                 Choose(Battle.Nobody);
@@ -528,10 +554,16 @@ internal sealed class Commander
 
     private void Do(BattleCommand command)
     {
-        Side turn = Battle.Turn;
+        (Side turn, int round, bool isLed) = (Battle.Turn, Battle.Round, IsLed);
         DoneCommand witnessed = Witness.Describe(Battle, rules, command, Viewer ?? turn);
         rules.Do(Battle, command);
         done.Add(witnessed);
+
+        if (isLed && (Battle.Turn, Battle.Round) != (turn, round))
+        {
+            TellEndOfOwnTurn(round, witnessed.EndOfTurn);
+        }
+
         villagersView.Update(Battle);
         raidersView.Update(Battle);
 
@@ -541,6 +573,19 @@ internal sealed class Commander
         }
 
         FindDanger();
+    }
+
+    /// <summary>
+    /// Puts what the end of the turn of a person brought into the list of what happened, before everything that the others do then.
+    /// </summary>
+    private void TellEndOfOwnTurn(int round, DoneEndOfTurn endOfTurn)
+    {
+        ForgetOlderRounds(round);
+
+        if (endOfTurn.IsAnything)
+        {
+            happened.Add(new DoneCommand(BattleCommand.EndTurn, [], null) { EndOfTurn = endOfTurn });
+        }
     }
 
     private void Choose(int piece)
@@ -553,6 +598,12 @@ internal sealed class Commander
 
         if (Chosen == Battle.Nobody)
         {
+            return;
+        }
+
+        if (Chosen == Battle.Setup.Badger)
+        {
+            places.AddRange(ListPlacesOfBadger());
             return;
         }
 
@@ -583,6 +634,11 @@ internal sealed class Commander
             return special;
         }
 
+        if (Chosen != Battle.Nobody && Chosen == Battle.Setup.Badger && View.FindPieceAt(tile)?.Side != View.Side)
+        {
+            return OfferToAnnounce(tile);
+        }
+
         if (View.FindPieceAt(tile) is not SeenPiece there)
         {
             return Chosen != Battle.Nobody && !IsUsingSpecial && FindPlaceOver(tile) is GridPlace place ? OfferToGo(place) : Offer.Nothing;
@@ -601,6 +657,36 @@ internal sealed class Commander
         return !IsUsingSpecial && targets.Contains(there.Number)
             ? OfferToStrike(there.Number)
             : Offer.Nothing with { Kind = OfferKind.Watch, Target = there.Number };
+    }
+
+    /// <summary>Lists every place that the badger can announce to come to: each step of a charge, and wherever it can burst up.</summary>
+    private IEnumerable<GridPlace> ListPlacesOfBadger()
+    {
+        return ListAnnouncements()
+            .SelectMany(announcement => Enumerable.Range(announcement.Steps > 0 ? 1 : 0, Math.Max(announcement.Steps, 1))
+                .Select(step => announcement.From.Move(announcement.Direction, step).Place))
+            .Distinct();
+    }
+
+    private IEnumerable<Announcement> ListAnnouncements()
+    {
+        List<BattleCommand> commands = [];
+        Badgers.AddAnnouncements(Battle, commands);
+        return commands.Select(command => command.Kind == CommandKind.AnnounceCharge
+            ? Badgers.FindChargeTo(Battle, command.Place)
+            : Badgers.CreateBurst(Battle, command.Place));
+    }
+
+    /// <summary>Offers the charge that goes over a tile, or else to burst up there.</summary>
+    private Offer OfferToAnnounce(GridPlace tile)
+    {
+        Announcement[] all = [.. ListAnnouncements()];
+        Announcement chosen = all.FirstOrDefault(
+            announcement => announcement.Deed == AnnouncedDeed.Charge && announcement.Contains(tile),
+            all.FirstOrDefault(announcement => announcement.Deed == AnnouncedDeed.Burst && announcement.From.Place == tile));
+        return chosen.Deed == AnnouncedDeed.None
+            ? Offer.Nothing
+            : Offer.Nothing with { Kind = OfferKind.Announce, Piece = Chosen, Place = chosen.EndsAt.Place, Announcement = chosen };
     }
 
     private Offer? FindSpecialOffer(GridPlace tile)
@@ -629,6 +715,7 @@ internal sealed class Commander
     private Offer OfferToGo(GridPlace place)
     {
         TryToGo(place);
+        GridArea area = new(place, Battle.GetKind(Chosen).Size);
         return Offer.Nothing with
         {
             Kind = OfferKind.Go,
@@ -636,6 +723,8 @@ internal sealed class Commander
             Place = place,
             Steps = CountSteps(place),
             IsUncovering = !trial.GetPiece(Chosen).CanGoBack,
+            IsInWayOfBadger = Battle.Announced.Touches(area),
+            IsInCloud = Battle.IsInCloud(area),
         };
     }
 

@@ -11,9 +11,6 @@ namespace Shvlchck.Games.TurnedEarth.Opponent;
 /// </summary>
 internal sealed class ImaginedBattle
 {
-    /// <summary>Whoever waits in a hole of the own side, but not for the next round, comes so late that no plan sees it.</summary>
-    private const int MuchLater = int.MaxValue;
-
     private static readonly GroundKind UnknownGround = new("unknown", "Unknown", Steps: 1);
 
     /// <summary>The number in the real battle for each piece, or <see cref="Battle.Nobody"/> when the side does not know it.</summary>
@@ -70,16 +67,6 @@ internal sealed class ImaginedBattle
                select new GridPlace(column, row);
     }
 
-    private static int? FindArrival(SideView view, SeenPiece piece)
-    {
-        if (!piece.State.IsWaiting)
-        {
-            return null;
-        }
-
-        return view.FindArrivalAt(piece.State.Place) is SeenArrival arrival && arrival.Name == piece.Name ? view.Round + 1 : MuchLater;
-    }
-
     private void AddKnownPieces(SideView view, List<BattlePiece> pieces, List<PieceState> states)
     {
         foreach (SeenPiece piece in view.Pieces)
@@ -89,7 +76,8 @@ internal sealed class ImaginedBattle
                 continue;
             }
 
-            pieces.Add(new BattlePiece(piece.Name, piece.Kind, piece.Side, piece.State.Place, FindArrival(view, piece)));
+            int? comesInRound = piece.State.IsWaiting ? piece.State.ComesInRound : null;
+            pieces.Add(new BattlePiece(piece.Name, piece.Kind, piece.Side, piece.State.Place, comesInRound));
             states.Add(piece.State);
             numbers.Add(piece.Number);
         }
@@ -111,6 +99,7 @@ internal sealed class ImaginedBattle
                 PlaceBefore = arrival.Hole,
                 Hearts = arrival.Kind.Hearts,
                 IsWaiting = true,
+                ComesInRound = view.Round + 1,
                 UsesLeft = arrival.Kind.Special?.Uses ?? 0,
             });
             numbers.Add(Battle.Nobody);

@@ -535,6 +535,36 @@ public sealed class TurnedEarthGameTests
     }
 
     [Fact]
+    public void ADevelopmentKeyBeginsTheBattleAgainstTheBadgerAndLeavesItAgain()
+    {
+        using HeadlessGame<TurnedEarthGame> game = Start();
+
+        game.Play("press fight-the-badger");
+        Assert.NotEqual(Battle.Nobody, GetBattle(game).Setup.Badger);
+        game.Play("press end-turn\npress end-turn");
+        WaitForTheVillagers(game);
+
+        using JsonDocument document = JsonDocument.Parse(game.GetState().ToJson());
+        JsonElement badger = document.RootElement.GetProperty("battle").GetProperty("badger");
+        Assert.NotEqual("None", badger.GetProperty("announces").GetString());
+        Assert.NotEqual(string.Empty, badger.GetProperty("announcedTiles").GetString());
+        Assert.Equal(2, badger.GetProperty("doesItInRound").GetInt32());
+
+        game.Play("press fight-the-badger");
+        Assert.Equal(Battle.Nobody, GetBattle(game).Setup.Badger);
+    }
+
+    [Fact]
+    public void AnExportedGameHasNoKeyForTheBadger()
+    {
+        using HeadlessGame<TurnedEarthGame> game = HeadlessGame.Start(start => new TurnedEarthGame(start, TestFiles.DayMap), isExported: true);
+
+        game.Play("press fight-the-badger");
+
+        Assert.Equal(Battle.Nobody, GetBattle(game).Setup.Badger);
+    }
+
+    [Fact]
     public void ThePersonCanTakeTheRaidersAndGiveThemBack()
     {
         using HeadlessGame<TurnedEarthGame> game = StartLeadingBothSides();

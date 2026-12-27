@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/look.schema.json",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "picture": "art/parts.png",
   "roundPart": { "x": 4, "y": 4, "width": 120, "height": 120 },
   "squarePart": { "x": 132, "y": 4, "width": 120, "height": 120 },
@@ -24,7 +24,8 @@
     "baker": { "color": "#f3e3c3", "letters": "Ba" },
     "grandmother": { "color": "#c9a0dc", "letters": "G" },
     "boar": { "color": "#8a5a4a", "letters": "Bo" },
-    "toad": { "color": "#7fa650", "letters": "T" }
+    "toad": { "color": "#7fa650", "letters": "T" },
+    "badger": { "color": "#e9ecef", "letters": "HB" }
   },
   "earth": {
     "hiddenColor": "#12161a",
@@ -63,6 +64,8 @@
     "wayDotSize": 0.22,
     "target": "#ff3b3b80",
     "push": "#ffb03bd0",
+    "announced": "#ff7a1fb0",
+    "cloud": "#b6d94c70",
     "special": "#ffb03b80",
     "digUp": "#ffffff70",
     "danger": "#ff1f7a60",

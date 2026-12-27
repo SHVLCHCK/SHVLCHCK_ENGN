@@ -60,7 +60,7 @@ internal readonly record struct SeenArrival(GridPlace Hole, string Name, PieceKi
 /// <remarks>
 /// <see cref="Update"/> takes over a battle and makes no garbage, so keep one and use it again. Everything about its own side is in
 /// here. Of the other side, only whoever stands on a tile that is seen is, and without what cannot be seen on them, such as how many
-/// honey cakes they have left. When something new can change during a battle, <see cref="Update"/> has to decide whether it can be
+/// honey cakes they have left. The badger is the only one whom both sides always know about. When something new can change during a battle, <see cref="Update"/> has to decide whether it can be
 /// seen, and <see cref="IsSameAs"/> has to compare it.
 /// </remarks>
 internal sealed class SideView
@@ -108,7 +108,19 @@ internal sealed class SideView
     /// <summary>The numbers that count for everybody.</summary>
     public BattleNumbers Numbers { get; private set; }
 
-    /// <summary>Everybody whom the side knows about: all of its own, and the others who are in sight.</summary>
+    /// <summary>What the badger will do next, or nothing. Both sides know it, also where nobody sees anything.</summary>
+    public Announcement Announced { get; private set; }
+
+    /// <summary>What the badger did last, or nothing. It will not do the same thing in the same place next.</summary>
+    public Announcement LastDeed { get; private set; }
+
+    /// <summary>The stink cloud, which everybody can smell. When it is gone, its last round is 0.</summary>
+    public StinkCloud Cloud { get; private set; }
+
+    /// <summary>
+    /// Everybody whom the side knows about: all of its own, the others who are in sight, and always the badger, which is so large and
+    /// loud that both sides know where it is.
+    /// </summary>
     public ReadOnlySpan<SeenPiece> Pieces => pieces.AsSpan(0, pieceCount);
 
     /// <summary>Whoever comes out of a hole at the beginning of the next round, unless somebody stands on it.</summary>
@@ -180,6 +192,9 @@ internal sealed class SideView
         Round = battle.Round;
         Winner = battle.Winner;
         Numbers = battle.Setup.Numbers;
+        Announced = battle.Announced;
+        LastDeed = battle.LastDeed;
+        Cloud = battle.Cloud.LastRound >= battle.Round ? battle.Cloud : default;
         UpdateTiles(battle);
         UpdatePieces(battle);
         UpdateArrivals(battle);
@@ -193,6 +208,9 @@ internal sealed class SideView
             && Round == other.Round
             && Winner == other.Winner
             && Numbers == other.Numbers
+            && Announced == other.Announced
+            && LastDeed == other.LastDeed
+            && Cloud == other.Cloud
             && Columns == other.Columns
             && tiles.AsSpan().SequenceEqual(other.tiles)
             && standing.AsSpan().SequenceEqual(other.standing)
@@ -244,7 +262,7 @@ internal sealed class SideView
 
         for (int number = 0; number < battle.PieceCount; number++)
         {
-            if (battle.GetSide(number) != Side && !battle.SeesPiece(Side, number))
+            if (battle.GetSide(number) != Side && number != battle.Setup.Badger && !battle.SeesPiece(Side, number))
             {
                 continue;
             }

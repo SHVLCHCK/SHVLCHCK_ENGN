@@ -53,6 +53,9 @@ internal static class PlanText
         {
             CommandKind.Go => $"{who} to {command.Place}",
             CommandKind.Dig => $"{who} digs {command.Place} onto {command.Onto}",
+            CommandKind.CarryOut => $"{who} does what it announced",
+            CommandKind.AnnounceCharge => $"{who} announces a charge to {command.Place}",
+            CommandKind.DigIn => $"{who} announces to burst up at {command.Place}",
             _ => $"{who} {command.Kind.ToString().ToLowerInvariant()}s {GetName(battle, command.Target)}",
         };
     }

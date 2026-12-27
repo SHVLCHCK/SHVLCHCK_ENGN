@@ -12,7 +12,7 @@ internal sealed record LookFile
     public const string FileName = "look.json";
 
     public static DataFormat<LookFile> Format { get; } = new(
-        "look", version: 2, "The shapes and colors of the battles.", TurnedEarthJson.Default.LookFile);
+        "look", version: 3, "The shapes and colors of the battles.", TurnedEarthJson.Default.LookFile);
 
     [DataValue("The picture that holds the shapes. They are gray or white, and get their color here.", FileExtension = ".png")]
     public required string Picture { get; init; }
@@ -176,6 +176,12 @@ internal sealed record MarkLook
 
     [DataValue("The tile where somebody will stand who is pushed.")]
     public required Color Push { get; init; }
+
+    [DataValue("The tiles to which the badger comes in its next turn. They are always shown.")]
+    public required Color Announced { get; init; }
+
+    [DataValue("The stink cloud of the badger.")]
+    public required Color Cloud { get; init; }
 
     [DataValue("The frame around the chosen one.")]
     public required Color Chosen { get; init; }

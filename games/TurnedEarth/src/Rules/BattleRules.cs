@@ -12,7 +12,8 @@ namespace Shvlchck.Games.TurnedEarth.Rules;
 /// It keeps room to work in, so that it makes no garbage. One of them serves any number of copies of a battle, but only one thread.
 /// <para>
 /// No answer depends on something that the side whose turn it is cannot see. What it asks for is refused instead, so that nobody
-/// learns by trying what is hidden from them. <see cref="Blows"/> and <see cref="Specials"/> have the rules of those two.
+/// learns by trying what is hidden from them. <see cref="Blows"/>, <see cref="Specials"/> and <see cref="Badgers"/> have the rules of
+/// these three.
 /// </para>
 /// </remarks>
 internal sealed class BattleRules
@@ -35,7 +36,7 @@ internal sealed class BattleRules
 
         if (command.Kind == CommandKind.EndTurn)
         {
-            return Refusal.None;
+            return battle.HasToCarryOut ? Refusal.BadgerIsFirst : Refusal.None;
         }
 
         Refusal refusal = CheckPiece(battle, command.Piece);
@@ -45,6 +46,12 @@ internal sealed class BattleRules
             return refusal;
         }
 
+        // Nothing that the badger could do comes before what it has announced.
+        if (battle.HasToCarryOut && command.Kind != CommandKind.CarryOut)
+        {
+            return Refusal.BadgerIsFirst;
+        }
+
         return command.Kind switch
         {
             CommandKind.Go => CheckGo(battle, command.Piece, command.Place),
@@ -52,6 +59,9 @@ internal sealed class BattleRules
             CommandKind.Dig => CheckDig(battle, command.Piece, command.Place, command.Onto),
             CommandKind.Feed => Specials.CheckFeed(battle, command.Piece, command.Target),
             CommandKind.Whistle => Specials.CheckWhistle(battle, command.Piece, command.Target),
+            CommandKind.CarryOut => Badgers.CheckCarryOut(battle, command.Piece),
+            CommandKind.AnnounceCharge => Badgers.CheckAnnounceCharge(battle, command.Piece, command.Place),
+            CommandKind.DigIn => Badgers.CheckDigIn(battle, command.Piece, command.Place),
             CommandKind.Finish => Refusal.None,
             CommandKind.TakeBack => CheckTakeBack(battle, command.Piece),
             _ => throw new ArgumentOutOfRangeException(nameof(command), command.Kind, "There is no such kind of command."),
@@ -94,6 +104,12 @@ internal sealed class BattleRules
                 PassTurn(battle);
                 break;
 
+            case CommandKind.CarryOut:
+                Badgers.CarryOut(battle);
+                battle.LookAround();
+                PassTurnWhenFinished(battle);
+                break;
+
             default:
                 DoLastThing(battle, command);
                 battle.Finish(command.Piece);
@@ -125,7 +141,10 @@ internal sealed class BattleRules
             }
         }
 
-        commands.Add(BattleCommand.EndTurn);
+        if (!battle.HasToCarryOut)
+        {
+            commands.Add(BattleCommand.EndTurn);
+        }
     }
 
     /// <summary>Lists where somebody can go now, the nearest first. It is empty when they cannot go.</summary>
@@ -136,7 +155,10 @@ internal sealed class BattleRules
     {
         places.Clear();
 
-        if (battle.Winner is not null || CheckPiece(battle, piece) != Refusal.None || !CanGo(battle.GetPiece(piece)))
+        if (battle.Winner is not null
+            || CheckPiece(battle, piece) != Refusal.None
+            || !CanGo(battle.GetPiece(piece))
+            || battle.GetKind(piece).Badger is not null)
         {
             return;
         }
@@ -178,6 +200,8 @@ internal sealed class BattleRules
             : state.IsOut ? Refusal.IsOut
             : state.IsWaiting ? Refusal.IsNotHereYet
             : state.IsDazed ? Refusal.IsDazed
+            : state.IsStuck ? Refusal.IsStuck
+            : battle.HasToCarryOut && piece != battle.Setup.Badger ? Refusal.BadgerIsFirst
             : state.IsFinished ? Refusal.IsFinished
             : Refusal.None;
     }
@@ -197,7 +221,6 @@ internal sealed class BattleRules
         return refusal != Refusal.None ? refusal : Specials.CheckDig(battle, piece, tile, onto);
     }
 
-    /// <summary>Does something after which whoever did it is finished.</summary>
     /// <summary>
     /// Does only what a command other than going does to people and to the ground. The one who does it is not finished afterwards, and
     /// the turn never passes.
@@ -223,6 +246,18 @@ internal sealed class BattleRules
             case CommandKind.Whistle:
                 Specials.DoWhistle(battle, command.Piece, command.Target);
                 break;
+
+            case CommandKind.CarryOut:
+                Badgers.CarryOut(battle);
+                break;
+
+            case CommandKind.AnnounceCharge:
+                battle.Announce(Badgers.FindChargeTo(battle, command.Place));
+                break;
+
+            case CommandKind.DigIn:
+                battle.Announce(Badgers.CreateBurst(battle, command.Place));
+                break;
         }
     }
 
@@ -241,7 +276,7 @@ internal sealed class BattleRules
         {
             battle.PassTurn();
         }
-        while (!CanAnybodyAct(battle));
+        while (battle.Winner is null && !CanAnybodyAct(battle));
     }
 
     private static bool CanAnybodyAct(Battle battle)
@@ -279,6 +314,11 @@ internal sealed class BattleRules
     {
         PieceState state = battle.GetPiece(piece);
 
+        if (battle.GetKind(piece).Badger is not null)
+        {
+            return Refusal.CannotDoThat;
+        }
+
         if (state.HasGone || state.IsHeld)
         {
             return state.HasGone ? Refusal.HasGone : Refusal.IsHeld;
@@ -297,6 +337,12 @@ internal sealed class BattleRules
 
     private void AddCommandsOf(Battle battle, int piece, List<BattleCommand> commands)
     {
+        if (battle.GetKind(piece).Badger is not null)
+        {
+            AddCommandsOfBadger(battle, piece, commands);
+            return;
+        }
+
         PieceState state = battle.GetPiece(piece);
 
         if (CanGo(state))
@@ -328,6 +374,18 @@ internal sealed class BattleRules
         {
             commands.Add(BattleCommand.TakeBack(piece));
         }
+    }
+
+    private static void AddCommandsOfBadger(Battle battle, int badger, List<BattleCommand> commands)
+    {
+        if (battle.HasToCarryOut)
+        {
+            commands.Add(BattleCommand.CarryOut(badger));
+            return;
+        }
+
+        Badgers.AddAnnouncements(battle, commands);
+        commands.Add(BattleCommand.Finish(badger));
     }
 
     private static void AddSpecialsOf(Battle battle, int piece, List<BattleCommand> commands)

@@ -13,6 +13,7 @@ public sealed class SchemaTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
+            (BadgerFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/badger.schema.json"),
             (BattleFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/battle.schema.json"),
             (BattlesFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/battles.schema.json"),
             (CameraFile.Format.CreateSchema(), "games/TurnedEarth/src/schemas/camera.schema.json"),

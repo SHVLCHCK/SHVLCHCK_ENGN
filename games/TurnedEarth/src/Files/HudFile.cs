@@ -11,7 +11,7 @@ internal sealed record HudFile
     public const string FileName = "hud.json";
 
     public static DataFormat<HudFile> Format { get; } = new(
-        "hud", version: 3, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
+        "hud", version: 4, "The texts and buttons on the screen while a battle goes on.", TurnedEarthJson.Default.HudFile);
 
     [DataValue("The font.", FileExtension = ".json")]
     public required string Font { get; init; }
@@ -253,6 +253,9 @@ internal sealed record HudTexts
     [DataValue("What the panels say about the turn of the computer.")]
     public required WatchingTexts Watching { get; init; }
 
+    [DataValue("What the panels say about the badger.")]
+    public required BadgerTexts Badger { get; init; }
+
     [DataValue("The key that reads the data files again has worked.")]
     public required string DataWasReadAgain { get; init; }
 
@@ -309,6 +312,66 @@ internal sealed record WatchingTexts
     public required string FasterHint { get; init; }
 }
 
+/// <summary>What the panels say about the badger.</summary>
+internal sealed record BadgerTexts
+{
+    [DataValue(
+        "The panel about the badger, instead of the one about everybody else. {name}, {hearts}, {mostHearts}, {sight} and {states} are "
+            + "replaced. {states} is one line for everything about it now.")]
+    public required string Panel { get; init; }
+
+    [DataValue("The badger is not stuck, so no blow hurts it.")]
+    public required string ThickSkin { get; init; }
+
+    [DataValue("The badger has announced a charge. {steps} is how many tiles far it goes at most.")]
+    public required string WillCharge { get; init; }
+
+    [DataValue("The badger is below the ground, and has announced where it bursts up.")]
+    public required string WillBurstUp { get; init; }
+
+    [DataValue("The player points at the badger. A press shows its danger alone. {whom} is its name.")]
+    public required string Watch { get; init; }
+
+    [DataValue("The blow does nothing, because the badger is not stuck. {who} is whoever strikes, and {whom} the badger.")]
+    public required string ShrugsOff { get; init; }
+
+    [DataValue("Somebody would end their way where the badger has announced to come. {who} is their name.")]
+    public required string GoesInItsWay { get; init; }
+
+    [DataValue("Somebody would end their way in the stink cloud. {who} is their name, and {hearts} what they lose at the end of the turn.")]
+    public required string GoesIntoCloud { get; init; }
+
+    [DataValue("The badger announces a charge, or whoever leads both sides can let it do so. {who} is its name, and {steps} how far it goes.")]
+    public required string AnnouncesCharge { get; init; }
+
+    [DataValue("The badger digs itself in, or whoever leads both sides can let it do so. {who} is its name.")]
+    public required string DigsIn { get; init; }
+
+    [DataValue("The badger charges as it has announced. {who} is its name.")]
+    public required string Charges { get; init; }
+
+    [DataValue("The badger bursts up as it has announced. {who} is its name.")]
+    public required string BurstsUp { get; init; }
+
+    [DataValue("Somebody was in its way. {whom} loses {hearts} of {left} hearts.")]
+    public required string Hits { get; init; }
+
+    [DataValue("Somebody stops its charge, because there is no room to push them aside, or because it has hit somebody before. {who} is its name.")]
+    public required string IsStopped { get; init; }
+
+    [DataValue("The badger comes to a ditch and is stuck. {who} is its name.")]
+    public required string GetsStuck { get; init; }
+
+    [DataValue("The badger climbs out of the ditch. {who} is its name.")]
+    public required string ClimbsOut { get; init; }
+
+    [DataValue("It leaves a stink cloud when it climbs out.")]
+    public required string LeavesCloud { get; init; }
+
+    [DataValue("Somebody ends their turn in the stink cloud. {whom} loses {hearts} of {left} hearts.")]
+    public required string StandsInCloud { get; init; }
+}
+
 /// <summary>What the panels say about tiles, and about what is wrong with somebody.</summary>
 internal sealed record HudStates
 {
@@ -332,6 +395,12 @@ internal sealed record HudStates
 
     [DataValue("The same in one word, which stands over their figure.")]
     public required string HeldShort { get; init; }
+
+    [DataValue("A ditch holds the badger.")]
+    public required string Stuck { get; init; }
+
+    [DataValue("The same in one word, which stands over its figure.")]
+    public required string StuckShort { get; init; }
 
     [DataValue("Somebody has fewer steps. {steps} is how many fewer.")]
     public required string Slowed { get; init; }
@@ -368,4 +437,13 @@ internal sealed record HudStates
 
     [DataValue("The others can strike somebody on this tile in their next turn.")]
     public required string InDanger { get; init; }
+
+    [DataValue("The badger has announced to charge over this tile.")]
+    public required string BadgerCharges { get; init; }
+
+    [DataValue("The badger has announced to burst up on this tile.")]
+    public required string BadgerBurstsUp { get; init; }
+
+    [DataValue("The stink cloud is on this tile. {hearts} is how many hearts it takes, and {round} the last round in which it is there.")]
+    public required string InCloud { get; init; }
 }

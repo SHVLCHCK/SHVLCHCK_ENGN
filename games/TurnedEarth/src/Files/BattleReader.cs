@@ -12,19 +12,27 @@ internal static class BattleReader
     /// <summary>Reads a battle.</summary>
     /// <param name="fileName">The name of the file, for the mistakes.</param>
     /// <param name="file">What is in it.</param>
-    /// <param name="pieces">What everybody can do.</param>
+    /// <param name="pieces">What everybody but the badger can do.</param>
+    /// <param name="badger">What the badger can do.</param>
     /// <param name="grounds">The kinds of ground.</param>
     /// <exception cref="ShvlchckException">Thrown when the battle is impossible. The message lists all mistakes.</exception>
-    public static BattleSetup Read(string fileName, BattleFile file, PiecesFile pieces, GroundFile grounds)
+    public static BattleSetup Read(string fileName, BattleFile file, PiecesFile pieces, BadgerFile badger, GroundFile grounds)
     {
-        List<string> mistakes = [.. FindMistakesInLegend(file, pieces, grounds), .. FindMistakesInRows(file), .. FindMistakesInHoles(file, pieces)];
+        Dictionary<string, PieceKind> kinds = pieces.Pieces.ToDictionary(piece => piece.Key, piece => piece.Value.ToKind(piece.Key));
+        kinds.Add(BadgerFile.Key, badger.ToKind());
+        List<string> mistakes = [.. FindMistakesInLegend(file, kinds.Keys, grounds), .. FindMistakesInRows(file), .. FindMistakesInHoles(file, kinds.Keys)];
+
+        if (HasBadger(file) && !HasHole(file) && badger.Stages.Any(stage => stage.Calls is { Count: > 0 }))
+        {
+            mistakes.Add($"The badger calls raiders, as {BadgerFile.FileName} says, but the map has no hole that they could come out of.");
+        }
 
         if (mistakes.Count == 0)
         {
             Dictionary<string, GridPlace> holes = ReadHoles(file);
             BattleNumbers numbers = new(
                 pieces.HeartsForPushAgainst, pieces.HeartsForDaze, pieces.TurnsDazed, pieces.TurnsHeld, grounds.HeapSteps);
-            BattleSetup setup = new(ReadMap(file, grounds), GiveNames(ReadPieces(file, pieces, holes)), numbers)
+            BattleSetup setup = new(ReadMap(file, grounds), GiveNames(ReadPieces(file, kinds, badger, holes)), numbers)
             {
                 Holes = [.. holes.Values],
                 HasHiddenAreas = file.HidesAreas,
@@ -40,7 +48,17 @@ internal static class BattleReader
         throw DataMistake.In(fileName, mistakes);
     }
 
-    private static IEnumerable<string> FindMistakesInLegend(BattleFile file, PiecesFile pieces, GroundFile grounds)
+    private static bool HasBadger(BattleFile file)
+    {
+        return file.Legend.Values.Any(tile => tile.Piece == BadgerFile.Key);
+    }
+
+    private static bool HasHole(BattleFile file)
+    {
+        return file.Legend.Values.Any(tile => tile.Hole is not null);
+    }
+
+    private static IEnumerable<string> FindMistakesInLegend(BattleFile file, ICollection<string> pieces, GroundFile grounds)
     {
         foreach ((string character, BattleTileEntry tile) in file.Legend)
         {
@@ -54,9 +72,9 @@ internal static class BattleReader
                 yield return $"'{character}' in 'legend': {DataMistake.DescribeUnknown("ground", tile.Ground, grounds.Grounds.Keys)}";
             }
 
-            if (tile.Piece is not null && !pieces.Pieces.ContainsKey(tile.Piece))
+            if (tile.Piece is not null && !pieces.Contains(tile.Piece))
             {
-                yield return $"'{character}' in 'legend': {DataMistake.DescribeUnknown("piece", tile.Piece, pieces.Pieces.Keys)}";
+                yield return $"'{character}' in 'legend': {DataMistake.DescribeUnknown("piece", tile.Piece, pieces)}";
             }
 
             if (tile.Piece is null != tile.Side is null)
@@ -91,7 +109,7 @@ internal static class BattleReader
         }
     }
 
-    private static IEnumerable<string> FindMistakesInHoles(BattleFile file, PiecesFile pieces)
+    private static IEnumerable<string> FindMistakesInHoles(BattleFile file, ICollection<string> pieces)
     {
         string[] holes = [.. file.Legend.Values.Select(tile => tile.Hole).OfType<string>()];
 
@@ -117,9 +135,9 @@ internal static class BattleReader
                 yield return $"Number {index + 1} of 'arrivals': {DataMistake.DescribeUnknown("hole", arrival.Hole, holes)}";
             }
 
-            if (!pieces.Pieces.ContainsKey(arrival.Piece))
+            if (!pieces.Contains(arrival.Piece))
             {
-                yield return $"Number {index + 1} of 'arrivals': {DataMistake.DescribeUnknown("piece", arrival.Piece, pieces.Pieces.Keys)}";
+                yield return $"Number {index + 1} of 'arrivals': {DataMistake.DescribeUnknown("piece", arrival.Piece, pieces)}";
             }
         }
     }
@@ -162,9 +180,9 @@ internal static class BattleReader
     /// <summary>
     /// Lists everybody in the order in which one reads the drawing, and then whoever comes later. The villagers are first.
     /// </summary>
-    private static List<BattlePiece> ReadPieces(BattleFile file, PiecesFile pieces, Dictionary<string, GridPlace> holes)
+    private static List<BattlePiece> ReadPieces(
+        BattleFile file, Dictionary<string, PieceKind> kinds, BadgerFile badger, Dictionary<string, GridPlace> holes)
     {
-        Dictionary<string, PieceKind> kinds = pieces.Pieces.ToDictionary(piece => piece.Key, piece => piece.Value.ToKind(piece.Key));
         List<BattlePiece> found = [];
 
         foreach ((GridPlace place, BattleTileEntry tile) in ReadTiles(file))
@@ -181,7 +199,27 @@ internal static class BattleReader
             found.Add(new BattlePiece(kind.Name, kind, arrival.Side, holes[arrival.Hole], arrival.Round));
         }
 
+        if (HasBadger(file))
+        {
+            found.AddRange(ListCalled(kinds, badger, [.. holes.Values]));
+        }
+
         return [.. found.OrderBy(piece => piece.Side)];
+    }
+
+    /// <summary>Lists everybody whom the badger calls when it gets angrier. The holes take turns in letting them out.</summary>
+    private static IEnumerable<BattlePiece> ListCalled(Dictionary<string, PieceKind> kinds, BadgerFile badger, GridPlace[] holes)
+    {
+        int count = 0;
+
+        foreach ((int stage, BadgerStageEntry entry) in badger.Stages.Index())
+        {
+            foreach (string called in entry.Calls ?? [])
+            {
+                yield return new BattlePiece(kinds[called].Name, kinds[called], Side.Raiders, holes[count % holes.Length]) { CalledInStage = stage };
+                count++;
+            }
+        }
     }
 
     /// <summary>Gives a number to everybody who is not the only one with their name, such as "Rat 2".</summary>

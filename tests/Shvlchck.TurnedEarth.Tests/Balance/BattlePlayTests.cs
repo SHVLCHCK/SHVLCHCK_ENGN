@@ -85,6 +85,28 @@ public sealed class BattlePlayTests
         Assert.Contains("Careful wins on normal", FairnessReport.Write(plan, results));
     }
 
+    /// <summary>The count comes from the commands, so a battle that is played again with them has to say the same.</summary>
+    [Fact]
+    public void ItCountsHowOftenTheBadgerIsStuck()
+    {
+        MeasuredBattle den = SmallBattles.Real.Battles.Single(battle => battle.Setup.Badger != Battle.Nobody);
+        Contest contest = new("den", den, PlayerRole.Beginner, PlayerRole.Beginner);
+        (PlayedBattle result, IReadOnlyList<BattleCommand> commands) = BattlePlay.Play(contest, 1, StepsFromStart, SmallBattles.Real.Players);
+        Battle battle = new(BattlePlay.CreateSetup(contest, 1, StepsFromStart));
+        BattleRules rules = new(battle.Setup);
+        int stuck = 0;
+
+        foreach (BattleCommand command in commands)
+        {
+            bool wasStuck = battle.GetPiece(den.Setup.Badger).IsStuck;
+            rules.Do(battle, command);
+            stuck += !wasStuck && battle.GetPiece(den.Setup.Badger).IsStuck ? 1 : 0;
+        }
+
+        Assert.True(stuck > 0);
+        Assert.Equal(stuck, result.TimesBadgerStuck);
+    }
+
     [Fact]
     public void TheTricksDoWhatTheyAreCalled()
     {

@@ -35,6 +35,9 @@ internal enum OfferKind
     /// <summary>The chosen one gives a friend another turn.</summary>
     Whistle,
 
+    /// <summary>The badger announces what it does in the next round. Only whoever leads both sides ever gets this.</summary>
+    Announce,
+
     /// <summary>The turn ends, although somebody could still do something. No tile offers this, only its button.</summary>
     EndTurn,
 }
@@ -71,6 +74,15 @@ internal readonly record struct Offer
 
     /// <summary>What digging does.</summary>
     public DigResult Digging { get; init; }
+
+    /// <summary>What the badger would announce.</summary>
+    public Announcement Announcement { get; init; }
+
+    /// <summary>True when the badger has announced to come to where the way ends.</summary>
+    public bool IsInWayOfBadger { get; init; }
+
+    /// <summary>True when the way ends in the stink cloud.</summary>
+    public bool IsInCloud { get; init; }
 
     /// <summary>How many hearts a friend gets back.</summary>
     public int HeartsBack { get; init; }

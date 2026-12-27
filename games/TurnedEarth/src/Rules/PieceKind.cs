@@ -14,7 +14,14 @@ namespace Shvlchck.Games.TurnedEarth.Rules;
 /// <param name="Sight">How many tiles far it sees.</param>
 /// <param name="Blow">How it strikes.</param>
 /// <param name="Special">What else it can do, or null.</param>
-internal sealed record PieceKind(string Key, string Name, int Size, int Hearts, int Steps, int Sight, Blow Blow, Special? Special = null);
+internal sealed record PieceKind(string Key, string Name, int Size, int Hearts, int Steps, int Sight, Blow Blow, Special? Special = null)
+{
+    /// <summary>
+    /// What only the badger can do, or null for everybody else. The badger never goes or strikes like the others. It announces instead
+    /// what it does, and nobody can push it or hurt it while it is not stuck.
+    /// </summary>
+    public BadgerKind? Badger { get; init; }
+}
 
 /// <summary>How a blow gets to whoever is struck.</summary>
 [JsonConverter(typeof(DataEnumConverter<BlowWay>))]

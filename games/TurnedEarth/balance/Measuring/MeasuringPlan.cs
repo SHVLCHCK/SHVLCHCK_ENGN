@@ -31,7 +31,14 @@ internal sealed class MeasuringPlan
 
         foreach (MeasuredBattle battle in battles)
         {
-            AskAboutBattle(battle);
+            if (battle.Setup.Badger == Battle.Nobody)
+            {
+                AskAboutBattle(battle);
+            }
+            else
+            {
+                AskAboutBadger(battle);
+            }
         }
 
         AskAboutRules(mirror);
@@ -175,6 +182,47 @@ internal sealed class MeasuringPlan
             ToGoal(targets.WonWithGoodLength),
             [careful],
             results => MeasureLength(results[careful], rounds));
+    }
+
+    /// <summary>
+    /// Asks only whether a fight against the badger works at all: it can be beaten, with ditches and not without them, and it ends.
+    /// Without digging, a player who always gets out of its way could go on forever, so only the last round ends that.
+    /// </summary>
+    private void AskAboutBadger(MeasuredBattle battle)
+    {
+        Contest careful = Add(battle, "careful", PlayerRole.Careful, ComputerOnNormal);
+        Contest without = Add(battle, $"without-{Heroine}", PlayerRole.Careful with { Without = Heroine }, ComputerOnNormal);
+        mainContests.Add(careful);
+        Goal some = new(0, null) { IsMoreThanLeast = true };
+        Goal none = new(null, 0);
+        Ask(battle.Name, "Careful wins on normal", "more than 0", some, [careful], results => MeasureWins(results[careful]));
+        Ask(
+            battle.Name,
+            "Won battles in which the badger got stuck",
+            "more than 50",
+            new Goal(50, null) { IsMoreThanLeast = true },
+            [careful],
+            results => MeasureStuck(results[careful]));
+        Ask(battle.Name, "Without digging, careful wins", "0", none, [without], results => MeasureWins(results[without]));
+        Ask(
+            battle.Name,
+            $"Battles that nobody has won after {battle.LastRound} rounds, although the heroine still stands",
+            "0",
+            none,
+            [careful],
+            results => MeasuredShare.OfYesAndNo(results[careful].Count(IsOpenWithHeroine), results.Count));
+    }
+
+    /// <summary>Says whether a battle was still open after its last round, with somebody there who can dig.</summary>
+    private static bool IsOpenWithHeroine(PlayedBattle battle)
+    {
+        return battle.Winner is null && battle.Deeds.Any(one => one.Key == Heroine && !one.IsOut);
+    }
+
+    private static MeasuredShare MeasureStuck(IEnumerable<PlayedBattle> battles)
+    {
+        PlayedBattle[] won = [.. battles.Where(battle => battle.IsWon)];
+        return MeasuredShare.OfYesAndNo(won.Count(battle => battle.TimesBadgerStuck > 0), won.Length);
     }
 
     private static MeasuredShare MeasureLength(IEnumerable<PlayedBattle> battles, TargetEntry rounds)

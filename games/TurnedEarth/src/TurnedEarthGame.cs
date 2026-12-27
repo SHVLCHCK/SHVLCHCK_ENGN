@@ -16,12 +16,15 @@ namespace Shvlchck.Games.TurnedEarth;
 internal sealed class TurnedEarthGame : Game
 {
     private readonly GameData data;
-    private readonly string? battleName;
+    private readonly string? firstBattleName;
     private readonly RecordedBattle? recorded;
     private readonly bool isExported;
     private readonly SafePlayerFiles playerFiles;
     private readonly RandomNumbers random;
     private GameFiles files;
+
+    /// <summary>The file of the battle that goes on, or null for the first one. A development key changes it.</summary>
+    private string? battleName;
     private GameDevices? devices;
     private Painters? painters;
 
@@ -37,11 +40,12 @@ internal sealed class TurnedEarthGame : Game
     internal TurnedEarthGame(GameStart start, string? battleName, RecordedBattle? recorded = null)
     {
         this.battleName = battleName;
+        firstBattleName = battleName;
         this.recorded = recorded;
         data = start.Data;
         isExported = start.IsExported;
         random = start.Random;
-        files = ReadFiles();
+        files = ReadFiles(battleName);
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
@@ -131,9 +135,9 @@ internal sealed class TurnedEarthGame : Game
         Settings.ReportState(state.AddGroup("settings"));
     }
 
-    private GameFiles ReadFiles()
+    private GameFiles ReadFiles(string? name)
     {
-        GameFiles read = GameFiles.Read(data, battleName);
+        GameFiles read = GameFiles.Read(data, name);
         return recorded is null ? read : read with { Battle = recorded.Setup };
     }
 
@@ -160,9 +164,31 @@ internal sealed class TurnedEarthGame : Game
             Desk.SwitchWhoLeads();
         }
 
+        if (input.WasPressed("fight-the-badger") && recorded is null)
+        {
+            SwitchToBadger();
+        }
+
         if (input.WasPressed("show-plans"))
         {
             Desk.ArePlansShown = !Desk.ArePlansShown;
+        }
+    }
+
+    /// <summary>Begins the battle against the badger, or goes back to the one from before when it is that already.</summary>
+    private void SwitchToBadger()
+    {
+        try
+        {
+            string badger = data.Read(BattlesFile.FileName, BattlesFile.Format).Badger;
+            string? next = battleName == badger ? firstBattleName : badger;
+            files = ReadFiles(next);
+            battleName = next;
+            Desk = BeginBattle(Desk.Computer is not null, Desk.ArePlansShown);
+        }
+        catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
+        {
+            Notice = new Notice(exception.Message, IsMistake: true, SecondsLeft: 0f);
         }
     }
 
@@ -218,7 +244,7 @@ internal sealed class TurnedEarthGame : Game
     {
         try
         {
-            GameFiles newFiles = ReadFiles();
+            GameFiles newFiles = ReadFiles(battleName);
             Painters newPainters = CreatePainters(newFiles);
             Flow.UseMenus(newFiles.Menus);
             bool goesOn = newFiles.Battle.CanTakeOver(files.Battle);

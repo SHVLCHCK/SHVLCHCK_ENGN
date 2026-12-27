@@ -13,7 +13,7 @@ internal static class BattleList
     /// <summary>Writes the list with commas between the values, which every spreadsheet can open.</summary>
     public static string Write(MeasuringPlan plan, Results results)
     {
-        StringBuilder text = new("contest,number,winner,round,villagerHeartsLeft,raiderHeartsLeft,villagersLeft,raidersLeft\n");
+        StringBuilder text = new("contest,number,winner,round,villagerHeartsLeft,raiderHeartsLeft,villagersLeft,raidersLeft,timesBadgerStuck\n");
 
         foreach (Contest contest in plan.Contests)
         {
@@ -21,7 +21,7 @@ internal static class BattleList
             {
                 text.Append(CultureInfo.InvariantCulture, $"{contest.Name},{battle.Number},{Describe(battle.Winner)},{battle.Round},");
                 text.Append(CultureInfo.InvariantCulture, $"{battle.VillagerHeartsLeft},{battle.RaiderHeartsLeft},");
-                text.Append(CultureInfo.InvariantCulture, $"{ListStanding(battle, Side.Villagers)},{ListStanding(battle, Side.Raiders)}\n");
+                text.Append(CultureInfo.InvariantCulture, $"{ListStanding(battle, Side.Villagers)},{ListStanding(battle, Side.Raiders)},{battle.TimesBadgerStuck}\n");
             }
         }
 

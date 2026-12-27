@@ -22,6 +22,18 @@ internal sealed record DoneCommand(BattleCommand Command, IReadOnlyList<GridPlac
     /// <summary>Whoever was struck, fed or whistled for, as they were before, or null when the watching side did not see them.</summary>
     public SeenPiece? Target { get; init; }
 
+    /// <summary>What the badger did when it carried out what it had announced, or null.</summary>
+    public BadgerDeed? Deed { get; init; }
+
+    /// <summary>Everybody who was in the way of the badger.</summary>
+    public IReadOnlyList<DoneHit> Hits { get; init; } = [];
+
+    /// <summary>What the badger was announced to do when this command had just been done, or nothing.</summary>
+    public Announcement Announced { get; init; }
+
+    /// <summary>What the end of the turn brought, when the command ended it. Nothing of it is there when nobody saw it.</summary>
+    public DoneEndOfTurn EndOfTurn { get; init; } = DoneEndOfTurn.Nothing;
+
     /// <summary>False when the watching side saw nothing of it. Then nothing may tell that it happened.</summary>
     public bool IsSeen { get; init; } = true;
 
@@ -31,4 +43,20 @@ internal sealed record DoneCommand(BattleCommand Command, IReadOnlyList<GridPlac
     {
         return HiddenOnWay.Count > 0 && HiddenOnWay[index];
     }
+}
+
+/// <summary>Somebody who was in the way of the badger.</summary>
+/// <param name="Hit">What happened to them.</param>
+/// <param name="Who">Who it is, as they were before, or null when the watching side did not see them.</param>
+internal readonly record struct DoneHit(BadgerHit Hit, SeenPiece? Who);
+
+/// <summary>What the end of a turn brought.</summary>
+/// <param name="WhoClimbsOut">The badger when it climbed out of a ditch, or null.</param>
+/// <param name="LeavesCloud">True when it left a stink cloud then.</param>
+/// <param name="InCloud">Everybody whom the watching side saw losing hearts in the stink cloud, as they were before, and how many.</param>
+internal sealed record DoneEndOfTurn(SeenPiece? WhoClimbsOut, bool LeavesCloud, IReadOnlyList<(SeenPiece Who, int Hearts)> InCloud)
+{
+    public static DoneEndOfTurn Nothing { get; } = new(null, LeavesCloud: false, []);
+
+    public bool IsAnything => WhoClimbsOut is not null || InCloud.Count > 0;
 }

@@ -21,6 +21,11 @@ internal static class Blows
             return Refusal.NobodyThere;
         }
 
+        if (battle.GetKind(striker).Badger is not null)
+        {
+            return Refusal.CannotDoThat;
+        }
+
         Side side = battle.GetSide(striker);
 
         if (battle.GetSide(target) == side)
@@ -68,6 +73,13 @@ internal static class Blows
         }
 
         PieceState state = battle.GetPiece(target);
+        bool isBadger = battle.GetKind(target).Badger is not null;
+
+        if (IsShruggedOff(battle, target))
+        {
+            return new BlowResult { StrikerGoesTo = strikerGoesTo, IsShruggedOff = true };
+        }
+
         int heartsLeft = state.Hearts;
         int heartsFromBlow = TakeFrom(ref heartsLeft, blow.Hearts);
         int heartsTogether = TakeFrom(ref heartsLeft, IsAnotherBeside(battle, striker, targetArea) ? blow.MoreHeartsTogether : 0);
@@ -78,11 +90,11 @@ internal static class Blows
             HeartsTogether = heartsTogether,
             HeartsFromDaze = heartsFromDaze,
             IsOut = heartsLeft == 0,
-            StepsTaken = heartsLeft == 0 ? 0 : blow.StepsTaken,
+            StepsTaken = heartsLeft == 0 || isBadger ? 0 : blow.StepsTaken,
             StrikerGoesTo = strikerGoesTo,
         };
 
-        if (!blow.Pushes || heartsLeft == 0 || direction is null || StandsInOrOnEarth(battle, targetArea))
+        if (!blow.Pushes || isBadger || heartsLeft == 0 || direction is null || StandsInOrOnEarth(battle, targetArea))
         {
             return result;
         }
@@ -102,6 +114,12 @@ internal static class Blows
             IsOut = heartsLeft == 0,
             StepsTaken = heartsLeft == 0 ? 0 : blow.StepsTaken,
         };
+    }
+
+    /// <summary>Says whether every blow does nothing to somebody. That is so for the badger while it is not stuck.</summary>
+    public static bool IsShruggedOff(Battle battle, int target)
+    {
+        return battle.GetKind(target).Badger is not null && !battle.GetPiece(target).IsStuck;
     }
 
     /// <summary>Does what <see cref="Foresee"/> says.</summary>

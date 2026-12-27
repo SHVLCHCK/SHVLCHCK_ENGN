@@ -13,6 +13,10 @@ namespace Shvlchck.Games.TurnedEarth.Opponent;
 /// <remarks>
 /// Everything is thought through first, so that the picture never has to wait between two of the commands. Somebody who looks at the
 /// picture could learn from such a pause that something happens in the dark.
+/// <para>
+/// The badger is always the first of its side: it does what it announced, and announces what comes next. Then the others plan, who
+/// know it.
+/// </para>
 /// <para>The plans are made from what the side sees at that moment. The copy only does what they say, as the real battle would.</para>
 /// </remarks>
 internal sealed class ComputerTurn
@@ -34,6 +38,7 @@ internal sealed class ComputerTurn
     private readonly List<BattleCommand> commands = [];
     private readonly int round;
     private SidePlanner? planner;
+    private bool hasBadgerActed;
 
     /// <param name="battle">The battle. It does not change.</param>
     /// <param name="notes">What the side remembers. It goes on with what the side sees in this turn.</param>
@@ -78,6 +83,12 @@ internal sealed class ComputerTurn
     {
         int left = mostSituations;
 
+        if (!IsDone && !hasBadgerActed)
+        {
+            hasBadgerActed = true;
+            LeadBadger();
+        }
+
         while (!IsDone && left > 0)
         {
             planner ??= BeginToPlan();
@@ -98,6 +109,28 @@ internal sealed class ComputerTurn
                 planner = null;
             }
         }
+    }
+
+    private void LeadBadger()
+    {
+        int badger = rehearsal.Setup.Badger;
+
+        if (badger == Battle.Nobody || rehearsal.GetSide(badger) != view.Side)
+        {
+            return;
+        }
+
+        if (rehearsal.HasToCarryOut)
+        {
+            Do(BattleCommand.CarryOut(badger));
+        }
+
+        if (IsStillItsTurn && BattleRules.CheckPiece(rehearsal, badger) == Refusal.None)
+        {
+            Do(BadgerMind.Choose(view, random));
+        }
+
+        IsDone = !IsStillItsTurn;
     }
 
     private SidePlanner? BeginToPlan()

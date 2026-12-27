@@ -27,6 +27,7 @@ internal sealed class BattlePlay
     private readonly ITestPlayer[] players;
     private readonly PieceDeeds[] deeds;
     private readonly List<BattleCommand> commands = [];
+    private int timesBadgerStuck;
 
     private BattlePlay(Contest contest, int number, int stepsFromStart, TestPlayers testPlayers)
     {
@@ -108,7 +109,26 @@ internal sealed class BattlePlay
             deeds[command.Piece].Specials++;
         }
 
+        else if (command.Kind == CommandKind.CarryOut)
+        {
+            NoteDeedOfBadger(command.Piece);
+        }
+
         rules.Do(Battle, command);
+    }
+
+    private void NoteDeedOfBadger(int badger)
+    {
+        List<BadgerHit> hits = [];
+        BadgerDeed deed = Badgers.CarryOut(Battle.Copy(), hits);
+        timesBadgerStuck += deed.IsStuck ? 1 : 0;
+
+        foreach (BadgerHit hit in hits)
+        {
+            deeds[badger].HeartsTaken += hit.Hearts;
+            deeds[badger].Pushes += hit.PushedTo is not null ? 1 : 0;
+            deeds[hit.Piece].HeartsLost += hit.Hearts;
+        }
     }
 
     private void Note(int striker, int target, BlowResult blow)
@@ -137,6 +157,7 @@ internal sealed class BattlePlay
             Fingerprint = FindFingerprint(),
             VillagerHeartsLeft = CountHearts(Side.Villagers),
             RaiderHeartsLeft = CountHearts(Side.Raiders),
+            TimesBadgerStuck = timesBadgerStuck,
             Deeds = deeds,
             Seconds = seconds,
         };

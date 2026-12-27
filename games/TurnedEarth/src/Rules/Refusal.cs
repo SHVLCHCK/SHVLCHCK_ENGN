@@ -106,4 +106,25 @@ internal enum Refusal
 
     /// <summary>Whoever should have another turn is not finished.</summary>
     TargetIsNotFinished,
+
+    /// <summary>The badger does first what it has announced. Before that, nobody of its side can do anything.</summary>
+    BadgerIsFirst,
+
+    /// <summary>The badger is stuck in a ditch.</summary>
+    IsStuck,
+
+    /// <summary>The badger has announced nothing for this round.</summary>
+    NothingIsAnnounced,
+
+    /// <summary>The badger never does the same thing in the same place twice in a row.</summary>
+    DidItJustBefore,
+
+    /// <summary>
+    /// No charge ends there. A charge goes straight ahead, as far as it can, and never into something solid or where its side has never
+    /// been. Ground that can be dug has to be in its way.
+    /// </summary>
+    CannotChargeThere,
+
+    /// <summary>The badger cannot come up there: it is too far away, or the ground is hard, closed, a hole or unknown to its side.</summary>
+    CannotComeUpThere,
 }

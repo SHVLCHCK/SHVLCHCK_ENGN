@@ -107,9 +107,43 @@ internal sealed class FigurePlaces
 
                 break;
 
+            case CommandKind.CarryOut:
+                FollowBadger(done);
+                break;
+
             case CommandKind.TakeBack:
                 figures[done.Command.Piece].JumpTo(GetCorner(battle.GetPiece(done.Command.Piece).Place));
                 break;
+        }
+    }
+
+    private void FollowBadger(DoneCommand done)
+    {
+        if (done.Way.Count > 0)
+        {
+            FollowWay(done);
+        }
+        else if (done.Deed is BadgerDeed deed)
+        {
+            // Nobody sees it below the ground.
+            figures[done.Command.Piece].JumpTo(GetCorner(deed.EndsAt.Place));
+        }
+
+        foreach (DoneHit hit in done.Hits)
+        {
+            if (hit.Hit.PushedTo is not GridPlace pushedTo)
+            {
+                continue;
+            }
+
+            if (hit.Who is null)
+            {
+                figures[hit.Hit.Piece].JumpTo(GetCorner(pushedTo));
+            }
+            else
+            {
+                figures[hit.Hit.Piece].AddStop(GetCorner(pushedTo));
+            }
         }
     }
 

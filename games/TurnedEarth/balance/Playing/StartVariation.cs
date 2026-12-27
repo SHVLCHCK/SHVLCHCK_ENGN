@@ -25,7 +25,7 @@ internal static class StartVariation
         {
             BattlePiece piece = pieces[index];
 
-            if (piece.ComesInRound is not null || (battle.IsMirrored && piece.Side == Side.Raiders))
+            if (piece.ComesLater || (battle.IsMirrored && piece.Side == Side.Raiders))
             {
                 continue;
             }
@@ -112,7 +112,7 @@ internal static class StartVariation
 
         return !pieces.Index().Any(other => other.Index != index
             && other.Index != reflection
-            && other.Item.ComesInRound is null
+            && !other.Item.ComesLater
             && (Shares(area, other.Item.StartArea) || (reflection != index && Shares(reflected, other.Item.StartArea))));
     }
 

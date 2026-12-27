@@ -51,6 +51,13 @@ internal readonly record struct GridArea(GridPlace Place, int Size)
         return this with { Place = Place.Next(direction) };
     }
 
+    /// <summary>Gives the area some tiles farther in a direction.</summary>
+    public GridArea Move(GridDirection direction, int steps)
+    {
+        GridPlace one = default(GridPlace).Next(direction);
+        return this with { Place = new GridPlace(Place.Column + (one.Column * steps), Place.Row + (one.Row * steps)) };
+    }
+
     public bool Contains(GridPlace tile)
     {
         return tile.Column >= Place.Column && tile.Column <= LastColumn && tile.Row >= Place.Row && tile.Row <= LastRow;

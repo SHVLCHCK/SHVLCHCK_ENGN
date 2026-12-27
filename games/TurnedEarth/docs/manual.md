@@ -1,6 +1,10 @@
-# Turned Earth
+<div align="center">
 
-A small turn-based strategy game that is not finished yet. So far there is one small battle by night in plain colored shapes, and you lead the villagers against the raiders of the computer. There is no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
+  <img src="../img/TurnedEarth-Cartridge.png" alt="Turned Earth" width="346">
+
+</div>
+
+A small turn-based strategy game that is not finished yet. So far there is one small battle by night in plain colored shapes, and you lead the villagers against the raiders of the computer. F8 begins a test battle against [the giant honey badger](#the-giant-honey-badger). There is no sound. [The plan](../../../docs/dev/Engine-Design.md#the-strategy-game) says what comes next.
 
 ## Start the game
 
@@ -32,8 +36,9 @@ The game is made for the mouse, and the keyboard and a gamepad can do everything
 | Read the data files again | | F5 | |
 | Lead the raiders too, or give them back to the computer | | F6 | |
 | Show the best three plans of the computer | | F7 | |
+| Begin the battle against the badger, or leave it again | | F8 | |
 
-The game also pauses when you switch to another window. The pause menu can begin the battle again, change how well the computer plays, switch to full screen and show the licenses. F5, F6 and F7 are for making the game and do nothing in an exported one. F7 also tells what is hidden.
+The game also pauses when you switch to another window. The pause menu can begin the battle again, change how well the computer plays, switch to full screen and show the licenses. F5, F6, F7 and F8 are for making the game and do nothing in an exported one. F7 also tells what is hidden.
 
 ## A turn
 
@@ -114,6 +119,26 @@ A ditch, a heap or a wall in front of a boar stops its charge. Then it hurts nob
 
 New raiders come out of holes at the beginning of a round. One round before, the hole shows the letters of whoever comes. Somebody who stands on the hole keeps them in.
 
+### The giant honey badger
+
+It is two tiles wide and two tiles high, and has 12 hearts. **Digging wins, not hitting.**
+
+1. **It shows what it will do.** One round before, orange tiles mark where it will be, also in the dark. It then does exactly that, whatever has changed.
+2. **Dig a ditch in its way, and go out of it.** It only announces what a ditch can stop. A ditch under one half of it is enough. It sees ditches that are there already and keeps away from them, so dig after it has announced something.
+3. **Strike it while it is stuck.** Until then its thick skin shrugs off every blow, and the text at the bottom says so. Nobody can push it.
+4. **After one turn of yours it climbs out.** The ditch falls in, and the ground can be dug again.
+
+| What it does | What happens |
+|---|---|
+| **Charges** | It runs straight ahead, two tiles wide and up to 6 tiles far. The first one in its way loses 3 hearts and is pushed aside, or two who stand side by side. Heaps do not stop it |
+| **Digs itself in** | A mound marks four tiles, and it bursts up there one round later. Whoever stands there loses 2 hearts and is thrown aside. A ditch on one of the four tiles holds it |
+
+It gets angrier. With 8 hearts left it goes farther and calls two rats out of the holes. With 4 left it leaves a stink cloud each time it climbs out: whoever ends a turn in it loses a heart, raiders too. The cloud is gone after two rounds.
+
+Its charges and bursts hurt its own raiders too. When it has no hearts left it is driven off, and all others run after it.
+
+With F6 you can lead it yourself: choose it and point at a tile. An announced deed then happens by itself in the next round.
+
 ## Change the game
 
 All numbers, texts and colors are in `games/TurnedEarth/src/data`. Change a file, save it and press F5 in the game. The battle goes on, unless its map or its people have changed. When a file has a mistake, the game says so at the top and keeps the old numbers.
@@ -124,8 +149,10 @@ All numbers, texts and colors are in `games/TurnedEarth/src/data`. Change a file
 | `ground.json` | How many steps each kind of ground and a heap take, what hides, and what can be dug up |
 | `battles/test-night.json` | The map as a drawing made of text, who stands where, the holes, and who comes out of them in which round. To move somebody, move their letter. `hidesAreas` turns hidden areas on and off |
 | `battles/test-map.json` | A smaller battle by day |
+| `battles/test-den.json` | The battle against the badger. Whoever it calls comes out of its holes |
+| `badger.json` | Everything about the badger: its hearts, how far it goes, what it takes, when it gets angrier, whom it calls, its cloud, and how the computer chooses for it |
 | `battles/test-mirror.json`, `battles/test-orchard.json` | The two battles by day on which [the balance](balance.md) is measured |
-| `battles.json` | Which battle is played |
+| `battles.json` | Which battle is played, and which one F8 begins |
 | `pointing.json` | What needs a second click, and how fast the chosen tile moves with the keys |
 | `camera.json` | How much of the map is visible, and how fast the view moves |
 | `look.json` | Colors, letters and sizes of everything on the map |

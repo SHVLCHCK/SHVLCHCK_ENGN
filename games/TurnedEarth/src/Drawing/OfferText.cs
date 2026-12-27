@@ -16,6 +16,7 @@ internal static class OfferText
         string text = offer.Kind switch
         {
             OfferKind.Choose => Fill(texts.Choose, ("who", GetName(commander, offer.Piece))),
+            OfferKind.Watch when offer.Target == commander.Battle.Setup.Badger => Fill(texts.Badger.Watch, ("whom", GetName(commander, offer.Target))),
             OfferKind.Watch => Fill(
                 offer.Target == commander.Watched ? texts.StopWatching : texts.Watch, ("whom", GetName(commander, offer.Target))),
             OfferKind.Go => DescribeWay(texts.Go, commander, texts),
@@ -24,6 +25,7 @@ internal static class OfferText
             OfferKind.Dig => DescribeDig(commander, texts),
             OfferKind.Feed => DescribeHelp(texts.Feed, commander),
             OfferKind.Whistle => DescribeHelp(texts.Whistle, commander),
+            OfferKind.Announce => DescribeAnnouncement(GetName(commander, offer.Piece), offer.Announcement, texts.Badger),
             OfferKind.EndTurn => Fill(texts.ConfirmEndOfTurn, ("count", commander.CountIdle())),
             _ => DescribeNothing(commander, texts),
         };
@@ -77,7 +79,33 @@ internal static class OfferText
             ("who", piece.Name),
             ("steps", offer.Steps),
             ("mostSteps", Math.Max(piece.Kind.Steps - piece.State.StepsTaken, 0)));
-        return offer.IsUncovering ? $"{way} {texts.Uncovers}" : way;
+        List<string> sentences = [way];
+
+        if (offer.IsUncovering)
+        {
+            sentences.Add(texts.Uncovers);
+        }
+
+        if (offer.IsInWayOfBadger)
+        {
+            sentences.Add(Fill(texts.Badger.GoesInItsWay, ("who", piece.Name)));
+        }
+
+        if (offer.IsInCloud)
+        {
+            int hearts = commander.Battle.GetKind(commander.Battle.Setup.Badger).Badger!.Cloud.Hearts;
+            sentences.Add(Fill(texts.Badger.GoesIntoCloud, ("who", piece.Name), ("hearts", hearts)));
+        }
+
+        return string.Join(' ', sentences);
+    }
+
+    /// <summary>Describes what the badger announces.</summary>
+    public static string DescribeAnnouncement(string badger, Announcement announcement, BadgerTexts texts)
+    {
+        return announcement.Deed == AnnouncedDeed.Charge
+            ? Fill(texts.AnnouncesCharge, ("who", badger), ("steps", announcement.Steps))
+            : Fill(texts.DigsIn, ("who", badger));
     }
 
     private static string DescribeStrike(Commander commander, HudTexts texts)
@@ -104,6 +132,11 @@ internal static class OfferText
             {
                 sentences.Add(Fill(text, ("who", striker.Name), ("whom", target.Name), ("more", more), ("steps", blow.StepsTaken)));
             }
+        }
+
+        if (blow.IsShruggedOff)
+        {
+            return Fill(texts.Badger.ShrugsOff, ("who", striker.Name), ("whom", target.Name));
         }
 
         if (blow.StoppedBy != ChargeStop.Nothing)

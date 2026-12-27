@@ -41,7 +41,7 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
 
             if (view.FindPieceAt(tile) is SeenPiece piece)
             {
-                DrawPanel(frame, hud.Somebody, DescribeSomebody(piece, view.Round));
+                DrawPanel(frame, hud.Somebody, piece.Kind.Badger is null ? DescribeSomebody(piece, view.Round) : DescribeBadger(piece, view));
             }
         }
 
@@ -93,6 +93,17 @@ internal sealed class HudPainter(HudFile hud, HudLayout layout, SpriteSheet whit
             ("special", StateText.DescribeSpecial(piece, round, hud.Texts.States)),
             ("states", string.Join('\n', StateText.ListStates(piece.State, hud.Texts.States))));
         return text.TrimEnd();
+    }
+
+    private string DescribeBadger(SeenPiece badger, SideView view)
+    {
+        return OfferText.Fill(
+            hud.Texts.Badger.Panel,
+            ("name", badger.Name),
+            ("hearts", badger.State.Hearts),
+            ("mostHearts", badger.Kind.Hearts),
+            ("sight", badger.Kind.Sight),
+            ("states", string.Join('\n', StateText.ListAboutBadger(badger.State, view.Announced, hud.Texts)))).TrimEnd();
     }
 
     private string DescribeTile(Commander commander, GridPlace tile)

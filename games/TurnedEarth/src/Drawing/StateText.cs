@@ -23,6 +23,11 @@ internal static class StateText
             yield return texts.Held;
         }
 
+        if (state.IsStuck)
+        {
+            yield return texts.Stuck;
+        }
+
         if (state.StepsTaken > 0)
         {
             yield return OfferText.Fill(texts.Slowed, ("steps", state.StepsTaken));
@@ -34,11 +39,38 @@ internal static class StateText
         }
     }
 
+    /// <summary>Lists everything about the badger now, one line for each.</summary>
+    /// <param name="state">The badger.</param>
+    /// <param name="announced">What it has announced, or nothing.</param>
+    /// <param name="texts">The texts of <c>hud.json</c>.</param>
+    public static IEnumerable<string> ListAboutBadger(PieceState state, Announcement announced, HudTexts texts)
+    {
+        if (!state.IsStuck)
+        {
+            yield return texts.Badger.ThickSkin;
+        }
+
+        foreach (string line in ListStates(state, texts.States))
+        {
+            yield return line;
+        }
+
+        if (announced.Deed == AnnouncedDeed.Charge)
+        {
+            yield return OfferText.Fill(texts.Badger.WillCharge, ("steps", announced.Steps));
+        }
+        else if (announced.Deed == AnnouncedDeed.Burst)
+        {
+            yield return texts.Badger.WillBurstUp;
+        }
+    }
+
     /// <summary>Gives the one word that stands over somebody, or null. When there are several, it is the worst one.</summary>
     public static string? FindShortState(PieceState state, HudStates texts)
     {
         return state.IsDazed ? texts.DazedShort
             : state.IsHeld ? texts.HeldShort
+            : state.IsStuck ? texts.StuckShort
             : state.CameUnseen ? texts.CameUnseenShort
             : state.StepsTaken > 0 ? texts.SlowedShort
             : null;
@@ -80,12 +112,23 @@ internal static class StateText
             yield return OfferText.Fill(texts.ComesNext, ("name", arrival.Name));
         }
 
+        if (view.Announced.Contains(place))
+        {
+            yield return view.Announced.Deed == AnnouncedDeed.Charge ? texts.BadgerCharges : texts.BadgerBurstsUp;
+        }
+
+        if (commander.Battle.IsInCloud(new GridArea(place, Size: 1)))
+        {
+            CloudNumbers cloud = commander.Battle.GetKind(commander.Battle.Setup.Badger).Badger!.Cloud;
+            yield return OfferText.Fill(texts.InCloud, ("hearts", cloud.Hearts), ("round", view.Cloud.LastRound));
+        }
+
         if (tile.Sight == TileSight.Remembered)
         {
             yield return texts.Remembered;
         }
 
-        if (tile.Sight != TileSight.Hidden && commander.IsInDanger(place))
+        if (tile.Sight != TileSight.Hidden && commander.IsInDanger(place) && !view.Announced.Contains(place))
         {
             yield return texts.InDanger;
         }

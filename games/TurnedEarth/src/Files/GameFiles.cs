@@ -23,18 +23,22 @@ internal sealed record GameFiles(
     public static GameFiles Read(GameData data, string? battleName = null)
     {
         PiecesFile pieces = data.Read(PiecesFile.FileName, PiecesFile.Format);
-        ThrowIfWrong(pieces);
+        ThrowIfWrong(PiecesFile.FileName, pieces.FindMistakes());
+        BadgerFile badger = data.Read(BadgerFile.FileName, BadgerFile.Format);
+        ThrowIfWrong(BadgerFile.FileName, badger.FindMistakes(pieces));
+        (string Key, string File)[] everybody =
+            [.. pieces.Pieces.Keys.Select(key => (key, PiecesFile.FileName)), (BadgerFile.Key, BadgerFile.FileName)];
         GroundFile grounds = data.Read(GroundFile.FileName, GroundFile.Format);
         LookFile look = data.Read(LookFile.FileName, LookFile.Format);
-        ThrowIfColorsAreMissing(look, pieces, grounds);
+        ThrowIfColorsAreMissing(look, everybody, grounds);
         PlanningFile planning = data.Read(PlanningFile.FileName, PlanningFile.Format);
-        ThrowIfWeightsAreMissing(planning, pieces);
+        ThrowIfWeightsAreMissing(planning, everybody);
 
         battleName ??= data.Read(BattlesFile.FileName, BattlesFile.Format).First;
         BattleFile battle = data.Read(battleName, BattleFile.Format);
 
         return new GameFiles(
-            BattleReader.Read(battleName, battle, pieces, grounds),
+            BattleReader.Read(battleName, battle, pieces, badger, grounds),
             data.Read(PointingFile.FileName, PointingFile.Format),
             data.Read(CameraFile.FileName, CameraFile.Format),
             look,
@@ -44,38 +48,32 @@ internal sealed record GameFiles(
             data.Read(WatchingFile.FileName, WatchingFile.Format));
     }
 
-    private static void ThrowIfWrong(PiecesFile pieces)
+    private static void ThrowIfWrong(string fileName, IEnumerable<string> found)
     {
-        List<string> mistakes = [.. pieces.FindMistakes()];
+        List<string> mistakes = [.. found];
 
         if (mistakes.Count > 0)
         {
-            throw DataMistake.In(PiecesFile.FileName, mistakes);
+            throw DataMistake.In(fileName, mistakes);
         }
     }
 
-    private static void ThrowIfWeightsAreMissing(PlanningFile planning, PiecesFile pieces)
+    private static void ThrowIfWeightsAreMissing(PlanningFile planning, (string Key, string File)[] everybody)
     {
-        List<string> mistakes =
-            [.. pieces.Pieces.Keys.Except(planning.Pieces.Keys).Select(key => $"'pieces' has no entry for '{key}' of {PiecesFile.FileName}.")];
-
-        if (mistakes.Count > 0)
-        {
-            throw DataMistake.In(PlanningFile.FileName, mistakes);
-        }
+        ThrowIfWrong(PlanningFile.FileName, FindMissing(everybody, planning.Pieces.ContainsKey));
     }
 
-    private static void ThrowIfColorsAreMissing(LookFile look, PiecesFile pieces, GroundFile grounds)
+    private static void ThrowIfColorsAreMissing(LookFile look, (string Key, string File)[] everybody, GroundFile grounds)
     {
-        List<string> mistakes =
+        ThrowIfWrong(LookFile.FileName,
         [
             .. grounds.Grounds.Keys.Except(look.Grounds.Keys).Select(key => $"'grounds' has no color for '{key}' of {GroundFile.FileName}."),
-            .. pieces.Pieces.Keys.Except(look.Pieces.Keys).Select(key => $"'pieces' has no entry for '{key}' of {PiecesFile.FileName}."),
-        ];
+            .. FindMissing(everybody, look.Pieces.ContainsKey),
+        ]);
+    }
 
-        if (mistakes.Count > 0)
-        {
-            throw DataMistake.In(LookFile.FileName, mistakes);
-        }
+    private static IEnumerable<string> FindMissing((string Key, string File)[] everybody, Func<string, bool> hasEntry)
+    {
+        return everybody.Where(piece => !hasEntry(piece.Key)).Select(piece => $"'pieces' has no entry for '{piece.Key}' of {piece.File}.");
     }
 }

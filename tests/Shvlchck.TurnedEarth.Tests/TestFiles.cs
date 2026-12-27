@@ -10,6 +10,7 @@ internal static class TestFiles
 {
     public const string DayMap = "battles/test-map.json";
     public const string NightMap = "battles/test-night.json";
+    public const string DenMap = "battles/test-den.json";
 
     /// <summary>A copy of the data of the real game.</summary>
     public static string GameFolder { get; } = Path.Combine(AppContext.BaseDirectory, "GameData");
@@ -19,6 +20,9 @@ internal static class TestFiles
 
     /// <summary>What the real game begins with: everybody, hidden areas and holes.</summary>
     public static GameFiles Night { get; } = Read(GameFolder, NightMap);
+
+    /// <summary>The battle against the badger.</summary>
+    public static GameFiles Den { get; } = Read(GameFolder, DenMap);
 
     public static GameFiles Read(string folder, string battleName = DayMap)
     {

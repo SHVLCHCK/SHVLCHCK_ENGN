@@ -6,7 +6,8 @@
   "stepsFromStart": 2,
   "mirror": { "file": "battles/test-mirror.json", "lastRound": 60 },
   "battles": {
-    "orchard": { "file": "battles/test-orchard.json", "lastRound": 15 }
+    "orchard": { "file": "battles/test-orchard.json", "lastRound": 15 },
+    "den": { "file": "battles/test-den.json", "lastRound": 18 }
   },
   "tricks": {
     "run": { "cautionPercent": 400, "stepToGoalPercent": 0, "friendNearPercent": 0 },

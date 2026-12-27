@@ -24,6 +24,20 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
     /// <summary>The tiles with a hole that somebody can come out of.</summary>
     public IReadOnlyList<GridPlace> Holes { get; init; } = [];
 
+    /// <summary>Everybody, in the order of their numbers.</summary>
+    public IReadOnlyList<BattlePiece> Pieces
+    {
+        get;
+        init
+        {
+            field = value;
+            Badger = FindBadger(value);
+        }
+    } = Pieces;
+
+    /// <summary>The number of the badger in <see cref="Pieces"/>, or <see cref="Battle.Nobody"/> in a battle without it.</summary>
+    public int Badger { get; private init; } = FindBadger(Pieces);
+
     /// <summary>True when each side knows only what somebody of it sees or has seen. Otherwise everything is visible to both.</summary>
     public bool HasHiddenAreas { get; init; }
 
@@ -59,7 +73,7 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
                 mistakes.Add($"{piece.Name} needs {DescribeSize(piece)}, but nobody can stand on {DescribeTile(closed)}.");
             }
 
-            if (piece.ComesInRound is not null)
+            if (piece.ComesLater)
             {
                 if (!Holes.Contains(piece.Start))
                 {
@@ -75,7 +89,7 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
                 continue;
             }
 
-            foreach (BattlePiece other in Pieces.Take(index).Where(other => other.ComesInRound is null && SharesTile(piece.StartArea, other.StartArea)))
+            foreach (BattlePiece other in Pieces.Take(index).Where(other => !other.ComesLater && SharesTile(piece.StartArea, other.StartArea)))
             {
                 mistakes.Add($"{piece.Name} and {other.Name} share a tile. Move one of them.");
             }
@@ -85,6 +99,8 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
         {
             mistakes.AddRange(FindMistakesInKind(kind));
         }
+
+        mistakes.AddRange(FindMistakesWithBadger());
 
         return mistakes;
     }
@@ -103,9 +119,22 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
             && Pieces.Select(DescribeStart).SequenceEqual(old.Pieces.Select(DescribeStart));
     }
 
-    private static (string Kind, int Size, Side Side, GridPlace Start, int? ComesInRound) DescribeStart(BattlePiece piece)
+    private static (string Kind, int Size, Side Side, GridPlace Start, int? ComesInRound, int? CalledInStage) DescribeStart(BattlePiece piece)
     {
-        return (piece.Kind.Key, piece.Kind.Size, piece.Side, piece.Start, piece.ComesInRound);
+        return (piece.Kind.Key, piece.Kind.Size, piece.Side, piece.Start, piece.ComesInRound, piece.CalledInStage);
+    }
+
+    private static int FindBadger(IReadOnlyList<BattlePiece> pieces)
+    {
+        for (int piece = 0; piece < pieces.Count; piece++)
+        {
+            if (pieces[piece].Kind.Badger is not null)
+            {
+                return piece;
+            }
+        }
+
+        return Battle.Nobody;
     }
 
     private static bool SharesTile(GridArea first, GridArea second)
@@ -116,6 +145,26 @@ internal sealed record BattleSetup(BattleMap Map, IReadOnlyList<BattlePiece> Pie
     private static string DescribeSize(BattlePiece piece)
     {
         return piece.Kind.Size == 1 ? "a tile" : $"{piece.Kind.Size} by {piece.Kind.Size} tiles";
+    }
+
+    private IEnumerable<string> FindMistakesWithBadger()
+    {
+        BattlePiece[] badgers = [.. Pieces.Where(piece => piece.Kind.Badger is not null)];
+
+        if (badgers.Length > 1)
+        {
+            yield return $"There are {badgers.Length} badgers, but a battle has room for only one.";
+        }
+
+        if (badgers.Any(badger => badger.ComesLater))
+        {
+            yield return "The badger has to be on the map from the start. It does not come out of a hole.";
+        }
+
+        if (badgers.Any(badger => badger.Side != Side.Raiders))
+        {
+            yield return "The badger always belongs to the raiders.";
+        }
     }
 
     private IEnumerable<string> FindMistakesInKind(PieceKind kind)

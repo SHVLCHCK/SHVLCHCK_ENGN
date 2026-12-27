@@ -83,8 +83,21 @@ internal sealed class Battle
 
     public int PieceCount => pieces.Length;
 
+    /// <summary>What the badger will do next, or nothing. Both sides know it.</summary>
+    public Announcement Announced { get; private set; }
+
+    /// <summary>What the badger did last, or nothing. It never does the same thing in the same place twice in a row.</summary>
+    public Announcement LastDeed { get; private set; }
+
+    /// <summary>The stink cloud that the badger left last. It can be gone already, which <see cref="IsInCloud"/> knows.</summary>
+    public StinkCloud Cloud { get; private set; }
+
+    /// <summary>True when the badger has to do now what it announced, before anybody else of its side can do anything.</summary>
+    public bool HasToCarryOut => Announced.Deed != AnnouncedDeed.None && Turn == Side.Raiders && Announced.Round <= Round;
+
     /// <summary>
-    /// Who has won, or null while both sides have somebody left. Whoever has not come out of a hole yet counts as somebody.
+    /// Who has won, or null while both sides have somebody left. Whoever has not come out of a hole yet counts as somebody. When the
+    /// badger is driven off, all others of its side run after it.
     /// </summary>
     public Side? Winner =>
         !HasAnybody(Side.Raiders) ? Side.Villagers
@@ -183,14 +196,33 @@ internal sealed class Battle
         {
             if (pieces[piece].IsWaiting
                 && pieces[piece].Place == hole
-                && Setup.Pieces[piece].ComesInRound <= round
-                && (next == Nobody || Setup.Pieces[piece].ComesInRound < Setup.Pieces[next].ComesInRound))
+                && pieces[piece].ComesInRound <= round
+                && (next == Nobody || pieces[piece].ComesInRound < pieces[next].ComesInRound))
             {
                 next = piece;
             }
         }
 
         return next;
+    }
+
+    /// <summary>Says whether the stink cloud is on one of the tiles of an area now.</summary>
+    public bool IsInCloud(GridArea area)
+    {
+        if (Cloud.LastRound < Round)
+        {
+            return false;
+        }
+
+        for (int index = 0; index < area.TileCount; index++)
+        {
+            if (Cloud.Area.Contains(area.GetTile(index)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Gives what a side sees and remembers of a tile of the map.</summary>
@@ -232,7 +264,14 @@ internal sealed class Battle
     /// <param name="states">What the side knows of what changes about each of the people.</param>
     public static Battle Imagine(BattleSetup setup, SideView view, IReadOnlyList<PieceState> states)
     {
-        Battle battle = new(setup) { Turn = view.Turn, Round = view.Round };
+        Battle battle = new(setup)
+        {
+            Turn = view.Turn,
+            Round = view.Round,
+            Announced = view.Announced,
+            LastDeed = view.LastDeed,
+            Cloud = view.Cloud,
+        };
         battle.ImagineGround(view);
         Array.Fill(battle.standing, (short)Nobody);
 
@@ -269,6 +308,7 @@ internal sealed class Battle
 
         other.pieces.AsSpan().CopyTo(pieces);
         CopyGroundTo(this, other);
+        CopyBadgerTo(this, other);
         Turn = other.Turn;
         Round = other.Round;
     }
@@ -279,6 +319,9 @@ internal sealed class Battle
         return ReferenceEquals(Setup, other.Setup)
             && Turn == other.Turn
             && Round == other.Round
+            && Announced == other.Announced
+            && LastDeed == other.LastDeed
+            && Cloud == other.Cloud
             && pieces.AsSpan().SequenceEqual(other.pieces)
             && standing.AsSpan().SequenceEqual(other.standing)
             && earth.AsSpan().SequenceEqual(other.earth)
@@ -301,6 +344,7 @@ internal sealed class Battle
 
         Battle next = new(newSetup) { Turn = Turn, Round = Round };
         CopyGroundTo(next, this);
+        CopyBadgerTo(next, this);
 
         for (int piece = 0; piece < pieces.Length; piece++)
         {
@@ -358,6 +402,38 @@ internal sealed class Battle
             Occupy(piece, Nobody);
             hasToLook[(int)GetSide(piece)] = true;
         }
+        else if (piece == Setup.Badger)
+        {
+            CallRaiders();
+        }
+    }
+
+    /// <summary>Only for the rules: the badger says what it will do in its next turn.</summary>
+    internal void Announce(Announcement announcement)
+    {
+        Announced = announcement;
+
+        if (announcement.Deed == AnnouncedDeed.Burst)
+        {
+            Occupy(Setup.Badger, Nobody);
+            pieces[Setup.Badger] = pieces[Setup.Badger] with { IsUnderground = true };
+            hasToLook[(int)GetSide(Setup.Badger)] = true;
+        }
+    }
+
+    /// <summary>Only for the rules: the badger begins to do what it announced, so that nothing is announced any more.</summary>
+    internal void TakeUpAnnouncement()
+    {
+        LastDeed = Announced;
+        Announced = Announcement.Nothing;
+    }
+
+    /// <summary>Only for the rules: puts somebody on the map who was below the ground. Nobody may stand there.</summary>
+    internal void ComeUp(int piece, GridPlace place)
+    {
+        pieces[piece] = pieces[piece] with { Place = place, PlaceBefore = place, IsUnderground = false };
+        Occupy(piece, piece);
+        hasToLook[(int)GetSide(piece)] = true;
     }
 
     /// <summary>Only for the rules: lets somebody do nothing more in this turn.</summary>
@@ -390,6 +466,8 @@ internal sealed class Battle
     /// <summary>Only for the rules: lets the other side begin its turn.</summary>
     internal void PassTurn()
     {
+        LoseHeartsInCloud();
+
         for (int piece = 0; piece < pieces.Length; piece++)
         {
             if (GetSide(piece) == Turn)
@@ -441,9 +519,18 @@ internal sealed class Battle
             Place = piece.Start,
             PlaceBefore = piece.Start,
             Hearts = piece.Kind.Hearts,
-            IsWaiting = piece.ComesInRound is not null,
+            IsWaiting = piece.ComesLater,
+            ComesInRound = piece.ComesInRound ?? (piece.CalledInStage is not null ? PieceState.NotCalled : 0),
             UsesLeft = piece.Kind.Special?.Uses ?? 0,
         };
+    }
+
+    /// <summary>Copies everything about the badger that does not belong to a piece.</summary>
+    private static void CopyBadgerTo(Battle target, Battle source)
+    {
+        target.Announced = source.Announced;
+        target.LastDeed = source.LastDeed;
+        target.Cloud = source.Cloud;
     }
 
     /// <summary>Copies everything that belongs to tiles.</summary>
@@ -497,8 +584,69 @@ internal sealed class Battle
             IsFinished = false,
             TurnsHeld = Math.Max(state.TurnsHeld - 1, 0),
             TurnsDazed = Math.Max(state.TurnsDazed - 1, 0),
+            TurnsStuck = Math.Max(state.TurnsStuck - 1, 0),
             StepsTaken = 0,
         };
+
+        if (state.IsStuck && !pieces[piece].IsStuck && !state.IsOut)
+        {
+            ClimbOut(piece);
+        }
+    }
+
+    /// <summary>Lets the ditch fall in that held the badger, so that the ground can be dug again. When it is angry, it leaves a cloud.</summary>
+    private void ClimbOut(int badger)
+    {
+        GridArea area = GetArea(badger);
+
+        for (int index = 0; index < area.TileCount; index++)
+        {
+            if (GetEarth(area.GetTile(index)) != Earth.Level)
+            {
+                SetEarth(area.GetTile(index), Earth.Level);
+            }
+        }
+
+        BadgerKind kind = GetKind(badger).Badger!;
+
+        if (kind.Stages[kind.FindStage(pieces[badger].Hearts)].LeavesCloud)
+        {
+            GridPlace corner = new(area.Place.Column - kind.Cloud.Reach, area.Place.Row - kind.Cloud.Reach);
+            Cloud = new StinkCloud(new GridArea(corner, area.Size + (2 * kind.Cloud.Reach)), Round + kind.Cloud.Rounds);
+        }
+    }
+
+    /// <summary>Takes hearts from everybody who ends their turn in the stink cloud. The badger does not mind its own stink.</summary>
+    private void LoseHeartsInCloud()
+    {
+        if (Cloud.LastRound < Round)
+        {
+            return;
+        }
+
+        for (int piece = 0; piece < pieces.Length; piece++)
+        {
+            if (GetSide(piece) == Turn && piece != Setup.Badger && pieces[piece].IsHere && IsInCloud(GetArea(piece)))
+            {
+                TakeHearts(piece, GetKind(Setup.Badger).Badger!.Cloud.Hearts);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Lets everybody come whom the badger calls when it is as angry as now. Their hole shows them one round before, as always.
+    /// </summary>
+    private void CallRaiders()
+    {
+        int stage = GetKind(Setup.Badger).Badger!.FindStage(pieces[Setup.Badger].Hearts);
+
+        for (int piece = 0; piece < pieces.Length; piece++)
+        {
+            if (pieces[piece].IsWaiting && pieces[piece].ComesInRound == PieceState.NotCalled && Setup.Pieces[piece].CalledInStage <= stage)
+            {
+                pieces[piece] = pieces[piece] with { ComesInRound = Round + 2 };
+            }
+        }
     }
 
     private void LetSomebodyOutOfEachHole()
@@ -544,6 +692,11 @@ internal sealed class Battle
 
     private bool HasAnybody(Side side)
     {
+        if (Setup.Badger != Nobody && GetSide(Setup.Badger) == side && pieces[Setup.Badger].IsOut)
+        {
+            return false;
+        }
+
         if (side == Setup.SideWithHiddenPeople)
         {
             return true;

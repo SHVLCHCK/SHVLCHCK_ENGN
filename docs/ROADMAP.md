@@ -73,6 +73,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 55 | Ditches, heaps, special actions, raiders who come out of holes, and [hidden areas](../games/TurnedEarth/docs/manual.md#what-each-side-sees) in the strategy game |
 | 56 | A [computer opponent](../games/TurnedEarth/docs/manual.md#the-raiders-turn) that plans ahead, on three levels, in the strategy game |
 | 57 | A program that plays [thousands of battles](../games/TurnedEarth/docs/balance.md) of the strategy game against itself, and new numbers for its people |
+| 58 | The [giant honey badger](../games/TurnedEarth/docs/manual.md#the-giant-honey-badger) in the strategy game, on a test map |
 
 All of it was made and tried on Windows.
 
@@ -82,7 +83,6 @@ The next game is Turned Earth, a small turn-based strategy game in the world of 
 
 | Step | What it will give |
 |---|---|
-| 58 | The badger |
 | 59 | Three battles to win, on three levels of difficulty |
 | 60 | Pixel art |
 | 60b | Lamps, glow and color moods in the engine, first for a battle by night |
@@ -107,7 +107,23 @@ Call a Spade is a short duel with rules of our own and one small deck that both 
 | 69 | The story, menus, sounds and music |
 | 70 | A download, and drag and drop for any game |
 
-[The engine design](dev/Engine-Design.md#the-card-game) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+[The engine design](dev/Engine-Design.md#the-card-game) has the plan.
+
+## Later: a visual novel
+
+"Well, Spoken" is a short story with large, moving people in pixel art. The heroine finds old clay jars in the village well, and each one speaks only once. The player chooses who hears it. The voices come from a voice editor of our own.
+
+| Step | What it will give |
+|---|---|
+| 71 | Voices in the engine that are made while a game runs |
+| 72 | A stage for scenes, with choices, looking back and saving at every line |
+| 73 | The whole story, with three endings |
+| 74 | People who breathe, look at each other and show feelings |
+| 75 | The places, and jars that are opened by hand |
+| 76 | Menus, sounds and music |
+| 77 | A download, and parts for any game that tells a story |
+
+[The engine design](dev/Engine-Design.md#the-visual-novel) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 ## To revisit
 

@@ -41,10 +41,52 @@ internal static class RandomBattles
         }
     }
 
+    /// <summary>Makes the battle of a number, with a badger among the raiders that may also call others.</summary>
+    public static BattleSetup CreateWithBadger(int number)
+    {
+        Random random = new(number);
+
+        while (true)
+        {
+            BattleSetup setup = CreateAny(random) with { HasHiddenAreas = number % 2 == 1 };
+            GridPlace place = ChooseTile(random, setup.Map);
+            GridArea area = new(place, 2);
+            BadgerStage[] stages =
+            [
+                new(Hearts: 6, random.Next(1, 7), random.Next(1, 9), LeavesCloud: random.Next(2) == 0),
+                new(Hearts: 3, random.Next(1, 9), random.Next(1, 9), LeavesCloud: true),
+            ];
+            BattlePiece badger = new("Badger", DrawnBattle.Badger("badger", random.Next(1, 3), random.Next(2, 8), stages), Side.Raiders, place);
+            BattlePiece[] others = [.. setup.Pieces.Where(piece => piece.ComesLater || !Shares(area, piece.StartArea))];
+
+            if (setup.Holes.Count > 0)
+            {
+                others = [.. others, new BattlePiece("Called", others[0].Kind, Side.Raiders, setup.Holes[0]) { CalledInStage = 1 }];
+            }
+
+            setup = setup with { Pieces = [badger, .. others] };
+
+            if (setup.FindMistakes().Count == 0)
+            {
+                return setup;
+            }
+        }
+    }
+
+    private static bool Shares(GridArea first, GridArea second)
+    {
+        return Enumerable.Range(0, first.TileCount).Any(index => second.Contains(first.GetTile(index)));
+    }
+
     /// <summary>Plays the first commands of a battle, chosen by chance.</summary>
     public static Battle Play(int number, int mostCommands)
     {
-        Battle battle = new(Create(number));
+        return Play(Create(number), number, mostCommands);
+    }
+
+    public static Battle Play(BattleSetup setup, int number, int mostCommands)
+    {
+        Battle battle = new(setup);
         BattleRules rules = new(battle.Setup);
         List<BattleCommand> commands = [];
         Random random = new(number);
@@ -82,7 +124,8 @@ internal static class RandomBattles
 
         for (int piece = 0; piece < battle.PieceCount; piece++)
         {
-            if (battle.GetSide(piece) != side && battle.GetPiece(piece).IsHere && !battle.SeesPiece(side, piece))
+            // Both sides always know everything about the badger.
+            if (piece != battle.Setup.Badger && battle.GetSide(piece) != side && battle.GetPiece(piece).IsHere && !battle.SeesPiece(side, piece))
             {
                 battle.Change(piece, battle.GetPiece(piece) with { Hearts = random.Next(1, 9), TurnsDazed = random.Next(3), UsesLeft = random.Next(4) });
                 changes++;
@@ -91,6 +134,50 @@ internal static class RandomBattles
 
         battle.LookAround();
         return changes;
+    }
+
+    /// <summary>Nobody shares a tile or stands in a wall, the battle knows who stands where, and each side knows what it sees.</summary>
+    public static void AssertIsPossible(Battle battle)
+    {
+        BattleMap map = battle.Setup.Map;
+        int[] standing = [.. Enumerable.Repeat(Battle.Nobody, map.Columns * map.Rows)];
+
+        for (int piece = 0; piece < battle.PieceCount; piece++)
+        {
+            PieceState state = battle.GetPiece(piece);
+            Assert.InRange(state.Hearts, 0, battle.GetKind(piece).Hearts);
+            Assert.False(state.IsWaiting && !battle.HasOpenHole(state.Place), $"{piece} waits where there is no hole.");
+
+            if (!state.IsHere)
+            {
+                continue;
+            }
+
+            GridArea area = battle.GetArea(piece);
+
+            for (int index = 0; index < area.TileCount; index++)
+            {
+                GridPlace tile = area.GetTile(index);
+                Assert.False(map.IsClosed(tile), $"{piece} stands in a wall at {tile}.");
+                Assert.True(standing[map.GetIndex(tile)] == Battle.Nobody, $"{piece} shares {tile}.");
+                Assert.True(battle.Sees(battle.GetSide(piece), tile), $"{piece} does not see where they stand.");
+                standing[map.GetIndex(tile)] = piece;
+            }
+        }
+
+        for (int index = 0; index < standing.Length; index++)
+        {
+            GridPlace tile = new(index % map.Columns, index / map.Columns);
+            Assert.Equal(standing[index], battle.FindPieceAt(tile));
+            Assert.InRange(battle.GetEarth(tile), Earth.Ditch, Earth.Heap);
+            Assert.False(map.IsClosed(tile) && battle.GetEarth(tile) != Earth.Level, $"Somebody dug at {tile}, which is closed.");
+
+            foreach (TileMemory memory in (TileMemory[])[battle.GetMemory(Side.Villagers, tile), battle.GetMemory(Side.Raiders, tile)])
+            {
+                Assert.True(memory.IsSeen || battle.Setup.HasHiddenAreas);
+                Assert.True(!memory.IsSeen || (memory.WasSeen && memory.Earth == battle.GetEarth(tile) && memory.IsHoleClosed == battle.IsHoleClosed(index)));
+            }
+        }
     }
 
     /// <summary>Makes a map with a share of closed tiles.</summary>

@@ -78,9 +78,17 @@ internal static class FairnessReport
         {
             string rounds = some.Length == 0
                 ? string.Empty
-                : $", after {Format(some.Average(battle => battle.Round))} rounds on average, from {some.Min(battle => battle.Round)} to {some.Max(battle => battle.Round)}, with {CountStanding(some, Side.Villagers)} villagers and {CountStanding(some, Side.Raiders)} raiders left";
+                : $"{DescribeStuck(some)}, after {Format(some.Average(battle => battle.Round))} rounds on average, from {some.Min(battle => battle.Round)} to {some.Max(battle => battle.Round)}, with {CountStanding(some, Side.Villagers)} villagers and {CountStanding(some, Side.Raiders)} raiders left";
             text.AppendLine(CultureInfo.InvariantCulture, $"- {some.Length} {name}{rounds}");
         }
+    }
+
+    /// <summary>Says how often the badger was stuck. It says nothing about battles without it.</summary>
+    private static string DescribeStuck(PlayedBattle[] battles)
+    {
+        return battles.Any(battle => battle.TimesBadgerStuck > 0)
+            ? $", with the badger stuck {Format(battles.Average(battle => battle.TimesBadgerStuck))} times"
+            : string.Empty;
     }
 
     private static string CountStanding(PlayedBattle[] battles, Side side)

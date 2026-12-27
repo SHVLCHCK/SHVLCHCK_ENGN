@@ -22,6 +22,15 @@ internal enum CommandKind
     /// <summary>Gives another turn to a friend.</summary>
     Whistle,
 
+    /// <summary>The badger does what it has announced one round before. It is not finished afterwards.</summary>
+    CarryOut,
+
+    /// <summary>The badger announces a charge for the next round.</summary>
+    AnnounceCharge,
+
+    /// <summary>The badger digs itself in, and announces where it bursts up in the next round.</summary>
+    DigIn,
+
     /// <summary>Does nothing more in this turn.</summary>
     Finish,
 
@@ -37,7 +46,7 @@ internal enum CommandKind
 /// </summary>
 /// <param name="Kind">What to do.</param>
 /// <param name="Piece">Who does it, or <see cref="Battle.Nobody"/> for the end of a turn.</param>
-/// <param name="Place">Where to go, or which tile to dig up.</param>
+/// <param name="Place">Where to go, which tile to dig up, where a charge ends if nothing stops it, or where the badger bursts up.</param>
 /// <param name="Onto">Where to throw the earth. Only digging uses it.</param>
 /// <param name="Target">Whom to strike, to feed or to whistle for.</param>
 internal readonly record struct BattleCommand(CommandKind Kind, int Piece, GridPlace Place, GridPlace Onto, int Target)
@@ -67,6 +76,21 @@ internal readonly record struct BattleCommand(CommandKind Kind, int Piece, GridP
     public static BattleCommand Whistle(int piece, int target)
     {
         return new BattleCommand(CommandKind.Whistle, piece, default, default, target);
+    }
+
+    public static BattleCommand CarryOut(int piece)
+    {
+        return new BattleCommand(CommandKind.CarryOut, piece, default, default, Battle.Nobody);
+    }
+
+    public static BattleCommand AnnounceCharge(int piece, GridPlace endsAt)
+    {
+        return new BattleCommand(CommandKind.AnnounceCharge, piece, endsAt, default, Battle.Nobody);
+    }
+
+    public static BattleCommand DigIn(int piece, GridPlace burstsUpAt)
+    {
+        return new BattleCommand(CommandKind.DigIn, piece, burstsUpAt, default, Battle.Nobody);
     }
 
     public static BattleCommand Finish(int piece)

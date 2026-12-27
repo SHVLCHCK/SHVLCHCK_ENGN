@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 55 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 build. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Steps 60b and 60c will give the engine [lighting and screen effects](#2d-lighting-and-screen-effects), and after Turned Earth comes [a card game](#the-card-game).
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 58 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 build. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), and since step 58 [the giant honey badger](#what-step-58-settled) can be fought. Steps 60b and 60c will give the engine [lighting and screen effects](#2d-lighting-and-screen-effects), and after Turned Earth come [a card game](#the-card-game) and [a visual novel](#the-visual-novel).
 
 | CONTENTS |
 |---|
@@ -24,6 +24,7 @@ This document says what SHVLCHCK is, how it will be built, and the steps to buil
 | [The strategy game](#the-strategy-game) |
 | [2D lighting and screen effects](#2d-lighting-and-screen-effects) |
 | [The card game](#the-card-game) |
+| [The visual novel](#the-visual-novel) |
 | [Risks](#risks) |
 | [Open questions](#open-questions) |
 | [How the steps work](#how-the-steps-work) |
@@ -84,6 +85,7 @@ SHVLCHCK is an open source game engine for Windows and macOS desktops. It is a s
 | A top-down RPG, Deep Sett, comes after the platformer | Decided | csb chose it. It needs saving in the middle of a game, conversations and scrolling lists, which other games can use later |
 | A 3D racing game, Roadworks, comes after Deep Sett | Decided on 2026-12-26 | csb chose it. It has three courses of our own, no real map data for now and no split screen. On the same day csb agreed to start [the rest of its plan](#the-racing-game), which Claude proposed |
 | A small turn-based strategy game, Turned Earth, comes after Roadworks | Decided on 2026-12-26 | csb agreed to [its plan](#the-strategy-game), with the giant honey badger as the enemy and without any chance. Card, board and strategy games can use its computer opponent later. On 2026-12-27 csb said to start |
+| A visual novel, "Well, Spoken", comes after the card game | Decided on 2026-12-27 | csb agreed to [its plan](#the-visual-novel). Its voices come from csb's own voice editor, and its large, moving people and its scenes can serve later games |
 | Games can also be made outside the engine's folder | Done, step 38b | Other people and other AI models can then use the engine without changing it |
 | Steps start from Sonnet at low effort, and use Opus and higher effort wherever there is a reason | Decided on 2026-12-26 | [How the steps work](#how-the-steps-work) has csb's rules |
 
@@ -2570,7 +2572,7 @@ It is the same animal as in Deep Sett, and the same thing wins: **digging, not h
 - **It gets angrier.** At two thirds of its hearts it goes further and calls a few more raiders out of a hole. At one third it leaves a stink cloud each time it climbs out. Whoever ends a turn in the cloud loses one heart, raiders too. The cloud is gone after two rounds.
 - **With no hearts left it is driven off,** not killed, and all others run after it.
 
-It begins with 12 hearts, which should mean that it has to get stuck three or four times.
+It begins with 12 hearts, which should mean that it has to get stuck three or four times. In [the quick look of step 58](#what-step-58-settled) it was 2.4 times on average.
 
 #### Who can do what
 
@@ -2970,6 +2972,52 @@ For this, more raiders than the battle has were put on its map: ten at once inst
 
 **New numbers:** the shovel takes 1 heart, and a boar has 4. `planning.json` is version 2.
 
+### What step 58 settled
+
+The giant honey badger can be fought, still in plain shapes. **F8** begins the battle on `battles/test-den.json` and leaves it again. `Badgers` in `src/Rules` has its rules, `BadgerMind` in `src/Opponent` chooses what it announces, and `badger.json` has all numbers.
+
+**What the plan had left open**
+
+- **It announces only what a ditch can stop.** A charge needs at least one tile in its way that can be dug, and a burst needs four of them and no hole. So there is always a place where a ditch would stop it, if the heroine gets there in time.
+- **It announces only over ground that its side has seen.** Otherwise a wall in the dark would change what it announced.
+- **One thing after the other:** it carries out what it announced as the first of its side, and can announce the next thing in the same turn. Whoever climbs out of a ditch announces nothing until its next turn.
+- **A charge hits the first one in its way,** or two who stand side by side. They are pushed to the nearer side. When there is no room beside, or somebody else comes behind them, it stops in front of them.
+- **A burst throws everybody to the nearest free tile.** Whoever has none is out.
+- **Charges and bursts hurt raiders too,** as the cloud does.
+- **Whom it calls** is on the map from the beginning, waiting for a stage. They come out of the holes two rounds later, so that the hole shows them one round before. A closed hole keeps them in.
+- **Both sides always know where it is,** also in the dark, because they know what it announced. To strike it, one still has to see it.
+- **A blow against it is allowed** while it is not stuck, and the preview says that nothing happens. The computer never does it.
+- **The grandmother cannot whistle for it,** and there is at most one badger, always on the side of the raiders.
+- **A person who leads the raiders with F6** chooses it and points at a tile. What it announced then happens by itself, because there is nothing to choose.
+
+**The quick look:** 100 battles between two computers, once, each with up to 18 rounds.
+
+| Question | Result |
+|---|---|
+| Can it be beaten? | The careful player won 49 of 50, after 7.7 rounds on average, from 6 to 13 |
+| Was it stuck in the won battles? | In all 49, on average 2.4 times. The plan hoped for three to five |
+| Can anybody win without digging? | No, 0 of 50 |
+| Does every battle end? | With the heroine, yes. In the one lost battle two rats drove her off in round 4. Then nobody can win any more, and only the last round ended it |
+
+In 2,000 random situations in the den with the heroine still standing, and with raiders that do nothing, the careful player always got it stuck within 18 rounds.
+
+No number was changed for this. **It is not dangerous enough for a careful player on this wide map:** it took only 0.1 hearts in a battle on average, because everybody has a whole turn to go away. In the lost battle it was two rats that drove the heroine off, in round 4. The burrow of step 59 is narrow and has more raiders.
+
+**What a new player will not understand**
+
+- A ditch has to be dug **after** it has announced something, in its way. It sees a ditch that is there already and chooses another way.
+- There is only one turn for striking it, because it climbs out at the end of its next turn. So the others must stand near the ditch, but not in its way.
+- A ditch under one half of it is enough.
+- The orange tiles are where it will be, and the pink ones of "Show danger" are where somebody could strike.
+- While the badger is alone and stuck, the raiders' turn is over in a moment, and two turns of the villagers seem to follow each other. The list of what happened says why.
+
+**Mistakes that the tests and the pictures found**
+
+- What the end of the player's own turn brought, such as a heart lost in the cloud, was not told anywhere. It is now the first line of the list of what happened.
+- A battle whose people were changed after it was read could look for the badger under an old number.
+
+**How it was checked:** each rule and each difficult moment has a test. In thousands of random battles, every announcement was compared with what happened, nobody ever shared a tile with it, and hidden changes never changed what it chose. One won and one lost battle were looked at as pictures. **Nobody has played it by hand.**
+
 ***
 
 ## 2D lighting and screen effects
@@ -3355,7 +3403,205 @@ No other card game's rules, cards or pictures are looked at.
 
 ### After the card game
 
-Not planned here, and only if csb wants it: more guests with cards of their own, two people at one computer, or a printed version. The rules need only paper cards.
+Not planned here, and only if csb wants it: more guests with cards of their own, two people at one computer, or a printed version. The rules need only paper cards. [The visual novel](#the-visual-novel) comes next.
+
+***
+
+## The visual novel
+
+The ninth game, planned on 2026-12-27. It comes after Call a Spade, when csb says so, and steps 71 to 77 build it. **Nothing of it is built yet.**
+
+### What csb decided about the visual novel
+
+| Choice | Decision |
+|---|---|
+| The game after Call a Spade | A visual novel |
+| The name | "Well, Spoken", with the comma |
+| Who speaks real words | Only the jars and the badger. The villagers murmur |
+| May the village and the badger make peace? | Yes, in one of the three endings. The badger stays proud and difficult |
+| What comes after it | Time for polishing, or a sequel |
+| Where the voices come from | csb's own voice editor, which csb goes on working on. "I think that's the right way to go" |
+
+Everything else was proposed by Claude, and csb agreed to the plan. csb knows the outline of the story (voices in clay jars, found in the village well) and has not objected to it. Details, numbers and texts can still change, and step 73 is the moment to change the story.
+
+**The name.** A well, and something that is said well. Web searches on 2026-12-27 found no game with these two words as its name, with or without the comma. It was not a trademark search. There is a game called "Well...", and a visual novel called "The Voice from the Well" about a boy without memories in a dark forest. That is another story, but the plan stays away from both.
+
+### What the visual novel is
+
+**What makes it special: a jar speaks only once.** In the old days, people of the village spoke into clay jars and sealed them with wax. Whoever breaks the seal hears the voice, and then the jar is empty. So the question is never only what a voice says. It is **who stands beside you when it speaks.** Whoever was there knows it. Everybody else has only your word.
+
+**The story.** It is the spring after Call a Spade, and the well gives mud again. The heroine climbs down to dig it deeper. In the wall she finds a jar, then deeper ones, each older than the last. Voice by voice she learns what the village has forgotten: the well was never dug by people. Honey badgers dug it, and in return they were promised a jar of honey every winter. Somebody stopped paying. The giant honey badger was not only greedy. It came to collect.
+
+At the bottom lies a stone that holds back the water, and only the badger is strong enough to dig around it. What happens there depends on who knows the truth by then, and from whom.
+
+| Part | Plan |
+|---|---|
+| Length | About 30 minutes for one time through. Reading everything takes two or three |
+| Text | About 4,500 words for one time through, about 7,500 in all |
+| Chapters | Five |
+| Choices | Eight to ten. Three of them are who hears a jar, and those weigh most for the ending |
+| Endings | Three, and none is a punishment |
+| Look | Large pixel art people in front of painted places, always moving a little |
+| Voices | Made by the engine while the game runs. Every word is also on the screen |
+| Controls | One button is enough. Mouse, keyboard and gamepad |
+| Kept for the player | The place in the story, all choices, which lines were read, which endings were found, settings |
+
+The 30 minutes are a guess: about 200 words a minute, and pauses.
+
+#### The five chapters
+
+| Chapter | What happens | Who can hear the jar |
+|---|---|---|
+| 1. Mud | The well gives mud. The first jar breaks by accident, and the **well digger** of long ago speaks: "If you can hear me, the water is gone again" | The heroine and the smith. No choice yet |
+| 2. The promise | The jar of the first **beekeeper**: honey for water, one full jar every winter | The beekeeper, or grandmother |
+| 3. A child's secret | The jar of a **child** that rode on a badger's back | The child of today, or the baker, who thinks it is all nonsense |
+| 4. Something at the window | The badger comes at night. One jar has claw marks, and inside is **a badger's voice** | The badger, the whole village, or nobody but her |
+| 5. The bottom | The stone, the water and the truth | Everybody who has heard enough comes down to help, or does not |
+
+#### Three endings
+
+| Ending | When | What happens |
+|---|---|---|
+| Honey for water | Enough villagers heard for themselves, and the badger heard its jar | The promise is made again. The badger complains about the quality of the honey |
+| A good secret | She kept it mostly to herself | The water comes back. She leaves honey at the burrow every winter and tells nobody |
+| Deep water | The badger was left out | She finds another way around the stone, alone and with less water. The badger leaves for good, and the village never learns what it owed |
+
+**The last jar is hers.** At the end she speaks into an empty jar for whoever digs here next. The player chooses its three sentences, and the voice says them. No recording could do that so simply, because the game puts the message together. After the credits, a new game begins with that jar in the wall.
+
+**Not in this game:** fights, puzzles, points, a map to walk around, romance, typed text, translations, hidden timers, and real recorded voices.
+
+**Is it our own?** Old voices in pots are an old idea in stories. The well that badgers dug, the jars that speak once and the choice of who may listen were put together for this game. A web search for these together found nothing like it.
+
+**It has to fit the other games.** In Deep Sett the well gives mud and the bees vanish "down a hole", because something below is very hungry. This story explains why. Step 73 checks it against how Turned Earth and Call a Spade really end.
+
+### The voices
+
+This is the riskiest part, so it comes first in the steps. The story comes before the pictures, because it is cheap to change while the figures are plain.
+
+#### What csb's voice editor already is
+
+It was read for this plan, and nothing in it was changed. Version 0.1.3 is early, but it is much more than a sketch:
+
+- **Two kinds of voice.** *Murmuring* ("babble") makes one short sound for each letter, with no words to understand. *Speaking* ("formant") turns text into speech sounds and says real words.
+- **An editor** with sliders, undo, hand-written pronunciations, and an export as `voices.json`.
+- **Parts that fit the engine:** plain C# without outside packages, .NET 11, Apache 2.0, the same samples every time, and no garbage for a normal line.
+- **It grew out of Dungine,** csb's older engine.
+
+**So the engine should use it,** in the way it already uses the Soundtrack Editor: csb makes voices in the editor, the game loads its file, and the engine has the same code, brought over and compared sample by sample. It is csb's own code, so this is not copying from somebody else.
+
+#### How it sounds, honestly
+
+Claude cannot hear. This is what the code and a measurement say:
+
+- **It sounds like a talking computer of the 1980s.** It never sounds like a person or an actor. No small change will alter that.
+- **Alone, without the text, only part of it can be understood.** A speech recognizer got 66 of 100 words wrong with the editor as it is, about 43 with a real word list, and 35 with some rough changes to the sound. A person probably does better, above all with the words on the screen.
+- **Feelings are the weakest side.** Pitch, speed, breath and volume can change. Real sadness or anger cannot be made with that.
+- **Low, rough and strange voices suit it best.** Warm, ordinary ones suit it least.
+
+**The story is built around that.** A voice from a clay jar that is a hundred years old may sound thin and strange. So may a giant badger. The villagers, who should sound warm, only murmur, as people already know it from other games.
+
+csb has samples and a list of what would help the editor most. Both are in the project's files and not in the repository.
+
+#### How the game uses them
+
+| Rule | Why |
+|---|---|
+| Every word is on the screen, and nothing important is only in a voice | People who cannot hear, or play without sound, miss nothing |
+| The words appear together with the voice | It is easier to understand, and the mouths fit |
+| A click finishes a line at once, and the voice fades out | Nobody waits for a slow voice |
+| Jars have an echo, the burrow has a deeper one | It hides the machine a little, and says where a voice comes from |
+| Music gets quieter while somebody speaks real words | Otherwise it covers the words |
+| A volume for voices, and a choice: words and murmuring, only murmuring, or none | Not everybody will like them |
+| `check` finds each word that no word list knows | So that no word is spoken wrongly without anybody noticing |
+
+**The way out:** if csb does not like the speaking voices after step 71, everybody murmurs. The story, the choices and all other steps stay the same. Only the last jar loses some of its magic.
+
+**Not planned:** voices from a trained AI model. They sound much more human, but they would be large, made by others, and not made by our engine.
+
+### The look: large people in painted places
+
+- **People stand large in front of a place,** from the hips up, in pixel art. Call a Spade draws the villagers and the badger in this size, from the chest up. The heroine is new.
+- **Fluid, as csb likes it.** Everybody breathes, blinks, looks at whoever speaks, and changes from one feeling to the next with movements in between. Hair and clothes follow a moment later. Mouths follow the voice.
+- **Four places:** the village square with the well, inside the well, grandmother's room, and the badger's den. Each has several layers that move against each other a little.
+- **The well grows.** It is one tall picture, and each chapter goes deeper. One sees at once how far the story is.
+- **Light from Turned Earth.** The camera is flat, so the lamps of step 60b work here: her lantern in the well, the fire, the moon. Color moods make morning, evening and night out of one picture.
+- **Jars are opened by hand:** pull off the wax with the mouse, or hold a button. The dragging comes from Call a Spade.
+
+### What is in the data files of the visual novel
+
+| File | What it says |
+|---|---|
+| `story/` | One file for each scene: who says what, with which feeling, who comes and goes, choices, and where it goes on |
+| `voices/voices.json` | The export of csb's voice editor, without a change |
+| `cast.json` | For each person the pictures, the voice, the color of the name and where they stand |
+| `places.json` | Layers, lamps, moods and sounds of each place |
+| `reading.json` | How fast words appear, how long the automatic reading waits, how the text box looks |
+| `menus.json`, `music.json`, `sounds` | As in the other games |
+
+**A scene is a conversation of Deep Sett with more in it.** The engine's conversations already have parts, choices, facts and a check for dead ends. New are a feeling and a voice for each line, and a short list of stage directions: enter, leave, look at, change place, wait, play a sound. There is no small programming language in it. What cannot be said that way is C#, as csb decided for all games.
+
+### What the engine gains from the visual novel
+
+| New | Where it is built | Moves into the engine |
+|---|---|---|
+| Voices: murmuring and speaking, from the editor's file | Step 71 | At once, as a library that only games with voices carry |
+| Sounds that are made while the game runs, can be stopped early, and tell how far they are | Step 71 | At once, as they belong to the mixer |
+| An echo for one sound, and music that gets quieter for voices | Step 71 | At once |
+| Large figures with layers, feelings, blinking and mouths | Steps 72 and 74, in the game | Step 77 |
+| Scenes with stage directions | Step 72, in the game | Step 77 |
+| Reading on by itself, skipping what was read, looking back | Step 72, in the game | Step 77 |
+| Trying every way through a story, for tests | Step 72 | Step 77 |
+| Choosing answers with the mouse | Step 72, in the engine's conversations | At once |
+| The story, the jars, the endings | In the game | Stays |
+
+**By agreeing to this plan, csb agrees that later games will use the parts marked "Step 77".**
+
+**Deep Sett, Turned Earth and Call a Spade could get murmuring voices afterward** with little work. That would suit the time for polishing. It is not in these steps.
+
+### The music for the visual novel
+
+One song from the Soundtrack Editor, needed before step 76: calm and curious for the village, dark and close for the well, one state for the badger, and stingers for a broken seal and for the water. While a jar speaks, the music almost stops. csb or Claude can write it. Until then a song that the repository already has plays.
+
+### csb's part in the visual novel
+
+- **Working on the voice editor,** as csb already plans. Before step 71: say which version the engine should take.
+- Saying when the building starts.
+- After step 71: listening. **This is the most important moment.** Do the speaking voices stay?
+- After step 73: reading and changing the story, before anything is drawn.
+- After steps 74 and 75: judging the people and the places.
+
+### Ideas from other projects for the visual novel
+
+Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once they are used. Nobody has studied their code for this plan.
+
+| Source | License | What to look for |
+|---|---|---|
+| csb's voice editor, `SHVLCHCK_VSYNTHEDTR` | Apache 2.0, csb's own | The voices and their file format. This code is brought over |
+| `Sound\Duack` | MIT | How music gets quieter for a voice and comes back |
+| `Engine\godot` (`scene\animation`) | MIT | How it blends from one movement into another |
+
+Ren'Py is the best-known tool for visual novels. It is not in csb's reference folder, and its code is not needed. That a player can go back, skip and look back is usual in such games.
+
+### Risks of the visual novel
+
+| Risk | What we do about it |
+|---|---|
+| csb does not like the voices | csb can hear samples today, and all voices of the cast after step 71. The way out is murmuring for everybody |
+| Real words cannot be understood | They are always on the screen. The word list and the check find wrong words |
+| The voices get tiring | Only jars and the badger speak words, about five minutes of the thirty. Everything can be turned down or off |
+| The voice editor changes while the engine uses it | The engine takes one version that csb names. A tool compares both again after each later change, as with the Soundtrack Editor |
+| The story is boring or clumsy | It is written and playable in step 73 with plain figures. Changing a line costs nothing then |
+| Choices seem to mean nothing | Whoever heard a jar talks differently from then on, and this is shown soon after each choice |
+| A way through the story gets stuck, or an ending cannot be reached | A program tries every way in every test |
+| It is only clicking | Short lines, a choice every three minutes, jars that are opened by hand, and people who move |
+| It contradicts the earlier games | Step 73 reads their conversations first |
+| It grows too large | Four places, seven people, three endings, nothing from "Not in this game". Opening jars by hand is the first thing to go |
+
+### After the visual novel
+
+csb wants time for polishing or a sequel then. Murmuring voices for the older games would fit the polishing. Not planned here: a second story, translations, and typed names that a voice says aloud, although only made voices could do that.
+
+csb says with which version number step 71 begins.
 
 ***
 
@@ -3488,8 +3734,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [55. Dig and hide](#step-55-dig-and-hide) | Done | Ditches, heaps, specials, hidden areas | Opus 5.6 | high | |
 | [56. Teach the computer to play](#step-56-teach-the-computer-to-play) | Done | A battle against the computer | Opus 5.6 | high | boardgame.io, Nez |
 | [57. Play thousands of battles](#step-57-play-thousands-of-battles) | Done | A table that says how fair the battles are | Opus 5.6 | high | boardgame.io |
-| [58. Bring in the badger](#step-58-bring-in-the-badger) | Next | A battle against the badger, in plain shapes | Opus 5.6 | high | |
-| [59. Build the three battles](#step-59-build-the-three-battles) | Waiting | Three battles to win, still in plain shapes | Sonnet 5.6 | medium | |
+| [58. Bring in the badger](#step-58-bring-in-the-badger) | Done | A battle against the badger, in plain shapes | Opus 5.6 | high | |
+| [59. Build the three battles](#step-59-build-the-three-battles) | Next | Three battles to win, still in plain shapes | Sonnet 5.6 | medium | |
 | [60. Draw the battles](#step-60-draw-the-battles) | Waiting | Villagers, raiders and the badger in pixel art | Opus 5.6 | medium | |
 | [60b. Light the night](#step-60b-light-the-night) | Waiting | The mill by night with lanterns, and a mood for each battle | Opus 5.6 | high | Nez, three.js, godot |
 | [60c. Share the particles](#step-60c-share-the-particles) | Waiting | Flying earth, dust, fireflies, and a badger that shakes the ground | Opus 5.6 | medium | Monogame-Extended, Nez |
@@ -3503,6 +3749,13 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [68. Draw the table and the guests](#step-68-draw-the-table-and-the-guests) | Waiting | The finished look | Opus 5.6 | medium | |
 | [69. Add the story, menus, sounds and music](#step-69-add-the-story-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
 | [70. Move shared code into the engine and release](#step-70-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that drags things | Opus 5.6 | high | godot |
+| [71. Give the engine voices](#step-71-give-the-engine-voices) | Waiting | A small program in which the whole cast speaks. csb judges the voices | Opus 5.6 | high | csb's voice editor, Duack |
+| [72. Set the stage](#step-72-set-the-stage) | Waiting | One scene with plain figures, voices, choices and looking back | Opus 5.6 | high | |
+| [73. Write the story](#step-73-write-the-story) | Waiting | The whole story from beginning to end, still plain | Opus 5.6 | medium | |
+| [74. Bring the people to life](#step-74-bring-the-people-to-life) | Waiting | Seven large, moving people with feelings and mouths | Opus 5.6 | high | godot |
+| [75. Paint the places and open the jars](#step-75-paint-the-places-and-open-the-jars) | Waiting | The finished look | Opus 5.6 | medium | |
+| [76. Add menus, sounds and music](#step-76-add-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
+| [77. Move shared code into the engine and release](#step-77-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that tells a story | Opus 5.6 | high | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -4935,6 +5188,8 @@ Then add the den to the measuring program and play about 100 battles once, as a 
 Done when csb can fight it on Windows from a development key. In your report, say how the quick look ended, how often it was stuck in a won battle, and what a new player will not understand. Ask csb whether it is a worthy enemy.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to fight it. `dotnet run --project games/TurnedEarth/src` starts the game, and F8 begins the battle against the badger. [What step 58 settled](#what-step-58-settled) has the rules that were missing, the quick look and what a new player will not understand.
+
 ### Step 59: Build the three battles
 
 **Model:** `claude-sonnet-5-6`, because all rules exist by then, and it built the levels of Spadework well · **Effort:** medium, because goals and last rounds are new rules, but nothing has to be balanced
@@ -4944,9 +5199,9 @@ Do step 59 of the SHVLCHCK game engine: build the three battles of the strategy 
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 57 settled", "What step 58 settled" and "Rules for every step". The game is games/TurnedEarth, with its measuring program in games/TurnedEarth/balance.
 
-Build the orchard, the mill and the burrow of "The three battles" on easy, normal and hard, still in plain shapes, with their goals, holes, last rounds and what is hidden. The orchard introduces one thing at a time: going, striking, digging, and what the raiders can reach. Each map has at least two good ways to win, soft ground in interesting places, and something for everybody to do. The badger's mound shows itself at the end of the orchard, it has dug the holes at the mill, and it waits in its den in the burrow, where every place it can charge or burst up from has ground that can be dug. Goals and rounds left are always visible. Everything is in the files of the battles. battles/test-night.json shows how a file names holes and says who comes out of them in which round. Until now battles.json names only the first battle, and a side loses only when nobody of it is left. BattleJudge knows only the way to somebody to strike, so a battle with another goal needs a question for it. The level is chosen in the pause menu since step 56, starts as planning.json says, and changes only how much the computer compares.
+Build the orchard, the mill and the burrow of "The three battles" on easy, normal and hard, still in plain shapes, with their goals, holes, last rounds and what is hidden. The orchard introduces one thing at a time: going, striking, digging, and what the raiders can reach. Each map has at least two good ways to win, soft ground in interesting places, and something for everybody to do. The badger's mound shows itself at the end of the orchard, it has dug the holes at the mill, and it waits in its den in the burrow. battles/test-den.json shows how a map with the badger looks, and badger.json has its numbers. Whoever it calls comes out of the holes of the map. It announces only what a ditch can stop, so its den needs enough ground that can be dug, or it stands still. In the wide test den the careful player won 49 of 50 battles and it hardly hit anybody, so the danger in the burrow has to come from narrow ways, darkness and its raiders. Let the burrow take the place of the test den in battles.json ("badger", for the key F8) and in fairness.json, where MeasuringPlan asks its own questions about a battle with the badger. Goals and rounds left are always visible. Everything is in the files of the battles. A battle in which the heroine is out is lost, which is not built yet. battles/test-night.json shows how a file names holes and says who comes out of them in which round. Until now battles.json names only the first battle, and a side loses only when nobody of it is left. BattleJudge knows only the way to somebody to strike, so a battle with another goal needs a question for it. The level is chosen in the pause menu since step 56, starts as planning.json says, and changes only how much the computer compares.
 
-check or tests find a map without a way to the goal, a piece in a wall, a hole that cannot be filled, and a place of the badger without ground that can be dug. Tests also show that each goal and the last round work, and that every battle ends. Then play about 50 battles of each map on normal with the careful test player, once, as a quick look. Change a map, raiders or rounds only if a battle is nearly always won or nearly always lost. One more boar or toad costs the villagers about 25 to 50 of 100 victories, and one more rat about 10, so three villagers cannot stand against six to ten raiders at once. Do not balance further, as "Rules for every step" says. Look at one battle of each map as pictures, and look for a side that waits, repeats itself or does something pointless.
+check or tests find a map without a way to the goal, a piece in a wall, a hole that cannot be filled, and a place of the badger without ground that can be dug. Tests also show that each goal and the last round work, and that every battle ends. The random situations of BadgerFightTests then use the burrow too. Then play about 50 battles of each map on normal with the careful test player, once, as a quick look. Change a map, raiders or rounds only if a battle is nearly always won or nearly always lost. One more boar or toad costs the villagers about 25 to 50 of 100 victories, and one more rat about 10, so three villagers cannot stand against six to ten raiders at once. Do not balance further, as "Rules for every step" says. Look at one battle of each map as pictures, and look for a side that waits, repeats itself or does something pointless.
 
 Done when csb can play all three battles on Windows. In your report, show the three maps, how the quick look ended, and how to move a raider. Ask csb to play on normal, and ask how many minutes each battle took and where it was too easy, too hard or boring.
 ```
@@ -4962,7 +5217,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 No game may depend on another one. So move what both games need out of Deep Sett: the program that draws figures and landscapes into tools/Shvlchck.PixelArt, which already has what the art of Deep Sett and of Spadework share, and GroundLayout, which puts ground together from quarters so that its edges fit, into the engine's 2D parts. Every picture of Deep Sett stays byte for byte the same, and it plays as before. Copy the text files that describe figures and landscapes, because each game may change its own.
 
-Draw for Turned Earth: the heroine, the smith, the beekeeper, the baker and the grandmother standing, walking, striking, doing their special, being hit and going home. Four sides are enough, because nobody walks diagonally. Use the rats, boars, toads and the badger of Deep Sett, with its mound and its stink cloud, and draw what the badger is missing: showing that it is about to charge, being stuck and climbing out. It is 2 tiles long and 1.25 wide in Deep Sett, so its picture must make clear which four tiles it covers. Draw an orchard, a mill and the burrow, with ditches, heaps and holes that fit into every ground. Movements are fluid, and never make the player wait: a click during one finishes it, as FigurePlaces does already. In the turn of the computer, WatchedTurn waits until everybody has arrived and then for the times in watching.json, so a movement must be over by then, and whoever is in the dark is never drawn. Add the marked tiles, the arrow of a way, hearts, the preview of a blow, the danger, whoever is dazed, stuck or slowed, who comes out of a hole next, what the badger has announced, and the darkness of hidden areas, clear on every ground and also for people who see red and green alike. Rules and recordings do not change. Steps 60b and 60c add light, glow, color moods, dust and flying earth. So draw all places, people and things as they look by day in white light, also the mill and the burrow, and put no night, lamplight or dust into the pictures. Draw lanterns and windows so that the part that will shine is a picture or a region of its own. Marked tiles and the arrow lie on the ground below the people, as pictures of their own that can stay bright at night. Put hearts and previews on layers above everything in the world. Give areas seen before and hidden areas a look that cannot be mistaken for night, such as gray and a pattern.
+Draw for Turned Earth: the heroine, the smith, the beekeeper, the baker and the grandmother standing, walking, striking, doing their special, being hit and going home. Four sides are enough, because nobody walks diagonally. Use the rats, boars, toads and the badger of Deep Sett, with its mound and its stink cloud, and draw what the badger is missing: showing that it is about to charge, being stuck and climbing out. BattlePicture draws its announced tiles, the mound and the cloud as plain shapes since step 58, FigurePlaces moves it, and PieceState says whether it is stuck or below the ground. People can stand on the mound, so they must stay easy to see there. It is 2 tiles long and 1.25 wide in Deep Sett, so its picture must make clear which four tiles it covers. Draw an orchard, a mill and the burrow, with ditches, heaps and holes that fit into every ground. Movements are fluid, and never make the player wait: a click during one finishes it, as FigurePlaces does already. In the turn of the computer, WatchedTurn waits until everybody has arrived and then for the times in watching.json, so a movement must be over by then, and whoever is in the dark is never drawn. Add the marked tiles, the arrow of a way, hearts, the preview of a blow, the danger, whoever is dazed, stuck or slowed, who comes out of a hole next, what the badger has announced, and the darkness of hidden areas, clear on every ground and also for people who see red and green alike. Rules and recordings do not change. Steps 60b and 60c add light, glow, color moods, dust and flying earth. So draw all places, people and things as they look by day in white light, also the mill and the burrow, and put no night, lamplight or dust into the pictures. Draw lanterns and windows so that the part that will shine is a picture or a region of its own. Marked tiles and the arrow lie on the ground below the people, as pictures of their own that can stay bright at night. Put hearts and previews on layers above everything in the world. Give areas seen before and hidden areas a look that cannot be mistaken for night, such as gray and a pattern.
 
 Done when all three battles are completely drawn on Windows. The mill and the burrow still look as by day, and step 60b changes that. In your report, show enlarged pictures and one screen of each battle, say what looks poor, and ask csb to judge.
 ```
@@ -5016,9 +5271,9 @@ Do step 61 of the SHVLCHCK game engine: story, menus, sounds and finishing touch
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The strategy game", "What step 59 settled", "What step 60b settled", "What step 60c settled", "Menus", "Sound and text" and "Rules for every step". The game is games/TurnedEarth.
 
-Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle that a ditch stops it, for somebody who never played Deep Sett. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the battle. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. The pause menu changes the level since step 56, but the game forgets it when it closes, so save it. Add "calm effects" to the settings, which uses the switch of steps 60b and 60c. Sounds of digging, the charge and bursting up begin together with what is seen. Show the first use of each rule in the first battle in one short sentence.
+Tell the story with the engine's conversations: a few plain, warm and short lines before and after each battle, hints from the child, why the badger is back, and a closing scene after it is driven off. Explain in the last battle, for somebody who never played Deep Sett, that a ditch stops it, that no blow counts before that, that a ditch has to be dug after it has announced something, and that it climbs out after only one turn of the villagers. Everything can be skipped. The conversations and scrolling lists of the engine cannot be used with the mouse yet, and this game is made for the mouse first, so add that to the engine for every game, without changing Deep Sett. The game has a pause menu with "begin this battle again", full screen, licenses and results since step 54, and starts in the middle of the battle. Build a title, new game, continue, choice of difficulty and of a battle that was already won, pause with "begin this battle again", settings, licenses, won and lost, with Shvlchck.Menus. The pause menu changes the level since step 56, but the game forgets it when it closes, so save it. Add "calm effects" to the settings, which uses the switch of steps 60b and 60c. Sounds of digging, the charge and bursting up begin together with what is seen. Show the first use of each rule in the first battle in one short sentence.
 
-Save by itself which battles are won, and the whole battle at the start of each round, with a format number, so that somebody can quit and continue exactly there. Shvlchck.SavedGames holds facts, whole numbers and tiles, which is enough for the battles that are won. The battle itself needs a file of its own in PlayerFiles, also with the ditches and heaps, the closed holes, what each side remembers, the SideNotes of the computer, and the state of the random numbers. A damaged file never stops the game. Make sounds with the "sounds" command for choosing, steps, each strike and special, digging, a dazed boar, being out, the badger's announcement, charge, bursting up, being stuck and its cloud, a new round, won and lost.
+Save by itself which battles are won, and the whole battle at the start of each round, with a format number, so that somebody can quit and continue exactly there. Shvlchck.SavedGames holds facts, whole numbers and tiles, which is enough for the battles that are won. The battle itself needs a file of its own in PlayerFiles, also with the ditches and heaps, the closed holes, everything about the badger (what it has announced, its last deed, its cloud, how long it is stuck and whom it has called), what each side remembers, the SideNotes of the computer, and the state of the random numbers. A damaged file never stops the game. Make sounds with the "sounds" command for choosing, steps, each strike and special, digging, a dazed boar, being out, the badger's announcement, charge, bursting up, being stuck and its cloud, a new round, won and lost.
 
 Tests continue a battle from every round and get the same end as without stopping. An automatic player goes from the title to the closing scene.
 
@@ -5187,6 +5442,152 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there, also for guessing what is hidden in the search of step 65.
 
 Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
+
+Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
+```
+
+### Step 71: Give the engine voices
+
+**Model:** `claude-opus-5-6`, because the mixer gets a new kind of sound, and somebody has to judge what the measurements of the voices mean · **Effort:** high, because a mistake in the mixer can be heard in every game
+
+```text
+Do step 71 of the SHVLCHCK game engine: voices that are made while the game runs, from the file of csb's voice editor.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The voices", "Sound and text", "What step 21 settled", "What step 22 settled", "What step 70 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Sound\Duack (src\Duack\DuckMixer.cs, for music that gets quieter for a voice).
+
+The voice editor is in D:\Repositories\SHVLCHCK\SHVLCHCK_VSYNTHEDTR. It is read-only for you. To build or run any of it, work on a copy outside both repositories. It is csb's own code under Apache 2.0, and csb wants its synthesizers in the engine. Use the version that csb named, and write down which one. Read README.md, docs/man/05-game-integration.md, and src/SHVLCHCK.Voice.Core and src/SHVLCHCK.Voice.Synth. First compare the plan with what the editor and the engine can do now, and correct the plan where something turned out differently.
+
+Build a library Shvlchck.Voices that only games with voices carry. It loads voices.json exactly as the editor writes it, refuses a version that it does not know, and speaks a line as murmuring or as words. Its samples are equal to the editor's. A tool makes the references again with a copy of the editor, as tools/Shvlchck.SongReferences does for songs. If the editor uses a pronunciation dictionary, keep its license with the exported game. It tells when each word begins and how open the mouth is, so that text and pictures can follow. If the editor cannot do this yet, add it in the engine and say so in the report, so that csb can take it over.
+
+Add to the engine's mixer what is missing: a sound that is made while the game runs, that can be stopped early with a short fade, and that says how far it is; an echo for one sound, with a few numbers for its size and strength; music that gets quieter while a voice speaks and comes back softly; and a volume for voices in the player's settings beside those for sounds and music. Making a line never makes the picture wait and makes no garbage. Without a sound device or a window, a line takes exactly as long as with one. No other game may sound different: compare what the mixer gives for their recorded runs, sample for sample.
+
+The check command finds mistakes in voices.json. It also lists words that would be spoken by spelling rules alone, as a warning and not as an error.
+
+Then make a small program, games/Voices, with the usual folders. It shows the cast of the plan and at least five lines for each. csb can choose a person and a line with the mouse or keys, switch between words, murmuring and none, change pitch, speed and echo, and read voices.json again with a key.
+
+Done when csb can listen on Windows. In your report, give the command and say what csb should listen for: can the words be understood while reading along, and without? Which voices are nice, and which are tiring? Ask csb the one question that everything depends on: do the jars and the badger speak real words, or does everybody murmur?
+```
+
+### Step 72: Set the stage
+
+**Model:** `claude-opus-5-6`, because the format of a scene and the way of reading are used by all later steps and later games · **Effort:** high, because going back, skipping and saving in the middle of a scene easily disagree with each other
+
+```text
+Do step 72 of the SHVLCHCK game engine: start the visual novel with one scene that can be played.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 40 settled", "What step 46 settled", "What step 71 settled", "Menus" and "Rules for every step".
+
+Create the game games/WellSpoken with the "new" command, with the title "Well, Spoken", with the comma, which csb chose. The folder and code names have no comma. Use Shvlchck.Conversations for parts, choices, facts and the check for dead ends. Compare two ways and choose one, with the reason in the design document: more fields for each line in the engine's conversations, or a scene format of the game that uses them. Old conversations of other games stay valid without a change.
+
+A line has a speaker, a text, a feeling, and a voice if it is not the speaker's usual one. Between lines there can be stage directions from a short, fixed list: enter, leave, look at, change place, wait, play a sound. Nothing in the files calculates. Anything cleverer is C# that sets a fact. Which people hear a jar is an ordinary choice that sets facts.
+
+Show plain figures in front of plain places: a colored shape for each person with a simple face and a mouth that follows the voice. Text appears together with the voice, word by word. One button finishes the line, and the next press goes on. A finished line fades its voice out. Add reading on by itself, skipping lines that this player has already read, a page with everything said so far that can play a voice again, and going back to the last choice. All work with mouse, keyboard and gamepad, and answers can be chosen with the mouse, which the engine's conversations learn in this step.
+
+Save by itself at every line, with Shvlchck.SavedGames, and continue at exactly the same line with the same people on the stage. If saved games cannot hold the name of a scene, extend them so that all older saved games still open. When a scene has changed since the save, continue at its last part that still exists, and never crash.
+
+Write a reader for tests that tries every way through all scenes without a window, much faster than a person. It fails when a way gets stuck, an ending or a line cannot be reached, a text does not fit its box, or a person speaks who is not there. It must stay fast for a story of 8,000 words: remember situations that were already tried.
+
+Write one short scene of about two minutes for trying all this: the smith and the heroine at the well, and the first jar.
+
+Tests go back, skip, save and continue at every line of that scene, and get the same end each time. How it reads does not depend on how fast the computer is.
+
+Done when csb can play the scene on Windows. In your report, give the command, show a picture, and ask csb whether the text comes at a good speed together with the voices.
+```
+
+### Step 73: Write the story
+
+**Model:** `claude-opus-5-6`, because the writing is the game, and everything has to agree with three earlier games · **Effort:** medium, because the technology exists and a program finds the dead ends
+
+```text
+Do step 73 of the SHVLCHCK game engine: the whole story of the visual novel, with plain figures.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The five chapters" and "Three endings", "What step 72 settled" and "Rules for every step". The game is games/WellSpoken. Read all conversations of games/DeepSett, games/TurnedEarth and games/CallASpade first, for what happened, how each person talks, and how the badger was left. Correct the plan where the story does not fit to them.
+
+Write the five chapters, about 4,500 words for one time through and about 7,500 in all. Every jar speaks once. For the second, third and fourth, the player chooses who stands beside her, and everybody who heard it knows it from then on and talks differently. Everybody else has only her word, and may doubt it. Show within the next few minutes that a choice mattered. The three endings follow from who knows what, by rules that are easy to say, in C# and in one place. At the end, the player puts together her own message for the last jar from three choices, and her voice speaks it. A new game after an ending begins with that jar.
+
+How it is written: short lines that fit into the box, ordinary words, warm and a little dry. People do not explain what both already know. No line says a feeling that a face can show. Each person can be recognized without the name. The badger is proud, easily offended and funny without knowing it, and never becomes cute. Jars talk like somebody who has only one jar and has to choose the words. A choice comes about every three minutes and never has a trick answer.
+
+Every word that is spoken aloud gets a pronunciation from the word list or by hand, and the check shows no warning. Choose words for the jars and the badger that the voices say well, and try difficult lines in games/Voices.
+
+The reader for tests goes through every way. Put a table into the design document: how many words and minutes each way has, and which choices lead to which ending. No ending may need a guide to be found, and none may be the result of one single choice.
+
+Done when csb can play the whole story on Windows with plain figures. Put the whole text into one file that csb can read without playing, with the choices marked. In your report, ask csb which lines sound wrong, which part was too long, and whether the endings feel fair. Say that this is the best moment to change the story.
+```
+
+### Step 74: Bring the people to life
+
+**Model:** `claude-opus-5-6`, because the people are the picture of this game and are drawn by code, larger than ever · **Effort:** high, because csb wants very fluid movement, and feelings, looks, mouths and breathing have to work together at any moment
+
+```text
+Do step 74 of the SHVLCHCK game engine: the large people of the visual novel.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "Pixel art", "What step 26 settled", "What step 68 settled", "What step 73 settled" and "Rules for every step". The game is games/WellSpoken. tools/Shvlchck.PixelArt draws figures. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\animation, for blending from one movement into another).
+
+Draw the heroine, grandmother, the smith, the beekeeper, the baker, the child and the giant honey badger from the hips up. Begin with how the card game draws the villagers and the badger, and share its programs where that makes sense. The heroine must clearly be the woman of Spadework and Deep Sett, and docs/dev/platformer/hero-reference.png is the reference for her. First finish the heroine alone with every movement, look at her closely, and only then draw the others.
+
+Everybody breathes, blinks at uneven times, looks at whoever speaks, and shifts their weight now and then. Each has the feelings that the story uses, and goes from one to another through pictures in between, never with a jump, also when the next change comes too early. Hair, clothes, ears and fur follow a moment later. Mouths follow the voice, with at least four shapes, and close in pauses. Whoever only murmurs moves the mouth in the same way. People walk in and out and make room for each other. Whoever listens is a little darker than whoever speaks.
+
+Everything is made of parts that move by whole pixels, so that the pixel art stays sharp. How much and how fast is in data files, and a key reads them again. Keep every picture sheet below 8192 pixels on each side (the badger of Deep Sett is already close to that), and write down how much graphics memory they take. The setting for calm movements also applies here.
+
+A development page shows every person with every feeling and lets them change at any moment. Tests check that no change skips a picture, that mouths are closed when nobody speaks, that nothing about the story depends on the pictures, that drawing makes no garbage, and that no picture of another game changes.
+
+Done when the whole story can be played with the real people on Windows. In your report, attach a short animated picture of the heroine and of the badger, say what looks poor, and ask csb to judge.
+```
+
+### Step 75: Paint the places and open the jars
+
+**Model:** `claude-opus-5-6`, because light, layers and four new places have to become one picture with the people · **Effort:** medium, because lamps, moods and particles exist since Turned Earth
+
+```text
+Do step 75 of the SHVLCHCK game engine: the places of the visual novel, and opening the jars.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "What step 60b settled", "What step 60c settled", "What step 70 settled", "What step 74 settled" and "Rules for every step". The game is games/WellSpoken.
+
+Draw four places in pixel art, each with several layers that move against each other a little: the village square with the well, the inside of the well, grandmother's room, and the badger's den. The village and the den belong to those of Deep Sett, and the room to that of Call a Spade. The well is one tall picture. Each chapter goes deeper, with older stones, roots, the places of the jars, and claw marks that somebody notices only in chapter 4. The view travels down at the start of each chapter.
+
+Use the engine's lamps, glow, color moods and particles: her lantern in the well, the fire, the moon in the window, dust, drops, and the water at the end. Morning, evening and night come from moods and not from new pictures. People are lit like their place, and texts are never darkened.
+
+Draw the four jars and hers, each different in shape and age. A jar is opened by hand: pull off the wax with the mouse, using the engine's drag and drop, or hold a button. Nobody can fail at it. While a jar speaks, the light gets narrower, a faint glow in the jar follows the voice, and the echo fits its size. Afterward the jar is dark and stays so.
+
+Everything can be read in every window shape, and by people who see red and green alike. The calm setting applies.
+
+Done when the whole story looks finished on Windows. In your report, show each place in each light and the opening of a jar, say what looks poor, and ask csb to judge.
+```
+
+### Step 76: Add menus, sounds and music
+
+**Model:** `claude-sonnet-5-6`, because menus, sounds and music follow the examples of finished games · **Effort:** medium, because voices, music and sounds have to leave room for each other
+
+```text
+Do step 76 of the SHVLCHCK game engine: menus, sounds and music for the visual novel.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "Menus", "Sound and text", "What step 45 settled", "What step 71 settled", "What step 75 settled" and "Rules for every step". The game is games/WellSpoken.
+
+Build with Shvlchck.Menus: a title with the well, new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. The first start shows the settings for voices and text once, with an example that can be heard. The menus had no settings of a game's own after step 17, so look at what exists now, and extend it in the engine if needed.
+
+Make sounds with the "sounds" command: steps on grass, stone and mud, the rope, the shovel, drops, wax that breaks, clay, the fire, wind, paws at the window, water that comes back. Each place has a quiet sound that goes on. Nothing covers a voice.
+
+Play the song that comes with this step, with a state for each part that the plan names and stingers for a broken seal and the water. While a jar speaks, the music almost stops. A data file says which state is which. If there is no song, use a copy of one that the repository already has, and say so.
+
+An automatic player goes from the title to each of the three endings. Tests show which states, stingers and sounds a recorded story asks for, and that large text fits everywhere.
+
+Done when csb can start, play, quit, continue and finish on Windows. In your report, tell csb what to listen for, above all whether the voices, the music and the sounds leave room for each other.
+```
+
+### Step 77: Move shared code into the engine and release
+
+**Model:** `claude-opus-5-6`, because public names stay for every later game, and people on a stage should fit games that are nothing like this one · **Effort:** high, because it touches the engine, the game and the guide at once
+
+```text
+Do step 77 of the SHVLCHCK game engine: move what other games can use into the engine, and release the visual novel.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 46 settled", "Exporting a game" and "Rules for every step". The finished game is games/WellSpoken.
+
+csb agreed that later games will use these, so they move now: scenes with stage directions, reading on by itself, skipping, looking back and going back to the last choice, large figures with feelings, blinking and mouths, and the reader that tries every way through a story. The story, the jars, the endings and the pictures stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Voices must also work without scenes, and scenes without voices. Try both on a tiny second example in the tests, such as two people who talk in a game seen from above.
+
+Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there: a voice, a scene, a person with two feelings. Look at how Deep Sett, Turned Earth and Call a Spade could get murmuring voices, and write down what it would take, but do not change them.
+
+Show that the visual novel tells the same story as before in every way through it, and that every other game's pictures, sounds and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that all licenses are in the export, also that of a pronunciation dictionary, add it to games/README.md, and export it for Windows.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
 ```

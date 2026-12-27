@@ -62,7 +62,7 @@ dotnet run --project games/TurnedEarth/balance -- pictures orchard-careful 12
 
 None of them knows more than a person would. They get what their side sees and remembers, and a test changes hidden things to prove it. Everybody begins up to two steps away from their tile on the map, so that no two battles are the same.
 
-There are two maps. On the **orchard**, three villagers have 15 rounds to drive off three boars. On the **mirrored map**, both sides have the same people, and everything is in the same place after half a turn. It shows whether the rules themselves are fair.
+The questions below are about two maps. On the **orchard**, three villagers have 15 rounds to drive off three boars. On the **mirrored map**, both sides have the same people, and everything is in the same place after half a turn. It shows whether the rules themselves are fair.
 
 ## The targets
 
@@ -89,6 +89,16 @@ The last quick check, on 2026-12-27, with 100 battles for each question. The num
 Turned Earth is a test for the engine, so it does not have to be balanced any better. With 100 battles a result can be wrong by about 10 of 100.
 
 "Sure to be between" means: if all possible battles were played, the result would be between these two numbers in 95 of 100 such measurements. "Close" means that more battles could still change the answer.
+
+## The badger
+
+The battle against [the giant honey badger](manual.md#the-giant-honey-badger) has only four questions, because it is a test map: whether it can be beaten, whether it gets stuck, whether digging is needed, and whether every battle ends.
+
+```sh
+dotnet run --project games/TurnedEarth/balance -- --only den --battles 50
+```
+
+The quick look on 2026-12-27 took a few seconds. Careful won 49 of 50 battles, after 7.7 rounds on average, and the badger was stuck 2.4 times in a won battle. Without digging, nobody won. In the lost battle two rats drove the heroine off, and the 18 rounds ran out.
 
 ## Change something
 

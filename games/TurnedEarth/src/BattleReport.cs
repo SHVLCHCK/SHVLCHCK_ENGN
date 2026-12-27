@@ -31,6 +31,7 @@ internal static class BattleReport
         state.Add("winner", battle.Winner?.ToString().ToLowerInvariant());
         state.AddList("pieces", Enumerable.Range(0, battle.PieceCount), (group, piece) => AddPiece(group, commander, piece, commands, texts.States));
         state.AddList("holes", battle.Setup.Holes, (group, hole) => AddHole(group, battle, hole));
+        AddBadger(state, battle, texts);
         state.Add("pointsAt", desk.Pointer.Tile?.ToString());
         state.Add("chosen", GetName(battle, commander.Chosen));
         state.Add("usesSpecial", commander.IsUsingSpecial);
@@ -99,6 +100,38 @@ internal static class BattleReport
     private static string ListTargets(Battle battle, BattleCommand[] commands, CommandKind kind)
     {
         return string.Join(", ", commands.Where(command => command.Kind == kind).Select(command => GetName(battle, command.Target)));
+    }
+
+    /// <summary>Tells everything about the badger. A battle without it has nothing of this.</summary>
+    private static void AddBadger(GameState state, Battle battle, HudTexts texts)
+    {
+        int badger = battle.Setup.Badger;
+
+        if (badger == Battle.Nobody)
+        {
+            return;
+        }
+
+        PieceState badgerState = battle.GetPiece(badger);
+        Announcement announced = battle.Announced;
+        GameState group = state.AddGroup("badger");
+        group.Add("announces", announced.Deed);
+        group.Add("announcedTiles", ListTiles(Enumerable.Range(0, announced.TileCount).Select(announced.GetTile)));
+        group.Add("doesItInRound", announced.Round);
+        group.Add("isStuck", badgerState.IsStuck);
+        group.Add("isUnderground", badgerState.IsUnderground);
+        group.Add("stage", battle.GetKind(badger).Badger!.FindStage(badgerState.Hearts) + 1);
+        group.Add("cloudTiles", ListTiles(
+            from index in Enumerable.Range(0, battle.Setup.Map.Columns * battle.Setup.Map.Rows)
+            let tile = new GridPlace(index % battle.Setup.Map.Columns, index / battle.Setup.Map.Columns)
+            where battle.IsInCloud(new GridArea(tile, Size: 1))
+            select tile));
+        group.Add("about", string.Join(", ", StateText.ListAboutBadger(badgerState, announced, texts)));
+    }
+
+    private static string ListTiles(IEnumerable<GridPlace> tiles)
+    {
+        return string.Join(' ', tiles);
     }
 
     private static void AddHole(GameState group, Battle battle, GridPlace hole)

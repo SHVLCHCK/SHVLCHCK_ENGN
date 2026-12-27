@@ -38,8 +38,10 @@ public sealed class RandomBattleTests
                 piece => end.Setup.Pieces[piece].ComesInRound is not null && end.GetPiece(piece).IsHere));
         });
 
-        // Without this, battles in which nothing happens would pass too.
-        Assert.All(doneByKind, count => Assert.True(count > 500, $"Of some kind of command there were only {count}."));
+        // Without this, battles in which nothing happens would pass too. The badger has tests of its own.
+        Assert.All(
+            Enum.GetValues<CommandKind>().Except([CommandKind.CarryOut, CommandKind.AnnounceCharge, CommandKind.DigIn]),
+            kind => Assert.True(doneByKind[(int)kind] > 500, $"Of {kind} there were only {doneByKind[(int)kind]}."));
         Assert.All(stopped, count => Assert.True(count > 100, $"One thing stopped a charge only {count} times."));
         Assert.True(largePieces > 1000 && wonBattles > 500, $"{largePieces} large ones, {wonBattles} won battles.");
         Assert.True(held > 50 && closedHoles > 50 && newcomers > 500, $"{held} pushed into a ditch, {closedHoles} closed holes, {newcomers} newcomers.");
@@ -351,7 +353,7 @@ public sealed class RandomBattleTests
             rules.Do(battle, command);
             Assert.True(battle.IsSameAs(copy), $"In battle {number}, {command} did something else to a copy.");
 
-            AssertIsPossible(battle);
+            RandomBattles.AssertIsPossible(battle);
             AssertDidWhatItSays(before, battle, command, foreseen);
             report(command, foreseen);
         }
@@ -369,50 +371,6 @@ public sealed class RandomBattleTests
             : specials.Length > 0 && random.Next(3) == 0 ? specials[random.Next(specials.Length)]
             : random.Next(3) == 0 ? others[random.Next(others.Length)]
             : commands[random.Next(commands.Count)];
-    }
-
-    /// <summary>Nobody shares a tile or stands in a wall, the battle knows who stands where, and each side knows what it sees.</summary>
-    private static void AssertIsPossible(Battle battle)
-    {
-        BattleMap map = battle.Setup.Map;
-        int[] standing = [.. Enumerable.Repeat(Battle.Nobody, map.Columns * map.Rows)];
-
-        for (int piece = 0; piece < battle.PieceCount; piece++)
-        {
-            PieceState state = battle.GetPiece(piece);
-            Assert.InRange(state.Hearts, 0, battle.GetKind(piece).Hearts);
-            Assert.False(state.IsWaiting && !battle.HasOpenHole(state.Place), $"{piece} waits where there is no hole.");
-
-            if (!state.IsHere)
-            {
-                continue;
-            }
-
-            GridArea area = battle.GetArea(piece);
-
-            for (int index = 0; index < area.TileCount; index++)
-            {
-                GridPlace tile = area.GetTile(index);
-                Assert.False(map.IsClosed(tile), $"{piece} stands in a wall at {tile}.");
-                Assert.True(standing[map.GetIndex(tile)] == Battle.Nobody, $"{piece} shares {tile}.");
-                Assert.True(battle.Sees(battle.GetSide(piece), tile), $"{piece} does not see where they stand.");
-                standing[map.GetIndex(tile)] = piece;
-            }
-        }
-
-        for (int index = 0; index < standing.Length; index++)
-        {
-            GridPlace tile = new(index % map.Columns, index / map.Columns);
-            Assert.Equal(standing[index], battle.FindPieceAt(tile));
-            Assert.InRange(battle.GetEarth(tile), Earth.Ditch, Earth.Heap);
-            Assert.False(map.IsClosed(tile) && battle.GetEarth(tile) != Earth.Level, $"Somebody dug at {tile}, which is closed.");
-
-            foreach (TileMemory memory in (TileMemory[])[battle.GetMemory(Side.Villagers, tile), battle.GetMemory(Side.Raiders, tile)])
-            {
-                Assert.True(memory.IsSeen || battle.Setup.HasHiddenAreas);
-                Assert.True(!memory.IsSeen || (memory.WasSeen && memory.Earth == battle.GetEarth(tile) && memory.IsHoleClosed == battle.IsHoleClosed(index)));
-            }
-        }
     }
 
     private static void AssertDidWhatItSays(Battle before, Battle after, BattleCommand command, in Foreseen foreseen)

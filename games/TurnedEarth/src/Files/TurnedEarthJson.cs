@@ -6,6 +6,7 @@ namespace Shvlchck.Games.TurnedEarth.Files;
 
 /// <summary>The code that .NET generates for reading and writing the data files. Add a line for each new kind of file.</summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(BadgerFile))]
 [JsonSerializable(typeof(BattleFile))]
 [JsonSerializable(typeof(BattlesFile))]
 [JsonSerializable(typeof(CameraFile))]

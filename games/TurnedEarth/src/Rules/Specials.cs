@@ -97,7 +97,9 @@ internal static class Specials
             refusal = CheckFriend(battle, piece, target);
         }
 
+        // Another turn would let the badger change what it has announced.
         return refusal != Refusal.None ? refusal
+            : battle.GetKind(target).Badger is not null ? Refusal.CannotDoThat
             : battle.GetPiece(target).IsDazed ? Refusal.IsDazed
             : !battle.GetPiece(target).IsFinished ? Refusal.TargetIsNotFinished
             : Refusal.None;

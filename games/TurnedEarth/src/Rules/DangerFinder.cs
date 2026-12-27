@@ -33,16 +33,36 @@ internal sealed class DangerFinder
 
         foreach (SeenPiece piece in view.Pieces)
         {
-            if (piece.Side != view.Side && piece.State.IsHere && !piece.State.IsDazed && (onlyPiece == Battle.Nobody || onlyPiece == piece.Number))
+            if (piece.Side == view.Side || (onlyPiece != Battle.Nobody && onlyPiece != piece.Number))
+            {
+                continue;
+            }
+
+            if (piece.Kind.Badger is not null)
+            {
+                MarkAnnounced(view, marks);
+            }
+            else if (piece.State.IsHere && !piece.State.IsDazed)
             {
                 MarkFrom(view, piece, marks);
             }
         }
     }
 
+    /// <summary>Marks what the badger has announced. It never does anything else in its next turn.</summary>
+    private static void MarkAnnounced(SideView view, Span<bool> marks)
+    {
+        Announcement announced = view.Announced;
+
+        for (int index = 0; index < announced.TileCount; index++)
+        {
+            Mark(view, announced.GetTile(index), marks);
+        }
+    }
+
     private static bool CanMakeRoom(SeenPiece piece)
     {
-        return !piece.State.IsDazed && !piece.State.IsHeld;
+        return !piece.State.IsDazed && !piece.State.IsHeld && !piece.State.IsStuck;
     }
 
     /// <summary>Says whether somebody could end their way on an area, because nobody stands there who would stay.</summary>

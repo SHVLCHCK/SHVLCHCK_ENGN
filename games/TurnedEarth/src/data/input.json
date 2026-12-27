@@ -23,6 +23,7 @@
     "read-data-again": ["keyF5"],
     "lead-both-sides": ["keyF6"],
     "show-plans": ["keyF7"],
+    "fight-the-badger": ["keyF8"],
     "pause": ["keyEscape", "keyP", "gamepadStart"],
     "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
     "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],

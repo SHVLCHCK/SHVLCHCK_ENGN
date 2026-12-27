@@ -23,6 +23,7 @@
     "grandmother": { "standing": 220, "heart": 60, "missedTurn": 60, "cautionPercent": 100, "stepToGoal": 8, "friendNear": 60 },
     "rat": { "standing": 160, "heart": 60, "missedTurn": 80, "cautionPercent": 5, "stepToGoal": 30, "friendNear": 25 },
     "boar": { "standing": 260, "heart": 60, "missedTurn": 140, "cautionPercent": 5, "stepToGoal": 30, "friendNear": 10 },
-    "toad": { "standing": 200, "heart": 60, "missedTurn": 80, "cautionPercent": 60, "stepToGoal": 30, "friendNear": 30 }
+    "toad": { "standing": 200, "heart": 60, "missedTurn": 80, "cautionPercent": 60, "stepToGoal": 30, "friendNear": 30 },
+    "badger": { "standing": 800, "heart": 90, "missedTurn": 160, "cautionPercent": 60, "stepToGoal": 0, "friendNear": 0 }
   }
 }

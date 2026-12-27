@@ -52,10 +52,23 @@ internal sealed class BattleTurnGame(Battle start, BattleJudge judge, Habit? hab
             return;
         }
 
+        if (situation.HasToCarryOut)
+        {
+            moves.Add(new PieceAction(null, BattleCommand.CarryOut(situation.Setup.Badger)));
+            return;
+        }
+
         for (int piece = 0; piece < situation.PieceCount; piece++)
         {
             if (BattleRules.CheckPiece(situation, piece) != Refusal.None)
             {
+                continue;
+            }
+
+            if (piece == situation.Setup.Badger)
+            {
+                // What it announces next is chosen by BadgerMind. Nobody imagines it, because nobody can know it.
+                moves.Add(new PieceAction(null, BattleCommand.Finish(piece)));
                 continue;
             }
 
@@ -130,7 +143,7 @@ internal sealed class BattleTurnGame(Battle start, BattleJudge judge, Habit? hab
 
             if (battle.GetSide(other) != battle.GetSide(piece))
             {
-                if (!battle.GetPiece(piece).CameUnseen && CouldReach(kind, area, otherArea))
+                if (!battle.GetPiece(piece).CameUnseen && !Blows.IsShruggedOff(battle, other) && CouldReach(kind, area, otherArea))
                 {
                     moves.Add(PieceAction.From(piece, standsAt, place, BattleCommand.Strike(piece, other)));
                 }
@@ -145,11 +158,66 @@ internal sealed class BattleTurnGame(Battle start, BattleJudge judge, Habit? hab
             }
         }
 
-        // Digging has so many possibilities that imagining it as an answer would leave no time for anything else.
-        if (kind.Special?.Kind == SpecialKind.Dig && !isAnswer && Specials.CheckReady(battle, piece, SpecialKind.Dig) == Refusal.None)
+        if (kind.Special?.Kind != SpecialKind.Dig || Specials.CheckReady(battle, piece, SpecialKind.Dig) != Refusal.None)
+        {
+            return;
+        }
+
+        AddDigsForBadger(battle, piece, standsAt, area, isAnswer, moves);
+
+        // Digging has so many possibilities that imagining all of it as an answer would leave no time for anything else.
+        if (!isAnswer)
         {
             AddDigs(battle, piece, standsAt, area, moves);
         }
+    }
+
+    /// <summary>Lists the ditches that would catch the badger, on the tiles that it has announced.</summary>
+    /// <remarks>
+    /// They are also in an imagined answer, each with only one tile for the earth. So the raiders see which of their plans keep the
+    /// heroine from digging there.
+    /// </remarks>
+    private static void AddDigsForBadger(
+        Battle battle, int piece, GridPlace standsAt, GridArea area, bool isAnswer, List<PieceAction> moves)
+    {
+        if (battle.Announced.Deed == AnnouncedDeed.None || battle.GetSide(piece) == battle.GetSide(battle.Setup.Badger))
+        {
+            return;
+        }
+
+        for (int index = 0; index < area.BesideCount; index++)
+        {
+            GridPlace tile = area.GetBeside(index);
+
+            if (!battle.Announced.Contains(tile) || battle.GetEarth(tile) != Earth.Level || !battle.Setup.Map.GetGround(tile).IsSoft)
+            {
+                continue;
+            }
+
+            for (int otherIndex = 0; otherIndex < area.BesideCount; otherIndex++)
+            {
+                GridPlace other = area.GetBeside(otherIndex);
+
+                if (other == tile || !CouldBeCovered(battle, piece, other))
+                {
+                    continue;
+                }
+
+                moves.Add(PieceAction.From(piece, standsAt, area.Place, BattleCommand.Dig(piece, tile, other)));
+
+                if (isAnswer)
+                {
+                    break;
+                }
+            }
+        }
+    }
+
+    private static bool CouldBeCovered(Battle battle, int digger, GridPlace tile)
+    {
+        return !battle.Setup.Map.IsClosed(tile)
+            && battle.GetEarth(tile) != Earth.Heap
+            && (battle.FindPieceAt(tile) == Battle.Nobody || battle.FindPieceAt(tile) == digger);
     }
 
     /// <summary>Lists what is worth digging: a tile between an enemy and a friend, or a hole to close.</summary>
@@ -199,7 +267,8 @@ internal sealed class BattleTurnGame(Battle start, BattleJudge judge, Habit? hab
     {
         for (int other = 0; other < battle.PieceCount; other++)
         {
-            if (battle.GetSide(other) == battle.GetSide(piece) || !battle.GetPiece(other).IsHere)
+            // The badger comes only where it has announced, and those ditches are listed already.
+            if (battle.GetSide(other) == battle.GetSide(piece) || !battle.GetPiece(other).IsHere || other == battle.Setup.Badger)
             {
                 continue;
             }

@@ -16,5 +16,13 @@ namespace Shvlchck.Games.TurnedEarth.Rules;
 /// </param>
 internal sealed record BattlePiece(string Name, PieceKind Kind, Side Side, GridPlace Start, int? ComesInRound = null)
 {
+    /// <summary>
+    /// The stage of the badger's anger in which it calls them out of their hole, or null when it never does. See <see cref="BadgerKind.Stages"/>.
+    /// </summary>
+    public int? CalledInStage { get; init; }
+
+    /// <summary>True when they are in a hole at first.</summary>
+    public bool ComesLater => ComesInRound is not null || CalledInStage is not null;
+
     public GridArea StartArea => new(Start, Kind.Size);
 }

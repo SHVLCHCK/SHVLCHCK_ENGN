@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/hud.schema.json",
-  "formatVersion": 3,
+  "formatVersion": 4,
   "font": "fonts/plain.json",
   "designWidth": 1280,
   "designHeight": 720,
@@ -99,6 +99,8 @@
       "dazedShort": "dazed",
       "held": "Stuck in the ditch: can only strike",
       "heldShort": "stuck",
+      "stuck": "Stuck in a ditch: every blow counts now",
+      "stuckShort": "stuck",
       "slowed": "{steps} steps fewer",
       "slowedShort": "slow",
       "cameUnseen": "Nobody saw them come: cannot strike",
@@ -110,7 +112,30 @@
       "openHole": "A hole. Raiders come out of it.",
       "closedHole": "A closed hole.",
       "comesNext": "Next round: {name} comes out.",
-      "inDanger": "Somebody can strike here in the next turn."
+      "inDanger": "Somebody can strike here in the next turn.",
+      "badgerCharges": "The badger charges over this tile next. Only a ditch stops it.",
+      "badgerBurstsUp": "The badger bursts up here next. A ditch on one of the four tiles holds it.",
+      "inCloud": "Stink cloud: {hearts} heart less for whoever ends a turn here. Gone after round {round}."
+    },
+    "badger": {
+      "panel": "{name}\n{hearts} of {mostHearts} hearts\nSees {sight} tiles far\n{states}",
+      "thickSkin": "Thick skin: no blow hurts it until it is stuck in a ditch",
+      "willCharge": "Charges next, up to {steps} tiles far, as marked",
+      "willBurstUp": "Bursts up next, as marked",
+      "watch": "{whom} always does next what is marked. Lure it into a ditch, because no other blow hurts it.",
+      "shrugsOff": "{who} strikes {whom}, and nothing happens: its thick skin shrugs off every blow until it is stuck in a ditch.",
+      "goesInItsWay": "Careful: the badger comes there next, and {who} would be hit.",
+      "goesIntoCloud": "Careful: that is in the stink cloud. {who} loses hearts at the end of the turn: {hearts}.",
+      "announcesCharge": "{who} gets ready to charge, up to {steps} tiles far. A ditch in its way stops it.",
+      "digsIn": "{who} digs itself in, and will burst up at the mound. A ditch there holds it.",
+      "charges": "{who} charges.",
+      "burstsUp": "{who} bursts up.",
+      "hits": "{whom} loses {hearts} of {left} hearts.",
+      "isStopped": "{who} cannot get past, and stops.",
+      "getsStuck": "{who} is stuck in the ditch. Now every blow counts!",
+      "climbsOut": "{who} climbs out, and the ditch falls in.",
+      "leavesCloud": "It leaves a stink cloud.",
+      "standsInCloud": "{whom} stands in the stink cloud and loses {hearts} of {left} hearts."
     },
     "watching": {
       "thinking": "The raiders think.",
