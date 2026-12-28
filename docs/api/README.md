@@ -10,7 +10,7 @@
 
 Look up the public types and members a SHVLCHCK game can use. The reference covers how to get each type, what its members accept and return, and what can go wrong. For worked examples and game setup, see the [manual](../man/README.md) and the [AI guide](../man/AI-Guide.md). For an overview of what the engine provides, see [Engine systems](../man/Engine-Systems.md).
 
-The table links to the library's source until its reference page is ready. The platform library has no public types of its own.
+The Platform entry links to its source because the library has no public types of its own.
 
 | Library | What it does |
 | --- | --- |
@@ -21,15 +21,15 @@ The table links to the library's source until its reference page is ready. The p
 | [Shvlchck.Conversations](Shvlchck.Conversations.md) | Runs conversations with choices and conditions. |
 | [Shvlchck.Core](Shvlchck.Core.md) | Provides shared types for game data, input and player files. |
 | [Shvlchck.Dragging](Shvlchck.Dragging.md) | Tracks picking up, carrying and dropping things. |
-| [Shvlchck.Effects](../../src/Shvlchck.Effects/) | Loads and plays timed special effects. |
+| [Shvlchck.Effects](Shvlchck.Effects.md) | Loads and plays timed special effects. |
 | [Shvlchck.Engine](Shvlchck.Engine.md) | Runs a game and gives it access to its devices. |
 | [Shvlchck.Figures](Shvlchck.Figures.md) | Draws and animates figures with expressions. |
-| [Shvlchck.Graphics](../../src/Shvlchck.Graphics/) | Draws sprites, text and 3D objects. |
+| [Shvlchck.Graphics](Shvlchck.Graphics.md) | Draws sprites, text and 3D objects. |
 | [Shvlchck.Grids](Shvlchck.Grids.md) | Finds reach and sight on a grid and helps point at tiles. |
 | [Shvlchck.Menus](Shvlchck.Menus.md) | Builds menus, settings pages and scrolling lists. |
 | [Shvlchck.Music](Shvlchck.Music.md) | Plays songs from Soundtrack Editor projects. |
 | [Shvlchck.Panels](Shvlchck.Panels.md) | Provides controls such as buttons, sliders and text fields. |
-| [Shvlchck.Particles](../../src/Shvlchck.Particles/) | Creates and updates particles for visual effects. |
+| [Shvlchck.Particles](Shvlchck.Particles.md) | Creates and updates particles for visual effects. |
 | [Shvlchck.Physics](Shvlchck.Physics.md) | Simulates moving bodies and collisions in 3D. |
 | [Shvlchck.Platform](../../src/Shvlchck.Platform/) | Provides windows, device input and sound output. |
 | [Shvlchck.Roads](Shvlchck.Roads.md) | Builds roads and nearby ground from points. |
