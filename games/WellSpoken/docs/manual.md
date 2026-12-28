@@ -53,6 +53,8 @@ The game also pauses when you switch to another window.
 - **Reading by itself** waits until the voice is silent, and stops at choices.
 - **Said so far** lists every line and every answer. Choose a line to hear it again. The arrow keys to the left and right move by a whole page. Escape, Backspace, the right mouse button or H leads back.
 
+To read at your own speed, turn the voices down to zero and change **Words without a voice**. [The game](../src/Playback/LineSpeaker.cs) then leaves the timing to the text box. The [Voices test program](../../Voices/docs/manual.md) lets you try the other possibility, where a silent voice still sets the pace.
+
 ## Opening a jar
 
 Most jars are opened by hand. The story waits for you, and nobody can do it wrong: wax that is let go on the jar sits there again. While the story goes on by itself, the jar opens by itself after a moment, and skipping does not stop at it. A jar speaks only once. Then it breaks, and its light is gone.
@@ -85,6 +87,8 @@ When a newer version of the game has changed a scene, the story goes on at the l
 The song follows where the story is: the menus, the village, the well, the badger. While a jar speaks, it almost stops, and it stays low for a moment afterwards. It also gets quieter for every voice. A short tune is heard at a new chapter, at a broken seal, at the badger and at the water. Rain, fire, wind and dripping water go on quietly at the places that have them.
 
 ## Write a scene
+
+For a short example of a choice that matters later, open [first-jar.json](../src/data/story/first-jar.json). Follow `found-jar-boots` from `beginnings` to `later` and then to `later-boots`. The first decision changes where the story starts and the second picks the words in the jar. Without any of the three facts the story starts at `at-the-well`. [Tell a story with choices](../../../docs/man/Scenes.md) shows how to keep facts between visits.
 
 The story is in `src/data`, and changing it needs no code:
 
@@ -178,6 +182,8 @@ While the game runs from the source code, two more keys help whoever changes it.
 So you can leave the game open, change a number in `faces.json`, `movement.json` or `places.json`, and press F5. The schemas say what each number means.
 
 ## Draw the pictures
+
+To put one of your own people on a stage, see [Draw a large figure](../../../docs/man/Figures.md). The [portrait painter](../../../tools/Shvlchck.PixelArt/Portraits) makes the artwork. [FigurePicture](../../../src/Shvlchck.Figures/FigurePicture.cs) draws its parts while the game runs.
 
 `art` draws everything with code, also the icon. `art/People` has a file for each person, `art/Places` one for each place, and `art/Jars` has the jars. Run this after a change, from the folder of the repository:
 

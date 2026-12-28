@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.7.8.
+This covers versions 26.12.0.1 to 26.12.7.9.
 
 | Version | What it brought |
 |---|---|
+| 26.12.7.9 | New pages show how to give somebody a voice, tell a story with choices, draw large figures and move things with a mouse, keys or a gamepad. A story with named speakers no longer needs voices to pass the check or to be exported |
 | 26.12.7.8 | The second round of cleaning up the code between two games, for the foundation: data files, menus, conversations and scenes. Code that was there several times is there once. Nothing changes for players |
 | 26.12.7.7 | Fixes after a code review. A damaged save no longer stops Call a Spade, and a story that is saved while something happens goes on with the rest of it, such as a jar to open. In any game, things dragged with keys are never dropped at a place that is full or gone, and a voice or sound that is told to stop twice does not fade longer. Reading data again during development no longer stops Voices and "Well, Spoken" |
 | 26.12.7.6 | "Well, Spoken" is finished and can be downloaded for Windows, with an icon. Any game can now tell a story in scenes, with people who come in, leave, look at each other and show feelings, and with going back, skipping, saving and a test that tries every way. Any game can also have large people made of parts, who breathe, blink, turn and speak |

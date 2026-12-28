@@ -36,6 +36,8 @@ A card also goes back when the mouse leaves the window, when the game pauses, an
 
 The pause menu can continue, begin again, give up this game, show the cards that are still out and [the rules](#the-rules), change [the level of the computer](#the-computer), open the settings, lead to the main menu and quit. You begin each new opponent. When you play the same game again, the other one begins.
 
+Try picking up a card after somebody has won a treasure. With the keys or a gamepad you go straight past the closed hole. With the mouse you can still point at it, but it will refuse the card. Even a card that digs everywhere needs an open hole.
+
 ## Movement
 
 Cards are dealt, follow your hand, tilt, turn over and fall into their holes. Earth flies when somebody digs, a hole that caves in shakes the table, and a treasure goes to whoever gets it.
@@ -141,6 +143,8 @@ It plays on three levels. The pause menu shows the level, and **Change how the c
 - You see its hand only when you play the spectacles.
 
 ## Change the game
+
+If a click turns into a drag too easily, try increasing `drag.clickDistance` a little in [dragging.json](../src/data/dragging.json). The starting value of 0.012 lets the mouse travel 12 pixels in a picture 1,000 pixels high. [DuelDesk](../src/DuelDesk.cs) reads the buttons and [CardDragTable](../src/CardDragTable.cs) decides what a hole accepts. [Drag and drop](../../../docs/man/Dragging.md) shows how to use both ways of picking up a card in another game.
 
 All numbers, texts and colors are in `games/CallASpade/src/data`. Change a file, save it and press F5 in the game. The game goes on, unless its cards or treasures have changed. When a file has a mistake, the game says so at the top and keeps the old numbers.
 

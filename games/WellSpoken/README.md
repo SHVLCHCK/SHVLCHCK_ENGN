@@ -5,5 +5,7 @@ A visual novel about a village, a dry well, and voices in jars. Winter is over, 
 There are [three endings](docs/manual.md#the-story), and none of them is a punishment. The game [saves by itself](docs/manual.md#saving) at every line, and you can always go back to the last choice. Read with the mouse, the keyboard or a gamepad.
 
 - [Manual](docs/manual.md)
+- [Write a scene](docs/manual.md#write-a-scene) and [try the faces](docs/manual.md#look-at-the-people-and-places)
+- [Tell a story with choices](../../docs/man/Scenes.md) and [draw large figures](../../docs/man/Figures.md) in your own game
 - [Source code](src)
 - [Releases](release)

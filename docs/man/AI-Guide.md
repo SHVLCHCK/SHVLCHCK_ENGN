@@ -2238,7 +2238,7 @@ A scene has the same parts, choices and facts as a conversation. What is new sta
 - A scene ends with `next`, a list of ways to other scenes, or with `ending`, the name of an ending. A file such as `story.json` lists all scenes of a story, with the first one at the top.
 - The schema is `schemas/scene.schema.json` in the engine. With directions of your own, save one for your game, as with your other [data files](#data-files).
 
-Say who can be there and what the story may use, and read it in the constructor. This finds every wrong name, way and fact, and every text that does not fit into the box. What you leave out, such as `Voices`, `Sounds` or `Places`, your game does not have:
+Say who can be there and what the story may use, and read it in the constructor. This finds every wrong way and fact, every wrong name in the lists that you give, and every text that does not fit into the box. A list that you leave out, such as `Voices` or `Sounds`, is not checked. `Places` is different: without it, a scene that names a place is a mistake:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs -->
 ```csharp

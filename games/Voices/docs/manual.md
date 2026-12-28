@@ -1,6 +1,6 @@
 # Voices
 
-This is a test program and not a game. Twelve voices speak in it, and none of them was recorded: the engine makes them while the program runs. They are the people of the game that comes next, "Well, Spoken".
+This is a test program and not a game. Twelve voices speak in it, and none of them was recorded: the engine makes them while the program runs. They are the people of [Well, Spoken](../../WellSpoken/README.md), a game made with the engine.
 
 The six villagers only murmur, with a short sound for each letter. The badger and the five jars say real words. They sound like a talking computer of the 1980s, so the words also appear on the screen.
 
@@ -26,6 +26,8 @@ dotnet run --project games/Voices/src
 
 Every change says the line again. The text appears word by word with the voice, and the mouth of the face moves with it.
 
+Try **Badger** under **Who**. Switch from **Words** to **Only murmurs** and then **No voices**. Watch the mouth and the words on the last pass. They still move together. Switch back to **Words** and choose **Heroine**. She still murmurs because that is how her voice was made.
+
 ## Controls
 
 | | Keyboard | Gamepad |
@@ -40,6 +42,8 @@ Every change says the line again. The text appears word by word with the voice, 
 With the mouse, click a button. Close the window to end the program.
 
 ## Change the voices
+
+To try a name that gives a voice trouble, put it into one of Badger's lines in [cast.json](../src/data/cast.json). Press F5, choose that line and listen. Add the pronunciation in [words.json](../src/data/voices/words.json), press F5 again and compare the same line. Keep the feeling, pitch, speed and echo the same. [Give somebody a voice](../../../docs/man/Voices.md) explains how to use the result in a game.
 
 You can leave the program open while you change a file. Save the file, go back to the program and press F5. The line is said again with the new voice. When a file has a mistake, the program shows it and goes on with the old one.
 

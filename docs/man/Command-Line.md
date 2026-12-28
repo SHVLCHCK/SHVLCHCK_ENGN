@@ -103,6 +103,12 @@ dotnet run --project tools/Shvlchck.Cli -- check games/Breakout
 
 In a game with [voices](AI-Guide.md#speak-with-a-voice), it also reads `voices.json` and looks at every text that a voice says. A name of a voice that does not exist is a problem. A line that starts with `Warning` is not: it lists words that no pronunciation is known for, and digits, which a voice leaves out. The game works anyway, and the command still ends with success.
 
+For your own data files, follow [CastFile.cs](../../games/Voices/src/CastFile.cs). Mark the voice name with `IsVoiceName` and the lines with `IsSpoken` in `DataValue`. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a [pronunciation](Voices.md).
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- check games/Voices
+```
+
 ## run
 
 Builds a game and plays it without a window, much faster than real time. It prints what the game reports about itself, such as the score, and can save pictures. A *step* is one update of the game, and 60 steps are usually one second.

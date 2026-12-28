@@ -5,5 +5,7 @@ A small card game on a winter evening. You and the computer sit at a wooden tabl
 The computer plays on three levels and [never sees your cards](docs/manual.md#the-computer). The game keeps your progress, also in the middle of a game. Drag the cards with the mouse, or use clicks, the keyboard or a gamepad.
 
 - [Manual](docs/manual.md)
+- [Move a card with the mouse, keys or a gamepad](docs/manual.md#controls)
+- [Use drag and drop in your own game](../../docs/man/Dragging.md)
 - [Source code](src)
 - [Releases](release)
