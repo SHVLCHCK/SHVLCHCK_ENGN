@@ -111,10 +111,10 @@ It is built in six rounds. After each one the work stops, so that the effects ca
 | Round | Steps | What it will give |
 |---|---|---|
 | 1 | 78 to 82b | The editor with its library, light brighter than white, lamps in 3D, fire, smoke, explosions and fireworks. And a menu with cartridges that starts the editor or makes a new game |
-| 2 | 83 to 87 | Building effects from parts, hits, magic, things that break and dissolve, changes of scene, and rewards |
-| 3 | 88 to 90 | Lakes, rivers and the sea, metal, glass, polished wood and lava |
+| 2 | 83 to 87b | Building effects from parts, hits, magic, things that break and dissolve, changes of scene, and rewards. Gamepads that vibrate, and keys that players choose |
+| 3 | 88 to 90 | Lakes, rivers and the sea, metal, glass, polished wood and lava, and gravel and grass on the ground |
 | 4 | 91 to 95 | Sky, wind, rain and snow, footprints, fog that parts, and water in 2D |
-| 5 | 96 and 97 | Sounds of weather, water, fire and steps, all made by ourselves, and rooms for them |
+| 5 | 96 and 97 | Sounds of weather, water, fire and steps, all made by ourselves, rooms for them, and sounds that come from a place |
 | 6 | 98 and 99 | A timeline, scenes with several effects, and the finished editor |
 
 [The engine design](dev/Engine-Design.md#sfxedtr) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
@@ -141,7 +141,7 @@ Nothing here is decided.
 ## To revisit
 
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
-- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines.
+- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. It could be a reason for a sequel to Roadworks, perhaps with split screen. We would take the ideas, not the code.
 
 ## Not planned for now

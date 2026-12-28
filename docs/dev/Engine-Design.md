@@ -213,7 +213,7 @@ Step 5 built this. What it settled:
 - **Files that the player drags onto the window** are in `InputState.DroppedFiles` for one step. Step 24 added them. A `DroppedFile` has the path and reads the file when the game asks. Nothing else lets game code read outside its data and the player's files, and only the engine can make a `DroppedFile`.
 - **Recordings and scripts keep the path of such a file and not its contents.** Copying the contents would put the player's files into a recording and make it large. So a recording with a dropped file plays the same only while that file is there and unchanged, and one that is gone is an error before the game starts. In a script, `drop file castle.txt` drops a file. A path that is not whole starts at the folder of the recording or script, so tests can keep the files beside it. This works in a window and without one.
 - **Typing, the mouse wheel, copying and pasting, and windows for choosing files** came with [step 78](#what-step-78-settled).
-- **Not there yet:** changing keys inside a game, vibration, and hiding or holding on to the mouse pointer.
+- **Not there yet:** changing keys inside a game (step 87b), vibration (step 84b), and hiding or holding on to the mouse pointer.
 
 #### Why DirectInput is left out
 
@@ -4477,7 +4477,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 99 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Rounds 1 and 2 have full step texts, and the others an outline. Step 78 is done: the editor opens, with every control and no effects yet.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 99 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 and 2 have full step texts, and the others an outline. Step 78 is done: the editor opens, with every control and no effects yet.
 
 ### What csb decided about SFXEDTR
 
@@ -4766,6 +4766,7 @@ Each round ends with csb playing, in a thread that stays open until csb is happy
 | After step | What to tweak |
 |---|---|
 | 82 | Fire, blasts and fireworks, and whether the editor feels easy |
+| 84b | How strong and how long the gamepad vibrates |
 | 87 | Hits, magic, breaking, rewards, and building from parts |
 | 90 | Lake, river, sea and materials |
 | 95 | Sky, weather, ground and 2D water |
@@ -4776,12 +4777,23 @@ Each round ends with csb playing, in a thread that stays open until csb is happy
 - **What a slider cannot do is noted.** If an effect needs something new, it goes into the step that is running or the next one that fits.
 - The rule against long balancing is about the rules of a game. It does not stop csb from tweaking here.
 
+### More than effects
+
+csb asked on 2026-12-28 to build these during SFXEDTR, after a look through the reference library. Finished games stay as they are. Each gets them only when csb asks.
+
+| What | Step | Shown in |
+|---|---|---|
+| A gamepad that vibrates | 84b | The hits of SFXEDTR, and a small test program |
+| Players choose their own keys and buttons | 87b | The same test program |
+| Gravel and grass on the ground | 90 | A backdrop of SFXEDTR |
+| Sounds from a place | 97 | A backdrop of SFXEDTR |
+
 ### The rounds
 
 | Round | Steps | What csb has afterwards | Step texts |
 |---|---|---|---|
 | 1. The editor opens | 78 to 82b | A first editor with 14 groups. Pick, change, save, copy into a game. And a shelf of cartridges to start it, or to make a new game | Written |
-| 2. Hits, magic and rewards | 83 to 87 | The real version 1, with 48 groups and building from parts | Written |
+| 2. Hits, magic and rewards | 83 to 87b | The real version 1, with 48 groups and building from parts. And gamepads that vibrate, and keys that a player can choose | Written |
 | 3. Water and materials | 88 to 90 | Lake, river, sea, metal, glass, lava | Still to be written |
 | 4. Sky, weather and ground | 91 to 95 | A whole storm over a lake, and fog that parts around you | Still to be written |
 | 5. Sound | 96, 97 | Sounds of our own, and rooms for them | Still to be written |
@@ -4915,6 +4927,7 @@ Some of these folders contain files that tell AI assistants what to do or offer 
 | Sounds that seem to come from above or behind in headphones | Measured data of human ears | Left, right and distance (97) |
 | Walls that stop the light of a 2D lamp | A new way to draw 2D lamps | Lamps shine through walls |
 | Realistic engine sounds | A sequel to Roadworks, with the ideas from `firing-order` | |
+| Songs in a sampled style that sound as in the Soundtrack Editor | The rebuild of the Soundtrack Editor, with SoundFonts. For ideas, `NAudio.Sampler` | Synth sounds |
 
 **Not for us,** also in a simpler version: OpenVFX's tiny themed scenes such as "Handshake grip", because they are finished drawings and nothing to use again. Acting figures and animals, because they are a game's own art. Aging faces, because they need special human models. Whole gauges and charts, because they belong to menus. Recorded sounds from the projects, because we make our own.
 
@@ -5192,9 +5205,11 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Waiting | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
 | [83. Build with parts](#step-83-build-with-parts) | Waiting | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
 | [84. Strike](#step-84-strike) | Waiting | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
+| [84b. Feel the hits](#step-84b-feel-the-hits) | Waiting | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
 | [85. Cast the magic](#step-85-cast-the-magic) | Waiting | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
 | [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Waiting | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
 | [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Waiting | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
+| [87b. Choose your keys](#step-87b-choose-your-keys) | Waiting | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
 | [88 to 99. Water, sky and weather, sound, and the timeline](#sfxedtr-rounds-3-to-6-outline) | Outline | Rounds 3 to 6 of SFXEDTR | | | |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -7332,6 +7347,26 @@ Tests check crescents in fast swings and at low speed, words at the edge of the 
 Done when csb can hit the post with every weapon on Windows. In your report, attach short animated pictures of the heavy axe, the claws and the cannon, each once with and once without freeze and shake, name the three controls that change the most, and ask csb what still feels weak.
 ```
 
+### Step 84b: Feel the hits
+
+**Model:** `claude-sonnet-5-6`, because it follows the way an effect already asks for a freeze · **Effort:** medium, because tests and recordings must never shake a real gamepad
+
+```text
+Do step 84b of the SHVLCHCK game engine: a gamepad that vibrates.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR" with "More than effects", "Input", "What step 84 settled" and "Rules for every step". For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\FNA\src\Input\GamePad.cs.
+
+Let a game ask the engine to vibrate the gamepad: how strong the slow and the quick motor are, and for how long. It stops by itself, and also when the game pauses, loses the window or ends. It counts in the steps of the game. Several at once do not add up beyond full strength. Nothing happens without a gamepad, with one that cannot vibrate, in a run without a window or in a replay. "run" and tests can tell what was asked for, as they can for sounds.
+
+The part "feel" of an effect can ask for it too. The effect only asks, and the game does it. Add it to the recipes of step 84 where a hit is strong. The player can set the strength and switch it off; a game that uses the engine's menus gets this setting only if it asks for vibration.
+
+Make a small test program games/Controls with a button for each kind of vibration. No other game changes.
+
+Tests check the strengths and times, stopping, calm settings, that replays and tests never reach a real gamepad, and that no other game changes.
+
+Done when csb can feel the hits with a gamepad on Windows. Nobody else can judge this, so in your report ask csb which are too strong or too weak, and say which gamepads were tried.
+```
+
 ### Step 85: Cast the magic
 
 **Model:** `claude-opus-5-6`, because it adds beams and most of the painted patterns · **Effort:** high, because the patterns decide whether later effects look different from each other
@@ -7405,7 +7440,27 @@ Tests load and play every effect, copy one into a new game that then plays it, a
 
 Done when the exported program runs on Windows from an empty folder and all tests pass. In your report, list all groups with the number of versions, the five heaviest effects with their cost, and what did not become good enough.
 
-This is the end of round 2. csb will tweak all effects of steps 83 to 87 with you in this thread. Commit only the recipes that csb likes, and leave the thread open until csb is happy. Round 3 waits for csb's word. Before it begins, its full step texts are written, with what rounds 1 and 2 settled.
+These are the last effects of round 2. Step 87b, which changes no effects, ends the round and can be done meanwhile in a thread of its own. csb will tweak all effects of steps 83 to 87 with you in this thread. Commit only the recipes that csb likes, and leave the thread open until csb is happy. Round 3 waits for csb's word. Before it begins, its full step texts are written, with what rounds 1 and 2 settled.
+```
+
+### Step 87b: Choose your keys
+
+**Model:** `claude-opus-5-6`, because every later game and every player's settings will keep the format · **Effort:** medium, because input already has named actions, so the new part is one page and one file
+
+```text
+Do step 87b of the SHVLCHCK game engine: players choose their own keys and buttons.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR" with "More than effects", "Input", "Menus", "What step 78 settled" with what TypingMode does to actions, "What step 84b settled" and "Rules for every step". csb may still be tweaking effects in the thread of step 87, so do not touch the effects or their files. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot\core\input\input_map.cpp and D:\Repositories\SHVLCHCK_DEV\UserInterface\MLEM.
+
+Add a page to Shvlchck.Menus on which a player sees what each action is on the keyboard, the mouse and the gamepad, chooses an action, and presses the new key or button. input.json of a game stays what it starts with. The player's choices are kept in the player's folder, apart from the game's data, and can be reset, one action or all. A game says which actions can be changed and what each is called. One can never end up unable to use the menus or leave the page. A key that is used twice is said plainly. A file that no longer fits the game is left out where it does not fit, and never stops the game. Recordings hold actions, so old ones play the same whatever a player chose. Text fields and shortcuts of step 78 come as keystrokes and not as actions, so a chosen key changes nothing about them.
+
+Where a game names a key in a help line, give it a way to ask for the name of the key that is chosen now, on the keyboard or the gamepad that is in use.
+
+Show the page in games/Controls, the test program of step 84b. Add a short tested example to the guide. No finished game changes, and Starter and "new" stay as they are; say in your report what it would take to give them the page.
+
+Tests check choosing, resetting, double use, a broken or old file, that the menus stay usable, that old recordings play the same, and that no other game changes.
+
+Done when csb can change keys and buttons on Windows and they are still changed after a restart. In your report, say what csb should try with a gamepad.
 ```
 
 ### SFXEDTR, rounds 3 to 6: outline
@@ -7417,7 +7472,7 @@ All four will be built before the next game. Each gets its full texts when the r
 | **Round 3** | **Water and materials** | | |
 | 88: Fill the lake | A lake that mirrors its shore and gets deeper in color. Rings on a grid of heights, so that they cross and bounce off the shore. Mountain lake, pond, pool, puddle | 80 | Opus, high |
 | 89: Raise the waves | River, rapids, sea, storm, painted waterfall, splashes, light patterns under water, things that float | 81 | Opus, high |
-| 90: Polish metal, glass and wood | Materials that mirror their surroundings, glass, wet stone, smaller copies of textures, lava | 82 | Opus, high |
+| 90: Polish metal, glass and wood | Materials that mirror their surroundings, glass, wet stone, smaller copies of textures, lava. Patterns for the ground, such as gravel, grass and paving, that look right near and far | 82 | Opus, high |
 | **Round 4** | **Sky, weather and ground** | | |
 | 91: Paint the sky | Sun, moon, stars, clouds, ground fog, sunbeams, a whole day, northern lights, shooting stars, rainbow | 83 | Opus, high |
 | 92: Let the wind blow | One wind for everything, grass, trees, flags by formula, whirlwind, sandstorm | 84 | Opus, medium |
@@ -7426,10 +7481,12 @@ All four will be built before the next game. Each gets its full texts when the r
 | 95: Bring water and weather to 2D | Ponds, splashes, under water, rain, snow, fog, slime, wobbling jelly | 87 | Opus, medium |
 | **Round 5** | **Sound** | | |
 | 96: Make the weather heard | Rain, wind, water, fire, bangs, steps, and short sounds for hits, magic and rewards, all made while they play | 89 | Opus, high |
-| 97: Put sounds into rooms | Rooms, walls, distance, movement, telephone, and sound that comes through the doorway | 90 | Opus, high |
+| 97: Put sounds into rooms | Rooms, walls, distance, movement, telephone, and sound that comes through the doorway. One way for every game to say where a sound comes from, and get left or right and how loud | 90 | Opus, high |
 | **Round 6** | **Timeline and finish** | | |
 | 98: Draw the time | A timeline with a bar for each part, and curves drawn by hand | New | Opus, high |
 | 99: Finish and release | Scenes with several effects, a tour through all of them, documents, release | 91 | Sonnet, medium |
+
+**For the full texts of these steps:** step 90 shows the ground patterns on a floor in SFXEDTR, and Roadworks stays as it is. Step 97 lets a sound follow its place while it plays, and shows it in a backdrop where a thing that makes a noise can be dragged around. Breakout, Marble Run and Roadworks already work out left and right themselves and stay as they are. For ideas, look at `Sound\Duack\src\Duack\SpatialMath.cs` in `SHVLCHCK_DEV`.
 
 **Where the rest of the old plan went:** 78 is now 79. 79 is now 80. The lamps of 82 are now 81. 86 is now 82 and 84. The lightning of 87 is now in 85. 88 is now 84 and 86. The command of 91 is now in 79.
 

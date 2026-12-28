@@ -40,12 +40,12 @@ These projects change often. [The engine design](Engine-Design.md#looking-at-the
 
 | Project | Useful for | Look in | Language | Licence |
 |---|---|---|---|---|
-| FNA | Small, faithful XNA4 runtime: game loop, math types, graphics device, input, audio | `src/` (`Game.cs`, `Graphics/`, `Input/`, `FNAPlatform/`) | C# | Ms-PL (parts MIT; `LzxDecoder.cs` Ms-PL/LGPL) |
+| FNA | Small, faithful XNA4 runtime: game loop, math types, graphics device, input, audio, gamepad vibration | `src/` (`Game.cs`, `Graphics/`, `Input/` with `GamePad.cs`, `FNAPlatform/`) | C# | Ms-PL (parts MIT; `LzxDecoder.cs` Ms-PL/LGPL) |
 | kni | XNA/MonoGame-derived framework with many platform backends and a content pipeline | `src/Xna.Framework*`, `Platforms/`, `Tools/` | C# | Ms-PL (parts MIT) |
 | Nez | 2D framework layer: scenes/entities/components, spatial hash, collisions, tweens, particles, lighting, pathfinding, AI, debug console | `Nez.Portable/` (`ECS/`, `Graphics/`, `Physics/`, `AI/`, `UI/`) | C# | MIT; UI code Apache-2.0 (`UI_LICENSE`) |
 | FlatRedBall | Mature 2D engine with an editor; entity and screen workflow | `Engines/FlatRedBallXNA/`, `Engines/Forms/`, `FRBDK/` (editor) | C# | MIT |
 | stride | Full 3D engine: rendering, assets, editor | `sources/engine/` (`Stride.Engine`, `Stride.Graphics`, `Stride.Rendering`, `Stride.Input`) | C# (some C++) | MIT; some bundled third-party parts are GPL (ffmpeg), LGPL or MPL (see `THIRD-PARTY-NOTICES.md`) |
-| godot | Very large 2D/3D engine; design reference for almost any subsystem | `servers/` (rendering, physics, audio, text), `scene/` (2d, gui, animation) | C++ | MIT (`thirdparty/` has its own) |
+| godot | Very large 2D/3D engine; design reference for almost any subsystem, such as players changing their keys | `servers/` (rendering, physics, audio, text), `scene/` (2d, gui, animation), `core/input/` (`input_map.cpp`) | C++ | MIT (`thirdparty/` has its own) |
 | sbox-public | The managed C# half of a shipping engine on .NET 11: hot reload of running game code, an SDL3 layer, a renderer that collects, prepares and draws each frame without allocating, scene objects and components, UI. The native Source 2 core is not included | `engine/Borealis/` (`README.md`, `Pipeline/`), `engine/Borealis.Sdl/`, `engine/Sandbox.Hotload/`, `engine/Sandbox.Engine/` (`Scene/`, `Systems/`) | C# | MIT source; native binaries in `game/bin` are under the s&box EULA; see `game/thirdpartylegalnotices` |
 | Torque2D | Complete 2D engine: sprite batching, selectable draw-order sorting, particles, asset system, in-engine asset and GUI editors. Physics is Box2D | `engine/source/2d/` (`core/BatchRender.*`, `core/SpriteBatch.*`, `scene/SceneRenderQueue.*`, `sceneobject/`, `assets/`), `editor/` | C++, TorqueScript | MIT |
 | Torque3D | Older full 3D engine: scene zones and portals, terrain, forests, vehicles, player movement, post effects | `Engine/source/` (`scene/`, `T3D/`, `terrain/`, `forest/`, `postFx/`) | C++, TorqueScript | MIT (`LICENSE.md` also carries third-party notices) |
@@ -103,8 +103,8 @@ These projects change often. [The engine design](Engine-Design.md#looking-at-the
 
 | Project | Useful for | Look in | Language | Licence |
 |---|---|---|---|---|
-| NAudio | Deep audio library: mixing, resampling, DSP and effects, file formats, device output (Windows, Linux) | `src/NAudio.Core/`, `src/NAudio.Wasapi/`, `src/NAudio.Sampler/` | C# | MIT |
-| Duack | Game audio layer: crossfades, ducking, buses, playlists, voice limits, 2D positional sound | `src/Duack/` (`BusMixer.cs`, `DuckMixer.cs`, `MusicManager.cs`, `SfxManager.cs`) | C# | MIT |
+| NAudio | Deep audio library: mixing, resampling, DSP and effects, file formats, device output (Windows, Linux), a sampler that plays SoundFonts | `src/NAudio.Core/`, `src/NAudio.Wasapi/`, `src/NAudio.Sampler/` | C# | MIT |
+| Duack | Game audio layer: crossfades, ducking, buses, playlists, voice limits, 2D positional sound with distance | `src/Duack/` (`BusMixer.cs`, `DuckMixer.cs`, `MusicManager.cs`, `SfxManager.cs`, `SpatialMath.cs`) | C# | MIT |
 | firing-order | Synthesizing vehicle sounds in real time from cylinder firing order, exhaust pipe reflections, and microphone position. Since 1.4.0 a game can include it, give it the engine speed and throttle, and get samples without an allocation | `firing-order.cpp` (Engine, Pipe, Studio), `README.md` (use in your own program) | C++ | MIT |
 | MonoSound | Loading many audio formats, streaming, sound filters ported from SoLoud | `Audio/`, `Streaming/`, `Filters/`, `XACT/` | C# | MIT; some files are MonoGame's under Ms-PL |
 
@@ -165,7 +165,11 @@ These projects change often. [The engine design](Engine-Design.md#looking-at-the
 | 2D physics and collision | Aether.Physics2D, Monogame-Extended, Nez |
 | 3D physics | box3d first, then joltphysics, reactphysics3d and jitterphysics2 |
 | Audio | Duack (game behaviour), NAudio (low level) |
+| Sounds that come from a place | Duack (`SpatialMath.cs`) |
+| SoundFonts | NAudio (`NAudio.Sampler`) |
 | Procedural vehicle audio | firing-order |
+| Changing keys inside a game | godot (`core/input/input_map.cpp`), MLEM |
+| Gamepad vibration | FNA (`src/Input/GamePad.cs`) |
 | Text | FontStashSharp, Apos.Shapes |
 | UI | Gum, Apos.Gui, NanoUI, Myra, MLEM.Ui |
 | Cameras, tilemaps, particles | Monogame-Extended, Nez |
