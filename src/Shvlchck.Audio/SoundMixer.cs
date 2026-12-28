@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>Plays sounds, many at once. A game gets it when it loads.</summary>
@@ -438,12 +438,22 @@ public sealed class SoundMixer
         }
     }
 
-    /// <summary>Lets an effect or a voice fade out.</summary>
-    internal void Stop(in PlayingSound sound, float fadeSeconds)
+    /// <summary>Lets an effect or a voice fade out. One that fades already goes on with that, unless it has to hurry.</summary>
+    /// <param name="sound">The sound.</param>
+    /// <param name="fadeSeconds">How long it takes.</param>
+    /// <param name="hurries">True to change a fade that has begun, such as when something else begins in its place.</param>
+    internal void Stop(in PlayingSound sound, float fadeSeconds, bool hurries = false)
     {
         lock (access)
         {
             if (!IsStillPlaying(sound))
+            {
+                return;
+            }
+
+            bool isStopping = sound.IsVoice ? speakingVoices[sound.Place].IsStopping : effects[sound.Place].IsStopping;
+
+            if (isStopping && !hurries)
             {
                 return;
             }

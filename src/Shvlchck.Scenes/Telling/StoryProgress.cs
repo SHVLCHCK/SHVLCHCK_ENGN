@@ -31,7 +31,7 @@ public sealed class StoryProgress
         this.story = story;
         this.visits = [.. visits];
         this.startingFacts = startingFacts;
-        facts = new HashSet<string>(startingFacts, StringComparer.Ordinal);
+        facts = story.CreateFacts(startingFacts);
         Scene = story.Scenes[story.FirstScene];
 
         // Beginning a scene or going the way again makes the conversation before anybody sees this.
@@ -69,7 +69,14 @@ public sealed class StoryProgress
     public StoryPosition Position => new([.. visits], Conversation.Place?.Line ?? GetLines(visits[^1]).Count - 1)
     {
         StartingFacts = startingFacts,
+        DirectionsDone = DirectionsDone,
     };
+
+    /// <summary>
+    /// Gets or sets how many directions of the line have happened, while others still have to, or null once its words have begun. Only a
+    /// <see cref="SceneReader"/> lets them happen one after the other, so it is the one that sets this.
+    /// </summary>
+    internal int? DirectionsDone { get; set; }
 
     /// <summary>Begins the story.</summary>
     /// <param name="story">All scenes.</param>
@@ -108,8 +115,13 @@ public sealed class StoryProgress
         bool isLastKnown = known[^1] == position.Visits[^1];
         int lastLine = FindPart(story, known[^1])!.Lines.Count - 1;
         known[^1] = known[^1] with { Answer = null };
+        int line = isLastKnown ? Math.Clamp(position.Line, 0, lastLine) : lastLine;
         StoryProgress progress = new(story, known, position.StartingFacts);
-        progress.Replay(isLastKnown ? Math.Clamp(position.Line, 0, lastLine) : lastLine);
+        progress.Replay(line);
+
+        // The directions that are left belong to that one line.
+        bool isSameLine = isLastKnown && line == position.Line;
+        progress.DirectionsDone = isSameLine && position.DirectionsDone is int done ? Math.Clamp(done, 0, progress.Line!.Directions.Count) : null;
         return progress;
     }
 
@@ -148,14 +160,17 @@ public sealed class StoryProgress
         return true;
     }
 
-    /// <summary>Lists what was said and chosen so far, with the line that is said now at the end.</summary>
+    /// <summary>
+    /// Lists what was said and chosen so far, with the line that is said now at the end. While the directions of that line happen, it is not
+    /// said yet and not in the list, which is empty before the first line.
+    /// </summary>
     /// <returns>Everything from the beginning of the story on, for a <see cref="SaidPage"/>.</returns>
     public IReadOnlyList<SaidLine> ListSaid()
     {
         List<SaidLine> said = [];
         Stage stage = Stage.Empty;
         string? scene = null;
-        int lastLine = Position.Line;
+        int linesSaidOfLastPart = Position.Line + (DirectionsDone is null ? 1 : 0);
 
         foreach ((int index, StoryVisit visit) in visits.Index())
         {
@@ -164,7 +179,7 @@ public sealed class StoryProgress
             ConversationPart part = GetPart(visit);
             IReadOnlyList<StoryLine> lines = GetLines(visit);
 
-            foreach (StoryLine line in index == visits.Count - 1 ? lines.Take(lastLine + 1) : lines)
+            foreach (StoryLine line in index == visits.Count - 1 ? lines.Take(linesSaidOfLastPart) : lines)
             {
                 stage = stage.After(line, story.Cast);
                 said.Add(new SaidLine(line, line.Says, stage.Place));
@@ -268,6 +283,7 @@ public sealed class StoryProgress
     private void BeginLine()
     {
         linesBegun = Conversation.LinesBegun;
+        DirectionsDone = null;
         StageBefore = Stage.BeginLine();
         Stage = Stage.After(Line!, story.Cast);
     }

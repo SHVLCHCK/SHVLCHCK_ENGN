@@ -16,6 +16,7 @@ internal sealed class MusicDirector
 {
     private readonly GameData data;
     private readonly SoundMixer mixer;
+    private readonly Song loadedSong;
     private readonly SongPlayer song;
     private readonly RandomNumbers random;
     private readonly Dictionary<string, Sound> loadedSounds = new(StringComparer.Ordinal);
@@ -32,9 +33,9 @@ internal sealed class MusicDirector
         this.files = files;
         this.mixer = mixer;
         this.random = random;
-        Song loaded = Song.Load(data, files.Sounds.Song);
-        ThrowIfStatesAreMissing(loaded, files.Sounds.States);
-        song = new SongPlayer(loaded, files.Sounds.States.Menus);
+        loadedSong = Song.Load(data, files.Sounds.Song);
+        ThrowIfWrong(files);
+        song = new SongPlayer(loadedSong, files.Sounds.States.Menus);
         State = files.Sounds.States.Menus;
         mixer.PlayMusic(song, files.Sounds.MusicVolume, files.Sounds.SecondsOfMusicFade);
     }
@@ -47,6 +48,24 @@ internal sealed class MusicDirector
 
     /// <summary>Everything that was asked of the song, in order, for tests.</summary>
     public List<string> Asked { get; } = [];
+
+    /// <summary>Checks that the song has every state that files name. Call it before <see cref="Use"/>, while nothing has changed yet.</summary>
+    /// <exception cref="ShvlchckException">Thrown when a state is missing.</exception>
+    public void ThrowIfWrong(GameFiles newFiles)
+    {
+        SongStates states = newFiles.Sounds.States;
+
+        foreach (string state in (string[])[states.Menus, states.Village, states.Well, states.Badger, states.Jar])
+        {
+            if (!loadedSong.StateNames.Contains(state, StringComparer.Ordinal))
+            {
+                throw DataMistake.In(
+                    SoundsFile.FileName,
+                    [$"The song has no state '{state}'. Correct the name in 'states'. These exist: {string.Join(", ", loadedSong.StateNames)}. "
+                        + "After a change in the song itself, start the game again."]);
+            }
+        }
+    }
 
     /// <summary>Uses files that were read again. The song goes on.</summary>
     public void Use(GameFiles newFiles)
@@ -71,19 +90,6 @@ internal sealed class MusicDirector
         {
             Asked.Add($"stinger:{stinger}");
             song.PlayStinger(stinger, random);
-        }
-    }
-
-    private static void ThrowIfStatesAreMissing(Song song, SongStates states)
-    {
-        foreach (string state in (string[])[states.Menus, states.Village, states.Well, states.Badger, states.Jar])
-        {
-            if (!song.StateNames.Contains(state, StringComparer.Ordinal))
-            {
-                throw DataMistake.In(
-                    SoundsFile.FileName,
-                    [$"The song has no state '{state}'. Correct the name in 'states'. These exist: {string.Join(", ", song.StateNames)}."]);
-            }
         }
     }
 

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Dragging;
@@ -291,9 +291,13 @@ public sealed class DragAndDrop<TThing, TPlace>
 
         isLedByMouse = false;
 
-        if (Place is null || !IsAccepted || input.StepsToNext != 0)
+        // The game can have changed since the last step, so that the place is gone or full. Then the player has to choose again.
+        bool isPlaceThere = Place is TPlace chosen && IndexOf(game.Places, chosen) >= 0;
+        IsAccepted = isPlaceThere && game.CanDrop(thing, Place!.Value);
+
+        if (!IsAccepted || input.StepsToNext != 0)
         {
-            Place = FindAccepted(game, thing, Place, input.StepsToNext == 0 ? 1 : input.StepsToNext);
+            Place = FindAccepted(game, thing, isPlaceThere ? Place : null, input.StepsToNext == 0 ? 1 : input.StepsToNext);
             IsAccepted = Place is not null;
             return default;
         }

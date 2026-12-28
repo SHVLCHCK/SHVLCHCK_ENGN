@@ -28,6 +28,23 @@ internal sealed class LineSpeaker : ILineSpeaker
             sound => sound.Key, sound => (Sound.Load(data, sound.Value.File), sound.Value.Volume), StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// Goes on with the echoes of the speaker before, with the settings of this one. The mixer hears only a few different ones at once, and the
+    /// old ones can still be heard after the data was read again.
+    /// </summary>
+    public void TakeOverEchoes(LineSpeaker before)
+    {
+        foreach ((string name, SoundEcho echo) in before.echoes)
+        {
+            if (echoes.TryGetValue(name, out SoundEcho? own))
+            {
+                echo.Settings = own.Settings;
+            }
+
+            echoes[name] = echo;
+        }
+    }
+
     /// <summary>What the player hears when somebody speaks, from the next line on.</summary>
     public VoiceMode Mode
     {

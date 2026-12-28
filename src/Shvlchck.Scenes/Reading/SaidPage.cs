@@ -30,7 +30,12 @@ public sealed class SaidPage
         this.speaker = speaker;
         Said = said;
         List = new ScrollingList(style.List.VisibleLines, said.Count);
-        List.Select(said.Count - 1);
+
+        // Nothing was said yet while the directions of the first line happen.
+        if (said.Count > 0)
+        {
+            List.Select(said.Count - 1);
+        }
     }
 
     /// <summary>Gets everything that was said, from the beginning of the story on.</summary>
@@ -46,6 +51,11 @@ public sealed class SaidPage
     /// <param name="input">What the player does.</param>
     public void Step(in MenuInput input)
     {
+        if (Said.Count == 0)
+        {
+            return;
+        }
+
         int move = (input.IsDownPressed ? 1 : 0) - (input.IsUpPressed ? 1 : 0)
             + ((input.IsRightPressed ? 1 : 0) - (input.IsLeftPressed ? 1 : 0)) * List.VisibleLines;
 

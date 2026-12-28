@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Voices;
@@ -12,6 +12,11 @@ namespace Shvlchck.Games.Voices;
 internal sealed class ListeningDesk
 {
     private readonly SpeechPlayer speech;
+
+    /// <summary>
+    /// Every echo that was ever there, by its name. The mixer hears only a few different ones at once, so reading the files again changes these
+    /// and makes no new ones.
+    /// </summary>
     private readonly Dictionary<string, SoundEcho> echoes = [];
     private ProgramFiles files;
     private int pitchPresses;
@@ -25,7 +30,7 @@ internal sealed class ListeningDesk
         speech = new SpeechPlayer(mixer, files.Bank);
         Speaker = files.Cast.Speakers[0];
         Echo = Speaker.Echo;
-        CreateEchoes();
+        UpdateEchoes();
     }
 
     /// <summary>The voice, with how far it is.</summary>
@@ -129,7 +134,7 @@ internal sealed class ListeningDesk
         Echo = newFiles.Listening.Echoes.Any(echo => echo.Name == Echo) ? Echo : Speaker.Echo;
         pitchPresses = Limit(newFiles.Listening.Pitch, pitchPresses);
         speedPresses = Limit(newFiles.Listening.Speed, speedPresses);
-        CreateEchoes();
+        UpdateEchoes();
         SayAgain();
     }
 
@@ -170,7 +175,7 @@ internal sealed class ListeningDesk
             Speaker.Voice,
             Text,
             CreateFeeling(),
-            echo: echoes.GetValueOrDefault(Echo),
+            echo: FindEcho(),
             musicDip: saysWords ? files.Listening.MusicDip : null);
     }
 
@@ -185,17 +190,30 @@ internal sealed class ListeningDesk
         };
     }
 
-    private void CreateEchoes()
+    private void UpdateEchoes()
     {
-        echoes.Clear();
-
-        foreach (NamedEcho echo in files.Listening.Echoes)
+        foreach (NamedEcho named in files.Listening.Echoes)
         {
-            if (echo.Echo is not null)
+            if (named.Echo is not EchoSettings settings)
             {
-                echoes[echo.Name] = new SoundEcho(echo.Echo);
+                continue;
+            }
+
+            if (echoes.TryGetValue(named.Name, out SoundEcho? echo))
+            {
+                echo.Settings = settings;
+            }
+            else
+            {
+                echoes.Add(named.Name, new SoundEcho(settings));
             }
         }
+    }
+
+    /// <summary>Finds the chosen echo, or null when the file gives that name none.</summary>
+    private SoundEcho? FindEcho()
+    {
+        return files.Listening.Echoes.Any(named => named.Name == Echo && named.Echo is not null) ? echoes[Echo] : null;
     }
 
     private static float GetFactor(ChangeRange range, int presses)

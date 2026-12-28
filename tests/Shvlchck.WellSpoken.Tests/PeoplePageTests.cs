@@ -1,10 +1,12 @@
 // 261228_code
 // 261228_documentation
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken;
 using Shvlchck.Games.WellSpoken.Development;
+using Shvlchck.Games.WellSpoken.Drawing;
 using Shvlchck.Games.WellSpoken.Files;
 
 namespace Shvlchck.WellSpoken.Tests;
@@ -115,6 +117,85 @@ public sealed class PeoplePageTests
 
         Assert.Equal(place, game.GetPlace());
         Assert.InRange(game.Game.Show.Find("heroine")!.Spot.Value - before, 30f, 100f);
+    }
+
+    /// <summary>The echo of the last line is still heard while the next one begins, however often the data is read.</summary>
+    [Fact]
+    public void ReadingTheDataAgainAndAgainWhileAnEchoIsHeardGoesOn()
+    {
+        using TemporaryGameFolder folder = new();
+        using GameData data = GameData.OpenFolder(folder.Path);
+        using HeadlessGame<WellSpokenGame> game = GameSteps.Start(data: data);
+        folder.Replace("cast.json", "\"heroine\": {", "\"heroine\": { \"echo\": \"den\",");
+        game.Play("press menu-select\npress read-data-again");
+        game.ReadUntil(reader => reader.Speaker == "heroine");
+
+        for (int time = 0; time < 2 * SoundMixer.MostEchoes; time++)
+        {
+            int voices = game.PlayedSounds.Count(sound => sound.IsVoice);
+            game.Play("press read-data-again\nwait 5 steps");
+            Assert.Null(game.Game.DataMistake);
+            Assert.True(game.PlayedSounds.Count(sound => sound.IsVoice) > voices);
+        }
+    }
+
+    [Fact]
+    public void WhatDrewTheWordsIsFreedWhenAnotherOneTakesItsPlace()
+    {
+        using TemporaryGameFolder folder = new();
+        using GameData data = GameData.OpenFolder(folder.Path);
+        using HeadlessGame<WellSpokenGame> game = GameSteps.Start(data: data);
+        ReadingPainter first = game.Game.ReadingPainter!;
+        game.Choose("Settings");
+
+        game.Choose("Size of the words");
+        ReadingPainter second = game.Game.ReadingPainter!;
+        Assert.True(first.IsDisposed);
+        Assert.False(second.IsDisposed);
+
+        game.Play("press read-data-again");
+        ReadingPainter third = game.Game.ReadingPainter!;
+        Assert.True(second.IsDisposed);
+        Assert.False(third.IsDisposed);
+
+        // A mistake changes nothing, so the painter is still needed.
+        folder.Replace("movement.json", "\"blinking\"", "\"blinkin\"");
+        game.Play("press read-data-again");
+        Assert.Same(third, game.Game.ReadingPainter);
+        Assert.False(third.IsDisposed);
+    }
+
+    /// <summary>The song itself is not read again, so only the names of its states can be wrong.</summary>
+    [Fact]
+    public void AStateThatTheSongDoesNotHaveIsReportedAndNothingChanges()
+    {
+        using TemporaryGameFolder folder = new();
+        using GameData data = GameData.OpenFolder(folder.Path);
+        using HeadlessGame<WellSpokenGame> game = GameSteps.Start(data: data);
+        game.Play("press menu-select");
+        game.ReadUntil(_ => game.Game.Music!.Ambient is not null);
+        string place = game.GetPlace();
+        string? ambient = game.Game.Music!.Ambient;
+        int stoppedLoops = CountStoppedLoops();
+        ReadingPainter painter = game.Game.ReadingPainter!;
+        folder.Replace("sounds.json", "\"jar\": \"jar\"", "\"jar\": \"jug\"");
+
+        game.Play("press read-data-again\nwait 10 steps");
+
+        Assert.Contains("'jug'", string.Join(' ', game.Game.DataMistake!));
+        Assert.Equal(place, game.GetPlace());
+        Assert.Equal(ambient, game.Game.Music.Ambient);
+        Assert.Same(painter, game.Game.ReadingPainter);
+        Assert.Equal(stoppedLoops, CountStoppedLoops());
+
+        folder.Replace("sounds.json", "\"jar\": \"jug\"", "\"jar\": \"jar\"");
+        game.Play("press read-data-again\nwait 10 steps");
+        Assert.Null(game.Game.DataMistake);
+
+        int CountStoppedLoops()
+        {
+            return game.PlayedSounds.Count(sound => sound.IsLoop && sound.StoppedStep is not null);
+        }
     }
 
     /// <summary>Whoever is still writing a file makes mistakes, and the game must not end because of them.</summary>

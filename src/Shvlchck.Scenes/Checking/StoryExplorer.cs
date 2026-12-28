@@ -150,7 +150,7 @@ public sealed class StoryExplorer
     {
         if (beginnings.Add(string.Join(' ', startingFacts)))
         {
-            BeginScene(story.FirstScene, new HashSet<string>(startingFacts, StringComparer.Ordinal), from: null, answer: null);
+            BeginScene(story.FirstScene, story.CreateFacts(startingFacts), from: null, answer: null);
         }
     }
 

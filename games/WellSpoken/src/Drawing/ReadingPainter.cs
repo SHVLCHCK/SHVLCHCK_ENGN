@@ -12,7 +12,7 @@ using Shvlchck.Scenes;
 namespace Shvlchck.Games.WellSpoken.Drawing;
 
 /// <summary>Draws the words, the row of buttons, and the page with everything that was said so far.</summary>
-internal sealed class ReadingPainter
+internal sealed class ReadingPainter : IDisposable
 {
     private readonly GameFiles files;
     private readonly ReadingFile style;
@@ -31,6 +31,17 @@ internal sealed class ReadingPainter
         style = files.Reading;
         words = new ConversationPainter(style.Box, font, graphics);
         said = new SaidPagePainter(style.SaidPage, style.Box, files.Cast.ForScenes, font, graphics);
+    }
+
+    /// <summary>Whether another one took its place.</summary>
+    public bool IsDisposed { get; private set; }
+
+    /// <summary>Frees what it needs on the graphics card. The font and the shapes stay.</summary>
+    public void Dispose()
+    {
+        IsDisposed = true;
+        words.Dispose();
+        said.Dispose();
     }
 
     /// <summary>Draws the box, and the buttons below it.</summary>

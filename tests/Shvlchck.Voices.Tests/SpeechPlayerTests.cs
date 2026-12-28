@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Audio;
 using Shvlchck.Tests.Shared;
 
@@ -120,6 +120,34 @@ public sealed class SpeechPlayerTests
         Assert.Equal(0f, player.MouthOpenness);
         Assert.Contains(Mix(seconds: 0.05f), sample => sample != 0f);
         Mix(seconds: 0.1f);
+        Assert.DoesNotContain(Mix(seconds: 0.1f), sample => sample != 0f);
+    }
+
+    [Fact]
+    public void StoppingAgainDoesNotMakeTheEndLonger()
+    {
+        player.Say(ReferenceVoices.Words, Line);
+        Mix(seconds: 0.3f);
+        player.Stop(fadeSeconds: 0.1f);
+        Mix(seconds: 0.05f);
+
+        player.Stop(fadeSeconds: 10f);
+
+        Mix(seconds: 0.07f);
+        Assert.DoesNotContain(Mix(seconds: 0.1f), sample => sample != 0f);
+    }
+
+    /// <summary>Otherwise somebody would speak over the end of their own last line.</summary>
+    [Fact]
+    public void ANewLineHurriesTheSlowEndOfTheOneBefore()
+    {
+        player.Say(ReferenceVoices.Words, Line);
+        Mix(seconds: 0.3f);
+        player.Stop(fadeSeconds: 10f);
+
+        player.Say(ReferenceVoices.Words, "");
+
+        Mix(seconds: 0.02f);
         Assert.DoesNotContain(Mix(seconds: 0.1f), sample => sample != 0f);
     }
 

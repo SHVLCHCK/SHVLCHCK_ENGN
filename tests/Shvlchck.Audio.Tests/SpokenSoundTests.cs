@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 namespace Shvlchck.Audio.Tests;
 
@@ -80,6 +80,27 @@ public sealed class SpokenSoundTests
         Assert.InRange(GetLargestJump(fading), 0f, 0.0025f);
         Assert.Equal(0f, fading[^1]);
         Assert.False(voice.IsPlaying);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StoppingAgainDoesNotChangeTheFade(bool isVoice)
+    {
+        List<long> stopped = [];
+        SoundMixer told = new() { SoundStopped = stopped.Add };
+        PlayingSound sound = isVoice
+            ? told.PlayVoice(new CountingSound(CreateSteady(0.5f, Rate)))
+            : told.PlayEffect(Sound.FromSamples("a", CreateSteady(0.5f, Rate), Rate));
+        told.Mix(new float[200]);
+        sound.Stop(fadeSeconds: 0.1f);
+        told.Mix(new float[Rate / 10]);
+
+        sound.Stop(fadeSeconds: 10f);
+        told.Mix(new float[(Rate / 10) + 200]);
+
+        Assert.False(sound.IsPlaying);
+        Assert.Single(stopped);
     }
 
     [Fact]

@@ -36,6 +36,35 @@ public sealed class FigureFileTests
         Assert.StartsWith("SHV16001: smith.json: ", exception.Message);
     }
 
+    /// <summary>The picture of these tests has two rows with two cells each.</summary>
+    [Theory]
+    [InlineData(3, true)]
+    [InlineData(4, false)]
+    [InlineData(-1, false)]
+    [InlineData(500_000_000, false)]
+    [InlineData(int.MaxValue, false)]
+    public void ACellThatIsNotOnThePictureIsFoundHoweverLargeItsNumberIs(int cell, bool isRight)
+    {
+        FigureFile file = TestFigures.All["smith"] with
+        {
+            Values = [new FigureRange { Value = FigureValue.MouthOpen, From = 0f, To = 1f, Count = 2 }],
+            Parts =
+            [
+                TestFigures.All["smith"].Parts[0] with
+                {
+                    Values = [FigureValue.MouthOpen],
+                    Cell = new FigureCell { Width = 10, Height = 10, Columns = 2, FirstRow = 5 },
+                    Cells = [0, cell],
+                    Lefts = [0, 0],
+                },
+            ],
+        };
+
+        IReadOnlyList<string> mistakes = [.. file.FindMistakes(pictureWidth: 20, pictureHeight: 25)];
+
+        Assert.Equal(isRight, mistakes.Count == 0);
+    }
+
     [Fact]
     public void AFeelingWithoutAFaceIsReportedWithTheOnesThatExist()
     {

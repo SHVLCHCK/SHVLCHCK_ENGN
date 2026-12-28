@@ -18,6 +18,7 @@ namespace Shvlchck.Scenes;
 public sealed class StoryBook
 {
     private const string LineNumber = "line";
+    private const string DirectionsNumber = "directions";
     private const char Separator = '|';
     private const string VisitMark = "visit";
     private const string FoundMark = "found";
@@ -68,6 +69,11 @@ public sealed class StoryBook
         GameMemory memory = new();
         memory.SetNumber(LineNumber, position.Line);
 
+        if (position.DirectionsDone is int done)
+        {
+            memory.SetNumber(DirectionsNumber, done);
+        }
+
         foreach ((int index, StoryVisit visit) in position.Visits.Index())
         {
             memory.AddFact(Write(index, visit));
@@ -97,7 +103,11 @@ public sealed class StoryBook
         StoryVisit[] visits = [.. memory.Facts.Order(StringComparer.Ordinal).Select(Read).OfType<StoryVisit>()];
         return visits.Length == 0
             ? null
-            : new StoryPosition(visits, memory.GetNumber(LineNumber) ?? 0) { StartingFacts = ReadStartingFacts(memory) };
+            : new StoryPosition(visits, memory.GetNumber(LineNumber) ?? 0)
+            {
+                StartingFacts = ReadStartingFacts(memory),
+                DirectionsDone = memory.GetNumber(DirectionsNumber),
+            };
     }
 
     private static string[] ReadStartingFacts(GameMemory memory)

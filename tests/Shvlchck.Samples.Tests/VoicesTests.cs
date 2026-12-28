@@ -1,5 +1,7 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
+using Shvlchck.Audio;
+using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.Voices;
@@ -100,6 +102,38 @@ public sealed class VoicesTests
         Assert.True(desk.Speech.IsSpeaking);
     }
 
+    /// <summary>Whoever tries out an echo saves its file many times in a row, while the last one is still heard.</summary>
+    [Fact]
+    public void AnEchoCanBeChangedAgainAndAgainWhileItIsHeard()
+    {
+        using TemporaryFolder folder = new();
+        CopyFolder(Path.Combine(SavedSchema.FindRepository(), "games", "Voices", "src", "data"), folder.FullPath);
+        string file = folder.PathTo("listening.json");
+        string saved = File.ReadAllText(file);
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+        using HeadlessGame<VoicesGame> game = HeadlessGame.Start(start => new VoicesGame(start), data: data);
+        ListeningDesk desk = game.Game.Desk;
+        desk.Choose(ReadCast(game).Speakers.First(speaker => speaker.Voice == "badger"));
+
+        for (int change = 0; change < 2 * SoundMixer.MostEchoes; change++)
+        {
+            File.WriteAllText(file, saved.Replace("\"size\": 9", $"\"size\": {10 + change}", StringComparison.Ordinal));
+            game.Play("press read-data-again\nwait 5 steps");
+
+            Assert.Null(game.Game.Mistake);
+            Assert.Equal("den", desk.Echo);
+            Assert.True(desk.Speech.IsSpeaking);
+        }
+
+        // An echo that loses its settings is none, and it can come back.
+        File.WriteAllText(file, saved.Replace(", \"echo\": { \"size\": 9, \"strength\": 0.45, \"seconds\": 1.8 }", "", StringComparison.Ordinal));
+        game.Play("press read-data-again\nwait 5 steps");
+        File.WriteAllText(file, saved);
+        game.Play("press read-data-again\nwait 5 steps");
+        Assert.Null(game.Game.Mistake);
+        Assert.True(desk.Speech.IsSpeaking);
+    }
+
     [Fact]
     public void TheMusicCanBeTurnedOnAndOff()
     {
@@ -122,6 +156,16 @@ public sealed class VoicesTests
             (CastFile.Format.CreateSchema(), "games/Voices/src/schemas/cast.schema.json"),
             (ListeningFile.Format.CreateSchema(), "games/Voices/src/schemas/listening.schema.json"),
             (LookFile.Format.CreateSchema(), "games/Voices/src/schemas/look.schema.json"));
+    }
+
+    private static void CopyFolder(string from, string to)
+    {
+        foreach (string file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+        {
+            string copy = Path.Combine(to, Path.GetRelativePath(from, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            File.Copy(file, copy);
+        }
     }
 
     private static HeadlessGame<VoicesGame> Start()

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -217,6 +217,47 @@ public sealed class DragAndDropTests
         Assert.Equal(DragEnd.TakenBack, Step(new DragInput { IsBackPressed = true }).End);
     }
 
+    /// <summary>The game can change while the player thinks, such as when somebody else fills the place.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void KeysNeverDropAtAPlaceThatIsFullOrGoneMeanwhile(bool isGone)
+    {
+        PickUpWithKeys();
+        Assert.Equal((0, true), (drag.Place, drag.IsAccepted));
+        table.Close(0, isGone);
+
+        // The press was meant for the old place, so it only shows the next one.
+        Assert.Equal(DragEnd.None, Step(new DragInput { IsChoosePressed = true }).End);
+        Assert.Equal(('a', 1, true), (drag.Carried, drag.Place, drag.IsAccepted));
+
+        Assert.Equal(new DragResult<char, int>(DragEnd.Dropped, 'a', 1), Step(new DragInput { IsChoosePressed = true }));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void KeysShowAnotherPlaceAtOnceWhenTheirsIsFullOrGone(bool isGone)
+    {
+        PickUpWithKeys();
+        table.Close(0, isGone);
+
+        Step(default);
+
+        Assert.Equal((1, true), (drag.Place, drag.IsAccepted));
+    }
+
+    [Fact]
+    public void KeysHaveNoPlaceWhenTheLastOneIsClosed()
+    {
+        PickUpWithKeys();
+        table.IsEverythingClosed = true;
+
+        Assert.Equal(DragEnd.None, Step(new DragInput { IsChoosePressed = true }).End);
+
+        Assert.Equal(('a', null, false), (drag.Carried, drag.Place, drag.IsAccepted));
+    }
+
     [Fact]
     public void WhateverWasUsedLastLeads()
     {
@@ -321,6 +362,12 @@ public sealed class DragAndDropTests
         return new Vector2((index * 10f) + 5f, PlaceY);
     }
 
+    private void PickUpWithKeys()
+    {
+        Step(new DragInput { IsChoosePressed = true });
+        Step(new DragInput { IsChoosePressed = true });
+    }
+
     private void AssertNothingIsCarried()
     {
         Assert.Null(drag.Carried);
@@ -395,9 +442,25 @@ public sealed class DragAndDropTests
 
         public bool IsEverythingClosed { get; set; }
 
-        public IReadOnlyList<int> Places { get; } = [0, 1, ClosedPlace];
+        private readonly List<int> places = [0, 1, ClosedPlace];
+        private int? fullPlace;
+
+        public IReadOnlyList<int> Places => places;
 
         IReadOnlyList<char> IDragGame<char, int>.Things => Things;
+
+        /// <summary>Fills a place, or takes it away.</summary>
+        public void Close(int place, bool isGone)
+        {
+            if (isGone)
+            {
+                places.Remove(place);
+            }
+            else
+            {
+                fullPlace = place;
+            }
+        }
 
         public char? FindThing(Vector2 mouse, ScreenSize screen)
         {
@@ -413,7 +476,10 @@ public sealed class DragAndDropTests
 
         public bool CanDrop(char thing, int place)
         {
-            return place != ClosedPlace && !IsEverythingClosed;
+            // Dragging has to ask only for places that the game has now.
+            return places.Contains(place)
+                ? place != ClosedPlace && place != fullPlace && !IsEverythingClosed
+                : throw new ArgumentOutOfRangeException(nameof(place));
         }
     }
 }

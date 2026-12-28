@@ -144,6 +144,32 @@ public sealed class JarOpeningTests
         Assert.True(reader.IsBoxVisible);
     }
 
+    /// <summary>The first jar that is opened by hand is a moment that nobody should miss, only because they had to stop there.</summary>
+    [Fact]
+    public void AJarStillWaitsAfterTheGameWasClosedInFrontOfIt()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+
+        using (HeadlessGame<WellSpokenGame> first = GameSteps.StartReading(files))
+        {
+            ReadToAJar(first);
+        }
+
+        using HeadlessGame<WellSpokenGame> second = GameSteps.StartReading(files);
+        SceneReader reader = second.GetReader();
+        Assert.Equal(Jar, FindOpening(reader)!.Jar);
+        Assert.False(reader.WasLineRead);
+        Assert.False(WellSpokenDirection.IsOpen(reader.Stage, Jar));
+
+        second.Play("hold go-on for 60 steps");
+        Assert.Null(FindOpening(reader));
+
+        // Now it is open, also when the game is closed before the jar begins to speak.
+        using HeadlessGame<WellSpokenGame> third = GameSteps.StartReading(files);
+        Assert.Null(FindOpening(third.GetReader()));
+        Assert.True(WellSpokenDirection.IsOpen(third.GetReader().Stage, Jar));
+    }
+
     /// <summary>Whoever begins anew has read the line with the jar before, so skipping must not wait there for the player.</summary>
     [Fact]
     public void SkippingDoesNotStopAtAJar()
@@ -153,8 +179,11 @@ public sealed class JarOpeningTests
         using (HeadlessGame<WellSpokenGame> first = GameSteps.StartReading(files))
         {
             ReadToAJar(first);
-            first.Play("press go-on\nwait 1 step\npress go-on\nwait 120 steps");
+
+            // The line counts as read when the jar begins to speak, which is after the tune of the seal.
+            first.Play("press go-on\nwait 1 step\npress go-on\nwait 240 steps");
             Assert.True(WellSpokenDirection.IsOpen(first.GetReader().Stage, Jar));
+            Assert.True(first.GetReader().IsBoxVisible);
         }
 
         using HeadlessGame<WellSpokenGame> second = GameSteps.Start(files);

@@ -2282,7 +2282,7 @@ Draw `reader.Box` with a `ConversationPainter` while `IsBoxVisible` is true. `re
 - **A direction of your own** is a record that inherits `StageDirection`, as `MarketDirection` in `MarketFiles.cs` shows. What the story has to remember of it is a *mark* on somebody: `stage.Mark("girl", "bucket")`. Going back, skipping, saved games and the test below then know it.
 - **Sounds, and things to do in the middle of a scene**, are the work of an `IDirectionHandler`, which goes into `Directions` of the settings. `games/WellSpoken/src/Playback/SceneDirections.cs` plays sounds and lets the player open a jar by hand.
 - **Voices** need an `ILineSpeaker` in `Speaker`, a small class around your [`SpeechPlayer`](#speak-with-a-voice). `games/WellSpoken/src/Playback/LineSpeaker.cs` is one.
-- **Saving**: `reader.Progress.Position` is the whole story in a few numbers. `StoryBook` saves it in slots, `StoryProgress.Continue` goes on with it, `ReadLines` remembers what can be skipped, and `Chapters` remembers the way to each chapter. `reader.HasNewLine` is the moment to save.
+- **Saving**: `reader.Progress.Position` is the whole story in a few numbers. `StoryBook` saves it in slots, `StoryProgress.Continue` goes on with it, `ReadLines` remembers what can be skipped, and `Chapters` remembers the way to each chapter. Save whenever `reader.IsTimeToSave` is true: then whatever has not happened yet, such as a task for the player, still happens after loading.
 - **Everything said so far** is `reader.Progress.ListSaid()`. A `SaidPage` lets the player move in it, and a `SaidPagePainter` draws it.
 - A `StoryRule` sets a fact when several others are right, for what a file cannot say, such as "two of these three".
 
@@ -2296,7 +2296,7 @@ StoryReport report = StoryExplorer.Explore(story, startingFacts: [["has-bucket"]
 Assert.True(report.Mistakes.Count == 0, string.Join(Environment.NewLine, report.Mistakes));
 ```
 
-`StoryWays.ReadAll` lists every single way with its ending, words and minutes, for questions such as how long the story is.
+`StoryWays.ReadAll` lists every single way with its ending, words and minutes, for questions such as how long the story is. It refuses a story in which the player can go around in a circle without any new fact, because its ways would never end.
 
 ### A person with two feelings
 

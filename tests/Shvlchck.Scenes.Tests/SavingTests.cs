@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using Shvlchck.Cli.Tests;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using static Shvlchck.Scenes.Tests.TestStories;
@@ -51,6 +52,24 @@ public sealed class SavingTests
         Assert.True(again.WasRead("first", new ConversationPlace("hello", 0)));
         Assert.False(again.WasRead("first", new ConversationPlace("hello", 1)));
         Assert.False(again.WasRead("second", new ConversationPlace("hello", 0)));
+    }
+
+    /// <summary>A game offers every chapter that was reached, so one without a way would begin nothing.</summary>
+    [Theory]
+    [InlineData("[]", PlayerFileProblem.None)]
+    [InlineData("[null]", PlayerFileProblem.Unreadable)]
+    public void ADamagedChapterWithoutAWayWasNotReached(string visits, PlayerFileProblem problem)
+    {
+        using TemporaryFolder folder = new();
+        File.WriteAllText(
+            folder.PathTo("chapters.json"), $$"""{ "formatVersion": 1, "ways": { "night": { "visits": {{visits}}, "foundFacts": [] } } }""");
+        SafePlayerFiles files = new(PlayerFiles.InFolder(folder.FullPath), TextWriter.Null);
+
+        Chapters chapters = new(files);
+
+        Assert.Equal(problem, files.Problem);
+        Assert.False(chapters.HasReached("night"));
+        Assert.Null(chapters.Find("night"));
     }
 
     [Fact]

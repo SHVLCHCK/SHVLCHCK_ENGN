@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -225,12 +225,12 @@ internal sealed partial class CallASpadeGame : Game
     }
 
     /// <summary>Plays the cards of a saved game again.</summary>
-    /// <returns>The game as it was, or null when the data files have changed so that it cannot go on.</returns>
+    /// <returns>The game as it was, or null when it is damaged or the data files have changed, so that it cannot go on.</returns>
     private DuelDesk? Restore(SavedDuel saved)
     {
         MatchSetup match = saved.Match;
 
-        if (!AreGuestsKnown(match))
+        if (!match.IsPossible(files.Guests.Count))
         {
             return null;
         }
@@ -259,14 +259,7 @@ internal sealed partial class CallASpadeGame : Game
             : new DuelDesk(files, match, duel, opponent, [files.Hud.Texts.GoesOn], saved.Commands, saved.SeenLessons);
     }
 
-    /// <summary>Says whether the data files still have everybody who takes part in a saved game.</summary>
-    private bool AreGuestsKnown(MatchSetup match)
-    {
-        int count = files.Guests.Count;
-        bool isLenderKnown = match.Lender is not int lender || (lender >= 0 && lender < count && lender != match.Cards);
-        return match.Opponent >= 0 && match.Opponent < count && match.Cards >= 0 && match.Cards < count && isLenderKnown;
-    }
-
+    /// <summary>Goes on with a saved game. The menu offers only one that is possible, so any other trouble means dealing it anew.</summary>
     private void Continue(SavedDuel saved)
     {
         if (Restore(saved) is DuelDesk restored)
@@ -277,8 +270,7 @@ internal sealed partial class CallASpadeGame : Game
         else
         {
             book.Forget();
-            MatchSetup again = AreGuestsKnown(saved.Match) ? saved.Match : new MatchSetup(0, 0, Lender: null, IsEvening: false, IsLesson: false);
-            BeginMatch(again with { IsLesson = again.IsLesson && !book.IsLessonDone });
+            BeginMatch(saved.Match with { IsLesson = saved.Match.IsLesson && !book.IsLessonDone });
             Notice = new Notice(files.Hud.Texts.DuelBeganAgain, IsMistake: false, files.Hud.Texts.NoticeSeconds);
         }
     }
@@ -328,7 +320,7 @@ internal sealed partial class CallASpadeGame : Game
         group.Add("won", book.Won);
         group.Add("lost", book.Lost);
         group.Add("jars", book.CountJars(files.Room.Jars.Count));
-        group.Add("canContinue", book.Running is not null);
+        group.Add("canContinue", book.Running is SavedDuel running && running.Match.IsPossible(files.Guests.Count));
     }
 
     /// <summary>Does what helps whoever develops the game.</summary>

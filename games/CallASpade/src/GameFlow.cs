@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Games.CallASpade.Opponent;
@@ -490,7 +490,7 @@ internal sealed class GameFlow
         TitleLines texts = menus.TitleLines;
         List<MenuItem<MenuAction>> lines = [];
 
-        if (book.Running is SavedDuel running && running.Match.Opponent < guests.Count)
+        if (book.Running is SavedDuel running && running.Match.IsPossible(guests.Count))
         {
             lines.Add(Line(DuelTexts.Fill(texts.ContinueGame, ("opponent", guests[running.Match.Opponent].Name)), MenuAction.ContinueSaved));
         }

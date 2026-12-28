@@ -190,6 +190,10 @@ public sealed class SceneReaderTests
         Assert.False(game.GetReader().IsSkipping);
         game.ReadLine();
         game.ReadLine();
+
+        // A line counts as read once its words begin, so everybody has to come in first.
+        game.Play("wait 60 steps");
+        Assert.True(game.GetReader().IsBoxVisible);
         string newest = game.GetReader().Progress.Line!.Says;
 
         // The player starts the game again and begins anew, and the read lines are still known.

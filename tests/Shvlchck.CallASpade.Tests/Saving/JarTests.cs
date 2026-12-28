@@ -1,9 +1,10 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade;
 using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Games.CallASpade.Saving;
+using Shvlchck.SavedGames;
 
 namespace Shvlchck.CallASpade.Tests.Saving;
 
@@ -52,6 +53,21 @@ public sealed class JarTests
         book.BeginEveningAgain();
 
         Assert.Equal(JarsAtFirst, book.CountJars(JarsAtFirst));
+    }
+
+    [Fact]
+    public void ADamagedNumberNeverPutsMoreJarsOnTheShelfThanThereAre()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        GameMemory memory = new();
+        memory.SetNumber("jars-lost", -5);
+        new SaveSlots(files, count: 1).Save(0, memory, new SavedPlace("Call a Spade", "table", 0f, 0f, "none"));
+        EveningBook book = new(files);
+        Assert.Equal(JarsAtFirst, book.CountJars(JarsAtFirst));
+
+        book.Finish(Match(isEvening: true), Badger, isWon: false);
+
+        Assert.Equal(JarsAtFirst - 1, book.CountJars(JarsAtFirst));
     }
 
     private static MatchSetup Match(bool isEvening)

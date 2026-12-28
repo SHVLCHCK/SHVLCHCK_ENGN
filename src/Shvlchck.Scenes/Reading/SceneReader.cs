@@ -41,7 +41,10 @@ public sealed class SceneReader
     /// <summary>Begins to tell at the place where a story is. Everybody is already there, and the line is said from its beginning.</summary>
     /// <param name="progress">The story, from <see cref="StoryProgress.Begin"/> or <see cref="StoryProgress.Continue"/>. It must not be over.</param>
     /// <param name="settings">What the reader needs from the game.</param>
-    /// <param name="isNew">True to let the directions of the first line happen, for a new story. False for a saved one.</param>
+    /// <param name="isNew">
+    /// True to let all directions of the first line happen, for a new story. False for a saved one, where only those happen that were left
+    /// when it was saved.
+    /// </param>
     /// <exception cref="ArgumentException">Thrown when the story is over.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when there is not even one step in a second.</exception>
     public SceneReader(StoryProgress progress, SceneReaderSettings settings, bool isNew)
@@ -64,6 +67,10 @@ public sealed class SceneReader
         if (isNew)
         {
             BeginLine();
+        }
+        else if (progress.DirectionsDone is int done)
+        {
+            BeginLine(done);
         }
         else
         {
@@ -102,8 +109,14 @@ public sealed class SceneReader
     /// <summary>Gets whether the line was read before it began this time.</summary>
     public bool WasLineRead { get; private set; }
 
-    /// <summary>Gets whether another line began since the last step, also when the reader is new. It is the time to save.</summary>
+    /// <summary>Gets whether another line began since the last step, also when the reader is new.</summary>
     public bool HasNewLine { get; private set; }
+
+    /// <summary>
+    /// Gets whether it is time to save, also when the reader is new: another line or its words began in the last step, or the player finished
+    /// a task. Then nobody has to do anything twice, and whatever has not happened yet still happens after loading.
+    /// </summary>
+    public bool IsTimeToSave { get; private set; }
 
     /// <summary>Gets whether the story went to another place in it, so that nobody should be seen walking there.</summary>
     public bool HasJumped { get; private set; }
@@ -115,6 +128,7 @@ public sealed class SceneReader
     public void Step(in SceneInput input)
     {
         HasNewLine = false;
+        IsTimeToSave = false;
         HasJumped = false;
 
         if (input.Command is SceneCommand command)
@@ -200,7 +214,7 @@ public sealed class SceneReader
         Progress = Progress.GoBack();
         HasJumped = true;
         OpenLine();
-        isSpoken = false;
+        ShowWords();
         ShowWholeText();
     }
 
@@ -264,7 +278,8 @@ public sealed class SceneReader
     }
 
     /// <summary>Begins the line where the story is now, with its directions.</summary>
-    private void BeginLine()
+    /// <param name="directionsDone">How many of them happened before, such as before the story was saved.</param>
+    private void BeginLine(int directionsDone = 0)
     {
         if (Progress.Ending is not null)
         {
@@ -275,10 +290,18 @@ public sealed class SceneReader
         OpenLine();
         Stage = Progress.StageBefore;
         isPerforming = true;
+        Progress.DirectionsDone = directionsDone;
 
-        foreach (StageDirection direction in Progress.Line!.Directions)
+        foreach ((int index, StageDirection direction) in Progress.Line!.Directions.Index())
         {
-            directions.Enqueue(direction);
+            if (index < directionsDone)
+            {
+                Stage = Stage.After(direction, Progress.Cast);
+            }
+            else
+            {
+                directions.Enqueue(direction);
+            }
         }
 
         // Skipping waits for nothing, and nobody wants to hear all its sounds at once.
@@ -305,9 +328,8 @@ public sealed class SceneReader
         isSpoken = false;
         Stage = Progress.Stage;
         HasNewLine = true;
-        ConversationPlace place = Progress.Conversation.Place!.Value;
-        WasLineRead = settings.ReadLines?.WasRead(Progress.Scene.Name, place) ?? false;
-        settings.ReadLines?.Remember(Progress.Scene.Name, place);
+        IsTimeToSave = true;
+        WasLineRead = settings.ReadLines?.WasRead(Progress.Scene.Name, Progress.Conversation.Place!.Value) ?? false;
     }
 
     /// <summary>Lets directions happen until one says to wait or the player has to do something. After the last one the words begin.</summary>
@@ -338,11 +360,14 @@ public sealed class SceneReader
     /// <summary>Puts everybody where the line has them, without waiting and without sounds.</summary>
     private void FinishPerforming()
     {
-        directions.Clear();
-        Task = null;
-        stepsToWait = 0;
-        isPerforming = false;
-        Stage = Progress.Stage;
+        if (isPerforming)
+        {
+            directions.Clear();
+            Task = null;
+            stepsToWait = 0;
+            Stage = Progress.Stage;
+            ShowWords();
+        }
     }
 
     /// <summary>Waits until the player has done something. Then its direction happens, and the others after it.</summary>
@@ -351,6 +376,7 @@ public sealed class SceneReader
         if (task.Step(input, IsReadingBySelf))
         {
             Task = null;
+            IsTimeToSave = true;
             Happen(waitingDirection!);
             Perform(isHurried: false);
         }
@@ -359,13 +385,23 @@ public sealed class SceneReader
     private void Happen(StageDirection direction)
     {
         Stage = Stage.After(direction, Progress.Cast);
+        Progress.DirectionsDone++;
         settings.Directions?.Handle(direction, Stage);
     }
 
     private void BeginWords()
     {
-        isPerforming = false;
+        ShowWords();
         isSpoken = settings.Speaker?.Say(Progress.Line!, Stage.Place) ?? false;
+    }
+
+    /// <summary>Lets the player see the words. Only from now on the line counts as read.</summary>
+    private void ShowWords()
+    {
+        isPerforming = false;
+        Progress.DirectionsDone = null;
+        IsTimeToSave = true;
+        settings.ReadLines?.Remember(Progress.Scene.Name, Progress.Conversation.Place!.Value);
     }
 
     private void ShowWholeText()

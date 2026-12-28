@@ -21,4 +21,10 @@ public sealed record StoryPosition(IReadOnlyList<StoryVisit> Visits, int Line)
 {
     /// <summary>Gets the facts that were there before the story began, such as from the story before.</summary>
     public IReadOnlyList<string> StartingFacts { get; init; } = [];
+
+    /// <summary>
+    /// Gets how many directions of the line have happened, while others still have to. It is null once the words of the line have begun, and for a
+    /// story that nobody reads with a <see cref="SceneReader"/>.
+    /// </summary>
+    public int? DirectionsDone { get; init; }
 }

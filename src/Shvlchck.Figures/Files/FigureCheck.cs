@@ -58,9 +58,13 @@ internal static class FigureCheck
         foreach (FigurePart part in file.Parts)
         {
             FigureCell cell = part.Cell;
-            int lastRow = part.Cells.Max() / cell.Columns;
 
-            if (part.Cells.Min() < 0 || cell.Columns * cell.Width > pictureWidth || cell.FirstRow + ((lastRow + 1) * cell.Height) > pictureHeight)
+            // A number in 'cells' has no limit, so the place of its picture can be too large for an int.
+            long rowCount = (part.Cells.Max() / cell.Columns) + 1L;
+            long rightEdge = (long)cell.Columns * cell.Width;
+            long lowerEdge = cell.FirstRow + (rowCount * cell.Height);
+
+            if (part.Cells.Min() < 0 || rightEdge > pictureWidth || lowerEdge > pictureHeight)
             {
                 yield return $"parts: '{part.Name}' is partly outside {file.Picture}. {HowToCorrect}";
             }

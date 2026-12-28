@@ -36,6 +36,7 @@ Each of these has tests.
 - **Each direction is exactly one thing.** Those of a game are counted too.
 - **Every mistake names its file and how to correct it,** and all of them come at once.
 - **A saved story of an older version goes on** at the last part of its way that still exists.
+- **A saved story misses nothing.** Directions that have not happened yet happen after loading, and a task that is done is not asked for again. A line counts as read once its words begin.
 - **One button is enough,** and skipping never passes a line that was not read before.
 - **A figure moves by whole pixels** and is never turned or scaled between them.
 - **A face is only numbers.** A feeling has those that differ, and a number without pictures does nothing.

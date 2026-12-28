@@ -93,6 +93,12 @@ internal sealed class WellSpokenGame : Game
     /// <summary>What goes on in the background, once the game is loaded.</summary>
     public MusicDirector? Music => devices?.Music;
 
+    /// <summary>What draws the words, once the game is loaded.</summary>
+    public ReadingPainter? ReadingPainter => devices?.ReadingPainter;
+
+    /// <summary>What was wrong when the data was read again, or null.</summary>
+    public IReadOnlyList<string>? DataMistake => dataMistake;
+
     /// <summary>Whether the last thing the player did was with a gamepad.</summary>
     public bool UsesGamepad => usesGamepad;
 
@@ -222,7 +228,7 @@ internal sealed class WellSpokenGame : Game
         {
             GameState said = state.AddGroup("said");
             said.Add("count", page.List.Count);
-            said.Add("selected", page.Said[page.List.Selected].Text);
+            said.Add("selected", page.Said.Count == 0 ? null : page.Said[page.List.Selected].Text);
             said.Add("saidAgain", page.SaidAgain?.Text);
         }
 
@@ -290,12 +296,15 @@ internal sealed class WellSpokenGame : Game
         {
             GameFiles newLoadedFiles = GameFiles.Read(data);
             GameFiles newFiles = Restyle(newLoadedFiles);
+            loaded.Music.ThrowIfWrong(newFiles);
             ReadingButtonRow newButtons = new(newFiles.Reading);
             StoryProgress? progress = Reader is null ? null : StoryProgress.Continue(newFiles.Story, Reader.Progress.Position);
             Devices newDevices = CreateDevices(loaded.Engine, newFiles, newButtons, loaded.MenuPainter, loaded.Shapes, loaded.Music);
             newDevices.Music.Use(newFiles);
+            newDevices.Speaker.TakeOverEchoes(loaded.Speaker);
             loaded.Speaker.Stop();
             loaded.StagePainter.Dispose();
+            loaded.ReadingPainter.Dispose();
             loadedFiles = newLoadedFiles;
             files = newFiles;
             buttons = newButtons;
@@ -440,6 +449,7 @@ internal sealed class WellSpokenGame : Game
         show.IsCalm = preferences.Current.IsCalm;
         loaded.Speaker.Mode = preferences.Current.Voices;
         Reader?.Restyle(CreateReaderSettings(loaded));
+        loaded.ReadingPainter.Dispose();
         ReadingPainter painter = new(files, loaded.Font, loaded.Shapes, buttons, loaded.Engine.Graphics);
         devices = loaded with { ReadingPainter = painter };
         return devices;
@@ -523,7 +533,7 @@ internal sealed class WellSpokenGame : Game
 
         show.Step(reader.Stage, FindSpeech(loaded, reader), GetOpening(reader)?.Movement ?? default, reader.Progress.Facts);
 
-        if (reader.HasNewLine)
+        if (reader.IsTimeToSave)
         {
             Save(reader);
         }

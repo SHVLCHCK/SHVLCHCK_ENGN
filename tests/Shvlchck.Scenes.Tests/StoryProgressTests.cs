@@ -102,6 +102,48 @@ public sealed class StoryProgressTests
         Assert.Equal(progress.Facts.Order(), StoryProgress.Continue(story, progress.Position).Facts.Order());
     }
 
+    /// <summary>What a rule says is also true for facts that a game or the story before brings along.</summary>
+    [Fact]
+    public void RulesFollowFromTheFactsAtTheBeginningToo()
+    {
+        StoryRule[] rules =
+        [
+            new("rich", ["wealthy"], facts => facts.Contains("wealthy")),
+            new("wealthy", ["has-gold"], facts => facts.Contains("has-gold")),
+        ];
+        ConversationWay rich = new() { Needs = ["rich"], GoTo = "gold" };
+        SceneFile scene = LastScene("poor", ("hello", Say("end", Line("smith", "Hm.", Arrive))), ("gold", Say("end", Line("smith", "Gold!", Arrive))));
+        Story story = Create(rules, ("scene", scene with { Beginnings = [rich, .. scene.Beginnings] }));
+        string[] startingFacts = ["has-gold"];
+
+        StoryProgress progress = StoryProgress.Begin(story, startingFacts);
+
+        Assert.Equal("Gold!", progress.Line?.Says);
+        Assert.Equal(["has-gold", "rich", "wealthy"], progress.Facts.Order());
+        Assert.Equal(startingFacts, progress.Position.StartingFacts);
+        Assert.Equal(progress.Facts.Order(), StoryProgress.Continue(story, progress.Position).Facts.Order());
+
+        // Both checks play the same way, so they agree with the game.
+        Assert.Empty(StoryExplorer.Explore(story, [startingFacts]).Mistakes);
+        StoryWay way = Assert.Single(StoryWays.ReadAll(story, new StoryWaysSettings { StartingFacts = startingFacts }));
+        Assert.Equal(progress.Facts.Order(), way.Facts.Order());
+    }
+
+    /// <summary>The numbers of a saved story can be wrong, or from before the line changed.</summary>
+    [Theory]
+    [InlineData(0, -5, 0)]
+    [InlineData(0, 99, 3)]
+    [InlineData(1, 0, 0)]
+    [InlineData(7, 2, null)]
+    public void DirectionsThatAreLeftBelongToTheirLine(int line, int done, int? expected)
+    {
+        StoryPosition saved = new([new StoryVisit("first", "hello")], line) { DirectionsDone = done };
+
+        StoryProgress story = StoryProgress.Continue(CreateTwoScenes("How are you?"), saved);
+
+        Assert.Equal(expected, story.Position.DirectionsDone);
+    }
+
     [Fact]
     public void AStoryCanBeginWithFactsThatAreAlreadyThere()
     {

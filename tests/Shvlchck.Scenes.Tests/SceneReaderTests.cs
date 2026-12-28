@@ -161,6 +161,99 @@ public sealed class SceneReaderTests
         Assert.True(reader.Stage.Has("smith"));
     }
 
+    /// <summary>Whoever stops while something happens before the words has to see the rest of it later.</summary>
+    [Fact]
+    public void AStoryThatIsSavedWhileDirectionsHappenGoesOnWithTheOnesThatAreLeft()
+    {
+        TestDirections directions = new();
+        ReadLines readLines = new(new SafePlayerFiles(PlayerFiles.InMemory()));
+        SceneReaderSettings settings = CreateSettings() with { Directions = directions, ReadLines = readLines };
+        SceneReader first = Begin(settings);
+        Assert.True(first.IsTimeToSave);
+        Assert.Empty(first.Progress.ListSaid());
+
+        // People have come in and the reader waits. Only the knock is still to come, and then the words.
+        SceneReader second = Restart(first, settings);
+
+        Assert.False(second.WasLineRead);
+        Assert.False(second.CanSkip);
+        Assert.Equal(first.Stage.Describe(), second.Stage.Describe());
+        Assert.True(second.IsBoxVisible);
+        Assert.Equal(1, directions.Handled.Count(direction => direction.PlaySound == "knock"));
+        Assert.Equal(1, directions.Handled.Count(direction => direction.Enter == "smith"));
+        Assert.Equal(["Hello."], second.Progress.ListSaid().Select(said => said.Text));
+        Assert.True(readLines.WasRead("day", new ConversationPlace("hello", 0)));
+
+        // Once the words have begun, they are what a saved story begins with.
+        SceneReader third = Restart(second, settings);
+        Assert.True(third.IsBoxVisible);
+        Assert.True(third.WasLineRead);
+    }
+
+    [Fact]
+    public void ATaskIsWaitingAfterLoadingUntilItIsDoneAndThenNeverAgain()
+    {
+        TestDirections directions = new();
+        SceneReaderSettings settings = CreateSettings() with { Directions = directions };
+        SceneReader first = Begin(settings);
+        ReadUntilChoice(first);
+        Step(first, Nothing, 20);
+        first.Step(Press);
+        Assert.NotNull(first.Task);
+        Assert.True(first.IsTimeToSave);
+
+        SceneReader second = Restart(first, settings);
+        Assert.IsType<HoldTask>(second.Task);
+        Assert.False(LockDirection.IsLocked(second.Stage, "smith"));
+        Step(second, new SceneInput(default) { IsGoOnDown = true }, HoldTask.StepsToHold - 1);
+        Assert.False(second.IsTimeToSave);
+        second.Step(new SceneInput(default) { IsGoOnDown = true });
+        Assert.Null(second.Task);
+        Assert.True(second.IsTimeToSave);
+
+        SceneReader third = Restart(second, settings);
+        Assert.Null(third.Task);
+        Assert.Equal("It is heavy.", third.Progress.Line?.Says);
+        Assert.Equal(1, directions.Handled.Count(direction => direction is LockDirection));
+    }
+
+    /// <summary>A direction that waits after a task can be the moment when the player stops.</summary>
+    [Fact]
+    public void ATaskThatIsDoneIsNotAskedForAgainWhileOtherDirectionsAreLeft()
+    {
+        Story story = Create(("scene", LastScene("end", ("hello", Say("end", Line(
+            "smith", "Hm.", [.. Arrive, new LockDirection { Lock = "smith" }, new StageDirection { Wait = 1f }, new StageDirection { Leave = "heroine" }]))))));
+        SceneReaderSettings settings = CreateSettings() with { Directions = new TestDirections() };
+        SceneReader first = new(StoryProgress.Begin(story), settings, isNew: true);
+        Step(first, new SceneInput(default) { IsGoOnDown = true }, HoldTask.StepsToHold);
+        Assert.Null(first.Task);
+        Assert.False(first.IsBoxVisible);
+
+        SceneReader second = Restart(first, settings, story);
+
+        Assert.Null(second.Task);
+        Assert.True(LockDirection.IsLocked(second.Stage, "smith"));
+        Step(second, Nothing, 70);
+        Assert.False(second.Stage.Has("heroine"));
+        Assert.True(second.IsBoxVisible);
+    }
+
+    [Fact]
+    public void GoingBackFromWaitingDirectionsLeavesNothingToHappen()
+    {
+        SceneReaderSettings settings = CreateSettings() with { Directions = new TestDirections() };
+        SceneReader reader = Begin(settings);
+        ReadUntilChoice(reader);
+        Step(reader, Nothing, 20);
+        reader.Step(Press);
+
+        reader.Step(new SceneInput(default, SceneCommand.GoBack));
+
+        Assert.True(reader.IsTimeToSave);
+        Assert.Null(reader.Progress.Position.DirectionsDone);
+        Assert.Equal(2, Restart(reader, settings).Progress.Conversation.Choices.Count);
+    }
+
     [Fact]
     public void AnotherStyleKeepsTheLine()
     {
@@ -207,6 +300,18 @@ public sealed class SceneReaderTests
         Assert.Null(silent.SaidAgain);
     }
 
+    [Fact]
+    public void ThePageIsEmptyBeforeTheFirstLine()
+    {
+        TestSpeaker speaker = new();
+        SaidPage page = new(Begin(CreateSettings()).Progress.ListSaid(), PageStyle, Box, speaker);
+
+        page.Step(new MenuInput { IsUpPressed = true, IsSelectPressed = true });
+
+        Assert.Empty(page.Said);
+        Assert.Empty(speaker.Said);
+    }
+
     private static SaidPageStyle PageStyle { get; } = new()
     {
         Heading = "Said so far",
@@ -250,6 +355,15 @@ public sealed class SceneReaderTests
     private static SceneReader Begin(SceneReaderSettings settings)
     {
         return new SceneReader(StoryProgress.Begin(Bucket), settings, isNew: true);
+    }
+
+    /// <summary>Saves the story in a file and goes on with it, as after closing the game.</summary>
+    private static SceneReader Restart(SceneReader reader, SceneReaderSettings settings, Story? story = null)
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        new StoryBook(files).Save(0, reader.Progress.Position, "Test");
+        StoryPosition saved = new StoryBook(files).Load(0)!;
+        return new SceneReader(StoryProgress.Continue(story ?? Bucket, saved), settings, isNew: false);
     }
 
     private static void ReadUntilChoice(SceneReader reader)

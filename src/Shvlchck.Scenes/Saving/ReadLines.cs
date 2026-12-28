@@ -46,7 +46,7 @@ public sealed class ReadLines
         }
     }
 
-    /// <summary>Writes the file when there is something new. Call it when <see cref="SceneReader.HasNewLine"/> is true.</summary>
+    /// <summary>Writes the file when there is something new. Call it when <see cref="SceneReader.IsTimeToSave"/> is true.</summary>
     public void Save()
     {
         if (hasChanged)

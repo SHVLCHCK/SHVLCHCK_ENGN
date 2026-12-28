@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Voices.Making;
@@ -112,7 +112,10 @@ public sealed class SpeechPlayer
         MusicDip? musicDip = null)
     {
         ArgumentNullException.ThrowIfNull(text);
-        Stop();
+
+        // The line before may still be fading slowly, and nobody should speak over themselves.
+        mixer.Stop(sounds[current], fadeSeconds: 0f, hurries: true);
+        isStopped = true;
         int free = FindFreeLine();
         bank.Prepare(lines[free], voice, text, feeling, Mode);
         sounds[free] = mixer.PlayVoice(lines[free], Mode == VoiceMode.Silent ? 0f : volume, pan, echo, musicDip);
@@ -121,7 +124,10 @@ public sealed class SpeechPlayer
         isStopped = false;
     }
 
-    /// <summary>Lets the voice fade out. The line then counts as spoken. When nobody speaks, this does nothing.</summary>
+    /// <summary>
+    /// Lets the voice fade out. The line then counts as spoken. When nobody speaks, this does nothing, also while the end of a line is still
+    /// fading.
+    /// </summary>
     /// <param name="fadeSeconds">
     /// How long that takes, up to <see cref="SoundMixer.LongestMusicFade"/>. 0 is a hundredth of a second, so that nothing clicks.
     /// </param>

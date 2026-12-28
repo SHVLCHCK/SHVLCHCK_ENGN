@@ -54,7 +54,8 @@ public sealed record StoryWaysSettings
 /// </summary>
 /// <remarks>
 /// Unlike <see cref="StoryExplorer"/> it never leaves out a way because it is like another one, so it takes longer with each choice. It finds no
-/// mistakes: let <see cref="StoryExplorer"/> look for them first, because a story without an end would never be read to its end here.
+/// mistakes: let <see cref="StoryExplorer"/> look for them first. A story in which the player can go around in a circle has endlessly many ways,
+/// so it cannot be read here. A circle that closes when a fact is set is no trouble.
 /// </remarks>
 public sealed class StoryWays
 {
@@ -74,7 +75,10 @@ public sealed class StoryWays
     /// <param name="story">The story.</param>
     /// <param name="settings">How to measure, and what to leave out, or null for the usual settings.</param>
     /// <returns>All ways.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when there are more ways than <see cref="StoryWaysSettings.MostWays"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when there are more ways than <see cref="StoryWaysSettings.MostWays"/>, or when a way comes back to a part without any new fact, so
+    /// that it could go around forever.
+    /// </exception>
     public static IReadOnlyList<StoryWay> ReadAll(Story story, StoryWaysSettings? settings = null)
     {
         ArgumentNullException.ThrowIfNull(story);
@@ -92,8 +96,7 @@ public sealed class StoryWays
 
     private List<StoryWay> ReadAll()
     {
-        HashSet<string> facts = new(settings.StartingFacts, StringComparer.Ordinal);
-        unread.Push(new Reading(story.FirstScene, null, [], facts, 0, 0f, 0f, 0f, ""));
+        unread.Push(new Reading(story.FirstScene, null, [], story.CreateFacts(settings.StartingFacts), null, 0, 0f, 0f, 0f, ""));
 
         while (unread.TryPop(out Reading? reading))
         {
@@ -115,11 +118,13 @@ public sealed class StoryWays
             story.AddFact(facts, fact);
         }
 
+        ThrowIfCircle(reading.LastPart, scene.Name, partName, facts.Count);
         (int words, float seconds) = Measure(scene, partName);
         float sinceChoice = reading.SecondsSinceChoice + seconds;
         Reading read = reading with
         {
             Facts = facts,
+            LastPart = new PartRead(scene.Name, partName, facts.Count, reading.LastPart),
             Words = reading.Words + words,
             Seconds = reading.Seconds + seconds,
             SecondsSinceChoice = sinceChoice,
@@ -138,6 +143,20 @@ public sealed class StoryWays
         foreach (ConversationWay choice in FindOpen(choices, facts).Take(most))
         {
             GoOn(read with { Answers = [.. read.Answers, $"{partName}: {choice.GoTo}"], SecondsSinceChoice = 0f }, scene, choice.GoTo);
+        }
+    }
+
+    /// <summary>Facts only ever get more. So a part that comes again with as many facts as before has the same ones, and leads to itself forever.</summary>
+    private static void ThrowIfCircle(PartRead? last, string scene, string part, int factCount)
+    {
+        for (PartRead? read = last; read is not null && read.FactCount == factCount; read = read.Before)
+        {
+            if (read.Part == part && read.Scene == scene)
+            {
+                throw new InvalidOperationException(
+                    $"{scene}: parts.{part}: The story can come back here without any new fact, so it has endlessly many ways. Let a part of the "
+                        + "circle set a fact that closes it, or name the scene in 'ScenesWithOneAnswer' when its first answer leads out.");
+            }
         }
     }
 
@@ -195,11 +214,15 @@ public sealed class StoryWays
         return found;
     }
 
+    /// <summary>A part on the way, with how many facts there were after it, and the part before it. Ways that part later share what they have in common.</summary>
+    private sealed record PartRead(string Scene, string Part, int FactCount, PartRead? Before);
+
     private sealed record Reading(
         string Scene,
         string? Part,
         IReadOnlyList<string> Answers,
         HashSet<string> Facts,
+        PartRead? LastPart,
         int Words,
         float Seconds,
         float SecondsSinceChoice,

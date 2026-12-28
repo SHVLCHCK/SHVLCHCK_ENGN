@@ -119,14 +119,25 @@ public sealed class Story
         return settings.FindFactForNextStory?.Invoke(fact) is not null;
     }
 
+    /// <summary>Makes the facts of a story that begins, together with those that follow from them by the rules.</summary>
+    internal HashSet<string> CreateFacts(IEnumerable<string> startingFacts)
+    {
+        HashSet<string> facts = new(startingFacts, StringComparer.Ordinal);
+        ApplyRules(facts);
+        return facts;
+    }
+
     /// <summary>Sets a fact, together with those that follow from it by the rules.</summary>
     internal void AddFact(HashSet<string> facts, string fact)
     {
-        if (!facts.Add(fact))
+        if (facts.Add(fact))
         {
-            return;
+            ApplyRules(facts);
         }
+    }
 
+    private void ApplyRules(HashSet<string> facts)
+    {
         // The fact of one rule can be what another one waits for.
         while (Rules.FirstOrDefault(rule => !facts.Contains(rule.Sets) && rule.IsFulfilled(facts)) is StoryRule fulfilled)
         {

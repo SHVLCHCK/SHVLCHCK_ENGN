@@ -27,7 +27,7 @@ public sealed class Chapters
     /// <returns>True when it was reached.</returns>
     public bool HasReached(string scene)
     {
-        return ways.ContainsKey(scene);
+        return Find(scene) is not null;
     }
 
     /// <summary>Remembers the way of a story, when it stands at the first line of a chapter.</summary>

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Games.CallASpade.Opponent;
@@ -218,7 +218,9 @@ internal sealed class EveningBook
     {
         Won = memory.GetNumber("won") ?? 0;
         Lost = memory.GetNumber("lost") ?? 0;
-        JarsLost = memory.GetNumber("jars-lost") ?? 0;
+
+        // A damaged number must not put more jars on the shelf than there are.
+        JarsLost = Math.Max(0, memory.GetNumber("jars-lost") ?? 0);
         IsLessonDone = memory.HasFact("lesson-done");
         IsCalm = memory.HasFact("calm");
         IsQuiet = memory.HasFact("quiet");

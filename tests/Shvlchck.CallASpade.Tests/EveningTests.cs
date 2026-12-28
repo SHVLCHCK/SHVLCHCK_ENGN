@@ -1,9 +1,12 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.CallASpade;
+using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Games.CallASpade.Rules;
+using Shvlchck.Games.CallASpade.Saving;
+using Shvlchck.SavedGames;
 
 namespace Shvlchck.CallASpade.Tests;
 
@@ -136,6 +139,32 @@ public sealed class EveningTests
         }
     }
 
+    /// <summary>The file can be read, but its game names somebody who does not exist. The rest of the evening is kept.</summary>
+    [Theory]
+    [InlineData("opponent", -1)]
+    [InlineData("opponent", 5)]
+    [InlineData("cards", -1)]
+    [InlineData("cards", int.MaxValue)]
+    [InlineData("lender", -1)]
+    [InlineData("lender", 5)]
+    [InlineData("lender", 1)]
+    public void AnImpossibleSavedGameIsNotOfferedAndTheEveningGoesOn(string name, int number)
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        SaveGameAgainstTheBeekeeper(files, memory => memory.SetNumber(name, number));
+
+        AssertTheEveningGoesOnWithoutTheSavedGame(files);
+    }
+
+    [Fact]
+    public void TheLessonIsNotContinuedWithTheCardsOfAnotherGuest()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        SaveGameAgainstTheBeekeeper(files, memory => memory.AddFact("lesson"));
+
+        AssertTheEveningGoesOnWithoutTheSavedGame(files);
+    }
+
     [Fact]
     public void ASavedGameThatDoesNotFitTheFilesAnyMoreIsDealtAnew()
     {
@@ -173,6 +202,40 @@ public sealed class EveningTests
         Assert.StartsWith("Still in the deck or in a hand that you cannot see:", game.Game.Flow.GetNote());
         game.Play("press menu-back");
         Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
+    }
+
+    /// <summary>Saves a game against the beekeeper, after the baker was beaten, and then changes what the file remembers.</summary>
+    private static void SaveGameAgainstTheBeekeeper(PlayerFiles files, Action<GameMemory> change)
+    {
+        MatchSetup lesson = new(0, 0, Lender: null, IsEvening: true, IsLesson: true);
+        new EveningBook(files).Finish(lesson, TestFiles.Game.Guests[0], isWon: true);
+
+        using (TemporaryGameFolder folder = new())
+        {
+            using HeadlessGame<CallASpadeGame> game = Start(folder.Data, files);
+            game.Game.BeginMatch(new MatchSetup(1, 1, Lender: null, IsEvening: true, IsLesson: false));
+        }
+
+        SaveSlots slots = new(files, count: 1);
+        GameMemory memory = new(slots.GetGame(0)!);
+        change(memory);
+        slots.Save(0, memory, new SavedPlace("Call a Spade", "table", 0f, 0f, "none"));
+    }
+
+    private static void AssertTheEveningGoesOnWithoutTheSavedGame(PlayerFiles files)
+    {
+        using TemporaryGameFolder folder = new();
+        using HeadlessGame<CallASpadeGame> game = Start(folder.Data, files);
+        Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
+        Assert.Contains("\"beaten\": 1", game.GetState().ToJson());
+        Assert.Contains("\"canContinue\": false", game.GetState().ToJson());
+        Assert.DoesNotContain(game.Game.Flow.Menu!.Screen.Items, item => item.Action == MenuAction.ContinueSaved);
+
+        game.Play("press menu-select");
+        game.SkipTalk();
+
+        Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
+        Assert.Equal("The beekeeper", game.Game.Desk.Opponent.Name);
     }
 
     private static void MakeTheComputerQuick(TemporaryGameFolder folder, string level)

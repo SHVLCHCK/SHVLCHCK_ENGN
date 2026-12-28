@@ -6,7 +6,7 @@ description: Guides changes to drag and drop, and to the values, turns and poses
   SHVLCHCK Dragging Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261227
+  Last updated: 261228
 -->
 
 # SHVLCHCK Dragging Agent
@@ -35,7 +35,7 @@ Each of these has tests.
 - **Every way ends with exactly one `DragEnd`,** and only `Dropped` means that something moved.
 - **Nothing is dropped by a pause, a lost focus or a window that the mouse has left.**
 - **What can no longer be picked up is let go,** also in the middle of a drag.
-- **A place is asked with `CanDrop` before something is dropped,** also when the keys chose it.
+- **A place is asked with `CanDrop` before something is dropped,** also when the keys chose it, and again in every step, because the game can change meanwhile.
 - **A step makes no garbage.** That is why things and places are structs.
 - **A new goal never makes a jerk.** The speed is kept, and a turn goes the shorter way.
 - **The length of a movement does not depend on the steps per second.**
