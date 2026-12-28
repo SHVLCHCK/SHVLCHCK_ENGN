@@ -16,9 +16,9 @@ The table links to the library's source until its reference page is ready. The p
 | --- | --- |
 | [Shvlchck.Animation](../../src/Shvlchck.Animation/) | Plays sprite animations and tracks the current frame. |
 | [Shvlchck.Audio](Shvlchck.Audio.md) | Plays and mixes sound effects, voices and music. |
-| [Shvlchck.Cars](../../src/Shvlchck.Cars/) | Simulates how a car drives. |
-| [Shvlchck.ChaseCameras](../../src/Shvlchck.ChaseCameras/) | Keeps a camera behind a moving target. |
-| [Shvlchck.Conversations](../../src/Shvlchck.Conversations/) | Runs conversations with choices and conditions. |
+| [Shvlchck.Cars](Shvlchck.Cars.md) | Simulates how a car drives. |
+| [Shvlchck.ChaseCameras](Shvlchck.ChaseCameras.md) | Keeps a camera behind a moving target. |
+| [Shvlchck.Conversations](Shvlchck.Conversations.md) | Runs conversations with choices and conditions. |
 | [Shvlchck.Core](../../src/Shvlchck.Core/) | Provides shared types for game data, input and player files. |
 | [Shvlchck.Dragging](../../src/Shvlchck.Dragging/) | Supports dragging and smooth movement toward a target. |
 | [Shvlchck.Effects](../../src/Shvlchck.Effects/) | Loads and plays timed special effects. |
@@ -32,12 +32,12 @@ The table links to the library's source until its reference page is ready. The p
 | [Shvlchck.Particles](../../src/Shvlchck.Particles/) | Creates and updates particles for visual effects. |
 | [Shvlchck.Physics](../../src/Shvlchck.Physics/) | Simulates moving bodies and collisions in 3D. |
 | [Shvlchck.Platform](../../src/Shvlchck.Platform/) | Provides windows, device input and sound output. |
-| [Shvlchck.Roads](../../src/Shvlchck.Roads/) | Builds roads and nearby ground from points. |
-| [Shvlchck.SavedGames](../../src/Shvlchck.SavedGames/) | Saves and restores game state. |
+| [Shvlchck.Roads](Shvlchck.Roads.md) | Builds roads and nearby ground from points. |
+| [Shvlchck.SavedGames](Shvlchck.SavedGames.md) | Saves and restores game state. |
 | [Shvlchck.Scenes](../../src/Shvlchck.Scenes/) | Reads and runs story scenes with choices. |
 | [Shvlchck.TileMaps](../../src/Shvlchck.TileMaps/) | Builds 2D levels from tiles and checks movement against them. |
 | [Shvlchck.TopDown](../../src/Shvlchck.TopDown/) | Moves characters and finds paths in games seen from above. |
-| [Shvlchck.Travel](../../src/Shvlchck.Travel/) | Moves the player between areas. |
+| [Shvlchck.Travel](Shvlchck.Travel.md) | Moves the player between areas. |
 | [Shvlchck.TurnPlanning](../../src/Shvlchck.TurnPlanning/) | Helps a computer opponent choose moves in a turn-based game. |
 | [Shvlchck.Voices](../../src/Shvlchck.Voices/) | Makes speech and provides timing for words and mouths. |
 

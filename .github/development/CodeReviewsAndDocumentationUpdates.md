@@ -37,7 +37,7 @@ MacOS
 TBD
 ```
 
-## a.**B**.C.d updates
+## a.**B**.c.d updates
 
 These are monthly releases, and (in theory) the code/documentation should be all set, since it's just a version bump. However, it's probably a good idea to have Claude to do a code review/documenation quarterly (depending on what usage is available).
 
