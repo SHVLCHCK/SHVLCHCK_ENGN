@@ -10,9 +10,12 @@ internal unsafe interface IBatchPainter
     /// <summary>What bends the picture, or null when nothing does or when it makes no difference to this painter.</summary>
     BendRenderer? Bends { get; }
 
+    /// <summary>Whether <see cref="StartPass"/> gave a shadow map to the graphics card.</summary>
+    bool HasShadowMap { get; }
+
     /// <summary>Gives the graphics card what all things of a pass share. Each new pass needs this again.</summary>
     void StartPass(SdlGpuRenderPass* renderPass);
 
     /// <summary>Chooses how to draw something, or gives null to leave it out.</summary>
-    SdlGpuPipeline* GetPipeline(in DrawBatch batch, DrawList list);
+    SdlGpuPipeline* GetPipeline(in DrawBatch batch, in Scene scene);
 }

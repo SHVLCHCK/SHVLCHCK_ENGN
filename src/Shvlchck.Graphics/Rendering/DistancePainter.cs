@@ -11,11 +11,13 @@ internal readonly unsafe struct DistancePainter(SdlGpuPipeline* sprites, SdlGpuP
 {
     public BendRenderer? Bends => null;
 
+    public bool HasShadowMap => false;
+
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
     }
 
-    public SdlGpuPipeline* GetPipeline(in DrawBatch batch, DrawList list)
+    public SdlGpuPipeline* GetPipeline(in DrawBatch batch, in Scene scene)
     {
         return batch.Kind switch
         {

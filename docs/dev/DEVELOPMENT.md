@@ -420,6 +420,18 @@ Bright light has shaders of its own, whose names begin with `Bright`. When you c
 
 Things that lamps light have shaders of their own too, so that a picture without lamps needs none of them: `LampLitMesh`, `LitSprite`, and the same with `Hazy` and `Bright`. `WorldLighting.hlsli` adds up the light for all of them. Its lamps come from `LampLight.cs` and `LampLightUniforms.cs`, in the same order.
 
+### Add a painted pattern
+
+Clouds, glows, rings, stars and bands have no picture files. `PaintingPatterns.hlsli` has a formula for each, and one formula is enough for every way in which they are drawn. To add a pattern, such as a spiral:
+
+1. Add a name and the next free number to `PaintingPattern` in `src/Shvlchck.Graphics`. That is 5, because 4 is the band (`BandPattern` in `PaintingInstance`).
+2. Add the same number at the top of `PaintingPatterns.hlsli`, a method such as `PaintSpiral`, and a `case` in `Paint`. The method gets a place from -1 to 1 to the right and up. In pixel art, it is already the middle of a pixel of the art.
+3. Use the methods there for edges and steps: `FindInside` makes an edge soft or hard, and `StepAlong` cuts a change into the few colors of a style. Then all three styles work.
+4. Say in `Painting.Detail` what that number means for the new pattern, and use `Wear` for how it goes away.
+5. Convert the shaders, as above.
+6. For effects, add the name to `ShapeForm` in `src/Shvlchck.Effects/Files/PaintedParts.cs` and to `ReadyShape` in `src/Shvlchck.Effects/Playing/ReadyPart.cs`, which turns it into a `PaintingPattern`. A value that only this pattern has gets a check in `PartChecker`. Save the schema again, which a failed test explains.
+7. Add it to `PaintingDrawingTests`: they check every pattern for whole pixels in pixel art, few colors in a cartoon, and no garbage.
+
 ## Change what MixedScene looks like
 
 The tests compare MixedScene and an example of the guide with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:

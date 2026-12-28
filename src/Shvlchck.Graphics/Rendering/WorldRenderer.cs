@@ -168,6 +168,11 @@ internal sealed unsafe class WorldRenderer : IDisposable
         {
             HazeRenderer.Push(commandBuffer, HazeUniforms.From(haze, eye, FindHorizonColor(frame)));
         }
+        else if (!frame.DrawList.Paintings.IsEmpty)
+        {
+            // The shaders of paintings always have a haze. This one changes nothing.
+            HazeRenderer.Push(commandBuffer, default);
+        }
     }
 
     private ColorPainter CreatePainterAboveEffects(Frame frame, LightRenderer? light)

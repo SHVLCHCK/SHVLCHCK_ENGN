@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Small pop",
+  "about": "A quick little bang with a ring of puffs, for small things that break or vanish.",
+  "theme": "fireAndBlasts",
+  "group": "Explosions",
+  "tags": ["pop", "explosion", "small", "bang", "vanish", "hit"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "height": 2.2,
+  "colors": { "flash": "#fff2d0", "flame": "#ff8a28", "hot": "#ffe08a", "smoke": "#8a8078", "ember": "#ffc060", "light": "#ffc070" },
+  "controls": [
+    { "name": "Size", "about": "How large the puffs are.", "changes": ["puffs.size", "ring.size", "flash.size"] },
+    { "name": "Force", "about": "How fast everything flies apart.", "changes": ["puffs.outwardSpeed", "sparks.outwardSpeed"] },
+    { "name": "Sparks", "about": "How many sparks fly.", "most": 5, "changes": ["sparks.count"] }
+  ],
+  "styles": {
+    "cartoon": { "puffs.count": 8 },
+    "pixelArt": { "puffs.count": 8, "sparks.size": ["shrink", 0.05, 0.09] }
+  },
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": ["flare", 2.5], "reach": 5, "seconds": 0.4 },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "rays": 6, "color": "flash", "size": ["pop", 1.7], "opacity": "lateFade",
+      "seconds": 0.13, "turnedDegrees": [0, 360], "shine": 3, "halo": 0.6
+    },
+    {
+      "id": "puffs", "kind": "puffs", "start": 0.02, "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "burn", "count": 11,
+      "life": [0.3, 0.6], "size": ["swell", 0.45, 0.75], "outwardSpeed": [1.6, 4], "slowing": 5, "rising": [0.1, 0.4], "shine": 1.8,
+      "halo": 0.3, "ragged": 0.5
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "start": 0.03, "color": "ember", "hotColor": "flash", "size": ["swell", 2.4],
+      "opacity": ["fade", 0.8], "seconds": 0.26, "ringWidth": 0.18, "wear": ["grow", 0.5]
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "disk", "start": 0.03, "color": "hot", "endColor": "flame", "count": 14,
+      "life": [0.3, 0.65], "size": ["shrink", 0.03, 0.06], "outwardSpeed": [2.5, 6], "slowing": 3, "gravity": 5, "shine": 3, "halo": 0.5
+    },
+    { "id": "bang", "kind": "sound", "file": "sounds/small-pop.wav", "volume": 0.8, "pitch": [0.9, 1.15] }
+  ]
+}

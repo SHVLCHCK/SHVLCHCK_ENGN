@@ -48,6 +48,14 @@ public sealed record EffectFile
     [DataValue("Where it works: in flat games (2d), in games with depth (3d), or in both.")]
     public required IReadOnlyList<EffectWorld> Views { get; init; }
 
+    /// <summary>Gets where a game puts it, or null for anywhere in the air.</summary>
+    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
+    public EffectSpot? Spot { get; init; }
+
+    /// <summary>Gets how high all of it reaches, or null when nobody measured it.</summary>
+    [DataValue("How high all of it is, in units, from its lowest point to its highest. SFXEDTR then shows just as much of the world.", Minimum = 0.1, Maximum = 1000)]
+    public float? Height { get; init; }
+
     /// <summary>Gets the art style that it was made for.</summary>
     [DataValue("The art style that it was made for.")]
     public required ArtStyleName Style { get; init; }
@@ -99,6 +107,26 @@ public sealed record EffectFile
     /// <summary>Gets how the background blurs, or null.</summary>
     [DataValue("How everything far away blurs in a world with depth.")]
     public BlurValues? Blur { get; init; }
+}
+
+/// <summary>Where a game puts an effect.</summary>
+[JsonConverter(typeof(DataEnumConverter<EffectSpot>))]
+public enum EffectSpot
+{
+    /// <summary>Anywhere in the air, such as where something is hit.</summary>
+    Air,
+
+    /// <summary>On the ground, such as a campfire.</summary>
+    Ground,
+
+    /// <summary>On top of something thin, such as a candle.</summary>
+    Post,
+
+    /// <summary>On the ground in front of a house that is about 4 units wide and high.</summary>
+    House,
+
+    /// <summary>On top of a chimney.</summary>
+    Chimney,
 }
 
 /// <summary>A theme of the library of SFXEDTR.</summary>

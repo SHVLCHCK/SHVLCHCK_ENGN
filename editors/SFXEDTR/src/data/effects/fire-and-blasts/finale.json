@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Finale",
+  "about": "Rocket after rocket in all colors, and then the whole sky at once.",
+  "theme": "fireAndBlasts",
+  "group": "Fireworks",
+  "tags": ["firework", "rocket", "finale", "party", "victory", "night", "colorful"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 15,
+  "colors": {
+    "gold": "#ffb648", "white": "#fff6dc", "red": "#ff3a5e", "blue": "#3a9cff", "green": "#54f07a", "violet": "#b05cff", "ember": "#d86a1c",
+    "dark": "#3a1c10"
+  },
+  "controls": [
+    {
+      "name": "Rockets", "about": "How many rockets fly.", "most": 2,
+      "changes": ["reds.count", "blues.count", "golds.count", "greens.count", "last.count", "violets.count"]
+    },
+    {
+      "name": "Size", "about": "How large the balls are.",
+      "changes": ["redBall.outwardSpeed", "blueBall.outwardSpeed", "greenBall.outwardSpeed", "willow.outwardSpeed"]
+    },
+    {
+      "name": "Width", "about": "How far apart they fly.", "most": 2,
+      "changes": ["reds.spread", "blues.spread", "golds.spread", "greens.spread", "last.spread", "violets.spread"]
+    },
+    { "name": "Fountains", "about": "How high the fountains on the ground are.", "most": 1.6, "changes": ["fountains.upwardSpeed"] }
+  ],
+  "parts": [
+    { "id": "ground", "kind": "lamp", "color": "gold", "strength": 2.4, "reach": 12, "up": 1, "flicker": 0.3, "changesPerSecond": 5 },
+    {
+      "id": "fountains", "kind": "particles", "picture": "disk", "color": "white", "endColor": "ember", "perSecond": 90, "seconds": 9,
+      "life": [0.8, 1.5], "size": ["shrink", 0.05, 0.1], "spread": 0.12, "sidewaysSpeed": [0.1, 1.3], "upwardSpeed": [5, 8], "gravity": 7,
+      "shine": 4, "halo": 0.4
+    },
+    {
+      "id": "reds", "kind": "particles", "picture": "disk", "color": "gold", "count": 5, "life": [1, 1.2], "size": ["hold", 0.13], "up": 0.1,
+      "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5, "burstInto": ["flash", "redLight", "redBall", "boom"], "shine": 4,
+      "halo": 0.6, "importance": "high", "seconds": 5.5, "spread": 10
+    },
+    {
+      "id": "blues", "kind": "particles", "picture": "disk", "color": "gold", "count": 5, "life": [0.95, 1.2], "size": ["hold", 0.13],
+      "up": 0.1, "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5, "burstInto": ["flash", "blueLight", "blueBall", "boom"],
+      "shine": 4, "halo": 0.6, "importance": "high", "seconds": 5.5, "start": 0.7, "spread": 10
+    },
+    {
+      "id": "greens", "kind": "particles", "picture": "disk", "color": "gold", "count": 3, "life": [0.85, 1.1], "size": ["hold", 0.13],
+      "up": 0.1, "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5, "burstInto": ["flash", "greenBall", "boom"], "shine": 4,
+      "halo": 0.6, "importance": "high", "seconds": 4.5, "start": 1.6, "spread": 9
+    },
+    {
+      "id": "golds", "kind": "particles", "picture": "disk", "color": "gold", "count": 3, "life": [1.1, 1.25], "size": ["hold", 0.13],
+      "up": 0.1, "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5, "burstInto": ["flash", "goldLight", "willow", "boom"],
+      "shine": 4, "halo": 0.6, "importance": "high", "seconds": 5, "start": 2.2, "spread": 8
+    },
+    {
+      "id": "last", "kind": "particles", "picture": "disk", "color": "gold", "count": 5, "life": [0.95, 1.25], "size": ["hold", 0.13],
+      "up": 0.1, "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5,
+      "burstInto": ["flash", "goldLight", "willow", "crackle", "bigBoom", "crackling"], "shine": 4, "halo": 0.6, "importance": "high",
+      "seconds": 0.6, "start": 7.2, "spread": 10
+    },
+    {
+      "id": "violets", "kind": "particles", "picture": "disk", "color": "gold", "count": 5, "life": [0.8, 1.2], "size": ["hold", 0.13],
+      "up": 0.1, "sidewaysSpeed": [0, 0.8], "upwardSpeed": [13, 14], "gravity": 6.5, "burstInto": ["flash", "violetBall", "crackle", "boom"],
+      "shine": 4, "halo": 0.6, "importance": "high", "seconds": 0.7, "start": 7.3, "spread": 11
+    },
+    {
+      "id": "flash", "kind": "shape", "form": "glow", "color": "white", "size": ["pop", 3.6], "opacity": ["quickFade", 0.9], "seconds": 0.2,
+      "shine": 4, "halo": 0.7, "importance": "medium"
+    },
+    { "id": "redLight", "kind": "lamp", "color": "red", "strength": ["flare", 8], "reach": 26, "seconds": 1.3 },
+    { "id": "blueLight", "kind": "lamp", "color": "blue", "strength": ["flare", 8], "reach": 26, "seconds": 1.3 },
+    { "id": "goldLight", "kind": "lamp", "color": "gold", "strength": ["flare", 9], "reach": 28, "seconds": 1.8 },
+    {
+      "id": "redBall", "kind": "particles", "picture": "disk", "color": "red", "endColor": "dark", "count": 90, "life": [1.2, 1.8],
+      "size": ["hold", 0.11, 0.16], "outwardSpeed": [10, 11], "slowing": 2, "gravity": 1.2, "shine": 4, "halo": 0.5
+    },
+    {
+      "id": "blueBall", "kind": "particles", "picture": "disk", "color": "blue", "otherColor": "white", "endColor": "dark", "count": 90,
+      "life": [1.2, 1.8], "size": ["hold", 0.11, 0.16], "outwardSpeed": [9.4, 10.4], "slowing": 2, "gravity": 1.2, "shine": 4, "halo": 0.5
+    },
+    {
+      "id": "greenBall", "kind": "particles", "picture": "star", "color": "green", "endColor": "dark", "count": 60, "life": [1.3, 2],
+      "size": ["hold", 0.18, 0.28], "outwardSpeed": [4, 10.5], "slowing": 1.9, "gravity": 1.3, "turnDegrees": [-120, 120], "shine": 4,
+      "halo": 0.5
+    },
+    {
+      "id": "violetBall", "kind": "particles", "picture": "disk", "start": 0.12, "color": "violet", "otherColor": "white",
+      "endColor": "dark", "count": 60, "life": [1.4, 2.2], "size": ["hold", 0.1, 0.15], "outwardSpeed": [4, 11], "slowing": 1.8,
+      "gravity": 1.2, "shine": 4, "halo": 0.5
+    },
+    {
+      "id": "willow", "kind": "particles", "picture": "disk", "color": "white", "endColor": "ember", "count": 30, "life": [1.8, 2.8],
+      "size": ["shrink", 0.08, 0.13], "outwardSpeed": [6, 10], "slowing": 1.6, "gravity": 2.6, "shine": 4, "halo": 0.5, "importance": "high"
+    },
+    {
+      "id": "branches", "kind": "ribbon", "behind": "willow", "color": "gold", "endColor": "dark", "hotColor": "white",
+      "width": ["shrink", 0.09], "opacity": "fade", "life": 0.9, "shine": 2.4, "halo": 0.3
+    },
+    {
+      "id": "crackle", "kind": "particles", "picture": "star", "start": 0.9, "color": "white", "otherColor": "gold", "count": 40,
+      "life": [0.4, 1.4], "size": ["pulse", 0.1, 0.24], "spread": 3.6, "spreadUp": [-3, 2.4], "gravity": 0.6, "shine": 4, "halo": 0.6
+    },
+    { "id": "whistle", "kind": "sound", "file": "sounds/rocket.wav", "volume": 0.5, "pitch": [0.9, 1.15] },
+    { "id": "secondWhistle", "kind": "sound", "file": "sounds/rocket.wav", "start": 1.6, "volume": 0.45, "pitch": [0.9, 1.15] },
+    { "id": "thirdWhistle", "kind": "sound", "file": "sounds/rocket.wav", "start": 3.4, "volume": 0.45, "pitch": [0.9, 1.15] },
+    { "id": "lastWhistles", "kind": "sound", "file": "sounds/rocket.wav", "start": 7.2, "volume": 0.7, "pitch": [0.85, 1] },
+    { "id": "boom", "kind": "sound", "file": "sounds/firework-boom.wav", "volume": 0.75, "pitch": [0.9, 1.2] },
+    { "id": "bigBoom", "kind": "sound", "file": "sounds/firework-boom.wav", "volume": 1, "pitch": [0.7, 0.85] },
+    { "id": "crackling", "kind": "sound", "file": "sounds/firework-crackle.wav", "start": 0.8, "volume": 0.6, "pitch": [0.9, 1.1] }
+  ]
+}

@@ -213,7 +213,11 @@ internal sealed class EffectChecker
             }
 
             CheckWaiting(Parts[index], path);
-            CheckOwnValues(Parts[index], path);
+        }
+
+        if (problems.Count == 0)
+        {
+            PartChecker.Check(Parts, AddProblem);
         }
 
         CheckLastWords();
@@ -234,6 +238,19 @@ internal sealed class EffectChecker
                 AddUnknownName($"{path}.{name}", id, "There is no part with this id.", Parts.Select(other => other.Id).Where(other => other != part.Id));
             }
         }
+
+        if (part is RibbonPart { Behind: string behind } && !Parts.OfType<FlyingPart>().Any(other => other.Id == behind))
+        {
+            AddUnknownName($"{path}.behind", behind, "No part with this id has things that fly.", Parts.OfType<FlyingPart>().Select(other => other.Id));
+        }
+
+        foreach (string target in (part as FlyingPart)?.BurstInto ?? [])
+        {
+            if (Parts.All(other => other.Id != target))
+            {
+                AddUnknownName($"{path}.burstInto", target, "There is no part with this id.", Parts.Select(other => other.Id).Where(other => other != part.Id));
+            }
+        }
     }
 
     /// <summary>What begins when the game ends the effect must end by itself, because nobody ends it a second time.</summary>
@@ -252,52 +269,6 @@ internal sealed class EffectChecker
         }
     }
 
-    private void CheckOwnValues(EffectPart part, string path)
-    {
-        switch (part)
-        {
-            case ParticlesPart particles when particles.Count is null == particles.PerSecond is null:
-                AddProblem(path, $"'{path}' needs either 'count' for a certain number, or 'perSecond' for a stream, and not both.");
-                break;
-
-            case FeelPart { Shake: null, Flash: null }:
-                AddProblem(path, $"'{path}' has neither 'shake' nor 'flash', so nobody feels it. Add one of them.");
-                break;
-
-            case FeelPart { Flash: null, Color: not null }:
-                AddProblem($"{path}.color", $"'{path}.color' is only for a flash, and there is none. Remove it, or add 'flash'.");
-                break;
-
-            case LampPart { Flicker: null, ChangesPerSecond: not null }:
-                AddProblem($"{path}.changesPerSecond", $"'{path}.changesPerSecond' is only for a light that flickers. Remove it, or add 'flicker'.");
-                break;
-
-            case LampPart { ConeDegrees: null } lamp when FindValueOfCone(lamp) is string name:
-                AddProblem($"{path}.{name}", $"'{path}.{name}' is only for a cone of light. Remove it, or add 'coneDegrees'.");
-                break;
-
-            case BendPart { Form: not BendForm.Ring, RingWidth: not null }:
-                AddProblem($"{path}.ringWidth", $"'{path}.ringWidth' is only for a ring. Remove it, or change 'form'.");
-                break;
-
-            case BendPart { Form: not BendForm.Heat, WaveLength: not null }:
-                AddProblem($"{path}.waveLength", $"'{path}.waveLength' is only for heat. Remove it, or change 'form'.");
-                break;
-        }
-    }
-
-    /// <summary>Gives the name of a value that only a cone needs, or null when the lamp has none.</summary>
-    private static string? FindValueOfCone(LampPart lamp)
-    {
-        return lamp switch
-        {
-            { ConeSoftness: not null } => "coneSoftness",
-            { RaisedDegrees: not null } => "raisedDegrees",
-            { AimDegrees: not null } => "aimDegrees",
-            _ => null,
-        };
-    }
-
     private void CheckCircles()
     {
         // Unknown ids are reported already, and would look like circles.
@@ -310,7 +281,7 @@ internal sealed class EffectChecker
 
         if (Enumerable.Range(0, Parts.Count).FirstOrDefault(index => !sorted.Contains(index), -1) is int first and >= 0)
         {
-            string name = Parts[first].StartWith is null ? "startAfter" : "startWith";
+            string name = Parts[first] is { StartWith: null, StartAfter: null } ? "burstInto" : Parts[first].StartWith is null ? "startAfter" : "startWith";
             AddProblem(
                 $"parts[{first}].{name}",
                 $"The part \"{Parts[first].Id}\" waits for itself, directly or through other parts, so it would never start. Let one of them "

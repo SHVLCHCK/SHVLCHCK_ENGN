@@ -14,6 +14,7 @@ internal sealed class DrawPlan
     private readonly RadixSorter sorter = new();
     private readonly List<SortEntry> entries = [];
     private readonly List<int> spriteOrder = [];
+    private readonly List<int> paintingOrder = [];
     private readonly List<DrawBatch> batches = [];
     private int firstBatchOfLayer;
     private int? firstBatchWithGlow;
@@ -24,6 +25,9 @@ internal sealed class DrawPlan
 
     /// <summary>The places of the sprites in the draw list, in the order in which they are drawn.</summary>
     public ReadOnlySpan<int> SpriteOrder => CollectionsMarshal.AsSpan(spriteOrder);
+
+    /// <summary>The places of the paintings in the draw list, in the order in which they are drawn.</summary>
+    public ReadOnlySpan<int> PaintingOrder => CollectionsMarshal.AsSpan(paintingOrder);
 
     /// <summary>The commands below the layers that stay out of the effects. That is all of them on a frame without such layers.</summary>
     public DrawPart MainPart { get; private set; }
@@ -48,6 +52,7 @@ internal sealed class DrawPlan
     {
         entries.Clear();
         spriteOrder.Clear();
+        paintingOrder.Clear();
         batches.Clear();
         HasHalo = false;
         firstBatchOfLayer = 0;
@@ -74,6 +79,7 @@ internal sealed class DrawPlan
                 DrawKind.SeeThroughMesh => SortEntry.CreateSeeThroughKey(
                     item.Layer, camera.GetDistance(list.Meshes[item.Index].Position)),
                 DrawKind.Bend => SortEntry.CreateBendKey(item.Layer),
+                DrawKind.Painting => SortEntry.CreateSeeThroughKey(item.Layer, camera.GetDistance(list.Paintings[item.Index].Center)),
                 _ => SortEntry.CreateSeeThroughKey(item.Layer, GetDistance(list.Sprites[item.Index], camera)),
             };
 
@@ -119,6 +125,11 @@ internal sealed class DrawPlan
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = isFirstBend });
                 batchTexture = null;
             }
+            else if (item.Kind == DrawKind.Painting)
+            {
+                AddPainting(item, clearsDepth);
+                batchTexture = null;
+            }
             else if (item.Kind != DrawKind.Sprite)
             {
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth));
@@ -127,10 +138,10 @@ internal sealed class DrawPlan
             else
             {
                 Texture texture = spriteTextures[item.Index];
-                bool startsBatch = texture != batchTexture || item.IsLitSprite != isBatchLit || clearsDepth;
+                bool startsBatch = texture != batchTexture || item.IsLit != isBatchLit || clearsDepth;
                 AddSprite(list, item, startsBatch, clearsDepth);
                 batchTexture = texture;
-                isBatchLit = item.IsLitSprite;
+                isBatchLit = item.IsLit;
             }
 
             if (isNewLayer)
@@ -149,7 +160,7 @@ internal sealed class DrawPlan
     {
         if (startsBatch)
         {
-            batches.Add(new DrawBatch(DrawKind.Sprite, spriteOrder.Count, Count: 0, clearsDepth) { HasLitSprites = item.IsLitSprite });
+            batches.Add(new DrawBatch(DrawKind.Sprite, spriteOrder.Count, Count: 0, clearsDepth) { IsLit = item.IsLit });
         }
 
         ref DrawBatch batch = ref CollectionsMarshal.AsSpan(batches)[^1];
@@ -163,6 +174,21 @@ internal sealed class DrawPlan
         }
     }
 
+    /// <summary>Paintings need no textures, so all neighbors with the same light go together.</summary>
+    private void AddPainting(in DrawItem item, bool clearsDepth)
+    {
+        bool goesOn = !clearsDepth && batches.Count > (firstBatchAboveEffects ?? 0)
+            && batches[^1].Kind == DrawKind.Painting && batches[^1].IsLit == item.IsLit;
+
+        if (!goesOn)
+        {
+            batches.Add(new DrawBatch(DrawKind.Painting, paintingOrder.Count, Count: 0, clearsDepth) { IsLit = item.IsLit });
+        }
+
+        CollectionsMarshal.AsSpan(batches)[^1].Count++;
+        paintingOrder.Add(item.Index);
+    }
+
     private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
     {
         if (item.Kind == DrawKind.Bend)
@@ -170,7 +196,17 @@ internal sealed class DrawPlan
             return;
         }
 
-        if (item.Kind == DrawKind.Sprite)
+        if (item.Kind == DrawKind.Painting)
+        {
+            ref readonly PaintingInstance painting = ref list.Paintings[item.Index];
+
+            if (painting.Heat > 0f)
+            {
+                firstBatchWithGlow ??= firstBatchOfLayer;
+                HasHalo |= painting.Halo > 0f;
+            }
+        }
+        else if (item.Kind == DrawKind.Sprite)
         {
             if (!list.Glows.IsEmpty && list.Glows[item.Index] != default)
             {

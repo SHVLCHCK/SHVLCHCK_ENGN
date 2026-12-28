@@ -35,8 +35,12 @@ internal sealed class SpaceView
     }
 
     /// <summary>Lets the camera look from where it is at a moment between the last two steps.</summary>
-    public void Aim(CameraEntry entry, float blend)
+    /// <param name="entry">Where it is.</param>
+    /// <param name="blend">How far the moment is between the steps.</param>
+    /// <param name="seen">From where to where something reaches that fills the view, or null to stay where the entry says.</param>
+    public void Aim(CameraEntry entry, float blend, (float Bottom, float Height)? seen = null)
     {
+        entry = seen is (float bottom, float seenHeight) ? Fit(entry, bottom, seenHeight) : entry;
         float moment = float.Lerp(previousCameraSeconds, cameraSeconds, blend);
         float swing = MathF.Sin(moment * MathF.Tau / (entry.SwingSeconds ?? UsualSwingSeconds)) * (entry.SwingDegrees ?? 0f);
         float degrees = (entry.StartDegrees ?? 0f) + ((entry.TurnDegreesPerSecond ?? 0f) * moment) + swing;
@@ -44,6 +48,22 @@ internal sealed class SpaceView
         Vector3 spot = new(entry.TargetX ?? 0f, 0f, entry.TargetZ ?? 0f);
         camera.LookFrom(
             spot + new Vector3(sine * entry.Distance, entry.Height, cosine * entry.Distance), spot with { Y = entry.TargetHeight });
+    }
+
+    /// <summary>Goes so near or far that something fills most of the view.</summary>
+    internal static CameraEntry Fit(CameraEntry entry, float bottom, float height)
+    {
+        const float SeenForDistance = 0.62f;
+        const float Nearest = 1.6f;
+        float distance = MathF.Max(height / SeenForDistance, Nearest);
+        float nearer = MathF.Min(distance / entry.Distance, 1f);
+
+        return entry with
+        {
+            Distance = distance,
+            Height = bottom + (entry.Height * nearer),
+            TargetHeight = bottom + (height * 0.46f),
+        };
     }
 
     /// <summary>Uses the light and the sky of a place itself.</summary>

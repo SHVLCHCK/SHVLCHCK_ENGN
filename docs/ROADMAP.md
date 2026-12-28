@@ -98,6 +98,8 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 78 | The start of [SFXEDTR](../editors/SFXEDTR/README.md), and [buttons, sliders and text fields](man/AI-Guide.md#buttons-sliders-and-text-fields) for any tool |
 | 79 | [The library of SFXEDTR](../editors/SFXEDTR/docs/manual.md), in which effects can be changed while they play, and [a way to play them](man/AI-Guide.md#play-an-effect-from-the-library) in any game |
 | 80 | [Light that is brighter than white](man/AI-Guide.md#light-that-is-brighter-than-white), [a blurred background, and pictures that bend](man/AI-Guide.md#blur-the-background-and-bend-the-picture), for any game |
+| 81 | [Lamps in a world with depth](man/AI-Guide.md#lamps-in-a-world-with-depth), to all sides or as a cone |
+| 82 | [Fire, smoke, explosions and fireworks](../editors/SFXEDTR/docs/manual.md#fire-smoke-and-blasts), in 2D and 3D, and SFXEDTR as a download |
 
 All of it was made and tried on Windows.
 
@@ -107,7 +109,7 @@ SFXEDTR has begun. After it come two games: FixinRunPong, and then Not Sett in S
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. Later you can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first four steps are done: [the editor](../editors/SFXEDTR/README.md) has a library with 31 effects, such as hits, lamps, moods and sparks. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. Fire, smoke and explosions come next.
+Its first five steps are done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 49 effects, such as fire, explosions, fireworks, hits, lamps and moods. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A menu with cartridges comes next.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 

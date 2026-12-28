@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
 using Shvlchck.Effects;
@@ -24,6 +25,11 @@ public sealed class StageTests
     [InlineData("screen-and-scene-changes/toy-world", nameof(BackdropKind.ToyWorld))]
     [InlineData("fire-and-blasts/heat-haze", nameof(BackdropKind.Place))]
     [InlineData("fire-and-blasts/shock-wave", nameof(BackdropKind.Place))]
+    [InlineData("fire-and-blasts/campfire", nameof(BackdropKind.Night))]
+    [InlineData("fire-and-blasts/big-blast", nameof(BackdropKind.Night))]
+    [InlineData("fire-and-blasts/finale", nameof(BackdropKind.Night))]
+    [InlineData("fire-and-blasts/chimney-smoke", nameof(BackdropKind.LowSun))]
+    [InlineData("fire-and-blasts/steam", nameof(BackdropKind.ToyWorld))]
     [InlineData("light-and-moods/torch", nameof(BackdropKind.Dark))]
     [InlineData("light-and-moods/street-lamp", nameof(BackdropKind.Street))]
     [InlineData("light-and-moods/flickering-torch", nameof(BackdropKind.Street))]
@@ -85,6 +91,48 @@ public sealed class StageTests
         DarknessEntry darkness = new() { BrightSeconds = 4f, DarkSeconds = 6f, BrightLight = 1f, DarkLight = 0.2f };
 
         Assert.Equal(light, SpaceView.FindLight(darkness, moment), 0.001f);
+    }
+
+    [Theory]
+    [InlineData(1f, 0f)]
+    [InlineData(7.4f, 0f)]
+    [InlineData(3.6f, 5f)]
+    [InlineData(22f, 0f)]
+    public void TheCameraGoesSoFarAwayThatAllOfAnEffectIsSeen(float height, float bottom)
+    {
+        CameraEntry entry = new() { Distance = 6f, Height = 2f, TargetHeight = 1f };
+
+        CameraEntry fitting = SpaceView.Fit(entry, bottom, height);
+
+        // Half of the height is seen under this angle from the middle of the picture.
+        Vector3 camera = new(0f, fitting.Height, fitting.Distance);
+        Vector3 view = Vector3.Normalize(new Vector3(0f, fitting.TargetHeight, 0f) - camera);
+        Camera usual = new() { View = CameraView.Perspective };
+        float half = usual.FieldOfView / 2f;
+        Assert.All((float[])[bottom, bottom + height], end => Assert.InRange(FindAngle(end), 0f, half));
+
+        float FindAngle(float end)
+        {
+            return MathF.Acos(Math.Clamp(Vector3.Dot(view, Vector3.Normalize(new Vector3(0f, end, 0f) - camera)), -1f, 1f));
+        }
+    }
+
+    [Fact]
+    public void TheHouseOfAFlatWorldHasARoofWallsAndOpenings()
+    {
+        const int PixelsPerUnit = 16;
+        PropsEntry props = Library.Read("backdrops.json", BackdropsFile.Format).Props;
+
+        Image picture = HousePicture.Paint(props, PixelsPerUnit);
+
+        Assert.InRange(picture.Width, props.House.Width * PixelsPerUnit, props.House.Width * PixelsPerUnit * 1.3f);
+        Assert.InRange(picture.Height, props.House.Height * PixelsPerUnit, props.House.Height * PixelsPerUnit * 1.5f);
+        Color[] colors = [.. Enumerable.Range(0, picture.Width * picture.Height)
+            .Select(index => picture.GetPixel(index % picture.Width, index / picture.Width)).Distinct()];
+
+        // Two of the wall, two of the roof, the openings, the chimney, and nothing around it.
+        Assert.Equal(7, colors.Length);
+        Assert.Contains(colors, color => color.Alpha == 0f);
     }
 
     private static IReadOnlyList<BackdropKind> FindBackdrops(string name)

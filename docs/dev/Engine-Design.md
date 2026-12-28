@@ -4591,15 +4591,15 @@ All four are in one library, and their files begin in the same way.
 
 | Part | What it does | Step |
 |---|---|---|
-| `particles` | Many small things that fly, fall, float or circle | There (60c). More in 82 |
+| `particles` | Many small things that fly, fall, float, circle, bounce or burst into others | There (60c and 82) |
 | `lamp` | Light on the surroundings, to all sides or as a cone | There, in 2D (60b) and 3D (81) |
 | `feel` | Shake and flash. Later a short freeze and a small zoom | Shake and flash are there. The rest in 84 |
 | `sound` | A sound with its own start | There, for sounds that are files |
 | `bend` | Bends the picture behind it: heat, a shock wave | There (80) |
-| `puffs` | Soft, rolling clouds for fire, smoke and steam | 82 |
-| `ribbon` | A band behind something that moves | 82 |
-| `pieces` | Small solid shapes, or pieces of pixel art | 82 |
-| `shape` | A painted pattern that faces the camera, lies on the ground or covers a ball | Glow, ring and star in 82, most patterns in 85 |
+| `puffs` | Soft, rolling clouds for fire, smoke and steam | There (82) |
+| `ribbon` | A band behind something that moves | There (82) |
+| `pieces` | Small solid shapes, or pieces of pixel art | There (82) |
+| `shape` | A painted pattern that faces the camera, lies on the ground or covers a ball | Glow, ring and star are there (82). Most patterns in 85 |
 | `mark` | Something that stays on the ground for a while | 84 |
 | `word` | A number or word that pops up and flies | 84 |
 | `look` | Changes a figure or thing | White flash and outline in 84, tints in 85, dissolving in 86 |
@@ -4636,7 +4636,7 @@ One recipe is one small JSON file. The editor writes it, a person can read it, a
 }
 ```
 
-Step 79 settled this form, and [says what changed from the first sketch and why](#what-step-79-settled). `shape`, `pieces` and `puffs` come with step 82, so this file does not play yet. The files in `editors/SFXEDTR/src/data/effects` do.
+Step 79 settled this form, and [says what changed from the first sketch and why](#what-step-79-settled). Step 82 brought `shape`, `pieces` and `puffs`, with `form` in place of `pattern`. The files in `editors/SFXEDTR/src/data/effects` are the ones to copy from.
 
 | Rule | Why |
 |---|---|
@@ -5210,6 +5210,67 @@ Step 81 gave worlds with depth lamps on 2026-12-28, as version 26.12.8.3. [Lamps
 - **When very many effects run, their lamps compete for 32 places.** Step 82 decides which parts are left out first, and `LampChooser` then chooses among the lamps that are left.
 - **The prompts of steps 82 to 87 did not have to change because of this step.**
 
+### What step 82 settled
+
+Step 82 brought fire, smoke, explosions and fireworks on 2026-12-28, as version 26.12.8.4, and the first version of SFXEDTR as a download.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| `Painting` (cloud, glow, ring, star) and `Ribbon`, painted by formulas on the graphics card | `Shvlchck.Graphics` |
+| `ParticleHabits`: bounce, circle, be pulled, follow the wind, burst | `Shvlchck.Particles` |
+| The parts `puffs`, `ribbon`, `pieces` and `shape`, `burstInto` for all that flies, `repeatAfter` for sounds, `importance` for every part, `spot` and `height` for a file | `Shvlchck.Effects` |
+| 18 recipes and 14 sounds | `editors/SFXEDTR/src` |
+| A clearing at night, a house with a chimney, and a post, so that fire has something to burn on | `editors/SFXEDTR/src/Stage` |
+
+**How it is painted**
+
+- **There are no picture files.** A formula paints each cloud, so it is sharp at any size, rolls, gets holes and cools down from fire to smoke. One small picture of lumps, made by code at the start, is all that it reads.
+- **One pattern works in all three styles.** The style only says how many colors there are, whether edges are hard, how wide an outline is, and how large a pixel of the art is. [How to add a pattern](DEVELOPMENT.md#add-a-painted-pattern) is written down for step 85.
+- **In pixel art, the pattern turns and the pixels stay straight.** Turning the rectangle had turned its pixels too, which a test found. For the same reason, a band is a row of small squares there.
+- **Fire hides less than smoke.** Light that is added up turns white and flat, and light that hides everything looks like cotton. Fire that covers 85% of what is behind it keeps its dark lumps.
+- **A cloud fades at the ground with the distances of step 80,** and also just before it touches the camera.
+- **Lamps light a cloud at its four corners** and not at every pixel, because many clouds cover each other.
+
+**What is left out first**
+
+- Every part is low, medium or high. Without a word in the file, puffs, lamps and bends are low, particles, pieces and bands medium, and shapes, sounds, shakes and flashes high.
+- When there is no room for a thing, it takes the place of a less important one. Something low never takes the place of something high.
+- The same holds for whole effects: a new one takes the place of the least important one that is nearest to its end. An effect that only the game ends keeps its place.
+
+**Flashes:** what flashes within 0.05 seconds looks like one flash. So `FlashGuard` counts a second as 1.1 seconds long. A test starts flashes at random for 50 seconds and finds no second with more than three.
+
+**What it costs,** in milliseconds on csb's PC (GeForce RTX 4070), at the moment with the most to see. "Picture" is one whole picture of the clearing at night with bright light, on the processor and the graphics card together. "Processor" is the part of it for preparing the picture. A step of the game took at most 0.5 ms for the first three once the code was warm:
+
+| | Things at once | Processor | Picture, 1280 by 720 | 1920 by 1080 | 2560 by 1440 |
+|---|---|---|---|---|---|
+| The clearing alone | 0 | 0.1 | 0.2 | 0.3 | 0.6 |
+| Burning house | 222 | 0.4 | 0.5 | 0.8 | 1.4 |
+| Big blast | 128 | 0.4 | 0.4 | 0.8 | 1.4 |
+| Finale | 651, and 860 a little later | 1.9 | 2.0 | 1.9 | 1.9 |
+| 200 small bursts within one second | 2,445 | 1.3 to 1.7 | 1.5 | 1.4 | 2.5 |
+
+The finale costs the most on the processor, because each of its many bands is built anew for each picture. The 200 bursts had room for 250 effects and 6,000 things. With the usual 32 effects, each new one takes the place of the one that is nearest to its end.
+
+**The flaws of step 80, seen beside fire**
+
+- **Heat haze** is now easy to see above a fire, because lit windows and trees are behind it. Above calm ground it is still faint.
+- **Small steps at the edges of something very bright** remain, such as at lit windows. The clouds of a fire have soft edges, so they do not show them.
+- **Ragged edges of shadows below roofs** remain. Fire does not make them worse, because lamps throw no shadows.
+
+**SFXEDTR**
+
+- **It is a download.** It saves into the player's folder, which was tried with the packed program and an empty folder. It contains the licenses of the engine, SDL, .NET and Roboto.
+- **An effect with a height fills the view,** and one with a spot stands on the ground, on a post, on a chimney or around a house.
+
+**For the later steps**
+
+- **Step 83:** the parts view can take the usual curves from `curves.json` in `Shvlchck.Effects`. A file can bring its own under `curves`.
+- **Step 84:** hits can use `importance` and `burstInto` as they are.
+- **Step 85:** magic mostly needs new patterns, and a lightning bolt can be a band with corners.
+- **Step 97:** the 14 sounds are simple ones. Their descriptions are in `editors/SFXEDTR/src/sounds`.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5386,8 +5447,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [79. Open the library](#step-79-open-the-library) | Done | Pick an effect, change it, save it and copy it into a game | Opus 5.6 | high | TsubuNova, OpenVFX, DOOM-3-BFG |
 | [80. Let light be brighter than white](#step-80-let-light-be-brighter-than-white) | Done | Sun glare, glowing metal, background blur, heat and shock waves | Opus 5.6 | high | WickedEngine, three.js, Nez |
 | [81. Light the lamps](#step-81-light-the-lamps) | Done | A street at night, with lamps that can be dragged | Opus 5.6 | high | WickedEngine, raylib |
-| [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Next | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
-| [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Waiting | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
+| [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Done, csb tweaks | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
+| [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Next | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
 | [83. Build with parts](#step-83-build-with-parts) | Waiting | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
 | [84. Strike](#step-84-strike) | Waiting | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
 | [84b. Feel the hits](#step-84b-feel-the-hits) | Waiting | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
@@ -7409,6 +7470,8 @@ Done when csb can move a lamp through the street on Windows. In your report, sho
 ```
 
 ### Step 82: Light the fire and the fireworks
+
+**Result:** done on 2026-12-28 as version 26.12.8.4. All 18 recipes play in SFXEDTR, which is now a download for Windows. csb saw the campfire and the big blast early and liked them. The rest waits for csb to try and tweak it, in the thread of this step. [What step 82 settled](#what-step-82-settled) has the decisions and the cost. Nobody has listened to the sounds, and nobody has tried it on a Mac.
 
 **Model:** `claude-opus-5-6`, because one description has to work for 2D and 3D and for three art styles · **Effort:** high, because nearly every game will use these parts
 

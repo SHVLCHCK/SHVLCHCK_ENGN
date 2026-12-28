@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -15,6 +15,11 @@ namespace Shvlchck.Particles;
 public sealed class ParticleCloud
 {
     private readonly Particle[] particles;
+
+    /// <summary>What burst in the last step, for a <see cref="ParticleMaker"/>. It is null until something can burst.</summary>
+    private Particle[]? bursting;
+    private int burstingCount;
+    private Vector3 wind;
 
     /// <summary>Makes an empty cloud.</summary>
     /// <param name="mostAtOnce">The most particles at once. When there are that many, no new ones appear.</param>
@@ -40,6 +45,22 @@ public sealed class ParticleCloud
 
     /// <summary>Gets all that there are now. The oldest are first.</summary>
     public ReadOnlySpan<Particle> Particles => particles.AsSpan(0, Count);
+
+    /// <summary>What burst in the last step, where it was then.</summary>
+    internal ReadOnlySpan<Particle> Bursting => bursting.AsSpan(0, burstingCount);
+
+    /// <summary>Lets a wind blow from now on. It takes only those with a <see cref="ParticleHabits.WindShare"/>.</summary>
+    /// <param name="direction">Where it blows to. Its length makes no difference.</param>
+    /// <param name="strength">How fast it blows, in units each second. 0 ends it.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the direction points nowhere, or the strength is below 0.
+    /// </exception>
+    public void UseWind(Vector3 direction, float strength)
+    {
+        NumberCheck.ThrowIfNotDirection(direction, nameof(direction));
+        NumberCheck.ThrowIfBelowZero(strength, nameof(strength));
+        wind = Vector3.Normalize(direction) * strength;
+    }
 
     /// <summary>Gives the place for a particle in <see cref="ParticleView.FromAbove"/>.</summary>
     /// <param name="ground">The place on the ground, in the units of the world, with Y pointing up the picture.</param>
@@ -68,6 +89,11 @@ public sealed class ParticleCloud
     {
         particle.ThrowIfWrong();
 
+        if (particle.Habits.Burst is not null)
+        {
+            bursting ??= new Particle[particles.Length];
+        }
+
         if (!IsFull)
         {
             particles[Count] = particle with { PreviousPosition = particle.Position };
@@ -79,21 +105,30 @@ public sealed class ParticleCloud
     public void Clear()
     {
         Count = 0;
+        burstingCount = 0;
     }
 
     /// <summary>Moves all of them on, and removes those whose time is over. Call it once in every step in which the game goes on.</summary>
+    /// <remarks>When some of them burst, call <see cref="ParticleMaker.Step"/> instead.</remarks>
     /// <param name="seconds">The length of the step.</param>
     public void Step(float seconds)
     {
         int kept = 0;
+        burstingCount = 0;
 
         for (int index = 0; index < Count; index++)
         {
             ref readonly Particle particle = ref particles[index];
 
+            if (particle.Habits.Burst is not null && particle.BurstsWithin(seconds))
+            {
+                bursting![burstingCount] = particle;
+                burstingCount++;
+            }
+
             if (particle.Age + seconds < particle.Seconds)
             {
-                particles[kept] = particle.Move(seconds);
+                particles[kept] = particle.Move(seconds, wind);
                 kept++;
             }
         }

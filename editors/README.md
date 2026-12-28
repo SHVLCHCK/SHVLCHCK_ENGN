@@ -6,7 +6,7 @@ Programs for making things that games use. They are built with the SHVLCHCK engi
 
 | Editor&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | | |
 |---|---|---|---|
-| <a href="SFXEDTR/README.md"><img src="SFXEDTR/img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="192"></a> | An editor for special effects with a library of hits, street lamps, torches, moods, sparks, skies, light that dazzles, and shock waves. Change one while it plays, save it, and copy it into a game. Fire, smoke and explosions are still to come | [Manual](SFXEDTR/docs/manual.md) | [Source](SFXEDTR/src) |
+| <a href="SFXEDTR/README.md"><img src="SFXEDTR/img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="192"></a> | An editor for special effects with a library of fire, smoke, explosions, fireworks, hits, street lamps, moods, skies, light that dazzles, and shock waves. Change one while it plays, save it, and copy it into a game | [Manual](SFXEDTR/docs/manual.md) | [Source](SFXEDTR/src) · [Download](SFXEDTR/release/SFXEDTR.zip) |
 
 ## How the folders work
 
@@ -16,7 +16,8 @@ They are the same as for games:
 |---|---|
 | `<Name>/src/` | Everything needed to work on the program: the project, the code and the data |
 | `<Name>/docs/` | `manual.md`, which explains the program and its controls |
-| `<Name>/release/` | The finished program, once there is one |
+| `<Name>/art/` | A small program that draws the icon |
+| `<Name>/release/` | The finished program |
 
 Buttons, fields and lists come from the library `Shvlchck.Panels`. [The guide](../docs/man/AI-Guide.md#buttons-sliders-and-text-fields) shows how to use it. Add every new editor to this page.
 

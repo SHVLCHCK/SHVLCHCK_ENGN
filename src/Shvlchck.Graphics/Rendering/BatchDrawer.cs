@@ -58,10 +58,17 @@ internal static unsafe class BatchDrawer
             {
                 bends?.Draw(commandBuffer, renderPass, canvas, scene.List.Bends[batch.First]);
                 boundPipeline = null;
+
+                // A bend uses the same places for its pictures as what the painter gave to the graphics card.
+                if (index + 1 < batches.Length && batches[index + 1].Kind != DrawKind.Bend)
+                {
+                    painter.StartPass(renderPass);
+                }
+
                 continue;
             }
 
-            SdlGpuPipeline* pipeline = painter.GetPipeline(batch, scene.List);
+            SdlGpuPipeline* pipeline = painter.GetPipeline(batch, scene);
 
             // The painter leaves this out.
             if (pipeline == null)
@@ -75,7 +82,7 @@ internal static unsafe class BatchDrawer
                 boundPipeline = pipeline;
             }
 
-            DrawBatchOf(commandBuffer, renderPass, scene, batch);
+            DrawBatchOf(commandBuffer, renderPass, scene, batch, painter.HasShadowMap);
         }
 
         SdlGpu.EndRenderPass(renderPass);
@@ -117,11 +124,17 @@ internal static unsafe class BatchDrawer
     }
 
     private static void DrawBatchOf(
-        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in Scene scene, in DrawBatch batch)
+        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in Scene scene, in DrawBatch batch, bool hasShadowMap)
     {
         if (batch.Kind == DrawKind.Sprite)
         {
             DrawCommands.DrawSprites(renderPass, batch, scene);
+            return;
+        }
+
+        if (batch.Kind == DrawKind.Painting)
+        {
+            scene.Paintings!.Draw(renderPass, batch, hasShadowMap);
             return;
         }
 

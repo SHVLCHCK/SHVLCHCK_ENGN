@@ -4,7 +4,7 @@
   <br>
   <br>
 
-[![Release 26.12.8.3](https://img.shields.io/badge/Release-26.12.8.3-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 26.12.8.4](https://img.shields.io/badge/Release-26.12.8.4-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
@@ -66,6 +66,7 @@ If you have access to an AI model (Claude, ChatGPT, etc.) that can read and writ
 
 - [More about SHVLCHCK](OVERVIEW.md): what the engine can do, its sample games, and how to work on the engine itself
 - [Game demos](games/README.md), some of which you can download and play
+- [SFXEDTR](editors/SFXEDTR/README.md), an editor with a library of special effects for games
 - [Troubleshooting](docs/TROUBLESHOOTING.md) if something does not work
 
 Copyright © 2026 [Shovelchick Software](https://github.com/Shovelchick). Distributed under the [Apache License, Version 2.0](LICENSE). See [Notices](docs/NOTICES.md) for third-party credits.

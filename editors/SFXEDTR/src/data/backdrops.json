@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 3,
+  "formatVersion": 4,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -236,6 +236,36 @@
       { "x": 1.7, "z": -2.3, "width": 0.95, "height": 0.95, "bottom": 0.5, "turnDegrees": 28, "color": "#ece8e0" },
       { "x": -2.6, "z": 0.8, "width": 0.7, "height": 0.8, "turnDegrees": -18, "color": "#a5794e" }
     ]
+  },
+  "night": {
+    "background": "#070a14",
+    "lightTile": "#3d4a34",
+    "darkTile": "#394530",
+    "size": 400,
+    "tilesPerSide": 200,
+    "camera": { "distance": 9, "height": 2.6, "targetHeight": 1.4, "swingDegrees": 9, "swingSeconds": 28 },
+    "sun": { "turnDegrees": 140, "heightDegrees": 46, "color": "#8fa6e0", "strength": 0.09, "shade": "#6f86c4", "shadeStrength": 0.06, "shadowDistance": 60 },
+    "sky": { "top": "#050814", "horizon": "#1c2742", "below": "#07080c", "horizonDegrees": 26 },
+    "hasBrightLight": true,
+    "effectHeight": 1.2,
+    "figure": { "x": -1.9, "z": 0.3 },
+    "things": [
+      { "shape": "tree", "x": -5.4, "z": -4.6, "width": 2.6, "height": 5.4, "color": "#4c7a3c" },
+      { "shape": "tree", "x": 5.6, "z": -5.4, "width": 2.8, "height": 6, "color": "#44703a" },
+      { "shape": "tree", "x": 8.4, "z": -2.6, "width": 2.2, "height": 4.2, "color": "#558443" },
+      { "shape": "tree", "x": -9.6, "z": -8, "width": 3, "height": 6.8, "color": "#4c7a3c" },
+      { "shape": "tree", "x": 2.4, "z": -14, "width": 3.2, "height": 7, "color": "#44703a" },
+      { "shape": "tree", "x": -3.6, "z": -17, "width": 3.4, "height": 7.6, "color": "#4c7a3c" },
+      { "shape": "tree", "x": 13, "z": -13, "width": 3.4, "height": 7.4, "color": "#44703a" },
+      { "shape": "tree", "x": -17, "z": -16, "width": 3.8, "height": 8.4, "color": "#4c7a3c" },
+      { "x": 1.5, "z": 1, "width": 1.5, "height": 0.34, "depth": 0.36, "turnDegrees": 38, "color": "#6b4a30" },
+      { "x": 2.9, "z": -1.5, "width": 0.7, "height": 0.45, "depth": 0.6, "turnDegrees": 20, "color": "#77777c" },
+      { "x": -3.4, "z": -1.3, "width": 0.9, "height": 0.6, "depth": 0.7, "turnDegrees": -25, "color": "#6d6e74" }
+    ]
+  },
+  "props": {
+    "post": { "x": 0, "z": 0, "width": 0.13, "height": 0.9, "color": "#cdb48c" },
+    "house": { "shape": "house", "x": 0, "z": -1.95, "width": 4.2, "height": 3.8, "depth": 3, "color": "#b9a184", "roofColor": "#7c4436" },
+    "chimney": { "x": 1.15, "z": -1.95, "bottom": 2.6, "width": 0.5, "height": 1.7, "color": "#7d6a62" }
   }
-
 }

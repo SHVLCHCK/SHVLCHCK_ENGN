@@ -12,21 +12,28 @@ namespace Shvlchck.Graphics.Rendering;
 internal readonly unsafe record struct ColorPainter(
     ScenePipelines PlainPipelines, LightRenderer? Light, HazeRenderer? Haze, BendRenderer? Bends) : IBatchPainter
 {
+    public bool HasShadowMap => Light is not null;
+
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
         Light?.Bind(renderPass);
     }
 
-    public SdlGpuPipeline* GetPipeline(in DrawBatch batch, DrawList list)
+    public SdlGpuPipeline* GetPipeline(in DrawBatch batch, in Scene scene)
     {
+        if (batch.Kind == DrawKind.Painting)
+        {
+            return scene.Paintings!.GetPipeline(PaintingPass.Colors, batch.IsLit && Light is not null);
+        }
+
         if (batch.Kind == DrawKind.Sprite)
         {
-            return batch.HasLitSprites && Light is not null
+            return batch.IsLit && Light is not null
                 ? Light.GetSpritePipeline(hasHaze: Haze is not null)
                 : (Haze?.Pipelines ?? PlainPipelines).Sprites;
         }
 
-        MeshInstance mesh = list.Meshes[batch.First];
+        MeshInstance mesh = scene.List.Meshes[batch.First];
         bool isSolid = batch.Kind == DrawKind.SolidMesh;
         HazeRenderer? meshHaze = mesh.HasHaze ? Haze : null;
 

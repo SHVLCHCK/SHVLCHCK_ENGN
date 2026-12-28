@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Plasma blast",
+  "about": "A blue ball of energy that swells, trembles and tears the air.",
+  "theme": "fireAndBlasts",
+  "group": "Explosions",
+  "tags": ["plasma", "energy", "blue", "science", "electric", "explosion"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "height": 4.6,
+  "colors": { "light": "#6ac8ff", "blue": "#2a7cff", "ice": "#a8f0ff", "white": "#f4ffff", "dark": "#122a5a" },
+  "controls": [
+    { "name": "Size", "about": "How large the ball is.", "changes": ["ball.size", "ring.size", "wave.size"] },
+    { "name": "Bolts", "about": "How many bolts jump out.", "most": 3, "changes": ["bolts.count"] },
+    { "name": "Pull", "about": "How strongly the air bends.", "most": 3, "changes": ["wave.strength"] },
+    { "name": "Light", "about": "How bright it is.", "changes": ["light.strength", "ball.shine"] }
+  ],
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": ["flare", 8], "reach": 13, "seconds": 1.1 },
+    {
+      "id": "ball", "kind": "shape", "form": "glow", "color": "blue", "hotColor": "white", "size": ["pop", 3.6], "opacity": "lateFade",
+      "seconds": 0.55, "shine": 3.4, "halo": 0.8
+    },
+    {
+      "id": "wave", "kind": "bend", "form": "ring", "start": 0.12, "strength": ["pulse", 0.42], "size": ["swell", 7], "seconds": 0.6,
+      "ringWidth": 0.4
+    },
+    {
+      "id": "mist", "kind": "puffs", "start": 0.05, "color": "dark", "glowColor": "blue", "hotColor": "ice", "heat": "burn", "count": 18,
+      "life": [0.5, 1.1], "size": ["swell", 0.9, 1.7], "outwardSpeed": [1, 6], "slowing": 4.5, "shine": 2.2, "halo": 0.35, "ragged": 0.9
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "start": 0.08, "color": "blue", "hotColor": "white", "size": ["swell", 6.4],
+      "opacity": "fade", "seconds": 0.45, "ringWidth": 0.09, "shine": 2.6, "halo": 0.6
+    },
+    {
+      "id": "second", "kind": "shape", "form": "ring", "start": 0.18, "color": "blue", "hotColor": "ice", "size": ["swell", 4.4],
+      "opacity": ["fade", 0.8], "seconds": 0.45, "ringWidth": 0.07, "heightForWidth": 0.35, "turnedDegrees": [-30, 30], "shine": 2.2,
+      "halo": 0.5
+    },
+    {
+      "id": "bolts", "kind": "particles", "picture": "disk", "start": 0.03, "color": "white", "endColor": "blue", "count": 14,
+      "life": [0.4, 0.8], "size": ["shrink", 0.07, 0.12], "outwardSpeed": [6, 11], "slowing": 3.4, "bendDegrees": [-900, 900], "shine": 4,
+      "halo": 0.7
+    },
+    {
+      "id": "arcs", "kind": "ribbon", "behind": "bolts", "color": "ice", "endColor": "blue", "hotColor": "white", "width": ["shrink", 0.13],
+      "opacity": "fade", "life": 0.24, "shine": 2.6, "halo": 0.5
+    },
+    {
+      "id": "rest", "kind": "particles", "picture": "square", "start": 0.15, "color": "ice", "endColor": "blue", "count": 40,
+      "life": [0.5, 1.5], "size": ["shrink", 0.03, 0.07], "outwardSpeed": [0.8, 4], "slowing": 2, "circleDegrees": [-160, 160], "shine": 3,
+      "halo": 0.5
+    },
+    { "id": "zap", "kind": "sound", "file": "sounds/plasma-blast.wav", "volume": 0.9, "pitch": [0.92, 1.06] }
+  ]
+}

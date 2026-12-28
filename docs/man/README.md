@@ -205,7 +205,7 @@ Saved games and conversations fit other kinds of games too. [Games seen from abo
 
 ### Special effects
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as hits, lamps, moods, sparks and shock waves. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one.
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, hits, lamps and moods. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one.
 
 ## Input
 

@@ -14,6 +14,7 @@ internal sealed class DrawList
     private readonly List<MeshInstance> meshes = [];
     private readonly List<Lamp> lamps = [];
     private readonly List<Bend> bends = [];
+    private readonly List<PaintingInstance> paintings = [];
 
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
     private readonly List<Glow> glows = [];
@@ -31,6 +32,8 @@ internal sealed class DrawList
 
     public ReadOnlySpan<Bend> Bends => CollectionsMarshal.AsSpan(bends);
 
+    public ReadOnlySpan<PaintingInstance> Paintings => CollectionsMarshal.AsSpan(paintings);
+
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
 
@@ -39,6 +42,12 @@ internal sealed class DrawList
 
     /// <summary>True when at least one sprite takes the light of the world.</summary>
     public bool HasLitSprites { get; private set; }
+
+    /// <summary>True when at least one painting takes the light of the world.</summary>
+    public bool HasLitPaintings { get; private set; }
+
+    /// <summary>True when at least one painting fades where it meets something solid, for which somebody has to find the distances.</summary>
+    public bool HasSoftPaintings { get; private set; }
 
     public void Add(in SpriteInstance sprite, Texture texture, int layer, Glow glow = default, bool isLit = false)
     {
@@ -66,6 +75,14 @@ internal sealed class DrawList
     {
         items.Add(new DrawItem(DrawKind.Bend, bends.Count, bend.Layer));
         bends.Add(bend);
+    }
+
+    public void Add(in PaintingInstance painting, int layer, bool isLit)
+    {
+        HasLitPaintings |= isLit;
+        HasSoftPaintings |= painting.IsSoft;
+        items.Add(new DrawItem(DrawKind.Painting, paintings.Count, layer, isLit));
+        paintings.Add(painting);
     }
 
     /// <summary>Whether something in the list shows a texture.</summary>
@@ -98,9 +115,12 @@ internal sealed class DrawList
         meshes.Clear();
         lamps.Clear();
         bends.Clear();
+        paintings.Clear();
         glows.Clear();
         HasUprightSprites = false;
         HasLitSprites = false;
+        HasLitPaintings = false;
+        HasSoftPaintings = false;
     }
 
     /// <summary>Remembers how the next sprite shines. The first one that does also needs an entry for each sprite before it.</summary>

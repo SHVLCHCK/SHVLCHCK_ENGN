@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -34,6 +34,9 @@ public readonly record struct Particle(float Seconds)
 
     /// <summary>Gets the height at which it stops and stays, or null when nothing stops it.</summary>
     public float? Ground { get; init; }
+
+    /// <summary>Gets what else it does, such as bounce or follow the wind.</summary>
+    public ParticleHabits Habits { get; init; }
 
     /// <summary>Gets how wide and high it is at first.</summary>
     public float Size { get; init; } = 1f;
@@ -72,7 +75,9 @@ public readonly record struct Particle(float Seconds)
     public float Share => Age / Seconds;
 
     /// <summary>Gives it one step later. Somebody else has to notice when its time is over.</summary>
-    internal Particle Move(float seconds)
+    /// <param name="seconds">The length of the step.</param>
+    /// <param name="wind">How the wind blows, in units each second.</param>
+    internal Particle Move(float seconds, Vector3 wind = default)
     {
         Vector3 velocity = (Velocity * MathF.Max(1f - (Slowing * seconds), 0f)) - new Vector3(0f, Gravity * seconds, 0f);
 
@@ -81,14 +86,25 @@ public readonly record struct Particle(float Seconds)
             velocity = Vector3.Transform(velocity, Quaternion.CreateFromAxisAngle(Vector3.UnitY, Bend * seconds));
         }
 
-        Vector3 position = Position + ((velocity + Drift) * seconds);
+        velocity = Habits.PullOn(velocity, Position, seconds);
+        Vector3 position = Habits.CircleOn(Position + ((velocity + Drift + (wind * Habits.WindShare)) * seconds), seconds);
 
         if (Ground is float ground && position.Y <= ground)
         {
-            position = Position with { Y = ground };
+            return Habits.Bounce > 0f
+                ? BounceOff(ground, position, velocity, seconds)
+                : this with { PreviousPosition = Position, Position = Position with { Y = ground }, Velocity = velocity, Age = Age + seconds };
         }
 
         return this with { PreviousPosition = Position, Position = position, Velocity = velocity, Age = Age + seconds };
+    }
+
+    /// <summary>Whether its burst comes in the next step.</summary>
+    /// <param name="seconds">The length of the step.</param>
+    internal bool BurstsWithin(float seconds)
+    {
+        float moment = MathF.Min(Habits.BurstAfter ?? Seconds, Seconds);
+        return Age < moment && Age + seconds >= moment;
     }
 
     /// <summary>Gives how solid it is now, from 0 to 1.</summary>
@@ -123,5 +139,32 @@ public readonly record struct Particle(float Seconds)
         NumberCheck.ThrowIfNotFinite(Turn, nameof(Turn));
         NumberCheck.ThrowIfNotFinite(TurnSpeed, nameof(TurnSpeed));
         NumberCheck.ThrowIfNotPart(AppearShare, nameof(AppearShare));
+        Habits.ThrowIfWrong();
+    }
+
+    /// <summary>Lets it jump up again, a little slower each time, until it lies still.</summary>
+    private Particle BounceOff(float ground, Vector3 position, Vector3 velocity, float seconds)
+    {
+        // Below this speed, nobody sees it jump, and it would tremble on the ground forever.
+        const float SlowestJump = 0.35f;
+
+        float age = Age + seconds;
+        float turn = Turn + (TurnSpeed * Age);
+        float up = -velocity.Y * Habits.Bounce;
+        bool rests = up < SlowestJump;
+
+        // The ground also slows it down along its way, and its turning.
+        float along = (1f + Habits.Bounce) / 2f;
+        float turnSpeed = rests ? 0f : TurnSpeed * along;
+
+        return this with
+        {
+            PreviousPosition = Position,
+            Position = position with { Y = ground },
+            Velocity = rests ? Vector3.Zero : new Vector3(velocity.X * along, up, velocity.Z * along),
+            Turn = turn - (turnSpeed * Age),
+            TurnSpeed = turnSpeed,
+            Age = age,
+        };
     }
 }

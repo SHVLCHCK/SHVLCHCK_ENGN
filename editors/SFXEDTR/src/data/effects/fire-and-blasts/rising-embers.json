@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rising embers",
+  "about": "Glowing embers that drift up through the night, as near a large fire.",
+  "theme": "fireAndBlasts",
+  "group": "Embers and ash",
+  "tags": ["ember", "spark", "fire", "night", "glow", "mood"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 5,
+  "colors": { "ember": "#ffa040", "other": "#ff6a24", "ash": "#5a1c10", "light": "#ff7a30" },
+  "controls": [
+    { "name": "Amount", "about": "How many embers there are.", "most": 4, "changes": ["embers.perSecond", "large.perSecond"] },
+    { "name": "Speed", "about": "How fast they rise.", "changes": ["embers.rising", "large.rising"] },
+    { "name": "Glow", "about": "How bright they are.", "changes": ["embers.shine", "embers.halo", "large.shine"] }
+  ],
+  "styles": {
+    "pixelArt": { "embers.size": ["shrink", 0.05, 0.09] }
+  },
+  "parts": [
+    { "id": "glow", "kind": "lamp", "color": "light", "strength": 1.2, "reach": 7, "up": 0.2, "flicker": 0.25, "changesPerSecond": 2 },
+    {
+      "id": "embers", "kind": "particles", "picture": "disk", "color": "ember", "otherColor": "other", "endColor": "ash", "perSecond": 22,
+      "life": [2, 4.5], "size": ["shrink", 0.025, 0.055], "spread": 3.2, "sidewaysSpeed": [0.05, 0.35], "rising": [0.5, 1.5],
+      "bendDegrees": [-120, 120], "followsWind": 0.9, "shine": 4, "halo": 0.6
+    },
+    {
+      "id": "large", "kind": "pieces", "form": "shard", "color": "other", "endColor": "ash", "perSecond": 3, "life": [2.5, 4.5],
+      "size": ["shrink", 0.07, 0.13], "spread": 3, "sidewaysSpeed": [0.05, 0.3], "rising": [0.4, 1], "bendDegrees": [-90, 90],
+      "turnDegrees": [-200, 200], "followsWind": 1, "shine": 2.5, "halo": 0.5
+    },
+    { "id": "crackle", "kind": "sound", "file": "sounds/fire-crackle.wav", "repeatAfter": [2.4, 3.6], "volume": 0.25, "pitch": [1, 1.3] }
+  ]
+}

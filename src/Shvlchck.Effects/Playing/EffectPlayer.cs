@@ -10,7 +10,7 @@ namespace Shvlchck.Effects;
 /// <summary>Plays effects in any game: starts them, moves them on and draws them.</summary>
 /// <remarks>
 /// It has a fixed number of places for effects and for the things that fly, and makes no garbage while it plays. When all places are taken,
-/// nothing new appears.<br/>
+/// what is least important goes first, such as smoke, so that hits can still be seen. A file can say how important each part is.<br/>
 /// It never changes the game. After each step, <see cref="Wishes"/> has what the effects would like: that the view shakes, that a color
 /// flashes, or that a sound plays. The game does it, or not.<br/>
 /// An effect takes no random numbers from the game. The same effect with the same number for chance always looks the same.
@@ -19,25 +19,21 @@ public sealed class EffectPlayer
 {
     private const int MostWishes = 64;
 
-    /// <summary>How long a lamp or a bend without an end takes to go out when the game ends its effect, in seconds.</summary>
-    private const float SecondsToGoOut = 0.3f;
-
-    private static readonly Lamp UsualLamp = new(1f);
-
-    private readonly GraphicsDevice graphics;
-    private readonly PlayingSlot[] slots;
-    private readonly EffectThing[] things;
+    private readonly EffectState state;
+    private readonly EffectDrawer drawer;
     private readonly EffectWish[] wishes = new EffectWish[MostWishes];
     private readonly FlashGuard flashes = new();
-    private readonly Dictionary<ArtStyle, EffectPictures> pictures = [];
-    private readonly int[] thingCounts;
+
+    /// <summary>Kept, because making it anew in each step would make garbage.</summary>
+    private readonly ThingTest<float> moveThing;
+    private Vector3 wind;
     private int wishCount;
     private int nextChance;
 
     /// <summary>Gets ready to play effects.</summary>
     /// <param name="graphics">The connection to the graphics card, which the game gets when it loads.</param>
     /// <param name="view">From where the game shows its world.</param>
-    /// <param name="mostThings">The most particles of all effects at once.</param>
+    /// <param name="mostThings">The most particles, puffs and pieces of all effects at once.</param>
     /// <param name="mostEffects">The most effects at once.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is below 1.
@@ -47,19 +43,21 @@ public sealed class EffectPlayer
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentOutOfRangeException.ThrowIfLessThan(mostThings, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(mostEffects, 1);
-        this.graphics = graphics;
-        View = view;
-        things = new EffectThing[mostThings];
-        slots = [.. Enumerable.Range(0, mostEffects).Select(_ => new PlayingSlot())];
-        thingCounts = new int[mostEffects];
+        state = new EffectState(view, mostThings, mostEffects);
+        drawer = new EffectDrawer(state, graphics);
+        moveThing = MoveThing;
     }
 
     /// <summary>Gets from where the game shows its world.</summary>
-    public ParticleView View { get; }
+    public ParticleView View => state.View;
 
     /// <summary>Gets or sets whether effects are calm: lamps do not flicker, and flashes and shaking keep only <see cref="CalmShare"/> of their strength.</summary>
     /// <remarks>Connect it to a setting that players can find. For everybody, the view never flashes more than three times in one second.</remarks>
-    public bool IsCalm { get; set; }
+    public bool IsCalm
+    {
+        get => state.IsCalm;
+        set => state.IsCalm = value;
+    }
 
     /// <summary>Gets or sets how much is left of flashes and shaking while effects are calm, from 0 to 1.</summary>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -67,16 +65,16 @@ public sealed class EffectPlayer
     /// </exception>
     public float CalmShare
     {
-        get;
+        get => state.CalmShare;
         set
         {
             NumberCheck.ThrowIfNotPart(value, nameof(CalmShare));
-            field = value;
+            state.CalmShare = value;
         }
-    } = 0.2f;
+    }
 
-    /// <summary>Gets how many particles there are now.</summary>
-    public int ThingCount { get; private set; }
+    /// <summary>Gets how many particles, puffs and pieces there are now.</summary>
+    public int ThingCount => state.Things.Count;
 
     /// <summary>Gets how many effects are playing now.</summary>
     public int EffectCount { get; private set; }
@@ -84,19 +82,35 @@ public sealed class EffectPlayer
     /// <summary>Gets what the effects wished for in the last step. Read it after each <see cref="Step"/>.</summary>
     public ReadOnlySpan<EffectWish> Wishes => wishes.AsSpan(0, wishCount);
 
+    /// <summary>Lets a wind blow from now on. It takes only what follows the wind in its file, such as smoke.</summary>
+    /// <param name="direction">Where it blows to. Its length makes no difference.</param>
+    /// <param name="strength">How fast it blows, in units each second. 0 ends it.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the direction points nowhere, or the strength is below 0.
+    /// </exception>
+    public void UseWind(Vector3 direction, float strength)
+    {
+        NumberCheck.ThrowIfNotDirection(direction, nameof(direction));
+        NumberCheck.ThrowIfBelowZero(strength, nameof(strength));
+        wind = Vector3.Normalize(direction) * strength;
+    }
+
     /// <summary>Prepares the pictures for an effect. Without it, the first start of an effect in a new style takes a moment longer.</summary>
     /// <param name="effect">The effect.</param>
     public void Prepare(Effect effect)
     {
         ArgumentNullException.ThrowIfNull(effect);
-        GetPictures(effect.Style);
+        drawer.Prepare(effect);
     }
 
     /// <summary>Starts an effect.</summary>
     /// <param name="effect">The effect.</param>
     /// <param name="place">Where it is. In <see cref="ParticleView.FromAbove"/>, <see cref="ParticleCloud.GetPlace"/> makes it.</param>
     /// <param name="chance">The number for chance, or null for another one each time.</param>
-    /// <returns>The playing effect, to move or end it. It is not playing when all places were taken.</returns>
+    /// <returns>
+    /// The playing effect, to move or end it. When all places are taken, it gets that of one that is no more important and mostly over. It is not
+    /// playing when there is none.
+    /// </returns>
     /// <exception cref="ArgumentException">
     /// Thrown when the place is not made of ordinary numbers.
     /// </exception>
@@ -104,19 +118,18 @@ public sealed class EffectPlayer
     {
         ArgumentNullException.ThrowIfNull(effect);
         NumberCheck.ThrowIfNotFinite(place, nameof(place));
-        GetPictures(effect.Style);
+        drawer.Prepare(effect);
+        int index = FindFreeSlot(effect.Importance);
 
-        for (int index = 0; index < slots.Length; index++)
+        if (index < 0)
         {
-            if (slots[index].Effect is null)
-            {
-                slots[index].Begin(effect, place, chance ?? nextChance++);
-                EffectCount++;
-                return new PlayingEffect(this, index, slots[index].Number);
-            }
+            return default;
         }
 
-        return default;
+        PlayingSlot slot = state.Slots[index];
+        slot.Begin(effect, place, chance ?? nextChance++);
+        EffectCount++;
+        return new PlayingEffect(this, index, slot.Number);
     }
 
     /// <summary>Moves everything on. Call it once in every step in which the game goes on.</summary>
@@ -127,15 +140,17 @@ public sealed class EffectPlayer
         wishCount = 0;
         flashes.Step(seconds);
 
-        foreach (PlayingSlot slot in slots)
+        for (int index = 0; index < state.Slots.Length; index++)
         {
-            slot.GoOn(seconds);
+            state.Slots[index].GoOn(seconds);
+            StepOwnRibbons(index);
         }
 
-        MoveThings(seconds);
+        state.Things.KeepOnly(moveThing, seconds);
+        StepMoments();
         EffectCount = 0;
 
-        for (int index = 0; index < slots.Length; index++)
+        for (int index = 0; index < state.Slots.Length; index++)
         {
             StepEffect(index, seconds);
         }
@@ -144,12 +159,15 @@ public sealed class EffectPlayer
     /// <summary>Ends all effects at once, for example because the player is suddenly somewhere else.</summary>
     public void Clear()
     {
-        foreach (PlayingSlot slot in slots)
+        foreach (PlayingSlot slot in state.Slots)
         {
             slot.Effect = null;
         }
 
-        ThingCount = 0;
+        state.Things.Clear();
+        state.Moments.Clear();
+        state.Trails.Clear();
+        flashes.ForgetComing();
         EffectCount = 0;
         wishCount = 0;
     }
@@ -165,21 +183,7 @@ public sealed class EffectPlayer
     public void Draw(Frame frame, float blend, int layer = 0)
     {
         ArgumentNullException.ThrowIfNull(frame);
-
-        foreach (PlayingSlot slot in slots)
-        {
-            if (slot.Effect is not null)
-            {
-                DrawLampsAndBends(frame, slot, blend, layer);
-            }
-        }
-
-        float mostShine = FindMostShine(frame);
-
-        for (int index = 0; index < ThingCount; index++)
-        {
-            frame.Draw(CreateSprite(in things[index], blend, mostShine) with { Layer = layer });
-        }
+        drawer.Draw(frame, blend, layer);
     }
 
     /// <summary>
@@ -189,75 +193,181 @@ public sealed class EffectPlayer
     /// <returns>The area.</returns>
     public float MeasurePaintedArea()
     {
-        float area = 0f;
-
-        for (int index = 0; index < ThingCount; index++)
-        {
-            Vector2 size = CreateSprite(in things[index], blend: 1f, mostShine: 1f).Size!.Value;
-            area += size.X * size.Y;
-        }
-
-        foreach (PlayingSlot slot in slots)
-        {
-            area += MeasureBentArea(slot);
-        }
-
-        return area;
+        return drawer.MeasurePaintedArea();
     }
 
     internal PlayingSlot? FindSlot(int index, long number)
     {
-        PlayingSlot slot = slots[index];
+        PlayingSlot slot = state.Slots[index];
         return slot.Effect is not null && slot.Number == number ? slot : null;
     }
 
     internal void Stop(int index)
     {
-        slots[index].Effect = null;
+        state.Things.KeepOnly(static (ref EffectThing thing, int slot) => thing.Slot != slot, index);
+        state.Moments.RemoveSlot(index);
+        state.Trails.RemoveSlot(index);
+        state.Slots[index].Effect = null;
         EffectCount--;
-        int kept = 0;
+    }
 
-        for (int thing = 0; thing < ThingCount; thing++)
+    /// <summary>Gives a free place for an effect, or that of the least important one that is mostly over.</summary>
+    private int FindFreeSlot(PartImportance importance)
+    {
+        const float LeastShare = 0.5f;
+        int found = -1;
+        (PartImportance Importance, float Left) lowest = (importance, 1f - LeastShare);
+
+        for (int index = 0; index < state.Slots.Length; index++)
         {
-            if (things[thing].Slot != index)
+            PlayingSlot slot = state.Slots[index];
+
+            if (slot.Effect is not Effect effect)
             {
-                things[kept] = things[thing];
-                kept++;
+                return index;
+            }
+
+            float left = effect.Seconds is float length ? 1f - (slot.Seconds / (length * effect.Speed)) : float.PositiveInfinity;
+
+            if (float.IsFinite(left) && (effect.Importance, left).CompareTo(lowest) <= 0)
+            {
+                lowest = (effect.Importance, left);
+                found = index;
             }
         }
 
-        ThingCount = kept;
+        if (found >= 0)
+        {
+            Stop(found);
+        }
+
+        return found;
     }
 
-    private void MoveThings(float seconds)
+    /// <summary>Moves one thing on. Returns whether it is still there.</summary>
+    private bool MoveThing(ref EffectThing thing, float seconds)
     {
-        Array.Clear(thingCounts);
-        int kept = 0;
+        PlayingSlot slot = state.Slots[thing.Slot];
+        float ownSeconds = seconds * slot.TotalSpeed;
 
-        for (int index = 0; index < ThingCount; index++)
+        if (thing.Part.BurstInto is not null && thing.Particle.BurstsWithin(ownSeconds))
         {
-            EffectThing thing = things[index];
-            PlayingSlot slot = slots[thing.Slot];
-            float ownSeconds = seconds * slot.TotalSpeed;
+            Burst(thing, slot);
+        }
 
-            if (thing.Particle.Age + ownSeconds >= thing.Particle.Seconds)
+        if (thing.Particle.Age + ownSeconds >= thing.Particle.Seconds)
+        {
+            return false;
+        }
+
+        thing.Particle = thing.Particle.Move(ownSeconds, wind);
+        thing.Shown = slot.ShowsNewPicture ? thing.Particle : thing.Shown;
+
+        if (slot.HasSmoothPictures || slot.ShowsNewPicture)
+        {
+            state.Trails.Follow(thing.Trail, thing.Particle.Position + (thing.MovesAlong ? slot.Place : Vector3.Zero), slot.Seconds);
+        }
+
+        return true;
+    }
+
+    /// <summary>Lets the parts begin into which something bursts, each after its own wait.</summary>
+    private void Burst(in EffectThing thing, PlayingSlot slot)
+    {
+        Vector3 place = thing.Particle.Position + (thing.MovesAlong ? slot.Place : Vector3.Zero);
+
+        foreach (int target in thing.Part.BurstInto!)
+        {
+            ReadyPart part = slot.Effect!.Parts[target];
+            RandomNumbers random = slot.Progress[target].MoreRandom;
+            EffectMoment moment = new() { Slot = thing.Slot, Part = target, Place = place, Begin = slot.Seconds + part.Start.Choose(random) };
+            PlayingSlot.ChooseNumbers(part, random, out moment.Number, out moment.OtherNumber, out moment.Turned, out moment.TurnSpeed);
+            state.Moments.Add(moment, part.Importance);
+        }
+    }
+
+    /// <summary>Begins what waited for its moment after a burst, and removes what is over.</summary>
+    private void StepMoments()
+    {
+        for (int index = state.Moments.Moments.Length - 1; index >= 0; index--)
+        {
+            ref EffectMoment moment = ref state.Moments.Moments[index];
+            PlayingSlot slot = state.Slots[moment.Slot];
+            ReadyPart part = slot.Effect!.Parts[moment.Part];
+
+            if (!moment.HasBegun && slot.Seconds >= moment.Begin)
+            {
+                moment.HasBegun = true;
+                moment.IsHeldBack = IsOneFlashTooMany(slot, part);
+                BeginAtOnce(moment, slot, part);
+            }
+
+            if (moment.HasBegun && (part.Flying is not null || slot.Seconds >= moment.Begin + part.Length))
+            {
+                state.Moments.RemoveAt(index);
+            }
+        }
+    }
+
+    private void BeginAtOnce(in EffectMoment moment, PlayingSlot slot, ReadyPart part)
+    {
+        if (part.Flying is ReadyFlying flying)
+        {
+            int count = (int)MathF.Round(moment.Number * slot.TotalStrength);
+
+            for (int number = 0; number < count; number++)
+            {
+                AddThing(moment.Slot, slot, moment.Part, flying, moment.Place);
+            }
+        }
+        else
+        {
+            Wish(slot, moment.Part, moment.Place);
+        }
+    }
+
+    /// <summary>A flash of the whole picture asks for itself when it is wished for.</summary>
+    private bool IsOneFlashTooMany(PlayingSlot slot, ReadyPart part)
+    {
+        return part.Part is not FeelPart && part.FlashMoments.Length > 0 && !flashes.TryBegin(part.FlashMoments, slot.TotalSpeed);
+    }
+
+    /// <summary>Lets the bands go on that are behind an effect itself, or whose things are gone.</summary>
+    private void StepOwnRibbons(int index)
+    {
+        PlayingSlot slot = state.Slots[index];
+
+        if (slot.Effect is not Effect effect)
+        {
+            return;
+        }
+
+        for (int part = 0; part < effect.Parts.Length; part++)
+        {
+            int trail = slot.Progress[part].Trail;
+
+            if (trail < 0)
             {
                 continue;
             }
 
-            thing.Particle = thing.Particle.Move(ownSeconds);
-            thing.Shown = slot.ShowsNewPicture ? thing.Particle : thing.Shown;
-            things[kept] = thing;
-            kept++;
-            thingCounts[thing.Slot]++;
+            if (slot.IsEnding)
+            {
+                state.Trails.Release(trail);
+                slot.Progress[part].Trail = -1;
+            }
+            else if (slot.HasSmoothPictures || slot.ShowsNewPicture)
+            {
+                state.Trails.Follow(trail, slot.GetPlace(effect.Parts[part], blend: 1f), slot.Seconds);
+            }
         }
 
-        ThingCount = kept;
+        state.Trails.GoOn(index, slot.Seconds);
     }
 
     private void StepEffect(int index, float seconds)
     {
-        PlayingSlot slot = slots[index];
+        PlayingSlot slot = state.Slots[index];
 
         if (slot.Effect is not Effect effect)
         {
@@ -271,7 +381,7 @@ public sealed class EffectPlayer
             isSomethingLeft |= StepPart(index, slot, part, seconds * slot.TotalSpeed);
         }
 
-        if (isSomethingLeft || thingCounts[index] > 0)
+        if (isSomethingLeft || state.Things.HasSomethingOf(index) || state.Moments.HasSomethingOf(index) || state.Trails.HasSomethingOf(index))
         {
             EffectCount++;
         }
@@ -287,7 +397,7 @@ public sealed class EffectPlayer
         ReadyPart part = slot.Effect!.Parts[partIndex];
         ref PartProgress progress = ref slot.Progress[partIndex];
 
-        if (slot.WillNeverBegin(partIndex))
+        if (!part.BeginsByItself || slot.WillNeverBegin(partIndex))
         {
             return false;
         }
@@ -300,31 +410,81 @@ public sealed class EffectPlayer
         bool isNew = !progress.HasBegun;
         progress.HasBegun = true;
 
-        if (part.Particles is ReadyParticles particles)
+        if (part.Flying is ReadyFlying flying)
         {
-            return StepParticles(slotIndex, slot, partIndex, particles, isNew ? slot.Seconds - progress.Begin : ownSeconds);
-        }
-
-        if (part.Lamp is not null || part.Bend is not null)
-        {
-            return slot.Seconds < slot.GetEnd(partIndex, SecondsToGoOut);
+            return StepFlying(slotIndex, slot, partIndex, flying, isNew ? slot.Seconds - progress.Begin : ownSeconds);
         }
 
         if (isNew)
         {
-            Wish(slot, part);
+            progress.IsHeldBack = IsOneFlashTooMany(slot, part);
         }
 
-        return false;
+        if (part.Lamp is not null || part.Bend is not null || part.Shape is not null)
+        {
+            return slot.Seconds < slot.GetEnd(partIndex, EffectState.SecondsToGoOut);
+        }
+
+        if (part.Ribbon is ReadyRibbon ribbon)
+        {
+            return StepRibbon(slotIndex, slot, partIndex, ribbon, isNew);
+        }
+
+        return StepWish(slot, partIndex, isNew);
     }
 
-    private void Wish(PlayingSlot slot, ReadyPart part)
+    /// <summary>Begins the band behind an effect. Returns whether it goes on.</summary>
+    private bool StepRibbon(int slotIndex, PlayingSlot slot, int partIndex, ReadyRibbon ribbon, bool isNew)
     {
-        RandomNumbers random = slot.Progress[Array.IndexOf(slot.Effect!.Parts, part)].Random;
+        ref PartProgress progress = ref slot.Progress[partIndex];
+
+        if (isNew)
+        {
+            Vector3 place = slot.GetPlace(slot.Effect!.Parts[partIndex], blend: 1f);
+            progress.Trail = BeginRibbon(slotIndex, slot, ribbon, progress.MoreRandom, place);
+        }
+
+        return !slot.IsEnding;
+    }
+
+    private int BeginRibbon(int slotIndex, PlayingSlot slot, ReadyRibbon ribbon, RandomNumbers random, Vector3 place)
+    {
+        float width = ribbon.Width.Choose(random) * slot.TotalSize;
+        float opacity = ribbon.Opacity.Choose(random);
+        return state.Trails.Begin(slotIndex, ribbon, width, opacity, place, slot.Seconds);
+    }
+
+    /// <summary>Asks the game for something, once or again and again. Returns whether more will come.</summary>
+    private bool StepWish(PlayingSlot slot, int partIndex, bool isNew)
+    {
+        ref PartProgress progress = ref slot.Progress[partIndex];
+        ReadyAmount? repeatAfter = slot.Effect!.Parts[partIndex].RepeatAfter;
+
+        if (slot.IsEnding && !isNew)
+        {
+            return false;
+        }
+
+        if (isNew || (repeatAfter is not null && slot.Seconds >= progress.NextTime))
+        {
+            Wish(slot, partIndex, place: null);
+            progress.NextTime = slot.Seconds + (repeatAfter?.Choose(progress.MoreRandom) ?? 0f);
+        }
+
+        return repeatAfter is not null;
+    }
+
+    /// <param name="slot">The effect.</param>
+    /// <param name="partIndex">The place of the part.</param>
+    /// <param name="place">Where something burst, or null for the place of the effect.</param>
+    private void Wish(PlayingSlot slot, int partIndex, Vector3? place)
+    {
+        ReadyPart part = slot.Effect!.Parts[partIndex];
+        RandomNumbers random = slot.Progress[partIndex].Random;
         float calm = IsCalm ? CalmShare : 1f;
         float shake = part.Shake.Choose(random) * slot.TotalStrength * slot.TotalSize * calm;
         float flash = MathF.Min(part.Flash.Choose(random) * slot.TotalStrength * calm, 1f);
-        EffectWish wish = new(EffectWishKind.Shake) { Place = slot.GetPlace(part, blend: 1f) };
+        EffectWish wish = new(EffectWishKind.Shake) { Place = place ?? slot.GetPlace(part, blend: 1f) };
 
         if (part.Part is FeelPart feel)
         {
@@ -335,7 +495,7 @@ public sealed class EffectPlayer
                 AddWish(wish with { Strength = shake, Seconds = seconds });
             }
 
-            if (flash > 0f && flashes.TryBegin())
+            if (flash > 0f && flashes.TryBegin(part.FlashMoments))
             {
                 AddWish(wish with { Kind = EffectWishKind.Flash, Strength = flash, Seconds = seconds, Color = part.FlashColor });
             }
@@ -361,8 +521,8 @@ public sealed class EffectPlayer
         }
     }
 
-    /// <summary>Lets new particles begin. Returns whether more will come.</summary>
-    private bool StepParticles(int slotIndex, PlayingSlot slot, int partIndex, ReadyParticles part, float ownSeconds)
+    /// <summary>Lets new things begin. Returns whether more will come.</summary>
+    private bool StepFlying(int slotIndex, PlayingSlot slot, int partIndex, ReadyFlying part, float ownSeconds)
     {
         ref PartProgress progress = ref slot.Progress[partIndex];
         float age = slot.Seconds - progress.Begin;
@@ -395,13 +555,18 @@ public sealed class EffectPlayer
         {
             progress.Waiting--;
             progress.Made++;
-            AddThing(slotIndex, slot, partIndex, part);
+            AddThing(slotIndex, slot, partIndex, part, burstPlace: null);
         }
 
         return age < length;
     }
 
-    private void AddThing(int slotIndex, PlayingSlot slot, int partIndex, ReadyParticles part)
+    /// <param name="slotIndex">The place of the effect.</param>
+    /// <param name="slot">The effect.</param>
+    /// <param name="partIndex">The place of the part.</param>
+    /// <param name="part">The part.</param>
+    /// <param name="burstPlace">Where something burst, or null for the place of the effect.</param>
+    private void AddThing(int slotIndex, PlayingSlot slot, int partIndex, ReadyFlying part, Vector3? burstPlace)
     {
         RandomNumbers random = slot.Progress[partIndex].Random;
         ReadyPart ready = slot.Effect!.Parts[partIndex];
@@ -424,13 +589,13 @@ public sealed class EffectPlayer
         float life = part.Life.Choose(random);
         bool isOther = random.NextFloat() < 0.5f;
 
-        if (ThingCount == things.Length)
-        {
-            return;
-        }
-
-        Vector3 origin = part.MovesAlong ? slot.GetOffset(ready) : slot.GetPlace(ready, blend: 1f);
-        float effectHeight = part.MovesAlong ? 0f : slot.Place.Y;
+        bool movesAlong = part.MovesAlong && burstPlace is null;
+        Vector3 origin = burstPlace is Vector3 burst
+            ? burst + slot.GetOffset(ready)
+            : movesAlong ? slot.GetOffset(ready) : slot.GetPlace(ready, blend: 1f);
+        float effectHeight = movesAlong ? 0f : slot.Place.Y;
+        RandomNumbers moreRandom = slot.Progress[partIndex].MoreRandom;
+        velocity += FindDirectionInSpace(moreRandom) * (part.OutwardSpeed.Choose(moreRandom) * size);
         Particle particle = new(life)
         {
             Position = origin + aside,
@@ -443,8 +608,9 @@ public sealed class EffectPlayer
             Ground = part.GroundBelow is float below ? effectHeight - (below * size) : null,
             Turn = part.Turns ? turn : 0f,
             TurnSpeed = turnSpeed,
+            Habits = ChooseHabits(part, moreRandom, origin, size),
         };
-        things[ThingCount] = new EffectThing
+        EffectThing thing = new()
         {
             Particle = particle,
             Shown = particle,
@@ -453,9 +619,45 @@ public sealed class EffectPlayer
             Size = width,
             Opacity = opacity,
             Color = isOther ? part.OtherColor ?? part.Color : part.Color,
+            Chance = moreRandom.NextFloat(),
+            IsLoose = burstPlace is not null,
+            Trail = -1,
         };
-        ThingCount++;
-        thingCounts[slotIndex]++;
+
+        if (part.Ribbon is ReadyRibbon ribbon)
+        {
+            thing.Trail = BeginRibbon(slotIndex, slot, ribbon, moreRandom, origin + aside + (movesAlong ? slot.Place : Vector3.Zero));
+        }
+
+        if (!state.Things.TryAdd(thing) && thing.Trail >= 0)
+        {
+            state.Trails.Trails[thing.Trail].Free();
+        }
+    }
+
+    /// <summary>Gives any direction in space, all equally likely. In a flat world, it is seen from the front.</summary>
+    private Vector3 FindDirectionInSpace(RandomNumbers random)
+    {
+        float up = (random.NextFloat() * 2f) - 1f;
+        (float sine, float cosine) = MathF.SinCos(random.NextFloat() * MathF.Tau);
+        float aside = MathF.Sqrt(1f - (up * up));
+        return new Vector3(aside * cosine, up, View == ParticleView.Flat ? 0f : aside * sine);
+    }
+
+    private ParticleHabits ChooseHabits(ReadyFlying part, RandomNumbers random, Vector3 center, float size)
+    {
+        // In a flat world, a circle is seen from the front.
+        Vector3 axis = View == ParticleView.Flat ? Vector3.UnitZ : Vector3.UnitY;
+
+        return new ParticleHabits
+        {
+            Bounce = part.Bounce.Choose(random),
+            Center = center,
+            Circling = axis * float.DegreesToRadians(part.CircleDegrees.Choose(random)),
+            Pull = part.Pull.Choose(random) * size,
+            WindShare = part.FollowsWind.Choose(random),
+            BurstAfter = part.BurstAfter?.Choose(random),
+        };
     }
 
     /// <summary>Gives any direction along the ground, as it looks in the view of the game.</summary>
@@ -471,261 +673,5 @@ public sealed class EffectPlayer
             ParticleView.FromAbove => new Vector3(cosine, 0f, sine * DepthFromAbove),
             _ => new Vector3(cosine, 0f, sine),
         };
-    }
-
-    private Sprite CreateSprite(in EffectThing thing, float blend, float mostShine)
-    {
-        PlayingSlot slot = slots[thing.Slot];
-        ArtStyle style = slot.Effect!.Style;
-        ReadyParticles part = thing.Part;
-        bool hasFewPictures = style.PicturesPerSecond is not null;
-        ref readonly Particle particle = ref hasFewPictures ? ref thing.Shown : ref thing.Particle;
-        float share = particle.Share;
-        Vector3 place = Vector3.Lerp(particle.PreviousPosition, particle.Position, hasFewPictures ? 1f : blend);
-
-        if (part.MovesAlong)
-        {
-            place += Vector3.Lerp(slot.PreviousPlace, slot.Place, blend);
-        }
-
-        float opacity = StepUp(Math.Clamp(thing.Opacity * part.Opacity.GetFactor(share), 0f, 1f), style.ColorSteps);
-        Color color = part.EndColor is Color endColor
-            ? Color.Blend(thing.Color, endColor, StepAlong(share, style.ColorSteps))
-            : thing.Color;
-        Sprite sprite = CreatePicture(style, part.Picture, ToPicture(place), thing.Size * part.Size.GetFactor(share));
-        return sprite with
-        {
-            Rotation = particle.Turn + (particle.TurnSpeed * particle.Age),
-            Tint = color with { Alpha = color.Alpha * opacity },
-            Glow = new Glow(MathF.Min(part.Shine, mostShine), part.Halo * opacity),
-            IsLit = part.IsLit && View == ParticleView.Space,
-        };
-    }
-
-    /// <summary>Makes a sprite of one of the painted pictures. Pixel art gets whole pixels at whole places.</summary>
-    private Sprite CreatePicture(ArtStyle style, ParticlePicture picture, Vector3 place, float size)
-    {
-        EffectPictures sheet = GetPictures(style);
-        int pixels = 0;
-
-        if (style.Edges == StyleEdges.Pixels)
-        {
-            float pixelsPerUnit = GetPixelsPerUnit(style);
-            pixels = Math.Max((int)MathF.Round(size * pixelsPerUnit), size > 0f ? 1 : 0);
-            size = pixels / pixelsPerUnit;
-
-            if (View != ParticleView.Space)
-            {
-                // An odd number of pixels has its middle in the middle of one.
-                float half = (pixels % 2) / 2f;
-                place.X = (MathF.Round((place.X * pixelsPerUnit) - half) + half) / pixelsPerUnit;
-                place.Y = (MathF.Round((place.Y * pixelsPerUnit) - half) + half) / pixelsPerUnit;
-            }
-        }
-
-        return new Sprite(sheet.Sheet)
-        {
-            Region = sheet.GetRegion(picture, pixels),
-            Position = place,
-            Size = new Vector2(size),
-            Facing = View == ParticleView.Space ? SpriteFacing.Camera : SpriteFacing.Front,
-        };
-    }
-
-    private void DrawLampsAndBends(Frame frame, PlayingSlot slot, float blend, int layer)
-    {
-        ReadyPart[] parts = slot.Effect!.Parts;
-
-        for (int index = 0; index < parts.Length; index++)
-        {
-            if (!IsShown(slot, index))
-            {
-                continue;
-            }
-
-            if (parts[index].Lamp is ReadyLamp lamp)
-            {
-                DrawLamp(frame, slot, index, lamp, blend, layer);
-            }
-            else if (parts[index].Bend is ReadyBend bend)
-            {
-                DrawBend(frame, slot, index, bend, blend, layer);
-            }
-        }
-    }
-
-    /// <summary>Returns whether a lamp or a bend is there now.</summary>
-    private static bool IsShown(PlayingSlot slot, int partIndex)
-    {
-        return slot.Progress[partIndex].HasBegun && slot.Seconds < slot.GetEnd(partIndex, SecondsToGoOut);
-    }
-
-    /// <summary>Gives how much of the time of a part is over at a moment. It stays 0 for a part without an end.</summary>
-    private static float FindShare(PlayingSlot slot, int partIndex, float? partSeconds, float moment)
-    {
-        return partSeconds is float length ? Math.Clamp((moment - slot.Progress[partIndex].Begin) / length, 0f, 1f) : 0f;
-    }
-
-    /// <summary>Gives how much is left of a part without an end while it goes out, from 1 to 0.</summary>
-    private static float FindRest(PlayingSlot slot, float? partSeconds)
-    {
-        return partSeconds is null && slot.EndedAt is float ended
-            ? Math.Clamp(1f - ((slot.Seconds - ended) / SecondsToGoOut), 0f, 1f)
-            : 1f;
-    }
-
-    private void DrawBend(Frame frame, PlayingSlot slot, int partIndex, ReadyBend bend, float blend, int layer)
-    {
-        ArtStyle style = slot.Effect!.Style;
-        float moment = FindShownMoment(slot, style);
-        float share = FindShare(slot, partIndex, bend.Seconds, moment);
-        float strength = slot.Progress[partIndex].Number * bend.Strength.GetFactor(share) * slot.TotalStrength * slot.TotalSize;
-        float width = slot.Progress[partIndex].OtherNumber * bend.Size.GetFactor(share) * slot.TotalSize;
-
-        frame.Draw(new Bend(bend.Shape, new Vector2(width, width * bend.HeightForWidth))
-        {
-            Position = ToPicture(slot.GetPlace(slot.Effect.Parts[partIndex], blend)),
-            Strength = strength * FindRest(slot, bend.Seconds),
-            RingWidth = bend.RingWidth,
-            WaveLength = bend.WaveLength * slot.TotalSize,
-            Seconds = moment - slot.Progress[partIndex].Begin,
-            PixelSize = style.Edges == StyleEdges.Pixels ? 1f / GetPixelsPerUnit(style) : 0f,
-            Layer = layer,
-        });
-    }
-
-    /// <summary>Gives the moment that is seen, which stands still for a while in a style with few pictures in a second.</summary>
-    private static float FindShownMoment(PlayingSlot slot, ArtStyle style)
-    {
-        if (style.PicturesPerSecond is not float pictures)
-        {
-            return slot.Seconds;
-        }
-
-        // The seconds of the effect go by faster in a faster one, but its pictures do not.
-        float secondsPerPicture = slot.TotalSpeed / pictures;
-        return MathF.Floor(slot.Seconds / secondsPerPicture) * secondsPerPicture;
-    }
-
-    private static float MeasureBentArea(PlayingSlot slot)
-    {
-        float area = 0f;
-
-        for (int index = 0; index < (slot.Effect?.Parts.Length ?? 0); index++)
-        {
-            if (slot.Effect!.Parts[index].Bend is ReadyBend bend && IsShown(slot, index))
-            {
-                float share = FindShare(slot, index, bend.Seconds, slot.Seconds);
-                float width = slot.Progress[index].OtherNumber * bend.Size.GetFactor(share) * slot.TotalSize;
-                area += width * width * bend.HeightForWidth;
-            }
-        }
-
-        return area;
-    }
-
-    /// <summary>Gives how bright something can be by itself. Without bright light, nothing is brighter than white.</summary>
-    private static float FindMostShine(Frame frame)
-    {
-        return frame.HasBrightLight ? float.PositiveInfinity : 1f;
-    }
-
-    /// <summary>A lamp for a world with depth needs a camera that shows one, and the other way round.</summary>
-    private bool CanLampsShine(Frame frame)
-    {
-        return frame.CanShowLamps && frame.IsInSpace == (View == ParticleView.Space);
-    }
-
-    private void DrawLamp(Frame frame, PlayingSlot slot, int partIndex, ReadyLamp lamp, float blend, int layer)
-    {
-        ref readonly PartProgress progress = ref slot.Progress[partIndex];
-        float share = FindShare(slot, partIndex, lamp.Seconds, slot.Seconds);
-        float flicker = IsCalm ? 1f : lamp.Flicker.GetBrightness(slot.Seconds, slot.Chance + partIndex);
-        float brightness = progress.Number * lamp.Strength.GetFactor(share) * slot.TotalStrength * FindRest(slot, lamp.Seconds) * flicker;
-        float reach = progress.OtherNumber * lamp.Reach.GetFactor(share) * slot.TotalSize;
-        Vector3 place = ToPicture(slot.GetPlace(slot.Effect!.Parts[partIndex], blend));
-
-        if (CanLampsShine(frame) && reach > 0f && brightness > 0f)
-        {
-            frame.Draw(new Lamp(reach)
-            {
-                Position = place,
-                Color = lamp.Color,
-                Strength = brightness,
-                HeightForWidth = lamp.HeightForWidth,
-                Direction = View == ParticleView.Space && lamp.ConeDegrees is not null ? lamp.FindDirection(slot.Direction) : Vector3.Zero,
-                ConeDegrees = lamp.ConeDegrees ?? UsualLamp.ConeDegrees,
-                ConeSoftness = lamp.ConeSoftness,
-            });
-        }
-
-        if (lamp.Spot > 0f && brightness > 0f)
-        {
-            float solid = MathF.Min(brightness, 1f);
-            float shine = Math.Clamp(brightness, 1f, FindMostShine(frame));
-            frame.Draw(CreatePicture(slot.Effect.Style, ParticlePicture.Glow, place, lamp.Spot * slot.TotalSize) with
-            {
-                Tint = lamp.Color with { Alpha = solid },
-
-                // A halo grows with the brightness, and bright light has glare for that. So the halo stays as it is without bright light.
-                Glow = new Glow(shine, lamp.Halo * solid / shine),
-                Layer = layer,
-            });
-        }
-    }
-
-    private static float GetPixelsPerUnit(ArtStyle style)
-    {
-        const float UsualPixelsPerUnit = 16f;
-        return style.PixelsPerUnit ?? UsualPixelsPerUnit;
-    }
-
-    /// <summary>Turns a place of the world into where it is in the picture.</summary>
-    private Vector3 ToPicture(Vector3 place)
-    {
-        return View == ParticleView.FromAbove ? new Vector3(place.X, place.Z + place.Y, 0f) : place;
-    }
-
-    /// <summary>Rounds up, so that something stays until it is really gone.</summary>
-    private static float StepUp(float part, int? steps)
-    {
-        return steps is int count ? MathF.Ceiling(part * count) / count : part;
-    }
-
-    /// <summary>Goes from 0 to 1 in steps. With one step, nothing changes at all.</summary>
-    private static float StepAlong(float share, int? steps)
-    {
-        return steps switch
-        {
-            null => share,
-            1 => 0f,
-            int count => MathF.Min(MathF.Floor(share * count), count - 1) / (count - 1),
-        };
-    }
-
-    private EffectPictures GetPictures(ArtStyle style)
-    {
-        if (!pictures.TryGetValue(style, out EffectPictures? sheet))
-        {
-            sheet = new EffectPictures(graphics, style);
-            pictures.Add(style, sheet);
-        }
-
-        return sheet;
-    }
-
-    /// <summary>One particle of an effect.</summary>
-    private struct EffectThing
-    {
-        public Particle Particle;
-
-        /// <summary>How it was when the style last drew a new picture.</summary>
-        public Particle Shown;
-
-        public int Slot;
-        public ReadyParticles Part;
-        public float Size;
-        public float Opacity;
-        public Color Color;
     }
 }

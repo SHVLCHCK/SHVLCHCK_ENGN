@@ -1,0 +1,137 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Scene
+{
+    float4x4 WorldToClip;
+};
+
+struct LampLight
+{
+    packed_float3 Position;
+    float PartOfReach;
+    packed_float3 Light;
+    float ConeScale;
+    packed_float3 Direction;
+    float ConeOffset;
+};
+
+struct type_Lighting
+{
+    float4x4 WorldToShadow;
+    packed_float3 TowardLight;
+    float ShadowPixelSize;
+    packed_float3 DirectLight;
+    float Unused1;
+    packed_float3 AmbientLight;
+    float Unused2;
+    float LampCount;
+    packed_float3 Unused3;
+    LampLight Lamps[32];
+};
+
+struct main0_out
+{
+    float2 out_var_TEXCOORD0 [[user(locn0)]];
+    float3 out_var_TEXCOORD1 [[user(locn1)]];
+    float out_var_TEXCOORD2 [[user(locn2)]];
+    float4 out_var_TEXCOORD3 [[user(locn3)]];
+    float4 out_var_TEXCOORD4 [[user(locn4)]];
+    float4 out_var_TEXCOORD5 [[user(locn5)]];
+    float4 out_var_TEXCOORD6 [[user(locn6)]];
+    float4 out_var_TEXCOORD7 [[user(locn7)]];
+    float4 out_var_TEXCOORD8 [[user(locn8)]];
+    float4 out_var_TEXCOORD9 [[user(locn9)]];
+    float4 out_var_TEXCOORD10 [[user(locn10)]];
+    float out_var_TEXCOORD11 [[user(locn11)]];
+    float3 out_var_TEXCOORD12 [[user(locn12)]];
+    float3 out_var_TEXCOORD13 [[user(locn13)]];
+    float3 out_var_TEXCOORD14 [[user(locn14)]];
+    float4 gl_Position [[position]];
+};
+
+struct main0_in
+{
+    float4 in_var_TEXCOORD0 [[attribute(0)]];
+    float4 in_var_TEXCOORD1 [[attribute(1)]];
+    float4 in_var_TEXCOORD2 [[attribute(2)]];
+    float4 in_var_TEXCOORD3 [[attribute(3)]];
+    float4 in_var_TEXCOORD4 [[attribute(4)]];
+    float4 in_var_TEXCOORD5 [[attribute(5)]];
+    float4 in_var_TEXCOORD6 [[attribute(6)]];
+    float4 in_var_TEXCOORD7 [[attribute(7)]];
+    float4 in_var_TEXCOORD8 [[attribute(8)]];
+    float4 in_var_TEXCOORD9 [[attribute(9)]];
+    float4 in_var_TEXCOORD10 [[attribute(10)]];
+    float4 in_var_TEXCOORD11 [[attribute(11)]];
+    float in_var_TEXCOORD12 [[attribute(12)]];
+};
+
+vertex main0_out main0(main0_in in [[stage_in]], constant type_Scene& Scene [[buffer(0)]], constant type_Lighting& Lighting [[buffer(2)]], uint gl_VertexIndex [[vertex_id]])
+{
+    main0_out out = {};
+    uint _96 = gl_VertexIndex & 1u;
+    uint _97 = gl_VertexIndex >> 1u;
+    bool _99 = _96 == 0u;
+    float3 _105;
+    if (_99)
+    {
+        _105 = in.in_var_TEXCOORD0.xyz;
+    }
+    else
+    {
+        _105 = in.in_var_TEXCOORD1.xyz;
+    }
+    float3 _111;
+    if (_99)
+    {
+        _111 = in.in_var_TEXCOORD2.xyz;
+    }
+    else
+    {
+        _111 = in.in_var_TEXCOORD3.xyz;
+    }
+    float3 _114 = select(_111, _105, bool3(_97 == 0u));
+    float2 _117 = float2(uint2(_96, _97));
+    float4 _125 = Scene.WorldToClip * float4(_114, 1.0);
+    float3 _142 = (in.in_var_TEXCOORD1.xyz + in.in_var_TEXCOORD3.xyz) - (in.in_var_TEXCOORD0.xyz + in.in_var_TEXCOORD2.xyz);
+    float3 _145 = (in.in_var_TEXCOORD2.xyz + in.in_var_TEXCOORD3.xyz) - (in.in_var_TEXCOORD0.xyz + in.in_var_TEXCOORD1.xyz);
+    float3 _149 = _142 / float3(precise::max(length(_142), 9.9999999747524270787835121154785e-07));
+    float3 _153 = _145 / float3(precise::max(length(_145), 9.9999999747524270787835121154785e-07));
+    float2 _155 = (_117 * 2.0) - float2(1.0);
+    float3 _164 = fast::normalize(cross(_149, _153) + (((_149 * _155.x) + (_153 * _155.y)) * 0.800000011920928955078125));
+    float3 _166;
+    _166 = float3(0.0);
+    for (int _169 = 0; _169 < int(Lighting.LampCount); )
+    {
+        float3 _184 = float3(Lighting.Lamps[_169].Position) - _114;
+        float _185 = dot(_184, _184);
+        float3 _189 = _184 / float3(sqrt(precise::max(_185, 9.9999999747524270787835121154785e-07)));
+        float _191 = (_185 * Lighting.Lamps[_169].PartOfReach) * Lighting.Lamps[_169].PartOfReach;
+        float _193 = fast::clamp(1.0 - _191, 0.0, 1.0);
+        float _202 = fast::clamp((dot(float3(Lighting.Lamps[_169].Direction), -_189) * Lighting.Lamps[_169].ConeScale) + Lighting.Lamps[_169].ConeOffset, 0.0, 1.0);
+        _166 += ((float3(Lighting.Lamps[_169].Light) * (((((_193 * _193) / (1.0 + (8.0 * _191))) * _202) * _202) * (3.0 - (2.0 * _202)))) * fast::clamp(mix(dot(_164, _189), 1.0, 0.449999988079071044921875), 0.0, 1.0));
+        _169++;
+        continue;
+    }
+    out.out_var_TEXCOORD0 = mix(in.in_var_TEXCOORD4.xy, in.in_var_TEXCOORD4.zw, _117);
+    out.out_var_TEXCOORD1 = _114;
+    out.out_var_TEXCOORD2 = _125.w;
+    out.out_var_TEXCOORD3 = float4(in.in_var_TEXCOORD0.w, in.in_var_TEXCOORD1.w, in.in_var_TEXCOORD2.w, in.in_var_TEXCOORD3.w);
+    out.out_var_TEXCOORD4 = in.in_var_TEXCOORD5;
+    out.out_var_TEXCOORD5 = in.in_var_TEXCOORD6;
+    out.out_var_TEXCOORD6 = in.in_var_TEXCOORD7;
+    out.out_var_TEXCOORD7 = in.in_var_TEXCOORD8;
+    out.out_var_TEXCOORD8 = in.in_var_TEXCOORD9;
+    out.out_var_TEXCOORD9 = in.in_var_TEXCOORD10;
+    out.out_var_TEXCOORD10 = in.in_var_TEXCOORD11;
+    out.out_var_TEXCOORD11 = in.in_var_TEXCOORD12;
+    out.out_var_TEXCOORD12 = _166;
+    out.out_var_TEXCOORD13 = _149;
+    out.out_var_TEXCOORD14 = _153;
+    out.gl_Position = _125;
+    return out;
+}
+

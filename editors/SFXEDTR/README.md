@@ -4,7 +4,16 @@
 
 </div>
 
-Make special effects for games.
+Make special effects for games: fire, smoke, explosions, fireworks, hits, lamps, moods and more.
+
+[Start the editor](docs/manual.md#start-the-editor), click a card in the library, and move its sliders while the effect plays. Then [save it](docs/manual.md#save-it) or [copy it into a game](docs/manual.md#copy-it-into-a-game).
+
+<div align="center">
+
+  <img src="img/Effect.png" alt="A big blast in the editor, with its controls on the right" width="720">
+
+</div>
 
 - [Manual](docs/manual.md)
 - [Source code](src)
+- [Releases](release)

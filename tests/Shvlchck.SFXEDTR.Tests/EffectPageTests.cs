@@ -45,7 +45,9 @@ public sealed class EffectPageTests : IDisposable
 
     [Theory]
     [InlineData("boom", "Shaking and flashes")]
-    [InlineData("night", "Moods")]
+    [InlineData("blue night", "Moods")]
+    [InlineData("rocket", "Fireworks")]
+    [InlineData("chimney", "Smoke")]
     public void WordsFindEffects(string words, string group)
     {
         GiveKeyboardTo("search");
@@ -61,7 +63,8 @@ public sealed class EffectPageTests : IDisposable
         GiveKeyboardTo("themes");
         editor.Play("press key down\nwait 1 step");
 
-        Assert.Equal(["Bending"], editor.Game.LibraryPage.Cards.Select(card => card.Group));
+        string[] groups = [.. editor.Game.LibraryPage.Cards.Select(card => card.Group).Distinct().Order()];
+        Assert.Equal(["Bending", "Embers and ash", "Explosions", "Fire", "Fireworks", "Smoke"], groups);
     }
 
     [Theory]

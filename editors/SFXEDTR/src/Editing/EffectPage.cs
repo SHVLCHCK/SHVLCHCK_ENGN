@@ -236,6 +236,7 @@ internal sealed class EffectPage
             BackdropKind.CloseUp => "Close up",
             BackdropKind.Street => "Street at night",
             BackdropKind.Stage => "Small stage",
+            BackdropKind.Night => "Night outside",
             _ => "3D floor",
         };
     }

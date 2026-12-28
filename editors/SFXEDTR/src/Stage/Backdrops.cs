@@ -3,6 +3,7 @@
 using System.Numerics;
 using Shvlchck.Animation;
 using Shvlchck.Core;
+using Shvlchck.Effects;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Editors.SFXEDTR;
@@ -32,6 +33,7 @@ internal sealed class Backdrops
     private readonly SpriteSheet plain;
     private readonly SpriteSheet grounds;
     private readonly SpriteSheet things;
+    private readonly SpriteSheet house;
     private readonly AnimationPicture figurePicture;
     private readonly AnimationPlayer figure;
     private readonly SolidThings solids;
@@ -47,12 +49,14 @@ internal sealed class Backdrops
         plain = new SpriteSheet(white, pixelsPerUnit: 1f);
         grounds = LoadSheet("art/grounds.png");
         things = LoadSheet("art/things.png");
+        Image housePicture = HousePicture.Paint(file.Props, (int)file.Place.PixelsPerUnit);
+        house = new SpriteSheet(graphics.CreateTexture(housePicture, TextureFilter.Pixelated), file.Place.PixelsPerUnit);
         AnimationSheet animations = AnimationSheet.Load(data, "animations/heroine.json", "stand-down");
         figurePicture = new AnimationPicture(animations, graphics);
         figure = new AnimationPlayer(animations, "stand-down", stepsPerSecond);
         solids = new SolidThings(graphics, white);
 
-        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage])
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night])
         {
             tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));
 
@@ -109,6 +113,45 @@ internal sealed class Backdrops
         }
 
         frame.Draw(figurePicture.CreateSprite(figure.Cell, new Vector2(place.Figure.X, place.Figure.Y)) with { Layer = ThingsLayer });
+    }
+
+    /// <summary>Draws what an effect stands on or in front of, in a flat world.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="spot">Where the effect belongs.</param>
+    /// <param name="ground">Where the ground below the effect is.</param>
+    public void DrawFlatProps(Frame frame, EffectSpot spot, Vector2 ground)
+    {
+        SolidEntry post = File.Props.Post;
+
+        if (spot == EffectSpot.Post)
+        {
+            frame.Draw(new Sprite(plain)
+            {
+                Position = new Vector3(ground.X, ground.Y + (post.Height / 2f), 0f),
+                Size = new Vector2(post.Width, post.Height),
+                Tint = post.Color,
+                Layer = ThingsLayer,
+            });
+        }
+        else if (spot is EffectSpot.House or EffectSpot.Chimney)
+        {
+            float height = house.Texture.Height / File.Place.PixelsPerUnit;
+            frame.Draw(new Sprite(house) { Position = new Vector3(ground.X, ground.Y + (height / 2f), 0f), Layer = ThingsLayer });
+        }
+    }
+
+    /// <summary>Draws the same in a world with depth.</summary>
+    public void DrawSolidProps(Frame frame, EffectSpot spot)
+    {
+        if (spot == EffectSpot.Post)
+        {
+            solids.Draw(frame, File.Props.Post);
+        }
+        else if (spot is EffectSpot.House or EffectSpot.Chimney)
+        {
+            solids.Draw(frame, File.Props.House);
+            solids.Draw(frame, File.Props.Chimney);
+        }
     }
 
     /// <summary>Draws a floor with everything on it.</summary>

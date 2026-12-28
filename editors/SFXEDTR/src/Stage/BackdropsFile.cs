@@ -18,6 +18,9 @@ internal enum BackdropKind
     CloseUp,
     Street,
     Stage,
+
+    /// <summary>A meadow at night.</summary>
+    Night,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -26,7 +29,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 3, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 4, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -69,6 +72,25 @@ internal sealed record BackdropsFile
 
     [DataValue("A small stage with three colored lights.")]
     public required SpaceEntry Stage { get; init; }
+
+    [DataValue("A meadow at night, for fire and fireworks.")]
+    public required SpaceEntry Night { get; init; }
+
+    [DataValue("What stands there for effects that need something to burn on or in front of.")]
+    public required PropsEntry Props { get; init; }
+}
+
+/// <summary>What an effect stands on, or in front of.</summary>
+internal sealed record PropsEntry
+{
+    [DataValue("What an effect is on top of, such as a candle or a torch.")]
+    public required SolidEntry Post { get; init; }
+
+    [DataValue("The house behind an effect.")]
+    public required SolidEntry House { get; init; }
+
+    [DataValue("The chimney of the house.")]
+    public required SolidEntry Chimney { get; init; }
 }
 
 /// <summary>A plain wall.</summary>

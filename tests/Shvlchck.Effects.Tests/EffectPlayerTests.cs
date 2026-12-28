@@ -175,12 +175,19 @@ public sealed class EffectPlayerTests
         Effect effect = EffectSamples.Read("""{ "id": "f", "kind": "feel", "flash": 0.4, "color": "hot", "seconds": 0.1 }""");
         EffectPlayer player = new(graphics, ParticleView.Flat);
         int flashes = 0;
+        float lastFlash = float.NegativeInfinity;
 
         for (int step = 0; step < 58; step++)
         {
             player.Start(effect, Vector3.Zero);
             player.Step(StepSeconds);
-            flashes += player.Wishes.Length;
+
+            // Flashes that are so close together look like one.
+            if (player.Wishes.Length > 0 && (step * StepSeconds) - lastFlash > EffectTimes.SameMoment)
+            {
+                flashes++;
+                lastFlash = step * StepSeconds;
+            }
         }
 
         Assert.Equal(3, flashes);

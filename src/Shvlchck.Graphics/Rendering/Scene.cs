@@ -2,5 +2,9 @@
 // 261226_documentation
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>What belongs together: the things to draw, their order, and the sprites on the graphics card.</summary>
-internal readonly record struct Scene(DrawList List, DrawPlan Plan, SpriteBuffer Sprites);
+/// <summary>What belongs together: the things to draw, their order, and what of them is on the graphics card.</summary>
+/// <param name="List">The things.</param>
+/// <param name="Plan">Their order.</param>
+/// <param name="Sprites">The sprites on the graphics card.</param>
+/// <param name="Paintings">What draws paintings, or null when there are none.</param>
+internal readonly record struct Scene(DrawList List, DrawPlan Plan, SpriteBuffer Sprites, PaintingRenderer? Paintings);

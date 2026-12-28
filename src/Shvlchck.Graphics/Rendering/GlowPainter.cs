@@ -8,19 +8,23 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Pipelines">The ways to draw this, with or without a haze.</param>
 /// <param name="Glows">How each sprite shines, in the order in which they are drawn.</param>
 /// <param name="Bends">What bends the picture, or null for a frame without that.</param>
-internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, GlowBuffer Glows, BendRenderer? Bends) : IBatchPainter
+/// <param name="PaintingPass">How to draw paintings, which depends on whether light can be brighter than white.</param>
+internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, GlowBuffer Glows, BendRenderer? Bends, PaintingPass PaintingPass) : IBatchPainter
 {
+    public bool HasShadowMap => false;
+
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
         Glows.Bind(renderPass);
     }
 
-    public SdlGpuPipeline* GetPipeline(in DrawBatch batch, DrawList list)
+    public SdlGpuPipeline* GetPipeline(in DrawBatch batch, in Scene scene)
     {
         return batch.Kind switch
         {
             DrawKind.Sprite => Pipelines.Sprites,
             DrawKind.SolidMesh => Pipelines.SolidMeshes,
+            DrawKind.Painting => scene.Paintings!.GetPipeline(PaintingPass, isLit: false),
             _ => Pipelines.SeeThroughMeshes,
         };
     }

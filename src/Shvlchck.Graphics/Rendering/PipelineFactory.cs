@@ -90,6 +90,30 @@ internal static unsafe class PipelineFactory
         return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<LampInstance>(slot: 0)], attributes);
     }
 
+    /// <summary>Makes a pipeline for a buffer of <see cref="PaintingInstance"/>.</summary>
+    public static SdlGpuPipeline* CreateForPaintings(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<PaintingInstance>(0, nameof(PaintingInstance.BottomLeft), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(1, nameof(PaintingInstance.BottomRight), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(2, nameof(PaintingInstance.TopLeft), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(3, nameof(PaintingInstance.TopRight), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(4, nameof(PaintingInstance.Area), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(5, nameof(PaintingInstance.Blocks), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(6, nameof(PaintingInstance.BlockStart), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(7, nameof(PaintingInstance.Look), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(8, nameof(PaintingInstance.Shine), SdlGpuVertexElementFormat.Float4),
+            Attribute<PaintingInstance>(9, nameof(PaintingInstance.Color), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<PaintingInstance>(10, nameof(PaintingInstance.GlowColor), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<PaintingInstance>(11, nameof(PaintingInstance.HotColor), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<PaintingInstance>(12, nameof(PaintingInstance.Turned), SdlGpuVertexElementFormat.Float1),
+        ];
+
+        return Create(
+            device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<PaintingInstance>(slot: 0)], attributes);
+    }
+
     /// <summary>Makes a pipeline for places that bend the picture. Solid things in front hide them, but they hide nothing.</summary>
     public static SdlGpuPipeline* CreateForBends(GraphicsDevice device, in PipelineSettings settings)
     {

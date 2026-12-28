@@ -221,6 +221,40 @@ public sealed class Frame
         DrawList.Add(bend);
     }
 
+    /// <summary>Draws something that the graphics card paints by itself, such as a cloud of smoke or a glow.</summary>
+    /// <remarks>Call <see cref="UseCamera"/> before, because the camera decides which way it faces.</remarks>
+    /// <param name="painting">What to paint.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of its numbers is not possible.
+    /// </exception>
+    public void Draw(in Painting painting)
+    {
+        painting.ThrowIfImpossible();
+        DrawList.Add(PaintingInstance.From(painting, calmPose), painting.Layer, painting.IsLit);
+    }
+
+    /// <summary>Draws a band along a way, such as the light behind something fast.</summary>
+    /// <remarks>
+    /// Call <see cref="UseCamera"/> before, because the band shows its broad side to the camera. A way needs at least two places. The frame does
+    /// not keep the list.
+    /// </remarks>
+    /// <param name="ribbon">How it looks.</param>
+    /// <param name="points">The way, from one end to the other.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible.
+    /// </exception>
+    public void Draw(in Ribbon ribbon, ReadOnlySpan<RibbonPoint> points)
+    {
+        ribbon.ThrowIfImpossible();
+
+        foreach (ref readonly RibbonPoint point in points)
+        {
+            point.ThrowIfImpossible();
+        }
+
+        RibbonBuilder.Add(ribbon, points, calmPose, DrawList);
+    }
+
     /// <summary>Lights the world around a place.</summary>
     /// <remarks>
     /// With a flat camera, the picture also needs <see cref="UseEffects"/>. With a perspective one, it needs <see cref="UseLight"/>.

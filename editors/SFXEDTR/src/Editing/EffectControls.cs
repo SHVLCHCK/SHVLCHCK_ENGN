@@ -177,7 +177,7 @@ internal sealed class EffectControls
         float from = number.Amount.From;
         float to = number.Amount.To;
         bool isChanged = screen.NumberField(row.ShownName, ref from, number.Least, number.Most);
-        screen.Hint(number.About);
+        screen.Hint(row.About);
 
         if (number.Amount.IsRange)
         {
@@ -214,8 +214,11 @@ internal sealed class EffectControls
     {
         public string PartName { get; } = MakeReadable(Number.Id);
 
-        public string ShownName { get; } =
-            MakeReadable(Number.Name) + (Number.Amount.Curve is string curve ? $" ({curve})" : "");
+        public string ShownName { get; } = MakeReadable(Number.Name);
+
+        /// <summary>The name of a curve would be too long beside the field.</summary>
+        public string About { get; } =
+            Number.Amount.Curve is string curve ? $"{Number.About} It changes over time, along the curve \"{curve}\"." : Number.About;
 
         public string UpToName { get; } = $"{MakeReadable(Number.Name)}, up to";
     }

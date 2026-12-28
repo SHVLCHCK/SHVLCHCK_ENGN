@@ -237,8 +237,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Special effects
 
-- Effects have particles, lamps, shaking, flashes and sounds, and can bend the picture. Fire, smoke in soft clouds, beams, ribbons and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
-- [Heat haze and shock waves](man/AI-Guide.md#blur-the-background-and-bend-the-picture) can hardly be seen in front of something plain, such as a clear sky.
+- Beams, lightning, marks on the ground, water and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- Clouds, bands and pieces throw no shadows, and lamps light a cloud only at its corners. Two clouds that pass through each other are drawn one after the other.
+- In 2D and in games seen from above, a cloud does not fade where it meets something. Only a game with depth knows what is behind it.
+- In pixel art with depth, each thing has straight pixels of its own, but those of two things do not lie on one grid.
+- The sounds of fire, explosions and fireworks are simple ones, made from descriptions by an AI model that cannot hear. Better ones come later.
+- Fire and fireworks have been measured on one computer with an NVIDIA card, and never on a weak graphics card.
+- [Heat haze and shock waves](man/AI-Guide.md#blur-the-background-and-bend-the-picture) can hardly be seen in front of something plain, such as a clear sky. Above a fire at night, lit windows behind it show the heat well.
 - Moods, skies, bright light and background blur are not changed by the art styles.
 - SFXEDTR cannot say how long the graphics card needs for an effect, because the graphics library has no clock for it. It shows how many particles there are and how much they paint.
 - An effect is built from existing parts by changing its file. The editor changes numbers and colors, but cannot add or remove a part yet.

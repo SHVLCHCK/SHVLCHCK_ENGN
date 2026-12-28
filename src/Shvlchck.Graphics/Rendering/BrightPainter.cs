@@ -12,22 +12,29 @@ namespace Shvlchck.Graphics.Rendering;
 internal readonly unsafe record struct BrightPainter(
     BrightPipelines Pipelines, GlowBuffer Glows, LightRenderer? Light, BendRenderer? Bends) : IBatchPainter
 {
+    public bool HasShadowMap => Light is not null;
+
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
         Glows.Bind(renderPass);
         Light?.Bind(renderPass);
     }
 
-    public SdlGpuPipeline* GetPipeline(in DrawBatch batch, DrawList list)
+    public SdlGpuPipeline* GetPipeline(in DrawBatch batch, in Scene scene)
     {
+        if (batch.Kind == DrawKind.Painting)
+        {
+            return scene.Paintings!.GetPipeline(PaintingPass.BrightLight, batch.IsLit && Light is not null);
+        }
+
         if (batch.Kind == DrawKind.Sprite)
         {
-            return batch.HasLitSprites && Light is not null ? Pipelines.LitSprites : Pipelines.Sprites;
+            return batch.IsLit && Light is not null ? Pipelines.LitSprites : Pipelines.Sprites;
         }
 
         bool isSolid = batch.Kind == DrawKind.SolidMesh;
 
-        if (Light is not null && list.Meshes[batch.First].IsLit)
+        if (Light is not null && scene.List.Meshes[batch.First].IsLit)
         {
             BrightLitMeshes meshes = Light.HasLamps ? Pipelines.MeshesWithLamps : Pipelines.MeshesWithoutLamps;
             return isSolid ? meshes.Solid : meshes.SeeThrough;

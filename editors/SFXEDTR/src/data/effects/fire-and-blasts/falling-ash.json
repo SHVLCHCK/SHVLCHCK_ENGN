@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Falling ash",
+  "about": "Gray flakes that sink and turn, some still glowing at the edge.",
+  "theme": "fireAndBlasts",
+  "group": "Embers and ash",
+  "tags": ["ash", "flakes", "volcano", "fire", "gray", "mood"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 5,
+  "colors": { "ash": "#a8a29c", "dark": "#6e6964", "glow": "#ff6a24", "cold": "#4a3a34" },
+  "controls": [
+    { "name": "Amount", "about": "How many flakes fall.", "most": 4, "changes": ["flakes.perSecond", "small.perSecond"] },
+    { "name": "Speed", "about": "How fast they fall.", "changes": ["flakes.rising", "small.rising", "glowing.rising"] },
+    { "name": "Wind", "about": "How far they drift to the side.", "most": 5, "changes": ["flakes.wind", "small.wind"] },
+    { "name": "Glow", "about": "How many flakes still glow.", "most": 6, "changes": ["glowing.perSecond"] }
+  ],
+  "parts": [
+    {
+      "id": "small", "kind": "particles", "picture": "disk", "color": "ash", "otherColor": "dark", "perSecond": 22, "life": [4, 6],
+      "size": ["comeAndGo", 0.04, 0.08], "spread": 4, "spreadUp": [3.2, 5.4], "rising": [-1, -0.6], "wind": [0.05, 0.2],
+      "bendDegrees": [-60, 60], "followsWind": 1, "isLit": true
+    },
+    {
+      "id": "flakes", "kind": "pieces", "form": "shard", "color": "ash", "otherColor": "dark", "perSecond": 9, "life": [5, 7],
+      "size": ["comeAndGo", 0.14, 0.26], "spread": 4, "spreadUp": [3.4, 5.4], "rising": [-0.8, -0.45], "wind": [0.05, 0.2],
+      "sidewaysSpeed": [0.1, 0.3], "bendDegrees": [-120, 120], "turnDegrees": [-140, 140], "followsWind": 1
+    },
+    {
+      "id": "glowing", "kind": "particles", "picture": "square", "color": "glow", "endColor": "cold", "perSecond": 2, "life": [3, 5],
+      "size": ["comeAndGo", 0.06, 0.1], "spread": 3.6, "spreadUp": [3, 5], "rising": [-0.8, -0.5], "bendDegrees": [-90, 90],
+      "turnDegrees": [-120, 120], "followsWind": 1, "shine": 2.5, "halo": 0.4
+    }
+  ]
+}

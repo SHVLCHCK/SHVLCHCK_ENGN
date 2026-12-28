@@ -60,7 +60,8 @@ internal sealed unsafe class GlowRenderer : IDisposable
         GlowPipelines pipelines = hasHaze && !isBright
             ? hazyPipelines ??= new GlowPipelines(device, format, sampleCount, hasHaze: true, isBright)
             : plainPipelines;
-        GlowPainter painter = new(pipelines, glows, PrepareBends(world, surroundings));
+        GlowPainter painter = new(
+            pipelines, glows, PrepareBends(world, surroundings), isBright ? PaintingPass.WhatShinesBrightly : PaintingPass.WhatShines);
         SdlGpuRenderPass* renderPass = canvas.BeginFirstPass(
             commandBuffer, Color.Black with { Alpha = 0f }, BatchDrawer.FindFirstPassEnd(world.Plan, part, painter));
         BatchDrawer.Draw(commandBuffer, renderPass, canvas, world, part, painter);

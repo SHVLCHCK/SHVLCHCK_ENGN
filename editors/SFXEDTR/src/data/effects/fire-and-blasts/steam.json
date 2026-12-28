@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Steam",
+  "about": "A white jet that shoots up, spreads out and is gone.",
+  "theme": "fireAndBlasts",
+  "group": "Smoke",
+  "tags": ["steam", "kettle", "pipe", "vent", "hot", "white"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 3.2,
+  "colors": { "steam": "#e6eef2" },
+  "controls": [
+    { "name": "Pressure", "about": "How fast and high the steam shoots up.", "changes": ["jet.upwardSpeed"] },
+    { "name": "Amount", "about": "How thick the steam is.", "changes": ["jet.perSecond", "jet.opacity"] },
+    { "name": "Spread", "about": "How wide it becomes.", "most": 3, "changes": ["jet.size", "jet.sidewaysSpeed"] }
+  ],
+  "styles": {
+    "cartoon": { "jet.perSecond": 16, "jet.opacity": "fade" },
+    "pixelArt": { "jet.perSecond": 20, "jet.opacity": ["fade", 0.8] }
+  },
+  "parts": [
+    { "id": "air", "kind": "bend", "form": "heat", "strength": 0.04, "size": 1.1, "heightForWidth": 2, "waveLength": 0.4, "up": 1.3 },
+    {
+      "id": "jet", "kind": "puffs", "color": "steam", "perSecond": 34, "life": [0.7, 1.5], "size": ["swell", 0.5, 1.25],
+      "opacity": ["fade", 0.4], "up": 0.1, "spread": 0.04, "sidewaysSpeed": [0, 0.5], "upwardSpeed": [4, 6.5], "slowing": 2.6,
+      "rising": [0.3, 0.7], "followsWind": 1, "turnDegrees": [-60, 60], "ragged": 0.8
+    },
+    { "id": "hiss", "kind": "sound", "file": "sounds/steam.wav", "repeatAfter": [0.9, 1], "volume": 0.7, "pitch": [0.95, 1.05] }
+  ]
+}

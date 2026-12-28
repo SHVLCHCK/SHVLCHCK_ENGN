@@ -25,6 +25,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private EffectsRenderer? effectsRenderer;
     private EffectsRenderer? brightEffectsRenderer;
     private DistanceRenderer? distanceRenderer;
+    private PaintingRenderer? paintingRenderer;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -57,7 +58,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         worldSprites.Upload(commandBuffer, frame.DrawList, worldPlan.SpriteOrder, frame.CameraPose.Grid);
         screenSprites.Upload(commandBuffer, frame.ScreenDrawList, screenPlan.SpriteOrder, grid: null);
 
-        Scene world = new(frame.DrawList, worldPlan, worldSprites);
+        Scene world = new(frame.DrawList, worldPlan, worldSprites, PreparePaintings(commandBuffer, frame));
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
 
         if (effects is EffectsPose usedEffects)
@@ -66,6 +67,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         }
         else
         {
+            DrawDistances(commandBuffer, targetSize, frame, world);
             worldCanvas.Prepare(target, targetSize);
             worldRenderer.Draw(commandBuffer, worldCanvas, targetSize, frame, world, light, bends: null);
         }
@@ -78,6 +80,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
     public void Dispose()
     {
+        paintingRenderer?.Dispose();
         distanceRenderer?.Dispose();
         brightEffectsRenderer?.Dispose();
         effectsRenderer?.Dispose();
@@ -99,6 +102,19 @@ internal sealed unsafe class SceneRenderer : IDisposable
     {
         bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || !frame.DrawList.Bends.IsEmpty;
         return frame.EffectsPose ?? (needsOwnPicture ? EffectsPose.Neutral : null);
+    }
+
+    /// <summary>Gives what draws paintings, or null when there are none on this frame.</summary>
+    private PaintingRenderer? PreparePaintings(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (frame.DrawList.Paintings.IsEmpty)
+        {
+            return null;
+        }
+
+        paintingRenderer ??= new PaintingRenderer(device, targetFormat, sampleCount);
+        paintingRenderer.Upload(commandBuffer, frame.DrawList, worldPlan);
+        return paintingRenderer;
     }
 
     private static GlowSearch ChooseGlowSearch(Frame frame)
@@ -164,14 +180,16 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // In a flat view, the draw layers say what is behind something that bends the picture.
         bool hasBendsInSpace = frame.CameraPose.Eye is not null && !world.List.Bends.IsEmpty;
 
-        if (frame.VisibleBlur is null && !hasBendsInSpace)
+        if (frame.VisibleBlur is null && !hasBendsInSpace && !world.List.HasSoftPaintings)
         {
             return null;
         }
 
         distanceRenderer ??= new DistanceRenderer(device);
         WorldRenderer.PushCamera(commandBuffer, frame.CameraPose, size);
-        return distanceRenderer.Draw(commandBuffer, world, frame.CameraPose, size);
+        SdlGpuTexture* distances = distanceRenderer.Draw(commandBuffer, world, frame.CameraPose, size);
+        world.Paintings?.UseDistances(distances);
+        return distances;
     }
 
     private void DrawWorld(
@@ -212,7 +230,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

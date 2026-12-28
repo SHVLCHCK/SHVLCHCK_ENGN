@@ -45,7 +45,7 @@ public sealed class DrawPlanTests
 
         Build();
 
-        Assert.Equal([(1, false), (2, true), (1, false)], plan.Batches.ToArray().Select(batch => (batch.Count, batch.HasLitSprites)));
+        Assert.Equal([(1, false), (2, true), (1, false)], plan.Batches.ToArray().Select(batch => (batch.Count, batch.IsLit)));
         Assert.Equal([0, 1, 2, 3], plan.SpriteOrder.ToArray());
     }
 

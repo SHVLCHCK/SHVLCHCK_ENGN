@@ -8,6 +8,10 @@ namespace Shvlchck.Effects;
 /// <summary>One part of an effect, such as its smoke. Lengths are in units of the world.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = KindName)]
 [JsonDerivedType(typeof(ParticlesPart), "particles")]
+[JsonDerivedType(typeof(PuffsPart), "puffs")]
+[JsonDerivedType(typeof(PiecesPart), "pieces")]
+[JsonDerivedType(typeof(RibbonPart), "ribbon")]
+[JsonDerivedType(typeof(ShapePart), "shape")]
 [JsonDerivedType(typeof(LampPart), "lamp")]
 [JsonDerivedType(typeof(FeelPart), "feel")]
 [JsonDerivedType(typeof(SoundPart), "sound")]
@@ -44,6 +48,13 @@ public abstract record EffectPart
     [DataValue("How far above the place of the effect it is. Below 0 it is below.", Minimum = -1000, Maximum = 1000)]
     public float? Up { get; init; }
 
+    /// <summary>Gets how important it is when very many effects run at once, or null for the usual importance of its kind.</summary>
+    [DataValue("What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps and bends are low, particles, pieces and ribbons are medium, and shapes are high.")]
+    public PartImportance? Importance { get; init; }
+
+    /// <summary>How important this kind is when its file says nothing.</summary>
+    internal virtual PartImportance UsualImportance => PartImportance.Medium;
+
     /// <summary>Gives the names of its colors with the names of the values that use them. A color that it does not use is null.</summary>
     internal abstract IEnumerable<(string ValueName, string? Color)> GetColorNames();
 
@@ -54,16 +65,16 @@ public abstract record EffectPart
     }
 }
 
-/// <summary>Many small things that fly, fall or float.</summary>
+/// <summary>Many things that fly, fall or float: <see cref="ParticlesPart"/>, <see cref="PuffsPart"/> or <see cref="PiecesPart"/>.</summary>
 /// <remarks>Each of them chooses its own number from a range. A curve goes on while one of them gets older.</remarks>
-public sealed record ParticlesPart : EffectPart
+public abstract record FlyingPart : EffectPart
 {
-    /// <summary>Gets what each one looks like.</summary>
-    [DataValue("What each one looks like. The art style decides about its edges.")]
-    public required ParticlePicture Picture { get; init; }
+    private protected FlyingPart()
+    {
+    }
 
     /// <summary>Gets the name of the color.</summary>
-    [DataValue("The name of the color.")]
+    [DataValue("The name of the color. For puffs, it is that of the smoke.")]
     public required string Color { get; init; }
 
     /// <summary>Gets the name of the color of about every second one, or null.</summary>
@@ -114,6 +125,10 @@ public sealed record ParticlesPart : EffectPart
     [DataValue("How fast they fly up at first, in units each second. Below 0 they fly down.", Minimum = -1000, Maximum = 1000)]
     public Amount? UpwardSpeed { get; init; }
 
+    /// <summary>Gets how fast they fly apart in every direction, or null for not at all.</summary>
+    [DataValue("How fast they fly apart in every direction, also up and down, like the stars of a firework, in units each second.", Minimum = 0, Maximum = 1000)]
+    public Amount? OutwardSpeed { get; init; }
+
     /// <summary>Gets how fast they fly in the direction of the effect, or null for not at all.</summary>
     [DataValue("How fast they fly in the direction that the game gives the effect, in units each second.", Minimum = -1000, Maximum = 1000)]
     public Amount? ForwardSpeed { get; init; }
@@ -127,8 +142,12 @@ public sealed record ParticlesPart : EffectPart
     public Amount? Rising { get; init; }
 
     /// <summary>Gets how fast they are blown to the right all the time, or null for not at all.</summary>
-    [DataValue("How fast the wind takes them to the right all the time, in units each second. Below 0 it is to the left.", Minimum = -1000, Maximum = 1000)]
+    [DataValue("How fast a wind of their own takes them to the right all the time, in units each second. Below 0 it is to the left.", Minimum = -1000, Maximum = 1000)]
     public Amount? Wind { get; init; }
+
+    /// <summary>Gets how much of the wind of the game takes them along, or null for nothing.</summary>
+    [DataValue("How much of the wind that the game gives takes them along. 1 is as fast as the wind.", Minimum = 0, Maximum = 2)]
+    public Amount? FollowsWind { get; init; }
 
     /// <summary>Gets which part of their speed they lose each second, or null for none.</summary>
     [DataValue("Which part of their speed they lose each second, such as 2 for smoke.", Minimum = 0, Maximum = 100)]
@@ -138,13 +157,33 @@ public sealed record ParticlesPart : EffectPart
     [DataValue("How far their way along the ground bends each second, in degrees, such as [-90, 90] for fireflies.", Minimum = -3600, Maximum = 3600)]
     public Amount? BendDegrees { get; init; }
 
+    /// <summary>Gets how far they circle around the effect's place each second, in degrees, or null for not at all.</summary>
+    [DataValue("How far they circle around the place each second, in degrees. In 3D and seen from above, they circle along the ground.", Minimum = -3600, Maximum = 3600)]
+    public Amount? CircleDegrees { get; init; }
+
+    /// <summary>Gets how strongly they are pulled to the effect's place, or null for not at all.</summary>
+    [DataValue("How strongly they are pulled to the place: how much faster they fly there each second. Below 0 they are pushed away.", Minimum = -1000, Maximum = 1000)]
+    public Amount? Pull { get; init; }
+
     /// <summary>Gets how far they turn each second, in degrees, or null when they stand straight.</summary>
     [DataValue("How far they turn each second, in degrees, such as [-180, 180]. Without it they stand straight.", Minimum = -3600, Maximum = 3600)]
     public Amount? TurnDegrees { get; init; }
 
     /// <summary>Gets how far below the effect's place they land, or null when they fall on.</summary>
-    [DataValue("How far below the place of the effect the ground is. They land there and stay. Without it they fall on.", Minimum = 0, Maximum = 1000)]
+    [DataValue("How far below the place of the effect the ground is. They land there and stay, or jump up again with 'bounce'. Without it they fall on.", Minimum = 0, Maximum = 1000)]
     public float? GroundBelow { get; init; }
+
+    /// <summary>Gets how much of their speed they keep when they hit the ground, or null for nothing.</summary>
+    [DataValue("How much of their speed they keep when they hit the ground, so that they jump up again. It needs 'groundBelow'.", Minimum = 0, Maximum = 1)]
+    public Amount? Bounce { get; init; }
+
+    /// <summary>Gets the parts into which each of them bursts, or null.</summary>
+    [DataValue("The ids of the parts that begin where one of these is when it bursts, such as the sparks of a rocket. Those parts do not begin by themselves. Each can wait a moment with 'start'.")]
+    public IReadOnlyList<string>? BurstInto { get; init; }
+
+    /// <summary>Gets after how many seconds each of them bursts, or null for when its time is over.</summary>
+    [DataValue("After how many seconds each of them bursts. Without it, they burst when their time is over.", Minimum = 0, Maximum = 60)]
+    public Amount? BurstAfter { get; init; }
 
     /// <summary>Gets whether they move along with the effect, or null for no.</summary>
     [DataValue("Whether they move along when the game moves the effect. Without it, they stay behind where they began.")]
@@ -158,8 +197,8 @@ public sealed record ParticlesPart : EffectPart
     [DataValue("How strong the soft light around each one is, in a game with effects of light.", Minimum = 0, Maximum = 1)]
     public float? Halo { get; init; }
 
-    /// <summary>Gets whether the light of a 3D world falls on them, or null for no.</summary>
-    [DataValue("Whether the sun, its shadows and the lamps of a 3D world fall on them, such as for smoke and dust. Without it, they always have their own colors there.")]
+    /// <summary>Gets whether the light of a 3D world falls on them, or null for the usual of the kind.</summary>
+    [DataValue("Whether the sun, its shadows and the lamps of a 3D world fall on them, such as for smoke and dust. Without it, puffs and pieces take that light, and particles always have their own colors there.")]
     public bool? IsLit { get; init; }
 
     internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
@@ -173,11 +212,21 @@ public sealed record ParticlesPart : EffectPart
     }
 }
 
+/// <summary>Many small flat pictures, such as sparks, dust or leaves.</summary>
+public sealed record ParticlesPart : FlyingPart
+{
+    /// <summary>Gets what each one looks like.</summary>
+    [DataValue("What each one looks like. The art style decides about its edges.")]
+    public required ParticlePicture Picture { get; init; }
+}
+
 /// <summary>
 /// A light on everything around the effect. A flat world needs <c>frame.UseEffects</c> for it, and a 3D world <c>frame.UseLight</c>.
 /// </summary>
 public sealed record LampPart : EffectPart
 {
+    internal override PartImportance UsualImportance => PartImportance.Low;
+
     /// <summary>Gets the name of the color.</summary>
     [DataValue("The name of the color.")]
     public required string Color { get; init; }
@@ -244,6 +293,8 @@ public sealed record LampPart : EffectPart
 /// <summary>What the player feels: the view shakes, or a color flashes over the picture. The game does both when the effect asks for it.</summary>
 public sealed record FeelPart : EffectPart
 {
+    internal override PartImportance UsualImportance => PartImportance.High;
+
     /// <summary>Gets how far the view shakes at first, or null for not at all.</summary>
     [DataValue("How far the view shakes to each side at first. It gets weaker until 'seconds' are over.", Minimum = 0, Maximum = 100)]
     public Amount? Shake { get; init; }
@@ -269,6 +320,8 @@ public sealed record FeelPart : EffectPart
 /// <summary>A sound from a file of the game. The game plays it when the effect asks for it.</summary>
 public sealed record SoundPart : EffectPart
 {
+    internal override PartImportance UsualImportance => PartImportance.High;
+
     /// <summary>Gets the file.</summary>
     [DataValue("The sound. When the effect is copied into a game, its sounds are copied too.", FileExtension = ".wav")]
     public required string File { get; init; }
@@ -281,6 +334,10 @@ public sealed record SoundPart : EffectPart
     [DataValue("How high and fast it sounds. 1 is as in the file, and 2 one octave higher.", Minimum = 0.25, Maximum = 4)]
     public Amount? Pitch { get; init; }
 
+    /// <summary>Gets after how many seconds it plays again, or null for once.</summary>
+    [DataValue("After how many seconds it plays again, again and again until the game ends the effect, such as [1.8, 2.6] for a fire that crackles. Without it, it plays once.", Minimum = 0.1, Maximum = 600)]
+    public Amount? RepeatAfter { get; init; }
+
     internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
     {
         return [];
@@ -290,6 +347,8 @@ public sealed record SoundPart : EffectPart
 /// <summary>A place where the picture behind the effect bends, such as in hot air or at the ring of a blast.</summary>
 public sealed record BendPart : EffectPart
 {
+    internal override PartImportance UsualImportance => PartImportance.Low;
+
     /// <summary>Gets how it bends.</summary>
     [DataValue("How it bends: 'heat' swings and rises like the air above a fire, and 'ring' is a ring at the edge, like a lens. A ring that grows is a blast.")]
     public required BendForm Form { get; init; }
@@ -358,4 +417,18 @@ public enum ParticlePicture
 
     /// <summary>A leaf with a point at both ends.</summary>
     Leaf,
+}
+
+/// <summary>What is left out first when very many effects run at once.</summary>
+[JsonConverter(typeof(DataEnumConverter<PartImportance>))]
+public enum PartImportance
+{
+    /// <summary>It goes first, such as smoke.</summary>
+    Low,
+
+    /// <summary>It goes when everything of low importance is gone.</summary>
+    Medium,
+
+    /// <summary>It goes last, such as the flash that shows a hit.</summary>
+    High,
 }

@@ -43,7 +43,10 @@ internal sealed class PlayingSlot
     public bool ShowsNewPicture { get; private set; }
 
     public PartProgress[] Progress { get; } =
-        [.. Enumerable.Range(0, EffectChecker.MostParts).Select(_ => new PartProgress { Random = new RandomNumbers(0) })];
+        [.. Enumerable.Range(0, EffectChecker.MostParts).Select(_ => new PartProgress { Random = new RandomNumbers(0), MoreRandom = new RandomNumbers(0) })];
+
+    /// <summary>Whether its style shows a new picture as often as the game.</summary>
+    public bool HasSmoothPictures => Effect!.Style.PicturesPerSecond is null;
 
     public bool IsEnding => EndedAt is not null;
 
@@ -77,14 +80,16 @@ internal sealed class PlayingSlot
             // Each part has a chance of its own. Then more smoke does not send the sparks somewhere else.
             progress.Random.Restart(unchecked((chance * 397) ^ (index * 7919)));
             progress.Start = part.Start.Choose(progress.Random);
-            progress.Number = ChooseNumber(part, progress.Random);
-            progress.OtherNumber = part.Lamp?.Reach.Choose(progress.Random) ?? part.Bend?.Size.Choose(progress.Random) ?? 0f;
+            ChooseNumbers(part, progress.Random, out progress.Number, out progress.OtherNumber, out progress.Turned, out progress.TurnSpeed);
+            progress.MoreRandom.Restart(unchecked((chance * 6151) ^ (index * 12289) ^ 0x5F3759));
+            progress.Trail = -1;
+            progress.IsHeldBack = false;
             progress.HasBegun = false;
             progress.Made = 0;
             progress.EndsWithEffect = true;
 
             // A whole one is waiting, so that a stream begins with the part and not a moment later.
-            progress.Waiting = part.Particles is { IsStream: true } ? 1f : 0f;
+            progress.Waiting = part.Flying is { IsStream: true } ? 1f : 0f;
         }
 
         FindBegins();
@@ -116,6 +121,24 @@ internal sealed class PlayingSlot
         }
     }
 
+    /// <summary>Chooses what stays the same for one beginning of a part.</summary>
+    /// <param name="part">The part.</param>
+    /// <param name="random">The random numbers of the part.</param>
+    /// <param name="number">How many there are, how strong a lamp or a bend is, or how solid a shape.</param>
+    /// <param name="otherNumber">The reach of a lamp, or the size of a bend or a shape.</param>
+    /// <param name="turned">How far a shape is turned, in radians.</param>
+    /// <param name="turnSpeed">How far it turns each second.</param>
+    public static void ChooseNumbers(
+        ReadyPart part, RandomNumbers random, out float number, out float otherNumber, out float turned, out float turnSpeed)
+    {
+        ReadyAmount? first = part.Flying?.Number ?? part.Lamp?.Strength ?? part.Bend?.Strength ?? part.Shape?.Opacity;
+        ReadyAmount? second = part.Lamp?.Reach ?? part.Bend?.Size ?? part.Shape?.Size;
+        number = first?.Choose(random) ?? 0f;
+        otherNumber = second?.Choose(random) ?? 0f;
+        turned = float.DegreesToRadians(part.Shape?.TurnedDegrees.Choose(random) ?? 0f);
+        turnSpeed = float.DegreesToRadians(part.Shape?.TurnDegrees.Choose(random) ?? 0f);
+    }
+
     public Vector3 GetOffset(ReadyPart part)
     {
         return new Vector3(part.Part.Right ?? 0f, part.Part.Up ?? 0f, 0f) * TotalSize;
@@ -143,7 +166,7 @@ internal sealed class PlayingSlot
             return float.PositiveInfinity;
         }
 
-        return MathF.Max(ended, Progress[index].Begin) + (part.Particles?.Life.To ?? secondsToGoOut);
+        return MathF.Max(ended, Progress[index].Begin) + (part.Flying?.Life.To ?? secondsToGoOut);
     }
 
     /// <summary>Whether the game ended the effect before a part began, which then never does.</summary>
@@ -151,14 +174,6 @@ internal sealed class PlayingSlot
     {
         ref readonly PartProgress progress = ref Progress[index];
         return !progress.HasBegun && IsEnding && (progress.EndsWithEffect || float.IsInfinity(progress.Begin));
-    }
-
-    private static float ChooseNumber(ReadyPart part, RandomNumbers random)
-    {
-        return part.Particles?.Number.Choose(random)
-            ?? part.Lamp?.Strength.Choose(random)
-            ?? part.Bend?.Strength.Choose(random)
-            ?? 0f;
     }
 
     private void FindBegins()
@@ -197,6 +212,9 @@ internal struct PartProgress
     /// <summary>The random numbers of this part alone.</summary>
     public RandomNumbers Random;
 
+    /// <summary>Other random numbers of this part, for what came later. So effects look the same as before.</summary>
+    public RandomNumbers MoreRandom;
+
     /// <summary>The seconds that were chosen for the wait before it.</summary>
     public float Start;
 
@@ -208,13 +226,26 @@ internal struct PartProgress
     /// <summary>Whether it stops when the game ends the effect. A part that waits for that end does not.</summary>
     public bool EndsWithEffect;
 
-    /// <summary>What was chosen for how many particles there are, or for the strength of a lamp or a bend.</summary>
+    /// <summary>What was chosen for how many things there are, how strong a lamp or a bend is, or how solid a shape.</summary>
     public float Number;
 
-    /// <summary>What was chosen for the reach of a lamp or the size of a bend.</summary>
+    /// <summary>What was chosen for the reach of a lamp, or for the size of a bend or a shape.</summary>
     public float OtherNumber;
 
-    /// <summary>How many particles began so far.</summary>
+    /// <summary>How far a shape is turned at first, and how far it turns each second, in radians.</summary>
+    public float Turned;
+    public float TurnSpeed;
+
+    /// <summary>Whether it would be one flash too many, so that nothing of it is seen.</summary>
+    public bool IsHeldBack;
+
+    /// <summary>The place of the band behind the effect in <see cref="RibbonTrails"/>, or -1.</summary>
+    public int Trail;
+
+    /// <summary>When a sound plays again, in the time of the effect.</summary>
+    public float NextTime;
+
+    /// <summary>How many things began so far.</summary>
     public int Made;
 
     /// <summary>How many should begin now. The rest below 1 waits for the next step.</summary>

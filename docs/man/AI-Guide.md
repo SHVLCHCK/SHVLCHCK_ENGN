@@ -749,9 +749,77 @@ maker.Cloud.Draw(frame, white!, frame.Blend, layer: 1);
 - **Let players turn shaking off,** as `IsCalm` does here.
 - To sort particles with people and trees, do not call `Draw` of the cloud. Take each one with `CreateSprite`, as `games/prototypes/TurnedEarth/src/Drawing/BattlePicture.cs` does.
 
+### Things that burst, painted clouds and bands
+
+**For fire, smoke, explosions and fireworks, [take an effect from the library](#play-an-effect-from-the-library).** It has all of this in one file, and is drawn in three art styles. What follows is for a game that needs something of its own.
+
+A particle can have habits: it can bounce, circle around a point, be pulled to one, follow the wind of its cloud, and burst into others. In this game, a rocket bursts into stars:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+// A rocket flies like every particle. When its time is over, it bursts into the stars.
+private static readonly ParticleHabits BurstsAtTheTop = new() { Burst = Stars, WindShare = 0.5f };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+maker.Cloud.UseWind(Vector3.UnitX, strength: 1f);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+// The maker steps its cloud, and lets things burst.
+maker.Step(time.StepSeconds);
+secondsUntilRocket -= time.StepSeconds;
+
+if (secondsUntilRocket <= 0.0)
+{
+    secondsUntilRocket += SecondsBetweenRockets;
+    maker.Add(Rocket, new Vector3(0f, -3f, 0f), habits: BurstsAtTheTop);
+}
+```
+
+A `Painting` is a cloud, a glow, a ring or a star that the graphics card paints by itself, without a picture file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+// A real fire has many small clouds that rise and cool down. The part "puffs" of an effect does that.
+frame.Draw(new Painting(PaintingPattern.Cloud, new Vector2(1.5f, 2f))
+{
+    Position = new Vector3(0f, -3.5f, 0f),
+    Facing = SpriteFacing.Front,
+    Color = new Color(0.2f, 0.18f, 0.18f),
+    GlowColor = new Color(1f, 0.35f, 0.05f),
+    HotColor = new Color(1f, 0.85f, 0.45f),
+    Heat = 0.8f,
+    Seconds = (float)seconds,
+});
+```
+
+A `Ribbon` is a band along places that the game remembers, such as the last twenty of a comet:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/FireworkGame.cs -->
+```csharp
+// A place in memory that is used once and makes no garbage. The first point is the front.
+Span<RibbonPoint> points = stackalloc RibbonPoint[TailLength];
+
+for (int index = 0; index < tail.Count; index++)
+{
+    float rest = 1f - ((float)index / TailLength);
+    points[index] = new RibbonPoint(tail[index], Width: 0.4f * rest, new Color(0.3f, 0.6f, 1f, rest));
+}
+
+frame.Draw(new Ribbon(), points[..tail.Count]);
+```
+
+- **`Step` of the maker takes the place of `Step` of its cloud.** Without it, nothing bursts.
+- **`Heat` turns smoke into fire,** and `Wear` makes holes until nothing is left. Give each cloud another `Chance`, or all of them look the same.
+- **`Softness` lets a cloud fade where it meets the ground,** in a world with depth. `IsLit` gives it the light of the sun and of lamps. The first cloud with softness makes the engine draw the distances, which costs a little.
+- **`Look` is for art styles:** few colors, hard edges, a dark outline, or pixels of one size. A band has no pixels. In pixel art, draw small squares instead, as the effects do.
+
 ### Play an effect from the library
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as hits, lamps and moods. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, hits, lamps and moods. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects
@@ -831,7 +899,9 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **`Start` gives back the playing effect.** `MoveTo` lets it follow something, `PointAlong` turns what flies forward, and `Adjust` makes it larger, faster or stronger. `End` lets it finish softly, which an effect without an end needs, such as a torch. `Stop` takes it away at once.
 - **The same number for chance looks the same.** Give it to `Start` as `chance`. Without it, each start looks a little different. Never let a rule of the game depend on an effect.
 - **The art style** is the one in the file. For another one, give `Effect.Read` a style: `ArtStyle.Realistic`, `ArtStyle.Cartoon` or `ArtStyle.PixelArt`. [A game can also have its own](#how-often-an-effect-moves).
-- **There is a limit:** 1,000 particles and 32 effects at once, unless you give the player other numbers. What is too much is left out.
+- **There is a limit:** 1,000 particles and 32 effects at once, unless you give the player other numbers. When there is no room, the least important goes first: smoke, puffs of fire, lamps and bends, then particles and pieces, and rings and flashes last. A part can say `"importance": "high"` in its file. An effect that goes on until the game ends it, such as a campfire, keeps its place. For very many hits at once, give the player more: 200 small explosions within one second need room for about 120 effects and 2,500 things.
+- **Wind:** `UseWind` of the player gives a direction and a strength. Smoke, embers and ash follow it.
+- **Fire goes on until you call `End`.** An explosion ends by itself. The files say in `height` how high an effect is, in units, so that you can choose a fitting `Adjust`.
 - **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A sky with haze and sun is read with `EffectSky.Read` and used with `Use(frame)`.
 - **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.

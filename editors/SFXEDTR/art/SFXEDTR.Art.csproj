@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Draws the icon of SFXEDTR. The editor itself does not need it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Editors.SFXEDTR.Art</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The same drawing tools as for the pictures of Marble Run. -->
+    <Compile Include="../../../games/prototypes/MarbleRun/art/Canvas.cs" Link="Canvas.cs" />
+    <Compile Include="../../../games/prototypes/MarbleRun/art/Shape.cs" Link="Shape.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />
+  </ItemGroup>
+
+</Project>
