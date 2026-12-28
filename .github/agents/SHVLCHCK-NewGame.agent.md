@@ -17,7 +17,18 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 **Every model that plans or starts a new game that adds features to the engine follows these rules, Claude included.** They cover what happens before the first step is built. [SHVLCHCK-Prototypes.agent.md](SHVLCHCK-Prototypes.agent.md) says how to choose, scope and build the game.
 
-These rules are not for a game made outside the engine's folder that only uses the engine. [New-Game-Prompt.md](../../docs/man/New-Game-Prompt.md) is for that, and such a game never changes the engine.
+These rules are not for a game that only uses the engine. [New-Game-Prompt.md](../../docs/man/New-Game-Prompt.md) is for that, and such a game never changes the engine.
+
+### Which kind of game is it?
+
+| | A game that grows the engine | A game that uses the engine |
+|---|---|---|
+| How to tell | It has steps of its own in [Engine-Design.md](../../docs/dev/Engine-Design.md#steps), and the user has said yes to them | Every other game: in a folder of its own, a copy of one of our games, or in `games/` without such steps |
+| A system that the engine lacks | Is built in the game first, as the plan says, and moves into the engine when [the Prototypes agent](SHVLCHCK-Prototypes.agent.md) allows it | Is never built. Stop and ask, as [Engine-Systems.md](../../docs/man/Engine-Systems.md#the-rule) says |
+
+When it is not clear, it is a game that uses the engine. Do not write steps into the plan yourself to change that: the user decides it. A game that grows the engine builds only the new systems that its plan names. For any other one that it turns out to need, ask the user first.
+
+When a system moves into the engine or a library is added, bring [Engine-Systems.md](../../docs/man/Engine-Systems.md) up to date in the same change. A test fails when a library is not on it.
 
 ## Before a new game starts
 

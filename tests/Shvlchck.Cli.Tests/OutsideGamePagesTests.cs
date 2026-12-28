@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Net;
 using System.Text.RegularExpressions;
 using Shvlchck.Tests.Shared;
@@ -11,13 +11,15 @@ namespace Shvlchck.Cli.Tests;
 public sealed partial class OutsideGamePagesTests
 {
     private const string PromptPage = "docs/man/New-Game-Prompt.md";
+    private const string SystemsPage = "docs/man/Engine-Systems.md";
+    private const string InstructionsTemplate = "tools/Shvlchck.Cli/New/OutsideGame/AGENTS.md.template";
 
     [Theory]
     [InlineData(PromptPage)]
     [InlineData("docs/man/README.md")]
     [InlineData("docs/man/Command-Line.md")]
     [InlineData("docs/man/AI-Guide.md")]
-    [InlineData("tools/Shvlchck.Cli/New/OutsideGame/AGENTS.md.template")]
+    [InlineData(InstructionsTemplate)]
     public async Task TheHelpKnowsEveryCommand(string path)
     {
         using StringWriter help = new();
@@ -47,6 +49,47 @@ public sealed partial class OutsideGamePagesTests
 
         Assert.Contains("git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN", page);
         Assert.DoesNotContain("github.com/Shovelchick/", page);
+    }
+
+    /// <summary>An AI model takes a system that is not on the page for a missing one.</summary>
+    [Fact]
+    public void ThePageAboutSystemsNamesEveryLibraryOfTheEngine()
+    {
+        string page = Read(SystemsPage);
+        string sourceFolder = Path.Combine(SavedSchema.FindRepository(), "src");
+        string[] projects = Directory.GetFiles(sourceFolder, "*.csproj", SearchOption.AllDirectories);
+        string[] libraries = [.. projects.Select(project => Path.GetFileNameWithoutExtension(project))];
+        string[] missingLibraries = [.. libraries.Where(library => !page.Contains($"| `{library}`", StringComparison.Ordinal))];
+
+        Assert.NotEmpty(libraries);
+        Assert.True(
+            missingLibraries.Length == 0,
+            $"{SystemsPage} does not list {string.Join(", ", missingLibraries)}. Add a row to \"Systems that the engine has\", and remove "
+                + "what is no longer missing from the table below it.");
+    }
+
+    /// <summary>The prompt is for the start, and the file in the game for everything that a user wishes later.</summary>
+    [Fact]
+    public void ThePromptAndTheNewGameHaveTheSameRuleAboutMissingSystems()
+    {
+        string[] ruleInPrompt = GetLinesBetween(Read(PromptPage), "ONLY THE ENGINE'S SYSTEMS:", "RULES:");
+        string[] ruleInGame = GetLinesBetween(Read(InstructionsTemplate), "## Only the engine's systems", "## The engine is read-only");
+
+        Assert.NotEmpty(ruleInPrompt);
+        Assert.Contains(ruleInPrompt, line => line.Contains(SystemsPage, StringComparison.Ordinal));
+        Assert.Equal(ruleInPrompt, ruleInGame);
+    }
+
+    private static string[] GetLinesBetween(string text, string firstLine, string lastLine)
+    {
+        return
+        [
+            .. text.ReplaceLineEndings("\n").Split('\n')
+                .SkipWhile(line => line != firstLine)
+                .Skip(1)
+                .TakeWhile(line => line != lastLine)
+                .Where(line => line.Length > 0),
+        ];
     }
 
     private static string Read(string path)

@@ -10,6 +10,8 @@
 
 This page tells how a new game joins the engine's repository, from the first idea to the push. It is about the games that we add to grow the engine, in `games/`. To make your own game with the engine, use [the prompt for AI models](../man/New-Game-Prompt.md) or [the manual](../man/README.md) instead.
 
+**Only these games may build systems that the engine does not have.** That is what they are for: a new system grows in the game first and moves into the engine later. A game counts as one of them only when it has steps of its own in [the engine design](Engine-Design.md#steps) and csb has said yes to them. Every other game uses [what the engine has](../man/Engine-Systems.md), and stops and asks when a system is missing. That also holds for a copy of one of our games, and for a game that somebody puts into `games/` without such a plan.
+
 "We" are csb, who runs the project, and an AI model, so far mostly Claude. The examples are from [Turned Earth](../../games/TurnedEarth/README.md), a turn-based strategy game. It was started before all of this was written down.
 
 | CONTENTS |

@@ -41,7 +41,7 @@ These are not games. Each one was made to try one part of the engine.
 | `<Name>/docs/` | `manual.md`, which explains the program and its controls |
 | `<Name>/release/` | The finished program, as `<Name>.zip` for Windows and `<Name>-macOS.zip` for a Mac |
 
-To make a game of your own, see [the guide for AI models](../docs/man/AI-Guide.md). It is the shortest introduction for people too. Add every new game to this page.
+To make a game of your own, see [the guide for AI models](../docs/man/AI-Guide.md). It is the shortest introduction for people too. Add every new game to this page. Some games here have systems that the engine does not have, such as fights. [A game that begins as a copy](../docs/man/Engine-Systems.md#a-game-that-begins-as-a-copy) says what that means for yours.
 
 ***
 

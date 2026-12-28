@@ -8,7 +8,7 @@
 
 </div>
 
-This manual is for people who make games with SHVLCHCK. It starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI model make a whole game, give it [this prompt](New-Game-Prompt.md).
+This manual is for people who make games with SHVLCHCK. It starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI model make a whole game, give it [this prompt](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
 
 | CONTENTS |
 |---|
@@ -266,7 +266,7 @@ A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and
 
 `Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or things in the squares of an inventory. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
 
-[Drag things to places](AI-Guide.md#drag-things-to-places) shows an inventory with five squares, and [Call a Spade](../../games/CallASpade/docs/manual.md) drags cards into holes on a 3D table.
+[Drag things to places](AI-Guide.md#drag-things-to-places) shows a row of five squares, and [Call a Spade](../../games/CallASpade/docs/manual.md) drags cards into holes on a 3D table.
 
 ### Stories and large figures
 
@@ -287,7 +287,7 @@ The engine has menus that work with the keyboard, the mouse and a gamepad. A men
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
-The same library has a list that scrolls, for things such as an inventory. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
+The same library has a list that scrolls, for lines that change while the game runs. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
 
 ## Buttons and text fields
 

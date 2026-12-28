@@ -5,14 +5,15 @@ You have not seen this engine before, so do not guess names from other engines. 
 SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and macOS. It has no editor for whole games. A game is a normal C# program with a folder of JSON files, pictures and sounds next to it.
 
 - Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
-- Do not add packages or other libraries, and do not change the engine in `src/` to make a game work. If something is missing, say so.
+- Do not add packages or other libraries, and do not change the engine in `src/` to make a game work.
+- **Use only systems that the engine has.** Before you write code, compare what the game needs with [the list of systems](Engine-Systems.md). If one is missing, such as fighting, enemies or an inventory, stop and tell the user. Never build it in the game, and do not copy it from a game in `games/`.
 - `AGENTS.md` has the rules for the folder that it is in. That of the repository also counts for the games in it.
 
 **Find your place again**
 
 | When you need to | Read |
 |---|---|
-| Start a project | [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
+| Start a project | [Which systems there are](Engine-Systems.md) · [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
 | Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
 | Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
@@ -26,7 +27,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 A game is in one of two places, and works the same in both:
 
 - **In a folder of its own**, anywhere on the computer. Choose this unless you were asked to add a game to the engine's repository. The folder has an `AGENTS.md` and a file `engine-folder.txt` with the path of the engine. Never change anything in the engine's folder. If you cannot read it, or the engine lacks something, say so.
-- **In the engine's repository**, in `games/<Name>`, like the games that come with the engine.
+- **In the engine's repository**, in `games/<Name>`, like the games that come with the engine. The rule about missing systems is the same there. Only [the games with which the engine grows](Engine-Systems.md#the-engines-own-games) are an exception.
 
 This makes a game in a folder of its own. Run it in the engine's folder, and everything else in the game's folder. The folder must be new or empty:
 
@@ -1161,7 +1162,7 @@ internal sealed class Inventory(Camera camera) : IDragGame<int, int>
 }
 ```
 
-The two names in `IDragGame<int, int>` are what you call a thing and a place: a number, an enum or a small struct. A thing is named by its square here, because there could be two apples.
+The two names in `IDragGame<int, int>` are what you call a thing and a place: a number, an enum or a small struct. A thing is named by its square here, because there could be two apples. This row only shows dragging. A game in which somebody keeps, uses or wears things needs an inventory, which [the engine does not have](Engine-Systems.md#systems-that-are-missing).
 
 The game asks `Step` once in each `Update` and moves something only when the answer is `Dropped`:
 
@@ -1461,7 +1462,7 @@ internal sealed class MenuGame : Game
 
 ### A list that scrolls
 
-A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. For the mouse, `FindLine` says which line is at a place in the picture, and `Select` selects it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
+A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a `ScrollingList`. It only counts, and a `ScrollingListPainter` draws it. Keeping what somebody carries is an inventory, which [the engine does not have](Engine-Systems.md#systems-that-are-missing). For the mouse, `FindLine` says which line is at a place in the picture, and `Select` selects it. How it looks is a `ScrollingListStyle` in a data file. These are parts of `tests/Shvlchck.Samples.Tests/Guide/BagGame.cs`:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/bag-game/bag.json -->
 ```json
@@ -1859,7 +1860,7 @@ if (!isFree)
 - `TryDropThroughLedge` falls through a ledge. `HasGroundAhead` tells an enemy when to turn around. `MoveUp` can slip past a corner that the head only just hits.
 - `MovingLedge` is a platform. Give its boxes the list of them, and in each step move the platforms first, then call `RideMovingLedge` for a box that stands, and `LiftOntoMovingLedge` after the box has moved and did not rise.
 - After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
-- `games/Spadework/src/Platforming` has a character with everything that good jumps need, such as jumping a moment too late.
+- `games/Spadework/src/Platforming` shows what makes jumps feel good, such as jumping a moment too late. Read it for ideas, and write the few lines that your game needs.
 
 Slopes and ledges are for the view from the side. For a map that is seen from above, there is a [`Walker`](#walk-in-every-direction).
 
@@ -2305,7 +2306,7 @@ slots.Save(0, memory, place);
 - `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
 - Conversations have no pictures of faces, which [large figures](#a-person-with-two-feelings) have, no words in another color and no numbers in a text. They speak only when your game [lets a voice speak](#speak-with-a-voice). The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
-- What somebody carries, quests, fights and enemies are not in the engine. `games/DeepSett` has them in its own folders.
+- What somebody carries, quests, fights and enemies are not in the engine. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
 
 ## Games with turns on a grid
 
@@ -2808,7 +2809,7 @@ A figure is one picture with all parts, and a `FigureFile` that says what is whe
 - A story is told line by line. There are no lines that several people say at once, no choice with a time limit, and no more than three choices.
 - Facts are set by parts, by a `StoryRule` or before the story begins. Nothing in a scene counts or calculates, and your game cannot set a fact in the middle of a scene.
 - The stage has five spots, and people do not walk between them. They leave and come in again.
-- The reader draws no places and plays no music. `games/WellSpoken` has painted places, jars and a `MusicDirector` of its own.
+- The reader draws no places and plays no music. Draw the places in your game. For music, see [what a game may do itself](Engine-Systems.md#music-and-scores-until-then).
 - A figure stands at the lower edge and shows its upper body. It has no legs that walk, no profile and no back, and its arms have only the pictures that you draw. Small people who walk are [animations](#an-animation).
 - Text is in one language, and no word in it can have another color.
 
@@ -3033,7 +3034,7 @@ public void Step(float seconds)
 - `Size` is the box that decides how hard the body is to turn. `Balls` are what touches the ground. A thing that is thinner than the gap between two balls can get in there, so let them overlap.
 - `Roughness` and `Springiness` of the shape multiply the friction and the bounciness of what the body touches.
 - `LookAlong` sees surfaces from their front only, also moving ones, and no balls, bodies or areas. It is fast: a car of `Shvlchck.Cars` looks four times in each small step, once for each wheel.
-- Computer drivers and other opponents use the same `Body` and the same pushes as the player. `games/Roadworks/src/Racing` has drivers that only steer and use the pedals.
+- In the engine's own racing game, computer drivers use the same `Body` and the same pushes as the player. They [are not in the engine](Engine-Systems.md#systems-that-are-missing).
 - With springs, several small steps of the world in one step of the game are calmer than one long one. Then keep the position from before the first of them for drawing, because `PreviousPosition` belongs to the last small step.
 
 ### Bodies that push each other
@@ -3281,7 +3282,7 @@ private void CountLap(Vector3 before, Vector3 after)
 - `FindNearest` gives the place on the middle line and how far to the right of it something is. `IsOnRoad` says whether that is still on the road.
 - `GetWayAhead` is how far it is from one place to another in the direction of driving, also past the first point. `GetPlace` takes any distance, also one that is longer than the road.
 - `Land.GetDistanceOf("hill")` finds a point of the plan by its name.
-- A computer driver looks at `GetPlace` a little ahead and steers there. `DriveAlong` in `DriveGameTests.cs` is one in four lines, and `games/Roadworks/src/Racing` has better ones.
+- A computer driver looks at `GetPlace` a little ahead and steers there. `DriveAlong` in `DriveGameTests.cs` does this in four lines, for a test. Opponents in a race [are not in the engine](Engine-Systems.md#systems-that-are-missing).
 
 ### A car
 
@@ -3379,11 +3380,12 @@ frame.UseCamera(world.Camera.GetCamera(frame.Blend));
 - A car has four wheels, and the front ones steer. There are no motorcycles, trucks with trailers, handbrakes or damage, and nobody can change the gears by hand.
 - Wheels stand on surfaces that never move. They do not stand on a moving platform or on another car.
 - Roads have no crossings, bridges, tunnels, forks or loose ends, and do not lean in corners.
-- Races, computer drivers, a map, trees beside the road, engine sounds and the picture of a road with its lines are not in the engine. `games/Roadworks` has them in its own folders.
+- Races and computer drivers are not in the engine. A game that needs them [stops and asks](Engine-Systems.md#the-rule).
+- A map, trees beside the road, engine sounds and the picture of a road with its lines are not in the engine either. They are the look and sound of your game, so make your own.
 
 ## Data files
 
-Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out:
+Each kind of file is a C# record. `DataFormat` reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out. It only shows the file: [enemies are not in the engine](Engine-Systems.md#systems-that-are-missing).
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/EnemiesFile.cs -->
 ```csharp
@@ -3860,13 +3862,14 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 
 ## What the engine does not have
 
-Do not look for these. Write a small version in your game, or leave it out:
+[What the engine has](Engine-Systems.md) lists all systems, and those that are missing, such as fighting, enemies, inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.
+
+These do not exist either, so do not look for them. Choose something else or leave it out, and say so in your report:
 
 - Physics for anything but [balls and bodies on 3D ground](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
-- Inventories, quests, fights and enemies. `games/DeepSett` has some of its own, and [things can be dragged](#drag-things-to-places) to squares.
-- Battles, hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is, and `games/TurnedEarth` has a battle.
-- Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
+- Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
+- Vehicles that are not [cars](#cars-and-roads).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/Jukebox` draws buttons of its own.
@@ -3874,6 +3877,8 @@ Do not look for these. Write a small version in your game, or leave it out:
 - Networks, phones, browsers and Linux.
 
 ## Larger examples
+
+These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
 
 - `games/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 - `games/MixedScene` mixes sprites with a 3D model.
