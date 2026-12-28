@@ -1,3 +1,9 @@
+<div align="center">
+
+  <img src="img/WellSpoken-Cartridge.png" alt="Well, Spoken" width="346">
+
+</div>
+
 A visual novel about a village, a dry well, and voices in jars. Winter is over, but the well gives only mud. Old clay jars are stuck in its wall, and somebody spoke into each of them long ago. A jar speaks only once, so it matters who stands beside you when you open one.
 
 [Download Well, Spoken for Windows](release/WellSpoken.zip) and choose **New story**. One time through takes about half an hour. The villagers murmur and the jars say real words, and [the settings](docs/manual.md#settings) can change or silence both.

@@ -1,3 +1,9 @@
+<div align="center">
+
+  <img src="img/Voices-Cartridge.png" alt="Voices" width="346">
+
+</div>
+
 # Voices
 
 A test program in which twelve voices speak that the engine makes while it runs.
