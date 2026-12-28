@@ -1,10 +1,11 @@
 // 261228_code
 // 261228_documentation
 using Shvlchck.Core;
+using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Playback;
 using Shvlchck.Games.WellSpoken.Showing;
-using Shvlchck.Games.WellSpoken.Telling;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Development;
 
@@ -66,7 +67,7 @@ internal sealed class PeoplePage
         }
 
         isSpeaking = isSpeaking && speaker.IsSpeaking;
-        Show.Step(Stage, new Speech(isSpeaking ? Person : null, Feeling, speaker.MouthOpenness));
+        Show.Step(Stage, new FigureSpeech(isSpeaking ? Person : null, Feeling, speaker.MouthOpenness));
     }
 
     private static int FindStep(InputState input, string previous, string next)
@@ -94,7 +95,7 @@ internal sealed class PeoplePage
         {
             // Some feelings change only the face.
             string? voice = Feeling is string name && files.Feelings.Feelings.ContainsKey(name) ? name : null;
-            isSpeaking = speaker.Say(new SceneLine { Who = Person, Feeling = voice, Says = Example }, Stage.Place);
+            isSpeaking = speaker.Say(new StoryLine(Person, Example) { Feeling = voice }, Stage.Place);
         }
 
         return personStep != 0 || feelingStep != 0 || isWalking || isTurning || isCalmer || isTraveling;
@@ -105,15 +106,15 @@ internal sealed class PeoplePage
         string partner = people[(person + 1) % people.Length];
         StageSpot spot = isPartnerLeft ? StageSpot.FarLeft : StageSpot.FarRight;
         Stage stage = Stage.Empty
-            .After(new StageDirection { ChangePlace = Place }, files.Cast)
-            .After(new StageDirection { Enter = partner, At = spot }, files.Cast);
+            .After(new StageDirection { ChangePlace = Place }, files.Cast.ForScenes)
+            .After(new StageDirection { Enter = partner, At = spot }, files.Cast.ForScenes);
 
         if (!isAway)
         {
-            stage = stage.After(new StageDirection { Enter = Person, At = StageSpot.Middle }, files.Cast);
+            stage = stage.After(new StageDirection { Enter = Person, At = StageSpot.Middle }, files.Cast.ForScenes);
         }
 
-        return Feeling is null || isAway ? stage : stage.After(new StageDirection { Who = Person, Feels = Feeling }, files.Cast);
+        return Feeling is null || isAway ? stage : stage.After(new StageDirection { Who = Person, Feels = Feeling }, files.Cast.ForScenes);
     }
 
     private string[] DescribeLines()

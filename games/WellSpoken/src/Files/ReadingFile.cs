@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Menus;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Files;
 
@@ -68,19 +69,6 @@ internal sealed record ReadingFile
     private const float MostLettersPerSecond = 10000f;
 }
 
-/// <summary>How long a finished line stays when the story goes on by itself.</summary>
-internal sealed record SelfReadingStyle
-{
-    [DataValue("The pause after every line, in seconds. It begins when the voice is silent.", Minimum = 0, Maximum = 60)]
-    public required float SecondsAfterLine { get; init; }
-
-    [DataValue(
-        "The pause for each letter of a text that nobody speaks, in seconds, because it appears faster than it can be read.",
-        Minimum = 0,
-        Maximum = 5)]
-    public required float SecondsPerSilentLetter { get; init; }
-}
-
 /// <summary>The row of buttons below the box, in the unit of its design size.</summary>
 internal sealed record ReadingButtonsStyle
 {
@@ -122,71 +110,8 @@ internal sealed record ReadingButtonsStyle
 internal sealed record ReadingButton
 {
     [DataValue("What it does.")]
-    public required ReadingCommand Command { get; init; }
+    public required SceneCommand Command { get; init; }
 
     [DataValue("The words on it.")]
     public required string Text { get; init; }
-}
-
-/// <summary>What the player can do besides reading and choosing. Each has an action of the same name in <c>input.json</c>.</summary>
-[JsonConverter(typeof(DataEnumConverter<ReadingCommand>))]
-internal enum ReadingCommand
-{
-    /// <summary>Goes back to the last choice.</summary>
-    GoBack,
-
-    /// <summary>Shows everything that was said so far.</summary>
-    ShowSaid,
-
-    /// <summary>Skips what this player has read before.</summary>
-    Skip,
-
-    /// <summary>Lets the story go on by itself.</summary>
-    ReadBySelf,
-}
-
-/// <summary>The page with everything that was said so far, in the unit of the box's design size.</summary>
-internal sealed record SaidPageStyle
-{
-    [DataValue("The words above the list.")]
-    public required string Heading { get; init; }
-
-    [DataValue("The words below the list, which say how to use it.")]
-    public required string Help { get; init; }
-
-    [DataValue("The color over the picture behind the page.")]
-    public required Color Shade { get; init; }
-
-    [DataValue("Where the left side of the list is.", Minimum = 0, Maximum = 10000)]
-    public required float X { get; init; }
-
-    [DataValue("Where the top of the heading is.", Minimum = 0, Maximum = 10000)]
-    public required float HeadingTop { get; init; }
-
-    [DataValue("Where the top of the help is.", Minimum = 0, Maximum = 10000)]
-    public required float HelpTop { get; init; }
-
-    [DataValue("Where the top of the list is.", Minimum = 0, Maximum = 10000)]
-    public required float ListTop { get; init; }
-
-    [DataValue("The width of the list.", Minimum = 50, Maximum = 10000)]
-    public required float Width { get; init; }
-
-    [DataValue("How many lines of text each thing that was said has room for, below the name.", Minimum = 1, Maximum = 10)]
-    public required int TextLines { get; init; }
-
-    [DataValue("How the heading looks.")]
-    public required TextStyle HeadingText { get; init; }
-
-    [DataValue("How the help looks.")]
-    public required TextStyle HelpText { get; init; }
-
-    [DataValue("How the names and the words look. Names have the colors of cast.json.")]
-    public required TextStyle Words { get; init; }
-
-    [DataValue("The color of what the player chose.")]
-    public required Color AnswerColor { get; init; }
-
-    [DataValue("The list itself. The name of its text style is not used.")]
-    public required ScrollingListStyle List { get; init; }
 }

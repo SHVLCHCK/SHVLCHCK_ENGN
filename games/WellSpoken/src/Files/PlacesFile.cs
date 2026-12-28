@@ -3,6 +3,7 @@
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Particles;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Files;
 
@@ -90,7 +91,7 @@ internal sealed record StoryPlace
 /// <summary>Another look of a place, for stories in which something happened.</summary>
 internal sealed record PlaceInstead
 {
-    [DataValue("The facts that must all be set.", Pattern = SceneFile.NamePattern, PatternMeaning = SceneFile.NamePatternMeaning)]
+    [DataValue("The facts that must all be set.", Pattern = SceneFormat.NamePattern, PatternMeaning = SceneFormat.NamePatternMeaning)]
     public required IReadOnlyList<string> Needs { get; init; }
 
     [DataValue("The name of the place that shows then. It has to be a place with the same echo.")]

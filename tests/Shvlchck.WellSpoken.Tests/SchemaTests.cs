@@ -14,12 +14,8 @@ public sealed class SchemaTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (SceneFile.Format.CreateSchema(), Folder + "scene.schema.json"),
-            (StoryFile.Format.CreateSchema(), Folder + "story.schema.json"),
+            (GameFiles.SceneFormat.CreateSchema(), Folder + "scene.schema.json"),
             (CastFile.Format.CreateSchema(), Folder + "cast.schema.json"),
-            (FigureFile.Format.CreateSchema(), Folder + "figure.schema.json"),
-            (FacesFile.Format.CreateSchema(), Folder + "faces.schema.json"),
-            (MovementFile.Format.CreateSchema(), Folder + "movement.schema.json"),
             (SceneryFile.Format.CreateSchema(), Folder + "scenery.schema.json"),
             (PlacesFile.Format.CreateSchema(), Folder + "places.schema.json"),
             (JarsFile.Format.CreateSchema(), Folder + "jars.schema.json"),

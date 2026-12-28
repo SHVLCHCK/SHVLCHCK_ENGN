@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.7.5.
+This covers versions 26.12.0.1 to 26.12.7.6.
 
 | Version | What it brought |
 |---|---|
+| 26.12.7.6 | "Well, Spoken" is finished and can be downloaded for Windows, with an icon. Any game can now tell a story in scenes, with people who come in, leave, look at each other and show feelings, and with going back, skipping, saving and a test that tries every way. Any game can also have large people made of parts, who breathe, blink, turn and speak |
 | 26.12.7.5 | "Well, Spoken" has its menus, sounds and music: three saved stories, chapters, a list of the endings found, settings for voices, words and calm movements that are shown once at the first start, its own song that follows the story and gives way to voices, and sounds for places, jars and steps. The game is not yet released |
 | 26.12.7.4 | The village, the well, grandmother's room and the badger's den of "Well, Spoken" are painted, with morning, evening, night, rain and snow. The player pulls the wax off a jar with the mouse or with a button, and the jar glows with its voice, breaks and stays dark. Everything that the story tells about the places can be seen. The game is not yet released |
 | 26.12.7.3 | The seven people of "Well, Spoken" are drawn, from the hips up in pixel art. They breathe, blink, look at whoever speaks, show twelve feelings, walk in and out and make room for each other, and their mouths follow the voices. Jars and places are still plain shapes. The game is not yet released |

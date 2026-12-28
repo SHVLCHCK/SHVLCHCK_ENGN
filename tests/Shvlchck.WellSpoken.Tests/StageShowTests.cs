@@ -1,8 +1,9 @@
 // 261228_code
 // 261228_documentation
+using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Showing;
-using Shvlchck.Games.WellSpoken.Telling;
+using Shvlchck.Scenes;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.WellSpoken.Tests;
@@ -19,15 +20,15 @@ public sealed class StageShowTests
         StageShow show = new(Files, StepsPerSecond);
         Stage empty = Build(new StageDirection { ChangePlace = "well" });
         show.Jump(empty, default);
-        show.Step(empty.After(new StageDirection { Enter = "heroine" }, Files.Cast), default);
+        show.Step(empty.After(new StageDirection { Enter = "heroine" }, Files.Cast.ForScenes), default);
         ShownFigure heroine = show.Find("heroine")!;
 
         Assert.True(heroine.IsFromLeft);
         Assert.InRange(heroine.Presence.Value, 0f, 0.1f);
 
-        Play(show, empty.After(new StageDirection { Enter = "heroine" }, Files.Cast), default, seconds: 3f);
+        Play(show, empty.After(new StageDirection { Enter = "heroine" }, Files.Cast.ForScenes), default, seconds: 3f);
         Assert.Equal(1f, heroine.Presence.Value, tolerance: 0.01f);
-        Assert.Equal(Files.Stage.FindPlace(StageSpot.Left), heroine.Spot.Value, tolerance: 1f);
+        Assert.Equal(Files.Stage.Spots.Left, heroine.Spot.Value, tolerance: 1f);
 
         show.Step(empty, default);
         Assert.NotNull(show.Find("heroine"));
@@ -43,7 +44,7 @@ public sealed class StageShowTests
             new StageDirection { Enter = "heroine" },
             new StageDirection { Enter = "badger", At = StageSpot.Middle },
             new StageDirection { Who = "badger", Feels = "sad" });
-        Speech speech = new("heroine");
+        FigureSpeech speech = new("heroine");
         StageShow walked = new(Files, StepsPerSecond);
         Play(walked, stage, speech, seconds: 8f);
         StageShow jumped = new(Files, StepsPerSecond);
@@ -62,7 +63,7 @@ public sealed class StageShowTests
 
             foreach (FigureValue value in new[] { FigureValue.BodyTurn, FigureValue.BrowTilt, FigureValue.MouthCurve, FigureValue.LeftArm })
             {
-                Assert.InRange(figure.Person!.Pictures.GetStep(value) - other.Person!.Pictures.GetStep(value), -1, 1);
+                Assert.InRange(figure.Movement!.GetPicture(value) - other.Movement!.GetPicture(value), -1, 1);
             }
         }
     }
@@ -76,16 +77,16 @@ public sealed class StageShowTests
             new StageDirection { Enter = "heroine", At = StageSpot.Middle },
             new StageDirection { Enter = "smith", At = StageSpot.FarRight });
         StageShow show = new(Files, StepsPerSecond);
-        show.Jump(stage, new Speech("smith"));
+        show.Jump(stage, new FigureSpeech("smith"));
         ShownFigure heroine = show.Find("heroine")!;
-        int middle = heroine.Person!.Pictures.GetCount(FigureValue.HeadTurn) / 2;
-        Assert.InRange(heroine.Person.Pictures.GetStep(FigureValue.HeadTurn), middle + 1, int.MaxValue);
+        int middle = heroine.Movement!.GetPictureCount(FigureValue.HeadTurn) / 2;
+        Assert.InRange(heroine.Movement.GetPicture(FigureValue.HeadTurn), middle + 1, int.MaxValue);
         Assert.Equal(Files.Stage.BrightnessOfListeners, heroine.Brightness.Value);
         Assert.Equal(1f, show.Find("smith")!.Brightness.Value);
 
-        Play(show, stage, new Speech("child"), seconds: 2f);
+        Play(show, stage, new FigureSpeech("child"), seconds: 2f);
 
-        Assert.InRange(heroine.Person.Pictures.GetStep(FigureValue.HeadTurn), 0, middle - 1);
+        Assert.InRange(heroine.Movement.GetPicture(FigureValue.HeadTurn), 0, middle - 1);
         Assert.Equal(1f, show.Find("child")!.Brightness.Value, tolerance: 0.01f);
 
         // Nobody is dark while the story only tells something.
@@ -104,10 +105,10 @@ public sealed class StageShowTests
             new StageDirection { Who = "heroine", LookAt = "child" });
         StageShow show = new(Files, StepsPerSecond);
 
-        show.Jump(stage, new Speech("smith"));
+        show.Jump(stage, new FigureSpeech("smith"));
 
-        PictureChoice pictures = show.Find("heroine")!.Person!.Pictures;
-        Assert.InRange(pictures.GetStep(FigureValue.HeadTurn), 0, (pictures.GetCount(FigureValue.HeadTurn) / 2) - 1);
+        FigureMovement heroine = show.Find("heroine")!.Movement!;
+        Assert.InRange(heroine.GetPicture(FigureValue.HeadTurn), 0, (heroine.GetPictureCount(FigureValue.HeadTurn) / 2) - 1);
     }
 
     /// <summary>The fullest stage of the story. Everybody can be seen, and the giant badger stands in the middle.</summary>
@@ -136,7 +137,7 @@ public sealed class StageShowTests
     public void AFeelingStaysForAMomentAfterItsLine()
     {
         Stage calm = Build(new StageDirection { ChangePlace = "well" }, new StageDirection { Enter = "heroine" });
-        Stage sad = calm.After(new StageDirection { Who = "heroine", Feels = "sad" }, Files.Cast);
+        Stage sad = calm.After(new StageDirection { Who = "heroine", Feels = "sad" }, Files.Cast.ForScenes);
         StageShow show = new(Files, StepsPerSecond);
         show.Jump(sad, default);
 
@@ -150,15 +151,13 @@ public sealed class StageShowTests
     [Fact]
     public void ADirectionForTheFaceCountsMoreThanTheFeelingOfTheVoice()
     {
-        Stage stage = Build(
-            new StageDirection { ChangePlace = "well" },
-            new StageDirection { Enter = "badger" },
-            new StageDirection { Who = "badger", Feels = "touched" });
+        Stage stageOfNextLine = Build(new StageDirection { ChangePlace = "well" }, new StageDirection { Enter = "badger" });
+        Stage stage = stageOfNextLine.After(new StageDirection { Who = "badger", Feels = "touched" }, Files.Cast.ForScenes);
         StageShow show = new(Files, StepsPerSecond);
 
-        show.Jump(stage, new Speech("badger", "proud"));
+        show.Jump(stage, new FigureSpeech("badger", "proud"));
         Assert.Equal("touched", show.Find("badger")!.Feeling);
-        show.Jump(stage.BeginLine(), new Speech("badger", "proud"));
+        show.Jump(stageOfNextLine, new FigureSpeech("badger", "proud"));
         Assert.Equal("proud", show.Find("badger")!.Feeling);
     }
 
@@ -176,17 +175,17 @@ public sealed class StageShowTests
 
         GarbageCheck.AssertMakesNone(() =>
         {
-            Play(show, stage, new Speech("badger", "sad", 0.5f), seconds: 2f);
+            Play(show, stage, new FigureSpeech("badger", "sad", 0.5f), seconds: 2f);
             Play(show, stage, default, seconds: 2f);
         });
     }
 
     private static Stage Build(params StageDirection[] directions)
     {
-        return directions.Aggregate(Stage.Empty, (stage, direction) => stage.After(direction, Files.Cast));
+        return directions.Aggregate(Stage.Empty, (stage, direction) => stage.After(direction, Files.Cast.ForScenes));
     }
 
-    private static void Play(StageShow show, Stage stage, in Speech speech, float seconds)
+    private static void Play(StageShow show, Stage stage, in FigureSpeech speech, float seconds)
     {
         for (int step = 0; step < seconds * StepsPerSecond; step++)
         {

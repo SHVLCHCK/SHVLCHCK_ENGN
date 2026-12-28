@@ -23,5 +23,7 @@ ScenerySheet scenery = ScenerySheet.Create();
 Parallel.ForEach(scenery.CreateImages(), picture => picture.Image.SavePng(Path.Combine(folder, picture.Name)));
 File.WriteAllText(Path.Combine(folder, ScenerySheet.TextName), scenery.CreateText());
 
-Console.WriteLine($"Saved all people, places and jars in {folder}");
+IconArt.Draw().SavePng(Path.Combine(folder, IconArt.PictureName));
+
+Console.WriteLine($"Saved all people, places, jars and the icon in {folder}");
 return 0;

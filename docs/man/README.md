@@ -130,7 +130,8 @@ Pick the part you want to try. The middle column shows how to build it. The last
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/Jukebox/docs/manual.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/Spadework/docs/manual.md#change-a-level) |
 | Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/DeepSett/docs/manual.md#change-what-somebody-says) |
-| Tell a story with voices | [Talk to people](AI-Guide.md#talk-to-people) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/WellSpoken/docs/manual.md#write-a-scene) |
+| Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/WellSpoken/docs/manual.md#write-a-scene) |
+| Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Well, Spoken](../../games/WellSpoken/docs/manual.md#look-at-the-people-and-places) |
 | Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/CallASpade/docs/manual.md#movement) |
 | Let the player drag things to places | [Drag things to places](AI-Guide.md#drag-things-to-places) | [Call a Spade](../../games/CallASpade/docs/manual.md#controls) |
 | Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/Roadworks/docs/manual.md#laps) |
@@ -241,6 +242,15 @@ A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and
 `Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or things in the squares of an inventory. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
 
 [Drag things to places](AI-Guide.md#drag-things-to-places) shows an inventory with five squares, and [Call a Spade](../../games/CallASpade/docs/manual.md) drags cards into holes on a 3D table.
+
+### Stories and large figures
+
+Two libraries help a game that tells a story. Neither needs the other, neither needs voices, and only games that name them in their project carry them:
+
+- **Scenes,** `Shvlchck.Scenes`: a story in data files. Between the lines, people come in, leave, look at each other and feel something, and your game can add things of its own that happen. Players can go back to the last choice, skip what they read before, let the story go on by itself and look at everything said. A test can try every way through a story and finds whatever leads nowhere.
+- **Large figures,** `Shvlchck.Figures`: people in large pixel art made of parts, who breathe, blink, turn to whoever speaks, show feelings, walk in and out and move their mouths. Data files say how a feeling looks. The pictures can be drawn in any way.
+
+[Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) shows both in a small game seen from above, and [Well, Spoken](../../games/WellSpoken/docs/manual.md) is a whole visual novel.
 
 ## Menus
 

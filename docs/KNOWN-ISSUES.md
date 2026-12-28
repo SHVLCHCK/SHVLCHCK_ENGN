@@ -27,6 +27,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Call a Spade](#call-a-spade) |
 | [Drag and drop](#drag-and-drop) |
 | [Well, Spoken](#well-spoken) |
+| [Scenes and large figures](#scenes-and-large-figures) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -201,11 +202,19 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Well, Spoken
 
-- [The visual novel](../games/WellSpoken/docs/manual.md) has no download yet.
+- [The visual novel](../games/WellSpoken/docs/manual.md) was read from start to end only by an automatic player. Whether its story, its people and its places please, a person has to say, and nothing of it was tried on a Mac.
 - Nobody has listened to it yet. Whether the words come at a good speed, and whether voices, music and sounds leave room for each other, a person has to judge. A gamepad was only tried in tests.
 - Hands are drawn simply, and the toes of the badger look like beads. The floor and the wall of the badger's den are hard to tell apart.
 - In a window that is much higher than it is wide, the room and the den have only one dark color above their pictures.
 - A list of saved stories names each by the title of its scene, without the time it was saved.
+
+## Scenes and large figures
+
+- [Scenes and large figures](man/AI-Guide.md#stories-with-scenes-and-large-figures) have been used in one game, [Well, Spoken](../games/WellSpoken/docs/manual.md), and in a small example seen from above.
+- A scene is told line by line. Two people cannot speak at once, a choice has at most three answers and no time limit, and a story is in one language.
+- The game cannot set a fact in the middle of a scene. Facts come from the scenes, from rules, or from before the story began.
+- The stage has five spots, and nobody walks from one to another.
+- A large figure is seen from the front, stands at the lower edge and cannot walk with legs. Its pictures have to be drawn in parts, and the engine has no program for that.
 
 ## Menus
 

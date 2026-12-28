@@ -1,20 +1,27 @@
 // 261228_code
-// 261227_documentation
+// 261228_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.WellSpoken.Files;
-using Shvlchck.Games.WellSpoken.Saving;
-using Shvlchck.Games.WellSpoken.Telling;
-using static Shvlchck.WellSpoken.Tests.TestStories;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.WellSpoken.Tests;
 
-/// <summary>Tests that a story is the same after saving, loading and going back, whatever way led there.</summary>
+/// <summary>Tests that the real story is the same after saving, loading and going back, whatever way led there.</summary>
 public sealed class StoryProgressTests
 {
     private static readonly Story RealStory = TestFiles.Game.Story;
 
     /// <summary>What the player answers by turns at the choices of the real story. Where a choice has fewer answers, it is the last one.</summary>
     public static TheoryData<int, int> Ways => new() { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 2, 2 } };
+
+    /// <summary>A text says which way leads to a mistake, so this fails with everything a writer needs.</summary>
+    [Fact]
+    public void EveryWayThroughTheStoryEndsAndEverythingInItCanBeRead()
+    {
+        StoryReport report = StoryExplorer.Explore(RealStory);
+
+        Assert.True(report.Mistakes.Count == 0, string.Join(Environment.NewLine, report.Mistakes));
+        Assert.Equal(["a-good-secret", "deep-water", "honey-for-water"], report.Endings.Order(StringComparer.Ordinal));
+    }
 
     [Theory]
     [MemberData(nameof(Ways))]
@@ -86,115 +93,11 @@ public sealed class StoryProgressTests
     }
 
     [Fact]
-    public void EverythingSaidSoFarHasTheChosenAnswersInIt()
-    {
-        StoryProgress story = StoryProgress.Begin(CreateTwoScenes("How are you?"));
-        Assert.Equal(["Hello."], story.ListSaid().Select(said => said.Text));
-
-        ReadToTheEnd(story, [1]);
-
-        Assert.Equal(["Hello.", "How are you?", "Bad", "Oh.", "Night."], story.ListSaid().Select(said => said.Text));
-        Assert.Null(story.ListSaid()[2].Line);
-        Assert.Equal("shaft", story.ListSaid()[^1].Place);
-    }
-
-    [Fact]
-    public void ANewSceneBeginsWithAnEmptyStage()
-    {
-        StoryProgress story = ReadToTheEnd(StoryProgress.Begin(CreateTwoScenes("How are you?")), [0]);
-
-        Assert.Equal("shaft", story.Stage.Place);
-        Assert.Empty(story.Stage.People);
-    }
-
-    [Fact]
-    public void LooksLastOnlyForOneLine()
-    {
-        Story story = Create(("scene", LastScene("end", ("hello", Say(
-            "end",
-            Line("smith", "Hm.", [.. Arrive, new StageDirection { Who = "smith", LookAt = "heroine" }]),
-            Line("smith", "Well."))))));
-        StoryProgress progress = StoryProgress.Begin(story);
-        Assert.Equal("heroine", progress.Stage.FindLook("smith"));
-
-        GoOn(progress, []);
-
-        Assert.Null(progress.Stage.FindLook("smith"));
-    }
-
-    [Fact]
-    public void AnOlderPositionInAPartThatBecameShorterContinuesAtItsLastLine()
-    {
-        StoryPosition old = new([new StoryVisit("first", "hello")], Line: 7);
-
-        StoryProgress story = StoryProgress.Continue(CreateTwoScenes("How are you?"), old);
-
-        Assert.Equal("How are you?", story.Line?.Says);
-    }
-
-    [Fact]
-    public void AnOlderPositionInAPartThatIsGoneContinuesAtTheLastPartThatStillExists()
-    {
-        StoryPosition old = new(
-            [new StoryVisit("first", "hello", Answer: 1), new StoryVisit("first", "removed"), new StoryVisit("removed", "also")], Line: 1);
-
-        StoryProgress story = StoryProgress.Continue(CreateTwoScenes("How are you?"), old);
-
-        Assert.Equal("How are you?", story.Line?.Says);
-        Assert.Equal(2, story.Conversation.Choices.Count);
-    }
-
-    [Fact]
-    public void AnOlderPositionWithAnAnswerThatIsGoneStillContinues()
-    {
-        StoryPosition old = new([new StoryVisit("first", "hello", Answer: 5), new StoryVisit("first", "bad")], Line: 0);
-
-        StoryProgress story = StoryProgress.Continue(CreateTwoScenes("How are you?"), old);
-
-        Assert.Equal("Oh.", story.Line?.Says);
-        Assert.Equal(["Hello.", "How are you?", "Oh."], story.ListSaid().Select(said => said.Text));
-        Assert.Equal("How are you?", story.GoBack().Line?.Says);
-    }
-
-    [Fact]
-    public void AnOlderPositionOfWhichNothingIsLeftBeginsAnew()
-    {
-        StoryPosition old = new([new StoryVisit("removed", "part")], Line: 3);
-
-        Assert.Equal("Hello.", StoryProgress.Continue(CreateTwoScenes("How are you?"), old).Line?.Says);
-    }
-
-    [Fact]
-    public void ARuleSetsItsFactAtOnceAndAlsoAfterLoading()
-    {
-        StoryRule[] rules =
-        [
-            new("second", ["first"], facts => facts.Contains("first")),
-            new("first", ["heard"], facts => facts.Contains("heard")),
-        ];
-        Story story = Create(rules, ("scene", LastScene("end", ("hello", Say("end", Line("smith", "Hm.", Arrive)) with { Sets = ["heard"] }))));
-        StoryProgress progress = StoryProgress.Begin(story);
-
-        Assert.Equal(["first", "heard", "second"], progress.Facts.Order());
-        Assert.Equal(progress.Facts.Order(), StoryProgress.Continue(story, progress.Position).Facts.Order());
-    }
-
-    [Fact]
-    public void ABookWithoutAStoryHasNone()
-    {
-        StoryBook book = new(PlayerFiles.InMemory());
-
-        Assert.False(book.HasStory);
-        Assert.Null(book.Newest);
-        Assert.Null(book.Load(0));
-    }
-
-    [Fact]
     public void AStoryBeginsWithTheJarOfTheOneBefore()
     {
         StoryProgress first = ReadToTheEnd(StoryProgress.Begin(RealStory), [1]);
         Assert.Equal("at-the-well", first.Position.Visits[0].Part);
-        IReadOnlyList<string> found = JarForLater.GetFoundFacts(first.Facts);
+        IReadOnlyList<string> found = RealStory.FindFactsForNextStory(first.Facts);
         Assert.Equal(["found-jar-price", "found-jar-slowly", "found-jar-water"], found);
 
         StoryProgress second = ReadToTheEnd(StoryProgress.Begin(RealStory, found), [0]);
@@ -204,7 +107,7 @@ public sealed class StoryProgressTests
         string[] heard = [.. second.ListSaid().Where(said => said.Line?.Who == "heroine in a jar").Select(said => said.Text)];
         Assert.Equal(3, spoken.Length);
         Assert.Equal(spoken, heard);
-        Assert.Equal(["found-jar-badgers", "found-jar-boots", "found-jar-together"], JarForLater.GetFoundFacts(second.Facts));
+        Assert.Equal(["found-jar-badgers", "found-jar-boots", "found-jar-together"], RealStory.FindFactsForNextStory(second.Facts));
     }
 
     [Fact]
@@ -217,26 +120,11 @@ public sealed class StoryProgressTests
         {
             StoryProgress continued = StoryProgress.Continue(RealStory, SaveAndLoad(story.Position));
             Assert.Equal(Describe(story), Describe(continued));
-            Assert.Equal(found, continued.Position.FoundFacts);
+            Assert.Equal(found, continued.Position.StartingFacts);
             GoOn(story, [0]);
         }
 
-        Assert.Equal(found, story.GoBack().Position.FoundFacts);
-    }
-
-    private static Story CreateTwoScenes(string question)
-    {
-        return Create(
-            ("first", Scene(
-                [To("second")],
-                ("hello", new ScenePart
-                {
-                    Lines = [Line("smith", "Hello.", Arrive), Line("smith", question)],
-                    Choices = [Answer("Good", "good"), Answer("Bad", "bad")],
-                }),
-                ("good", Say("end", Line("smith", "Ah."))),
-                ("bad", Say("end", Line("smith", "Oh."))))),
-            ("second", LastScene("end", ("night", Say("end", Line(null, "Night.", new StageDirection { ChangePlace = "shaft" }))))));
+        Assert.Equal(found, story.GoBack().Position.StartingFacts);
     }
 
     private static StoryPosition SaveAndLoad(StoryPosition position)
@@ -283,7 +171,7 @@ public sealed class StoryProgressTests
         return string.Join(
             '\n',
             [
-                $"{story.Scene.FileName} {story.Conversation.Place} {story.Ending}",
+                $"{story.Scene.Name} {story.Conversation.Place} {story.Ending}",
                 $"{story.StageBefore.Describe()} -> {story.Stage.Describe()}",
                 string.Join(' ', story.Facts.Order()),
                 string.Join('|', story.Conversation.Choices.Select(choice => choice.Text)),

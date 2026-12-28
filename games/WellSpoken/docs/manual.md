@@ -2,7 +2,23 @@
 
 A visual novel: you read a story, hear its people, and decide what the heroine says and does. Winter is over, the well of the village gives only mud, and there is something in its wall.
 
-The whole story is there, about half an hour for one time through, with its people, places and jars, its own song and its sounds. There is no download yet.
+One time through takes about half an hour. The game has people and places in large pixel art, voices, a song of its own and sounds. [The plan](../../../docs/dev/Engine-Design.md#the-visual-novel) says how it came to be.
+
+| CONTENTS | |
+|---|---|
+| Play it | [Start](#start-the-game) · [The story](#the-story) · [Controls](#controls) · [Reading](#reading) · [Opening a jar](#opening-a-jar) |
+| Around it | [Settings](#settings) · [Saving](#saving) · [Music and sounds](#music-and-sounds) |
+| Make it your own | [Write a scene](#write-a-scene) · [Change a place](#change-a-place) · [Look at the people and places](#look-at-the-people-and-places) · [Draw the pictures](#draw-the-pictures) |
+
+## Start the game
+
+**To play it on Windows,** download [`WellSpoken.zip`](../release/WellSpoken.zip), unpack it and start `Well, Spoken.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+
+**To work on it,** run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+
+```sh
+dotnet run --project games/WellSpoken/src
+```
 
 ## The story
 
@@ -68,14 +84,6 @@ When a newer version of the game has changed a scene, the story goes on at the l
 
 The song follows where the story is: the menus, the village, the well, the badger. While a jar speaks, it almost stops, and it stays low for a moment afterwards. It also gets quieter for every voice. A short tune is heard at a new chapter, at a broken seal, at the badger and at the water. Rain, fire, wind and dripping water go on quietly at the places that have them.
 
-## Start the game
-
-There is no download yet. Run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
-
-```sh
-dotnet run --project games/WellSpoken/src
-```
-
 ## Write a scene
 
 The story is in `src/data`, and changing it needs no code:
@@ -108,7 +116,7 @@ A line says who speaks, and what:
 }
 ```
 
-`before` lists what happens on the stage first. There are ten directions:
+`before` lists what happens on the stage first. There are ten directions. `open`, `seal` and `playStinger` belong to this game, and [the engine](../../../docs/man/AI-Guide.md#stories-with-scenes-and-large-figures) has the others:
 
 | Direction | What it does |
 |---|---|
@@ -125,9 +133,9 @@ A line says who speaks, and what:
 
 `feeling` changes the voice and the face, and `feels` only the face. Use `feels` for the badger and for everybody who listens. `voices/feelings.json` has the feelings of the voices: afraid, angry, happy, proud, sad, tired and whisper. `faces.json` has these and also amused, stern, surprised, thoughtful and touched. A line that is read with different people around can name feelings for all of them, and whoever is not there is left out.
 
-A scene begins with an empty stage, so its first line needs `changePlace`. After the lines, a part has `choices`, `goTo` or `ways`, as in [a conversation of the engine](../../../docs/man/AI-Guide.md#talk-to-people). A scene ends with `next`, which names the scenes that follow and the facts they need, or with `ending`, the name of an ending. Each ending needs a screen in `ended` of `menus.json`.
+A scene begins with an empty stage, so its first line needs `changePlace`. After the lines, a part has `choices`, `goTo` or `ways`, as in [a scene of the engine](../../../docs/man/AI-Guide.md#a-scene). A scene ends with `next`, which names the scenes that follow and the facts they need, or with `ending`, the name of an ending. Each ending needs a screen in `ended` of `menus.json`.
 
-Two facts are not set by any scene: `the-village-knows` and `the-badger-knows`. The rules for them are in `src/Telling/StoryRule.cs`, because they depend on several things at once. A choice that sets a fact beginning with `my-jar-` is a sentence in the jar for the next story, which then starts with the same fact beginning with `found-jar-`.
+Two facts are not set by any scene: `the-village-knows` and `the-badger-knows`. The rules for them are in `src/Telling/StoryRules.cs`, because they depend on several things at once. A choice that sets a fact beginning with `my-jar-` is a sentence in the jar for the next story, which then starts with the same fact beginning with `found-jar-`.
 
 Run these after every change. The first one finds wrong values, unknown voices and words whose sound is only guessed. The second one reads the story in every way that a player could. It reports lines, choices and endings that nobody can reach, ways that never end, people who speak or feel something without being there, and jars that are opened twice:
 
@@ -171,7 +179,7 @@ So you can leave the game open, change a number in `faces.json`, `movement.json`
 
 ## Draw the pictures
 
-`art` draws everything with code. `art/People` has a file for each person, `art/Places` one for each place, and `art/Jars` has the jars. Run this after a change, from the folder of the repository:
+`art` draws everything with code, also the icon. `art/People` has a file for each person, `art/Places` one for each place, and `art/Jars` has the jars. Run this after a change, from the folder of the repository:
 
 ```sh
 dotnet run --project games/WellSpoken/art -- games/WellSpoken/src/data

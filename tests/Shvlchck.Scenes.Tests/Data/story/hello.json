@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../schemas/scene.schema.json",
+  "formatVersion": 1,
+  "title": "Hello",
+  "beginnings": [{ "goTo": "hello" }],
+  "parts": {
+    "hello": {
+      "lines": [
+        {
+          "before": [
+            { "changePlace": "well" },
+            { "enter": "heroine" },
+            { "enter": "smith", "at": "farRight" },
+            { "who": "heroine", "lookAt": "smith" },
+            { "playSound": "knock" }
+          ],
+          "who": "smith",
+          "feeling": "proud",
+          "says": "It is a good bucket."
+        },
+        { "before": [{ "who": "smith", "feels": "sad" }], "who": "heroine", "voice": "whispering heroine", "says": "It has a hole." }
+      ],
+      "choices": [
+        { "text": "Take it", "goTo": "take" },
+        { "text": "Leave it", "goTo": "end" }
+      ]
+    },
+    "take": {
+      "sets": ["has-bucket"],
+      "lines": [{ "who": "heroine", "says": "I will take it." }],
+      "goTo": "end"
+    }
+  },
+  "next": [{ "scene": "story/night.json" }]
+}

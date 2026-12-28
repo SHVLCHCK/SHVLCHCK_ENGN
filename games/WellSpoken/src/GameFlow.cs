@@ -3,6 +3,7 @@
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Saving;
 using Shvlchck.Menus;
+using Shvlchck.Scenes;
 using Shvlchck.Voices;
 
 namespace Shvlchck.Games.WellSpoken;
@@ -452,7 +453,7 @@ internal sealed class GameFlow
 
     private IEnumerable<MenuItem<MenuAction>> ListSlots()
     {
-        return Enumerable.Range(0, StoryBook.Count)
+        return Enumerable.Range(0, book.Count)
             .Select(slot => Line($"{slot + 1}.  {book.GetTitle(slot) ?? menus.Chapters.Empty}", MenuAction.Slot));
     }
 

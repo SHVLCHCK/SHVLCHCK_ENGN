@@ -1,8 +1,7 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
-using Shvlchck.Games.WellSpoken.Telling;
 
 namespace Shvlchck.Games.WellSpoken.Saving;
 
@@ -16,10 +15,10 @@ internal sealed class LastJar(SafePlayerFiles files)
     public IReadOnlyList<string> Facts { get; private set; } = files.Read(LastJarFile.FileName, LastJarFile.Format)?.Facts ?? [];
 
     /// <summary>Keeps the jar of a story that has ended, in place of the one before.</summary>
-    /// <param name="facts">All facts of the story.</param>
-    public void Keep(IEnumerable<string> facts)
+    /// <param name="found">The facts that the next story starts with.</param>
+    public void Keep(IReadOnlyList<string> found)
     {
-        Facts = JarForLater.GetFoundFacts(facts);
+        Facts = found;
         files.Write(LastJarFile.FileName, new LastJarFile { Facts = Facts }, LastJarFile.Format);
     }
 }

@@ -2,6 +2,7 @@
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Games.WellSpoken.Files;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.WellSpoken.Showing;
 
@@ -14,22 +15,22 @@ internal sealed class ShownJar
     public ShownJar(JarsFile file, int stepsPerSecond, bool isOpen)
     {
         this.file = file;
-        WaxAway = new ShownValue(file.Opening.SecondsBehind, stepsPerSecond);
-        Glow = new ShownValue(file.VoiceLight.SecondsBehind, stepsPerSecond);
-        Apart = new ShownValue(file.Breaking.SecondsBehind, stepsPerSecond);
+        WaxAway = new BlendedValue(file.Opening.SecondsBehind, stepsPerSecond);
+        Glow = new BlendedValue(file.VoiceLight.SecondsBehind, stepsPerSecond);
+        Apart = new BlendedValue(file.Breaking.SecondsBehind, stepsPerSecond);
         stepsOfHalvesLeft = (int)(file.Breaking.SecondsOfHalves * stepsPerSecond);
         IsOpen = isOpen;
         WaxAway.JumpTo(isOpen ? 1f : 0f);
     }
 
     /// <summary>Where the wax is, from 0 for on the jar to 1 for gone.</summary>
-    public ShownValue WaxAway { get; }
+    public BlendedValue WaxAway { get; }
 
     /// <summary>How bright the opening is, from 0 for dark to 1. It follows the voice.</summary>
-    public ShownValue Glow { get; }
+    public BlendedValue Glow { get; }
 
     /// <summary>How far the halves are apart, from 0 to 1.</summary>
-    public ShownValue Apart { get; }
+    public BlendedValue Apart { get; }
 
     /// <summary>How far the player has pulled the wax to somewhere else, in pixels.</summary>
     public Vector2 WaxShift { get; private set; }

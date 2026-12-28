@@ -114,6 +114,8 @@ src/
   Shvlchck.Travel/      going from one area to another, only for games that ask for it
   Shvlchck.SavedGames/  saved games in slots, only for games that ask for them
   Shvlchck.Conversations/  conversations from data files, only for games that ask for them
+  Shvlchck.Scenes/      stories in scenes with stage directions, only for games that ask for them
+  Shvlchck.Figures/     large people made of parts, with feelings, only for games that ask for them
   Shvlchck.Cars/        cars with wheels, springs and gears, only for games that ask for them
   Shvlchck.ChaseCameras/  a camera behind a car, only for games that ask for it
   Shvlchck.Roads/       roads and land from a few points, only for games that ask for them
@@ -140,7 +142,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. A game with [a folder of its own](#what-step-38b-settled) has the same `src/`, `docs/` and `release/`, and its tests in `tests/`. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. `Dragging`, [from the card game](#what-step-70-settled), depends only on `Core`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. The same is true for [`Voices`](#what-step-71-settled). A library is split only when a game would really want one half without the other.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. `Dragging`, [from the card game](#what-step-70-settled), depends only on `Core`. Of the two [from the visual novel](#what-step-77-settled), `Scenes` depends on `Core`, `Graphics`, `Menus`, `Conversations` and `SavedGames`, and `Figures` on `Core` and `Graphics`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. The same is true for [`Voices`](#what-step-71-settled). A library is split only when a game would really want one half without the other.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -3935,7 +3937,7 @@ Step 70 moved the reusable parts of Call a Spade out of the game on 2026-12-27, 
 
 ## The visual novel
 
-The ninth game, planned on 2026-12-27. It comes right after Call a Spade, and steps 71 to 77 build it. The voices are done, with [a small program](../../games/Voices/docs/manual.md) in which the cast speaks. The [whole story](#what-step-73-settled) can be played with plain figures. The people, the places, the menus and the song are still to come.
+The ninth game, planned on 2026-12-27. It came right after Call a Spade, and steps 71 to 77 built it. It is finished, and [its shared parts](#what-step-77-settled) are in the engine. The voices also have [a small program](../../games/Voices/docs/manual.md) in which the cast speaks.
 
 ### Before step 71
 
@@ -4103,15 +4105,15 @@ csb has samples and a list of what would help the editor most. Both are in the p
 | Voices: murmuring and speaking, from the editor's file, with word times, mouth openness, feelings and more words | Step 71 | At once, as a library that only games with voices carry |
 | Sounds that are made while the game runs, can be stopped early, and tell how far they are | Step 71 | At once, as they belong to the mixer |
 | An echo for one sound, and music that gets quieter for voices | Step 71 | At once |
-| Large figures with layers, feelings, blinking and mouths | Steps 72 and 74, in the game | Step 77 |
-| Scenes with stage directions | Step 72, in the game | Step 77 |
-| Reading on by itself, skipping what was read, looking back | Step 72, in the game | Step 77 |
-| Trying every way through a story, for tests | Step 72 | Step 77 |
+| Large figures with layers, feelings, blinking and mouths | Steps 72 and 74, in the game | Done in step 77, as `Shvlchck.Figures` |
+| Scenes with stage directions | Step 72, in the game | Done in step 77, as `Shvlchck.Scenes` |
+| Reading on by itself, skipping what was read, looking back | Step 72, in the game | Done in step 77, in the same library |
+| Trying every way through a story, for tests | Step 72 | Done in step 77, in the same library |
 | The story, the jars, the endings | In the game | Stays |
 
-**By agreeing to this plan, csb agrees that later games will use the parts marked "Step 77".**
+**By agreeing to this plan, csb agreed that later games will use the parts marked "Done in step 77".**
 
-**Deep Sett, Turned Earth and Call a Spade could get murmuring voices afterward** with little work. That would suit the time for polishing. It is not in these steps.
+**Deep Sett, Turned Earth and Call a Spade could get murmuring voices afterward** with little work. That would suit the time for polishing. It is not in these steps, and [What step 77 settled](#what-step-77-settled) says what it would take.
 
 ### The music for the visual novel
 
@@ -4408,6 +4410,61 @@ Step 76 added menus, sounds and music on 2026-12-28, as version 26.12.7.5. **csb
 - **Voices lower the music** by three amounts: most for a jar, less for words, least for murmuring. A place's quiet sound is half as loud while somebody speaks.
 
 **What only a person can judge:** whether voices, music and sounds leave room for each other. The numbers are in `sounds.json`.
+
+### What step 77 settled
+
+Step 77 moved the reusable parts of Well, Spoken out of the game on 2026-12-28, and released it, as version 26.12.7.6. [Stories with scenes and large figures](../man/AI-Guide.md#stories-with-scenes-and-large-figures) in the guide shows them with a small example, and [a specialist file](../../.github/agents/SHVLCHCK-Scenes.agent.md) has the rules for changing them.
+
+**Where they went**
+
+| Part | Place | Depends on |
+|---|---|---|
+| Scenes with directions, the reader with going on by itself, skipping, going back and looking back, saving a way through a story, chapters, and trying every way | `Shvlchck.Scenes`, a new library | `Conversations`, `Core`, `Graphics`, `Menus`, `SavedGames` |
+| Large people made of parts, with feelings, blinking, turning, walking in and out, and mouths | `Shvlchck.Figures`, a new library | `Core`, `Graphics` |
+| `BlendedValue`, a `SmoothedValue` that also keeps the value of the step before | `Shvlchck.Graphics` | Like the rest of it |
+
+- **Two libraries,** because a game seen from above may want scenes without large people, and a game with a talking shopkeeper large people without scenes. Neither needs the other, and neither needs voices. A game connects them in a few lines.
+- **Not in `Shvlchck.Conversations`.** The question was looked at again. The reasons of [step 72](#what-step-72-settled) still hold: a game with small talk would get fields that do nothing for it, and carry saving, a stage and an explorer that it never uses. A scene still becomes a conversation of the engine, so parts, choices, facts and the check for dead ends exist only once.
+- **A game adds directions of its own** with a record that inherits `StageDirection`. What the story remembers of one is a mark on somebody, such as "open" on a jar. So the engine knows no jars, and going back, saving and trying every way work for these directions too.
+- **Voices, sounds and tasks come in through two small interfaces.** `ILineSpeaker` says a line, and `IDirectionHandler` does what a direction asks for, also something that the player has to do by hand.
+- **The painted places stayed in the game.** The second example did not need them: it has a map of its own behind the people. They also know the light, weather and layers of just this game. A second game with painted places can show what both have in common.
+- **Also in the game:** the story, jars, endings, menus, preferences, the first start, `MusicDirector`, and the directions `open`, `seal` and `playStinger`.
+
+**What changed for other games to use them**
+
+- **The mistakes of a story come all at once,** with the code `SHV15001`, and `Story.Load` reads and checks everything in one call. The two rules of the endings are given to it and are not found by it.
+- **A figure's file says how high its head is** (`headHeight`), which was a fixed number, and leaves out every value for which it has no pictures.
+- **A figure can be drawn on the screen,** over a world of another scale, and not only in a world where one unit is one pixel.
+- **`StoryExplorer` and `StoryWays`** can start with several sets of facts, such as a player who has the bucket already.
+
+**A second example, without voices and without an art program:** `MarketGame` in `tests/Shvlchck.Samples.Tests/Guide` is seen from above. A girl walks to a smith, and a scene begins with both as large figures. A bucket changes hands with a direction of the game's own. A little more than a hundred lines of code draw the figures, with four parts and four values.
+
+**What these parts cannot do**
+
+- One person speaks at a time. A choice has at most three answers and no time limit. A story is in one language, and no word has another color.
+- The game cannot set a fact in the middle of a scene. Facts come from the scenes, from a `StoryRule`, or from before the story began.
+- The stage has five spots, and nobody walks from one to another.
+- A figure is seen from the front and stands at the lower edge. It has no legs that walk, and there is no program in the engine that draws its parts.
+
+**Proof that nothing changed**
+
+- Every one of the 20,736 ways through the story has the same ending, words, minutes and choices as before. With each of the 27 last jars that a story can begin with, every 700th way was compared too.
+- Three whole stories, one for each ending, were played step by step without a window. All of their about 109,000 lines about movement, people, jars, sounds, tunes and the end are the same, and so are 29 pictures.
+- The recorded runs of Marble Run, Spadework, Deep Sett and Roadworks are the same in every digit. The pictures that the tests of all games compare still fit. Nothing that these games use was changed.
+
+**Murmuring for the older games.** This was only looked at, and nothing was changed. One small step for each game would do, with Sonnet:
+
+| Game | What is there | What it would take |
+|---|---|---|
+| Deep Sett | `DeepSettGame` has one conversation box and a short sound for new words, with a pitch for each villager. The baker, the beekeeper, the child, grandmother and the smith have the same names as the voices | A `SpeechPlayer` in place of that sound. The honeyguide keeps its chirp, because it has no voice |
+| Turned Earth | `TurnedEarthGame.Story` has one box for all conversations, with the same five names and a sound for new words | The same. Its mouths do not move, because the villagers are small |
+| Call a Spade | `CallASpadeGame.Story` has one box and a sound for new words, and all five opponents have a voice, also the badger. `GuestChatter` says the short lines during a game | The same, and for the short lines too. The faces have no pictures for speaking, so mouths would stay still |
+
+For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from `games/WellSpoken` and set every voice to murmur, begin a line when `LinesBegun` changes, give `CharactersBegun` to `ConversationBox.Step`, stop the voice when a line is finished early, and add a line for the volume of the voices to the settings. The words would then follow the voice, so conversations would take longer. The recorded runs and tests that count steps in conversations would change, and each game needs a new download.
+
+**The download:** `Well, Spoken.exe` has 21.3 MB, and its zip 10.2 MB. The exported game was opened from an empty folder for five seconds, without sound. It showed the screen of its first start and its icon, closed when asked and left no files behind. The licenses are inside. The icon, a jar with a speech bubble, is pixel art from the game's own art program. There is no picture of a cartridge yet, because csb makes those.
+
+**What only csb can say** is whether the story, the people and the places please, whether the voices come at a good speed, and whether voices, music and sounds leave room for each other. On a Mac or with a gamepad nobody has tried anything.
 
 ***
 
@@ -4860,7 +4917,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [74. Bring the people to life](#step-74-bring-the-people-to-life) | Next | Seven large, moving people with feelings and mouths | Opus 5.6 | high | godot |
 | [75. Paint the places and open the jars](#step-75-paint-the-places-and-open-the-jars) | Waiting | The finished look | Opus 5.6 | medium | |
 | [76. Add menus, sounds and music](#step-76-add-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
-| [77. Move shared code into the engine and release](#step-77-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that tells a story | Opus 5.6 | high | |
+| [77. Move shared code into the engine and release](#step-77-move-shared-code-into-the-engine-and-release) | Done | A download, and parts for any game that tells a story | Opus 5.6 | high | |
 | [78. Open the three rooms](#step-78-open-the-three-rooms) | Waiting | The program, with every effect the engine already has | Opus 5.6 | high | |
 | [79. Let light be brighter than white](#step-79-let-light-be-brighter-than-white) | Waiting | Sun glare, glowing metal and background blur | Opus 5.6 | high | WickedEngine, three.js |
 | [80. Fill the lake](#step-80-fill-the-lake) | Waiting | A lake that mirrors its shore. csb judges it | Opus 5.6 | high | WickedEngine, three.js |
@@ -6759,6 +6816,8 @@ Done when csb can start, play, quit, continue and finish on Windows. In your rep
 
 **Model:** `claude-opus-5-6`, because public names stay for every later game, and people on a stage should fit games that are nothing like this one · **Effort:** high, because it touches the engine, the game and the guide at once
 
+**Result:** done on 2026-12-28 as version 26.12.7.6. [Well, Spoken](../../games/WellSpoken/docs/manual.md) is a download for Windows, and scenes and large figures are in the engine. [What step 77 settled](#what-step-77-settled) has the decisions. Nobody has heard the game, and no gamepad or Mac was tried.
+
 ```text
 Do step 77 of the SHVLCHCK game engine: move what other games can use into the engine, and release the visual novel.
 
@@ -6787,13 +6846,13 @@ Done when the exported game runs on Windows from an empty folder and all tests p
 ```text
 Do step 78 of the SHVLCHCK game engine: start Demo Scenes, a program with three rooms that shows the engine's effects.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "2D lighting and screen effects", "What step 60b settled", "What step 60c settled", "What step 71 settled", "Menus" and "Rules for every step". First compare the plan with what the engine can do now, and correct the plan where something turned out differently.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "Demo Scenes", "2D lighting and screen effects", "What step 60b settled", "What step 60c settled", "What step 71 settled", "What step 77 settled", "Menus" and "Rules for every step". First compare the plan with what the engine can do now, and correct the plan where something turned out differently.
 
 Create games/DemoScenes with the "new" command. The player chooses the 2D, 3D or sound room, then a scene from a scrolling list, then one of its recipes, and sees or hears it at once. Each scene has four to eight sliders for its most important numbers, and a second page with every other number and color of the recipe. A key turns the effect off and on, F5 reads all files again, and a small display shows how long the processor needs for a picture. Show the time of the graphics card only if the graphics library can tell it, and otherwise say what is shown instead. In the 3D room the camera can be turned and moved closer. All of it works with mouse, keyboard and gamepad. Add sliders for the mouse to Shvlchck.Menus if they are missing.
 
 Decide the format of a recipe: one JSON file that names its effect, a name, one sentence and its numbers. The engine has a schema and a type for each effect, so that the check command finds mistakes in every game. Recipes live in data/recipes/<effect>. A game copies a file and loads it by name, and never depends on Demo Scenes. csb wants to tweak every effect together with Claude, so make that a pleasure: every change shows at once, undo goes back one change, one key jumps between the saved recipe and the current values, and another goes back to the saved one. Saving changes the recipe or makes a new one with a name. When the program runs from the repository, it writes into data/recipes, keeps the order and layout of the file so that Git shows only what changed, and never writes a file that the check would refuse. In an exported game it writes into the player's folder. It says where. The design document gets the format and the reasons.
 
-Fill the rooms with what is already there: lamps, glow, moods, dark corners, flashes, shaking, particles, scrolling backgrounds, light and shadows, sky and haze, an echo, and music that gets quieter for a voice. Take the three moods of Turned Earth as recipes. Copy art from finished games into this game where it helps, and do not change those games. The switch for calm effects works here, and a scene that flashes says so before it starts.
+Fill the rooms with what is already there: lamps, glow, moods, dark corners, flashes, shaking, particles, scrolling backgrounds, light and shadows, sky and haze, an echo, and music that gets quieter for a voice. Scenes and large figures from step 77 are parts for stories and not effects, so they stay out. A value that follows a slider softly can be a BlendedValue, which exists since then. Take the three moods of Turned Earth as recipes. Copy art from finished games into this game where it helps, and do not change those games. The switch for calm effects works here, and a scene that flashes says so before it starts.
 
 Tests load every recipe and draw or play it once without a window, move every number to both ends, and check that a saved recipe gives the same picture as the sliders did, and that saving without a change leaves the file the same byte for byte. No other game changes.
 

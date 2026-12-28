@@ -24,8 +24,8 @@ internal sealed class PlaceShow
     private readonly ShownAir[] air;
     private readonly RandomNumbers random = new(77);
     private readonly ViewShake shake = new();
-    private readonly ShownValue lightShare;
-    private readonly ShownValue hush;
+    private readonly BlendedValue lightShare;
+    private readonly BlendedValue hush;
     private readonly ParticleMaker bursts = new(new ParticleCloud(400, ParticleView.Flat), seed: 7);
     private ShownLight lightBefore;
     private ShownLight light;
@@ -35,10 +35,10 @@ internal sealed class PlaceShow
     {
         this.files = files;
         this.stepsPerSecond = stepsPerSecond;
-        lightShare = new ShownValue(files.Stage.SecondsOfLightChange, stepsPerSecond);
-        hush = new ShownValue(files.Jars.VoiceLight.SecondsOfPlaceLight, stepsPerSecond);
-        Up = new ShownValue(files.Stage.SecondsOfViewTravel, stepsPerSecond);
-        Sway = new ShownValue(files.Stage.SecondsOfViewSway, stepsPerSecond);
+        lightShare = new BlendedValue(files.Stage.SecondsOfLightChange, stepsPerSecond);
+        hush = new BlendedValue(files.Jars.VoiceLight.SecondsOfPlaceLight, stepsPerSecond);
+        Up = new BlendedValue(files.Stage.SecondsOfViewTravel, stepsPerSecond);
+        Sway = new BlendedValue(files.Stage.SecondsOfViewSway, stepsPerSecond);
         air = [.. files.Places.Air.Select((stream, index) => new ShownAir(stream.Key, stream.Value, seed: index + 1))];
     }
 
@@ -48,10 +48,10 @@ internal sealed class PlaceShow
     public StoryPlace? Place { get; private set; }
 
     /// <summary>How high the lower edge of the view is, in pixels of the nearest layer.</summary>
-    public ShownValue Up { get; }
+    public BlendedValue Up { get; }
 
     /// <summary>How far the view is from the middle, in pixels. It goes a little toward whoever speaks.</summary>
-    public ShownValue Sway { get; }
+    public BlendedValue Sway { get; }
 
     /// <summary>The things that can be seen, also those that fade away.</summary>
     public IReadOnlyList<ShownThing> Things => things;

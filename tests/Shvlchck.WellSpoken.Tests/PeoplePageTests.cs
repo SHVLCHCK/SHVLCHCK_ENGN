@@ -2,6 +2,7 @@
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
+using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken;
 using Shvlchck.Games.WellSpoken.Development;
 using Shvlchck.Games.WellSpoken.Files;
@@ -62,7 +63,7 @@ public sealed class PeoplePageTests
         for (int step = 0; step < 200; step++)
         {
             game.Play("wait 1 step");
-            mouths.Add(page.Show.Find(page.Person)!.Person!.Pictures.GetStep(FigureValue.MouthOpen));
+            mouths.Add(page.Show.Find(page.Person)!.Movement!.GetPicture(FigureValue.MouthOpen));
         }
 
         Assert.InRange(mouths.Count, 4, 100);

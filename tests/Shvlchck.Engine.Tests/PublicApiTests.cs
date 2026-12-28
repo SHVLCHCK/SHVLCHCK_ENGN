@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261226_documentation
 using System.Reflection;
 using Shvlchck.Animation;
@@ -8,6 +8,7 @@ using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Dragging;
+using Shvlchck.Figures;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
 using Shvlchck.Menus;
@@ -16,6 +17,7 @@ using Shvlchck.Particles;
 using Shvlchck.Physics;
 using Shvlchck.Roads;
 using Shvlchck.SavedGames;
+using Shvlchck.Scenes;
 using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 using Shvlchck.Travel;
@@ -49,8 +51,10 @@ public sealed class PublicApiTests
     private static readonly Assembly ParticlesLibrary = typeof(ParticleCloud).Assembly;
     private static readonly Assembly RoadsLibrary = typeof(RoadBuilder).Assembly;
     private static readonly Assembly DraggingLibrary = typeof(DragSettings).Assembly;
+    private static readonly Assembly FiguresLibrary = typeof(FigurePicture).Assembly;
     private static readonly Assembly GridsLibrary = typeof(GridWays).Assembly;
     private static readonly Assembly TurnPlanningLibrary = typeof(TurnPlannerSettings).Assembly;
+    private static readonly Assembly ScenesLibrary = typeof(SceneReader).Assembly;
     private static readonly Assembly VoicesLibrary = typeof(VoiceBank).Assembly;
 
     [Fact]
@@ -67,7 +71,7 @@ public sealed class PublicApiTests
             CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
-            VoicesLibrary,
+            VoicesLibrary, ScenesLibrary, FiguresLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -108,6 +112,12 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TurnPlanningLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(DraggingLibrary));
         Assert.Equal(["Shvlchck.Audio", "Shvlchck.Core"], GetEngineReferences(VoicesLibrary));
+
+        // Scenes work without voices, music and figures, and figures work without scenes.
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(FiguresLibrary));
+        Assert.Equal(
+            ["Shvlchck.Conversations", "Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Menus", "Shvlchck.SavedGames"],
+            GetEngineReferences(ScenesLibrary));
     }
 
     private static IEnumerable<string> GetEngineReferences(Assembly library)

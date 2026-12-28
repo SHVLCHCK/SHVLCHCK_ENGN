@@ -1,9 +1,10 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Menus;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Reading;
 
@@ -19,7 +20,7 @@ internal sealed class ReadingButtonRow(ReadingFile file)
     }
 
     /// <summary>Finds what the button below the mouse does, or null when there is none.</summary>
-    public ReadingCommand? Find(Vector2? pointer, ScreenSize screen)
+    public SceneCommand? Find(Vector2? pointer, ScreenSize screen)
     {
         if (pointer is not Vector2 pixel)
         {

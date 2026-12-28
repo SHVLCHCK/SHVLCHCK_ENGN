@@ -65,7 +65,7 @@ internal sealed class FigureSheet
     {
         StringBuilder text = new();
         text.Append("{\n");
-        text.Append("  \"$schema\": \"../../schemas/figure.schema.json\",\n");
+        text.Append("  \"$schema\": \"../../../../../schemas/figure.schema.json\",\n");
         text.Append("  \"formatVersion\": 1,\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"picture\": \"{PictureName}\",\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"hipsY\": {person.HipsY},\n");

@@ -1,8 +1,10 @@
 // 261228_code
 // 261228_documentation
 using Shvlchck.Core;
+using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken.Telling;
 using Shvlchck.Graphics;
+using Shvlchck.Scenes;
 using Shvlchck.Voices;
 
 namespace Shvlchck.Games.WellSpoken.Files;
@@ -27,7 +29,7 @@ internal sealed record GameFiles(
     CastFile Cast,
     IReadOnlyDictionary<string, FigureFile> Figures,
     FacesFile Faces,
-    MovementFile Movement,
+    FigureMovementFile Movement,
     SceneryFile Scenery,
     PlacesFile Places,
     JarsFile Jars,
@@ -38,9 +40,16 @@ internal sealed record GameFiles(
     VoiceBank Bank,
     FeelingsFile Feelings)
 {
+    private const string StoryName = "story.json";
+    private const string FacesName = "faces.json";
+    private const string MovementName = "movement.json";
     private const string VoicesName = "voices/voices.json";
     private const string WordsName = "voices/words.json";
     private const string FeelingsName = "voices/feelings.json";
+
+    /// <summary>The format of the scenes, which have directions of this game.</summary>
+    public static DataFormat<SceneFile<WellSpokenDirection>> SceneFormat { get; } =
+        Shvlchck.Scenes.SceneFormat.Create(WellSpokenJson.Default.SceneFile);
 
     /// <summary>Reads all files, and reports what is wrong in them before the player could get there.</summary>
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
@@ -49,24 +58,42 @@ internal sealed record GameFiles(
         CastFile cast = data.Read(CastFile.FileName, CastFile.Format);
         ReadingFile reading = data.Read(ReadingFile.FileName, ReadingFile.Format);
 
+        FacesFile faces = data.Read(FacesName, FacesFile.Format);
+        PlacesFile places = data.Read(PlacesFile.FileName, PlacesFile.Format);
+        SoundsFile sounds = data.Read(SoundsFile.FileName, SoundsFile.Format);
+        VoiceBank bank = VoiceBank.Load(data, VoicesName, WordsName);
+        FeelingsFile feelings = data.Read(FeelingsName, FeelingsFile.Format);
+
+        StorySettings settings = new()
+        {
+            Cast = cast.ForScenes,
+            Looks = [new SceneLook(reading.Box, reading.SaidPage), new SceneLook(reading.LargeBox, reading.LargeSaidPage, "large words")],
+            Rules = StoryRules.All,
+            FindFactForNextStory = JarForLater.FindFoundFact,
+            Places = [.. places.Places.Keys],
+            Sounds = [.. sounds.Sounds.Keys],
+            Voices = bank.VoiceNames,
+            Feelings = [.. feelings.Feelings.Keys],
+            Faces = [.. faces.Feelings.Keys],
+        };
         GameFiles files = new(
-            Story.Read(data, cast, [reading.Box, reading.LargeBox], StoryRule.All),
+            Story.Load(data, StoryName, settings, SceneFormat),
             cast,
             ReadFigures(data, cast),
-            data.Read(FacesFile.FileName, FacesFile.Format),
-            data.Read(MovementFile.FileName, MovementFile.Format),
+            faces,
+            data.Read(MovementName, FigureMovementFile.Format),
             data.Read(SceneryFile.FileName, SceneryFile.Format),
-            data.Read(PlacesFile.FileName, PlacesFile.Format),
+            places,
             data.Read(JarsFile.FileName, JarsFile.Format),
             data.Read(StageFile.FileName, StageFile.Format),
             reading,
-            data.Read(SoundsFile.FileName, SoundsFile.Format),
+            sounds,
             data.Read(MenusFile.FileName, MenusFile.Format),
-            VoiceBank.Load(data, VoicesName, WordsName),
-            data.Read(FeelingsName, FeelingsFile.Format));
+            bank,
+            feelings);
 
         // This font only measures, and does not need the graphics card.
-        StoryCheck check = new(data, files, Font.Load(data, reading.Box.Font, graphics: null));
+        GameFilesCheck check = new(data, files, Font.Load(data, reading.Box.Font, graphics: null));
 
         foreach (IGrouping<string, string> mistakes in check.FindMistakes().GroupBy(mistake => mistake.File, mistake => mistake.Text))
         {
@@ -84,9 +111,7 @@ internal sealed record GameFiles(
         {
             if (member.Person?.Figure is string fileName)
             {
-                FigureFile figure = data.Read(fileName, FigureFile.Format);
-                string[] mistakes = [.. FigureCheck.FindMistakes(figure)];
-                figures.Add(name, mistakes.Length == 0 ? figure : throw DataMistake.In(fileName, mistakes));
+                figures.Add(name, FigureFile.Load(data, fileName));
             }
         }
 

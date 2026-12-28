@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "scene",
-  "description": "A scene of the story.",
+  "description": "A scene of a story.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -78,56 +78,12 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "enter": {
-                        "description": "Who comes in, by the name in cast.json.",
-                        "type": "string"
-                      },
-                      "at": {
-                        "description": "Where somebody who comes in stands. Only with 'enter'. Without it, they stand where cast.json says.",
-                        "enum": [
-                          "farLeft",
-                          "left",
-                          "middle",
-                          "right",
-                          "farRight"
-                        ]
-                      },
-                      "leave": {
-                        "description": "Who goes away.",
-                        "type": "string"
-                      },
-                      "who": {
-                        "description": "Who looks at somebody or feels something. Only with 'lookAt' or 'feels', and needed there.",
-                        "type": "string"
-                      },
-                      "lookAt": {
-                        "description": "At whom they look, until the next line begins. Without a direction, everybody looks at whoever speaks.",
-                        "type": "string"
-                      },
-                      "feels": {
-                        "description": "What their face shows, by the name in faces.json, until the next line begins and a moment longer. The voice stays as it is. The feeling of a line shows on the face of who speaks without a direction.",
-                        "type": "string"
-                      },
-                      "changePlace": {
-                        "description": "The place that is seen from now on, by the name in places.json. Everybody who is there comes along.",
-                        "type": "string"
-                      },
                       "open": {
                         "description": "The jar that is opened now, by the name in cast.json. The player pulls its wax off, or holds the button for reading. A jar that opens by itself in cast.json needs nobody. An open jar breaks when it leaves.",
                         "type": "string"
                       },
                       "seal": {
                         "description": "The open jar that is closed again, by the name in cast.json.",
-                        "type": "string"
-                      },
-                      "wait": {
-                        "description": "How long nothing else happens, in seconds. The button ends it.",
-                        "type": "number",
-                        "minimum": 0.05,
-                        "maximum": 10
-                      },
-                      "playSound": {
-                        "description": "The sound that is heard, by the name in sounds.json.",
                         "type": "string"
                       },
                       "playStinger": {
@@ -149,6 +105,50 @@
                           "failure",
                           "reinforcements"
                         ]
+                      },
+                      "enter": {
+                        "description": "Who comes in, by the name in the cast.",
+                        "type": "string"
+                      },
+                      "at": {
+                        "description": "Where somebody who comes in stands. Only with 'enter'. Without it, they stand where the cast says.",
+                        "enum": [
+                          "farLeft",
+                          "left",
+                          "middle",
+                          "right",
+                          "farRight"
+                        ]
+                      },
+                      "leave": {
+                        "description": "Who goes away.",
+                        "type": "string"
+                      },
+                      "who": {
+                        "description": "Who looks at somebody or feels something. Only with 'lookAt' or 'feels', and needed there.",
+                        "type": "string"
+                      },
+                      "lookAt": {
+                        "description": "At whom they look, until the next line begins. Without a direction, everybody looks at whoever speaks.",
+                        "type": "string"
+                      },
+                      "feels": {
+                        "description": "What their face shows, by the name of the face, until the next line begins and a moment longer. The voice stays as it is. The feeling of a line shows on the face of who speaks without a direction.",
+                        "type": "string"
+                      },
+                      "changePlace": {
+                        "description": "The place that is seen from now on, by its name. Everybody who is there comes along.",
+                        "type": "string"
+                      },
+                      "wait": {
+                        "description": "How long nothing else happens, in seconds. The button ends it.",
+                        "type": "number",
+                        "minimum": 0.05,
+                        "maximum": 10
+                      },
+                      "playSound": {
+                        "description": "The sound that is heard, by its name.",
+                        "type": "string"
                       }
                     },
                     "required": [],
@@ -156,17 +156,17 @@
                   }
                 },
                 "who": {
-                  "description": "Who speaks, by the name in cast.json. Without it, nobody speaks and the text only tells something.",
+                  "description": "Who speaks, by the name in the cast. Without it, nobody speaks and the text only tells something.",
                   "type": "string",
                   "x-voice": true
                 },
                 "voice": {
-                  "description": "Another voice than the usual one of who speaks, by its name in voices/voices.json.",
+                  "description": "Another voice than the usual one of who speaks, by its name.",
                   "type": "string",
                   "x-voice": true
                 },
                 "feeling": {
-                  "description": "How it is said, by the name in voices/feelings.json. The face shows it too. Without it, the voice is as usual.",
+                  "description": "How it is said, by the name of a feeling. The face shows it too. Without it, the voice is as usual.",
                   "type": "string"
                 },
                 "says": {
@@ -296,7 +296,7 @@
             }
           },
           "scene": {
-            "description": "The file of the scene. It has to be in the list in story.json too.",
+            "description": "The file of the scene. It has to be in the file with all scenes too.",
             "type": "string",
             "x-dataFile": ".json"
           }

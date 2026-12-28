@@ -3,6 +3,7 @@
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
+using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken.Development;
 using Shvlchck.Games.WellSpoken.Drawing;
 using Shvlchck.Games.WellSpoken.Files;
@@ -10,9 +11,9 @@ using Shvlchck.Games.WellSpoken.Playback;
 using Shvlchck.Games.WellSpoken.Reading;
 using Shvlchck.Games.WellSpoken.Saving;
 using Shvlchck.Games.WellSpoken.Showing;
-using Shvlchck.Games.WellSpoken.Telling;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken;
 
@@ -22,12 +23,12 @@ namespace Shvlchck.Games.WellSpoken;
 internal sealed class WellSpokenGame : Game
 {
     /// <summary>The actions in <c>input.json</c> for what the player can do besides reading and choosing.</summary>
-    private static readonly IReadOnlyList<(string Action, ReadingCommand Command)> CommandActions =
+    private static readonly IReadOnlyList<(string Action, SceneCommand Command)> CommandActions =
     [
-        ("go-back", ReadingCommand.GoBack),
-        ("show-said", ReadingCommand.ShowSaid),
-        ("skip", ReadingCommand.Skip),
-        ("read-by-self", ReadingCommand.ReadBySelf),
+        ("go-back", SceneCommand.GoBack),
+        ("show-said", SceneCommand.ShowSaid),
+        ("skip", SceneCommand.Skip),
+        ("read-by-self", SceneCommand.ReadBySelf),
     ];
 
     private readonly GameData data;
@@ -56,7 +57,7 @@ internal sealed class WellSpokenGame : Game
     /// <summary>What went wrong when the data was read again, or null.</summary>
     private string[]? dataMistake;
     private Devices? devices;
-    private ReadingCommand? pointedButton;
+    private SceneCommand? pointedButton;
 
     /// <summary>Where the story is saved.</summary>
     private int slot;
@@ -162,7 +163,7 @@ internal sealed class WellSpokenGame : Game
             Reader?.Stage ?? TitleStage(),
             Flow.Screen is not (GameScreen.Reading or GameScreen.Said),
             loaded.Speaker.IsSpeaking,
-            Reader?.Stingers,
+            Reader is null ? null : loaded.Directions.Stingers,
             stepsPerSecond);
     }
 
@@ -238,7 +239,7 @@ internal sealed class WellSpokenGame : Game
 
     private void ReportStory(GameState state, SceneReader reader)
     {
-        state.Add("scene", reader.Progress.Scene.FileName);
+        state.Add("scene", reader.Progress.Scene.Name);
         state.Add("part", reader.Progress.Conversation.Place?.Part);
         state.Add("line", reader.Progress.Position.Line);
         state.Add("ending", reader.Progress.Ending);
@@ -246,10 +247,10 @@ internal sealed class WellSpokenGame : Game
         state.AddList("people", reader.Stage.People, (group, person) =>
         {
             group.Add("name", person.Name);
-            group.Add("spot", person.Spot);
+            group.Add("spot", person.Spot!.Value);
         });
         state.Add("placeShown", show.Scenery.Name);
-        state.Add("jarToOpen", reader.Opening?.Jar);
+        state.Add("jarToOpen", GetOpening(reader)?.Jar);
         state.Add("isBoxVisible", reader.IsBoxVisible);
         reader.Box.ReportState(state.AddGroup("box"));
         state.Add("wasLineRead", reader.WasLineRead);
@@ -320,7 +321,7 @@ internal sealed class WellSpokenGame : Game
             return;
         }
 
-        Reader = new SceneReader(files, measuringFont, loaded.Speaker, readLines, progress, isNew: false, stepsPerSecond);
+        Reader = new SceneReader(progress, CreateReaderSettings(loaded), isNew: false);
         show.Jump(Reader.Stage, FindSpeech(loaded, Reader), Reader.Progress.Facts);
     }
 
@@ -328,9 +329,11 @@ internal sealed class WellSpokenGame : Game
         GameDevices engine, GameFiles from, ReadingButtonRow buttonRow, MenuPainter menuPainter, PlainShapes shapes, MusicDirector music)
     {
         Font font = Font.Load(data, from.Reading.Box.Font, engine.Graphics);
+        LineSpeaker speaker = new(data, from, engine.Mixer) { Mode = preferences.Current.Voices };
         return new Devices(
             engine,
-            new LineSpeaker(data, from, engine.Mixer) { Mode = preferences.Current.Voices },
+            speaker,
+            new SceneDirections(from, speaker, stepsPerSecond),
             music,
             font,
             menuPainter,
@@ -368,7 +371,7 @@ internal sealed class WellSpokenGame : Game
                 break;
 
             case { Kind: StoryRequestKind.GoBack }:
-                StepReader(loaded, new ReadingInput(default, ReadingCommand.GoBack));
+                StepReader(loaded, new SceneInput(default, SceneCommand.GoBack));
                 break;
 
             default:
@@ -385,7 +388,7 @@ internal sealed class WellSpokenGame : Game
 
     private Stage TitleStage()
     {
-        return Stage.Empty.After(new StageDirection { ChangePlace = files.Stage.TitlePlace }, files.Cast);
+        return Stage.Empty.After(new StageDirection { ChangePlace = files.Stage.TitlePlace }, files.Cast.ForScenes);
     }
 
     private void ShowTitlePlace()
@@ -395,9 +398,33 @@ internal sealed class WellSpokenGame : Game
 
     private void Open(Devices loaded, StoryProgress progress, bool isNew)
     {
-        Reader = new SceneReader(files, measuringFont, loaded.Speaker, readLines, progress, isNew, stepsPerSecond);
+        // The reader hears the first line at once, and nothing that an earlier story asked for should be heard then.
+        loaded.Directions.Stingers.Clear();
+        loaded.Directions.BeginStep();
+        Reader = new SceneReader(progress, CreateReaderSettings(loaded), isNew);
         show.Jump(Reader.Stage, FindSpeech(loaded, Reader), Reader.Progress.Facts);
         Save(Reader);
+    }
+
+    private SceneReaderSettings CreateReaderSettings(Devices loaded)
+    {
+        return new SceneReaderSettings
+        {
+            Box = files.Reading.Box,
+            Font = measuringFont,
+            SelfReading = files.Reading.SelfReading,
+            StepsPerSecond = stepsPerSecond,
+            SecondsPerSkippedLine = files.Reading.SecondsPerSkippedLine,
+            ReadLines = readLines,
+            Speaker = loaded.Speaker,
+            Directions = loaded.Directions,
+        };
+    }
+
+    /// <summary>Finds the jar that the player opens now, or null.</summary>
+    private static JarOpening? GetOpening(SceneReader reader)
+    {
+        return (reader.Task as HeardJarOpening)?.Opening;
     }
 
     /// <summary>Uses the size and speed of the words that the player chose.</summary>
@@ -412,7 +439,7 @@ internal sealed class WellSpokenGame : Game
         files = Restyle(loadedFiles);
         show.IsCalm = preferences.Current.IsCalm;
         loaded.Speaker.Mode = preferences.Current.Voices;
-        Reader?.Restyle(files);
+        Reader?.Restyle(CreateReaderSettings(loaded));
         ReadingPainter painter = new(files, loaded.Font, loaded.Shapes, buttons, loaded.Engine.Graphics);
         devices = loaded with { ReadingPainter = painter };
         return devices;
@@ -446,9 +473,9 @@ internal sealed class WellSpokenGame : Game
 
     private void StepStory(Devices loaded, InputState input, in MenuInput menuInput)
     {
-        ReadingCommand? command = ReadCommand(input, menuInput);
+        SceneCommand? command = ReadCommand(input, menuInput);
 
-        if (command == ReadingCommand.ShowSaid)
+        if (command == SceneCommand.ShowSaid)
         {
             SwitchSaidPage(loaded);
         }
@@ -459,7 +486,7 @@ internal sealed class WellSpokenGame : Game
         }
         else
         {
-            StepReader(loaded, new ReadingInput(ReadWords(input, menuInput), command)
+            StepReader(loaded, new SceneInput(ReadWords(input, menuInput), command)
             {
                 IsGoOnDown = input.IsDown("go-on"),
                 IsClickDown = menuInput.IsClickDown,
@@ -472,7 +499,7 @@ internal sealed class WellSpokenGame : Game
         if (Said is null)
         {
             Reader!.FinishLine();
-            Said = new SaidPage(files.Reading, loaded.Speaker, Reader.Progress.ListSaid());
+            Said = new SaidPage(Reader.Progress.ListSaid(), files.Reading.SaidPage, files.Reading.Box, loaded.Speaker);
         }
         else
         {
@@ -483,9 +510,10 @@ internal sealed class WellSpokenGame : Game
         Flow.ShowSaid(Said is not null);
     }
 
-    private void StepReader(Devices loaded, in ReadingInput input)
+    private void StepReader(Devices loaded, in SceneInput input)
     {
         SceneReader reader = Reader!;
+        loaded.Directions.BeginStep();
         reader.Step(input);
 
         if (reader.HasJumped)
@@ -493,7 +521,7 @@ internal sealed class WellSpokenGame : Game
             show.Jump(reader.Stage, FindSpeech(loaded, reader), reader.Progress.Facts);
         }
 
-        show.Step(reader.Stage, FindSpeech(loaded, reader), reader.Opening?.Movement ?? default, reader.Progress.Facts);
+        show.Step(reader.Stage, FindSpeech(loaded, reader), GetOpening(reader)?.Movement ?? default, reader.Progress.Facts);
 
         if (reader.HasNewLine)
         {
@@ -502,28 +530,28 @@ internal sealed class WellSpokenGame : Game
 
         if (reader.Progress.Ending is string ending)
         {
-            lastJar.Keep(reader.Progress.Facts);
+            lastJar.Keep(files.Story.FindFactsForNextStory(reader.Progress.Facts));
             endings.Add(ending);
             Flow.End(ending);
         }
     }
 
-    private static Speech FindSpeech(Devices loaded, SceneReader reader)
+    private static FigureSpeech FindSpeech(Devices loaded, SceneReader reader)
     {
         string? feeling = reader.Speaker is null ? null : reader.Progress.Line?.Feeling;
-        return new Speech(reader.Speaker, feeling, loaded.Speaker.MouthOpenness);
+        return new FigureSpeech(reader.Speaker, feeling, loaded.Speaker.MouthOpenness);
     }
 
     private void Save(SceneReader reader)
     {
-        book.Save(slot, reader.Progress.Position, reader.Progress.Scene.File.Title);
+        book.Save(slot, reader.Progress.Position, reader.Progress.Scene.Title);
         chapters.Remember(reader.Progress.Position, [.. files.Menus.Chapters.Items.Select(chapter => chapter.Scene)]);
         readLines.Save();
     }
 
-    private ReadingCommand? ReadCommand(InputState input, in MenuInput menuInput)
+    private SceneCommand? ReadCommand(InputState input, in MenuInput menuInput)
     {
-        foreach ((string action, ReadingCommand command) in CommandActions)
+        foreach ((string action, SceneCommand command) in CommandActions)
         {
             if (input.WasPressed(action))
             {
@@ -589,6 +617,7 @@ internal sealed class WellSpokenGame : Game
     private sealed record Devices(
         GameDevices Engine,
         LineSpeaker Speaker,
+        SceneDirections Directions,
         MusicDirector Music,
         Font Font,
         MenuPainter MenuPainter,

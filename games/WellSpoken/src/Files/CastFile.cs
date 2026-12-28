@@ -1,6 +1,8 @@
 // 261228_code
 // 261228_documentation
+using System.Text.Json.Serialization;
 using Shvlchck.Core;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Files;
 
@@ -14,6 +16,15 @@ internal sealed record CastFile
 
     [DataValue("The people, badgers and jars. Each has the name of their usual voice in voices/voices.json.")]
     public required IReadOnlyDictionary<string, CastMember> People { get; init; }
+
+    /// <summary>The same people, for the scenes.</summary>
+    [JsonIgnore]
+    public IReadOnlyDictionary<string, SceneCastMember> ForScenes => forScenes ??= People.ToDictionary(
+        member => member.Key,
+        member => new SceneCastMember(member.Value.Name, member.Value.Stands, member.Value.NameColor),
+        StringComparer.Ordinal);
+
+    private IReadOnlyDictionary<string, SceneCastMember>? forScenes;
 }
 
 /// <summary>Somebody who can be on the stage.</summary>

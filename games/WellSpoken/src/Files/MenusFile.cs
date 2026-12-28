@@ -125,7 +125,7 @@ internal sealed record VoiceExample
     [DataValue("Which voice says it, by its name in voices/voices.json.", IsVoiceName = true)]
     public required string Voice { get; init; }
 
-    [DataValue("The words.", IsSpoken = true, Pattern = SceneFile.TextPattern, PatternMeaning = SceneFile.TextPatternMeaning)]
+    [DataValue("The words.", IsSpoken = true, Pattern = @"\S", PatternMeaning = "text that is not blank")]
     public required string Says { get; init; }
 
     [DataValue("The echo, by its name in sounds.json.")]

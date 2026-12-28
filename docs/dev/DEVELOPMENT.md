@@ -355,6 +355,19 @@ dotnet test --project tests/Shvlchck.Graphics.Tests
 
 `SmoothedValue` also moves the camera of a 2D level (`LevelCamera`), which Spadework and Deep Sett use. After a change to it, compare the pictures of these games and their recorded runs in `artifacts/recorded-runs` from before and after, as for the physics. The cards of Call a Spade have no recorded run. Its tests play whole games with the mouse, and single cards with clicks and keys.
 
+## Change scenes and large figures
+
+Scenes (`src/Shvlchck.Scenes`) and large figures (`src/Shvlchck.Figures`) are libraries that only games which name them in their project carry. [Stories with scenes and large figures](../man/AI-Guide.md#stories-with-scenes-and-large-figures) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Scenes.agent.md) say what a change must keep. These tests cover both, with a whole story and the small example:
+
+```sh
+dotnet test --project tests/Shvlchck.Scenes.Tests
+dotnet test --project tests/Shvlchck.Figures.Tests
+dotnet test --project tests/Shvlchck.WellSpoken.Tests
+dotnet test --project tests/Shvlchck.Samples.Tests
+```
+
+A change that should change nothing for players also needs a comparison of Well, Spoken from before and after: all ways through the story with `StoryWays`, and a whole story played step by step without a window, with the picture numbers, places and sounds of each step written into a file.
+
 ## Change a shader
 
 Shaders are small programs for the graphics card. They are the `.hlsl` files in `src/Shvlchck.Graphics/Shaders/`. Parts that several of them share are in `.hlsli` files there. The engine uses the converted files in `Converted/` next to them: `.dxil` for Direct3D 12 and `.msl` for Metal. After changing a shader, convert them all again and keep the new files:

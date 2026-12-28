@@ -34,7 +34,7 @@ public sealed class ArtTests
         Assert.True(difference is null, $"{sheet.PictureName}: {difference} {HowToDrawThem}");
         string text = File.ReadAllText(Path.Combine(TestFiles.GameFolder, sheet.TextName)).ReplaceLineEndings("\n");
         Assert.True(text == sheet.CreateText().ReplaceLineEndings("\n"), $"{sheet.TextName} is not what the code writes. {HowToDrawThem}");
-        Assert.Empty(FigureCheck.FindMistakes(TestFiles.Game.Figures[name], saved.Width, saved.Height));
+        Assert.Empty(TestFiles.Game.Figures[name].FindMistakes(saved.Width, saved.Height));
     }
 
     [Fact]
@@ -51,6 +51,20 @@ public sealed class ArtTests
         });
         string text = File.ReadAllText(Path.Combine(TestFiles.GameFolder, ScenerySheet.TextName)).ReplaceLineEndings("\n");
         Assert.True(text == sheet.CreateText().ReplaceLineEndings("\n"), $"{ScenerySheet.TextName} is not what the code writes. {HowToDrawThem}");
+    }
+
+    /// <summary>The export command makes the icon of the program from this picture, and needs exactly this size.</summary>
+    [Fact]
+    public void TheGameHasItsIcon()
+    {
+        using GameData data = GameData.Open(typeof(WellSpokenGame).Assembly);
+        Image icon = IconArt.Draw();
+
+        Assert.Equal(IconArt.PictureName, data.ReadGameFile().Icon);
+        Assert.Equal((1024, 1024), (icon.Width, icon.Height));
+        Assert.Equal(0f, icon.GetPixel(0, 0).Alpha);
+        string? difference = PictureComparison.DescribeDifference(Image.Load(data, IconArt.PictureName), icon);
+        Assert.True(difference is null, $"{IconArt.PictureName}: {difference} {HowToDrawThem}");
     }
 
     [Fact]

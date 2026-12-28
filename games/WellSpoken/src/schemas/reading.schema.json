@@ -630,7 +630,7 @@
           "additionalProperties": false
         },
         "words": {
-          "description": "How the names and the words look. Names have the colors of cast.json.",
+          "description": "How the names and the words look. Names have the colors of the cast.",
           "type": "object",
           "properties": {
             "lineHeight": {
@@ -1035,7 +1035,7 @@
           "additionalProperties": false
         },
         "words": {
-          "description": "How the names and the words look. Names have the colors of cast.json.",
+          "description": "How the names and the words look. Names have the colors of the cast.",
           "type": "object",
           "properties": {
             "lineHeight": {

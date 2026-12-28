@@ -1,6 +1,7 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Files;
 
@@ -14,7 +15,7 @@ internal sealed record LastJarFile
 
     [DataValue(
         "The facts that the next story begins with, one for each sentence in the jar.",
-        Pattern = SceneFile.NamePattern,
-        PatternMeaning = SceneFile.NamePatternMeaning)]
+        Pattern = SceneFormat.NamePattern,
+        PatternMeaning = SceneFormat.NamePatternMeaning)]
     public required IReadOnlyList<string> Facts { get; init; }
 }

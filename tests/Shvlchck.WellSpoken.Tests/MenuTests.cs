@@ -4,6 +4,7 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
 using Shvlchck.Games.WellSpoken.Files;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.WellSpoken.Tests;
 
@@ -124,7 +125,7 @@ public sealed class MenuTests
     public void AChapterThatWasReachedCanBeBegunAgain()
     {
         using HeadlessGame<WellSpokenGame> game = GameSteps.StartReading();
-        game.ReadUntil(reader => reader.Progress.Scene.FileName == "story/the-promise.json");
+        game.ReadUntil(reader => reader.Progress.Scene.Name == "story/the-promise.json");
         IReadOnlyList<string> factsAtTheStart = [.. game.GetReader().Progress.Facts.Order()];
         game.ReadLine();
         game.ReadLine();
@@ -135,7 +136,7 @@ public sealed class MenuTests
         game.Choose("2. The promise");
         game.Play("wait 1 step");
 
-        Assert.Equal("story/the-promise.json", game.GetReader().Progress.Scene.FileName);
+        Assert.Equal("story/the-promise.json", game.GetReader().Progress.Scene.Name);
         Assert.Equal(0, game.GetReader().Progress.Position.Line);
         Assert.Equal(factsAtTheStart, game.GetReader().Progress.Facts.Order());
     }
@@ -146,7 +147,7 @@ public sealed class MenuTests
     [InlineData("deep-water")]
     public void AnAutomaticPlayerGetsFromTheTitleToEveryEndingAndTheListNamesOnlyThatOne(string ending)
     {
-        StoryWay way = StoryWays.All.First(candidate => candidate.Ending == ending);
+        StoryWay way = TestWays.All.First(candidate => candidate.Ending == ending);
         using HeadlessGame<WellSpokenGame> game = GameSteps.Start();
         game.Choose("New story");
 

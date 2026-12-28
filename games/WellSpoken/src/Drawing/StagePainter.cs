@@ -2,6 +2,7 @@
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Showing;
 using Shvlchck.Graphics;
@@ -32,9 +33,9 @@ internal sealed class StagePainter : IDisposable
         places = new PlacePainter(data, files, shapes, graphics);
         jars = new JarPainter(data, files, graphics);
 
-        foreach ((string name, FigureFile figure) in files.Figures)
+        foreach (string name in files.Figures.Keys)
         {
-            figures.Add(name, new FigurePicture(data, figure, files.Cast.People[name].Person!.Figure, graphics));
+            figures.Add(name, FigurePicture.Load(data, files.Cast.People[name].Person!.Figure, graphics));
         }
     }
 
@@ -70,7 +71,7 @@ internal sealed class StagePainter : IDisposable
 
         for (int index = 0; index < show.Figures.Count; index++)
         {
-            DrawFigure(frame, show.Figures[index], view, viewSize.X, blend);
+            DrawFigure(frame, show, show.Figures[index], view, viewSize.X, blend);
         }
 
         shapes.Fill(frame, Color.Black with { Alpha = Math.Clamp(1f - show.PlaceBrightness.Get(blend), 0f, 1f) });
@@ -86,28 +87,20 @@ internal sealed class StagePainter : IDisposable
         frame.UseEffects(effects);
     }
 
-    private void DrawFigure(Frame frame, ShownFigure shown, Vector2 view, float viewWidth, float blend)
+    private void DrawFigure(Frame frame, StageShow show, ShownFigure shown, Vector2 view, float viewWidth, float blend)
     {
-        if (shown.Jar is ShownJar jar)
+        if (show.FindJar(shown.Name) is ShownJar jar)
         {
             // A jar cannot walk, so it only appears.
             float presence = Math.Clamp(shown.Presence.Get(blend), 0f, 1f);
-            jars.Draw(frame, shown.Name, jar, new Vector2(ToPixel(shown.Spot.Get(blend)), view.Y), presence, blend);
+            jars.Draw(frame, shown.Name, jar, new Vector2(files.Stage.ToPixel(shown.Spot.Get(blend)), view.Y), presence, blend);
             return;
         }
 
         // In a wide window people walk in from farther away, so that nobody appears out of nothing.
-        CastMember member = files.Cast.People[shown.Name];
-        float beside = ((viewWidth * files.Stage.UnitsPerPixel) - files.Stage.DesignWidth + member.Person!.Room) / 2f;
-        float middle = MathF.Round(ToPixel(shown.FindMiddle(blend, -beside, files.Stage.DesignWidth + beside)));
+        float middle = show.FindPixel(shown, viewWidth, blend);
         float brightness = shown.Brightness.Get(blend);
         Vector2 foot = new(middle + (view.X * (1f - files.Stage.SpeedOfPeople)), view.Y);
-        figures[shown.Name].Draw(frame, shown.Person!, foot, new Color(brightness, brightness, brightness), blend);
-    }
-
-    /// <summary>Turns a place in the design picture into pixels from the middle of the stage.</summary>
-    private float ToPixel(float place)
-    {
-        return (place - (files.Stage.DesignWidth / 2f)) / files.Stage.UnitsPerPixel;
+        figures[shown.Name].Draw(frame, shown.Movement!, foot, blend, new Color(brightness, brightness, brightness), DrawLayers.People);
     }
 }

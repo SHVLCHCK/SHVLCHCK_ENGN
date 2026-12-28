@@ -4,7 +4,7 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
 using Shvlchck.Games.WellSpoken.Files;
-using Shvlchck.Games.WellSpoken.Reading;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.WellSpoken.Tests;
 

@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Dragging;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Showing;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Reading;
 
@@ -26,9 +27,9 @@ internal sealed class JarOpening : IDragGame<JarOpening.Wax, JarOpening.Beside>
 
     /// <param name="files">The files of the game.</param>
     /// <param name="jar">The jar, by its name in <c>cast.json</c>.</param>
-    /// <param name="spot">Where it stands.</param>
+    /// <param name="place">Where it stands, in the unit of <c>stage.json</c>.</param>
     /// <param name="stepsPerSecond">How often <see cref="Step"/> is called.</param>
-    public JarOpening(GameFiles files, string jar, StageSpot spot, int stepsPerSecond)
+    public JarOpening(GameFiles files, string jar, float place, int stepsPerSecond)
     {
         Jar = jar;
         style = files.Jars.Opening;
@@ -36,7 +37,7 @@ internal sealed class JarOpening : IDragGame<JarOpening.Wax, JarOpening.Beside>
         this.stepsPerSecond = stepsPerSecond;
         dragging = new DragAndDrop<Wax, Beside>(style.Dragging);
         PaintedJar painted = files.Scenery.Jars[jar];
-        waxMiddle = new Vector2(files.Stage.FindPixel(spot), (painted.OpeningY + painted.Height) / 2f);
+        waxMiddle = new Vector2(files.Stage.ToPixel(place), (painted.OpeningY + painted.Height) / 2f);
         waxReach = new Vector2(painted.Width / 2f, (painted.Height - painted.OpeningY) / 2f) + new Vector2(style.Nearness);
     }
 
@@ -72,7 +73,7 @@ internal sealed class JarOpening : IDragGame<JarOpening.Wax, JarOpening.Beside>
 
     /// <summary>Follows the player for one step.</summary>
     /// <returns>True when the jar is open.</returns>
-    public bool Step(in ReadingInput input, bool isReadingBySelf)
+    public bool Step(in SceneInput input, bool isReadingBySelf)
     {
         DragResult<Wax, Beside> result = dragging.Step(CreateDragInput(input), this);
 
@@ -110,7 +111,7 @@ internal sealed class JarOpening : IDragGame<JarOpening.Wax, JarOpening.Beside>
         return true;
     }
 
-    private static DragInput CreateDragInput(in ReadingInput input)
+    private static DragInput CreateDragInput(in SceneInput input)
     {
         bool hasScreen = input.Words.ScreenSize is { Width: > 0, Height: > 0 };
         return new DragInput
@@ -129,7 +130,7 @@ internal sealed class JarOpening : IDragGame<JarOpening.Wax, JarOpening.Beside>
         return way.X <= waxReach.X && way.Y <= waxReach.Y;
     }
 
-    private Vector2 FindShift(in ReadingInput input)
+    private Vector2 FindShift(in SceneInput input)
     {
         return dragging.FollowsMouse && input.Words.Pointer is Vector2 mouse
             ? view.FindPixel(mouse, input.Words.ScreenSize) - view.FindPixel(dragging.GrabbedAt, input.Words.ScreenSize)

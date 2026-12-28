@@ -2,7 +2,7 @@
 // 261228_documentation
 using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
-using Shvlchck.Games.WellSpoken.Reading;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.WellSpoken.Tests;
 

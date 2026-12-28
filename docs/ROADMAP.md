@@ -94,22 +94,13 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 74 | The [people of "Well, Spoken"](../games/WellSpoken/docs/manual.md#look-at-the-people-and-places) as large pixel art. They breathe, look at each other, show feelings and move their mouths with the voices |
 | 75 | The [places and jars of "Well, Spoken"](../games/WellSpoken/docs/manual.md#change-a-place), with light, weather and things that change with the story. Jars are opened by hand |
 | 76 | The [menus, sounds and music of "Well, Spoken"](../games/WellSpoken/docs/manual.md#settings), with three saved stories, chapters and its own song |
+| 77 | ["Well, Spoken"](../games/WellSpoken/docs/manual.md) as a download, and two parts that any game can use: [scenes](man/AI-Guide.md#a-scene) and [large people with feelings](man/AI-Guide.md#a-person-with-two-feelings) |
 
 All of it was made and tried on Windows.
 
-The order of the next games is settled: "Well, Spoken", and then Demo Scenes.
+Demo Scenes comes next. No game after it is planned yet.
 
-## Next: a visual novel
-
-"Well, Spoken" is a short story with large, moving people in pixel art. The heroine finds old clay jars in the village well, and each one speaks only once. The player chooses who hears it. The voices come from a voice editor of our own.
-
-| Step | What it will give |
-|---|---|
-| 77 | A download, and parts for any game that tells a story |
-
-[The engine design](dev/Engine-Design.md#the-visual-novel) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
-
-## After the games: Demo Scenes
+## Next: Demo Scenes
 
 Demo Scenes is one program with three rooms, for 2D, 3D and sound. It shows the effects of the engine and their recipes. An effect is something the engine can do, such as rain. A recipe is a set of values for it, such as a drizzle or hard rain.
 
@@ -130,7 +121,7 @@ Demo Scenes is one program with three rooms, for 2D, 3D and sound. It shows the 
 | 90 | Rooms, walls and distance for sounds |
 | 91 | Mixed scenes, a tour, a command that copies recipes into a game, and a download |
 
-[The engine design](dev/Engine-Design.md#demo-scenes) has the plan.
+[The engine design](dev/Engine-Design.md#demo-scenes) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 Four rules say how it grows together with the games:
 

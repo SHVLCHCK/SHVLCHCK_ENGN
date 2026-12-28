@@ -3,12 +3,13 @@
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
+using Shvlchck.Scenes;
 using Shvlchck.Voices;
 
 namespace Shvlchck.Games.WellSpoken.Playback;
 
 /// <summary>Lets people say their lines, with the right voice, feeling and echo, and plays the sounds of the stage.</summary>
-internal sealed class LineSpeaker
+internal sealed class LineSpeaker : ILineSpeaker
 {
     private readonly GameFiles files;
     private readonly SoundMixer mixer;
@@ -49,7 +50,7 @@ internal sealed class LineSpeaker
     /// <param name="line">The line.</param>
     /// <param name="place">Where it is said, for its echo.</param>
     /// <returns>True when a voice begins.</returns>
-    public bool Say(SceneLine line, string? place)
+    public bool Say(StoryLine line, string? place)
     {
         speech.Stop(files.Sounds.SecondsOfVoiceFade);
 

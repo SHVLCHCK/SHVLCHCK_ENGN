@@ -8,10 +8,8 @@ using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Playback;
-using Shvlchck.Games.WellSpoken.Reading;
-using Shvlchck.Games.WellSpoken.Saving;
-using Shvlchck.Games.WellSpoken.Telling;
 using Shvlchck.Graphics;
+using Shvlchck.Scenes;
 using Shvlchck.Voices;
 
 namespace Shvlchck.WellSpoken.Tests;
@@ -157,19 +155,28 @@ public sealed class SceneReaderTests
                 ReadLine(reader, answer);
             }
 
-            SkipToChoiceOrEnd(reader, ReadingCommand.GoBack);
-            SkipToChoiceOrEnd(reader, ReadingCommand.Skip);
+            SkipToChoiceOrEnd(reader, SceneCommand.GoBack);
+            SkipToChoiceOrEnd(reader, SceneCommand.Skip);
             Assert.NotEmpty(reader.Box.Choices);
             ReadLine(reader, answer);
-            SkipToChoiceOrEnd(reader, ReadingCommand.Skip);
+            SkipToChoiceOrEnd(reader, SceneCommand.Skip);
             ReadToTheEnd(reader, answer);
             Assert.Equal(end, DescribeEnd(reader.Progress));
         }
 
         SceneReader Begin()
         {
-            return new SceneReader(
-                TestFiles.Game, font, speaker, readLines, StoryProgress.Begin(TestFiles.Game.Story), isNew: true, StepsPerSecond);
+            SceneReaderSettings settings = new()
+            {
+                Box = TestFiles.Game.Reading.Box,
+                Font = font,
+                SelfReading = TestFiles.Game.Reading.SelfReading,
+                StepsPerSecond = StepsPerSecond,
+                ReadLines = readLines,
+                Speaker = speaker,
+                Directions = new SceneDirections(TestFiles.Game, speaker, StepsPerSecond),
+            };
+            return new SceneReader(StoryProgress.Begin(TestFiles.Game.Story), settings, isNew: true);
         }
     }
 
@@ -233,7 +240,7 @@ public sealed class SceneReaderTests
         PlayedSound[] voices = [.. game.PlayedSounds.Where(sound => sound.IsVoice)];
         Assert.Equal(["heroine", "smith", "heroine", "smith"], voices.Select(voice => voice.File));
         Assert.All(voices, voice => Assert.Null(voice.StoppedStep));
-        SceneLine[] lines = [.. reader.Progress.ListSaid().Select(said => said.Line!).Where(line => line.Who is not null)];
+        StoryLine[] lines = [.. reader.Progress.ListSaid().Select(said => said.Line!).Where(line => line.Who is not null)];
 
         for (int index = 0; index < voices.Length - 1; index++)
         {
@@ -322,7 +329,7 @@ public sealed class SceneReaderTests
 
     private static bool IsInTheSecondScene(SceneReader reader)
     {
-        return reader.Progress.Scene.FileName == TestFiles.Game.Story.Scenes["story/first-jar.json"].File.Next![0].Scene;
+        return reader.Progress.Scene.Name == TestFiles.Game.Story.Scenes["story/first-jar.json"].Next![0].Scene;
     }
 
     private static void SwitchVoicesOff(HeadlessGame<WellSpokenGame> game)
@@ -336,9 +343,9 @@ public sealed class SceneReaderTests
     }
 
     /// <summary>Uses a command, and waits long enough for skipping a whole scene.</summary>
-    private static void SkipToChoiceOrEnd(SceneReader reader, ReadingCommand command)
+    private static void SkipToChoiceOrEnd(SceneReader reader, SceneCommand command)
     {
-        reader.Step(new ReadingInput(default, command));
+        reader.Step(new SceneInput(default, command));
 
         for (int step = 0; step < 10 * StepsPerSecond; step++)
         {
@@ -362,7 +369,7 @@ public sealed class SceneReaderTests
         for (int step = 0; step < StepsPerSecond && place == reader.Progress.Conversation.Place; step++)
         {
             bool isDown = reader.Box.SelectedChoice < answer && reader.Box.Choices.Count > 0;
-            reader.Step(new ReadingInput(new ConversationInput(IsGoOnPressed: !isDown, IsDownPressed: isDown)));
+            reader.Step(new SceneInput(new ConversationInput(IsGoOnPressed: !isDown, IsDownPressed: isDown)));
         }
     }
 

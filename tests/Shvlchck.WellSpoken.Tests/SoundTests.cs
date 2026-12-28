@@ -29,7 +29,7 @@ public sealed class SoundTests
         using HeadlessGame<WellSpokenGame> game = GameSteps.Start();
         game.Choose("New story");
 
-        game.ReadAlong(StoryWays.All.First(way => way.Ending == "honey-for-water"));
+        game.ReadAlong(TestWays.All.First(way => way.Ending == "honey-for-water"));
 
         List<string> asked = game.Game.Music!.Asked;
         Assert.All(
@@ -52,7 +52,7 @@ public sealed class SoundTests
         using HeadlessGame<WellSpokenGame> game = GameSteps.Start();
         game.Choose("New story");
 
-        game.ReadAlong(StoryWays.All.First(way => way.Ending == "deep-water"));
+        game.ReadAlong(TestWays.All.First(way => way.Ending == "deep-water"));
 
         Assert.Contains("stinger:QuestComplete", game.Game.Music!.Asked);
         Assert.DoesNotContain("stinger:PuzzleSolved", game.Game.Music.Asked);
@@ -63,7 +63,7 @@ public sealed class SoundTests
     {
         using HeadlessGame<WellSpokenGame> game = GameSteps.StartReading();
 
-        for (int press = 0; press < 1000 && game.GetReader().Opening is null; press++)
+        for (int press = 0; press < 1000 && game.GetReader().Task is null; press++)
         {
             game.Play(game.GetReader().Box.Choices.Count > 0 ? "wait 20 steps\npress go-on" : "press go-on");
         }

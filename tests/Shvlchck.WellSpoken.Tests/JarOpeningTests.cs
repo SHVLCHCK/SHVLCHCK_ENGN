@@ -7,6 +7,7 @@ using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Reading;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.WellSpoken.Tests;
 
@@ -127,16 +128,16 @@ public sealed class JarOpeningTests
     {
         using HeadlessGame<WellSpokenGame> game = GameSteps.StartReading();
         SceneReader reader = ReadToAJar(game);
-        Assert.Equal(Jar, reader.Opening!.Jar);
+        Assert.Equal(Jar, FindOpening(reader)!.Jar);
         Assert.False(reader.IsBoxVisible);
 
         game.Play("wait 300 steps");
-        Assert.Equal(Jar, reader.Opening!.Jar);
-        Assert.False(reader.Stage.IsOpen(Jar));
+        Assert.Equal(Jar, FindOpening(reader)!.Jar);
+        Assert.False(WellSpokenDirection.IsOpen(reader.Stage, Jar));
 
         game.Play("hold go-on for 60 steps");
-        Assert.Null(reader.Opening);
-        Assert.True(reader.Stage.IsOpen(Jar));
+        Assert.Null(FindOpening(reader));
+        Assert.True(WellSpokenDirection.IsOpen(reader.Stage, Jar));
         Assert.Contains(game.PlayedSounds, sound => sound.File.Contains("jar-cracks", StringComparison.Ordinal));
         // The tune of the seal has its time before the jar speaks.
         game.Play("wait 240 steps");
@@ -153,7 +154,7 @@ public sealed class JarOpeningTests
         {
             ReadToAJar(first);
             first.Play("press go-on\nwait 1 step\npress go-on\nwait 120 steps");
-            Assert.True(first.GetReader().Stage.IsOpen(Jar));
+            Assert.True(WellSpokenDirection.IsOpen(first.GetReader().Stage, Jar));
         }
 
         using HeadlessGame<WellSpokenGame> second = GameSteps.Start(files);
@@ -161,18 +162,18 @@ public sealed class JarOpeningTests
         SceneReader reader = second.GetReader();
         Assert.True(reader.IsSkipping);
 
-        for (int step = 0; step < 3000 && !reader.Stage.IsOpen(Jar); step++)
+        for (int step = 0; step < 3000 && !WellSpokenDirection.IsOpen(reader.Stage, Jar); step++)
         {
-            Assert.Null(reader.Opening);
+            Assert.Null(FindOpening(reader));
             second.Play(reader.IsSkipping ? "wait 1 step" : "press go-on\nwait 5 steps\npress skip");
         }
 
-        Assert.True(reader.Stage.IsOpen(Jar));
+        Assert.True(WellSpokenDirection.IsOpen(reader.Stage, Jar));
     }
 
     private static JarOpening Create()
     {
-        return new JarOpening(Files, Jar, StageSpot.Middle, StepsPerSecond);
+        return new JarOpening(Files, Jar, Files.Stage.Spots.Middle, StepsPerSecond);
     }
 
     /// <summary>Reads until a jar has to be opened by hand.</summary>
@@ -180,21 +181,26 @@ public sealed class JarOpeningTests
     {
         SceneReader reader = game.GetReader();
 
-        for (int press = 0; press < 1000 && reader.Opening is null; press++)
+        for (int press = 0; press < 1000 && FindOpening(reader) is null; press++)
         {
             game.Play(reader.Box.Choices.Count > 0 ? "wait 20 steps\npress go-on" : "press go-on");
         }
 
-        Assert.NotNull(reader.Opening);
+        Assert.NotNull(FindOpening(reader));
         return reader;
     }
 
-    private static ReadingInput Hold(bool isPressed)
+    private static JarOpening? FindOpening(SceneReader reader)
     {
-        return new ReadingInput(new ConversationInput(isPressed, false, false)) { IsGoOnDown = true };
+        return (reader.Task as HeardJarOpening)?.Opening;
     }
 
-    private static ReadingInput Mouse(Vector2 place, ScreenSize screen, bool isPressed, bool isDown)
+    private static SceneInput Hold(bool isPressed)
+    {
+        return new SceneInput(new ConversationInput(isPressed, false, false)) { IsGoOnDown = true };
+    }
+
+    private static SceneInput Mouse(Vector2 place, ScreenSize screen, bool isPressed, bool isDown)
     {
         ConversationInput words = new(false, false, false)
         {
@@ -203,7 +209,7 @@ public sealed class JarOpeningTests
             Pointer = place,
             ScreenSize = screen,
         };
-        return new ReadingInput(words) { IsClickDown = isDown };
+        return new SceneInput(words) { IsClickDown = isDown };
     }
 
     /// <summary>Finds the wax in the window. The pixels of the art are drawn as a whole number of pixels of the window.</summary>

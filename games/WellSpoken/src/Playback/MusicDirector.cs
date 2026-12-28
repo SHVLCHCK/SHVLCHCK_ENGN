@@ -3,8 +3,8 @@
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
-using Shvlchck.Games.WellSpoken.Telling;
 using Shvlchck.Music;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Playback;
 
@@ -102,7 +102,7 @@ internal sealed class MusicDirector
     {
         SongStates states = files.Sounds.States;
 
-        if (stage.People.Any(person => stage.IsOpen(person.Name)))
+        if (stage.People.Any(person => WellSpokenDirection.IsOpen(stage, person.Name)))
         {
             stepsOfSilence = (int)MathF.Round(files.Sounds.SecondsOfSilenceAfterJar * stepsPerSecond);
             return states.Jar;

@@ -3,13 +3,13 @@
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
 using Shvlchck.Engine;
+using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken;
 using Shvlchck.Games.WellSpoken.Drawing;
 using Shvlchck.Games.WellSpoken.Files;
-using Shvlchck.Games.WellSpoken.Reading;
 using Shvlchck.Games.WellSpoken.Showing;
-using Shvlchck.Games.WellSpoken.Telling;
 using Shvlchck.Graphics;
+using Shvlchck.Scenes;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.WellSpoken.Tests;
@@ -36,9 +36,9 @@ public sealed class StoryAndPicturesTests
             {
                 silentSteps[figure.Name] = figure.Name == speaker ? 0 : silentSteps.GetValueOrDefault(figure.Name) + 1;
 
-                if (figure.Person is PersonMovement person)
+                if (figure.Movement is FigureMovement person)
                 {
-                    int mouth = person.Pictures.GetStep(FigureValue.MouthOpen);
+                    int mouth = person.GetPicture(FigureValue.MouthOpen);
                     Assert.True(mouth == 0 || silentSteps[figure.Name] < StepsToCloseAMouth, $"{figure.Name} moves the mouth but says nothing.");
                     mouths.TryAdd(figure.Name, []);
                     mouths[figure.Name].Add(mouth);
@@ -147,15 +147,15 @@ public sealed class StoryAndPicturesTests
         public PeopleStage(GameStart start)
         {
             data = start.Data;
-            Stage stage = Stage.Empty.After(new StageDirection { ChangePlace = "room in the snow" }, TestFiles.Game.Cast);
+            Stage stage = Stage.Empty.After(new StageDirection { ChangePlace = "room in the snow" }, TestFiles.Game.Cast.ForScenes);
 
             foreach (string name in new[] { "child", "heroine", "badger", "beekeeper", "baker", "well digger" })
             {
-                stage = stage.After(new StageDirection { Enter = name }, TestFiles.Game.Cast);
+                stage = stage.After(new StageDirection { Enter = name }, TestFiles.Game.Cast.ForScenes);
             }
 
-            stage = stage.After(new StageDirection { Open = "well digger" }, TestFiles.Game.Cast);
-            show.Jump(stage, new Speech("badger", "proud", 0.7f));
+            stage = stage.After(new WellSpokenDirection { Open = "well digger" }, TestFiles.Game.Cast.ForScenes);
+            show.Jump(stage, new FigureSpeech("badger", "proud", 0.7f));
         }
 
         public bool WasChecked { get; private set; }

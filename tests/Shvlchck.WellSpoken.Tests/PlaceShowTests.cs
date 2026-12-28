@@ -1,9 +1,10 @@
 // 261228_code
 // 261228_documentation
 using Shvlchck.Core;
+using Shvlchck.Figures;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Showing;
-using Shvlchck.Games.WellSpoken.Telling;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.WellSpoken.Tests;
 
@@ -63,9 +64,8 @@ public sealed class PlaceShowTests
     public void EveryPlaceIsUsedByTheStory()
     {
         IEnumerable<string> named = Files.Story.Scenes.Values
-            .SelectMany(scene => scene.File.Parts.Values)
-            .SelectMany(part => part.Lines ?? [])
-            .SelectMany(line => line.Before ?? [])
+            .SelectMany(scene => scene.Conversation.Parts.Keys.SelectMany(scene.GetLines))
+            .SelectMany(line => line.Directions)
             .Select(direction => direction.ChangePlace)
             .OfType<string>();
         IEnumerable<string> instead = Files.Places.Places.Values.SelectMany(place => place.Instead ?? []).Select(other => other.Place);
@@ -76,11 +76,11 @@ public sealed class PlaceShowTests
     [Fact]
     public void AJarShinesWithItsVoiceAndIsDarkForeverAfterItBroke()
     {
-        Stage closed = At("room at night").After(new StageDirection { Enter = Jar }, Files.Cast);
-        Stage open = closed.After(new StageDirection { Open = Jar }, Files.Cast);
+        Stage closed = At("room at night").After(new StageDirection { Enter = Jar }, Files.Cast.ForScenes);
+        Stage open = closed.After(new WellSpokenDirection { Open = Jar }, Files.Cast.ForScenes);
         StageShow show = new(Files, StepsPerSecond);
         show.Jump(closed, default);
-        ShownJar jar = show.Find(Jar)!.Jar!;
+        ShownJar jar = show.FindJar(Jar)!;
         Assert.Equal(0f, jar.Glow.Value);
         Assert.Equal(0f, jar.WaxAway.Value);
         float usual = show.Scenery.GetLight(blend: 1f).Light.Red;
@@ -89,14 +89,14 @@ public sealed class PlaceShowTests
         Assert.True(show.Scenery.Pieces.Count > 0);
         Play(show, open, seconds: 3f);
         float silent = jar.Glow.Value;
-        Play(show, open, seconds: 1f, new Speech(Jar, null, 1f));
+        Play(show, open, seconds: 1f, new FigureSpeech(Jar, null, 1f));
         Assert.Equal(1f, jar.WaxAway.Value, tolerance: 0.01f);
         Assert.InRange(silent, 0.1f, 0.5f);
         Assert.True(jar.Glow.Value > 0.95f);
         Assert.True(show.Scenery.GetLight(blend: 1f).Light.Red < usual * 0.7f);
 
-        Stage left = open.After(new StageDirection { Leave = Jar }, Files.Cast);
-        Assert.False(left.IsOpen(Jar));
+        Stage left = open.After(new StageDirection { Leave = Jar }, Files.Cast.ForScenes);
+        Assert.False(WellSpokenDirection.IsOpen(left, Jar));
         show.Step(left, default);
         Assert.True(jar.IsBroken);
         Play(show, left, seconds: 1f);
@@ -112,17 +112,17 @@ public sealed class PlaceShowTests
     {
         const string herJar = "heroine in a jar";
         Stage open = At("shaft for her jar")
-            .After(new StageDirection { Enter = herJar }, Files.Cast)
-            .After(new StageDirection { Open = herJar }, Files.Cast);
+            .After(new StageDirection { Enter = herJar }, Files.Cast.ForScenes)
+            .After(new WellSpokenDirection { Open = herJar }, Files.Cast.ForScenes);
         StageShow show = new(Files, StepsPerSecond);
         show.Jump(open, default);
-        ShownJar jar = show.Find(herJar)!.Jar!;
+        ShownJar jar = show.FindJar(herJar)!;
         Assert.Equal(1f, jar.WaxAway.Value);
 
-        Stage closed = open.After(new StageDirection { Seal = herJar }, Files.Cast);
+        Stage closed = open.After(new WellSpokenDirection { Seal = herJar }, Files.Cast.ForScenes);
         Play(show, closed, seconds: 2f);
         Assert.Equal(0f, jar.WaxAway.Value, tolerance: 0.01f);
-        Play(show, closed.After(new StageDirection { Leave = herJar }, Files.Cast), seconds: 0.2f);
+        Play(show, closed.After(new StageDirection { Leave = herJar }, Files.Cast.ForScenes), seconds: 0.2f);
 
         Assert.False(jar.IsBroken);
     }
@@ -132,14 +132,14 @@ public sealed class PlaceShowTests
     {
         StageShow usual = new(Files, StepsPerSecond);
         StageShow calm = new(Files, StepsPerSecond) { IsCalm = true };
-        Stage before = At("bottom").After(new StageDirection { Enter = "smith" }, Files.Cast);
-        Stage after = before.After(new StageDirection { ChangePlace = "bottom after the stone" }, Files.Cast);
+        Stage before = At("bottom").After(new StageDirection { Enter = "smith" }, Files.Cast.ForScenes);
+        Stage after = before.After(new StageDirection { ChangePlace = "bottom after the stone" }, Files.Cast.ForScenes);
         float mostShake = 0f;
 
         foreach (StageShow show in new[] { usual, calm })
         {
             show.Jump(before, default);
-            Play(show, before, seconds: 5f, new Speech("smith"));
+            Play(show, before, seconds: 5f, new FigureSpeech("smith"));
         }
 
         Assert.True(usual.Scenery.Sway.Value > 1f);
@@ -160,10 +160,10 @@ public sealed class PlaceShowTests
 
     private static Stage At(string place)
     {
-        return Stage.Empty.After(new StageDirection { ChangePlace = place }, Files.Cast);
+        return Stage.Empty.After(new StageDirection { ChangePlace = place }, Files.Cast.ForScenes);
     }
 
-    private static void Play(StageShow show, Stage stage, float seconds, Speech speech = default)
+    private static void Play(StageShow show, Stage stage, float seconds, FigureSpeech speech = default)
     {
         for (int step = 0; step < seconds * StepsPerSecond; step++)
         {

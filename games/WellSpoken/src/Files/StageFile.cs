@@ -2,6 +2,7 @@
 // 261228_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.Games.WellSpoken.Files;
 
@@ -66,23 +67,24 @@ internal sealed record StageFile
     [JsonIgnore]
     public float HeightInPixels => DesignHeight / UnitsPerPixel;
 
-    public float FindPlace(StageSpot spot)
+    /// <summary>Finds where somebody stands, in the unit of the design picture.</summary>
+    public float FindPlace(StagePerson person)
     {
-        return spot switch
+        return person.Spot switch
         {
             StageSpot.FarLeft => Spots.FarLeft,
             StageSpot.Left => Spots.Left,
             StageSpot.Middle => Spots.Middle,
             StageSpot.Right => Spots.Right,
             StageSpot.FarRight => Spots.FarRight,
-            _ => throw new ArgumentOutOfRangeException(nameof(spot), spot, "There is no such spot."),
+            _ => throw new ArgumentOutOfRangeException(nameof(person), person, "There is no such spot."),
         };
     }
 
-    /// <summary>Finds a spot in pixels from the middle of the stage.</summary>
-    public float FindPixel(StageSpot spot)
+    /// <summary>Turns a place in the unit of the design picture into pixels from the middle of the stage.</summary>
+    public float ToPixel(float place)
     {
-        return (FindPlace(spot) - (DesignWidth / 2f)) / UnitsPerPixel;
+        return (place - (DesignWidth / 2f)) / UnitsPerPixel;
     }
 }
 

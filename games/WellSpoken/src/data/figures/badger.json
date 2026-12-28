@@ -1,5 +1,5 @@
 {
-  "$schema": "../../schemas/figure.schema.json",
+  "$schema": "../../../../../schemas/figure.schema.json",
   "formatVersion": 1,
   "picture": "art/badger.png",
   "hipsY": 60,

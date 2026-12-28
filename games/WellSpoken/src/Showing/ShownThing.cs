@@ -1,6 +1,7 @@
 // 261228_code
 // 261228_documentation
 using Shvlchck.Games.WellSpoken.Files;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.WellSpoken.Showing;
 
@@ -18,9 +19,9 @@ internal sealed class ShownThing
     {
         Use = use;
         Painted = painted;
-        Presence = new ShownValue(stage.SecondsOfThingChange, stepsPerSecond);
-        X = new ShownValue(stage.SecondsOfThingChange, stepsPerSecond);
-        Y = new ShownValue(stage.SecondsOfThingChange, stepsPerSecond);
+        Presence = new BlendedValue(stage.SecondsOfThingChange, stepsPerSecond);
+        X = new BlendedValue(stage.SecondsOfThingChange, stepsPerSecond);
+        Y = new BlendedValue(stage.SecondsOfThingChange, stepsPerSecond);
         Presence.JumpTo(isThere ? 1f : 0f);
         X.JumpTo(use.X ?? painted.X);
         Y.JumpTo(use.Y ?? painted.Y);
@@ -33,13 +34,13 @@ internal sealed class ShownThing
     public PaintedThing Painted { get; }
 
     /// <summary>How much of it can be seen, from 0 to 1.</summary>
-    public ShownValue Presence { get; }
+    public BlendedValue Presence { get; }
 
     /// <summary>Where its middle is on its layer.</summary>
-    public ShownValue X { get; }
+    public BlendedValue X { get; }
 
     /// <summary>Where its lower edge is on its layer.</summary>
-    public ShownValue Y { get; }
+    public BlendedValue Y { get; }
 
     public bool IsLeaving { get; set; }
 

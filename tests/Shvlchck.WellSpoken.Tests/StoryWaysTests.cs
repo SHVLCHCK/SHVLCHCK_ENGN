@@ -1,7 +1,10 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Globalization;
+using Shvlchck.Conversations;
+using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Telling;
+using Shvlchck.Scenes;
 
 namespace Shvlchck.WellSpoken.Tests;
 
@@ -17,12 +20,12 @@ public sealed class StoryWaysTests(ITestOutputHelper output)
     public void TheStoryIsAsLongAsPlanned()
     {
         int allWords = TestFiles.Game.Story.Scenes.Values
-            .SelectMany(scene => scene.File.Parts.Values)
+            .SelectMany(scene => scene.Conversation.Parts.Values)
             .SelectMany(part => part.Lines)
             .Sum(line => StoryWays.CountWords(line.Says));
-        output.WriteLine($"All words: {allWords}. Ways: {StoryWays.All.Count}, without the sentences in the last jar.");
+        output.WriteLine($"All words: {allWords}. Ways: {TestWays.All.Count}, without the sentences in the last jar.");
 
-        foreach (IGrouping<string, StoryWay> ending in StoryWays.All.GroupBy(way => way.Ending))
+        foreach (IGrouping<string, StoryWay> ending in TestWays.All.GroupBy(way => way.Ending))
         {
             output.WriteLine(string.Create(
                 CultureInfo.InvariantCulture,
@@ -33,12 +36,13 @@ public sealed class StoryWaysTests(ITestOutputHelper output)
                     + $"before '{ending.MaxBy(way => way.LongestSecondsWithoutChoice)!.PartAfterLongest}'"));
         }
 
+        Assert.Equal(20_736, TestWays.All.Count);
         Assert.InRange(allWords, 6000, 8500);
-        Assert.InRange(StoryWays.All.Min(way => way.Words), 3000, 5000);
-        Assert.InRange(StoryWays.All.Max(way => way.Words), 3000, 5000);
-        Assert.InRange(StoryWays.All.Min(way => way.Seconds) / 60f, 25f, 40f);
-        Assert.InRange(StoryWays.All.Max(way => way.Seconds) / 60f, 25f, 40f);
-        Assert.InRange(StoryWays.All.Max(way => way.LongestSecondsWithoutChoice) / 60f, 0f, 5f);
+        Assert.InRange(TestWays.All.Min(way => way.Words), 3000, 5000);
+        Assert.InRange(TestWays.All.Max(way => way.Words), 3000, 5000);
+        Assert.InRange(TestWays.All.Min(way => way.Seconds) / 60f, 25f, 40f);
+        Assert.InRange(TestWays.All.Max(way => way.Seconds) / 60f, 25f, 40f);
+        Assert.InRange(TestWays.All.Max(way => way.LongestSecondsWithoutChoice) / 60f, 0f, 5f);
     }
 
     /// <summary>
@@ -48,12 +52,12 @@ public sealed class StoryWaysTests(ITestOutputHelper output)
     [Fact]
     public void NoSingleChoiceDecidesTheEnding()
     {
-        foreach (IGrouping<string, StoryWay> answer in StoryWays.All
+        foreach (IGrouping<string, StoryWay> answer in TestWays.All
             .SelectMany(way => way.Answers.Select(answer => (Answer: answer, Way: way)))
             .GroupBy(pair => pair.Answer, pair => pair.Way, StringComparer.Ordinal))
         {
             string question = answer.Key[..answer.Key.IndexOf(':')];
-            bool isAlwaysAsked = StoryWays.All.All(way => way.Answers.Any(other => other.StartsWith(question + ":", StringComparison.Ordinal)));
+            bool isAlwaysAsked = TestWays.All.All(way => way.Answers.Any(other => other.StartsWith(question + ":", StringComparison.Ordinal)));
             string[] open = [.. answer.Select(way => way.Ending).Distinct(StringComparer.Ordinal)];
             output.WriteLine($"{answer.Key} -> {string.Join(", ", open)}");
             Assert.True(open.Length >= 2 || !isAlwaysAsked, $"After '{answer.Key}' only the ending '{open[0]}' is left.");
@@ -63,14 +67,14 @@ public sealed class StoryWaysTests(ITestOutputHelper output)
     [Fact]
     public void EveryEndingHasManyWays()
     {
-        Assert.All(Endings, ending => Assert.True(StoryWays.All.Count(way => way.Ending == ending) * 10 >= StoryWays.All.Count, ending));
+        Assert.All(Endings, ending => Assert.True(TestWays.All.Count(way => way.Ending == ending) * 10 >= TestWays.All.Count, ending));
     }
 
     /// <summary>The rules in words, checked against every way: who knows by then decides, and nothing else.</summary>
     [Fact]
     public void WhoKnowsDecidesTheEnding()
     {
-        Assert.All(StoryWays.All, way =>
+        Assert.All(TestWays.All, way =>
         {
             string expected = !way.Facts.Contains("the-badger-knows") ? "deep-water"
                 : way.Facts.Contains("the-village-knows") ? "honey-for-water"
@@ -102,15 +106,20 @@ public sealed class StoryWaysTests(ITestOutputHelper output)
         Assert.Equal(expected, SetFacts(facts).Contains("the-badger-knows"));
     }
 
-    private static HashSet<string> SetFacts(string[] facts)
+    /// <summary>Begins a story with facts, one after the other, as if parts of scenes set them.</summary>
+    private static IReadOnlySet<string> SetFacts(string[] facts)
     {
-        HashSet<string> all = [];
-
-        foreach (string fact in facts)
+        SceneFile<StageDirection> scene = new()
         {
-            StoryFacts.Add(all, fact, StoryRule.All);
-        }
-
-        return all;
+            Title = "Test",
+            Beginnings = [new ConversationWay { GoTo = "hello" }],
+            Parts = new Dictionary<string, ScenePart<StageDirection>>
+            {
+                ["hello"] = new() { Sets = facts, Lines = [new SceneLine<StageDirection> { Says = "Hm." }], GoTo = ConversationFile.End },
+            },
+            Ending = "end",
+        };
+        StorySettings settings = new() { Cast = TestFiles.Game.Cast.ForScenes, Rules = StoryRules.All };
+        return StoryProgress.Begin(new Story([StoryScene.Create("test", scene, settings.Cast)], settings)).Facts;
     }
 }

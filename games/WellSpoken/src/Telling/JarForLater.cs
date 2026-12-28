@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Games.WellSpoken.Telling;
 
 /// <summary>
@@ -12,16 +12,10 @@ internal static class JarForLater
     private const string SpokenPrefix = "my-jar-";
     private const string FoundPrefix = "found-jar-";
 
-    /// <summary>Says whether a fact is a sentence in her jar.</summary>
-    public static bool IsSpoken(string fact)
+    /// <summary>Gives the fact that the next story starts with, or null when the fact is no sentence in her jar.</summary>
+    /// <param name="fact">A fact at the end of a story.</param>
+    public static string? FindFoundFact(string fact)
     {
-        return fact.StartsWith(SpokenPrefix, StringComparison.Ordinal);
-    }
-
-    /// <summary>Gives the facts that the next story starts with, in a fixed order. Without a jar there are none.</summary>
-    /// <param name="facts">The facts at the end of a story.</param>
-    public static IReadOnlyList<string> GetFoundFacts(IEnumerable<string> facts)
-    {
-        return [.. facts.Where(IsSpoken).Select(fact => FoundPrefix + fact[SpokenPrefix.Length..]).Order(StringComparer.Ordinal)];
+        return fact.StartsWith(SpokenPrefix, StringComparison.Ordinal) ? FoundPrefix + fact[SpokenPrefix.Length..] : null;
     }
 }

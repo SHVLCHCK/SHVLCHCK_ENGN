@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/scene.schema.json",
+  "formatVersion": 1,
+  "title": "Night",
+  "beginnings": [{ "goTo": "wet", "needs": ["has-bucket"] }, { "goTo": "dry" }],
+  "parts": {
+    "wet": { "lines": [{ "before": [{ "changePlace": "shaft" }], "says": "The bucket drips all night." }], "goTo": "end" },
+    "dry": { "lines": [{ "before": [{ "changePlace": "shaft" }], "says": "The night is quiet." }], "goTo": "end" }
+  },
+  "ending": "night"
+}

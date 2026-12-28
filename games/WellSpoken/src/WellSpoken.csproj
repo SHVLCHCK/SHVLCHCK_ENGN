@@ -14,6 +14,8 @@
     <ProjectReference Include="../../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
     <InternalsVisibleTo Include="Shvlchck.WellSpoken.Tests" />
   </ItemGroup>
 
