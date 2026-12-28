@@ -42,7 +42,7 @@
         {
           "before": [
             { "leave": "grandmother" },
-            { "changePlace": "well" },
+            { "changePlace": "well at last" },
             { "who": "heroine", "feels": "amused" },
             { "wait": 0.8 },
             { "enter": "smith" },
@@ -109,7 +109,11 @@
           "says": "So write my name on it, or do not. But put it where somebody digs."
         },
         {
-          "before": [{ "leave": "grandmother" }, { "changePlace": "well" }, { "wait": 0.6 }],
+          "before": [
+            { "leave": "grandmother" },
+            { "changePlace": "well at last in the evening" },
+            { "wait": 0.6 }
+          ],
           "says": "The square is empty. In the windows people eat their supper, and there is water on the tables."
         }
       ],
@@ -118,11 +122,16 @@
     "down-to-the-wall": {
       "lines": [
         {
-          "before": [{ "changePlace": "shaft" }, { "wait": 0.8 }],
-          "says": "She climbs down to where the first jar was. There is still a hole for it in the wall."
+          "before": [{ "changePlace": "shaft for her jar" }, { "wait": 0.8 }],
+          "says": "She climbs down the ladder, until she finds a hole in the wall that is as big as a jar."
         },
         {
-          "before": [{ "enter": "heroine in a jar" }, { "wait": 0.4 }, { "who": "heroine", "lookAt": "heroine in a jar" }],
+          "before": [
+            { "enter": "heroine in a jar" },
+            { "open": "heroine in a jar" },
+            { "wait": 0.4 },
+            { "who": "heroine", "lookAt": "heroine in a jar" }
+          ],
           "says": "She holds the jar close to her mouth. It is like looking into a very small well."
         }
       ],
@@ -254,11 +263,17 @@
     "closed": {
       "lines": [
         {
-          "before": [{ "wait": 0.5 }],
+          "before": [{ "seal": "heroine in a jar" }, { "wait": 0.5 }],
           "says": "The lid goes on before anything can get out. Then the wax, and a thumb pressed into it."
         },
         {
-          "before": [{ "wait": 0.4 }, { "playSound": "knock" }, { "leave": "heroine in a jar" }, { "wait": 0.6 }],
+          "before": [
+            { "wait": 0.4 },
+            { "playSound": "knock" },
+            { "leave": "heroine in a jar" },
+            { "changePlace": "shaft with her jar" },
+            { "wait": 0.6 }
+          ],
           "who": "heroine",
           "feeling": "proud",
           "says": "There. That is good wax. I meant it."

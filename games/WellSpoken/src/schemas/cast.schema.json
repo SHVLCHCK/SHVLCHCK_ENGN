@@ -73,34 +73,19 @@
             "additionalProperties": false
           },
           "jar": {
-            "description": "The plain jar that shows until it is painted. Everybody has either this or 'person'.",
+            "description": "The jar that shows. Its pictures have the same name in scenery.json. Everybody has either this or 'person'.",
             "type": "object",
             "properties": {
-              "color": {
-                "description": "The color.",
-                "type": "string",
-                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-                "format": "color-hex"
+              "opensByItself": {
+                "description": "Whether it opens without the player, such as one that falls. Without it, the player opens it by hand.",
+                "type": "boolean"
               },
-              "width": {
-                "description": "The width.",
-                "type": "number",
-                "minimum": 10,
-                "maximum": 2000
-              },
-              "height": {
-                "description": "The height from the lower edge of the picture.",
-                "type": "number",
-                "minimum": 10,
-                "maximum": 2000
+              "closing": {
+                "description": "What the player pulls off to open it, for the words that say how. Without it, it is that of jars.json.",
+                "type": "string"
               }
             },
-            "required": [
-              "color",
-              "width",
-              "height"
-            ],
+            "required": [],
             "additionalProperties": false
           }
         },

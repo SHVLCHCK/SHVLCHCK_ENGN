@@ -2,7 +2,7 @@
 
 A visual novel: you read a story, hear its people, and decide what the heroine says and does. Winter is over, the well of the village gives only mud, and there is something in its wall.
 
-The game is not finished. The whole story is there, about half an hour for one time through. The people are drawn. The places and jars are plain shapes until they are painted, and the song is borrowed from another program.
+The game is not finished. The whole story is there, about half an hour for one time through. All people, places and jars are drawn. The song is borrowed from another program, and most sounds are missing.
 
 ## The story
 
@@ -17,6 +17,7 @@ There are three endings, and none of them is a punishment. No single answer deci
 | Finish the line, and then go on | Enter or Space | Click | Bottom button |
 | Choose an answer | Up and down arrow keys, or W and S, and then Enter or Space | Click it | Left stick or direction buttons, and then the bottom button |
 | Go back to the last choice | B | **Last choice** | Left shoulder button |
+| Open a jar | Hold Enter or Space, or press it twice | Pull off the wax, or click it and then a place beside the jar | Hold the bottom button, or press it twice |
 | See everything that was said so far | H | **Said so far** | Left button |
 | Skip what you have read before | K | **Skip read** | Right shoulder button |
 | Let the story go on by itself | R | **Read on** | Top button |
@@ -34,6 +35,10 @@ The game also pauses when you switch to another window.
 - **Skipping stops by itself** at the first line you have not read yet, at a choice, and when you press the button. The game remembers what you have read, also when you begin a new story.
 - **Reading by itself** waits until the voice is silent, and stops at choices.
 - **Said so far** lists every line and every answer. Choose a line to hear it again. The arrow keys to the left and right move by a whole page. Escape, Backspace, the right mouse button or H leads back.
+
+## Opening a jar
+
+Most jars are opened by hand. The story waits for you, and nobody can do it wrong: wax that is let go on the jar sits there again. While the story goes on by itself, the jar opens by itself after a moment, and skipping does not stop at it. A jar speaks only once. Then it breaks, and its light is gone.
 
 ## Saving
 
@@ -62,9 +67,10 @@ The story is in `src/data`, and changing it needs no code:
 | `cast.json` | Who can be on the stage, how much room they need, and who stands in front of whom. The name of each person is also that of their voice |
 | `faces.json` | How people look with each feeling, and what one of them does differently |
 | `movement.json` | How much and how fast people breathe, blink, turn, walk and speak |
-| `figures/`, `art/` | The pictures of the people. A program [draws them](#draw-the-people), so do not change these files by hand |
-| `places.json` | The places, and their echoes |
-| `stage.json` | Where people stand, and how dark those are who listen |
+| `figures/`, `art/`, `scenery.json` | The pictures of the people, places, things and jars, and where they are. A program [draws them](#draw-the-pictures), so do not change these files by hand |
+| `places.json` | [The places](#change-a-place): their light, their things, their weather and their echoes |
+| `jars.json` | How a jar is opened, how it glows with its voice, and how it breaks |
+| `stage.json` | Where people stand, how dark those are who listen, and how the view moves |
 | `sounds.json` | The sounds, the echoes and the song |
 | `reading.json` | How the text looks, and how fast the story goes on |
 | `menus.json` | The menus, and an end screen for each ending |
@@ -81,7 +87,7 @@ A line says who speaks, and what:
 }
 ```
 
-`before` lists what happens on the stage first. There are seven directions:
+`before` lists what happens on the stage first. There are nine directions:
 
 | Direction | What it does |
 |---|---|
@@ -90,6 +96,8 @@ A line says who speaks, and what:
 | `{ "who": "smith", "lookAt": "heroine" }` | Somebody looks at another one until the next line. Without it, everybody looks at whoever speaks |
 | `{ "who": "smith", "feels": "touched" }` | Somebody shows a feeling in their face and posture, during this line and a moment longer. Put it before `wait` to show it in a pause |
 | `{ "changePlace": "shaft" }` | Another place is seen. Everybody who is there comes along |
+| `{ "open": "well digger" }` | A jar is opened. The story waits until the player has done it, unless `cast.json` says `opensByItself` for this jar. A jar that leaves after it was open breaks |
+| `{ "seal": "heroine in a jar" }` | An open jar is closed again, and does not break when it leaves |
 | `{ "wait": 0.5 }` | Nothing happens for this many seconds, and the box with the words is away |
 | `{ "playSound": "dig" }` | A sound is heard |
 
@@ -99,27 +107,48 @@ A scene begins with an empty stage, so its first line needs `changePlace`. After
 
 Two facts are not set by any scene: `the-village-knows` and `the-badger-knows`. The rules for them are in `src/Telling/StoryRule.cs`, because they depend on several things at once. A choice that sets a fact beginning with `my-jar-` is a sentence in the jar for the next story, which then starts with the same fact beginning with `found-jar-`.
 
-Run these after every change. The first one finds wrong values, unknown voices and words whose sound is only guessed. The second one reads the story in every way that a player could. It reports lines, choices and endings that nobody can reach, ways that never end, and people who speak or feel something without being there:
+Run these after every change. The first one finds wrong values, unknown voices and words whose sound is only guessed. The second one reads the story in every way that a player could. It reports lines, choices and endings that nobody can reach, ways that never end, people who speak or feel something without being there, and jars that are opened twice:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- check games/WellSpoken
 dotnet test --project tests/Shvlchck.WellSpoken.Tests
 ```
 
-## Look at the people
+## Change a place
+
+There are four painted pictures: `village`, `well`, `room` and `den`. A place in `places.json` is one of them with a light, things and weather, so a new evening or a new thing on a shelf needs no new picture:
+
+```json
+"room at night": {
+  "picture": "room",
+  "light": "night inside",
+  "things": [{ "thing": "fire", "shine": 1, "halo": 0.4, "lamp": { "color": "#ff9a4a", "reach": 430, "strength": 0.75, "flicker": 0.2 } }],
+  "air": ["rain", "sparks"]
+}
+```
+
+- `light` names one of the `lights` in the same file. Between two places with the same picture only the light and the things change. Another picture comes out of the dark.
+- `up` says how high the view is in the tall picture of the well. With `upAtFirst`, it begins somewhere else and moves there.
+- `air` names what flies through the air, such as snow. `isOutside` keeps it behind the window.
+- `arrival` shakes the view and lets something fly up, for a stone that falls.
+- `instead` shows another place when certain facts are set, so the well is as full as the story says.
+
+The schema says what each value means.
+
+## Look at the people and places
 
 While the game runs from the source code, two more keys help whoever changes it. A game that was exported does not have them:
 
 | Key | What it does |
 |---|---|
-| F6 | Opens a page with one person after the other, and leads back. The arrow keys choose the person and the feeling, also in the middle of a change. Space lets them speak, R lets them walk away and come back, B lets them look to the other side, and K switches calm movements on |
+| F6 | Opens a page with one person after the other, and leads back. The arrow keys choose the person and the feeling, also in the middle of a change. Space lets them speak, R lets them walk away and come back, B lets them look to the other side, H shows the next place, and K switches calm movements on |
 | F5 | Reads the data again and goes on at the same line. The menus, the settings and the song need a new start. If a file has a mistake, the picture says where, and the game goes on with the old data |
 
-So you can leave the game open, change a number in `faces.json` or `movement.json`, and press F5. The schemas say what each number means.
+So you can leave the game open, change a number in `faces.json`, `movement.json` or `places.json`, and press F5. The schemas say what each number means.
 
-## Draw the people
+## Draw the pictures
 
-`art` draws the people with code. `art/People` has a file for each of them. Run this after a change, from the folder of the repository:
+`art` draws everything with code. `art/People` has a file for each person, `art/Places` one for each place, and `art/Jars` has the jars. Run this after a change, from the folder of the repository:
 
 ```sh
 dotnet run --project games/WellSpoken/art -- games/WellSpoken/src/data

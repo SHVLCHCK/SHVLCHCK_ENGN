@@ -128,7 +128,8 @@ internal sealed record SceneLine
 
 /// <summary>
 /// Something that happens on the stage between two lines. It has exactly one of <see cref="Enter"/>, <see cref="Leave"/>,
-/// <see cref="LookAt"/>, <see cref="Feels"/>, <see cref="ChangePlace"/>, <see cref="Wait"/> and <see cref="PlaySound"/>.
+/// <see cref="LookAt"/>, <see cref="Feels"/>, <see cref="ChangePlace"/>, <see cref="Open"/>, <see cref="Seal"/>, <see cref="Wait"/> and
+/// <see cref="PlaySound"/>.
 /// </summary>
 internal sealed record StageDirection
 {
@@ -155,6 +156,14 @@ internal sealed record StageDirection
     [DataValue("The place that is seen from now on, by the name in places.json. Everybody who is there comes along.")]
     public string? ChangePlace { get; init; }
 
+    [DataValue(
+        "The jar that is opened now, by the name in cast.json. The player pulls its wax off, or holds the button for reading. A jar that opens "
+            + "by itself in cast.json needs nobody. An open jar breaks when it leaves.")]
+    public string? Open { get; init; }
+
+    [DataValue("The open jar that is closed again, by the name in cast.json.")]
+    public string? Seal { get; init; }
+
     [DataValue("How long nothing else happens, in seconds. The button ends it.", Minimum = 0.05, Maximum = 10)]
     public float? Wait { get; init; }
 
@@ -164,6 +173,6 @@ internal sealed record StageDirection
     /// <summary>Counts how many things happen, which must be one.</summary>
     public int CountVerbs()
     {
-        return new object?[] { Enter, Leave, LookAt, Feels, ChangePlace, Wait, PlaySound }.Count(verb => verb is not null);
+        return new object?[] { Enter, Leave, LookAt, Feels, ChangePlace, Open, Seal, Wait, PlaySound }.Count(verb => verb is not null);
     }
 }

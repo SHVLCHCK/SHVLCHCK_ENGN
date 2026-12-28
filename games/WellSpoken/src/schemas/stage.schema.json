@@ -90,19 +90,53 @@
       "minimum": 0,
       "maximum": 1
     },
-    "faceColor": {
-      "description": "The color of the eyes and the mouth of a jar.",
-      "type": "string",
-      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-      "format": "color-hex"
+    "haloStrength": {
+      "description": "How strong the soft light around everything that shines is.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
     },
-    "waxColor": {
-      "description": "The color of the wax on a jar.",
-      "type": "string",
-      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-      "format": "color-hex"
+    "haloReach": {
+      "description": "How far that light reaches, as a share of the height of the window.",
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 1
+    },
+    "viewSway": {
+      "description": "How far the view goes toward whoever speaks, in pixels of the picture. What is far away moves less.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "secondsOfViewSway": {
+      "description": "How far the view is behind then, in seconds.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10
+    },
+    "speedOfPeople": {
+      "description": "How fast people move when the view moves. 1 is as fast as the jars in front of them.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "secondsOfViewTravel": {
+      "description": "How far the view is behind when it travels up or down in a high place, in seconds.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10
+    },
+    "secondsOfLightChange": {
+      "description": "How far the light is behind when it changes in a place, such as in the evening, in seconds.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10
+    },
+    "secondsOfThingChange": {
+      "description": "How far things are behind that appear, fade or move in a place, in seconds.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 10
     }
   },
   "required": [
@@ -114,8 +148,14 @@
     "spots",
     "secondsOfPlaceChange",
     "brightnessOfListeners",
-    "faceColor",
-    "waxColor"
+    "haloStrength",
+    "haloReach",
+    "viewSway",
+    "secondsOfViewSway",
+    "speedOfPeople",
+    "secondsOfViewTravel",
+    "secondsOfLightChange",
+    "secondsOfThingChange"
   ],
   "additionalProperties": false
 }

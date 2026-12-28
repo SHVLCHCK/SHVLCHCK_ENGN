@@ -9,7 +9,7 @@ using Shvlchck.Games.WellSpoken.Telling;
 namespace Shvlchck.Games.WellSpoken.Development;
 
 /// <summary>
-/// Shows one person after the other with every feeling, for whoever draws them or changes how they move. Everything can change at any
+/// Shows one person after the other with every feeling, at every place, for whoever draws them or changes how they move. Everything can change at any
 /// moment, also in the middle of another change. The story knows nothing of this page.
 /// </summary>
 internal sealed class PeoplePage
@@ -20,8 +20,10 @@ internal sealed class PeoplePage
     private readonly LineSpeaker speaker;
     private readonly string[] people;
     private readonly string?[] feelings;
+    private readonly string[] places;
     private int person;
     private int feeling;
+    private int place;
     private bool isAway;
     private bool isPartnerLeft;
     private bool isSpeaking;
@@ -32,6 +34,8 @@ internal sealed class PeoplePage
         this.speaker = speaker;
         people = [.. files.Figures.Keys];
         feelings = [null, .. files.Faces.Feelings.Keys];
+        places = [.. files.Places.Places.Keys];
+        place = Array.IndexOf(places, files.Stage.TitlePlace);
         Show = new StageShow(files, stepsPerSecond);
         Stage = CreateStage();
         Show.Jump(Stage, default);
@@ -50,6 +54,8 @@ internal sealed class PeoplePage
     public string Person => people[person];
 
     public string? Feeling => feelings[feeling];
+
+    public string Place => places[place];
 
     public void Step(InputState input)
     {
@@ -78,6 +84,8 @@ internal sealed class PeoplePage
         bool isCalmer = input.WasPressed("skip");
         person = (person + personStep + people.Length) % people.Length;
         feeling = (feeling + feelingStep + feelings.Length) % feelings.Length;
+        bool isTraveling = input.WasPressed("show-said");
+        place = (place + (isTraveling ? 1 : 0)) % places.Length;
         isAway ^= isWalking;
         isPartnerLeft ^= isTurning;
         Show.IsCalm ^= isCalmer;
@@ -89,7 +97,7 @@ internal sealed class PeoplePage
             isSpeaking = speaker.Say(new SceneLine { Who = Person, Feeling = voice, Says = Example }, Stage.Place);
         }
 
-        return personStep != 0 || feelingStep != 0 || isWalking || isTurning || isCalmer;
+        return personStep != 0 || feelingStep != 0 || isWalking || isTurning || isCalmer || isTraveling;
     }
 
     private Stage CreateStage()
@@ -97,7 +105,7 @@ internal sealed class PeoplePage
         string partner = people[(person + 1) % people.Length];
         StageSpot spot = isPartnerLeft ? StageSpot.FarLeft : StageSpot.FarRight;
         Stage stage = Stage.Empty
-            .After(new StageDirection { ChangePlace = files.Stage.TitlePlace }, files.Cast)
+            .After(new StageDirection { ChangePlace = Place }, files.Cast)
             .After(new StageDirection { Enter = partner, At = spot }, files.Cast);
 
         if (!isAway)
@@ -112,10 +120,10 @@ internal sealed class PeoplePage
     {
         return
         [
-            $"{Person}, {Feeling ?? "no feeling"}{(Show.IsCalm ? ", calm" : string.Empty)}",
+            $"{Person}, {Feeling ?? "no feeling"}, {Place}{(Show.IsCalm ? ", calm" : string.Empty)}",
             "Left and right: another person. Up and down: another feeling.",
             "Space: speak. R: walk away and back. B: look to the other side.",
-            "K: calm movements. F5: read the data again. F6: back.",
+            "H: the next place. K: calm movements. F5: read the data again. F6: back.",
         ];
     }
 }

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
@@ -36,7 +36,7 @@ internal static class GameSteps
         return $"{reader.Progress.Conversation.Place} {reader.Progress.Stage.Describe()}";
     }
 
-    /// <summary>Presses the button until the next line begins, and until the choices show when it has some.</summary>
+    /// <summary>Presses the button until the next line begins, which also opens jars, and until the choices show when it has some.</summary>
     /// <param name="game">The game.</param>
     /// <param name="answer">Which choice to take when there are some, from 0.</param>
     public static void ReadLine(this HeadlessGame<WellSpokenGame> game, int answer = 0)
@@ -44,7 +44,7 @@ internal static class GameSteps
         SceneReader reader = game.GetReader();
         object? place = reader.Progress.Conversation.Place;
 
-        for (int press = 0; press < 5 && Equals(place, reader.Progress.Conversation.Place); press++)
+        for (int press = 0; press < 8 && Equals(place, reader.Progress.Conversation.Place); press++)
         {
             if (reader.Box.Choices.Count > 0)
             {

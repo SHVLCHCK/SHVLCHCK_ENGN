@@ -204,7 +204,7 @@
     "second-jar": {
       "lines": [
         {
-          "before": [{ "changePlace": "shaft" }, { "wait": 0.8 }],
+          "before": [{ "changePlace": "deeper shaft" }, { "wait": 0.8 }],
           "says": "By noon she is two arms deeper."
         },
         {
@@ -216,6 +216,7 @@
         {
           "before": [
             { "who": "heroine", "feels": "thoughtful" },
+            { "changePlace": "deeper shaft found" },
             { "enter": "first beekeeper" },
             { "wait": 0.4 },
             { "who": "heroine", "lookAt": "first beekeeper" }
@@ -327,7 +328,12 @@
     "promise": {
       "lines": [
         {
-          "before": [{ "playSound": "jar-cracks" }, { "wait": 0.9 }],
+          "before": [
+            { "open": "first beekeeper" },
+            { "playSound": "jar-cracks" },
+            { "who": "heroine", "feels": "surprised" },
+            { "wait": 0.9 }
+          ],
           "says": "The wax breaks like thin ice."
         },
         {
@@ -602,11 +608,15 @@
     "evening": {
       "lines": [
         {
+          "before": [{ "changePlace": "well in the evening" }],
           "who": "smith",
           "feeling": "tired",
           "says": "The light is going. Everybody go home. I will put the lid on, before somebody falls into the well and asks for a jar."
         },
-        { "says": "Later, when the lamps are out, the well hums. A little lower than yesterday." }
+        {
+          "before": [{ "changePlace": "well at night" }],
+          "says": "Later, when the lamps are out, the well hums. A little lower than yesterday."
+        }
       ],
       "goTo": "end"
     }

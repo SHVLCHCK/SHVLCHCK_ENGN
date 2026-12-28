@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.WellSpoken.Files;
@@ -33,11 +34,37 @@ internal sealed record StageFile
     [DataValue("How dark everybody is who does not speak. 1 is as bright as the speaker.", Minimum = 0, Maximum = 1)]
     public required float BrightnessOfListeners { get; init; }
 
-    [DataValue("The color of the eyes and the mouth of a jar.")]
-    public required Color FaceColor { get; init; }
+    [DataValue("How strong the soft light around everything that shines is.", Minimum = 0, Maximum = 10)]
+    public required float HaloStrength { get; init; }
 
-    [DataValue("The color of the wax on a jar.")]
-    public required Color WaxColor { get; init; }
+    [DataValue("How far that light reaches, as a share of the height of the window.", Minimum = 0.001, Maximum = 1)]
+    public required float HaloReach { get; init; }
+
+    [DataValue("How far the view goes toward whoever speaks, in pixels of the picture. What is far away moves less.", Minimum = 0, Maximum = 100)]
+    public required float ViewSway { get; init; }
+
+    [DataValue("How far the view is behind then, in seconds.", Minimum = 0.01, Maximum = 10)]
+    public required float SecondsOfViewSway { get; init; }
+
+    [DataValue("How fast people move when the view moves. 1 is as fast as the jars in front of them.", Minimum = 0, Maximum = 1)]
+    public required float SpeedOfPeople { get; init; }
+
+    [DataValue("How far the view is behind when it travels up or down in a high place, in seconds.", Minimum = 0.01, Maximum = 10)]
+    public required float SecondsOfViewTravel { get; init; }
+
+    [DataValue("How far the light is behind when it changes in a place, such as in the evening, in seconds.", Minimum = 0.01, Maximum = 10)]
+    public required float SecondsOfLightChange { get; init; }
+
+    [DataValue("How far things are behind that appear, fade or move in a place, in seconds.", Minimum = 0.01, Maximum = 10)]
+    public required float SecondsOfThingChange { get; init; }
+
+    /// <summary>The width of the design picture in pixels of the painted pictures.</summary>
+    [JsonIgnore]
+    public float WidthInPixels => DesignWidth / UnitsPerPixel;
+
+    /// <summary>The height of the design picture in pixels of the painted pictures.</summary>
+    [JsonIgnore]
+    public float HeightInPixels => DesignHeight / UnitsPerPixel;
 
     public float FindPlace(StageSpot spot)
     {
@@ -50,6 +77,12 @@ internal sealed record StageFile
             StageSpot.FarRight => Spots.FarRight,
             _ => throw new ArgumentOutOfRangeException(nameof(spot), spot, "There is no such spot."),
         };
+    }
+
+    /// <summary>Finds a spot in pixels from the middle of the stage.</summary>
+    public float FindPixel(StageSpot spot)
+    {
+        return (FindPlace(spot) - (DesignWidth / 2f)) / UnitsPerPixel;
     }
 }
 

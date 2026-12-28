@@ -9,7 +9,7 @@ if (args is not [string folder])
     return 1;
 }
 
-Directory.CreateDirectory(Path.Combine(folder, "art"));
+Directory.CreateDirectory(Path.Combine(folder, "art", "places"));
 Directory.CreateDirectory(Path.Combine(folder, "figures"));
 
 Parallel.ForEach(AllArt.People, person =>
@@ -19,5 +19,9 @@ Parallel.ForEach(AllArt.People, person =>
     File.WriteAllText(Path.Combine(folder, sheet.TextName), sheet.CreateText());
 });
 
-Console.WriteLine($"Saved all people in {folder}");
+ScenerySheet scenery = ScenerySheet.Create();
+Parallel.ForEach(scenery.CreateImages(), picture => picture.Image.SavePng(Path.Combine(folder, picture.Name)));
+File.WriteAllText(Path.Combine(folder, ScenerySheet.TextName), scenery.CreateText());
+
+Console.WriteLine($"Saved all people, places and jars in {folder}");
 return 0;

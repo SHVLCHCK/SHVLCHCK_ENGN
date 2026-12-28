@@ -186,7 +186,7 @@ internal sealed class WellSpokenGame : Game
         Settings.ReportState(state.AddGroup("settings"));
     }
 
-    private static void ReportStory(GameState state, SceneReader reader)
+    private void ReportStory(GameState state, SceneReader reader)
     {
         state.Add("scene", reader.Progress.Scene.FileName);
         state.Add("part", reader.Progress.Conversation.Place?.Part);
@@ -198,6 +198,8 @@ internal sealed class WellSpokenGame : Game
             group.Add("name", person.Name);
             group.Add("spot", person.Spot);
         });
+        state.Add("placeShown", show.Scenery.Name);
+        state.Add("jarToOpen", reader.Opening?.Jar);
         state.Add("isBoxVisible", reader.IsBoxVisible);
         reader.Box.ReportState(state.AddGroup("box"));
         state.Add("wasLineRead", reader.WasLineRead);
@@ -266,7 +268,7 @@ internal sealed class WellSpokenGame : Game
         }
 
         Reader = new SceneReader(files, measuringFont, loaded.Speaker, readLines, progress, isNew: false, stepsPerSecond);
-        show.Jump(Reader.Stage, FindSpeech(loaded, Reader));
+        show.Jump(Reader.Stage, FindSpeech(loaded, Reader), Reader.Progress.Facts);
     }
 
     private Devices CreateDevices(
@@ -327,7 +329,7 @@ internal sealed class WellSpokenGame : Game
     private void Open(Devices loaded, StoryProgress progress, bool isNew)
     {
         Reader = new SceneReader(files, measuringFont, loaded.Speaker, readLines, progress, isNew, stepsPerSecond);
-        show.Jump(Reader.Stage, FindSpeech(loaded, Reader));
+        show.Jump(Reader.Stage, FindSpeech(loaded, Reader), Reader.Progress.Facts);
         Save(Reader);
     }
 
@@ -346,7 +348,11 @@ internal sealed class WellSpokenGame : Game
         }
         else
         {
-            StepReader(loaded, new ReadingInput(ReadWords(input, menuInput), command));
+            StepReader(loaded, new ReadingInput(ReadWords(input, menuInput), command)
+            {
+                IsGoOnDown = input.IsDown("go-on"),
+                IsClickDown = menuInput.IsClickDown,
+            });
         }
     }
 
@@ -373,10 +379,10 @@ internal sealed class WellSpokenGame : Game
 
         if (reader.HasJumped)
         {
-            show.Jump(reader.Stage, FindSpeech(loaded, reader));
+            show.Jump(reader.Stage, FindSpeech(loaded, reader), reader.Progress.Facts);
         }
 
-        show.Step(reader.Stage, FindSpeech(loaded, reader));
+        show.Step(reader.Stage, FindSpeech(loaded, reader), reader.Opening?.Movement ?? default, reader.Progress.Facts);
 
         if (reader.HasNewLine)
         {

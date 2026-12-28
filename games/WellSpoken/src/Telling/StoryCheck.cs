@@ -1,5 +1,5 @@
 // 261228_code
-// 261227_documentation
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Graphics;
@@ -29,7 +29,7 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
 
         return Describe(CastFile.FileName, FindMistakesInCast())
             .Concat(Describe(FacesFile.FileName, FindMistakesInFaces()))
-            .Concat(Describe(PlacesFile.FileName, FindMistakesInPlaces()))
+            .Concat(Describe(PlacesFile.FileName, FindMistakesInPlaces(facts)))
             .Concat(Describe(StageFile.FileName, [("titlePlace", FindUnknown(files.Stage.TitlePlace, files.Places.Places.Keys, "place"))]))
             .Concat(Describe(MenusFile.FileName, FindMistakesInEndings()))
             .Concat(files.Story.Scenes.Values.SelectMany(
@@ -63,6 +63,11 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
                 yield return ($"people.{name}", "Everybody needs either 'person' or 'jar', and not both. Remove one of them, or add the "
                     + "missing one.");
             }
+
+            if (member.Jar is not null)
+            {
+                yield return ($"people.{name}.jar", FindUnknown(name, files.Scenery.Jars.Keys, "painted jar"));
+            }
         }
     }
 
@@ -85,10 +90,45 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
         }
     }
 
-    private IEnumerable<(string Path, string? Problem)> FindMistakesInPlaces()
+    private IEnumerable<(string Path, string? Problem)> FindMistakesInPlaces(HashSet<string> facts)
     {
-        return files.Places.Places.Select(place =>
-            ($"places.{place.Key}.echo", FindUnknown(place.Value.Echo, files.Sounds.Echoes.Keys, "echo")));
+        foreach ((string name, StoryPlace place) in files.Places.Places)
+        {
+            string path = $"places.{name}";
+            yield return ($"{path}.echo", FindUnknown(place.Echo, files.Sounds.Echoes.Keys, "echo"));
+            yield return ($"{path}.picture", FindUnknown(place.Picture, files.Scenery.Pictures.Keys, "painted place"));
+            yield return ($"{path}.light", FindUnknown(place.Light, files.Places.Lights.Keys, "light"));
+
+            foreach (string air in place.Air ?? [])
+            {
+                yield return ($"{path}.air", FindUnknown(air, files.Places.Air.Keys, "air"));
+            }
+
+            foreach ((int index, ThingOnPlace thing) in (place.Things ?? []).Index())
+            {
+                yield return ($"{path}.things[{index}]", FindMistakeInThing(place, thing));
+            }
+
+            foreach ((int index, PlaceInstead other) in (place.Instead ?? []).Index())
+            {
+                yield return ($"{path}.instead[{index}]", FindMistakeInInstead(place, other, facts));
+            }
+        }
+    }
+
+    private string? FindMistakeInThing(StoryPlace place, ThingOnPlace thing)
+    {
+        string[] things = [.. files.Scenery.Things.Where(painted => painted.Value.Picture == place.Picture).Select(painted => painted.Key)];
+        return FindUnknown(thing.Thing, things, $"thing for the picture '{place.Picture}' with the name");
+    }
+
+    private string? FindMistakeInInstead(StoryPlace place, PlaceInstead other, HashSet<string> facts)
+    {
+        return FindUnknown(other.Place, files.Places.Places.Keys, "place")
+            ?? other.Needs.Select(fact => FindUnknown(fact, facts, "fact")).FirstOrDefault(problem => problem is not null)
+            ?? (files.Places.Places[other.Place].Echo == place.Echo
+                ? null
+                : $"'{other.Place}' has another echo, so voices would sound wrong there. Give both the same one.");
     }
 
     private IEnumerable<(string Path, string? Problem)> FindMistakesInEndings()
@@ -166,6 +206,11 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
         }
     }
 
+    private IEnumerable<string> FindJars()
+    {
+        return files.Cast.People.Where(member => member.Value.Jar is not null).Select(member => member.Key);
+    }
+
     private string? FindTooLong(string says)
     {
         int lines = files.Reading.Box.SplitIntoLines(font, says).Count;
@@ -177,7 +222,7 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
     {
         if (direction.CountVerbs() != 1)
         {
-            yield return ("", "A direction needs exactly one of 'enter', 'leave', 'lookAt', 'feels', 'changePlace', 'wait' and 'playSound'. "
+            yield return ("", "A direction needs exactly one of 'enter', 'leave', 'lookAt', 'feels', 'changePlace', 'open', 'seal', 'wait' and 'playSound'. "
                 + "Make one direction for each thing that happens.");
         }
 
@@ -204,6 +249,8 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
         yield return (".lookAt", FindUnknown(direction.LookAt, people, "person"));
         yield return (".feels", FindUnknown(direction.Feels, files.Faces.Feelings.Keys, "feeling in faces.json with the name"));
         yield return (".changePlace", FindUnknown(direction.ChangePlace, files.Places.Places.Keys, "place"));
+        yield return (".open", FindUnknown(direction.Open, FindJars(), "jar in cast.json with the name"));
+        yield return (".seal", FindUnknown(direction.Seal, FindJars(), "jar in cast.json with the name"));
         yield return (".playSound", FindUnknown(direction.PlaySound, files.Sounds.Sounds.Keys, "sound"));
     }
 }

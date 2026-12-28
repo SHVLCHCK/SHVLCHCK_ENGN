@@ -1,5 +1,5 @@
 // 261228_code
-// 261227_documentation
+// 261228_documentation
 using System.Text.Json.Serialization;
 
 namespace Shvlchck.Games.WellSpoken.Files;
@@ -13,6 +13,8 @@ namespace Shvlchck.Games.WellSpoken.Files;
 [JsonSerializable(typeof(FacesFile))]
 [JsonSerializable(typeof(MovementFile))]
 [JsonSerializable(typeof(PlacesFile))]
+[JsonSerializable(typeof(SceneryFile))]
+[JsonSerializable(typeof(JarsFile))]
 [JsonSerializable(typeof(StageFile))]
 [JsonSerializable(typeof(SoundsFile))]
 [JsonSerializable(typeof(ReadingFile))]

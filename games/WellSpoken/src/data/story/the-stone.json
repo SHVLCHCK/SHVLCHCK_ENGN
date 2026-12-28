@@ -278,7 +278,12 @@
           "says": "Then he built the smithy around it. It is a good place to put a cup."
         },
         {
-          "before": [{ "who": "heroine", "feels": "thoughtful" }, { "playSound": "hum" }, { "wait": 1 }],
+          "before": [
+            { "who": "heroine", "feels": "thoughtful" },
+            { "changePlace": "bottom with a gap" },
+            { "playSound": "hum" },
+            { "wait": 1 }
+          ],
           "who": "heroine",
           "says": "Put your ear to the wall. The first jar said that. Here it hums. And here it does not."
         },

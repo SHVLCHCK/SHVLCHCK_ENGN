@@ -171,7 +171,7 @@
         {
           "before": [
             { "leave": "smith" },
-            { "changePlace": "shaft" },
+            { "changePlace": "oldest shaft" },
             { "wait": 0.8 },
             { "enter": "smith" },
             { "playSound": "dig" },
@@ -184,6 +184,7 @@
         {
           "before": [
             { "who": "smith", "feels": "thoughtful" },
+            { "changePlace": "oldest shaft found" },
             { "enter": "badger of long ago" },
             { "wait": 0.4 },
             { "who": "heroine", "lookAt": "badger of long ago" },
@@ -207,7 +208,11 @@
         { "who": "heroine", "says": "The old stone." },
         { "who": "smith", "says": "Tomorrow. I do not meet stones at night." },
         {
-          "before": [{ "leave": "smith" }, { "changePlace": "room" }, { "wait": 0.8 }],
+          "before": [
+            { "leave": "smith" },
+            { "changePlace": "room at night" },
+            { "wait": 0.8 }
+          ],
           "says": "Night, and rain. Grandmother snores in the next room. The jar stands on the table."
         },
         {
@@ -300,7 +305,10 @@
     "spoon-of-honey": {
       "sets": ["fed-the-badger"],
       "lines": [
-        { "says": "She opens the window and puts a spoon of honey on the sill. The spoon comes back very clean." },
+        {
+          "before": [{ "changePlace": "room at night with honey" }],
+          "says": "She opens the window and puts a spoon of honey on the sill. The spoon comes back very clean."
+        },
         {
           "before": [{ "who": "badger", "feels": "thoughtful" }],
           "who": "badger",
@@ -441,10 +449,11 @@
       "lines": [
         {
           "before": [
+            { "open": "badger of long ago" },
+            { "playSound": "jar-cracks" },
             { "who": "badger", "feels": "surprised" },
             { "who": "child", "feels": "afraid" },
             { "who": "baker", "feels": "afraid" },
-            { "playSound": "jar-cracks" },
             { "wait": 0.9 }
           ],
           "says": "The wax tears. The voice is so low that the spoons ring in the drawer."

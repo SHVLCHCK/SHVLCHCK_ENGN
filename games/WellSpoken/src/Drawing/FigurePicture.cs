@@ -44,10 +44,10 @@ internal sealed class FigurePicture : IDisposable
     /// <summary>Draws the person.</summary>
     /// <param name="frame">Where to draw.</param>
     /// <param name="person">How they move.</param>
-    /// <param name="middle">Where their middle is, in pixels of the picture.</param>
+    /// <param name="foot">Where the middle of their lower edge is, in pixels of the picture.</param>
     /// <param name="tint">The light on them.</param>
     /// <param name="blend">How far the picture is from the step before to the last one, from 0 to 1.</param>
-    public void Draw(Frame frame, PersonMovement person, int middle, Color tint, float blend)
+    public void Draw(Frame frame, PersonMovement person, Vector2 foot, Color tint, float blend)
     {
         Posture posture = new(file, person, blend);
 
@@ -56,7 +56,7 @@ internal sealed class FigurePicture : IDisposable
             FigurePart part = file.Parts[index];
             FigureCell cell = part.Cell;
             int picture = part.Cells[person.Pictures.FindCombination(part)];
-            int left = middle + part.Lefts[person.Pictures.GetStep(part.Values[0])];
+            Vector2 left = foot + new Vector2(part.Lefts[person.Pictures.GetStep(part.Values[0])], 0f);
             PixelRegion region = new(
                 picture % cell.Columns * cell.Width, cell.FirstRow + (picture / cell.Columns * cell.Height), cell.Width, cell.Height);
             DrawPart(frame, posture, part, region, left, tint);
@@ -64,7 +64,7 @@ internal sealed class FigurePicture : IDisposable
     }
 
     /// <summary>Draws a part from its lowest row to its highest, and all rows that move alike at once.</summary>
-    private void DrawPart(Frame frame, in Posture posture, FigurePart part, PixelRegion region, int left, Color tint)
+    private void DrawPart(Frame frame, in Posture posture, FigurePart part, PixelRegion region, Vector2 left, Color tint)
     {
         int lowest = part.Top - region.Height;
         int first = lowest;
@@ -82,7 +82,7 @@ internal sealed class FigurePicture : IDisposable
 
             // Where the rows above go up more than those below, the lowest row of them is drawn again to fill the gap.
             int from = Math.Max(lowest, first - Math.Max(0, move.Up - upBelow));
-            DrawRows(frame, part, region, new Vector2(left + move.Right, move.Up), from, row, tint);
+            DrawRows(frame, part, region, left + new Vector2(move.Right, move.Up), from, row, tint);
             upBelow = move.Up;
             first = row;
             move = next;
@@ -97,6 +97,7 @@ internal sealed class FigurePicture : IDisposable
             Region = rows,
             Position = new Vector3(place.X + (rows.Width / 2f), place.Y + ((from + to) / 2f), 0f),
             Tint = tint,
+            Layer = DrawLayers.People,
         });
     }
 

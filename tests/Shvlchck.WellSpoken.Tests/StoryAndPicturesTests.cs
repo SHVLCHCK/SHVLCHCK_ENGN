@@ -137,7 +137,7 @@ public sealed class StoryAndPicturesTests
         }
     }
 
-    /// <summary>Shows five people at once, one of them speaking.</summary>
+    /// <summary>Shows five people and an open jar in the room with the most things and particles.</summary>
     private sealed class PeopleStage : Game
     {
         private readonly GameData data;
@@ -147,13 +147,14 @@ public sealed class StoryAndPicturesTests
         public PeopleStage(GameStart start)
         {
             data = start.Data;
-            Stage stage = Stage.Empty.After(new StageDirection { ChangePlace = "well" }, TestFiles.Game.Cast);
+            Stage stage = Stage.Empty.After(new StageDirection { ChangePlace = "room in the snow" }, TestFiles.Game.Cast);
 
             foreach (string name in new[] { "child", "heroine", "badger", "beekeeper", "baker", "well digger" })
             {
                 stage = stage.After(new StageDirection { Enter = name }, TestFiles.Game.Cast);
             }
 
+            stage = stage.After(new StageDirection { Open = "well digger" }, TestFiles.Game.Cast);
             show.Jump(stage, new Speech("badger", "proud", 0.7f));
         }
 
@@ -170,6 +171,12 @@ public sealed class StoryAndPicturesTests
 
         protected override void Draw(Frame frame)
         {
+            // The lists of a frame grow while more and more is drawn on it. After some pictures they grow only now and then.
+            for (int picture = 0; picture < 10; picture++)
+            {
+                painter!.Draw(frame, show, blend: 0.5f);
+            }
+
             GarbageCheck.AssertMakesNone(() => painter!.Draw(frame, show, blend: 0.5f));
             WasChecked = true;
         }

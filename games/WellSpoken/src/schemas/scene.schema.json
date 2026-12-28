@@ -112,6 +112,14 @@
                         "description": "The place that is seen from now on, by the name in places.json. Everybody who is there comes along.",
                         "type": "string"
                       },
+                      "open": {
+                        "description": "The jar that is opened now, by the name in cast.json. The player pulls its wax off, or holds the button for reading. A jar that opens by itself in cast.json needs nobody. An open jar breaks when it leaves.",
+                        "type": "string"
+                      },
+                      "seal": {
+                        "description": "The open jar that is closed again, by the name in cast.json.",
+                        "type": "string"
+                      },
                       "wait": {
                         "description": "How long nothing else happens, in seconds. The button ends it.",
                         "type": "number",

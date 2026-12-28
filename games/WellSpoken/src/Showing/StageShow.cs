@@ -18,8 +18,8 @@ internal sealed class StageShow
     /// <summary>Even to somebody very near, people turn at least this far.</summary>
     private const float LeastTurn = 0.6f;
 
-    /// <summary>The eyes of a jar are at this part of its height. People look at them.</summary>
-    private const float JarEyesPart = 0.6f;
+    /// <summary>People look at the opening of a jar, which is at this part of its height.</summary>
+    private const float JarLookPart = 0.9f;
 
     private readonly GameFiles files;
     private readonly int stepsPerSecond;
@@ -39,14 +39,18 @@ internal sealed class StageShow
         this.files = files;
         this.stepsPerSecond = stepsPerSecond;
         PlaceBrightness = new ShownValue(files.Stage.SecondsOfPlaceChange, stepsPerSecond);
+        Scenery = new PlaceShow(files, stepsPerSecond);
         compareDepth = CompareDepth;
     }
 
     /// <summary>Everybody who can be seen, from the back to the front. Jars are in front.</summary>
     public IReadOnlyList<ShownFigure> Figures => figures;
 
-    /// <summary>The name of the place, or null before the first one.</summary>
+    /// <summary>The name of the place in the story, or null before the first one. What happened can let it look like another one.</summary>
     public string? Place { get; private set; }
+
+    /// <summary>How the place looks.</summary>
+    public PlaceShow Scenery { get; }
 
     /// <summary>How bright the picture is, from 0 for black to 1. A new place begins dark.</summary>
     public ShownValue PlaceBrightness { get; }
@@ -57,11 +61,12 @@ internal sealed class StageShow
     /// <summary>Follows the stage for one step.</summary>
     /// <param name="stage">The stage.</param>
     /// <param name="speech">Who speaks, and how.</param>
-    public void Step(Stage stage, in Speech speech)
+    /// <param name="wax">What the player does with the wax of a jar.</param>
+    /// <param name="facts">What happened in the story, on which the look of some places depends.</param>
+    public void Step(Stage stage, in Speech speech, in WaxMovement wax = default, IReadOnlySet<string>? facts = null)
     {
-        if (stage.Place != Place)
+        if (GoToPlace(stage.Place, facts, isAtOnce: false))
         {
-            Place = stage.Place;
             PlaceBrightness.JumpTo(0f);
 
             // Whoever did not come along is not seen walking away through another place.
@@ -69,21 +74,23 @@ internal sealed class StageShow
         }
 
         PlaceBrightness.StepTo(1f);
-        Move(stage, speech, isAtOnce: false);
+        Move(stage, speech, wax, isAtOnce: false);
         RemoveWhoIsAway();
     }
 
     /// <summary>Shows the stage at once, with everybody in their place, because the story jumped there.</summary>
     /// <param name="stage">The stage.</param>
     /// <param name="speech">Who speaks, and how.</param>
-    public void Jump(Stage stage, in Speech speech)
+    /// <param name="facts">What happened in the story, on which the look of some places depends.</param>
+    public void Jump(Stage stage, in Speech speech, IReadOnlySet<string>? facts = null)
     {
         figures.Clear();
         lastSpeaker = null;
         speakerBefore = null;
-        Place = stage.Place;
+        Place = null;
+        GoToPlace(stage.Place, facts, isAtOnce: true);
         PlaceBrightness.JumpTo(1f);
-        Move(stage, speech, isAtOnce: true);
+        Move(stage, speech, default, isAtOnce: true);
     }
 
     /// <summary>Finds somebody who can be seen, also on their way out.</summary>
@@ -105,7 +112,20 @@ internal sealed class StageShow
         return MathF.Sign(distance) * float.Lerp(LeastTurn, 1f, MathF.Min(1f, MathF.Abs(distance) / fullDistance));
     }
 
-    private void Move(Stage stage, in Speech speech, bool isAtOnce)
+    /// <summary>Goes to the place of the stage.</summary>
+    /// <returns>True when the picture changes, so that it has to get dark for a moment.</returns>
+    private bool GoToPlace(string? place, IReadOnlySet<string>? facts, bool isAtOnce)
+    {
+        if (place == Place || place is null)
+        {
+            return false;
+        }
+
+        Place = place;
+        return Scenery.GoTo(files.Places.FindShown(place, facts), isAtOnce);
+    }
+
+    private void Move(Stage stage, in Speech speech, in WaxMovement wax, bool isAtOnce)
     {
         AddWhoIsNew(stage);
         RememberSpeaker(speech.Speaker);
@@ -121,7 +141,9 @@ internal sealed class StageShow
         foreach (ShownFigure figure in figures)
         {
             bool isSpeaker = speech.Speaker == figure.Name;
-            figure.Presence.MoveTo(figure.IsLeaving ? 0f : 1f, isAtOnce);
+            MoveJar(figure, stage, isSpeaker ? speech.MouthOpenness : 0f, wax, isAtOnce);
+            bool isStaying = !figure.IsLeaving || figure.Jar is { AreHalvesThere: true };
+            figure.Presence.MoveTo(isStaying ? 1f : 0f, isAtOnce);
             figure.Brightness.MoveTo(speech.Speaker is null || isSpeaker ? 1f : files.Stage.BrightnessOfListeners, isAtOnce);
             figure.MouthOpenness = isSpeaker ? speech.MouthOpenness : 0f;
             ChooseFeeling(figure, stage.FindFeeling(figure.Name) ?? (isSpeaker ? speech.Feeling : null));
@@ -132,6 +154,59 @@ internal sealed class StageShow
                 person.Step(CreateGoal(stage, figure, isSpeaker, walked), isAtOnce);
             }
         }
+
+        Scenery.Step(FindSpeakerSide(speech.Speaker), HasOpenJar(), IsCalm, isAtOnce);
+    }
+
+    /// <summary>Opens, closes and breaks a jar, and lets crumbs and pieces fly from it.</summary>
+    private void MoveJar(ShownFigure figure, Stage stage, float mouthOpenness, in WaxMovement wax, bool isAtOnce)
+    {
+        if (figure.Jar is not ShownJar jar)
+        {
+            return;
+        }
+
+        WaxMovement own = wax.Jar == figure.Name ? wax : default;
+        JarEvent happened = jar.Step(stage.IsOpen(figure.Name), figure.IsLeaving, mouthOpenness, own, isAtOnce);
+
+        if (isAtOnce || happened is JarEvent.None or JarEvent.Closed)
+        {
+            return;
+        }
+
+        PaintedJar painted = files.Scenery.Jars[figure.Name];
+        float left = ((figure.Spot.Value - (files.Stage.DesignWidth / 2f)) / files.Stage.UnitsPerPixel) - (painted.Width / 4f);
+
+        if (happened == JarEvent.Opened)
+        {
+            Scenery.AddBurst(files.Jars.Opening.Crumbs, new AirArea { Left = left, Bottom = painted.OpeningY, Width = painted.Width / 2f, Height = 8f });
+        }
+        else
+        {
+            JarBreaking breaking = files.Jars.Breaking;
+            Scenery.AddBurst(breaking.Pieces, new AirArea { Left = left, Bottom = painted.OpeningY / 2f, Width = painted.Width / 2f, Height = painted.OpeningY / 2f });
+            Scenery.Shake(breaking.Shake, breaking.SecondsOfShake);
+        }
+    }
+
+    /// <summary>Says where the speaker stands, from -1 for left to 1 for right. The view goes a little that way.</summary>
+    private float FindSpeakerSide(string? speaker)
+    {
+        float half = files.Stage.DesignWidth / 2f;
+        return Find(speaker) is ShownFigure figure ? Math.Clamp((figure.Spot.Value - half) / half, -1f, 1f) : 0f;
+    }
+
+    private bool HasOpenJar()
+    {
+        foreach (ShownFigure figure in figures)
+        {
+            if (figure.Jar is { CanSpeak: true })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private PersonGoal CreateGoal(Stage stage, ShownFigure figure, bool isSpeaker, float walked)
@@ -161,13 +236,13 @@ internal sealed class StageShow
         {
             if (Find(person.Name) is null)
             {
-                figures.Add(CreateFigure(person));
+                figures.Add(CreateFigure(person, stage.IsOpen(person.Name)));
                 figures.Sort(compareDepth);
             }
         }
     }
 
-    private ShownFigure CreateFigure(StagePerson person)
+    private ShownFigure CreateFigure(StagePerson person, bool isOpen)
     {
         SecondsBehind behind = files.Movement.SecondsBehind;
         PersonMovement? movement = null;
@@ -179,8 +254,9 @@ internal sealed class StageShow
             movement = new PersonMovement(figure, new FaceBook(files.Faces, person.Name), files.Movement, random, stepsPerSecond);
         }
 
+        ShownJar? jar = movement is null ? new ShownJar(files.Jars, stepsPerSecond, isOpen) : null;
         return new ShownFigure(
-            person.Name, movement, files.Stage.FindPlace(person.Spot), behind.Walking, behind.Light, stepsPerSecond);
+            person.Name, movement, jar, files.Stage.FindPlace(person.Spot), behind.Walking, behind.Light, stepsPerSecond);
     }
 
     private static int FindSeed(string name)
@@ -335,7 +411,7 @@ internal sealed class StageShow
     {
         return files.Figures.TryGetValue(figure.Name, out FigureFile? pictures)
             ? pictures.EyesY
-            : files.Cast.People[figure.Name].Jar!.Height * JarEyesPart / files.Stage.UnitsPerPixel;
+            : files.Scenery.Jars[figure.Name].OpeningY * JarLookPart;
     }
 
     /// <summary>

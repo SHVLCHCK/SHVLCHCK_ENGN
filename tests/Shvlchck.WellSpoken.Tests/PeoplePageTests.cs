@@ -35,6 +35,23 @@ public sealed class PeoplePageTests
     }
 
     [Fact]
+    public void ThePageShowsEveryPlace()
+    {
+        using HeadlessGame<WellSpokenGame> game = GameSteps.Start();
+        game.Play("press show-people");
+        PeoplePage page = game.Game.People!;
+        HashSet<string?> seen = [];
+
+        for (int place = 0; place < TestFiles.Game.Places.Places.Count; place++)
+        {
+            game.Play("press show-said\nwait 3 steps");
+            seen.Add(page.Show.Scenery.Name);
+        }
+
+        Assert.Equal(TestFiles.Game.Places.Places.Count, seen.Count);
+    }
+
+    [Fact]
     public void ThePersonOnThePageSpeaksWalksAndCanBeCalm()
     {
         using HeadlessGame<WellSpokenGame> game = GameSteps.Start();

@@ -19,7 +19,7 @@
       "nameColor": "#e39a6e",
       "echo": "jar",
       "stands": "middle",
-      "jar": { "color": "#c77b4e", "width": 200, "height": 450 }
+      "jar": { "opensByItself": true }
     },
     "grandmother": {
       "name": "Grandmother",
@@ -56,28 +56,28 @@
       "nameColor": "#d39a4a",
       "echo": "jar",
       "stands": "middle",
-      "jar": { "color": "#b07c38", "width": 230, "height": 480 }
+      "jar": {}
     },
     "child of long ago": {
       "name": "The small jar",
       "nameColor": "#d9a48f",
       "echo": "jar",
       "stands": "middle",
-      "jar": { "color": "#c98f7a", "width": 150, "height": 380 }
+      "jar": { "closing": "the lid" }
     },
     "badger of long ago": {
       "name": "The jar with claw marks",
       "nameColor": "#b59a8c",
       "echo": "jar",
       "stands": "middle",
-      "jar": { "color": "#8d7468", "width": 250, "height": 500 }
+      "jar": {}
     },
     "heroine in a jar": {
       "name": "Her jar",
       "nameColor": "#e08a5e",
       "echo": "jar",
       "stands": "middle",
-      "jar": { "color": "#d9774a", "width": 180, "height": 420 }
+      "jar": { "opensByItself": true }
     }
   }
 }

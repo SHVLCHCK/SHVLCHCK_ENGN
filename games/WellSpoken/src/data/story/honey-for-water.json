@@ -149,7 +149,15 @@
           "says": "That is not bad. For somebody without claws."
         },
         {
-          "before": [{ "playSound": "dig" }, { "wait": 0.4 }, { "playSound": "dig" }, { "wait": 0.4 }, { "playSound": "hum" }, { "wait": 1.2 }],
+          "before": [
+            { "playSound": "dig" },
+            { "wait": 0.4 },
+            { "playSound": "dig" },
+            { "wait": 0.4 },
+            { "changePlace": "bottom after the stone" },
+            { "playSound": "hum" },
+            { "wait": 1.2 }
+          ],
           "says": "The stone sighs, and lies down in its new bed. For a moment nothing happens at all."
         },
         {
@@ -164,7 +172,12 @@
     "water": {
       "lines": [
         {
-          "before": [{ "leave": "smith" }, { "leave": "badger" }, { "changePlace": "well" }, { "wait": 1 }],
+          "before": [
+            { "leave": "smith" },
+            { "leave": "badger" },
+            { "changePlace": "full well" },
+            { "wait": 1 }
+          ],
           "says": "The water comes behind them, cold and loud, and stops one arm below the grass."
         },
         {
@@ -296,7 +309,11 @@
           "says": "With thin honey."
         },
         {
-          "before": [{ "who": "heroine", "feels": "happy" }, { "wait": 0.6 }],
+          "before": [
+            { "changePlace": "full well at night" },
+            { "who": "heroine", "feels": "happy" },
+            { "wait": 0.6 }
+          ],
           "says": "It stays until the moon is up. When it goes, it walks straight through the middle of the square, and nobody closes a window."
         }
       ],

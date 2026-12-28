@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Playback;
@@ -31,6 +31,9 @@ internal sealed class SceneReader
 
     /// <summary>How many steps nothing happens because a direction says so.</summary>
     private int stepsToWait;
+
+    /// <summary>The direction for which a jar is being opened, or null.</summary>
+    private StageDirection? openingDirection;
 
     /// <summary>True until the words begin.</summary>
     private bool isPerforming;
@@ -80,6 +83,9 @@ internal sealed class SceneReader
     /// <summary>The stage as it is now. While directions happen, it is not yet that of the line.</summary>
     public Stage Stage { get; private set; } = Stage.Empty;
 
+    /// <summary>The jar that the player opens now, or null. The story waits for it.</summary>
+    public JarOpening? Opening { get; private set; }
+
     /// <summary>The box is away while a direction lets the player only watch.</summary>
     public bool IsBoxVisible => !isPerforming && Progress.Ending is null;
 
@@ -127,6 +133,10 @@ internal sealed class SceneReader
             // The button only stops here, because nobody can aim at a line that passes by.
             IsSkipping = !input.IsPressed;
             StepSkipping();
+        }
+        else if (Opening is JarOpening opening)
+        {
+            StepOpening(opening, input);
         }
         else if (isPerforming)
         {
@@ -274,6 +284,7 @@ internal sealed class SceneReader
         }
 
         directions.Clear();
+        Opening = null;
         stepsToWait = 0;
         stepsOfRest = 0;
         isPerforming = false;
@@ -285,7 +296,7 @@ internal sealed class SceneReader
         readLines.Remember(Progress.Scene.FileName, place);
     }
 
-    /// <summary>Lets directions happen until one says to wait. After the last one the words begin.</summary>
+    /// <summary>Lets directions happen until one says to wait or a jar has to be opened. After the last one the words begin.</summary>
     /// <param name="isHurried">True to wait for nothing.</param>
     private void Perform(bool isHurried)
     {
@@ -293,6 +304,13 @@ internal sealed class SceneReader
 
         while (stepsToWait == 0 && directions.TryDequeue(out StageDirection? direction))
         {
+            if (IsOpenedByHand(direction, out StagePerson jar))
+            {
+                openingDirection = direction;
+                Opening = new JarOpening(files, jar.Name, jar.Spot, stepsPerSecond);
+                return;
+            }
+
             Stage = Stage.After(direction, files.Cast);
 
             if (direction.PlaySound is string sound)
@@ -313,9 +331,28 @@ internal sealed class SceneReader
     private void FinishPerforming()
     {
         directions.Clear();
+        Opening = null;
         stepsToWait = 0;
         isPerforming = false;
         Stage = Progress.Stage;
+    }
+
+    /// <summary>Waits until the jar is open. Then the other directions happen.</summary>
+    private void StepOpening(JarOpening opening, in ReadingInput input)
+    {
+        if (opening.Step(input, IsReadingBySelf))
+        {
+            Stage = Stage.After(openingDirection!, files.Cast);
+            Opening = null;
+            Perform(isHurried: false);
+        }
+    }
+
+    /// <summary>Says whether the player has to open the jar of a direction. A jar that is not there cannot be opened by hand.</summary>
+    private bool IsOpenedByHand(StageDirection direction, out StagePerson jar)
+    {
+        jar = default;
+        return direction.Open is string name && files.Cast.People[name].Jar!.OpensByItself != true && Stage.TryFind(name, out jar);
     }
 
     private void BeginWords()

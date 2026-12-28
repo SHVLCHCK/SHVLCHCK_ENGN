@@ -7,7 +7,14 @@
     "snow": {
       "lines": [
         {
-          "before": [{ "changePlace": "den" }, { "wait": 0.8 }, { "enter": "heroine" }, { "enter": "beekeeper" }, { "enter": "child" }, { "wait": 0.4 }],
+          "before": [
+            { "changePlace": "den in the snow" },
+            { "wait": 0.8 },
+            { "enter": "heroine" },
+            { "enter": "beekeeper" },
+            { "enter": "child" },
+            { "wait": 0.4 }
+          ],
           "says": "The first night of snow. The whole village walks to the burrow, and the baker talks all the way."
         },
         { "who": "beekeeper", "says": "One full jar. And one of the old ones." },
@@ -63,7 +70,12 @@
           "says": "It is not slow. One can hear the child laugh from here to the mill."
         },
         {
-          "before": [{ "leave": "beekeeper" }, { "changePlace": "shaft" }, { "wait": 0.8 }],
+          "before": [
+            { "leave": "beekeeper" },
+            { "leave": "heroine" },
+            { "changePlace": "shaft with her jar" },
+            { "wait": 0.8 }
+          ],
           "says": "And deep in the wall of the well, behind good wax, a jar waits. It has time."
         }
       ],

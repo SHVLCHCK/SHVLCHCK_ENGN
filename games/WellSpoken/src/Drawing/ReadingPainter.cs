@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -43,6 +43,11 @@ internal sealed class ReadingPainter
         {
             Color? nameColor = reader.Speaker is string who ? files.Cast.People[who].NameColor : null;
             words.Draw(frame, reader.Box, nameColor);
+        }
+
+        if (reader.Opening is JarOpening opening)
+        {
+            DrawHelp(frame, files.Jars.Opening, files.Cast.People[opening.Jar].Jar!.Closing ?? files.Jars.Opening.UsualClosing);
         }
 
         foreach ((int index, ReadingButton button) in style.Buttons.Items.Index())
@@ -105,6 +110,19 @@ internal sealed class ReadingPainter
         shapes.DrawBox(frame, fit, place, isOn ? look.OnColor : isPointed ? look.PointedColor : look.Color);
         Vector2 top = new(place.Center.X, place.Center.Y - (look.Text.LineHeight / 2f));
         Write(frame, fit, button.Text, look.Text, isUseful ? look.Text.Color : look.UselessTextColor, top, TextAlignment.Center);
+    }
+
+    /// <summary>Says how to open a jar, where the box with the words usually is.</summary>
+    private void DrawHelp(Frame frame, JarOpeningStyle opening, string closing)
+    {
+        HelpStyle look = opening.HelpText;
+        DesignFit fit = CreateFit(frame);
+        string help = opening.Help.Replace("{closing}", closing, StringComparison.Ordinal);
+        float width = new Text(font, help) { LineHeight = look.LineHeight }.Measure().X + (2f * look.Margin);
+        float left = (style.Box.DesignWidth - width) / 2f;
+        shapes.DrawBox(frame, fit, new MenuBox(left, look.Top, width, look.LineHeight + (2f * look.Margin)), look.Panel);
+        Vector2 place = new(style.Box.DesignWidth / 2f, look.Top + look.Margin);
+        Write(frame, fit, help, new TextStyle { LineHeight = look.LineHeight, Color = look.Color }, look.Color, place, TextAlignment.Center);
     }
 
     private DesignFit CreateFit(Frame frame)

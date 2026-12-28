@@ -13,7 +13,9 @@ namespace Shvlchck.Games.WellSpoken.Files;
 /// <param name="Figures">The pictures of each person in parts, by their names in the cast. Jars have none.</param>
 /// <param name="Faces">How people look with each feeling.</param>
 /// <param name="Movement">How much people move, and how fast.</param>
+/// <param name="Scenery">The painted pictures of places, things and jars.</param>
 /// <param name="Places">Where the story happens.</param>
+/// <param name="Jars">How jars are opened, shine and break.</param>
 /// <param name="Stage">Where people stand, and in which light.</param>
 /// <param name="Reading">How the text looks, and how fast the story goes on.</param>
 /// <param name="Sounds">The sounds, the echoes and the song.</param>
@@ -26,7 +28,9 @@ internal sealed record GameFiles(
     IReadOnlyDictionary<string, FigureFile> Figures,
     FacesFile Faces,
     MovementFile Movement,
+    SceneryFile Scenery,
     PlacesFile Places,
+    JarsFile Jars,
     StageFile Stage,
     ReadingFile Reading,
     SoundsFile Sounds,
@@ -51,7 +55,9 @@ internal sealed record GameFiles(
             ReadFigures(data, cast),
             data.Read(FacesFile.FileName, FacesFile.Format),
             data.Read(MovementFile.FileName, MovementFile.Format),
+            data.Read(SceneryFile.FileName, SceneryFile.Format),
             data.Read(PlacesFile.FileName, PlacesFile.Format),
+            data.Read(JarsFile.FileName, JarsFile.Format),
             data.Read(StageFile.FileName, StageFile.Format),
             reading,
             data.Read(SoundsFile.FileName, SoundsFile.Format),

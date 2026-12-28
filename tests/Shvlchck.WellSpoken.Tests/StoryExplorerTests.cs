@@ -99,6 +99,19 @@ public sealed class StoryExplorerTests
         Assert.Contains(expected, Assert.Single(StoryExplorer.Explore(story).Mistakes));
     }
 
+    [Fact]
+    public void AJarIsOpenedOnceAndClosedOnlyWhenItIsOpen()
+    {
+        StageDirection enter = new() { Enter = "well digger" };
+        StageDirection open = new() { Open = "well digger" };
+        StageDirection seal = new() { Seal = "well digger" };
+
+        Assert.Empty(StoryExplorer.Explore(CreateStoryWithDirections([enter, open, seal])).Mistakes);
+        Assert.Contains("is open already", Assert.Single(StoryExplorer.Explore(CreateStoryWithDirections([enter, open, open])).Mistakes));
+        Assert.Contains("was not open", Assert.Single(StoryExplorer.Explore(CreateStoryWithDirections([enter, seal])).Mistakes));
+        Assert.Contains("who is not there", StoryExplorer.Explore(CreateStoryWithDirections([open])).Mistakes[0]);
+    }
+
     /// <summary>In a line that is read with different people around, those who are not there feel nothing.</summary>
     [Fact]
     public void AFeelingIsWrongOnlyWhenItsPersonIsNeverThere()
@@ -179,6 +192,11 @@ public sealed class StoryExplorerTests
         Assert.Empty(report.Mistakes);
         Assert.True(report.SituationCount < 20 * SceneCount, $"There were {report.SituationCount} situations.");
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"It took {watch.Elapsed}.");
+    }
+
+    private static Story CreateStoryWithDirections(StageDirection[] directions)
+    {
+        return Create(("scene", LastScene("end", ("hello", Say("end", Line("smith", "Hm.", [.. Arrive, .. directions]))))));
     }
 
     private static Story CreateStoryWithFeeling(string person)

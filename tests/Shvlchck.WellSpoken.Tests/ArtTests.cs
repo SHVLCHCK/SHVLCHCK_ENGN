@@ -38,6 +38,22 @@ public sealed class ArtTests
     }
 
     [Fact]
+    public void ThePlacesTheThingsAndTheJarsMatchTheCodeThatDrawsThem()
+    {
+        using GameData data = GameData.Open(typeof(WellSpokenGame).Assembly);
+        ScenerySheet sheet = ScenerySheet.Create();
+
+        Assert.All(sheet.CreateImages(), picture =>
+        {
+            string? difference = PictureComparison.DescribeDifference(Image.Load(data, picture.Name), picture.Image);
+            Assert.True(difference is null, $"{picture.Name}: {difference} {HowToDrawThem}");
+            Assert.InRange(Math.Max(picture.Image.Width, picture.Image.Height), 1, LargestSide);
+        });
+        string text = File.ReadAllText(Path.Combine(TestFiles.GameFolder, ScenerySheet.TextName)).ReplaceLineEndings("\n");
+        Assert.True(text == sheet.CreateText().ReplaceLineEndings("\n"), $"{ScenerySheet.TextName} is not what the code writes. {HowToDrawThem}");
+    }
+
+    [Fact]
     public void EverybodyInTheCastWhoIsNoJarIsDrawn()
     {
         Assert.Equal(AllArt.People.Select(person => person.Name).Order(), TestFiles.Game.Figures.Keys.Order());

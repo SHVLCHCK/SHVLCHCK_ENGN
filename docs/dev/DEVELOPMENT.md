@@ -198,7 +198,7 @@ The people, raiders and places of Turned Earth are drawn in the same way, from i
 dotnet run --project games/TurnedEarth/art -- games/TurnedEarth
 ```
 
-The guests, cards and room of Call a Spade and the people of Well, Spoken are drawn from the chest or the hips up. These two programs take the data folder of the game:
+The guests, cards and room of Call a Spade and the people, places and jars of Well, Spoken are drawn by two more programs. They take the data folder of the game:
 
 ```sh
 dotnet run --project games/CallASpade/art -- games/CallASpade/src/data

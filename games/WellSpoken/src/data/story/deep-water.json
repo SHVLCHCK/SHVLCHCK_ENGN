@@ -7,7 +7,13 @@
     "the-gap": {
       "lines": [
         {
-          "before": [{ "changePlace": "bottom" }, { "wait": 0.8 }, { "enter": "heroine" }, { "enter": "smith" }, { "wait": 0.4 }],
+          "before": [
+            { "changePlace": "bottom with a gap" },
+            { "wait": 0.8 },
+            { "enter": "heroine" },
+            { "enter": "smith" },
+            { "wait": 0.4 }
+          ],
           "says": "The gap is too narrow for a smith, and too narrow for a shovel. She digs with a soup spoon."
         },
         { "who": "smith", "says": "Left?" },
@@ -73,7 +79,13 @@
     "water-comes": {
       "lines": [
         {
-          "before": [{ "playSound": "dig" }, { "wait": 0.6 }, { "playSound": "hum" }, { "wait": 1.2 }],
+          "before": [
+            { "playSound": "dig" },
+            { "wait": 0.6 },
+            { "changePlace": "bottom with a little water" },
+            { "playSound": "hum" },
+            { "wait": 1.2 }
+          ],
           "says": "On the fifth day the wall is wet. On the sixth there is water, as thin as a thread of wool, and it does not stop."
         },
         { "who": "smith", "says": "That is not much." },
@@ -94,7 +106,7 @@
         {
           "before": [
             { "leave": "smith" },
-            { "changePlace": "well" },
+            { "changePlace": "well with a little water" },
             { "wait": 1 },
             { "enter": "baker", "at": "farRight" },
             { "enter": "beekeeper" },

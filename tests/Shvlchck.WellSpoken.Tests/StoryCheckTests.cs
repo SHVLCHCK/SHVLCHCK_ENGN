@@ -1,5 +1,5 @@
 // 261228_code
-// 261227_documentation
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.WellSpoken.Tests;
@@ -31,11 +31,17 @@ public sealed class StoryCheckTests
     [InlineData("cast.json", "\"smith\": {", "\"tailor\": {", "There is no voice 'tailor'")]
     [InlineData("places.json", "\"echo\": \"well\"", "\"echo\": \"cave\"", "There is no echo 'cave'")]
     [InlineData("stage.json", "\"titlePlace\": \"well\"", "\"titlePlace\": \"moon\"", "There is no place 'moon'")]
+    [InlineData("places.json", "\"picture\": \"den\"", "\"picture\": \"cellar\"", "There is no painted place 'cellar'")]
+    [InlineData("places.json", "\"light\": \"evening\"", "\"light\": \"noon\"", "There is no light 'noon'")]
+    [InlineData("places.json", "\"thing\": \"moon\"", "\"thing\": \"sun\"", "'sun'")]
+    [InlineData("places.json", "\"place\": \"den with two halves\"", "\"place\": \"room\"", "'room' has another echo")]
+    [InlineData("places.json", "\"badger-heard-its-mother\"", "\"nobody-knows\"", "There is no fact 'nobody-knows'")]
+    [InlineData(Scene, "\"open\": \"well digger\"", "\"open\": \"smith\"", "There is no jar in cast.json with the name 'smith'")]
     [InlineData(Scene, "\"feels\": \"touched\"", "\"feels\": \"sentimental\"", "There is no feeling in faces.json with the name 'sentimental'")]
     [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"feels\": \"sad\" }", "need 'who'")]
     [InlineData("faces.json", "\"whisper\": {", "\"murmur\": {", "The feeling 'whisper' of the voices has no face")]
     [InlineData("faces.json", "\"badger\": {", "\"bear\": {", "There is no person 'bear'")]
-    [InlineData("cast.json", "\"jar\": { \"color\": \"#c77b4e\", \"width\": 200, \"height\": 450 }", "\"jar\": { \"color\": \"#c77b4e\", \"width\": 200, \"height\": 450 }, \"person\": "
+    [InlineData("cast.json", "\"jar\": { \"opensByItself\": true }", "\"jar\": { \"opensByItself\": true }, \"person\": "
         + "{ \"figure\": \"figures/smith.json\", \"room\": 200, \"depth\": 1 }", "either 'person' or 'jar'")]
     public void AMistakeIsReportedWithItsPlace(string file, string oldText, string newText, string expected)
     {

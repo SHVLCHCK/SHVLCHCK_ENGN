@@ -10,14 +10,17 @@ internal sealed class ShownFigure
 
     /// <param name="name">The name in <c>cast.json</c>.</param>
     /// <param name="person">Moves the person, or null for a jar.</param>
+    /// <param name="jar">Opens the jar, or null for a person.</param>
     /// <param name="spot">Where they stand.</param>
     /// <param name="secondsBehind">How far they are behind when they walk.</param>
     /// <param name="secondsOfLight">How far the light on them is behind.</param>
     /// <param name="stepsPerSecond">How many steps make one second.</param>
-    public ShownFigure(string name, PersonMovement? person, float spot, float secondsBehind, float secondsOfLight, int stepsPerSecond)
+    public ShownFigure(
+        string name, PersonMovement? person, ShownJar? jar, float spot, float secondsBehind, float secondsOfLight, int stepsPerSecond)
     {
         Name = name;
         Person = person;
+        Jar = jar;
         Spot = new ShownValue(secondsBehind, stepsPerSecond);
         Presence = new ShownValue(secondsBehind, stepsPerSecond);
         Brightness = new ShownValue(secondsOfLight, stepsPerSecond);
@@ -30,6 +33,9 @@ internal sealed class ShownFigure
 
     /// <summary>The movement of a person. A jar has none.</summary>
     public PersonMovement? Person { get; }
+
+    /// <summary>What happens to a jar. A person has none.</summary>
+    public ShownJar? Jar { get; }
 
     /// <summary>Where the middle is when they are there, in the unit of <c>stage.json</c>.</summary>
     public ShownValue Spot { get; }

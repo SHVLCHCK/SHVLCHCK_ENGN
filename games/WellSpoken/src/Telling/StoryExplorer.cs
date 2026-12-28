@@ -183,9 +183,14 @@ internal sealed class StoryExplorer
                 Report(situation, index, $"'{direction.Enter}' comes in where '{occupant}' stands. Use another place with 'at'.");
             }
 
+            if (FindJarMistake(stage, direction) is string jarMistake)
+            {
+                Report(situation, index, jarMistake);
+            }
+
             if (direction.Feels is null)
             {
-                foreach (string name in new[] { direction.Leave, direction.Who, direction.LookAt }.OfType<string>().Where(name => !stage.Has(name)))
+                foreach (string name in new[] { direction.Leave, direction.Who, direction.LookAt, direction.Open, direction.Seal }.OfType<string>().Where(name => !stage.Has(name)))
                 {
                     Report(situation, index, $"A direction is about '{name}', who is not there.");
                 }
@@ -209,6 +214,16 @@ internal sealed class StoryExplorer
         }
 
         return stage;
+    }
+
+    private static string? FindJarMistake(Stage stage, StageDirection direction)
+    {
+        return direction switch
+        {
+            { Open: string jar } when stage.IsOpen(jar) => $"'{jar}' is opened, but is open already. Remove one of the two directions.",
+            { Seal: string jar } when !stage.IsOpen(jar) => $"'{jar}' is closed, but was not open. Open it with 'open' first.",
+            _ => null,
+        };
     }
 
     /// <summary>

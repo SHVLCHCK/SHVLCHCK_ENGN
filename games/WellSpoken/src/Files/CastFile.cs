@@ -34,8 +34,8 @@ internal sealed record CastMember
     [DataValue("The person who shows. Everybody has either this or 'jar'.")]
     public PersonOnStage? Person { get; init; }
 
-    [DataValue("The plain jar that shows until it is painted. Everybody has either this or 'person'.")]
-    public PlainJar? Jar { get; init; }
+    [DataValue("The jar that shows. Its pictures have the same name in scenery.json. Everybody has either this or 'person'.")]
+    public JarOnStage? Jar { get; init; }
 }
 
 /// <summary>A person or the badger, who is made of painted pictures.</summary>
@@ -51,15 +51,12 @@ internal sealed record PersonOnStage
     public required int Depth { get; init; }
 }
 
-/// <summary>A jar of plain shapes. All sizes are in the unit of <c>stage.json</c>.</summary>
-internal sealed record PlainJar
+/// <summary>A jar with a voice in it.</summary>
+internal sealed record JarOnStage
 {
-    [DataValue("The color.")]
-    public required Color Color { get; init; }
+    [DataValue("Whether it opens without the player, such as one that falls. Without it, the player opens it by hand.")]
+    public bool? OpensByItself { get; init; }
 
-    [DataValue("The width.", Minimum = 10, Maximum = 2000)]
-    public required float Width { get; init; }
-
-    [DataValue("The height from the lower edge of the picture.", Minimum = 10, Maximum = 2000)]
-    public required float Height { get; init; }
+    [DataValue("What the player pulls off to open it, for the words that say how. Without it, it is that of jars.json.")]
+    public string? Closing { get; init; }
 }

@@ -12,15 +12,30 @@
     "later": {
       "lines": [
         {
-          "before": [{ "changePlace": "shaft" }, { "wait": 1 }, { "playSound": "dig" }, { "wait": 0.6 }, { "playSound": "knock" }, { "wait": 0.6 }],
+          "before": [
+            { "changePlace": "shaft long after" },
+            { "wait": 1 },
+            { "playSound": "dig" },
+            { "wait": 0.6 },
+            { "playSound": "knock" },
+            { "wait": 0.6 }
+          ],
           "says": "Many, many winters later, somebody digs in an old well."
         },
         {
-          "before": [{ "enter": "heroine in a jar" }, { "wait": 0.5 }],
+          "before": [
+            { "changePlace": "shaft long after found" },
+            { "enter": "heroine in a jar" },
+            { "wait": 0.5 }
+          ],
           "says": "There is a jar in the wall. It has good wax, and a thumb is pressed into it."
         },
         {
-          "before": [{ "playSound": "jar-cracks" }, { "wait": 0.9 }],
+          "before": [
+            { "playSound": "jar-cracks" },
+            { "open": "heroine in a jar" },
+            { "wait": 0.9 }
+          ],
           "says": "The wax cracks, and somebody in the jar takes a breath."
         }
       ],
@@ -168,7 +183,12 @@
           "says": "That was not a stone."
         },
         {
-          "before": [{ "enter": "well digger" }, { "wait": 0.4 }, { "who": "heroine", "lookAt": "well digger" }],
+          "before": [
+            { "changePlace": "shaft found" },
+            { "enter": "well digger" },
+            { "wait": 0.4 },
+            { "who": "heroine", "lookAt": "well digger" }
+          ],
           "who": "heroine",
           "feeling": "happy",
           "says": "There is something in the wall. A jar, and it is sealed!"
@@ -241,6 +261,7 @@
             { "who": "heroine", "feels": "surprised" },
             { "who": "smith", "feels": "surprised" },
             { "playSound": "jar-cracks" },
+            { "open": "well digger" },
             { "wait": 0.9 }
           ],
           "says": "The jar hits the stone. The wax cracks, and somebody in it takes a breath."
