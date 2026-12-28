@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Text;
 
@@ -79,6 +79,16 @@ public sealed class JsonPlaceFinderTests
     public void ACharacterIsFoundBehindEscapesToo(int item, int character, int line, int column)
     {
         Assert.Equal(new FilePlace(line, column), JsonPlaceFinder.FindCharacter(File, "rows", item, character));
+    }
+
+    [Fact]
+    public void InvisibleBytesAtTheBeginningDoNotCount()
+    {
+        byte[] file = [.. Encoding.UTF8.GetPreamble(), .. File];
+
+        Assert.Equal(JsonPlaceFinder.FindName(File, "doors", "north"), JsonPlaceFinder.FindName(file, "doors", "north"));
+        Assert.Equal(JsonPlaceFinder.FindValue(File, "rows[1]"), JsonPlaceFinder.FindValue(file, "rows[1]"));
+        Assert.Equal(JsonPlaceFinder.FindCharacter(File, "rows", 1, 2), JsonPlaceFinder.FindCharacter(file, "rows", 1, 2));
     }
 
     [Fact]
