@@ -3,12 +3,10 @@
   "formatVersion": 1,
   "designWidth": 1280,
   "designHeight": 720,
+  "unitsPerPixel": 2,
   "titlePlace": "well",
   "spots": { "farLeft": 170, "left": 330, "middle": 640, "right": 950, "farRight": 1110 },
-  "secondsBehind": 0.16,
   "secondsOfPlaceChange": 0.25,
-  "secondsBetweenBlinks": 3.7,
-  "secondsOfBlink": 0.12,
   "brightnessOfListeners": 0.72,
   "faceColor": "#1d1512",
   "waxColor": "#e8cf6a"

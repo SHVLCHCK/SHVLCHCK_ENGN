@@ -1,0 +1,23 @@
+// 261228_code
+// 261228_documentation
+using Shvlchck.Games.WellSpoken.Art;
+
+// The pictures belong in the game's data folder, which is beside the folder of this program.
+if (args is not [string folder])
+{
+    Console.Error.WriteLine("Name the game's data folder, such as games/WellSpoken/src/data.");
+    return 1;
+}
+
+Directory.CreateDirectory(Path.Combine(folder, "art"));
+Directory.CreateDirectory(Path.Combine(folder, "figures"));
+
+Parallel.ForEach(AllArt.People, person =>
+{
+    FigureSheet sheet = FigureSheet.Create(person);
+    sheet.CreateImage().SavePng(Path.Combine(folder, sheet.PictureName));
+    File.WriteAllText(Path.Combine(folder, sheet.TextName), sheet.CreateText());
+});
+
+Console.WriteLine($"Saved all people in {folder}");
+return 0;

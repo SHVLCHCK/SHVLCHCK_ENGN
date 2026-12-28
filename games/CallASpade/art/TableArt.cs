@@ -1,7 +1,8 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.PixelArt.Portraits;
 
 namespace Shvlchck.Games.CallASpade.Art;
 
@@ -88,7 +89,7 @@ internal static class TableArt
         {
             Shape stone = Shapes.Ellipse(left + x, top + y, radius + 0.5f, radius * 0.8f);
             picture.Fill(Shapes.Grow(stone, 1f), Palette.FromHex(0x4c3427));
-            picture.FillSolid(stone, Ramp.From(Palette.FromHex(0x9a948c)));
+            picture.FillSolid(stone, Palette.CreateRamp(Palette.FromHex(0x9a948c)));
         }
     }
 

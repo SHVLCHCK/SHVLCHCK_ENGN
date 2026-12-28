@@ -1,6 +1,5 @@
-// 261227_code
-// 261227_documentation
-using System.Text.Json.Serialization;
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Games.WellSpoken.Files;
@@ -32,16 +31,29 @@ internal sealed record CastMember
     [DataValue("Where they stand when a scene does not say it.")]
     public required StageSpot Stands { get; init; }
 
-    [DataValue("The plain figure that shows until they are painted.")]
-    public required PlainFigure Figure { get; init; }
+    [DataValue("The person who shows. Everybody has either this or 'jar'.")]
+    public PersonOnStage? Person { get; init; }
+
+    [DataValue("The plain jar that shows until it is painted. Everybody has either this or 'person'.")]
+    public PlainJar? Jar { get; init; }
 }
 
-/// <summary>A colored shape with a simple face. All sizes are in the unit of <c>stage.json</c>.</summary>
-internal sealed record PlainFigure
+/// <summary>A person or the badger, who is made of painted pictures.</summary>
+internal sealed record PersonOnStage
 {
-    [DataValue("The shape.")]
-    public required FigureShape Shape { get; init; }
+    [DataValue("The file with their pictures, such as figures/heroine.json.", FileExtension = ".json")]
+    public required string Figure { get; init; }
 
+    [DataValue("How much room they take from side to side, in the unit of stage.json. Others step aside for it.", Minimum = 0, Maximum = 2000)]
+    public required float Room { get; init; }
+
+    [DataValue("Who is in front of whom. A higher number is nearer to the player. Jars are in front of everybody.", Minimum = 0, Maximum = 100)]
+    public required int Depth { get; init; }
+}
+
+/// <summary>A jar of plain shapes. All sizes are in the unit of <c>stage.json</c>.</summary>
+internal sealed record PlainJar
+{
     [DataValue("The color.")]
     public required Color Color { get; init; }
 
@@ -50,15 +62,4 @@ internal sealed record PlainFigure
 
     [DataValue("The height from the lower edge of the picture.", Minimum = 10, Maximum = 2000)]
     public required float Height { get; init; }
-}
-
-/// <summary>The shape of a plain figure.</summary>
-[JsonConverter(typeof(DataEnumConverter<FigureShape>))]
-internal enum FigureShape
-{
-    /// <summary>A round head above shoulders.</summary>
-    Person,
-
-    /// <summary>A round belly with a neck and a lid of wax.</summary>
-    Jar,
 }

@@ -198,9 +198,16 @@ The people, raiders and places of Turned Earth are drawn in the same way, from i
 dotnet run --project games/TurnedEarth/art -- games/TurnedEarth
 ```
 
+The guests, cards and room of Call a Spade and the people of Well, Spoken are drawn from the chest or the hips up. These two programs take the data folder of the game:
+
+```sh
+dotnet run --project games/CallASpade/art -- games/CallASpade/src/data
+dotnet run --project games/WellSpoken/art -- games/WellSpoken/src/data
+```
+
 The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
 
-All three programs use `tools/Shvlchck.PixelArt`, and most of the last two is there. After a change there, run all three and look at `git status`: a picture that changed is listed, and so are the files with the animations.
+All five programs use `tools/Shvlchck.PixelArt`. Most of those of Deep Sett and Turned Earth is there, and its folder `Portraits` has the painter for Call a Spade and Well, Spoken. After a change there, run all five and look at `git status`: a picture that changed is listed, and so are the files with the animations.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 

@@ -1,5 +1,7 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
+using Shvlchck.PixelArt.Portraits;
+
 namespace Shvlchck.Games.CallASpade.Art.Guests;
 
 /// <summary>The materials of the guests. They are the same as in Turned Earth, where these people are drawn much smaller.</summary>
@@ -29,7 +31,6 @@ internal static class GuestColors
 
     private static Ramp Create(int line, int dark, int middle, int light)
     {
-        return new Ramp(
-            Palette.FromHex(line), Palette.FromHex(dark), Palette.FromHex(middle), Palette.FromHex(light), Palette.FromHex(light));
+        return Ramp.FromHex(line, dark, middle, light, shine: light);
     }
 }

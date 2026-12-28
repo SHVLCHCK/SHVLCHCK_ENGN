@@ -1,116 +1,155 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Showing;
 using Shvlchck.Graphics;
-using Shvlchck.Menus;
 
 namespace Shvlchck.Games.WellSpoken.Drawing;
 
-/// <summary>Draws the place and everybody who is there, as plain shapes with simple faces.</summary>
-internal sealed class StagePainter(GameFiles files, PlainShapes shapes)
+/// <summary>Draws the place and everybody who is there. People are pixel art, and jars and places are plain shapes until they are painted.</summary>
+/// <remarks>
+/// The stage is a flat world whose unit is one pixel of the pictures. Its left edge and its lower edge are at 0, and Y goes up. The lower edge
+/// is always at that of the window, so nobody ever ends in the air.
+/// </remarks>
+internal sealed class StagePainter : IDisposable
 {
-    // All sizes of a face are parts of the width of a head or belly.
+    // All sizes of the face of a jar are parts of the height of its belly.
     private const float EyeDistance = 0.36f;
     private const float EyeWidth = 0.1f;
     private const float EyeHeight = 0.16f;
-    private const float ClosedEyeHeight = 0.03f;
-    private const float LookDistance = 0.14f;
+    private const float EyesAboveMiddle = 0.08f;
+    private const float MouthBelowMiddle = 0.22f;
     private const float MouthWidth = 0.24f;
     private const float ClosedMouthHeight = 0.03f;
     private const float OpenMouthHeight = 0.22f;
-    private const float HeadPart = 0.62f;
+
+    // These are parts of the width of a jar.
     private const float NeckPart = 0.5f;
     private const float JarBellyPart = 0.8f;
 
+    private readonly GameFiles files;
+    private readonly PlainShapes shapes;
+    private readonly Camera camera;
+    private readonly Dictionary<string, FigurePicture> figures = new(StringComparer.Ordinal);
+
+    /// <exception cref="ShvlchckException">Thrown when a picture is missing or damaged.</exception>
+    public StagePainter(GameData data, GameFiles files, PlainShapes shapes, GraphicsDevice graphics)
+    {
+        this.files = files;
+        this.shapes = shapes;
+        camera = new Camera
+        {
+            ViewHeight = files.Stage.DesignHeight / files.Stage.UnitsPerPixel,
+            MinimumViewWidth = files.Stage.DesignWidth / files.Stage.UnitsPerPixel,
+        };
+
+        foreach ((string name, FigureFile figure) in files.Figures)
+        {
+            figures.Add(name, new FigurePicture(data, figure, files.Cast.People[name].Person!.Figure, graphics));
+        }
+    }
+
+    public void Dispose()
+    {
+        foreach (FigurePicture figure in figures.Values)
+        {
+            figure.Dispose();
+        }
+    }
+
     public void Draw(Frame frame, StageShow show, float blend)
     {
-        StageFile stage = files.Stage;
-        DesignFit fit = DesignFit.Create(stage.DesignWidth, stage.DesignHeight, frame.ScreenSize);
+        Vector2 view = camera.GetViewSize(frame.ScreenSize);
+        camera.Target = new Vector3(files.Stage.DesignWidth / files.Stage.UnitsPerPixel / 2f, view.Y / 2f, 0f);
+        frame.UseCamera(camera);
 
         if (show.Place is string place)
         {
-            DrawPlace(frame, fit, files.Places.Places[place]);
+            DrawPlace(frame, files.Places.Places[place]);
         }
 
-        foreach (ShownFigure figure in show.Figures)
+        for (int index = 0; index < show.Figures.Count; index++)
         {
-            DrawFigure(frame, fit, figure, blend);
+            DrawFigure(frame, show.Figures[index], view.X, blend);
         }
 
         shapes.Fill(frame, Color.Black with { Alpha = Math.Clamp(1f - show.PlaceBrightness.Get(blend), 0f, 1f) });
     }
 
-    private void DrawPlace(Frame frame, in DesignFit fit, StoryPlace place)
+    private void DrawPlace(Frame frame, StoryPlace place)
     {
-        shapes.Fill(frame, place.Background);
+        frame.Clear(place.Background);
 
-        foreach (PlainBox box in place.Boxes)
+        for (int index = 0; index < place.Boxes.Count; index++)
         {
-            shapes.DrawBox(frame, fit, new MenuBox(box.X, box.Y, box.Width, box.Height), box.Color);
+            PlainBox box = place.Boxes[index];
+            Vector2 size = new(box.Width, box.Height);
+            shapes.DrawBoxInWorld(frame, ToWorld(new Vector2(box.X, box.Y) + (size / 2f)), size / files.Stage.UnitsPerPixel, box.Color);
         }
     }
 
-    private void DrawFigure(Frame frame, in DesignFit fit, ShownFigure shown, float blend)
+    private void DrawFigure(Frame frame, ShownFigure shown, float viewWidth, float blend)
     {
-        PlainFigure figure = files.Cast.People[shown.Name].Figure;
-        float presence = Math.Clamp(shown.Presence.Get(blend), 0f, 1f);
-        Color color = Darken(figure.Color, shown.Brightness.Get(blend));
+        CastMember member = files.Cast.People[shown.Name];
+        float brightness = shown.Brightness.Get(blend);
 
-        if (figure.Shape == FigureShape.Jar)
+        if (member.Jar is PlainJar jar)
         {
             // A jar cannot walk, so it only appears.
-            DrawJar(frame, fit, shown, figure, color with { Alpha = presence }, blend);
+            float presence = Math.Clamp(shown.Presence.Get(blend), 0f, 1f);
+            DrawJar(frame, shown, jar, Darken(jar.Color, brightness) with { Alpha = presence }, blend);
             return;
         }
 
-        float spot = shown.Spot.Get(blend);
-        float outside = spot < files.Stage.DesignWidth / 2f ? -figure.Width : files.Stage.DesignWidth + figure.Width;
-        DrawPerson(frame, fit, shown, figure, color, float.Lerp(outside, spot, presence), blend);
+        // In a wide window people walk in from farther away, so that nobody appears out of nothing.
+        float beside = ((viewWidth * files.Stage.UnitsPerPixel) - files.Stage.DesignWidth + member.Person!.Room) / 2f;
+        float middle = shown.FindMiddle(blend, -beside, files.Stage.DesignWidth + beside);
+        int pixel = (int)MathF.Round(middle / files.Stage.UnitsPerPixel);
+        figures[shown.Name].Draw(frame, shown.Person!, pixel, Darken(Color.White, brightness), blend);
     }
 
-    private void DrawPerson(Frame frame, in DesignFit fit, ShownFigure shown, PlainFigure figure, Color color, float middle, float blend)
-    {
-        float bottom = files.Stage.DesignHeight;
-        float head = figure.Width * HeadPart;
-        float shoulders = bottom - figure.Height + (head * 0.95f);
-        Color body = Darken(color, 0.8f);
-        shapes.DrawEllipse(frame, fit, new Vector2(middle, shoulders + (figure.Width / 2f)), new Vector2(figure.Width), body);
-        shapes.DrawBox(frame, fit, new MenuBox(middle - (figure.Width / 2f), shoulders + (figure.Width / 2f), figure.Width, bottom - shoulders), body);
-        Vector2 face = new(middle, bottom - figure.Height + (head / 2f));
-        shapes.DrawEllipse(frame, fit, face, new Vector2(head), color);
-        DrawFace(frame, fit, shown, face, head, color.Alpha, blend);
-    }
-
-    private void DrawJar(Frame frame, in DesignFit fit, ShownFigure shown, PlainFigure figure, Color color, float blend)
+    private void DrawJar(Frame frame, ShownFigure shown, PlainJar jar, Color color, float blend)
     {
         float middle = shown.Spot.Get(blend);
-        float bottom = files.Stage.DesignHeight;
-        float top = bottom - figure.Height;
-        float neck = figure.Width * NeckPart;
-        float bellyHeight = figure.Width * JarBellyPart;
+        float top = files.Stage.DesignHeight - jar.Height;
+        float neck = jar.Width * NeckPart;
+        float bellyHeight = jar.Width * JarBellyPart;
         Vector2 belly = new(middle, top + (neck * 0.5f) + (bellyHeight / 2f));
-        float wax = neck * 0.35f;
-        shapes.DrawBox(frame, fit, new MenuBox(middle - (neck / 2f), top, neck, neck), Darken(color, 0.85f));
-        shapes.DrawEllipse(frame, fit, belly, new Vector2(figure.Width, bellyHeight), color);
-        shapes.DrawBox(
-            frame, fit, new MenuBox(middle - (neck * 0.6f), top - (wax / 2f), neck * 1.2f, wax), files.Stage.WaxColor with { Alpha = color.Alpha });
-        DrawFace(frame, fit, shown, belly, bellyHeight, color.Alpha, blend);
+        Color wax = files.Stage.WaxColor with { Alpha = color.Alpha };
+        DrawBox(frame, new Vector2(middle, top + (neck / 2f)), new Vector2(neck), Darken(color, 0.85f));
+        DrawEllipse(frame, belly, new Vector2(jar.Width, bellyHeight), color);
+        DrawBox(frame, new Vector2(middle, top), new Vector2(neck * 1.2f, neck * 0.35f), wax);
+        DrawJarFace(frame, belly, bellyHeight, shown.MouthOpenness, color.Alpha);
     }
 
-    private void DrawFace(Frame frame, in DesignFit fit, ShownFigure shown, Vector2 face, float width, float alpha, float blend)
+    private void DrawJarFace(Frame frame, Vector2 middle, float height, float mouthOpenness, float alpha)
     {
         Color color = files.Stage.FaceColor with { Alpha = alpha };
-        Vector2 middle = face + new Vector2(shown.Look.Get(blend) * LookDistance * width, 0f);
-        Vector2 eye = new Vector2(EyeWidth, shown.IsBlinking ? ClosedEyeHeight : EyeHeight) * width;
-        Vector2 toEye = new Vector2(EyeDistance / 2f, 0f) * width;
-        Vector2 eyes = middle - new Vector2(0f, 0.08f * width);
-        shapes.DrawEllipse(frame, fit, eyes - toEye, eye, color);
-        shapes.DrawEllipse(frame, fit, eyes + toEye, eye, color);
-        float mouth = float.Lerp(ClosedMouthHeight, OpenMouthHeight, shown.MouthOpenness);
-        shapes.DrawEllipse(frame, fit, middle + new Vector2(0f, 0.22f * width), new Vector2(MouthWidth, mouth) * width, color);
+        Vector2 eye = new Vector2(EyeWidth, EyeHeight) * height;
+        Vector2 toEye = new Vector2(EyeDistance / 2f, 0f) * height;
+        Vector2 eyes = middle - new Vector2(0f, EyesAboveMiddle * height);
+        DrawEllipse(frame, eyes - toEye, eye, color);
+        DrawEllipse(frame, eyes + toEye, eye, color);
+        Vector2 mouth = new Vector2(MouthWidth, float.Lerp(ClosedMouthHeight, OpenMouthHeight, mouthOpenness)) * height;
+        DrawEllipse(frame, middle + new Vector2(0f, MouthBelowMiddle * height), mouth, color);
+    }
+
+    private void DrawBox(Frame frame, Vector2 center, Vector2 size, Color color)
+    {
+        shapes.DrawBoxInWorld(frame, ToWorld(center), size / files.Stage.UnitsPerPixel, color);
+    }
+
+    private void DrawEllipse(Frame frame, Vector2 center, Vector2 size, Color color)
+    {
+        shapes.DrawEllipseInWorld(frame, ToWorld(center), size / files.Stage.UnitsPerPixel, color);
+    }
+
+    /// <summary>Turns a place in the design picture, which is counted from the upper left corner, into one in the world.</summary>
+    private Vector2 ToWorld(Vector2 place)
+    {
+        return new Vector2(place.X, files.Stage.DesignHeight - place.Y) / files.Stage.UnitsPerPixel;
     }
 
     private static Color Darken(Color color, float brightness)

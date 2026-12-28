@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
+    <ProjectReference Include="../../../tools/Shvlchck.PixelArt/Shvlchck.PixelArt.csproj" />
     <InternalsVisibleTo Include="Shvlchck.CallASpade.Tests" />
   </ItemGroup>
 

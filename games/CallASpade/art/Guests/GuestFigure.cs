@@ -1,7 +1,8 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
-using static Shvlchck.Games.CallASpade.Art.Guests.SoftShapes;
+using Shvlchck.PixelArt.Portraits;
+using static Shvlchck.PixelArt.Portraits.SoftShapes;
 
 namespace Shvlchck.Games.CallASpade.Art.Guests;
 
@@ -27,14 +28,14 @@ internal abstract class GuestFigure
     public PixelPicture Draw(in Expression expression)
     {
         PixelPicture picture = new(Width, Height);
-        FigurePainter painter = new(picture, OriginX, OriginY);
+        PortraitPainter painter = new(picture, OriginX, OriginY);
         DrawChair(painter);
         painter.Place = Matrix3x2.CreateTranslation(0f, MathF.Round(expression.Shoulders));
         DrawBody(painter);
         painter.Place = Matrix3x2.CreateRotation(float.DegreesToRadians(expression.HeadTilt), Neck)
             * Matrix3x2.CreateTranslation(MathF.Round(expression.HeadX), MathF.Round(expression.HeadY + expression.Shoulders));
         DrawHead(painter, expression);
-        painter.DrawOutline();
+        painter.DrawOutline(Palette.Night);
         return picture;
     }
 
@@ -42,9 +43,9 @@ internal abstract class GuestFigure
     public PixelPicture DrawHands()
     {
         PixelPicture picture = new(Width, Height);
-        FigurePainter painter = new(picture, OriginX, OriginY);
+        PortraitPainter painter = new(picture, OriginX, OriginY);
         DrawHands(painter);
-        painter.DrawOutline();
+        painter.DrawOutline(Palette.Night);
         return picture;
     }
 
@@ -54,24 +55,24 @@ internal abstract class GuestFigure
         return Moods.GetUsual(mood);
     }
 
-    protected abstract void DrawBody(FigurePainter painter);
+    protected abstract void DrawBody(PortraitPainter painter);
 
-    protected abstract void DrawHead(FigurePainter painter, in Expression expression);
+    protected abstract void DrawHead(PortraitPainter painter, in Expression expression);
 
     /// <summary>Draws two hands whose fingers lie over the lower edge of the cards.</summary>
-    protected virtual void DrawHands(FigurePainter painter)
+    protected virtual void DrawHands(PortraitPainter painter)
     {
         DrawHumanHands(painter, GuestColors.Skin, size: 1f);
     }
 
-    protected virtual void DrawChair(FigurePainter painter)
+    protected virtual void DrawChair(PortraitPainter painter)
     {
         painter.Draw(GuestColors.Wood, 0f, [.. Both(side => Stick(side * 25f, 0f, side * 27f, 62f, 3.5f, 3f)), .. Both(side => Ball(side * 27f, 66f, 4.5f, 4.5f))]);
         painter.Draw(GuestColors.Wood, 0f, Stick(-26f, 54f, 26f, 54f, 4f, 4f));
     }
 
     /// <summary>Draws shoulders and arms that go down to the hands.</summary>
-    protected static void DrawArms(FigurePainter painter, Ramp sleeve, Ramp lower, float shoulder, float thickness)
+    protected static void DrawArms(PortraitPainter painter, Ramp sleeve, Ramp lower, float shoulder, float thickness)
     {
         foreach (int side in (ReadOnlySpan<int>)[-1, 1])
         {
@@ -80,7 +81,7 @@ internal abstract class GuestFigure
         }
     }
 
-    protected static void DrawHumanHands(FigurePainter painter, Ramp skin, float size)
+    protected static void DrawHumanHands(PortraitPainter painter, Ramp skin, float size)
     {
         foreach (int side in (ReadOnlySpan<int>)[-1, 1])
         {
@@ -95,14 +96,14 @@ internal abstract class GuestFigure
     }
 
     /// <summary>Draws a neck and a head without hair.</summary>
-    protected static void DrawHumanHead(FigurePainter painter, float width = 15f)
+    protected static void DrawHumanHead(PortraitPainter painter, float width = 15f)
     {
         painter.Draw(GuestColors.Skin, 0f, Stick(0f, 44f, 0f, 54f, 7f, 7f));
         painter.Draw(GuestColors.Skin, 0f, Both(side => Ball(side * width, 65f, 3.6f, 5f)));
         painter.Draw(GuestColors.Skin, 8f, Ball(0f, 69f, width, 17f), Ball(0f, 58f, width * 0.76f, 10f));
     }
 
-    protected static void DrawNose(FigurePainter painter, float size = 1f)
+    protected static void DrawNose(PortraitPainter painter, float size = 1f)
     {
         painter.Draw(GuestColors.Skin with { Line = GuestColors.Skin.Dark }, 2f, Ball(0f, 62.5f, 2.9f * size, 2.6f * size));
     }

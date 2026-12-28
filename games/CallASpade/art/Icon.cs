@@ -1,7 +1,8 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.PixelArt.Portraits;
 
 namespace Shvlchck.Games.CallASpade.Art;
 
@@ -70,7 +71,7 @@ internal sealed class Icon(params (Shape Shape, Color Color)[] parts)
 
         for (int index = 0; index < shapes.Length; index++)
         {
-            picture.FillSolid(shapes[index], Ramp.From(parts[index].Color));
+            picture.FillSolid(shapes[index], Palette.CreateRamp(parts[index].Color));
         }
     }
 

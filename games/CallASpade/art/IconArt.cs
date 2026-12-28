@@ -1,8 +1,9 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
+using Shvlchck.PixelArt.Portraits;
 
 namespace Shvlchck.Games.CallASpade.Art;
 
@@ -41,7 +42,7 @@ internal static class IconArt
     {
         Shape table = Shapes.Box(2f, 2f, Width - 4f, Width - 4f, cornerRadius: 11f);
         picture.Fill(table, Palette.Night);
-        picture.FillSolid(Shapes.Grow(table, -LineWidth), Ramp.From(Wood));
+        picture.FillSolid(Shapes.Grow(table, -LineWidth), Palette.CreateRamp(Wood));
 
         Shape boards = Shapes.Together(Shapes.Box(4f, 18f, Width - 8f, 1f), Shapes.Box(4f, 34f, Width - 8f, 1f), Shapes.Box(4f, 50f, Width - 8f, 1f));
         picture.Fill(boards, WoodLine);
@@ -66,8 +67,8 @@ internal static class IconArt
         Shape grip = Shapes.Line(3.6f, new(-0.17f * size, -0.44f * size), new(0.17f * size, -0.44f * size));
         Shape blade = Shapes.Polygon(new(-8f, 0f), new(8f, 0f), new(8f, 7f), new(4.5f, 12.5f), new(0f, 15.5f), new(-4.5f, 12.5f), new(-8f, 7f));
         picture.Fill(Turn(Shapes.Grow(Shapes.Together(handle, grip, blade), LineWidth), middle, degrees), Palette.Night);
-        picture.FillSolid(Turn(Shapes.Together(handle, grip), middle, degrees), Ramp.From(Palette.EarthLight));
-        picture.FillSolid(Turn(blade, middle, degrees), Ramp.From(Palette.Steel));
+        picture.FillSolid(Turn(Shapes.Together(handle, grip), middle, degrees), Palette.CreateRamp(Palette.EarthLight));
+        picture.FillSolid(Turn(blade, middle, degrees), Palette.CreateRamp(Palette.Steel));
     }
 
     /// <summary>Draws an empty card and gives the part of it inside its edge of paper.</summary>

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Telling;
 using Shvlchck.Graphics;
@@ -10,8 +10,11 @@ namespace Shvlchck.Games.WellSpoken.Files;
 /// <summary>Everything that the game reads from its data files.</summary>
 /// <param name="Story">All scenes.</param>
 /// <param name="Cast">Who can be on the stage.</param>
+/// <param name="Figures">The pictures of each person in parts, by their names in the cast. Jars have none.</param>
+/// <param name="Faces">How people look with each feeling.</param>
+/// <param name="Movement">How much people move, and how fast.</param>
 /// <param name="Places">Where the story happens.</param>
-/// <param name="Stage">Where people stand, and how they move.</param>
+/// <param name="Stage">Where people stand, and in which light.</param>
 /// <param name="Reading">How the text looks, and how fast the story goes on.</param>
 /// <param name="Sounds">The sounds, the echoes and the song.</param>
 /// <param name="Menus">The menus.</param>
@@ -20,6 +23,9 @@ namespace Shvlchck.Games.WellSpoken.Files;
 internal sealed record GameFiles(
     Story Story,
     CastFile Cast,
+    IReadOnlyDictionary<string, FigureFile> Figures,
+    FacesFile Faces,
+    MovementFile Movement,
     PlacesFile Places,
     StageFile Stage,
     ReadingFile Reading,
@@ -42,6 +48,9 @@ internal sealed record GameFiles(
         GameFiles files = new(
             Story.Read(data, cast, reading.Box, StoryRule.All),
             cast,
+            ReadFigures(data, cast),
+            data.Read(FacesFile.FileName, FacesFile.Format),
+            data.Read(MovementFile.FileName, MovementFile.Format),
             data.Read(PlacesFile.FileName, PlacesFile.Format),
             data.Read(StageFile.FileName, StageFile.Format),
             reading,
@@ -59,5 +68,22 @@ internal sealed record GameFiles(
         }
 
         return files;
+    }
+
+    private static Dictionary<string, FigureFile> ReadFigures(GameData data, CastFile cast)
+    {
+        Dictionary<string, FigureFile> figures = new(StringComparer.Ordinal);
+
+        foreach ((string name, CastMember member) in cast.People)
+        {
+            if (member.Person?.Figure is string fileName)
+            {
+                FigureFile figure = data.Read(fileName, FigureFile.Format);
+                string[] mistakes = [.. FigureCheck.FindMistakes(figure)];
+                figures.Add(name, mistakes.Length == 0 ? figure : throw DataMistake.In(fileName, mistakes));
+            }
+        }
+
+        return figures;
     }
 }

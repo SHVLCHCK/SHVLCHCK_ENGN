@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
@@ -28,6 +28,7 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
         facts.UnionWith(JarForLater.GetFoundFacts(facts));
 
         return Describe(CastFile.FileName, FindMistakesInCast())
+            .Concat(Describe(FacesFile.FileName, FindMistakesInFaces()))
             .Concat(Describe(PlacesFile.FileName, FindMistakesInPlaces()))
             .Concat(Describe(StageFile.FileName, [("titlePlace", FindUnknown(files.Stage.TitlePlace, files.Places.Places.Keys, "place"))]))
             .Concat(Describe(MenusFile.FileName, FindMistakesInEndings()))
@@ -56,6 +57,31 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
         {
             yield return ($"people.{name}", FindUnknown(name, files.Bank.VoiceNames, "voice"));
             yield return ($"people.{name}.echo", FindUnknown(member.Echo, files.Sounds.Echoes.Keys, "echo"));
+
+            if (member.Person is null == member.Jar is null)
+            {
+                yield return ($"people.{name}", "Everybody needs either 'person' or 'jar', and not both. Remove one of them, or add the "
+                    + "missing one.");
+            }
+        }
+    }
+
+    private IEnumerable<(string Path, string? Problem)> FindMistakesInFaces()
+    {
+        foreach (string feeling in files.Feelings.Feelings.Keys.Where(feeling => !files.Faces.Feelings.ContainsKey(feeling)))
+        {
+            yield return ("feelings", $"The feeling '{feeling}' of the voices has no face. Add one with this name.");
+        }
+
+        foreach ((string name, OwnFaces own) in files.Faces.People)
+        {
+            yield return ($"people.{name}", FindUnknown(name, files.Cast.People.Keys, "person"));
+
+            foreach (string feeling in own.Feelings?.Keys ?? [])
+            {
+                string? problem = FindUnknown(feeling, files.Faces.Feelings.Keys, "feeling for everybody with the name");
+                yield return ($"people.{name}.feelings.{feeling}", problem);
+            }
         }
     }
 
@@ -151,8 +177,8 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
     {
         if (direction.CountVerbs() != 1)
         {
-            yield return ("", "A direction needs exactly one of 'enter', 'leave', 'lookAt', 'changePlace', 'wait' and 'playSound'. Make one "
-                + "direction for each thing that happens.");
+            yield return ("", "A direction needs exactly one of 'enter', 'leave', 'lookAt', 'feels', 'changePlace', 'wait' and 'playSound'. "
+                + "Make one direction for each thing that happens.");
         }
 
         if (direction.At is not null && direction.Enter is null)
@@ -160,9 +186,10 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
             yield return (".at", "'at' says where somebody stands who comes in, so it needs 'enter'. Add it, or remove 'at'.");
         }
 
-        if (direction.Who is null != direction.LookAt is null)
+        if (direction.Who is null != (direction.LookAt ?? direction.Feels) is null)
         {
-            yield return ("", "'who' and 'lookAt' need each other: who looks, and at whom. Add the missing one, or remove the other.");
+            yield return ("", "'who' needs 'lookAt' or 'feels', and both of them need 'who': who looks at whom, or who feels what. Add what is "
+                + "missing, or remove the other.");
         }
 
         if (direction.Who is not null && direction.Who == direction.LookAt)
@@ -175,6 +202,7 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
         yield return (".leave", FindUnknown(direction.Leave, people, "person"));
         yield return (".who", FindUnknown(direction.Who, people, "person"));
         yield return (".lookAt", FindUnknown(direction.LookAt, people, "person"));
+        yield return (".feels", FindUnknown(direction.Feels, files.Faces.Feelings.Keys, "feeling in faces.json with the name"));
         yield return (".changePlace", FindUnknown(direction.ChangePlace, files.Places.Places.Keys, "place"));
         yield return (".playSound", FindUnknown(direction.PlaySound, files.Sounds.Sounds.Keys, "sound"));
     }

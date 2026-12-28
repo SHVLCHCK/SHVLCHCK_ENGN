@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Diagnostics;
 using Shvlchck.Conversations;
 using Shvlchck.Games.WellSpoken.Files;
@@ -99,6 +99,18 @@ public sealed class StoryExplorerTests
         Assert.Contains(expected, Assert.Single(StoryExplorer.Explore(story).Mistakes));
     }
 
+    /// <summary>In a line that is read with different people around, those who are not there feel nothing.</summary>
+    [Fact]
+    public void AFeelingIsWrongOnlyWhenItsPersonIsNeverThere()
+    {
+        Story sometimes = CreateStoryWithFeeling("smith");
+        Story never = CreateStoryWithFeeling("baker");
+
+        Assert.Empty(StoryExplorer.Explore(sometimes).Mistakes);
+        Assert.StartsWith(
+            "scene: parts.talk.lines[0]: 'baker' feels something, but is never there.", Assert.Single(StoryExplorer.Explore(never).Mistakes));
+    }
+
     [Fact]
     public void ASceneWithoutAPlaceIsFound()
     {
@@ -167,6 +179,15 @@ public sealed class StoryExplorerTests
         Assert.Empty(report.Mistakes);
         Assert.True(report.SituationCount < 20 * SceneCount, $"There were {report.SituationCount} situations.");
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"It took {watch.Elapsed}.");
+    }
+
+    private static Story CreateStoryWithFeeling(string person)
+    {
+        return Create(("scene", LastScene(
+            "end",
+            ("hello", Ask(Line("smith", "Stay?", Arrive), Answer("Stay", "talk"), Answer("Go", "leave"))),
+            ("leave", Say("talk", Line("heroine", "Bye.", new StageDirection { Leave = "smith" }))),
+            ("talk", Say("end", Line("heroine", "Good.", new StageDirection { Who = person, Feels = "sad" }))))));
     }
 
     private static SceneFile CreateLongScene(int number, int count, string words)

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.WellSpoken.Showing;
@@ -12,6 +12,9 @@ internal sealed class ShownValue(float secondsBehind, int stepsPerSecond)
 
     public float Value => value.Value;
 
+    /// <summary>How fast the number changes, in units each second.</summary>
+    public float Speed => value.Speed;
+
     public void StepTo(float goal)
     {
         before = value.Value;
@@ -22,6 +25,19 @@ internal sealed class ShownValue(float secondsBehind, int stepsPerSecond)
     {
         value.JumpTo(goal);
         before = goal;
+    }
+
+    /// <summary>Follows softly, or is there at once.</summary>
+    public void MoveTo(float goal, bool isAtOnce)
+    {
+        if (isAtOnce)
+        {
+            JumpTo(goal);
+        }
+        else
+        {
+            StepTo(goal);
+        }
     }
 
     /// <summary>Gives the number for a picture.</summary>

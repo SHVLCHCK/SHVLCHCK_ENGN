@@ -1,7 +1,8 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.PixelArt.Portraits;
 
 namespace Shvlchck.Games.CallASpade.Art.Room;
 
@@ -164,7 +165,7 @@ internal static class RoomThings
         picture.FillSolid(glass, new Ramp(default, Palette.FromHex(0xc77a14), Palette.FromHex(0xf0a724), Palette.FromHex(0xffd566), default), edge: 2.2f);
         picture.Fill(Shapes.Box(4f, 14f, 10f, 7f), Palette.FromHex(0xf6eedb));
         picture.Fill(Shapes.Ellipse(9f, 17.5f, 2.2f, 2.2f), Palette.FromHex(0xe08a1a));
-        picture.FillSolid(cloth, Ramp.From(Palette.FromHex(0xb93a38)));
+        picture.FillSolid(cloth, Palette.CreateRamp(Palette.FromHex(0xb93a38)));
         picture.Fill(Shapes.Box(3f, 6f, 12f, 1f), Palette.FromHex(0xf6eedb));
         sheet.AddAnimation("standing", [sheet.Add(picture)], framesPerSecond: 1);
         return sheet;

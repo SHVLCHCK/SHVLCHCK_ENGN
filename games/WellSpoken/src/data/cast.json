@@ -6,78 +6,78 @@
       "name": "Heroine",
       "nameColor": "#f0b06a",
       "stands": "left",
-      "figure": { "shape": "person", "color": "#e8a25a", "width": 240, "height": 530 }
+      "person": { "figure": "figures/heroine.json", "room": 230, "depth": 30 }
     },
     "smith": {
       "name": "Smith",
       "nameColor": "#d3a585",
       "stands": "right",
-      "figure": { "shape": "person", "color": "#b98a6a", "width": 310, "height": 610 }
+      "person": { "figure": "figures/smith.json", "room": 340, "depth": 20 }
     },
     "well digger": {
       "name": "The jar",
       "nameColor": "#e39a6e",
       "echo": "jar",
       "stands": "middle",
-      "figure": { "shape": "jar", "color": "#c77b4e", "width": 200, "height": 450 }
+      "jar": { "color": "#c77b4e", "width": 200, "height": 450 }
     },
     "grandmother": {
       "name": "Grandmother",
       "nameColor": "#cfa9d6",
       "stands": "right",
-      "figure": { "shape": "person", "color": "#a583ad", "width": 230, "height": 470 }
+      "person": { "figure": "figures/grandmother.json", "room": 230, "depth": 28 }
     },
     "beekeeper": {
       "name": "Beekeeper",
       "nameColor": "#e8cf6a",
       "stands": "right",
-      "figure": { "shape": "person", "color": "#c9ad4e", "width": 240, "height": 540 }
+      "person": { "figure": "figures/beekeeper.json", "room": 240, "depth": 22 }
     },
     "baker": {
       "name": "Baker",
       "nameColor": "#e9b7a0",
       "stands": "right",
-      "figure": { "shape": "person", "color": "#d9a088", "width": 290, "height": 540 }
+      "person": { "figure": "figures/baker.json", "room": 290, "depth": 24 }
     },
     "child": {
       "name": "Child",
       "nameColor": "#8fc7e0",
       "stands": "farLeft",
-      "figure": { "shape": "person", "color": "#6fa9c4", "width": 160, "height": 360 }
+      "person": { "figure": "figures/child.json", "room": 160, "depth": 40 }
     },
     "badger": {
       "name": "Badger",
       "nameColor": "#b4bac2",
       "stands": "right",
-      "figure": { "shape": "person", "color": "#5f646b", "width": 430, "height": 600 }
+      "person": { "figure": "figures/badger.json", "room": 460, "depth": 10 }
     },
     "first beekeeper": {
       "name": "The old jar",
       "nameColor": "#d39a4a",
       "echo": "jar",
       "stands": "middle",
-      "figure": { "shape": "jar", "color": "#b07c38", "width": 230, "height": 480 }
+      "jar": { "color": "#b07c38", "width": 230, "height": 480 }
     },
     "child of long ago": {
       "name": "The small jar",
       "nameColor": "#d9a48f",
       "echo": "jar",
       "stands": "middle",
-      "figure": { "shape": "jar", "color": "#c98f7a", "width": 150, "height": 380 }
+      "jar": { "color": "#c98f7a", "width": 150, "height": 380 }
     },
     "badger of long ago": {
       "name": "The jar with claw marks",
       "nameColor": "#b59a8c",
       "echo": "jar",
       "stands": "middle",
-      "figure": { "shape": "jar", "color": "#8d7468", "width": 250, "height": 500 }
+      "jar": { "color": "#8d7468", "width": 250, "height": 500 }
     },
     "heroine in a jar": {
       "name": "Her jar",
       "nameColor": "#e08a5e",
       "echo": "jar",
       "stands": "middle",
-      "figure": { "shape": "jar", "color": "#d9774a", "width": 180, "height": 420 }
+      "jar": { "color": "#d9774a", "width": 180, "height": 420 }
     }
   }
 }

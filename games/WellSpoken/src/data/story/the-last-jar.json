@@ -7,15 +7,30 @@
     "empty-jar": {
       "lines": [
         {
-          "before": [{ "changePlace": "room" }, { "wait": 0.8 }, { "enter": "heroine" }, { "enter": "grandmother" }, { "wait": 0.4 }],
+          "before": [
+            { "changePlace": "room" },
+            { "wait": 0.8 },
+            { "enter": "heroine" },
+            { "enter": "grandmother" },
+            { "who": "grandmother", "feels": "amused" },
+            { "wait": 0.4 }
+          ],
           "who": "grandmother",
           "says": "I kept buttons in it. Before that, my grandmother kept nothing in it, and got angry when I touched it."
         },
         { "says": "A jar, as big as two hands. The clay is the same red clay." },
-        { "who": "heroine", "says": "Four jars in that wall, and each of them helped. It should not end with them." },
+        {
+          "before": [{ "who": "heroine", "feels": "thoughtful" }],
+          "who": "heroine",
+          "says": "Four jars in that wall, and each of them helped. It should not end with them."
+        },
         { "who": "grandmother", "says": "How much fits in?" },
         { "who": "heroine", "says": "The voice of one person, for as long as the lamp burns. About three sentences." },
-        { "who": "grandmother", "says": "Then do not begin with the weather." }
+        {
+          "before": [{ "who": "grandmother", "feels": "amused" }],
+          "who": "grandmother",
+          "says": "Then do not begin with the weather."
+        }
       ],
       "ways": [
         { "needs": ["the-village-knows"], "goTo": "good-advice" },
@@ -28,6 +43,7 @@
           "before": [
             { "leave": "grandmother" },
             { "changePlace": "well" },
+            { "who": "heroine", "feels": "amused" },
             { "wait": 0.8 },
             { "enter": "smith" },
             { "enter": "baker", "at": "farRight" },
@@ -36,16 +52,25 @@
           ],
           "says": "She has told only grandmother. So of course everybody is there."
         },
-        { "who": "smith", "says": "Say where the ladder is." },
+        {
+          "before": [{ "who": "smith", "feels": "stern" }],
+          "who": "smith",
+          "says": "Say where the ladder is."
+        },
         { "who": "baker", "says": "Say something about bread. People forget bread, and then they stand there." },
-        { "who": "child", "says": "Say hello from me!" },
+        { "who": "child", "feeling": "happy", "says": "Say hello from me!" },
         {
           "before": [{ "leave": "smith" }, { "enter": "beekeeper" }, { "wait": 0.3 }],
           "who": "beekeeper",
+          "feeling": "proud",
           "says": "Say it slowly. And say a number. People believe a number."
         },
-        { "who": "child", "says": "Say that I'm going to be big when they open it. Or old. Or a jar!" },
-        { "who": "heroine", "says": "It has three sentences." },
+        { "who": "child", "feeling": "proud", "says": "Say that I'm going to be big when they open it. Or old. Or a jar!" },
+        {
+          "before": [{ "who": "heroine", "feels": "amused" }],
+          "who": "heroine",
+          "says": "It has three sentences."
+        },
         { "who": "baker", "says": "Then leave out the ladder." },
         {
           "before": [{ "leave": "baker" }, { "leave": "beekeeper" }, { "leave": "child" }, { "wait": 0.5 }],
@@ -61,15 +86,28 @@
           "who": "grandmother",
           "says": "What would you have liked to know? When you broke the first one?"
         },
-        { "who": "heroine", "says": "What it costs. Who was here. And that I should wear older boots." },
+        {
+          "before": [{ "who": "heroine", "feels": "thoughtful" }],
+          "who": "heroine",
+          "says": "What it costs. Who was here. And that I should wear older boots."
+        },
         { "who": "grandmother", "says": "You see. That is almost a jar already." },
         {
           "before": [{ "wait": 0.5 }],
           "who": "grandmother",
+          "feeling": "sad",
           "says": "My grandmother never told me where she went. I would have come along, you know. I had a warm coat, too."
         },
-        { "who": "heroine", "says": "I know." },
-        { "who": "grandmother", "says": "So write my name on it, or do not. But put it where somebody digs." },
+        {
+          "before": [{ "who": "heroine", "feels": "touched" }],
+          "who": "heroine",
+          "says": "I know."
+        },
+        {
+          "before": [{ "who": "grandmother", "feels": "touched" }],
+          "who": "grandmother",
+          "says": "So write my name on it, or do not. But put it where somebody digs."
+        },
         {
           "before": [{ "leave": "grandmother" }, { "changePlace": "well" }, { "wait": 0.6 }],
           "says": "The square is empty. In the windows people eat their supper, and there is water on the tables."
@@ -97,7 +135,12 @@
     "boots": {
       "sets": ["my-jar-boots"],
       "lines": [
-        { "who": "heroine", "voice": "heroine in a jar", "says": "Whoever digs here next, hello. I hope you have good boots." }
+        {
+          "before": [{ "who": "heroine", "feels": "amused" }],
+          "who": "heroine",
+          "voice": "heroine in a jar",
+          "says": "Whoever digs here next, hello. I hope you have good boots."
+        }
       ],
       "goTo": "first-is-in"
     },
@@ -131,21 +174,36 @@
     "badgers-dug": {
       "sets": ["my-jar-badgers"],
       "lines": [
-        { "who": "heroine", "voice": "heroine in a jar", "says": "The badgers dug this well. We forgot it once." }
+        {
+          "before": [{ "who": "heroine", "feels": "thoughtful" }],
+          "who": "heroine",
+          "voice": "heroine in a jar",
+          "says": "The badgers dug this well. We forgot it once."
+        }
       ],
       "goTo": "second-is-in"
     },
     "the-price": {
       "sets": ["my-jar-price"],
       "lines": [
-        { "who": "heroine", "voice": "heroine in a jar", "says": "The price is one full jar of honey, every winter." }
+        {
+          "before": [{ "who": "heroine", "feels": "stern" }],
+          "who": "heroine",
+          "voice": "heroine in a jar",
+          "says": "The price is one full jar of honey, every winter."
+        }
       ],
       "goTo": "second-is-in"
     },
     "the-stone": {
       "sets": ["my-jar-stone"],
       "lines": [
-        { "who": "heroine", "voice": "heroine in a jar", "says": "Do not break the old stone. Ask somebody with claws." }
+        {
+          "before": [{ "who": "heroine", "feels": "stern" }],
+          "who": "heroine",
+          "voice": "heroine in a jar",
+          "says": "Do not break the old stone. Ask somebody with claws."
+        }
       ],
       "goTo": "second-is-in"
     },
@@ -165,7 +223,12 @@
     "not-alone": {
       "sets": ["my-jar-together"],
       "lines": [
-        { "who": "heroine", "voice": "heroine in a jar", "says": "Do not listen alone." }
+        {
+          "before": [{ "who": "heroine", "feels": "touched" }],
+          "who": "heroine",
+          "voice": "heroine in a jar",
+          "says": "Do not listen alone."
+        }
       ],
       "goTo": "closed"
     },
@@ -179,7 +242,12 @@
     "worth-it": {
       "sets": ["my-jar-worth"],
       "lines": [
-        { "who": "heroine", "voice": "heroine in a jar", "says": "The water was worth it. So were they." }
+        {
+          "before": [{ "who": "heroine", "feels": "touched" }],
+          "who": "heroine",
+          "voice": "heroine in a jar",
+          "says": "The water was worth it. So were they."
+        }
       ],
       "goTo": "closed"
     },
@@ -192,6 +260,7 @@
         {
           "before": [{ "wait": 0.4 }, { "playSound": "knock" }, { "leave": "heroine in a jar" }, { "wait": 0.6 }],
           "who": "heroine",
+          "feeling": "proud",
           "says": "There. That is good wax. I meant it."
         }
       ],

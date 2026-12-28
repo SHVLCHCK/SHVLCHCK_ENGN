@@ -1,8 +1,9 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
+using Shvlchck.Games.WellSpoken.Development;
 using Shvlchck.Games.WellSpoken.Drawing;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Playback;
@@ -31,23 +32,30 @@ internal sealed class WellSpokenGame : Game
     ];
 
     private readonly GameData data;
-    private readonly GameFiles files;
+    private readonly bool isExported;
     private readonly int stepsPerSecond;
     private readonly SafePlayerFiles playerFiles;
     private readonly StoryBook book;
     private readonly ReadLines readLines;
     private readonly LastJar lastJar;
-    private readonly ReadingButtonRow buttons;
-    private readonly StageShow show;
+
+    // Whoever develops the game can read these again while it runs.
+    private GameFiles files;
+    private ReadingButtonRow buttons;
+    private StageShow show;
 
     /// <summary>This font only measures. So the story can be told without a graphics card.</summary>
-    private readonly Font measuringFont;
+    private Font measuringFont;
+
+    /// <summary>What went wrong when the data was read again, or null.</summary>
+    private string[]? dataMistake;
     private Devices? devices;
     private ReadingCommand? pointedButton;
 
     public WellSpokenGame(GameStart start)
     {
         data = start.Data;
+        isExported = start.IsExported;
         files = GameFiles.Read(data);
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         measuringFont = Font.Load(data, files.Reading.Box.Font, graphics: null);
@@ -60,9 +68,15 @@ internal sealed class WellSpokenGame : Game
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
         Flow = new GameFlow(files.Menus, settings, () => book.HasStory);
         buttons = new ReadingButtonRow(files.Reading);
-        show = new StageShow(files.Cast, files.Stage, stepsPerSecond);
+        show = new StageShow(files, stepsPerSecond);
         ShowTitlePlace();
     }
+
+    /// <summary>The page with all people and feelings, while it is open. Only the one who develops the game can open it.</summary>
+    public PeoplePage? People { get; private set; }
+
+    /// <summary>How the stage of the story is shown.</summary>
+    public StageShow Show => show;
 
     /// <summary>The screens that lead through the game.</summary>
     public GameFlow Flow { get; }
@@ -80,15 +94,8 @@ internal sealed class WellSpokenGame : Game
     protected override void Load(GameDevices gameDevices)
     {
         GraphicsDevice graphics = gameDevices.Graphics;
-        Font font = Font.Load(data, files.Reading.Box.Font, graphics);
-        PlainShapes shapes = new(graphics);
-
-        devices = new Devices(
-            gameDevices,
-            new LineSpeaker(data, files, gameDevices.Mixer),
-            new MenuPainter(files.Menus.Style, Font.Load(data, files.Menus.Style.Font, graphics), graphics),
-            new StagePainter(files, shapes),
-            new ReadingPainter(files, font, shapes, buttons, graphics));
+        MenuPainter menuPainter = new(files.Menus.Style, Font.Load(data, files.Menus.Style.Font, graphics), graphics);
+        devices = CreateDevices(gameDevices, files, buttons, menuPainter, new PlainShapes(graphics));
         ApplyVolumes(devices);
         gameDevices.Window.IsFullScreen = Settings.IsFullScreen;
         SongPlayer song = new(Song.Load(data, files.Sounds.Song), files.Sounds.SongState);
@@ -97,6 +104,11 @@ internal sealed class WellSpokenGame : Game
 
     protected override void Update(StepTime time, InputState input)
     {
+        if (!isExported && UseDevelopmentKeys(input))
+        {
+            return;
+        }
+
         Devices loaded = GetDevices();
         bool wasFullScreen = Settings.IsFullScreen;
         MenuInput menuInput = MenuInput.Read(input);
@@ -122,6 +134,13 @@ internal sealed class WellSpokenGame : Game
         Devices loaded = GetDevices();
         frame.Clear(Color.Black);
 
+        if (People is not null)
+        {
+            loaded.StagePainter.Draw(frame, People.Show, frame.Blend);
+            loaded.DevelopmentPainter.Draw(frame, dataMistake ?? People.Lines);
+            return;
+        }
+
         // Behind a menu nothing moves, and drawing between the last two steps would make everybody tremble.
         loaded.StagePainter.Draw(frame, show, Flow.Screen == GameScreen.Reading ? frame.Blend : 1f);
 
@@ -137,6 +156,11 @@ internal sealed class WellSpokenGame : Game
         else if (Reader is not null)
         {
             loaded.ReadingPainter.DrawWords(frame, Reader, pointedButton);
+        }
+
+        if (dataMistake is not null)
+        {
+            loaded.DevelopmentPainter.Draw(frame, dataMistake);
         }
     }
 
@@ -182,6 +206,83 @@ internal sealed class WellSpokenGame : Game
         state.Add("canGoBack", reader.Progress.CanGoBack);
     }
 
+    /// <summary>Does what helps whoever develops the game.</summary>
+    /// <returns>True when the page with all people is open, so the story stands still.</returns>
+    private bool UseDevelopmentKeys(InputState input)
+    {
+        Devices loaded = GetDevices();
+
+        if (input.WasPressed("read-data-again"))
+        {
+            ReadDataAgain(loaded);
+            loaded = GetDevices();
+        }
+
+        if (input.WasPressed("show-people"))
+        {
+            loaded.Speaker.Stop();
+            Reader?.FinishLine();
+            People = People is null ? new PeoplePage(files, loaded.Speaker, stepsPerSecond) : null;
+            return true;
+        }
+
+        People?.Step(input);
+        return People is not null;
+    }
+
+    /// <summary>Reads everything again except the menus, the settings and the song. The story goes on at the same line.</summary>
+    private void ReadDataAgain(Devices loaded)
+    {
+        try
+        {
+            GameFiles newFiles = GameFiles.Read(data);
+            ReadingButtonRow newButtons = new(newFiles.Reading);
+            StoryProgress? progress = Reader is null ? null : StoryProgress.Continue(newFiles.Story, Reader.Progress.Position);
+            Devices newDevices = CreateDevices(loaded.Engine, newFiles, newButtons, loaded.MenuPainter, loaded.Shapes);
+            loaded.Speaker.Stop();
+            loaded.StagePainter.Dispose();
+            files = newFiles;
+            buttons = newButtons;
+            devices = newDevices;
+            measuringFont = Font.Load(data, files.Reading.Box.Font, graphics: null);
+            show = new StageShow(files, stepsPerSecond);
+            People = People is null ? null : new PeoplePage(files, newDevices.Speaker, stepsPerSecond);
+            dataMistake = null;
+            ContinueAfterReading(newDevices, progress);
+        }
+        catch (Exception exception) when (exception is ShvlchckException or IOException or UnauthorizedAccessException)
+        {
+            // An editor that is still saving a file can make it impossible to read for a moment.
+            dataMistake = exception.Message.Split('\n', StringSplitOptions.TrimEntries);
+        }
+    }
+
+    private void ContinueAfterReading(Devices loaded, StoryProgress? progress)
+    {
+        if (progress is null)
+        {
+            ShowTitlePlace();
+            return;
+        }
+
+        Reader = new SceneReader(files, measuringFont, loaded.Speaker, readLines, progress, isNew: false, stepsPerSecond);
+        show.Jump(Reader.Stage, FindSpeech(loaded, Reader));
+    }
+
+    private Devices CreateDevices(
+        GameDevices engine, GameFiles from, ReadingButtonRow buttonRow, MenuPainter menuPainter, PlainShapes shapes)
+    {
+        Font font = Font.Load(data, from.Reading.Box.Font, engine.Graphics);
+        return new Devices(
+            engine,
+            new LineSpeaker(data, from, engine.Mixer),
+            menuPainter,
+            shapes,
+            new StagePainter(data, from, shapes, engine.Graphics),
+            new ReadingPainter(from, font, shapes, buttonRow, engine.Graphics),
+            new DevelopmentPainter(from.Stage, font, shapes));
+    }
+
     /// <summary>Does what opening or leaving a menu means for the story.</summary>
     private void FollowFlow(Devices loaded)
     {
@@ -220,13 +321,13 @@ internal sealed class WellSpokenGame : Game
 
     private void ShowTitlePlace()
     {
-        show.Jump(Stage.Empty.After(new StageDirection { ChangePlace = files.Stage.TitlePlace }, files.Cast));
+        show.Jump(Stage.Empty.After(new StageDirection { ChangePlace = files.Stage.TitlePlace }, files.Cast), default);
     }
 
     private void Open(Devices loaded, StoryProgress progress, bool isNew)
     {
         Reader = new SceneReader(files, measuringFont, loaded.Speaker, readLines, progress, isNew, stepsPerSecond);
-        show.Jump(Reader.Stage);
+        show.Jump(Reader.Stage, FindSpeech(loaded, Reader));
         Save(Reader);
     }
 
@@ -272,10 +373,10 @@ internal sealed class WellSpokenGame : Game
 
         if (reader.HasJumped)
         {
-            show.Jump(reader.Stage);
+            show.Jump(reader.Stage, FindSpeech(loaded, reader));
         }
 
-        show.Step(reader.Stage, reader.Speaker, loaded.Speaker.IsSpeaking ? loaded.Speaker.MouthOpenness : 0f);
+        show.Step(reader.Stage, FindSpeech(loaded, reader));
 
         if (reader.HasNewLine)
         {
@@ -287,6 +388,12 @@ internal sealed class WellSpokenGame : Game
             lastJar.Keep(reader.Progress.Facts);
             Flow.End(ending);
         }
+    }
+
+    private static Speech FindSpeech(Devices loaded, SceneReader reader)
+    {
+        string? feeling = reader.Speaker is null ? null : reader.Progress.Line?.Feeling;
+        return new Speech(reader.Speaker, feeling, loaded.Speaker.MouthOpenness);
     }
 
     private void Save(SceneReader reader)
@@ -353,5 +460,11 @@ internal sealed class WellSpokenGame : Game
 
     /// <summary>What exists only after loading.</summary>
     private sealed record Devices(
-        GameDevices Engine, LineSpeaker Speaker, MenuPainter MenuPainter, StagePainter StagePainter, ReadingPainter ReadingPainter);
+        GameDevices Engine,
+        LineSpeaker Speaker,
+        MenuPainter MenuPainter,
+        PlainShapes Shapes,
+        StagePainter StagePainter,
+        ReadingPainter ReadingPainter,
+        DevelopmentPainter DevelopmentPainter);
 }

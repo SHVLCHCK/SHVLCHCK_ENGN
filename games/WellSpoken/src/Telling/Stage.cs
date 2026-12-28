@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Collections.Immutable;
 using Shvlchck.Games.WellSpoken.Files;
 
@@ -9,20 +9,30 @@ namespace Shvlchck.Games.WellSpoken.Telling;
 internal readonly record struct StagePerson(string Name, StageSpot Spot);
 
 /// <summary>
-/// Which place is seen, who is there, and who looks at whom. It never changes. A direction makes a new one, so an old one can be kept.
+/// Which place is seen, who is there, who looks at whom, and whose face shows a feeling. It never changes. A direction makes a new one, so an
+/// old one can be kept.
 /// </summary>
 internal sealed class Stage
 {
+    private static readonly ImmutableSortedDictionary<string, string> NoNames =
+        ImmutableSortedDictionary<string, string>.Empty.WithComparers(StringComparer.Ordinal);
+
     /// <summary>The stage at the start of every scene: no place and nobody there.</summary>
-    public static readonly Stage Empty = new(null, [], ImmutableSortedDictionary<string, string>.Empty.WithComparers(StringComparer.Ordinal));
+    public static readonly Stage Empty = new(null, [], NoNames, NoNames);
 
     private readonly ImmutableSortedDictionary<string, string> looks;
+    private readonly ImmutableSortedDictionary<string, string> feelings;
 
-    private Stage(string? place, ImmutableArray<StagePerson> people, ImmutableSortedDictionary<string, string> looks)
+    private Stage(
+        string? place,
+        ImmutableArray<StagePerson> people,
+        ImmutableSortedDictionary<string, string> looks,
+        ImmutableSortedDictionary<string, string> feelings)
     {
         Place = place;
         People = people;
         this.looks = looks;
+        this.feelings = feelings;
     }
 
     /// <summary>The name of the place, or null before the first one.</summary>
@@ -33,7 +43,22 @@ internal sealed class Stage
 
     public bool Has(string name)
     {
-        return People.Any(person => person.Name == name);
+        return TryFind(name, out _);
+    }
+
+    public bool TryFind(string name, out StagePerson person)
+    {
+        foreach (StagePerson other in People)
+        {
+            if (other.Name == name)
+            {
+                person = other;
+                return true;
+            }
+        }
+
+        person = default;
+        return false;
     }
 
     /// <summary>Gets at whom somebody looks because a direction says so, or null.</summary>
@@ -42,10 +67,16 @@ internal sealed class Stage
         return looks.GetValueOrDefault(name);
     }
 
-    /// <summary>Makes the stage for the next line, before its directions. Nobody looks at anybody in particular any more.</summary>
+    /// <summary>Gets the feeling that somebody's face shows because a direction says so, or null.</summary>
+    public string? FindFeeling(string name)
+    {
+        return feelings.GetValueOrDefault(name);
+    }
+
+    /// <summary>Makes the stage for the next line, before its directions. No direction about looks and feelings counts any more.</summary>
     public Stage BeginLine()
     {
-        return looks.IsEmpty ? this : new Stage(Place, People, looks.Clear());
+        return looks.IsEmpty && feelings.IsEmpty ? this : new Stage(Place, People, looks.Clear(), feelings.Clear());
     }
 
     /// <summary>Makes the stage as it is after a direction. Waiting and sounds change nothing.</summary>
@@ -53,21 +84,26 @@ internal sealed class Stage
     {
         if (direction.ChangePlace is string place)
         {
-            return new Stage(place, People, looks);
+            return new Stage(place, People, looks, feelings);
         }
 
         if (direction.Enter is string enters)
         {
             StagePerson person = new(enters, direction.At ?? cast.People[enters].Stands);
-            return new Stage(Place, [.. Without(enters).Append(person).OrderBy(other => other.Name, StringComparer.Ordinal)], looks);
+            return new Stage(Place, [.. Without(enters).Append(person).OrderBy(other => other.Name, StringComparer.Ordinal)], looks, feelings);
         }
 
         if (direction.Leave is string leaves)
         {
-            return new Stage(Place, [.. Without(leaves)], looks.Remove(leaves));
+            return new Stage(Place, [.. Without(leaves)], looks.Remove(leaves), feelings.Remove(leaves));
         }
 
-        return direction is { Who: string who, LookAt: string goal } ? new Stage(Place, People, looks.SetItem(who, goal)) : this;
+        return direction switch
+        {
+            { Who: string who, LookAt: string goal } => new Stage(Place, People, looks.SetItem(who, goal), feelings),
+            { Who: string who, Feels: string feeling } => new Stage(Place, People, looks, feelings.SetItem(who, feeling)),
+            _ => this,
+        };
     }
 
     /// <summary>Makes the stage as it is when the words of a line begin.</summary>

@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Tests.Shared;
@@ -17,6 +17,9 @@ public sealed class SchemaTests
             (SceneFile.Format.CreateSchema(), Folder + "scene.schema.json"),
             (StoryFile.Format.CreateSchema(), Folder + "story.schema.json"),
             (CastFile.Format.CreateSchema(), Folder + "cast.schema.json"),
+            (FigureFile.Format.CreateSchema(), Folder + "figure.schema.json"),
+            (FacesFile.Format.CreateSchema(), Folder + "faces.schema.json"),
+            (MovementFile.Format.CreateSchema(), Folder + "movement.schema.json"),
             (PlacesFile.Format.CreateSchema(), Folder + "places.schema.json"),
             (StageFile.Format.CreateSchema(), Folder + "stage.schema.json"),
             (SoundsFile.Format.CreateSchema(), Folder + "sounds.schema.json"),

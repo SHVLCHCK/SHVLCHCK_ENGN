@@ -1,6 +1,7 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
+using Shvlchck.PixelArt.Portraits;
 
 namespace Shvlchck.Games.CallASpade.Art;
 
@@ -27,7 +28,7 @@ internal static class CardFrame
     /// <param name="band">The color of the line inside the paper.</param>
     public static void Draw(PixelPicture card, Color band)
     {
-        Ramp ramp = Ramp.From(band);
+        Ramp ramp = Palette.CreateRamp(band);
 
         for (int y = 0; y < Height; y++)
         {

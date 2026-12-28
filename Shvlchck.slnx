@@ -51,6 +51,7 @@
     <Project Path="games/CallASpade/art/CallASpade.Art.csproj" />
     <Project Path="games/CallASpade/src/CallASpade.csproj" />
     <Project Path="games/Voices/src/Voices.csproj" />
+    <Project Path="games/WellSpoken/art/WellSpoken.Art.csproj" />
     <Project Path="games/WellSpoken/src/WellSpoken.csproj" />
   </Folder>
   <Folder Name="/tests/">

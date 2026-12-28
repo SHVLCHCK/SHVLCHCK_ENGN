@@ -31,10 +31,11 @@
     "jar": {
       "lines": [
         { "says": "The old jars still stand along the wall. It has left them in a perfect line." },
-        { "who": "heroine", "says": "One full jar. The dark honey." },
+        { "who": "heroine", "feeling": "sad", "says": "One full jar. The dark honey." },
         {
           "before": [{ "wait": 0.8 }],
           "who": "heroine",
+          "feeling": "sad",
           "says": "Please."
         },
         {
@@ -45,7 +46,7 @@
           "before": [{ "wait": 0.6 }],
           "says": "Then comes a spring when it is empty. Rats, says the smith."
         },
-        { "who": "heroine", "says": "Rats do not put the lid back on." },
+        { "who": "heroine", "feeling": "happy", "says": "Rats do not put the lid back on." },
         {
           "before": [{ "leave": "heroine" }, { "changePlace": "shaft" }, { "wait": 0.8 }],
           "says": "And deep in the wall of the well, behind good wax, another jar waits. Somebody will hear it."

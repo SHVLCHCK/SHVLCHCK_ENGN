@@ -1,7 +1,8 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
-using static Shvlchck.Games.CallASpade.Art.Guests.SoftShapes;
+using Shvlchck.PixelArt.Portraits;
+using static Shvlchck.PixelArt.Portraits.SoftShapes;
 
 namespace Shvlchck.Games.CallASpade.Art.Guests;
 
@@ -55,13 +56,13 @@ internal sealed class Badger : GuestFigure
         };
     }
 
-    protected override void DrawChair(FigurePainter painter)
+    protected override void DrawChair(PortraitPainter painter)
     {
         painter.Draw(GuestColors.Wood, 0f, Stick(-60f, 20f, -76f, 58f, 4f, 3.5f), Ball(-78f, 63f, 5f, 5f));
         painter.Draw(GuestColors.Wood, 0f, Stick(60f, 20f, 72f, 52f, 4f, 3.5f), Ball(74f, 57f, 5f, 5f));
     }
 
-    protected override void DrawBody(FigurePainter painter)
+    protected override void DrawBody(PortraitPainter painter)
     {
         painter.Draw(GuestColors.BadgerFur, 14f, Ball(0f, 14f, 60f, 46f), Ball(-44f, 26f, 26f, 26f), Ball(44f, 26f, 26f, 26f));
 
@@ -74,12 +75,14 @@ internal sealed class Badger : GuestFigure
         }
     }
 
-    protected override void DrawHead(FigurePainter painter, in Expression expression)
+    protected override void DrawHead(PortraitPainter painter, in Expression expression)
     {
         painter.Draw(GuestColors.BadgerFur, 0f, Both(side => Ball(side * 33f, 88f, 7f, 8f)));
         painter.Draw(GuestColors.BadgerFur, 14f, Ball(0f, 78f, 36f, 25f), Ball(0f, 60f, 26f, 17f));
         painter.Draw(GuestColors.BadgerMantle, 8f, Ball(0f, 98f, 29f, 9f), Ball(-23f, 91f, 12f, 7f, 30f), Ball(23f, 91f, 12f, 7f, -30f));
-        painter.Draw(GuestColors.BadgerFur with { Middle = Palette.FromHex(0x454050), Light = Palette.FromHex(0x6a6374) }, 6f, Ball(0f, 63f, 19f, 12f));
+        painter.Draw(
+            GuestColors.BadgerFur with { Middle = Palette.FromHex(0x454050), Light = Palette.FromHex(0x6a6374), Shine = Palette.FromHex(0x6a6374) },
+            6f, Ball(0f, 63f, 19f, 12f));
         Face.Draw(painter, expression);
 
         // Two teeth of the lower jaw always stand out.
@@ -88,7 +91,7 @@ internal sealed class Badger : GuestFigure
         painter.Draw(GuestColors.BadgerNose, 3f, Ball(0f, 70f, 9f, 6f));
     }
 
-    protected override void DrawHands(FigurePainter painter)
+    protected override void DrawHands(PortraitPainter painter)
     {
         foreach (int side in (ReadOnlySpan<int>)[-1, 1])
         {

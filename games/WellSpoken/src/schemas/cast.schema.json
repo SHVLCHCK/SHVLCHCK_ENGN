@@ -43,17 +43,39 @@
               "farRight"
             ]
           },
-          "figure": {
-            "description": "The plain figure that shows until they are painted.",
+          "person": {
+            "description": "The person who shows. Everybody has either this or 'jar'.",
             "type": "object",
             "properties": {
-              "shape": {
-                "description": "The shape.",
-                "enum": [
-                  "person",
-                  "jar"
-                ]
+              "figure": {
+                "description": "The file with their pictures, such as figures/heroine.json.",
+                "type": "string",
+                "x-dataFile": ".json"
               },
+              "room": {
+                "description": "How much room they take from side to side, in the unit of stage.json. Others step aside for it.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "depth": {
+                "description": "Who is in front of whom. A higher number is nearer to the player. Jars are in front of everybody.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "figure",
+              "room",
+              "depth"
+            ],
+            "additionalProperties": false
+          },
+          "jar": {
+            "description": "The plain jar that shows until it is painted. Everybody has either this or 'person'.",
+            "type": "object",
+            "properties": {
               "color": {
                 "description": "The color.",
                 "type": "string",
@@ -75,7 +97,6 @@
               }
             },
             "required": [
-              "shape",
               "color",
               "width",
               "height"
@@ -86,8 +107,7 @@
         "required": [
           "name",
           "nameColor",
-          "stands",
-          "figure"
+          "stands"
         ],
         "additionalProperties": false
       }

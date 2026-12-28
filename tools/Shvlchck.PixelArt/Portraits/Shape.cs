@@ -1,8 +1,8 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 
-namespace Shvlchck.Games.CallASpade.Art;
+namespace Shvlchck.PixelArt.Portraits;
 
 /// <summary>
 /// Says how far a point is from the edge of a shape: below 0 inside, and above 0 outside. X goes right and Y goes down.

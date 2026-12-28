@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 
@@ -119,7 +119,7 @@ internal sealed record SceneLine
     [DataValue("Another voice than the usual one of who speaks, by its name in voices/voices.json.", IsVoiceName = true)]
     public string? Voice { get; init; }
 
-    [DataValue("How it is said, by the name in voices/feelings.json. Without it, the voice is as usual.")]
+    [DataValue("How it is said, by the name in voices/feelings.json. The face shows it too. Without it, the voice is as usual.")]
     public string? Feeling { get; init; }
 
     [DataValue("The words. They have to fit into the box.", IsSpoken = true, Pattern = SceneFile.TextPattern, PatternMeaning = SceneFile.TextPatternMeaning)]
@@ -128,7 +128,7 @@ internal sealed record SceneLine
 
 /// <summary>
 /// Something that happens on the stage between two lines. It has exactly one of <see cref="Enter"/>, <see cref="Leave"/>,
-/// <see cref="LookAt"/>, <see cref="ChangePlace"/>, <see cref="Wait"/> and <see cref="PlaySound"/>.
+/// <see cref="LookAt"/>, <see cref="Feels"/>, <see cref="ChangePlace"/>, <see cref="Wait"/> and <see cref="PlaySound"/>.
 /// </summary>
 internal sealed record StageDirection
 {
@@ -141,11 +141,16 @@ internal sealed record StageDirection
     [DataValue("Who goes away.")]
     public string? Leave { get; init; }
 
-    [DataValue("Who looks at somebody. Only with 'lookAt', and needed there.")]
+    [DataValue("Who looks at somebody or feels something. Only with 'lookAt' or 'feels', and needed there.")]
     public string? Who { get; init; }
 
     [DataValue("At whom they look, until the next line begins. Without a direction, everybody looks at whoever speaks.")]
     public string? LookAt { get; init; }
+
+    [DataValue(
+        "What their face shows, by the name in faces.json, until the next line begins and a moment longer. The voice stays as it is. The "
+            + "feeling of a line shows on the face of who speaks without a direction.")]
+    public string? Feels { get; init; }
 
     [DataValue("The place that is seen from now on, by the name in places.json. Everybody who is there comes along.")]
     public string? ChangePlace { get; init; }
@@ -159,6 +164,6 @@ internal sealed record StageDirection
     /// <summary>Counts how many things happen, which must be one.</summary>
     public int CountVerbs()
     {
-        return new object?[] { Enter, Leave, LookAt, ChangePlace, Wait, PlaySound }.Count(verb => verb is not null);
+        return new object?[] { Enter, Leave, LookAt, Feels, ChangePlace, Wait, PlaySound }.Count(verb => verb is not null);
     }
 }

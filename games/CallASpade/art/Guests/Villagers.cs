@@ -1,8 +1,9 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using static Shvlchck.Games.CallASpade.Art.Guests.SoftShapes;
+using Shvlchck.PixelArt.Portraits;
+using static Shvlchck.PixelArt.Portraits.SoftShapes;
 
 namespace Shvlchck.Games.CallASpade.Art.Guests;
 
@@ -13,7 +14,7 @@ internal sealed class Baker : GuestFigure
 
     public override string Name => "baker";
 
-    protected override void DrawBody(FigurePainter painter)
+    protected override void DrawBody(PortraitPainter painter)
     {
         painter.Draw(GuestColors.BlueCloth, 10f, Ball(0f, 16f, 30f, 30f), Stick(-20f, 37f, 20f, 37f, 9.5f, 9.5f));
         painter.Draw(GuestColors.WhiteCloth, 4f, Ball(0f, 14f, 19f, 24f), Stick(-13f, 32f, 13f, 32f, 3f, 3f));
@@ -21,7 +22,7 @@ internal sealed class Baker : GuestFigure
         DrawArms(painter, GuestColors.BlueCloth, GuestColors.Skin, shoulder: 29f, thickness: 9f);
     }
 
-    protected override void DrawHead(FigurePainter painter, in Expression expression)
+    protected override void DrawHead(PortraitPainter painter, in Expression expression)
     {
         // The knot of the headscarf is behind the head.
         painter.Draw(GuestColors.RedCloth, 2f, Ball(19f, 52f, 5f, 8f, 25f), Ball(16f, 57f, 4f, 4f));
@@ -42,7 +43,7 @@ internal sealed class Beekeeper : GuestFigure
 
     public override string Name => "beekeeper";
 
-    protected override void DrawBody(FigurePainter painter)
+    protected override void DrawBody(PortraitPainter painter)
     {
         painter.Draw(GuestColors.CreamCloth, 10f, Ball(0f, 16f, 27f, 30f), Stick(-19f, 37f, 19f, 37f, 9f, 9f));
         painter.Draw(GuestColors.OliveCloth, 0f, Both(side => Stick(side * 13f, 0f, side * 15f, 45f, 3f, 3f)));
@@ -50,7 +51,7 @@ internal sealed class Beekeeper : GuestFigure
         DrawArms(painter, GuestColors.CreamCloth, GuestColors.CreamCloth, shoulder: 27f, thickness: 8.5f);
     }
 
-    protected override void DrawHead(FigurePainter painter, in Expression expression)
+    protected override void DrawHead(PortraitPainter painter, in Expression expression)
     {
         painter.Draw(GuestColors.BrownHair, 4f, Ball(0f, 66f, 17f, 16f));
         DrawHumanHead(painter, width: 14f);
@@ -80,7 +81,7 @@ internal sealed class Smith : GuestFigure
 
     public override string Name => "smith";
 
-    protected override void DrawBody(FigurePainter painter)
+    protected override void DrawBody(PortraitPainter painter)
     {
         painter.Draw(GuestColors.RustCloth, 12f, Ball(0f, 14f, 42f, 34f), Stick(-29f, 36f, 29f, 36f, 13f, 13f));
         painter.Draw(GuestColors.LeatherApron, 5f, Ball(0f, 10f, 27f, 27f), Stick(-17f, 32f, 17f, 32f, 3.5f, 3.5f));
@@ -88,12 +89,12 @@ internal sealed class Smith : GuestFigure
         DrawArms(painter, GuestColors.RustCloth, GuestColors.Skin, shoulder: 41f, thickness: 12f);
     }
 
-    protected override void DrawHands(FigurePainter painter)
+    protected override void DrawHands(PortraitPainter painter)
     {
         DrawHumanHands(painter, GuestColors.Skin, size: 1.25f);
     }
 
-    protected override void DrawHead(FigurePainter painter, in Expression expression)
+    protected override void DrawHead(PortraitPainter painter, in Expression expression)
     {
         painter.Draw(GuestColors.Skin, 0f, Stick(0f, 44f, 0f, 56f, 11f, 10f));
         DrawHumanHead(painter, width: 16f);
@@ -121,7 +122,7 @@ internal sealed class Grandmother : GuestFigure
 
     public override string Name => "grandmother";
 
-    protected override void DrawBody(FigurePainter painter)
+    protected override void DrawBody(PortraitPainter painter)
     {
         painter.Draw(GuestColors.PurpleCloth, 8f, Ball(0f, 12f, 26f, 28f));
         DrawArms(painter, GuestColors.PurpleCloth, GuestColors.PurpleCloth, shoulder: 26f, thickness: 8f);
@@ -129,7 +130,7 @@ internal sealed class Grandmother : GuestFigure
         painter.Draw(GuestColors.PurpleShawl, 3f, Ball(0f, 19f, 5f, 5f), Stick(0f, 18f, -5f, 7f, 3f, 4f), Stick(0f, 18f, 5f, 7f, 3f, 4f));
     }
 
-    protected override void DrawHead(FigurePainter painter, in Expression expression)
+    protected override void DrawHead(PortraitPainter painter, in Expression expression)
     {
         painter.Place = Smaller * painter.Place;
         painter.Draw(GuestColors.WhiteHair, 2f, Ball(0f, 92f, 8.5f, 8f));
@@ -141,7 +142,7 @@ internal sealed class Grandmother : GuestFigure
         DrawSpectacles(painter);
     }
 
-    private static void DrawSpectacles(FigurePainter painter)
+    private static void DrawSpectacles(PortraitPainter painter)
     {
         foreach (int side in (ReadOnlySpan<int>)[-1, 1])
         {

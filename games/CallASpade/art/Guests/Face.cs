@@ -1,6 +1,7 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
+using Shvlchck.PixelArt.Portraits;
 
 namespace Shvlchck.Games.CallASpade.Art.Guests;
 
@@ -54,7 +55,7 @@ internal sealed record Face
     /// <summary>The color of the cheeks, or null for a face that cannot blush.</summary>
     public Color? Cheek { get; init; } = Palette.FromHex(0xe3a583);
 
-    public void Draw(FigurePainter painter, in Expression expression)
+    public void Draw(PortraitPainter painter, in Expression expression)
     {
         for (int side = -1; side <= 1; side += 2)
         {
@@ -66,7 +67,7 @@ internal sealed record Face
         DrawMouth(painter, expression);
     }
 
-    private void DrawCheek(FigurePainter painter, in Expression expression, int side)
+    private void DrawCheek(PortraitPainter painter, in Expression expression, int side)
     {
         if (Cheek is not Color skin || expression.Blush <= 0.05f)
         {
@@ -87,7 +88,7 @@ internal sealed record Face
         }
     }
 
-    private void DrawEye(FigurePainter painter, in Expression expression, int side)
+    private void DrawEye(PortraitPainter painter, in Expression expression, int side)
     {
         float x = side * EyeX;
         int height = (int)MathF.Round(EyeHeight * expression.Lids);
@@ -134,7 +135,7 @@ internal sealed record Face
         }
     }
 
-    private void DrawBrow(FigurePainter painter, in Expression expression, int side)
+    private void DrawBrow(PortraitPainter painter, in Expression expression, int side)
     {
         for (int right = -BrowWidth; right <= BrowWidth; right++)
         {
@@ -150,7 +151,7 @@ internal sealed record Face
         }
     }
 
-    private void DrawMouth(FigurePainter painter, in Expression expression)
+    private void DrawMouth(PortraitPainter painter, in Expression expression)
     {
         int half = Math.Max(1, (int)MathF.Round(MouthWidth * expression.MouthWidth));
         float open = expression.MouthOpen * 8f;

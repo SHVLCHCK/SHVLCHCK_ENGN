@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Globalization;
 using Shvlchck.Audio;
 using Shvlchck.Conversations;
@@ -309,7 +309,10 @@ public sealed class SceneReaderTests
     {
         using GameData data = GameData.OpenFolder(TestFiles.GameFolder);
 
-        Assert.All(data.ReadInputFile()!.Actions.Where(action => action.Key != "menu-click"), action =>
+        // Whoever develops the game has a keyboard, and nobody else needs the last two.
+        string[] others = ["menu-click", "read-data-again", "show-people"];
+
+        Assert.All(data.ReadInputFile()!.Actions.Where(action => !others.Contains(action.Key)), action =>
         {
             string[] controls = [.. action.Value.Select(control => control.ToString())];
             Assert.Contains(controls, control => control.StartsWith("key", StringComparison.OrdinalIgnoreCase));

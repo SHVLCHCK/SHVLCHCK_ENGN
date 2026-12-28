@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 
@@ -10,14 +10,14 @@ public sealed class StoryCheckTests
     private const string Scene = "story/first-jar.json";
 
     [Theory]
-    [InlineData(Scene, "\"who\": \"smith\", \"says\": \"It jumped.\"", "\"who\": \"smiht\", \"says\": \"It jumped.\"", "There is no person 'smiht'")]
+    [InlineData(Scene, "\"who\": \"smith\", \"says\": \"Mind the third", "\"who\": \"smiht\", \"says\": \"Mind the third", "There is no person 'smiht'")]
     [InlineData(Scene, "\"feeling\": \"afraid\"", "\"feeling\": \"scared\"", "There is no feeling 'scared'")]
     [InlineData(Scene, "\"feeling\": \"afraid\"", "\"voice\": \"nobody\"", "There is no voice 'nobody'")]
     [InlineData(Scene, "\"changePlace\": \"shaft\"", "\"changePlace\": \"moon\"", "There is no place 'moon'")]
     [InlineData(Scene, "\"playSound\": \"knock\"", "\"playSound\": \"bang\"", "There is no sound 'bang'")]
     [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"leave\": \"smith\", \"wait\": 1 }", "exactly one of")]
     [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"leave\": \"smith\", \"at\": \"left\" }", "needs 'enter'")]
-    [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"lookAt\": \"smith\" }", "need each other")]
+    [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"lookAt\": \"smith\" }", "both of them need 'who'")]
     [InlineData(Scene, "\"who\": \"heroine\", \"lookAt\": \"well digger\"", "\"who\": \"heroine\", \"lookAt\": \"heroine\"", "look at themselves")]
     [InlineData(Scene, "\"next\": [{ \"scene\": \"story/the-promise.json\" }]", "\"next\": []", "always goes on")]
     [InlineData(Scene, "\"next\": [{ \"scene\": \"story/the-promise.json\" }]", "\"next\": [{ \"scene\": \"story/first-jar.json\" }]", "cannot lead to itself")]
@@ -31,6 +31,12 @@ public sealed class StoryCheckTests
     [InlineData("cast.json", "\"smith\": {", "\"tailor\": {", "There is no voice 'tailor'")]
     [InlineData("places.json", "\"echo\": \"well\"", "\"echo\": \"cave\"", "There is no echo 'cave'")]
     [InlineData("stage.json", "\"titlePlace\": \"well\"", "\"titlePlace\": \"moon\"", "There is no place 'moon'")]
+    [InlineData(Scene, "\"feels\": \"touched\"", "\"feels\": \"sentimental\"", "There is no feeling in faces.json with the name 'sentimental'")]
+    [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"feels\": \"sad\" }", "need 'who'")]
+    [InlineData("faces.json", "\"whisper\": {", "\"murmur\": {", "The feeling 'whisper' of the voices has no face")]
+    [InlineData("faces.json", "\"badger\": {", "\"bear\": {", "There is no person 'bear'")]
+    [InlineData("cast.json", "\"jar\": { \"color\": \"#c77b4e\", \"width\": 200, \"height\": 450 }", "\"jar\": { \"color\": \"#c77b4e\", \"width\": 200, \"height\": 450 }, \"person\": "
+        + "{ \"figure\": \"figures/smith.json\", \"room\": 200, \"depth\": 1 }", "either 'person' or 'jar'")]
     public void AMistakeIsReportedWithItsPlace(string file, string oldText, string newText, string expected)
     {
         using TemporaryGameFolder folder = new();

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Games.WellSpoken.Files;
 
@@ -34,6 +34,12 @@ internal sealed class StoryExplorer
     private readonly HashSet<string> jars = new(StringComparer.Ordinal);
     private readonly SortedDictionary<string, string> stageMistakes = new(StringComparer.Ordinal);
 
+    /// <summary>Feelings of people who are not there, by the line and the name. The value says how the story gets there.</summary>
+    private readonly SortedDictionary<string, string> feelingsOfNobody = new(StringComparer.Ordinal);
+
+    /// <summary>The same places where the person was there on another way.</summary>
+    private readonly HashSet<string> feelingsOfSomebody = new(StringComparer.Ordinal);
+
     private StoryExplorer(Story story)
     {
         this.story = story;
@@ -55,7 +61,8 @@ internal sealed class StoryExplorer
             Try(situation);
         }
 
-        return new StoryReport([.. stageMistakes.Values, .. FindStuck(), .. FindUnreached()], endings, situations.Count);
+        IEnumerable<string> feelings = feelingsOfNobody.Where(feeling => !feelingsOfSomebody.Contains(feeling.Key)).Select(feeling => feeling.Value);
+        return new StoryReport([.. stageMistakes.Values, .. feelings, .. FindStuck(), .. FindUnreached()], endings, situations.Count);
     }
 
     private void Try(Situation situation)
@@ -176,9 +183,16 @@ internal sealed class StoryExplorer
                 Report(situation, index, $"'{direction.Enter}' comes in where '{occupant}' stands. Use another place with 'at'.");
             }
 
-            foreach (string name in new[] { direction.Leave, direction.Who, direction.LookAt }.OfType<string>().Where(name => !stage.Has(name)))
+            if (direction.Feels is null)
             {
-                Report(situation, index, $"A direction is about '{name}', who is not there.");
+                foreach (string name in new[] { direction.Leave, direction.Who, direction.LookAt }.OfType<string>().Where(name => !stage.Has(name)))
+                {
+                    Report(situation, index, $"A direction is about '{name}', who is not there.");
+                }
+            }
+            else
+            {
+                RememberFeeling(situation, stage, direction.Who!, index);
             }
 
             stage = stage.After(direction, story.Cast);
@@ -197,6 +211,24 @@ internal sealed class StoryExplorer
         return stage;
     }
 
+    /// <summary>
+    /// A line can be read with different people around. Whoever is not there feels nothing, which does no harm. Only a feeling of somebody who is
+    /// never there is a mistake.
+    /// </summary>
+    private void RememberFeeling(Situation situation, Stage stage, string person, int line)
+    {
+        string place = DescribePlace(situation, line, $"'{person}' feels something, but is never there.");
+
+        if (stage.Has(person))
+        {
+            feelingsOfSomebody.Add(place);
+        }
+        else
+        {
+            feelingsOfNobody.TryAdd(place, $"{place} {situation.DescribeWay()}");
+        }
+    }
+
     private string? FindOccupant(Stage stage, StageDirection direction)
     {
         StageSpot spot = direction.At ?? story.Cast.People[direction.Enter!].Stands;
@@ -206,8 +238,13 @@ internal sealed class StoryExplorer
     private void Report(Situation situation, int line, string problem)
     {
         // The same line can be wrong on many ways, and one of them is enough to find the mistake.
-        string place = $"{situation.Scene}: parts.{situation.Part}.lines[{line}]: {problem}";
+        string place = DescribePlace(situation, line, problem);
         stageMistakes.TryAdd(place, $"{place} {situation.DescribeWay()}");
+    }
+
+    private static string DescribePlace(Situation situation, int line, string problem)
+    {
+        return $"{situation.Scene}: parts.{situation.Part}.lines[{line}]: {problem}";
     }
 
     /// <summary>Goes backwards from the ends. What this never meets leads nowhere.</summary>

@@ -91,6 +91,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 71 | [Voices](man/AI-Guide.md#speak-with-a-voice) that are made while a game runs, for any game, and [a small program](../games/Voices/docs/manual.md) in which the cast of the next game speaks. Echoes, sounds that can be stopped early, and music that gets quieter for a voice |
 | 72 | The [first scene of "Well, Spoken"](../games/WellSpoken/docs/manual.md) with plain figures. Words appear with the voice, and a player can go back, skip, look at everything said and continue at every line |
 | 73 | The [whole story of "Well, Spoken"](../games/WellSpoken/docs/manual.md#the-story), still with plain figures: five chapters, three endings, and a jar that the next story begins with |
+| 74 | The [people of "Well, Spoken"](../games/WellSpoken/docs/manual.md#look-at-the-people) as large pixel art. They breathe, look at each other, show feelings and move their mouths with the voices |
 
 All of it was made and tried on Windows.
 
@@ -102,7 +103,6 @@ The order of the next games is settled: "Well, Spoken", and then Demo Scenes.
 
 | Step | What it will give |
 |---|---|
-| 74 | People who breathe, look at each other and show feelings |
 | 75 | The places, and jars that are opened by hand |
 | 76 | Menus, sounds and music |
 | 77 | A download, and parts for any game that tells a story |

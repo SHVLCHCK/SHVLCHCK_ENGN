@@ -1,8 +1,9 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Games.CallASpade.Art.Guests;
 using Shvlchck.Games.CallASpade.Art.Room;
 using Shvlchck.Graphics;
+using Shvlchck.PixelArt.Portraits;
 
 namespace Shvlchck.Games.CallASpade.Art;
 

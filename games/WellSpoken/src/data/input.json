@@ -16,6 +16,8 @@
     "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
     "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
     "menu-back": ["mouseRight", "keyEscape", "keyBackspace", "gamepadEast"],
-    "menu-click": ["mouseLeft"]
+    "menu-click": ["mouseLeft"],
+    "read-data-again": ["keyF5"],
+    "show-people": ["keyF6"]
   }
 }

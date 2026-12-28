@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -7,7 +7,7 @@ using Shvlchck.Menus;
 
 namespace Shvlchck.Games.WellSpoken.Drawing;
 
-/// <summary>Draws boxes and ellipses of one color, in the unit of a design picture. They are all that the game needs until it is painted.</summary>
+/// <summary>Draws boxes and ellipses of one color. On the screen they are in the unit of a design picture, and in the world in its own.</summary>
 internal sealed class PlainShapes
 {
     private const int DiscSize = 256;
@@ -28,9 +28,14 @@ internal sealed class PlainShapes
         Draw(frame, white, fit.ToScreen(box.Center), new Vector2(box.Width, box.Height) * fit.Scale, color);
     }
 
-    public void DrawEllipse(Frame frame, in DesignFit fit, Vector2 center, Vector2 size, Color color)
+    public void DrawBoxInWorld(Frame frame, Vector2 center, Vector2 size, Color color)
     {
-        Draw(frame, disc, fit.ToScreen(center), size * fit.Scale, color);
+        frame.Draw(new Sprite(white) { Position = new Vector3(center, 0f), Size = size, Tint = color });
+    }
+
+    public void DrawEllipseInWorld(Frame frame, Vector2 center, Vector2 size, Color color)
+    {
+        frame.Draw(new Sprite(disc) { Position = new Vector3(center, 0f), Size = size, Tint = color });
     }
 
     /// <summary>Covers the whole window, also what is beside the design picture.</summary>

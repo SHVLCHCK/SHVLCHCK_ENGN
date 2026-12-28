@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "stage",
-  "description": "Where people stand, and how they move.",
+  "description": "Where people stand, and in which light.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -23,6 +23,12 @@
       "type": "number",
       "minimum": 100,
       "maximum": 10000
+    },
+    "unitsPerPixel": {
+      "description": "How many of these units one pixel of a painted picture is wide and high.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100
     },
     "titlePlace": {
       "description": "The place behind the title screen, by its name in places.json.",
@@ -72,29 +78,11 @@
       ],
       "additionalProperties": false
     },
-    "secondsBehind": {
-      "description": "How far somebody is behind their goal when they come in or go away, in seconds.",
-      "type": "number",
-      "minimum": 0.01,
-      "maximum": 5
-    },
     "secondsOfPlaceChange": {
       "description": "How far the picture is behind when it gets bright after a change of the place, in seconds.",
       "type": "number",
       "minimum": 0.01,
       "maximum": 5
-    },
-    "secondsBetweenBlinks": {
-      "description": "How often somebody blinks, in seconds.",
-      "type": "number",
-      "minimum": 0.5,
-      "maximum": 60
-    },
-    "secondsOfBlink": {
-      "description": "How long the eyes are closed, in seconds.",
-      "type": "number",
-      "minimum": 0.02,
-      "maximum": 1
     },
     "brightnessOfListeners": {
       "description": "How dark everybody is who does not speak. 1 is as bright as the speaker.",
@@ -103,7 +91,7 @@
       "maximum": 1
     },
     "faceColor": {
-      "description": "The color of eyes and mouths.",
+      "description": "The color of the eyes and the mouth of a jar.",
       "type": "string",
       "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
       "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
@@ -121,12 +109,10 @@
     "formatVersion",
     "designWidth",
     "designHeight",
+    "unitsPerPixel",
     "titlePlace",
     "spots",
-    "secondsBehind",
     "secondsOfPlaceChange",
-    "secondsBetweenBlinks",
-    "secondsOfBlink",
     "brightnessOfListeners",
     "faceColor",
     "waxColor"

@@ -1,8 +1,8 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 
-namespace Shvlchck.Games.CallASpade.Art.Guests;
+namespace Shvlchck.PixelArt.Portraits;
 
 /// <summary>What a round shape is like at one place.</summary>
 /// <param name="Distance">How far the place is from the edge: below 0 inside, and above 0 outside.</param>
@@ -12,7 +12,7 @@ internal readonly record struct SurfacePoint(float Distance, Vector2 Slope);
 /// <summary>A round shape. X goes right and Y goes up.</summary>
 internal delegate SurfacePoint SoftShape(Vector2 place);
 
-/// <summary>Round shapes, from which the guests are put together.</summary>
+/// <summary>Round shapes, from which people are put together.</summary>
 internal static class SoftShapes
 {
     /// <summary>A ball that can be pressed flat and turned.</summary>
@@ -52,6 +52,35 @@ internal static class SoftShapes
     public static SoftShape[] Both(Func<float, SoftShape> create)
     {
         return [create(-1f), create(1f)];
+    }
+
+    /// <summary>A shape with a piece cut out, such as hair that leaves a face free.</summary>
+    public static SoftShape Without(SoftShape shape, SoftShape piece)
+    {
+        return place =>
+        {
+            SurfacePoint whole = shape(place);
+            return whole with { Distance = MathF.Max(whole.Distance, -piece(place).Distance) };
+        };
+    }
+
+    /// <summary>Only the part of a shape that is also in another one. It keeps the light of the first one.</summary>
+    public static SoftShape Inside(SoftShape shape, SoftShape other)
+    {
+        return place =>
+        {
+            SurfacePoint whole = shape(place);
+            return whole with { Distance = MathF.Max(whole.Distance, other(place).Distance) };
+        };
+    }
+
+    /// <summary>A flat piece with straight sides, such as a collar. All of it has the same light.</summary>
+    /// <param name="slope">Which way it leans, where 0 faces the viewer.</param>
+    /// <param name="corners">Its corners, in order.</param>
+    public static SoftShape Flat(Vector2 slope, params Vector2[] corners)
+    {
+        Shape shape = Shapes.Polygon(corners);
+        return place => new SurfacePoint(shape(place), slope);
     }
 
     private static Vector2 Limit(Vector2 slope)

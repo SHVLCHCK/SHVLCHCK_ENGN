@@ -12,28 +12,52 @@
         },
         { "who": "beekeeper", "says": "One full jar. And one of the old ones." },
         {
-          "before": [{ "enter": "badger", "at": "middle" }, { "wait": 0.5 }],
+          "before": [{ "enter": "badger", "at": "middle" }, { "who": "badger", "feels": "stern" }, { "wait": 0.5 }],
           "who": "badger",
           "says": "You are late."
         },
-        { "who": "child", "says": "It only started to snow at supper!" },
-        { "who": "badger", "says": "I heard the first flake." },
+        {
+          "before": [{ "who": "child", "feels": "surprised" }],
+          "who": "child",
+          "says": "It only started to snow at supper!"
+        },
+        {
+          "before": [{ "who": "badger", "feels": "proud" }],
+          "who": "badger",
+          "says": "I heard the first flake."
+        },
         { "who": "beekeeper", "says": "There are more people outside. They would like to see the burrow, but they do not want to be rude." },
         { "who": "badger", "says": "Let them be rude. But one after the other, and nobody touches the jars." },
-        { "who": "child", "says": "Are those all the jars? You kept them all?" },
-        { "who": "badger", "says": "They were in the way. So I put them in a line." },
         {
-          "before": [{ "wait": 0.6 }],
+          "before": [{ "who": "child", "feels": "surprised" }],
+          "who": "child",
+          "says": "Are those all the jars? You kept them all?"
+        },
+        {
+          "before": [{ "who": "badger", "feels": "proud" }],
+          "who": "badger",
+          "says": "They were in the way. So I put them in a line."
+        },
+        {
+          "before": [{ "who": "badger", "feels": "thoughtful" }, { "wait": 0.6 }],
           "says": "It opens the jar. It tastes, and it takes its time."
         },
-        { "who": "badger", "says": "Better." },
         {
-          "before": [{ "wait": 0.8 }],
+          "before": [{ "who": "badger", "feels": "touched" }],
+          "who": "badger",
+          "says": "Better."
+        },
+        {
+          "before": [{ "who": "badger", "feels": "surprised" }, { "wait": 0.8 }],
           "who": "badger",
           "says": "I mean, less bad. Do not look at me like that."
         },
-        { "who": "child", "says": "Can I ask again now?" },
-        { "who": "badger", "says": "...Once around the hill. Slowly." },
+        { "who": "child", "feeling": "happy", "says": "Can I ask again now?" },
+        {
+          "before": [{ "who": "badger", "feels": "amused" }],
+          "who": "badger",
+          "says": "...Once around the hill. Slowly."
+        },
         {
           "before": [{ "leave": "child" }, { "leave": "badger" }, { "wait": 0.8 }],
           "says": "It is not slow. One can hear the child laugh from here to the mill."

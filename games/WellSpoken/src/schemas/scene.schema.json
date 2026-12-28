@@ -97,11 +97,15 @@
                         "type": "string"
                       },
                       "who": {
-                        "description": "Who looks at somebody. Only with 'lookAt', and needed there.",
+                        "description": "Who looks at somebody or feels something. Only with 'lookAt' or 'feels', and needed there.",
                         "type": "string"
                       },
                       "lookAt": {
                         "description": "At whom they look, until the next line begins. Without a direction, everybody looks at whoever speaks.",
+                        "type": "string"
+                      },
+                      "feels": {
+                        "description": "What their face shows, by the name in faces.json, until the next line begins and a moment longer. The voice stays as it is. The feeling of a line shows on the face of who speaks without a direction.",
                         "type": "string"
                       },
                       "changePlace": {
@@ -134,7 +138,7 @@
                   "x-voice": true
                 },
                 "feeling": {
-                  "description": "How it is said, by the name in voices/feelings.json. Without it, the voice is as usual.",
+                  "description": "How it is said, by the name in voices/feelings.json. The face shows it too. Without it, the voice is as usual.",
                   "type": "string"
                 },
                 "says": {

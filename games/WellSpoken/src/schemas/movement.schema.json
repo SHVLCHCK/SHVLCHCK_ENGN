@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "movement",
+  "description": "How much people move, and how fast.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "secondsBehind": {
+      "description": "How far everything is behind its goal, in seconds.",
+      "type": "object",
+      "properties": {
+        "eyes": {
+          "description": "The eyes, when they look somewhere else.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "head": {
+          "description": "The head, when it turns, tilts or nods.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "body": {
+          "description": "The body, when it turns or leans.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "face": {
+          "description": "Lids, brows and the corners of the mouth, when the feeling changes.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "arms": {
+          "description": "The arms.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "ears": {
+          "description": "The ears.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "walking": {
+          "description": "Somebody who walks.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "light": {
+          "description": "The light on somebody who begins or ends to speak.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "eyes",
+        "head",
+        "body",
+        "face",
+        "arms",
+        "ears",
+        "walking",
+        "light"
+      ],
+      "additionalProperties": false
+    },
+    "turning": {
+      "description": "How people turn to each other.",
+      "type": "object",
+      "properties": {
+        "head": {
+          "description": "How far the head turns to somebody. 1 is as far as it can.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "body": {
+          "description": "How far the body turns with it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bodyToMiddle": {
+          "description": "How far the body turns to the middle of the stage, for somebody at its edge.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "eyes": {
+          "description": "How far the eyes go to the side while the head is not there yet.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "fullDistance": {
+          "description": "The distance from which on somebody turns as far as they do for anybody, in the unit of stage.json. To somebody nearer they turn less.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "fullHeight": {
+          "description": "The difference in height for which the eyes look all the way up or down, in pixels.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "head",
+        "body",
+        "bodyToMiddle",
+        "eyes",
+        "fullDistance",
+        "fullHeight"
+      ],
+      "additionalProperties": false
+    },
+    "walking": {
+      "description": "How people come in, go away and make room.",
+      "type": "object",
+      "properties": {
+        "fullSpeed": {
+          "description": "The speed from which on somebody turns all the way to where they walk, in pixels each second.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "stepHeight": {
+          "description": "How far they sink between two steps, in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "stepLength": {
+          "description": "How far one step goes, in pixels.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "lean": {
+          "description": "How far they lean to where they walk, in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "nearness": {
+          "description": "How near two people come to each other. With 1 each has all the room that cast.json gives them, and with less they stand partly in front of each other.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "margin": {
+          "description": "How far everybody stays away from the left and right edge, in the unit of stage.json.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "fullSpeed",
+        "stepHeight",
+        "stepLength",
+        "lean",
+        "nearness",
+        "margin"
+      ],
+      "additionalProperties": false
+    },
+    "blinking": {
+      "description": "How people blink.",
+      "type": "object",
+      "properties": {
+        "leastSecondsBetween": {
+          "description": "The shortest time between two blinks, in seconds.",
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 60
+        },
+        "mostSecondsBetween": {
+          "description": "The longest time between two blinks, in seconds.",
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 60
+        },
+        "secondsToClose": {
+          "description": "How long the eyes take to close, in seconds.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "secondsClosed": {
+          "description": "How long they stay closed, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "secondsToOpen": {
+          "description": "How long they take to open, in seconds.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 2
+        },
+        "chanceOfTwo": {
+          "description": "How often a second blink follows at once. 0 is never, and 1 is always.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "leastSecondsBetween",
+        "mostSecondsBetween",
+        "secondsToClose",
+        "secondsClosed",
+        "secondsToOpen",
+        "chanceOfTwo"
+      ],
+      "additionalProperties": false
+    },
+    "waiting": {
+      "description": "What people do while nothing happens.",
+      "type": "object",
+      "properties": {
+        "leastSecondsBetweenShifts": {
+          "description": "The shortest time until somebody shifts their weight, in seconds.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "mostSecondsBetweenShifts": {
+          "description": "The longest time until somebody shifts their weight, in seconds.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "shift": {
+          "description": "How far the shoulders go to a side then, in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "secondsBehindShift": {
+          "description": "How far they are behind then, in seconds.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 5
+        },
+        "leastSecondsBetweenGlances": {
+          "description": "The shortest time until the eyes wander, in seconds.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "mostSecondsBetweenGlances": {
+          "description": "The longest time until the eyes wander, in seconds.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 120
+        },
+        "secondsOfGlance": {
+          "description": "How long the eyes look somewhere else then, in seconds.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "leastSecondsBetweenShifts",
+        "mostSecondsBetweenShifts",
+        "shift",
+        "secondsBehindShift",
+        "leastSecondsBetweenGlances",
+        "mostSecondsBetweenGlances",
+        "secondsOfGlance"
+      ],
+      "additionalProperties": false
+    },
+    "speaking": {
+      "description": "What people do while they speak.",
+      "type": "object",
+      "properties": {
+        "nod": {
+          "description": "How far the head nods with the voice, in pixels.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "mouthWidth": {
+          "description": "How much the width of the mouth changes from sound to sound.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.6
+        },
+        "secondsOfFeeling": {
+          "description": "How long a feeling stays on a face after the line that it belongs to, in seconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "nod",
+        "mouthWidth",
+        "secondsOfFeeling"
+      ],
+      "additionalProperties": false
+    },
+    "swinging": {
+      "description": "How hair and clothes swing.",
+      "type": "object",
+      "properties": {
+        "secondsPerSwing": {
+          "description": "How long one swing takes, there and back, in seconds.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "friction": {
+          "description": "How fast the swinging ends. With 1 nothing swings back, and with 0 it never ends.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fullSpeed": {
+          "description": "The speed of the head that swings everything as far as it goes, in pixels each second.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "pixelsPerTurn": {
+          "description": "How many pixels the hair goes to the side when the head turns from the front all the way to the side.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "secondsPerSwing",
+        "friction",
+        "fullSpeed",
+        "pixelsPerTurn"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "secondsBehind",
+    "turning",
+    "walking",
+    "blinking",
+    "waiting",
+    "speaking",
+    "swinging"
+  ],
+  "additionalProperties": false
+}

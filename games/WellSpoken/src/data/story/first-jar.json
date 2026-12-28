@@ -110,9 +110,14 @@
         {
           "before": [{ "playSound": "hammer" }, { "enter": "smith" }, { "wait": 0.5 }],
           "who": "smith",
+          "feeling": "proud",
           "says": "Four new rungs and a hook. The ladder will hold."
         },
-        { "who": "heroine", "says": "Will you?" },
+        {
+          "before": [{ "who": "heroine", "feels": "amused" }],
+          "who": "heroine",
+          "says": "Will you?"
+        },
         { "who": "smith", "says": "I will hold the rope. It is a deep well, and you are not a big digger." }
       ],
       "choices": [
@@ -124,14 +129,22 @@
       "sets": ["boasted"],
       "lines": [
         { "who": "heroine", "feeling": "proud", "says": "I have dug under mountains. I can dig a well." },
-        { "who": "smith", "says": "Mountains stand still. Wells fall in." }
+        {
+          "before": [{ "who": "smith", "feels": "stern" }],
+          "who": "smith",
+          "says": "Mountains stand still. Wells fall in."
+        }
       ],
       "goTo": "down"
     },
     "ask": {
       "lines": [
         { "who": "heroine", "says": "Hold the rope, please. With both hands this time." },
-        { "who": "smith", "says": "Last time there was a bee." }
+        {
+          "before": [{ "who": "smith", "feels": "stern" }, { "who": "heroine", "feels": "amused" }],
+          "who": "smith",
+          "says": "Last time there was a bee."
+        }
       ],
       "goTo": "down"
     },
@@ -142,7 +155,15 @@
           "says": "Below the last rung, the light is the size of a coin."
         },
         {
-          "before": [{ "playSound": "dig" }, { "wait": 0.5 }, { "playSound": "dig" }, { "wait": 0.5 }, { "playSound": "knock" }, { "wait": 0.6 }],
+          "before": [
+            { "who": "heroine", "feels": "surprised" },
+            { "playSound": "dig" },
+            { "wait": 0.5 },
+            { "playSound": "dig" },
+            { "wait": 0.5 },
+            { "playSound": "knock" },
+            { "wait": 0.6 }
+          ],
           "who": "heroine",
           "says": "That was not a stone."
         },
@@ -161,7 +182,7 @@
     "smith-after-boast": {
       "lines": [
         {
-          "before": [{ "enter": "smith" }, { "wait": 0.4 }],
+          "before": [{ "enter": "smith" }, { "who": "smith", "feels": "amused" }, { "wait": 0.4 }],
           "who": "smith",
           "says": "You shouted. Did you find your mountain?"
         }
@@ -171,7 +192,7 @@
     "smith-after-rope": {
       "lines": [
         {
-          "before": [{ "enter": "smith" }, { "wait": 0.4 }],
+          "before": [{ "enter": "smith" }, { "who": "smith", "feels": "stern" }, { "wait": 0.4 }],
           "who": "smith",
           "says": "You let go of the rope. So I came down."
         }
@@ -181,7 +202,7 @@
     "good-wax": {
       "lines": [
         {
-          "before": [{ "who": "smith", "lookAt": "well digger" }],
+          "before": [{ "who": "smith", "lookAt": "well digger" }, { "who": "smith", "feels": "thoughtful" }],
           "who": "smith",
           "says": "Good wax, that. Whoever sealed it meant it."
         },
@@ -196,7 +217,11 @@
       "sets": ["smith-dropped-the-first-jar"],
       "lines": [
         { "who": "heroine", "says": "Take it. You have the bigger hands." },
-        { "who": "smith", "says": "Bigger, yes. Dry, no." }
+        {
+          "before": [{ "who": "smith", "feels": "amused" }],
+          "who": "smith",
+          "says": "Bigger, yes. Dry, no."
+        }
       ],
       "goTo": "crack"
     },
@@ -212,18 +237,42 @@
       "sets": ["heroine-heard-the-well-digger", "smith-heard-the-well-digger"],
       "lines": [
         {
-          "before": [{ "playSound": "jar-cracks" }, { "wait": 0.9 }],
+          "before": [
+            { "who": "heroine", "feels": "surprised" },
+            { "who": "smith", "feels": "surprised" },
+            { "playSound": "jar-cracks" },
+            { "wait": 0.9 }
+          ],
           "says": "The jar hits the stone. The wax cracks, and somebody in it takes a breath."
         },
-        { "who": "well digger", "says": "If you can hear me, the water is gone again." },
+        {
+          "before": [{ "who": "heroine", "feels": "surprised" }, { "who": "smith", "feels": "afraid" }],
+          "who": "well digger",
+          "says": "If you can hear me, the water is gone again."
+        },
         { "who": "smith", "feeling": "afraid", "says": "Who said that?" },
         { "who": "well digger", "says": "Do not dig straight down. The old stone is below you." },
         { "who": "well digger", "says": "We did not make this well. We only found it, and we were thirsty." },
-        { "who": "well digger", "says": "There are more jars below. Each of them speaks only once, so do not waste them." },
-        { "who": "well digger", "says": "My lamp is going out, so I will be short." },
-        { "who": "well digger", "feeling": "whisper", "says": "Put your ear to the wall. When it hums, stop digging." },
         {
-          "before": [{ "wait": 0.6 }, { "playSound": "jar-breaks" }, { "leave": "well digger" }, { "wait": 0.8 }],
+          "before": [{ "who": "heroine", "feels": "thoughtful" }],
+          "who": "well digger",
+          "says": "There are more jars below. Each of them speaks only once, so do not waste them."
+        },
+        { "who": "well digger", "says": "My lamp is going out, so I will be short." },
+        {
+          "before": [{ "who": "heroine", "feels": "thoughtful" }],
+          "who": "well digger",
+          "feeling": "whisper",
+          "says": "Put your ear to the wall. When it hums, stop digging."
+        },
+        {
+          "before": [
+            { "who": "heroine", "feels": "touched" },
+            { "wait": 0.6 },
+            { "playSound": "jar-breaks" },
+            { "leave": "well digger" },
+            { "wait": 0.8 }
+          ],
           "says": "The jar falls into two clean halves. There is nothing in it."
         }
       ],
@@ -234,36 +283,71 @@
     },
     "smith-dropped-it": {
       "lines": [
-        { "who": "smith", "says": "It jumped." },
-        { "who": "heroine", "says": "You dropped it." },
-        { "who": "smith", "says": "It jumped, and then it talked. I am not repairing that." }
+        {
+          "before": [{ "who": "smith", "feels": "stern" }],
+          "who": "smith",
+          "says": "It jumped."
+        },
+        {
+          "before": [{ "who": "heroine", "feels": "amused" }],
+          "who": "heroine",
+          "says": "You dropped it."
+        },
+        {
+          "before": [{ "who": "smith", "feels": "stern" }],
+          "who": "smith",
+          "says": "It jumped, and then it talked. I am not repairing that."
+        }
       ],
       "goTo": "again"
     },
     "heroine-dropped-it": {
       "lines": [
-        { "who": "smith", "says": "You dropped it." },
+        {
+          "before": [{ "who": "smith", "feels": "stern" }],
+          "who": "smith",
+          "says": "You dropped it."
+        },
         { "who": "heroine", "says": "I put it down quickly." },
-        { "who": "smith", "says": "It talked. I was there. I am not repairing that." }
+        {
+          "before": [{ "who": "smith", "feels": "stern" }],
+          "who": "smith",
+          "says": "It talked. I was there. I am not repairing that."
+        }
       ],
       "goTo": "again"
     },
     "again": {
       "lines": [
-        { "who": "heroine", "says": "It said again. The water is gone again." },
-        { "who": "smith", "says": "So it has happened before." },
+        {
+          "before": [{ "who": "heroine", "feels": "thoughtful" }],
+          "who": "heroine",
+          "says": "It said again. The water is gone again."
+        },
+        {
+          "before": [{ "who": "smith", "feels": "thoughtful" }],
+          "who": "smith",
+          "says": "So it has happened before."
+        },
         {
           "before": [{ "wait": 0.6 }, { "playSound": "hum" }, { "wait": 1.2 }],
           "who": "heroine",
           "feeling": "whisper",
           "says": "Shh. Put your ear to the wall."
         },
-        { "before": [{ "playSound": "hum" }, { "wait": 1.2 }], "who": "smith", "says": "That is not me." },
-        { "who": "heroine", "says": "It is behind the wall. It is low, and then lower." },
-        { "who": "smith", "says": "I came down here to hold a rope." },
+        {
+          "before": [{ "who": "smith", "feels": "surprised" }, { "playSound": "hum" }, { "wait": 1.2 }],
+          "who": "smith",
+          "says": "That is not me."
+        },
+        { "who": "heroine", "feeling": "whisper", "says": "It is behind the wall. It is low, and then lower." },
+        { "who": "smith", "feeling": "tired", "says": "I came down here to hold a rope." },
         { "who": "heroine", "says": "More jars, it said. Below this one." },
         { "who": "smith", "says": "Then you need a longer ladder. And I need soup." },
-        { "says": "They climb up. The smith goes first, and looks down at the wall on every rung." }
+        {
+          "before": [{ "who": "smith", "feels": "afraid" }],
+          "says": "They climb up. The smith goes first, and looks down at the wall on every rung."
+        }
       ],
       "goTo": "end"
     }

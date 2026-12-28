@@ -1,10 +1,10 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
-namespace Shvlchck.Games.CallASpade.Art;
+namespace Shvlchck.PixelArt.Portraits;
 
 /// <summary>A picture of single pixels with hard edges. Pixels that nobody drew are clear.</summary>
 /// <param name="width">Its width in pixels.</param>

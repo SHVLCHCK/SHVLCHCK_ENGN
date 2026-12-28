@@ -1,6 +1,7 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
+using Shvlchck.PixelArt.Portraits;
 
 namespace Shvlchck.Games.CallASpade.Art;
 
@@ -37,5 +38,17 @@ internal static class Palette
     public static Color FromBytes(int red, int green, int blue)
     {
         return new Color(red / 255f, green / 255f, blue / 255f);
+    }
+
+    /// <summary>Makes all colors of a material from one. Light is warm and shadows are cold, as in a room with a fire.</summary>
+    public static Ramp CreateRamp(Color color)
+    {
+        Color warm = FromBytes(0xff, 0xe6, 0xb0);
+        return new Ramp(
+            Color.Blend(color, Night, 0.72f),
+            Color.Blend(color, Night, 0.36f),
+            color,
+            Color.Blend(color, warm, 0.28f),
+            Color.Blend(color, warm, 0.6f));
     }
 }
