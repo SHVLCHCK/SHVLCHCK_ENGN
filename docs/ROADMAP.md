@@ -85,6 +85,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 65 | [A computer opponent that guesses what is hidden](man/AI-Guide.md#guess-what-is-hidden) for any game with turns, and [three levels](../games/CallASpade/docs/manual.md#the-computer) of it in the card game |
 | 66 | [An evening of five games](../games/CallASpade/docs/manual.md#the-evening) in the card game, with opponents who play in their own ways, and progress that saves itself |
 | 67 | [Cards that move](../games/CallASpade/docs/manual.md#movement) like things on a table, [smaller copies of pictures](man/AI-Guide.md#draw) for what is far away, and [a value that follows a goal](man/AI-Guide.md#a-value-that-follows-a-goal), for any game |
+| 68 | The [look of the card game](../games/CallASpade/docs/manual.md#the-evening): pixel art cards, a room on a winter evening, and five opponents whose faces react to what happens on the table |
 
 All of it was made and tried on Windows.
 

@@ -218,6 +218,12 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 3
+        },
+        "fan": {
+          "description": "How far each card is turned from the one beside it, in degrees, like cards that somebody holds. 0 puts them in a straight row.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
         }
       },
       "required": [
@@ -226,7 +232,8 @@
         "z",
         "spacing",
         "tilt",
-        "scale"
+        "scale",
+        "fan"
       ],
       "additionalProperties": false
     },
@@ -269,6 +276,12 @@
           "type": "number",
           "minimum": 0.1,
           "maximum": 3
+        },
+        "fan": {
+          "description": "How far each card is turned from the one beside it, in degrees, like cards that somebody holds. 0 puts them in a straight row.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
         }
       },
       "required": [
@@ -277,7 +290,8 @@
         "z",
         "spacing",
         "tilt",
-        "scale"
+        "scale",
+        "fan"
       ],
       "additionalProperties": false
     },
@@ -453,11 +467,17 @@
           "minimum": 1,
           "maximum": 200
         },
-        "depth": {
-          "description": "The depth of the table.",
+        "back": {
+          "description": "The far edge of the table. The room and the guest are behind it.",
           "type": "number",
-          "minimum": 1,
-          "maximum": 200
+          "minimum": -100,
+          "maximum": 0
+        },
+        "front": {
+          "description": "The near edge of the table, which is usually outside the picture.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
         },
         "boardWidth": {
           "description": "The width of one board.",
@@ -480,7 +500,8 @@
       },
       "required": [
         "width",
-        "depth",
+        "back",
+        "front",
         "boardWidth",
         "frameHeight",
         "frameWidth"

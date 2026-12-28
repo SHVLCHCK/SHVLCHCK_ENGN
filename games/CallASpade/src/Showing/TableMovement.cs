@@ -47,6 +47,8 @@ internal sealed class TableMovement
         honey = [new HoneyMovement(Side.Near, files.Motion.Treasure, stepsPerSecond), new HoneyMovement(Side.Far, files.Motion.Treasure, stepsPerSecond)];
         bits = new ParticleMaker(new ParticleCloud(files.Motion.Bits.MostAtOnce, ParticleView.Space));
         seenHistory = desk.History.Count;
+        Guest = new GuestMovement(files.Pictures.Guests[desk.Match.Opponent], files.Room.Guest.ReactionSeconds, stepsPerSecond);
+        Room = new RoomMovement(files.Room, files.Pictures, stepsPerSecond);
 
         for (int hole = 0; hole < holes.Length; hole++)
         {
@@ -61,6 +63,12 @@ internal sealed class TableMovement
 
     /// <summary>True when movements are short and calm, and nothing flies apart or shakes.</summary>
     public bool IsCalm { get; set; }
+
+    /// <summary>The guest behind the table.</summary>
+    public GuestMovement Guest { get; }
+
+    /// <summary>The fire, its light and the snow.</summary>
+    public RoomMovement Room { get; }
 
     /// <summary>The card that the computer shows above its hole, or null.</summary>
     public MovingCard? Shown { get; private set; }
@@ -138,6 +146,10 @@ internal sealed class TableMovement
 
         shake.Step(seconds);
         bits.Cloud.Step(seconds);
+        Room.Step(seconds, IsCalm);
+
+        // The last card must hit the ground before the guest knows who has won.
+        Guest.Step(desk.IsComputerThinking, IsAnyCardInTheAir() ? null : desk.Duel.Winner, seconds, IsCalm);
     }
 
     private void Step(DuelDesk desk, float seconds, in Pace pace)
@@ -222,9 +234,11 @@ internal sealed class TableMovement
         }
     }
 
-    /// <summary>Lets earth fly from every hole to which something happens, and the view shake when one caves in.</summary>
+    /// <summary>Lets the guest react, earth fly from every hole to which something happens, and the view shake when one caves in.</summary>
     private void Hit(DuelDesk desk, in PlayOutcome outcome, in Pace pace)
     {
+        Guest.React(outcome);
+
         for (int hole = 0; hole < Duel.HoleCount; hole++)
         {
             HoleChange change = outcome.Holes[hole];

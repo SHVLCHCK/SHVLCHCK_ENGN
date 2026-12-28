@@ -1,6 +1,6 @@
 # Call a Spade
 
-A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. So far the pictures on the cards are plain, and there is no story and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
+A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. There is no story and no sound yet. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
 
 ## Start the game
 
@@ -33,7 +33,7 @@ Cards are dealt, follow your hand, tilt, turn over and fall into their holes. Ea
 
 - **You never have to wait.** As soon as you pick up a card or press a key, everything that still moves is in its place.
 - **A hole changes when the card hits it.** The rules know the result before, so the text at the lower right can be a moment earlier.
-- **Calm movements,** in the main menu and the pause menu, makes everything shorter. Then nothing hops, tilts, shakes or flies apart. The game remembers the choice.
+- **Calm movements,** in the main menu and the pause menu, makes everything shorter. Then nothing hops, tilts, shakes or flies apart, the fire and its light stand still, and the opponents only change their faces. The game remembers the choice.
 - The card of the computer always comes from the middle of its hand. So you cannot see how long it has had it.
 
 ## The evening
@@ -55,9 +55,13 @@ The level says how well an opponent thinks, not what they care about. On easy, n
 - **When you lose,** you can try again at once.
 - **When all five are beaten,** there are free games against anybody, with anybody's cards. **Begin the evening again** starts over.
 
+The opponent sits behind the table and holds the hidden cards. **The face shows only what everybody can see:** that somebody thinks, that a treasure was found or a hole caved in, and who has won. It changes when the card hits the ground, and it never says anything about the hidden cards.
+
+**The honey jars** on the shelf are yours. For each game of the evening that you lose against the badger, one is gone. A new evening fills the shelf again. Losing all of them has no other effect.
+
 ## What is kept
 
-The game saves by itself: who you have beaten, the games you won and lost, a game that is not over, and whether movements are calm. You can quit at any time, and **Continue** in the main menu goes on where you were. The saved game holds the numbers from which the cards were shuffled and what was played, so it shows nobody's hand by accident. If the game's files were changed in between, the same opponent deals anew.
+The game saves by itself: who you have beaten, the games you won and lost, the jars that are gone, a game that is not over, and whether movements are calm. You can quit at any time, and **Continue** in the main menu goes on where you were. The saved game holds the numbers from which the cards were shuffled and what was played, so it shows nobody's hand by accident. If the game's files were changed in between, the same opponent deals anew.
 
 ## Cards that are still out
 
@@ -122,7 +126,9 @@ All numbers, texts and colors are in `games/CallASpade/src/data`. Change a file,
 | `dragging.json` | How far the mouse can move in a click, and how high and how tilted a card is carried |
 | `motion.json` | How fast and how strongly everything moves, the earth that flies, the shaking, and how short calm movements are |
 | `table.json` | Where everything lies on the table, and the camera |
-| `look.json` | Colors, light, and where each card is in the picture `art/cards.png` |
+| `look.json` | Colors, light, and where each card and each part of the table is in its picture |
+| `room.json` | The room behind the table: the fire and how much its light changes, the snow, the jars, the colors of the evening, and how long a face shows a feeling |
+| `animations/` | Which pictures belong to which movement of an opponent, the fire, the candle and the snow |
 | `hud.json` | Texts, panels and buttons |
 | `planning.json` | How the computer thinks on each level, and how long it shows its cards |
 | `menus.json`, `input.json` | The menus, and the keys and buttons |
@@ -145,10 +151,10 @@ This command checks the files without starting the game:
 dotnet run --project tools/Shvlchck.Cli -- check games/CallASpade
 ```
 
-The cards are drawn by a program. Change it in `games/CallASpade/art`, and then run this in the folder of the repository:
+All pictures and the files in `animations` are drawn by a program. Change it in `games/CallASpade/art`, and then run this in the folder of the repository:
 
 ```sh
-dotnet run --project games/CallASpade/art -- games/CallASpade/src/data/art
+dotnet run --project games/CallASpade/art -- games/CallASpade/src/data
 ```
 
-The 4 of the shovel is already pixel art, to see how it looks on the tilted table. It is 56 by 77 pixels large, so that each of its pixels is about 2, 3 or 4 pixels wide in windows of 1280 by 720, 1920 by 1080 and 2560 by 1440. All other cards are plain for now.
+A card is 56 by 77 pixels of art, so that each of them is about 2, 3 or 4 pixels wide in windows of 1280 by 720, 1920 by 1080 and 2560 by 1440. All cards must have the same color at their edges and no clear pixels.

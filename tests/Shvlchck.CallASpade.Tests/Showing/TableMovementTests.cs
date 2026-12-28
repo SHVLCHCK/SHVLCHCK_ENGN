@@ -97,7 +97,8 @@ public sealed class TableMovementTests
             });
 
             Assert.True(movement.Shown!.Pose.IsNear(middle, 0.5f), $"The card begins at {movement.Shown.Pose.Value}, not at {middle}.");
-            Assert.True(FindUp(movement.Shown.Pose.Value) < -0.8f, "The card must not show its front at once.");
+            // The guest holds the cards upright, so the back shows to the player and up.
+            Assert.True(FindUp(movement.Shown.Pose.Value) < -0.6f, "The card must not show its front at once.");
             PlayUntil(game, () => !game.Game.Desk.IsComputersTurn);
         }
     }

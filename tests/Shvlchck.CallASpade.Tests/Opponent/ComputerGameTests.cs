@@ -12,6 +12,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.CallASpade.Tests.Opponent;
 
 /// <summary>Plays the real game against the computer, without a window, with the actions of its input.json.</summary>
+[Collection(GraphicsCardTests.CollectionName)]
 public sealed class ComputerGameTests
 {
     private const int Seed = 3;

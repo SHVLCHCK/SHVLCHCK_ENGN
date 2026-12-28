@@ -86,32 +86,154 @@
       ],
       "additionalProperties": false
     },
-    "boards": {
-      "description": "The colors of the boards of the table. They take turns.",
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-        "format": "color-hex"
-      }
-    },
-    "frame": {
-      "description": "The color of the frame around the earth.",
-      "type": "string",
-      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-      "format": "color-hex"
-    },
-    "earth": {
-      "description": "The color of the earth.",
-      "type": "string",
-      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
-      "format": "color-hex"
+    "table": {
+      "description": "The pictures of the wood and the earth.",
+      "type": "object",
+      "properties": {
+        "picture": {
+          "description": "The picture with all parts of the table.",
+          "type": "string",
+          "x-dataFile": ".png"
+        },
+        "smallerCopies": {
+          "description": "How often the width and height are halved, for smaller copies of the picture. They keep the table calm far away.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "pixelsPerUnit": {
+          "description": "How many pixels are as wide as one unit of the table.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "boards": {
+          "description": "The boards. They take turns. Each must be as high as a board of the table.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "The left edge in pixels.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              },
+              "y": {
+                "description": "The upper edge in pixels.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16384
+              },
+              "width": {
+                "description": "The width in pixels.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16384
+              },
+              "height": {
+                "description": "The height in pixels.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16384
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "earth": {
+          "description": "The earth around one hole.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "The left edge in pixels.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "The upper edge in pixels.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "frame": {
+          "description": "The wood of the frame around the earth.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "The left edge in pixels.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "y": {
+              "description": "The upper edge in pixels.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16384
+            },
+            "width": {
+              "description": "The width in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            },
+            "height": {
+              "description": "The height in pixels.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16384
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "picture",
+        "smallerCopies",
+        "pixelsPerUnit",
+        "boards",
+        "earth",
+        "frame"
+      ],
+      "additionalProperties": false
     },
     "holeWalls": {
-      "description": "The colors of the wall of a hole. They take turns, so that one can count the depth.",
+      "description": "The colors of the wall of a hole, one for each number from the top. After the last one, they begin again, so that one can count the depth.",
       "type": "array",
       "items": {
         "type": "string",
@@ -726,9 +848,7 @@
     "formatVersion",
     "background",
     "light",
-    "boards",
-    "frame",
-    "earth",
+    "table",
     "holeWalls",
     "holeBottom",
     "honey",

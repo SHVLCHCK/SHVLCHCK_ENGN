@@ -13,6 +13,7 @@ public sealed class MeshTests
 {
     private static readonly LookFile Look = TestFiles.Game.Look;
     private static readonly TableFile Table = TestFiles.Game.Table;
+    private static readonly ScreenSize TablePictureSize = new(256, 292);
 
     [Fact]
     public void ACardHasItsOwnPictureInFrontAndTheBackBehind()
@@ -45,7 +46,8 @@ public sealed class MeshTests
         MeshData[] shapes =
         [
             CardMeshes.Create(Table.Card, Look, Look.Cards.Heap, new ScreenSize(1792, 1232)),
-            TableMeshes.CreateTable(Table, Look, layout),
+            TableMeshes.CreateTable(Table, Look.Table, layout, TablePictureSize),
+            TableMeshes.CreateHoleWalls(Table, Look.HoleWalls, layout),
             TableMeshes.CreateHoleBottom(Table.Holes.Radius, Look.HoleBottom),
             TableMeshes.CreateHoneyPiece(0.2f, 0.1f, Look.Honey),
         ];
@@ -67,7 +69,7 @@ public sealed class MeshTests
     public void NothingCoversAHole()
     {
         TableLayout layout = new(Table, TestFiles.Game.Dragging);
-        MeshData table = TableMeshes.CreateTable(Table, Look, layout);
+        MeshData table = TableMeshes.CreateTable(Table, Look.Table, layout, TablePictureSize);
 
         for (int hole = 0; hole < Duel.HoleCount; hole++)
         {

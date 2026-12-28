@@ -16,6 +16,7 @@ using Shvlchck.Tests.Shared;
 namespace Shvlchck.CallASpade.Tests.Drawing;
 
 /// <summary>Draws the real table with a card that a test puts somewhere.</summary>
+[Collection(GraphicsCardTests.CollectionName)]
 public sealed class TablePictureTests
 {
     /// <summary>A move of a tenth of a pixel, in units of the table. The hand has about 56 pixels for each unit.</summary>
@@ -152,7 +153,7 @@ public sealed class TablePictureTests
 
         protected override void Load(GameDevices devices)
         {
-            table = new TablePicture(files, devices.Graphics, Image.Load(data, "art/cards.png"), Image.Load(data, "art/signs.png"));
+            table = new TablePicture(files, devices.Graphics, GamePictures.Load(data, files));
         }
 
         protected override void Update(StepTime time, InputState input)

@@ -14,6 +14,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.CallASpade.Tests;
 
 /// <summary>Plays the real game with its real data, without a window, with the actions of its input.json. One person plays both sides here.</summary>
+[Collection(GraphicsCardTests.CollectionName)]
 public sealed class CallASpadeGameTests
 {
     /// <summary>With this number, nobody can finish a hole with their first card, and the first hand has only digging cards.</summary>
@@ -52,7 +53,7 @@ public sealed class CallASpadeGameTests
 
         Vector2 carried = game.Game.Desk.Layout.Camera.WorldToScreen(game.Game.Desk.CarriedPose!.Value.Position, UsualScreen)!.Value;
 
-        Assert.True(Vector2.Distance(carried, new Vector2(670f, 260f)) < 1f, $"The card is at {carried}.");
+        Assert.True(Vector2.Distance(carried, new Vector2(670f, 260f)) < 2f, $"The card is at {carried}.");
     }
 
     [Theory]

@@ -478,34 +478,18 @@
       "description": "The sentence that teaches a rule in the first game. {text} is replaced by it.",
       "type": "object",
       "properties": {
-        "x": {
-          "description": "The left edge.",
+        "spaceBelow": {
+          "description": "How far it is above the news.",
           "type": "number",
           "minimum": 0,
-          "maximum": 10000
-        },
-        "y": {
-          "description": "The top edge.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "width": {
-          "description": "The width. A longer text goes on in the next line, and the panel becomes higher.",
-          "type": "number",
-          "minimum": 10,
-          "maximum": 10000
-        },
-        "growsUp": {
-          "description": "True when the panel grows up from its place, and not down. Then 'y' is its lower edge.",
-          "type": "boolean"
+          "maximum": 1000
         },
         "text": {
           "description": "The text.",
           "type": "string"
         },
         "style": {
-          "description": "The size and color of the text.",
+          "description": "How the text looks.",
           "type": "object",
           "properties": {
             "lineHeight": {
@@ -530,10 +514,7 @@
         }
       },
       "required": [
-        "x",
-        "y",
-        "width",
-        "growsUp",
+        "spaceBelow",
         "text",
         "style"
       ],

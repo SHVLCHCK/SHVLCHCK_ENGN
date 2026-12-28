@@ -10,7 +10,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CallASpade.Drawing;
 
-/// <summary>Draws the table with everything on it in 3D.</summary>
+/// <summary>Draws the table with everything on it in 3D, in front of the room with the guest.</summary>
 internal sealed class TablePicture : IDisposable
 {
     /// <summary>How far a sign lies above what is below it, so that the two do not mix.</summary>
@@ -18,38 +18,48 @@ internal sealed class TablePicture : IDisposable
 
     private readonly TableFile table;
     private readonly LookFile look;
+    private readonly FireLight fireLight;
     private readonly Light light;
+    private readonly WorldEffects evening;
+    private readonly RoomPicture room;
+    private readonly Texture tableTexture;
     private readonly Texture white;
     private readonly SpriteSheet whiteSheet;
     private readonly Texture cardTexture;
     private readonly CardMeshes cards;
     private readonly SignPainter signs;
     private readonly Mesh tableMesh;
+    private readonly Mesh holeWalls;
     private readonly Mesh holeBottom;
     private readonly Mesh nearHoney;
     private readonly Mesh farHoney;
 
     /// <param name="files">The numbers of the game.</param>
     /// <param name="graphics">The graphics card.</param>
-    /// <param name="cardPicture">The picture with all cards.</param>
-    /// <param name="signPicture">The picture with all signs.</param>
-    public TablePicture(GameFiles files, GraphicsDevice graphics, Image cardPicture, Image signPicture)
+    /// <param name="pictures">The pictures of the cards, the table and the room.</param>
+    public TablePicture(GameFiles files, GraphicsDevice graphics, GamePictures pictures)
     {
         table = files.Table;
         look = files.Look;
+        fireLight = files.Room.Light;
         light = CreateLight(look.Light);
+        evening = CreateEvening(files.Room.Evening);
 
         Image whitePixel = new(1, 1);
         whitePixel.SetPixel(0, 0, Color.White);
         white = graphics.CreateTexture(whitePixel);
         whiteSheet = new SpriteSheet(white, pixelsPerUnit: 1f);
-        cardTexture = graphics.CreateTexture(cardPicture, smallerCopies: look.Cards.SmallerCopies);
-        cards = new CardMeshes(graphics, files.Setups, table.Card, look, new ScreenSize(cardPicture.Width, cardPicture.Height));
+        cardTexture = graphics.CreateTexture(pictures.Cards, smallerCopies: look.Cards.SmallerCopies);
+        cards = new CardMeshes(graphics, files.Setups, table.Card, look, new ScreenSize(pictures.Cards.Width, pictures.Cards.Height));
         signs = new SignPainter(
-            graphics, look.Signs, graphics.CreateTexture(signPicture, smallerCopies: look.Signs.SmallerCopies));
+            graphics, look.Signs, graphics.CreateTexture(pictures.Signs, smallerCopies: look.Signs.SmallerCopies));
 
         TableLayout layout = new(table, files.Dragging);
-        tableMesh = graphics.CreateMesh(TableMeshes.CreateTable(table, look, layout));
+        room = new RoomPicture(files, graphics, pictures.Room, layout.Camera);
+        tableTexture = graphics.CreateTexture(pictures.Table, smallerCopies: look.Table.SmallerCopies);
+        tableMesh = graphics.CreateMesh(
+            TableMeshes.CreateTable(table, look.Table, layout, new ScreenSize(pictures.Table.Width, pictures.Table.Height)));
+        holeWalls = graphics.CreateMesh(TableMeshes.CreateHoleWalls(table, look.HoleWalls, layout));
         holeBottom = graphics.CreateMesh(TableMeshes.CreateHoleBottom(table.Holes.Radius, look.HoleBottom));
         nearHoney = CreateHoney(graphics, table.NearHoney);
         farHoney = CreateHoney(graphics, table.FarHoney);
@@ -64,8 +74,19 @@ internal sealed class TablePicture : IDisposable
     {
         frame.UseCamera(desk.Layout.Camera);
         frame.ShakeView(movement.GetShake(blend));
+        light.Strength = look.Light.Strength * (1f - ((1f - movement.Room.FireBrightness) * fireLight.TableShare));
         frame.UseLight(light);
-        frame.Draw(new MeshInstance(tableMesh, white));
+        frame.UseEffects(evening);
+        room.DrawRoom(frame, movement.Room);
+
+        // When one person plays both sides, nobody sits there.
+        if (desk.IsComputerPlaying)
+        {
+            room.DrawGuest(frame, desk.Match.Opponent, movement.Guest);
+        }
+
+        frame.Draw(new MeshInstance(tableMesh, tableTexture));
+        frame.Draw(new MeshInstance(holeWalls, white));
 
         for (int hole = 0; hole < Duel.HoleCount; hole++)
         {
@@ -95,6 +116,9 @@ internal sealed class TablePicture : IDisposable
     {
         white.Dispose();
         cardTexture.Dispose();
+        tableTexture.Dispose();
+        room.Dispose();
+        holeWalls.Dispose();
         cards.Dispose();
         signs.Dispose();
         tableMesh.Dispose();
@@ -114,6 +138,17 @@ internal sealed class TablePicture : IDisposable
             AmbientColor = look.AmbientColor,
             AmbientStrength = look.AmbientStrength,
             ShadowDistance = look.ShadowDistance,
+        };
+    }
+
+    private static WorldEffects CreateEvening(EveningColors colors)
+    {
+        return new WorldEffects
+        {
+            Mood = new ColorMood(colors.Tint, colors.Colorfulness, colors.Contrast),
+            DarkCorners = colors.DarkCorners,
+            HaloStrength = colors.HaloStrength,
+            HaloReach = colors.HaloReach,
         };
     }
 

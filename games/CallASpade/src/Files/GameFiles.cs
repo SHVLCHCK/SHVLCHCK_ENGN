@@ -9,6 +9,8 @@ namespace Shvlchck.Games.CallASpade.Files;
 /// <param name="Setups">What a duel is played with, for each guest in <paramref name="Guests"/>.</param>
 /// <param name="Guests">The guests of the evening.</param>
 /// <param name="Lesson">The prepared first game.</param>
+/// <param name="Room">The room behind the table.</param>
+/// <param name="Pictures">The pictures with movements.</param>
 /// <param name="LentSetups">What a duel is played with when a second guest lends cards, by the places of both.</param>
 internal sealed record GameFiles(
     IReadOnlyList<DuelSetup> Setups,
@@ -21,6 +23,8 @@ internal sealed record GameFiles(
     PlanningFile Planning,
     MotionFile Motion,
     LessonFile Lesson,
+    RoomFile Room,
+    MovingPictures Pictures,
     IReadOnlyDictionary<(int Guest, int Lender), DuelSetup> LentSetups)
 {
     /// <summary>Gives what a duel is played with.</summary>
@@ -45,9 +49,9 @@ internal sealed record GameFiles(
 
         LookFile look = data.Read(LookFile.FileName, LookFile.Format);
 
-        if (look.Boards.Count == 0 || look.HoleWalls.Count == 0)
+        if (look.Table.Boards.Count == 0 || look.HoleWalls.Count == 0)
         {
-            throw DataMistake.In(LookFile.FileName, ["'boards' and 'holeWalls' need at least one color each."]);
+            throw DataMistake.In(LookFile.FileName, ["'boards' and 'holeWalls' need at least one entry each."]);
         }
 
         Dictionary<(int Guest, int Lender), DuelSetup> lentSetups = [];
@@ -63,6 +67,7 @@ internal sealed record GameFiles(
             }
         }
 
+        RoomFile room = data.Read(RoomFile.FileName, RoomFile.Format);
         LessonFile lesson = data.Read(LessonFile.FileName, LessonFile.Format);
         List<DuelSetup> setups = [.. guests.Select(guest => DuelReader.Read(deck, treasures, guest))];
 
@@ -80,6 +85,8 @@ internal sealed record GameFiles(
             data.Read(PlanningFile.FileName, PlanningFile.Format),
             data.Read(MotionFile.FileName, MotionFile.Format),
             lesson,
+            room,
+            MovingPictures.Load(data, guests, room),
             lentSetups);
     }
 }

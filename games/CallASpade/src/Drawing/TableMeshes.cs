@@ -14,19 +14,36 @@ internal static class TableMeshes
     /// <summary>Into how many straight pieces a circle is cut. It must be a multiple of 8, so that some of them end at the corners of the square around it.</summary>
     private const int CirclePieces = 48;
 
-    /// <summary>Makes everything on the table that never moves. The holes are real, so the light and the eye reach into them.</summary>
-    public static MeshData CreateTable(TableFile table, LookFile look, TableLayout layout)
+    /// <summary>Makes the wood and the earth of the table. The holes are real, so the light and the eye reach into them.</summary>
+    /// <param name="table">The sizes.</param>
+    /// <param name="pictures">Where the pictures of the wood and the earth are.</param>
+    /// <param name="layout">The places of the holes.</param>
+    /// <param name="picture">The size of the picture with all parts.</param>
+    public static MeshData CreateTable(TableFile table, TablePictures pictures, TableLayout layout, ScreenSize picture)
     {
         MeshBuilder builder = new();
+        TableTexture texture = new(pictures, picture);
         float halfWidth = table.Holes.Spacing * Duel.HoleCount / 2f;
         float halfDepth = table.Holes.Spacing / 2f;
-        AddBoards(builder, table.Wood, look.Boards, halfWidth, halfDepth);
-        AddFrame(builder, table.Wood, look.Frame, halfWidth, halfDepth);
+        AddBoards(builder, table.Wood, texture, halfWidth, halfDepth);
+        AddFrame(builder, table.Wood, texture, halfWidth, halfDepth);
 
         for (int hole = 0; hole < Duel.HoleCount; hole++)
         {
-            AddEarth(builder, layout.GetHoleCenter(hole), halfDepth, table.Holes.Radius, look.Earth);
-            AddWall(builder, layout.GetHoleCenter(hole), table.Holes, look.HoleWalls);
+            AddEarth(builder, layout.GetHoleCenter(hole), halfDepth, table.Holes.Radius, texture);
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>Makes the walls of all holes, with a ring for each number that is dug.</summary>
+    public static MeshData CreateHoleWalls(TableFile table, IReadOnlyList<Color> colors, TableLayout layout)
+    {
+        MeshBuilder builder = new();
+
+        for (int hole = 0; hole < Duel.HoleCount; hole++)
+        {
+            AddWall(builder, layout.GetHoleCenter(hole), table.Holes, colors);
         }
 
         return builder.Build();
@@ -51,39 +68,61 @@ internal static class TableMeshes
         return builder.Build();
     }
 
-    /// <summary>The boards go from left to right, and leave out the earth.</summary>
-    private static void AddBoards(MeshBuilder builder, WoodShape wood, IReadOnlyList<Color> colors, float halfWidth, float halfDepth)
+    /// <summary>
+    /// The boards go from left to right, and leave out the earth. Each row is made of several boards, which begin at another place in every
+    /// row, as on a real table.
+    /// </summary>
+    private static void AddBoards(MeshBuilder builder, WoodShape wood, TableTexture texture, float halfWidth, float halfDepth)
     {
-        float left = -wood.Width / 2f;
-        float right = wood.Width / 2f;
-        int count = (int)MathF.Ceiling(wood.Depth / wood.BoardWidth);
+        const float shiftOfRow = 0.37f;
+        int rowCount = (int)MathF.Ceiling((wood.Front - wood.Back) / wood.BoardWidth);
 
-        for (int index = 0; index < count; index++)
+        for (int row = 0; row < rowCount; row++)
         {
-            Color color = colors[index % colors.Count];
-            float back = (-wood.Depth / 2f) + (index * wood.BoardWidth);
-            float front = back + wood.BoardWidth;
-            builder.AddFloor(left, right, back, MathF.Min(front, -halfDepth), 0f, color);
-            builder.AddFloor(left, right, MathF.Max(back, halfDepth), front, 0f, color);
-            float besideBack = MathF.Max(back, -halfDepth);
-            float besideFront = MathF.Min(front, halfDepth);
-            builder.AddFloor(left, -halfWidth, besideBack, besideFront, 0f, color);
-            builder.AddFloor(halfWidth, right, besideBack, besideFront, 0f, color);
+            float back = wood.Back + (row * wood.BoardWidth);
+            float length = texture.BoardLength;
+            float left = (-wood.Width / 2f) - (row * shiftOfRow % 1f * length);
+
+            for (int number = 0; left < wood.Width / 2f; number++)
+            {
+                AddBoard(builder, new Board(left, back, length, wood.BoardWidth, (row * 3) + number), texture, halfWidth, halfDepth);
+                left += length;
+            }
         }
     }
 
-    private static void AddFrame(MeshBuilder builder, WoodShape wood, Color color, float halfWidth, float halfDepth)
+    private static void AddBoard(MeshBuilder builder, in Board board, TableTexture texture, float halfWidth, float halfDepth)
+    {
+        Board placed = board;
+        float right = board.Left + board.Length;
+        float front = board.Back + board.Width;
+        Add(board.Left, right, board.Back, MathF.Min(front, -halfDepth));
+        Add(board.Left, right, MathF.Max(board.Back, halfDepth), front);
+        float besideBack = MathF.Max(board.Back, -halfDepth);
+        float besideFront = MathF.Min(front, halfDepth);
+        Add(board.Left, MathF.Min(right, -halfWidth), besideBack, besideFront);
+        Add(MathF.Max(board.Left, halfWidth), right, besideBack, besideFront);
+
+        void Add(float from, float to, float farEdge, float nearEdge)
+        {
+            builder.AddFloor(from, to, farEdge, nearEdge, 0f, Color.White, place => texture.FindOnBoard(place, placed));
+        }
+    }
+
+    private static void AddFrame(MeshBuilder builder, WoodShape wood, TableTexture texture, float halfWidth, float halfDepth)
     {
         float width = wood.FrameWidth;
         float height = wood.FrameHeight;
-        builder.AddBlock(-halfWidth - width, halfWidth + width, -halfDepth - width, -halfDepth, height, color);
-        builder.AddBlock(-halfWidth - width, halfWidth + width, halfDepth, halfDepth + width, height, color);
-        builder.AddBlock(-halfWidth - width, -halfWidth, -halfDepth, halfDepth, height, color);
-        builder.AddBlock(halfWidth, halfWidth + width, -halfDepth, halfDepth, height, color);
+        Func<Vector3, Vector2> alongX = place => texture.FindOnFrame(place.X + halfWidth + width, MathF.Abs(place.Z) - halfDepth);
+        Func<Vector3, Vector2> alongZ = place => texture.FindOnFrame(place.Z + halfDepth, MathF.Abs(place.X) - halfWidth);
+        builder.AddBlock(-halfWidth - width, halfWidth + width, -halfDepth - width, -halfDepth, height, Color.White, alongX);
+        builder.AddBlock(-halfWidth - width, halfWidth + width, halfDepth, halfDepth + width, height, Color.White, alongX);
+        builder.AddBlock(-halfWidth - width, -halfWidth, -halfDepth, halfDepth, height, Color.White, alongZ);
+        builder.AddBlock(halfWidth, halfWidth + width, -halfDepth, halfDepth, height, Color.White, alongZ);
     }
 
     /// <summary>Adds a square of earth with a round hole in it.</summary>
-    private static void AddEarth(MeshBuilder builder, Vector3 center, float halfSize, float radius, Color color)
+    private static void AddEarth(MeshBuilder builder, Vector3 center, float halfSize, float radius, TableTexture texture)
     {
         Vector3[] edge = CreateCircle(radius, height: 0f);
 
@@ -94,7 +133,8 @@ internal static class TableMeshes
             builder.AddPiece(
                 [center + first, center + second, center + PushToSquare(second, halfSize), center + PushToSquare(first, halfSize)],
                 Vector3.UnitY,
-                color);
+                Color.White,
+                place => texture.FindOnEarth(place - center, halfSize));
         }
     }
 

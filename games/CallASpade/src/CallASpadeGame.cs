@@ -111,6 +111,7 @@ internal sealed class CallASpadeGame : Game
 
         ApplyRequests(GetDevices().Window, wasFullScreen);
         Movement.IsCalm = Flow.IsCalm;
+        Movement.Room.JarsLeft = book.CountJars(files.Room.Jars.Count);
         Movement.Step(Desk, time.StepSeconds);
         Notice = Notice?.Step(time.StepSeconds);
     }
@@ -145,6 +146,7 @@ internal sealed class CallASpadeGame : Game
         DuelReport.Add(state.AddGroup("duel"), Desk, files.Guests[Desk.Match.Cards]);
         AddEvening(state.AddGroup("evening"));
         state.Add("isMoving", Movement.IsMoving);
+        state.Add("guestMood", Movement.Guest.Mood);
         state.Add("isCalm", Flow.IsCalm);
         state.Add("notice", Notice?.Text);
         state.Add("playerFileProblem", Problem);
@@ -299,6 +301,7 @@ internal sealed class CallASpadeGame : Game
         group.Add("beaten", book.CountBeaten(files.Guests));
         group.Add("won", book.Won);
         group.Add("lost", book.Lost);
+        group.Add("jars", book.CountJars(files.Room.Jars.Count));
         group.Add("canContinue", book.Running is not null);
     }
 
@@ -427,8 +430,7 @@ internal sealed class CallASpadeGame : Game
 
         return new Painters(
             white,
-            new TablePicture(
-                newFiles, graphics, Image.Load(data, newFiles.Look.Cards.Picture), Image.Load(data, newFiles.Look.Signs.Picture)),
+            new TablePicture(newFiles, graphics, GamePictures.Load(data, newFiles)),
             new HudPainter(newFiles.Hud, white, Font.Load(data, newFiles.Hud.Font, graphics)),
             new MenuPainter(newFiles.Menus.Style, Font.Load(data, newFiles.Menus.Style.Font, graphics), graphics));
     }

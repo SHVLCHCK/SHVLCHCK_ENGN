@@ -28,8 +28,8 @@ internal sealed record SavedDuel(
     IReadOnlyList<Lesson> SeenLessons);
 
 /// <summary>
-/// What the game remembers between two starts: who was beaten, the games that were won and lost, a game that is not over, and whether
-/// movements are calm. A damaged file or a file that does not fit any more never stops the game.
+/// What the game remembers between two starts: who was beaten, the games that were won and lost, the jars that are gone, a game that is not
+/// over, and whether movements are calm. A damaged file or a file that does not fit any more never stops the game.
 /// </summary>
 internal sealed class EveningBook
 {
@@ -47,6 +47,9 @@ internal sealed class EveningBook
     public int Won { get; private set; }
 
     public int Lost { get; private set; }
+
+    /// <summary>How many honey jars the shelf has lost in this evening.</summary>
+    public int JarsLost { get; private set; }
 
     /// <summary>True once a game with the prepared cards is over.</summary>
     public bool IsLessonDone { get; private set; }
@@ -75,6 +78,13 @@ internal sealed class EveningBook
     public int CountBeaten(IReadOnlyList<Guest> guests)
     {
         return guests.Count(IsBeaten);
+    }
+
+    /// <summary>Counts the honey jars that are still on the shelf.</summary>
+    /// <param name="atFirst">How many there are at the beginning of an evening.</param>
+    public int CountJars(int atFirst)
+    {
+        return Math.Max(0, atFirst - JarsLost);
     }
 
     /// <summary>Remembers whether movements are short and calm.</summary>
@@ -109,6 +119,8 @@ internal sealed class EveningBook
         Lost += isWon ? 0 : 1;
         IsLessonDone |= match.IsLesson;
 
+        JarsLost += !isWon && match.IsEvening && opponent.TakesJar ? 1 : 0;
+
         if (isWon && match.IsEvening)
         {
             beaten.Add(opponent.Card.ToString());
@@ -117,10 +129,11 @@ internal sealed class EveningBook
         Write();
     }
 
-    /// <summary>Lets the evening begin again. The games that were won and lost stay counted.</summary>
+    /// <summary>Lets the evening begin again. The shelf is full again, and the games that were won and lost stay counted.</summary>
     public void BeginEveningAgain()
     {
         beaten.Clear();
+        JarsLost = 0;
         Running = null;
         Write();
     }
@@ -184,6 +197,7 @@ internal sealed class EveningBook
     {
         Won = memory.GetNumber("won") ?? 0;
         Lost = memory.GetNumber("lost") ?? 0;
+        JarsLost = memory.GetNumber("jars-lost") ?? 0;
         IsLessonDone = memory.HasFact("lesson-done");
         IsCalm = memory.HasFact("calm");
         beaten.UnionWith(memory.Facts.Where(fact => fact.StartsWith("beaten-", StringComparison.Ordinal)).Select(fact => fact[7..]));
@@ -230,6 +244,7 @@ internal sealed class EveningBook
         GameMemory memory = new();
         memory.SetNumber("won", Won);
         memory.SetNumber("lost", Lost);
+        memory.SetNumber("jars-lost", JarsLost);
 
         if (IsLessonDone)
         {

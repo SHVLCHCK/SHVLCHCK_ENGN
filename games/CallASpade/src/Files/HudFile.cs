@@ -50,7 +50,7 @@ internal sealed record HudFile
     public required HudPanel Notice { get; init; }
 
     [DataValue("The sentence that teaches a rule in the first game. {text} is replaced by it.")]
-    public required HudPanel Lesson { get; init; }
+    public required LessonPanel Lesson { get; init; }
 
     [DataValue("What stands at a hole while a card is above it.")]
     public required PreviewLook Preview { get; init; }
@@ -63,6 +63,19 @@ internal sealed record HudFile
 
     [DataValue("What the texts say.")]
     public required HudTexts Texts { get; init; }
+}
+
+/// <summary>The panel that tells a rule. It is always right above the news and as wide, so that the two never cover each other or a card.</summary>
+internal sealed record LessonPanel
+{
+    [DataValue("How far it is above the news.", Minimum = 0, Maximum = 1000)]
+    public required float SpaceBelow { get; init; }
+
+    [DataValue("The text.")]
+    public required string Text { get; init; }
+
+    [DataValue("How the text looks.")]
+    public required TextStyle Style { get; init; }
 }
 
 /// <summary>A panel with a text.</summary>

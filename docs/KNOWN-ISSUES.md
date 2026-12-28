@@ -169,15 +169,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Call a Spade
 
-- [Call a Spade](../games/CallASpade/docs/manual.md) is not finished. Its cards are plain, and it has no story, no sound and no download.
+- [Call a Spade](../games/CallASpade/docs/manual.md) is not finished. It has no story, no sound and no download.
+- In very high windows, most of the picture is table and ceiling. The room and the opponents were looked at in windows from 720 by 1000 to 1720 by 720.
 - Its five opponents have not been balanced. In one quick look of 30 games each against the computer without a character, they won between 9 (grandmother) and 17 (the smith). Nobody has played against them by hand.
-- In the first game, the sentence that teaches a rule covers part of the opponent's hidden cards.
 - Whether the computer is fun to play against and seems fair has only been looked at with 500 games in which it played against itself. Nobody has played against it by hand yet.
 - After its spectacles, the computer uses what it saw only until its turn is over. In its next turn it guesses your whole hand again, also the cards that it has seen.
 - Nobody has said yet whether dragging feels good.
 - Leaving the window with a card was tested only with a pretend mouse. A test shows that Windows keeps the mouse for the game while its button is held, but nobody has tried it with a real one.
 - Whether its movements feel good, too slow or too strong is only a guess so far. They were looked at in single pictures.
-- One card, the 4 of the shovel, is pixel art to try it out. In a window of 640 by 360 pixels, the pattern in its sky shimmers a little when the card moves, because the engine has no smaller copies of pictures. At 1280 by 720 and larger it stays calm.
 
 ## Menus
 

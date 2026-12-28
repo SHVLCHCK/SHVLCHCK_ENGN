@@ -39,25 +39,28 @@ internal sealed class MeshBuilder
     }
 
     /// <summary>Adds a level rectangle that can be seen from above.</summary>
-    public void AddFloor(float left, float right, float back, float front, float height, Color color)
+    public void AddFloor(
+        float left, float right, float back, float front, float height, Color color, Func<Vector3, Vector2>? findTexturePlace = null)
     {
         if (right > left && front > back)
         {
             AddPiece(
                 [new(left, height, front), new(right, height, front), new(right, height, back), new(left, height, back)],
                 Vector3.UnitY,
-                color);
+                color,
+                findTexturePlace);
         }
     }
 
     /// <summary>Adds a box without its lower side.</summary>
-    public void AddBlock(float left, float right, float back, float front, float height, Color color)
+    public void AddBlock(
+        float left, float right, float back, float front, float height, Color color, Func<Vector3, Vector2>? findTexturePlace = null)
     {
-        AddFloor(left, right, back, front, height, color);
-        AddPiece([new(left, 0f, front), new(right, 0f, front), new(right, height, front), new(left, height, front)], Vector3.UnitZ, color);
-        AddPiece([new(left, 0f, back), new(right, 0f, back), new(right, height, back), new(left, height, back)], -Vector3.UnitZ, color);
-        AddPiece([new(right, 0f, back), new(right, 0f, front), new(right, height, front), new(right, height, back)], Vector3.UnitX, color);
-        AddPiece([new(left, 0f, back), new(left, 0f, front), new(left, height, front), new(left, height, back)], -Vector3.UnitX, color);
+        AddFloor(left, right, back, front, height, color, findTexturePlace);
+        AddPiece([new(left, 0f, front), new(right, 0f, front), new(right, height, front), new(left, height, front)], Vector3.UnitZ, color, findTexturePlace);
+        AddPiece([new(left, 0f, back), new(right, 0f, back), new(right, height, back), new(left, height, back)], -Vector3.UnitZ, color, findTexturePlace);
+        AddPiece([new(right, 0f, back), new(right, 0f, front), new(right, height, front), new(right, height, back)], Vector3.UnitX, color, findTexturePlace);
+        AddPiece([new(left, 0f, back), new(left, 0f, front), new(left, height, front), new(left, height, back)], -Vector3.UnitX, color, findTexturePlace);
     }
 
     public MeshData Build()

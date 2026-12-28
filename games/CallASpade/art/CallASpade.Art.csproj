@@ -4,6 +4,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Shvlchck.Games.CallASpade.Art</RootNamespace>
+    <!-- It draws hundreds of pictures, so it is fast in debug builds and tests too. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
 
   <ItemGroup>

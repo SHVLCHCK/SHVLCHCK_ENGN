@@ -13,9 +13,10 @@ internal static class Palette
     public static readonly Color Paper = FromBytes(0xf6, 0xee, 0xdb);
     public static readonly Color PaperShade = FromBytes(0xe0, 0xd2, 0xb4);
     public static readonly Color Ink = FromBytes(0x2a, 0x1e, 0x18);
-    public static readonly Color Shovel = FromBytes(0x1f, 0x5f, 0xa8);
+    public static readonly Color Night = FromBytes(0x1d, 0x1a, 0x2b);
+    public static readonly Color Shovel = FromBytes(0x3f, 0x7f, 0xbf);
     public static readonly Color Pick = FromBytes(0xe0, 0x86, 0x1c);
-    public static readonly Color Hoe = FromBytes(0x6b, 0x2a, 0x5e);
+    public static readonly Color Hoe = FromBytes(0xb0, 0x5c, 0xae);
     public static readonly Color Handle = FromBytes(0x7a, 0x4e, 0x2c);
     public static readonly Color Special = FromBytes(0x3d, 0x3a, 0x44);
     public static readonly Color Honey = FromBytes(0xf2, 0xab, 0x22);
@@ -26,6 +27,12 @@ internal static class Palette
     public static readonly Color Wing = FromBytes(0xc4, 0xdc, 0xea);
     public static readonly Color Back = FromBytes(0x8c, 0x2f, 0x2b);
     public static readonly Color BackLight = FromBytes(0xc7, 0x5a, 0x45);
+
+    /// <summary>Gives the color of a number such as 0x1f5fa8.</summary>
+    public static Color FromHex(int color)
+    {
+        return FromBytes(color >> 16, (color >> 8) & 0xff, color & 0xff);
+    }
 
     public static Color FromBytes(int red, int green, int blue)
     {

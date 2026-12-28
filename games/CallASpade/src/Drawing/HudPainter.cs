@@ -23,11 +23,11 @@ internal sealed class HudPainter(HudFile hud, SpriteSheet white, Font font)
         DrawSide(frame, hud.Far, desk, Side.Far);
         DrawPanel(frame, hud.Piles, hud.PanelColor, DuelTexts.Fill(
             hud.Piles.Text, ("cards", duel.DeckCount), ("treasures", duel.HiddenTreasureCount)));
-        DrawPanel(frame, hud.News, hud.PanelColor, DuelTexts.Fill(hud.News.Text, ("text", desk.DescribeNow())));
+        DrawPanel(frame, hud.News, hud.PanelColor, WriteNews(desk));
 
         if (desk.Lessons?.Sentence is string sentence)
         {
-            DrawPanel(frame, hud.Lesson, hud.TurnColor, DuelTexts.Fill(hud.Lesson.Text, ("text", sentence)));
+            DrawPanel(frame, PlaceLesson(desk), hud.TurnColor, WriteLesson(sentence));
         }
 
         if (desk.ArePlansShown)
@@ -63,9 +63,41 @@ internal sealed class HudPainter(HudFile hud, SpriteSheet white, Font font)
         DrawPanel(frame, hud.Notice, hud.PanelColor, DuelTexts.Fill(hud.Notice.Text, ("text", drawable)));
     }
 
+    /// <summary>Finds the upper edge of the panel with a rule, in the places of <c>hud.json</c>.</summary>
+    /// <param name="desk">The duel with its news.</param>
+    /// <param name="sentence">The rule.</param>
+    public float FindTopOfLesson(DuelDesk desk, string sentence)
+    {
+        HudPanel panel = PlaceLesson(desk);
+        return panel.Y - MeasureHeight(panel, WriteLesson(sentence));
+    }
+
     private static Color Fade(Color color, float share)
     {
         return color with { Alpha = color.Alpha * share };
+    }
+
+    private string WriteNews(DuelDesk desk)
+    {
+        return DuelTexts.Fill(hud.News.Text, ("text", desk.DescribeNow()));
+    }
+
+    private string WriteLesson(string sentence)
+    {
+        return DuelTexts.Fill(hud.Lesson.Text, ("text", sentence));
+    }
+
+    /// <summary>The lesson grows up from the upper edge of the news.</summary>
+    private HudPanel PlaceLesson(DuelDesk desk)
+    {
+        float topOfNews = hud.News.Y - MeasureHeight(hud.News, WriteNews(desk));
+        return hud.News with { Y = topOfNews - hud.Lesson.SpaceBelow, Style = hud.Lesson.Style };
+    }
+
+    private float MeasureHeight(HudPanel panel, string content)
+    {
+        DesignFit fit = layout.GetFit(new ScreenSize((int)hud.DesignWidth, (int)hud.DesignHeight));
+        return (CreateText(fit, content, panel.Style, panel.Width - (2f * hud.PanelMargin)).Measure().Y / fit.Scale) + (2f * hud.PanelMargin);
     }
 
     private string DescribeTurn(DuelDesk desk, Side side)

@@ -12,11 +12,12 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.6.3.
+This covers versions 26.12.0.1 to 26.12.6.4.
 
 | Version | What it brought |
 |---|---|
 | 26.12.6.2 | Call a Spade, still unfinished, has its evening: five opponents who each bring their own cards and play in their own way, a first game that teaches the rules, a neighbor who lends cards before the badger, free games afterwards, a page with the cards that are still out, and progress that saves itself |
+| 26.12.6.4 | Call a Spade has its look: pixel art cards, a wooden table with a tray of earth, and the corner of a warm room on a winter evening. The five opponents sit behind the table, hold their cards, think, and are pleased or shocked by what happens. There is still no story and no sound |
 | 26.12.6.3 | The cards of Call a Spade move: they are dealt, lift, tilt, turn over and fall into their holes, earth flies, and a setting makes everything calm. For every game, textures can have smaller copies for things that are far away, and `SmoothedValue` follows a goal softly |
 | 26.12.6.1 | Call a Spade, still unfinished, can be played against the computer on three levels. The computer sees no hidden card: it guesses hands that you could have, and shows each of its cards before it plays it. The computer opponent of the engine can try a turn in several guesses of what is hidden, in any game |
 | 26.12.6.0 | The start of Call a Spade, an unfinished card game on a 3D table: all its rules in plain pictures, and one person plays both sides by dragging cards into holes. The engine tells when a button was let go, and finds the point below the mouse on level ground |

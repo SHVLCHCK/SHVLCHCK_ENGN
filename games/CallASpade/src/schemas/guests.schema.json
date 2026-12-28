@@ -26,6 +26,15 @@
             "description": "The line of the menu that chooses these cards.",
             "type": "string"
           },
+          "animations": {
+            "description": "The pictures of the guest.",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "takesJar": {
+            "description": "True when the guest takes a jar from the shelf for each game of the evening that the player loses against them.",
+            "type": "boolean"
+          },
           "card": {
             "description": "The card.",
             "enum": [
@@ -87,6 +96,8 @@
         "required": [
           "name",
           "menuText",
+          "animations",
+          "takesJar",
           "card",
           "count",
           "needsNeighbor",

@@ -58,16 +58,19 @@ internal sealed class Icon(params (Shape Shape, Color Color)[] parts)
         (Shapes.Together(Shapes.Ellipse(0f, 0.14f, 0.24f, 0.24f), Shapes.Polygon(new(-0.2f, 0.02f), new(0f, -0.34f), new(0.2f, 0.02f))), Palette.Honey),
         (Shapes.Ellipse(-0.09f, 0.08f, 0.05f, 0.08f), Palette.Paper));
 
-    /// <summary>Draws the picture.</summary>
-    /// <param name="canvas">Where to draw it.</param>
+    /// <summary>Draws the picture in pixels, with a dark line around it.</summary>
+    /// <param name="picture">Where to draw it.</param>
     /// <param name="x">Its middle.</param>
     /// <param name="y">Its middle.</param>
     /// <param name="size">Its height and width in pixels.</param>
-    public void Draw(Canvas canvas, float x, float y, float size)
+    public void Draw(PixelPicture picture, float x, float y, float size)
     {
-        foreach ((Shape shape, Color color) in parts)
+        Shape[] shapes = [.. parts.Select(part => Shapes.Place(part.Shape, x, y, size))];
+        picture.Fill(Shapes.Grow(Shapes.Together(shapes), 1.2f), Palette.Night);
+
+        for (int index = 0; index < shapes.Length; index++)
         {
-            canvas.Fill(Shapes.Place(shape, x, y, size), color);
+            picture.FillSolid(shapes[index], Ramp.From(parts[index].Color));
         }
     }
 
@@ -82,7 +85,7 @@ internal sealed class Icon(params (Shape Shape, Color Color)[] parts)
     private static Icon CreatePick(Color color)
     {
         return new Icon(
-            (Shapes.Line(0.11f, new(0f, -0.3f), new(0f, 0.45f)), Palette.Handle),
+            (Shapes.Line(0.11f, new(0.01f, -0.3f), new(0.01f, 0.5f)), Palette.Handle),
             (Shapes.Polygon(
                 new(-0.5f, -0.06f), new(-0.36f, -0.28f), new(-0.14f, -0.42f), new(0.14f, -0.42f), new(0.36f, -0.28f), new(0.5f, -0.06f),
                 new(0.3f, -0.17f), new(0.12f, -0.22f), new(-0.12f, -0.22f), new(-0.3f, -0.17f)), color));

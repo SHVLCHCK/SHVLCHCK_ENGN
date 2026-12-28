@@ -37,7 +37,7 @@ public sealed class GameFilesTests
     [Theory]
     [InlineData("deck.json", "\"handSize\": 4", "\"handSize\": 8", null)]
     [InlineData("deck.json", "\"clawLeast\": 1", "\"clawLeast\": 7", "claw")]
-    [InlineData("look.json", "[\"#7d5a3b\", \"#694a30\"]", "[]", "holeWalls")]
+    [InlineData("look.json", "[\"#7d5a3b\", \"#694a30\", \"#7d5a3b\", \"#694a30\", \"#c79a63\"]", "[]", "holeWalls")]
     public void AMistakeInAFileIsExplained(string file, string oldText, string newText, string? expectedText)
     {
         using TemporaryGameFolder folder = new();

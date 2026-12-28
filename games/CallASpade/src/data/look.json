@@ -8,10 +8,20 @@
     "ambientColor": "#cfd6ff", "ambientStrength": 0.32,
     "shadowDistance": 16
   },
-  "boards": ["#8a5f3c", "#7f5636", "#916541"],
-  "frame": "#5c3b25",
-  "earth": "#a07a55",
-  "holeWalls": ["#7d5a3b", "#694a30"],
+  "table": {
+    "picture": "art/table.png",
+    "smallerCopies": 2,
+    "pixelsPerUnit": 40,
+    "boards": [
+      { "x": 0, "y": 0, "width": 256, "height": 52 },
+      { "x": 0, "y": 52, "width": 256, "height": 52 },
+      { "x": 0, "y": 104, "width": 256, "height": 52 },
+      { "x": 0, "y": 156, "width": 256, "height": 52 }
+    ],
+    "earth": { "x": 0, "y": 208, "width": 84, "height": 84 },
+    "frame": { "x": 84, "y": 208, "width": 172, "height": 8 }
+  },
+  "holeWalls": ["#7d5a3b", "#694a30", "#7d5a3b", "#694a30", "#c79a63"],
   "holeBottom": "#4a3221",
   "honey": "#f5b52e",
   "holeNumbers": "#fff3dc",
@@ -19,7 +29,7 @@
   "cardEdge": "#d9cdb4",
   "waitingHand": "#8f8a94",
   "numbers": {
-    "depthSize": 0.66, "depthZ": -0.2,
+    "depthSize": 0.6, "depthZ": -0.2,
     "worthSize": 0.36, "worthX": 0.16, "worthZ": 0.42,
     "holeSize": 0.42, "holeShift": 0.2,
     "toolSize": 0.46, "toolLeft": 0.62,

@@ -12,6 +12,9 @@ namespace Shvlchck.Games.CallASpade.Drawing;
 /// <summary>Knows where everything is on the table, for drawing it and for finding what is below the mouse.</summary>
 internal sealed class TableLayout
 {
+    /// <summary>How far apart cards lie on each other, compared with how thick they are.</summary>
+    private const float OverlapDistance = 1.2f;
+
     private readonly TableFile table;
     private readonly DraggingFile dragging;
 
@@ -39,9 +42,19 @@ internal sealed class TableLayout
     public Pose GetHandPose(Side side, int index, int count, float lift = 0f)
     {
         HandRow row = side == Side.Near ? table.NearHand : table.FarHand;
-        Quaternion rotation = Tilt(row.Tilt);
-        Vector3 place = new(row.X + ((index - ((count - 1) / 2f)) * row.Spacing), row.Y, row.Z);
-        return new Pose(place + Vector3.Transform(new Vector3(0f, lift, -lift), rotation), rotation, row.Scale);
+        Quaternion tilt = Tilt(row.Tilt);
+        float fromMiddle = index - ((count - 1) / 2f);
+        float turn = -float.DegreesToRadians(row.Fan) * fromMiddle;
+
+        // Cards that are turned like a fan lie on an arc, so the outer ones are lower.
+        float lower = fromMiddle * row.Spacing * MathF.Tan(MathF.Abs(turn) / 2f) * MathF.Sign(fromMiddle);
+        bool isOverlapping = row.Spacing < table.Card.Width * row.Scale;
+        float above = isOverlapping ? index * table.Card.Thickness * row.Scale * OverlapDistance : 0f;
+        Vector3 inHand = new(fromMiddle * row.Spacing, lift + above, lower - lift);
+        return new Pose(
+            new Vector3(row.X, row.Y, row.Z) + Vector3.Transform(inHand, tilt),
+            tilt * Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn),
+            row.Scale);
     }
 
     /// <summary>Finds the place of a treasure card behind its hole.</summary>

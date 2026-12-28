@@ -3409,7 +3409,7 @@ Step 63 moved the reusable parts of Turned Earth out of the game on 2026-12-27, 
 
 ## The card game
 
-The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Steps 64 to 67 are done, and [What step 64 settled](#what-step-64-settled), [What step 65 settled](#what-step-65-settled), [What step 66 settled](#what-step-66-settled) and [What step 67 settled](#what-step-67-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
+The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Steps 64 to 68 are done, and [What step 64 settled](#what-step-64-settled), [What step 65 settled](#what-step-65-settled), [What step 66 settled](#what-step-66-settled), [What step 67 settled](#what-step-67-settled) and [What step 68 settled](#what-step-68-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
 
 ### What csb decided about the card game
 
@@ -3598,7 +3598,8 @@ The planned lamps need a flat camera, so they do not work on this table. Only pi
 | `guests.json` | The order of the evening, and for each guest their cards, how they play and which picture and talk belongs to them. Since step 64 it has their cards and the line in the menu |
 | `planning.json` | How many turns and guesses are compared on each level, how important each question is, and how long the player sees each part of the computer's turn |
 | `dragging.json`, `motion.json`, `table.json` | How dragging feels, how cards move, and where everything lies on the table |
-| `look.json`, `hud.json` | Colors, light and the place of each card in the picture with all cards, and the texts, panels and buttons |
+| `look.json`, `hud.json` | Colors, light and the place of each card and each part of the table in its picture, and the texts, panels and buttons |
+| `room.json`, `animations/` | The room behind the table with its fire, snow, jars and light, and the movements of the guests |
 | `conversations/`, `menus.json`, `music.json`, `sounds` | As in the other games |
 
 What a card does is C#. The files hold only its numbers. `check` finds a treasure that no cards can reach, a guest without cards, a card without a picture and a text that does not fit.
@@ -3812,7 +3813,7 @@ The cards of `games/CallASpade` move. [The manual](../../games/CallASpade/docs/m
 **Calm movements**
 
 - One line in the main menu and the pause menu, kept by `EveningBook` as the fact `calm`. `GameFlow.IsCalm` has it.
-- Movements then take 0.4 of the time (`calmShare` in `motion.json`), and nothing hops, tilts, shakes or flies apart. **There is no fire yet, so its flickering is left for step 68, which must use the same setting.**
+- Movements then take 0.4 of the time (`calmShare` in `motion.json`), and nothing hops, tilts, shakes or flies apart. Since step 68, the fire and its light also stand still, and the guests only change their faces.
 
 **In the engine**
 
@@ -3828,6 +3829,44 @@ The cards of `games/CallASpade` move. [The manual](../../games/CallASpade/docs/m
 - This was good enough, so a camera that looks more steeply down was not tried.
 
 **What only csb can say** is whether the movement feels good, too slow or too much. All numbers are in `motion.json`, and F5 reads them again.
+
+### What step 68 settled
+
+`games/CallASpade` has its look. [The manual](../../games/CallASpade/docs/manual.md#the-evening) says what the player sees.
+
+**The art program**
+
+- `games/CallASpade/art` draws everything: cards, signs, table, room, and the sheets of the guests, the fire, the candle, the snow and the jar, together with their files in `animations`. It takes the game's data folder, not its `art` folder. A test compares all of it with the saved files.
+- **The guests have a painter of their own** and do not use `tools/Shvlchck.PixelArt`. That one draws whole, small figures from key poses, and a change to it could change the pictures of three other games. `Guests/SoftShape` and `FigurePainter` draw round parts with light from the fire's side, in five tones and with a line around them.
+- **A face is numbers.** `Expression` has the place and the tilt of the head, eyes, lids, brows, mouth, cheeks and shoulders. `Expression.Blend` mixes two faces, so every change between moods is drawn from numbers and not by hand. `Moods` has the usual faces, and a guest can have others.
+- A guest is 184 by 132 pixels of art. The hands are one picture of their own, because they lie over the cards.
+
+**The view**
+
+- The camera looks down at 56 degrees, not 58, and a little farther back. The table ends at Z -3.1 (`back` in `table.json`), and above it is room for the guest.
+- `RoomPicture` shows the room and the guest as sprites that face the camera at that edge, on layers below the table, and the hands on a layer above the cards. It finds their size from the camera, so that 360 pixels of art fit into the height of the usual view: 2 by 2 pixels of a window with 720 rows.
+- The room is 1280 by 440 pixels of art. Very wide windows show a door and a cupboard, and high ones a dark ceiling.
+- The hidden hand is smaller, upright and spread out like a fan (`fan` in `table.json`). When one person plays both sides, nobody sits there.
+- The wood, the earth and the frame come from `art/table.png`. Every fifth ring of a hole is lighter, so that the depth can be counted.
+
+**The light**
+
+- The hearth is painted. The one light of the 3D world follows `LampFlicker` with 30% of its change and the room with 45%, so the light on the cards changes by about a tenth. `FireLight` in `room.json` has the numbers.
+- The fire and the candle glow with a halo, the jars with a weak one. The warm mood and the dark corners are weak, because they lie over the cards too.
+
+**The faces**
+
+- `GuestMovement` gets what a card did when it hit the ground, whether the computer thinks, and who has won, and nothing else. It has no way to ask for a hand. A test gives the computer five different hands and compares every picture of its face until it shows a card.
+- Each feeling has a way in, a loop and a way out, which is the way in backward. A way that is interrupted turns around at the same picture, so no face jumps.
+- Winning and losing begin when the last card has landed. The result page is already open then, so they are seen behind it.
+
+**The rest**
+
+- The sentence of the lesson is right above the news, at the lower right. A test measures every sentence. How many cards are left stands behind the deck.
+- `takesJar` in `guests.json` says who takes jars. `EveningBook.CountJars` gives how many are left, and a new evening fills the shelf.
+- Tests that draw belong to one collection, `GraphicsCardTests`. Two at the same time switched off each other's graphics and were skipped without anybody noticing.
+
+**What only csb can say** is whether the people look like the ones csb knows from the other games, and whether the evening feels warm. What looks poor: the honey on the table is still plain cylinders, and while a hand is filled up, one hand of the guest holds nothing for a moment.
 
 ***
 
@@ -4469,8 +4508,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Done | A game against the computer | Opus 5.6 | high | boardgame.io |
 | [66. Invite the guests](#step-66-invite-the-guests) | Done | The whole evening with five opponents, still plain | Sonnet 5.6 | medium | |
 | [67. Make the cards move](#step-67-make-the-cards-move) | Done | Cards that lift, tilt, turn over and land | Opus 5.6 | high | Apos.Tweens, SDL_gpu_examples |
-| [68. Draw the table and the guests](#step-68-draw-the-table-and-the-guests) | Next | The finished look | Opus 5.6 | medium | |
-| [69. Add the story, menus, sounds and music](#step-69-add-the-story-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
+| [68. Draw the table and the guests](#step-68-draw-the-table-and-the-guests) | Done | The finished look | Opus 5.6 | medium | |
+| [69. Add the story, menus, sounds and music](#step-69-add-the-story-menus-sounds-and-music) | Next | A complete game | Sonnet 5.6 | medium | |
 | [70. Move shared code into the engine and release](#step-70-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that drags things | Opus 5.6 | high | godot |
 | [71. Give the engine voices](#step-71-give-the-engine-voices) | Waiting | A small program in which the whole cast speaks. csb judges the voices | Opus 5.6 | high | csb's voice editor, Duack |
 | [72. Set the stage](#step-72-set-the-stage) | Waiting | One scene with plain figures, voices, choices and looking back | Opus 5.6 | high | |
@@ -6180,11 +6219,11 @@ Done when the whole evening looks finished on Windows. In your report, show all 
 ```text
 Do step 69 of the SHVLCHCK game engine: story, menus, sounds and music for the card game.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "What step 61 settled", "What step 66 settled", "Menus", "Sound and text" and "Rules for every step". The game is games/CallASpade.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "What step 61 settled", "What step 66 settled", "What step 68 settled", "Menus", "Sound and text" and "Rules for every step". The game is games/CallASpade.
 
-Tell the story with the engine's conversations, which take the mouse since step 61: the badger at the door, grandmother's rule that nobody fights under her roof, a few warm and short lines before and after each game, and a closing scene. The badger stays an opponent and is a proud and bad loser. During a game, the guests say one short line now and then about what everybody can see, never often, never twice in a row, and never about hidden cards. Everything can be skipped, and the lines during a game can be turned off. Since step 66, GameFlow and menus.json have a main menu, continue, the evening and beginning it again, free games, the neighbor before the badger, a pause, licenses, won and lost and the pages with cards. Add to them the story, "give up this game", and a page with the rules. The line for calm movements is in the main menu and the pause menu since step 67. The pause menu has nine lines and no room for more at 1280 by 720, so give the settings a page of their own and move that line there. The first game already teaches the rules with the sentences of lesson.json.
+Tell the story with the engine's conversations, which take the mouse since step 61: the badger at the door, grandmother's rule that nobody fights under her roof, a few warm and short lines before and after each game, and a closing scene. The badger stays an opponent and is a proud and bad loser. During a game, the guests say one short line now and then about what everybody can see, never often, never twice in a row, and never about hidden cards. Everything can be skipped, and the lines during a game can be turned off. The guests sit behind the table since step 68: put such a line beside the head, where it covers neither the face nor a card, and let it fit to GuestMovement.Mood in src/Showing, which knows only what everybody sees. The badger already takes a jar from the shelf for each lost game of the evening (EveningBook.CountJars), so its lines can speak about that. Since step 66, GameFlow and menus.json have a main menu, continue, the evening and beginning it again, free games, the neighbor before the badger, a pause, licenses, won and lost and the pages with cards. Add to them the story, "give up this game", and a page with the rules. The line for calm movements is in the main menu and the pause menu since step 67. The pause menu has nine lines and no room for more at 1280 by 720, so give the settings a page of their own and move that line there. The first game already teaches the rules with the sentences of lesson.json.
 
-Make sounds with the "sounds" command: a card picked up, moved, put down and turned over, shuffling, digging by depth, a treasure, a cave-in, a heap, each special card, one more card, won and lost. Card sounds are heard very often, so make several of each and keep them soft. A sound must fit to the picture and not to the rules, which are a step ahead: TableMovement in src/Showing knows when a card is taken, hits the ground (FallingCard.HasHit) and lands. TableMovement.Finish puts everything in place at once, and must not play all sounds of that at the same time.
+Make sounds with the "sounds" command: a card picked up, moved, put down and turned over, shuffling, digging by depth, a treasure, a cave-in, a heap, each special card, one more card, won and lost. The hearth burns all the time, so a very soft crackle fits too. Card sounds are heard very often, so make several of each and keep them soft. A sound must fit to the picture and not to the rules, which are a step ahead: TableMovement in src/Showing knows when a card is taken, hits the ground (FallingCard.HasHit) and lands. TableMovement.Finish puts everything in place at once, and must not play all sounds of that at the same time. A test that draws belongs to the collection GraphicsCardTests, or others are skipped.
 
 Play the song that comes with this step: calm for the villagers, sly for the badger, tense for the last cards, and stingers for a treasure, a cave-in, a won and a lost game. A data file says which state is which. If there is no song, use a copy of one that the repository already has, and say so.
 
@@ -6202,9 +6241,9 @@ Do step 70 of the SHVLCHCK game engine: move what other games can use into the e
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "Exporting a game" and "Rules for every step". The finished game is games/CallASpade. For ideas only, look at how D:\Repositories\SHVLCHCK_DEV\Engine\godot names such parts (scene\gui).
 
-csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way: Pose, SmoothedTurn and SmoothedPose in src/Moving. They are built on SmoothedValue, which is public in Shvlchck.Graphics since step 67. src/Showing, which knows cards, stays in the game. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Guessing what is hidden, from step 65, has its example already.
+csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way: Pose, SmoothedTurn and SmoothedPose in src/Moving. They are built on SmoothedValue, which is public in Shvlchck.Graphics since step 67. src/Showing, which knows cards and faces, stays in the game, and so do the room and the art program. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Guessing what is hidden, from step 65, has its example already.
 
-Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, bring its line in games/README.md up to date, and export it for Windows.
+Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon from its own pixel art, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, bring its line in games/README.md up to date, and export it for Windows.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
 ```
@@ -6284,7 +6323,7 @@ Done when csb can play the whole story on Windows with plain figures. Put the wh
 ```text
 Do step 74 of the SHVLCHCK game engine: the large people of the visual novel.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "Pixel art", "What step 26 settled", "What step 68 settled", "What step 73 settled" and "Rules for every step". The game is games/WellSpoken. tools/Shvlchck.PixelArt draws figures. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\animation, for blending from one movement into another).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "Pixel art", "What step 26 settled", "What step 68 settled", "What step 73 settled" and "Rules for every step". The game is games/WellSpoken. tools/Shvlchck.PixelArt draws small, whole figures. games/CallASpade/art/Guests draws the baker, the beekeeper, the smith, grandmother and the badger from the chest up, from faces that are numbers and can be mixed (Expression.Blend). For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\animation, for blending from one movement into another).
 
 Draw the heroine, grandmother, the smith, the beekeeper, the baker, the child and the giant honey badger from the hips up. Begin with how the card game draws the villagers and the badger, and share its programs where that makes sense. The heroine must clearly be the woman of Spadework and Deep Sett, and docs/dev/platformer/hero-reference.png is the reference for her. First finish the heroine alone with every movement, look at her closely, and only then draw the others.
 

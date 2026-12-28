@@ -38,6 +38,12 @@ internal sealed record Guest
     [DataValue("The line of the menu that chooses these cards.")]
     public required string MenuText { get; init; }
 
+    [DataValue("The pictures of the guest.", FileExtension = ".json")]
+    public required string Animations { get; init; }
+
+    [DataValue("True when the guest takes a jar from the shelf for each game of the evening that the player loses against them.")]
+    public required bool TakesJar { get; init; }
+
     [DataValue("The card.")]
     public required GuestCard Card { get; init; }
 

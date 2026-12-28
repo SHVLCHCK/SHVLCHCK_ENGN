@@ -18,16 +18,10 @@ internal sealed record LookFile
     [DataValue("The one light over the table.")]
     public required LightLook Light { get; init; }
 
-    [DataValue("The colors of the boards of the table. They take turns.")]
-    public required IReadOnlyList<Color> Boards { get; init; }
+    [DataValue("The pictures of the wood and the earth.")]
+    public required TablePictures Table { get; init; }
 
-    [DataValue("The color of the frame around the earth.")]
-    public required Color Frame { get; init; }
-
-    [DataValue("The color of the earth.")]
-    public required Color Earth { get; init; }
-
-    [DataValue("The colors of the wall of a hole. They take turns, so that one can count the depth.")]
+    [DataValue("The colors of the wall of a hole, one for each number from the top. After the last one, they begin again, so that one can count the depth.")]
     public required IReadOnlyList<Color> HoleWalls { get; init; }
 
     [DataValue("The color of the bottom of a hole.")]
@@ -84,6 +78,44 @@ internal sealed record LightLook
 
     [DataValue("How far from the middle there are shadows.", Minimum = 1, Maximum = 200)]
     public required float ShadowDistance { get; init; }
+}
+
+/// <summary>The pictures of the wood and the earth.</summary>
+internal sealed record TablePictures
+{
+    [DataValue("The picture with all parts of the table.", FileExtension = ".png")]
+    public required string Picture { get; init; }
+
+    [DataValue("How often the width and height are halved, for smaller copies of the picture. They keep the table calm far away.", Minimum = 0, Maximum = 8)]
+    public required int SmallerCopies { get; init; }
+
+    [DataValue("How many pixels are as wide as one unit of the table.", Minimum = 1, Maximum = 1000)]
+    public required float PixelsPerUnit { get; init; }
+
+    [DataValue("The boards. They take turns. Each must be as high as a board of the table.")]
+    public required IReadOnlyList<PictureArea> Boards { get; init; }
+
+    [DataValue("The earth around one hole.")]
+    public required PictureArea Earth { get; init; }
+
+    [DataValue("The wood of the frame around the earth.")]
+    public required PictureArea Frame { get; init; }
+}
+
+/// <summary>A part of a picture.</summary>
+internal sealed record PictureArea
+{
+    [DataValue("The left edge in pixels.", Minimum = 0, Maximum = 16384)]
+    public required int X { get; init; }
+
+    [DataValue("The upper edge in pixels.", Minimum = 0, Maximum = 16384)]
+    public required int Y { get; init; }
+
+    [DataValue("The width in pixels.", Minimum = 1, Maximum = 16384)]
+    public required int Width { get; init; }
+
+    [DataValue("The height in pixels.", Minimum = 1, Maximum = 16384)]
+    public required int Height { get; init; }
 }
 
 /// <summary>Where the numbers and signs lie, and how large they are.</summary>

@@ -139,6 +139,9 @@ internal sealed record HandRow
 
     [DataValue("How large the cards are, compared with other cards.", Minimum = 0.1, Maximum = 3)]
     public required float Scale { get; init; }
+
+    [DataValue("How far each card is turned from the one beside it, in degrees, like cards that somebody holds. 0 puts them in a straight row.", Minimum = 0, Maximum = 30)]
+    public required float Fan { get; init; }
 }
 
 /// <summary>A place on the table.</summary>
@@ -182,8 +185,11 @@ internal sealed record WoodShape
     [DataValue("The width of the table.", Minimum = 1, Maximum = 200)]
     public required float Width { get; init; }
 
-    [DataValue("The depth of the table.", Minimum = 1, Maximum = 200)]
-    public required float Depth { get; init; }
+    [DataValue("The far edge of the table. The room and the guest are behind it.", Minimum = -100, Maximum = 0)]
+    public required float Back { get; init; }
+
+    [DataValue("The near edge of the table, which is usually outside the picture.", Minimum = 0, Maximum = 100)]
+    public required float Front { get; init; }
 
     [DataValue("The width of one board.", Minimum = 0.1, Maximum = 20)]
     public required float BoardWidth { get; init; }

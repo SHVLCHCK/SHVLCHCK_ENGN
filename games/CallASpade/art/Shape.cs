@@ -87,6 +87,12 @@ internal static class Shapes
         return point => MathF.Max(shape(point), other(point));
     }
 
+    /// <summary>A shape that reaches farther on all sides.</summary>
+    public static Shape Grow(Shape shape, float distance)
+    {
+        return point => shape(point) - distance;
+    }
+
     /// <summary>Only the edge of a shape, as a line.</summary>
     public static Shape Outline(Shape shape, float thickness)
     {
