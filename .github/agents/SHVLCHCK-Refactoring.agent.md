@@ -89,6 +89,8 @@ Chunk 6 is by far the most code, but most of it is finished games. Do not read t
 
 Replace a row's left-over list at each round. Keep it to a short line per finding.
 
+After Call a Spade, on 2026-12-27, the user skipped the code review, the refactoring round and the documentation round this one time, to go straight to Well, Spoken. The rules stay for later games.
+
 ## Prompts
 
 Paste one of these to start. The sentence about commits gives the permission; leave it out to commit yourself.
