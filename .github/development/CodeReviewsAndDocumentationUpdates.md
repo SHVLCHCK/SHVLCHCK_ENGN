@@ -34,7 +34,7 @@ git clone --no-local D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN D:\Repositories\.tra
 MacOS
 
 ```
-TBD
+git clone --no-local D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN D:\Repositories\.trash\SHVLCHCK\SHVLCHCK_ENGN_review
 ```
 
 ## a.**B**.c.d updates
