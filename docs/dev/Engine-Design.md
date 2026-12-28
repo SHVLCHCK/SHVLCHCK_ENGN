@@ -4196,7 +4196,7 @@ Step 71 gave the engine voices on 2026-12-27. [Speak with a voice](../man/AI-Gui
 - **Voices have eight places and a volume of their own.** `PlayerSettings.VoicesVolume` can be missing, so every older `settings.json` still loads, and a menu has the setting `voicesVolume`.
 - **No other game sounds different.** Eleven recorded runs of nine games gave the same samples and the same state before and after.
 
-**The `check` command** reads `voices.json`, and finds texts that are spoken by two marks in a record: `[DataValue(..., IsSpoken = true)]` on the text and `IsVoiceName = true` on the name of the voice, which is beside it or in a group around it. The schema carries both as `x-spoken` and `x-voice`. A word that no list knows is a warning, and so are digits.
+**The `check` command** reads `voices.json`, and finds texts that are spoken by two marks in a record: `[DataValue(..., IsSpoken = true)]` on the text and `IsVoiceName = true` on the name of the voice, which is beside it or in a group around it. The schema carries both as `x-spoken` and `x-voice`. Where a group can name two voices, as `who` and `voice` do in a scene, the last one counts, and a game without `voices.json` can still name who speaks. A word that no list knows is a warning, and so are digits.
 
 **The twelve voices of the program:**
 

@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 namespace Shvlchck.Core;
 
 /// <summary>Describes one value in a data file, and says what is allowed. Every property of a data type needs it.</summary>
@@ -46,5 +46,9 @@ public sealed class DataValueAttribute(string description) : Attribute
     /// <summary>
     /// Gets or sets whether the text is the name of a voice. The check command then looks whether the voices file of the game has it.
     /// </summary>
+    /// <remarks>
+    /// When several values of a group have it, the last one that a file gives counts for the lines. The ones before it name who speaks,
+    /// and a game without a voices file can name them too.
+    /// </remarks>
     public bool IsVoiceName { get; set; }
 }

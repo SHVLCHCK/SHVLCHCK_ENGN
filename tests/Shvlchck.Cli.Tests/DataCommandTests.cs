@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -244,6 +244,36 @@ public sealed class DataCommandTests : IDisposable
     }
 
     [Fact]
+    public void ASpeakerInAStoryNeedsNoVoiceInAGameWithoutVoices()
+    {
+        WriteScene("""{ "who": "girl", "says": "Hello." }""");
+
+        int exitCode = Check();
+
+        Assert.Equal("", errors.ToString());
+        Assert.Equal(ExitCode.Success, exitCode);
+    }
+
+    [Fact]
+    public void AnotherVoiceForALineStillNeedsAFileOfVoices()
+    {
+        WriteScene("""{ "who": "girl", "voice": "Words", "says": "Hello." }""");
+
+        Assert.Equal(ExitCode.Failed, Check());
+        Assert.Contains("'parts.start.lines[0].voice' names a voice, but the game has no voices.json.", errors.ToString());
+    }
+
+    [Fact]
+    public void ASpeakerInAStoryNeedsAVoiceInAGameWithVoices()
+    {
+        WriteVoices();
+        WriteScene("""{ "who": "girl", "says": "Hello." }""");
+
+        Assert.Equal(ExitCode.Failed, Check());
+        Assert.Contains("'parts.start.lines[0].who': voices/voices.json has no voice named 'girl'.", errors.ToString());
+    }
+
+    [Fact]
     public void AProjectFileWithTheEndingOfTheEditorIsExplained()
     {
         game.WriteData("songs/Castle.SHVLCHCK_SNDTRK_project", ReadReferenceSong());
@@ -337,6 +367,19 @@ public sealed class DataCommandTests : IDisposable
               "people": [ {
                 "voice": "{{voice}}",
                 "lines": [ {{list}} ] } ] }
+            """);
+    }
+
+    /// <summary>Writes a scene with one line, with the schema that the engine has for scenes.</summary>
+    private void WriteScene(string line)
+    {
+        File.Copy(
+            Path.Combine(SavedSchema.FindRepository(), "schemas", "scene.schema.json"), folder.PathTo("schemas", "scene.schema.json"));
+        game.WriteData("scene.json", $$"""
+            { "$schema": "../../../schemas/scene.schema.json", "formatVersion": 1, "title": "Meeting",
+              "beginnings": [ { "goTo": "start" } ],
+              "parts": { "start": { "lines": [ {{line}} ], "goTo": "end" } },
+              "ending": "done" }
             """);
     }
 

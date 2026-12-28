@@ -1,12 +1,15 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Text.Json;
 using Shvlchck.Core.Data;
 
 namespace Shvlchck.Cli.Data;
 
 /// <summary>Finds the lines that voices speak in a data file, and the names of voices.</summary>
-/// <remarks>A line belongs to the voice that is named in the same group, or in the closest group around it.</remarks>
+/// <remarks>
+/// A line belongs to the voice that is named in the same group, or in the closest group around it. When a group can name several
+/// voices, the last one that it names counts. The ones before it are the names of who speaks, such as <c>who</c> in a scene.
+/// </remarks>
 internal sealed class SpokenTextFinder
 {
     private readonly List<VoiceName> voiceNames = [];
@@ -60,13 +63,15 @@ internal sealed class SpokenTextFinder
 
     private void ReadGroup(JsonElement value, GroupShape group, string path, string? voice)
     {
+        DataProperty[] voiceProperties = [.. group.Properties.Where(property => property.Shape is TextShape { IsVoiceName: true })];
+
         // The name of the voice can stand after its lines.
-        foreach (DataProperty property in group.Properties.Where(property => property.Shape is TextShape { IsVoiceName: true }))
+        foreach (DataProperty property in voiceProperties)
         {
             if (value.TryGetProperty(property.Name, out JsonElement name))
             {
                 voice = name.GetString()!;
-                voiceNames.Add(new VoiceName(Join(path, property.Name), voice));
+                voiceNames.Add(new VoiceName(Join(path, property.Name), voice, IsOfSpeaker: property != voiceProperties[^1]));
             }
         }
 
@@ -86,7 +91,10 @@ internal sealed class SpokenTextFinder
 }
 
 /// <summary>A place in a file that names a voice.</summary>
-internal sealed record VoiceName(string Path, string Voice);
+/// <param name="Path">Where it is in the file.</param>
+/// <param name="Voice">The name of the voice.</param>
+/// <param name="IsOfSpeaker">True for the name of who speaks, in a place where the file can also name another voice.</param>
+internal sealed record VoiceName(string Path, string Voice, bool IsOfSpeaker);
 
 /// <summary>A line that a voice speaks.</summary>
 /// <param name="Path">Where it is in the file.</param>

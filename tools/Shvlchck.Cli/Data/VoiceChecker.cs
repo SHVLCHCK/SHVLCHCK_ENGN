@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Text.Json;
 using Shvlchck.Core.Data;
 using Shvlchck.Voices;
@@ -86,19 +86,29 @@ internal sealed class VoiceChecker
     {
         if (banks.Count == 0)
         {
-            VoiceName first = file.VoiceNames[0];
-            return
-            [
-                file.CreateProblem(
-                    first.Path,
-                    $"'{first.Path}' names a voice, but the game has no {VoicesFileReader.FileName}. Export one from the voice editor "
-                        + $"into the data folder, such as voices/{VoicesFileReader.FileName}."),
-            ];
+            return FindVoicesWithoutFile(file);
         }
 
         return file.VoiceNames
             .Where(name => FindBank(name.Voice) is null)
             .Select(name => file.CreateProblem(name.Path, $"'{name.Path}': {banks[0].FindMistake(name.Voice)}"));
+    }
+
+    /// <summary>A story can name who speaks in a game that has no voices at all, but not a voice of its own.</summary>
+    private static IReadOnlyList<DataProblem> FindVoicesWithoutFile(FileWithVoices file)
+    {
+        if (file.VoiceNames.FirstOrDefault(name => !name.IsOfSpeaker) is not VoiceName first)
+        {
+            return [];
+        }
+
+        return
+        [
+            file.CreateProblem(
+                first.Path,
+                $"'{first.Path}' names a voice, but the game has no {VoicesFileReader.FileName}. Export one from the voice editor "
+                    + $"into the data folder, such as voices/{VoicesFileReader.FileName}."),
+        ];
     }
 
     private IEnumerable<DataProblem> FindWarnings(FileWithVoices file)
