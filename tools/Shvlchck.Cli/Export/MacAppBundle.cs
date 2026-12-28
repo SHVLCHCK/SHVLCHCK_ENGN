@@ -52,8 +52,8 @@ internal sealed class MacAppBundle(IProgramRunner programs)
                     Text("CFBundleDisplayName", game.Title),
                     Text("CFBundleExecutable", game.FileName),
                     Text("CFBundleIdentifier", $"com.{ToIdentifier(game.Publisher)}.{game.Id}"),
-                    Text("CFBundleShortVersionString", game.Version),
-                    Text("CFBundleVersion", game.Version),
+                    Text("CFBundleShortVersionString", ToMacVersion(game.Version)),
+                    Text("CFBundleVersion", ToMacVersion(game.Version)),
                     game.Icon is null ? [] : Text("CFBundleIconFile", IconFileName),
                     Text("LSMinimumSystemVersion", ExportPlatform.OldestMacOSVersion),
                     // Without this, macOS draws the window at half its resolution and stretches it.
@@ -61,6 +61,12 @@ internal sealed class MacAppBundle(IProgramRunner programs)
                     new XElement("true"))));
 
         return $"{document.Declaration}\n{document}\n";
+    }
+
+    /// <summary>macOS knows three numbers, so a fourth one is left out.</summary>
+    private static string ToMacVersion(string version)
+    {
+        return string.Join('.', version.Split('.').Take(3));
     }
 
     private static XElement[] Text(string key, string value)

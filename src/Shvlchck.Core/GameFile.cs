@@ -33,11 +33,11 @@ public sealed record GameFile
         PatternMeaning = "at most 60 letters, digits, spaces and . , & ' - characters, with a letter or digit at each end")]
     public required string Publisher { get; init; }
 
-    /// <summary>Gets the game's own version, such as 0.1.0.</summary>
+    /// <summary>Gets the game's own version, such as 0.1.0 or 1.0.0.0.</summary>
     [DataValue(
         "The game's own version.",
-        Pattern = @"^[0-9]+\.[0-9]+\.[0-9]+$",
-        PatternMeaning = "three numbers with dots between them, such as 0.1.0")]
+        Pattern = @"^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$",
+        PatternMeaning = "three or four numbers with dots between them, such as 0.1.0 or 1.0.0.0")]
     public required string Version { get; init; }
 
     /// <summary>Gets the name of the picture that players see on the exported game, or null when it has none.</summary>

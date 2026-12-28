@@ -5,8 +5,11 @@ namespace Shvlchck.Cli.New;
 /// <summary>Which folder can take a new game of its own. The shelf in editors/Shelf has the same rules, from this file.</summary>
 internal static class NewGameFolder
 {
-    /// <summary>A new Git repository without any files is empty enough.</summary>
-    private const string GitFolderName = ".git";
+    /// <summary>
+    /// A new Git repository without any files is empty enough, and so is a folder with the files that somebody has collected for the
+    /// game.
+    /// </summary>
+    private static readonly string[] AllowedEntries = [".git", "resources"];
 
     /// <param name="engineFolder">The engine's repository.</param>
     /// <param name="gameFolder">The full path of the new folder.</param>
@@ -27,7 +30,7 @@ internal static class NewGameFolder
         }
 
         if (Directory.Exists(gameFolder)
-            && Directory.EnumerateFileSystemEntries(gameFolder).Any(path => Path.GetFileName(path) != GitFolderName))
+            && Directory.EnumerateFileSystemEntries(gameFolder).Any(path => !AllowedEntries.Contains(Path.GetFileName(path))))
         {
             throw new NewGameException(
                 $"The folder '{gameFolder}' is not empty, and nothing in it was changed. Choose an empty folder, or one that does "

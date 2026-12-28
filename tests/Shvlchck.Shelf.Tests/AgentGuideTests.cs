@@ -10,6 +10,16 @@ public sealed partial class AgentGuideTests
 {
     private static readonly string Document = File.ReadAllText(Path.Combine(SavedSchema.FindRepository(), AgentGuide.RelativePath));
 
+    private static readonly PromptValues Values = new()
+    {
+        Title = "Star Catch",
+        Author = "Zoë",
+        Version = "1.0.0.0",
+        Name = "StarCatch",
+        EngineFolder = @"C:\SHVLCHCK",
+        GameFolder = @"D:\my games\StarCatch",
+    };
+
     [Theory]
     [InlineData("## What an AI agent is")]
     [InlineData("## Programs that can do it")]
@@ -32,7 +42,8 @@ public sealed partial class AgentGuideTests
 
         Assert.InRange(guide.Steps.Count, 6, 10);
         Assert.All(guide.Steps, step => Assert.DoesNotMatch(@"\*\*|`|\]\(", step));
-        Assert.Contains(guide.Steps, step => step.Contains("Copy the prompt", StringComparison.Ordinal));
+        Assert.Contains(guide.Steps, step => step.Contains("Copy game generation prompt", StringComparison.Ordinal));
+        Assert.Contains(guide.Steps, step => step.Contains("start/Windows/Shelf.cmd", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -41,47 +52,58 @@ public sealed partial class AgentGuideTests
         AgentGuide guide = AgentGuide.Read(Document);
         Assert.NotEmpty(Blanks().Matches(guide.Prompt));
 
-        string prompt = guide.Fill("Catch stars", "Zoë", "StarCatch", @"C:\SHVLCHCK", @"D:\my games\StarCatch");
+        string prompt = guide.Fill(Values);
 
         Assert.Empty(Blanks().Matches(prompt));
-        Assert.Contains("THE GAME: Catch stars\n", prompt);
+        Assert.Contains("THE GAME: " + AgentGuide.NotDescribed + "\n\nTitle: Star Catch\nMade by: Zoë\nVersion: 1.0.0.0\n", prompt);
         Assert.Contains("Name: StarCatch\n", prompt);
-        Assert.Contains("Made by: Zoë\n", prompt);
         Assert.Contains("Folder of the engine: C:\\SHVLCHCK\n", prompt);
         Assert.Contains("Folder for the game: D:\\my games\\StarCatch\n", prompt);
         Assert.Contains("-- new StarCatch \"D:\\my games\\StarCatch\"", prompt);
+        Assert.DoesNotContain("\nDESCRIPTION:", prompt);
+        Assert.DoesNotContain("\nRESOURCES:", prompt);
+        Assert.DoesNotContain("\nSubtitle:", prompt);
+        Assert.DoesNotContain("\n\n\n", prompt);
     }
 
     [Fact]
-    public void TheDetailsAreInThePromptWithTheirLines()
+    public void EverythingThatWasFilledInIsInThePrompt()
     {
         AgentGuide guide = AgentGuide.Read(Document);
 
-        string prompt = guide.Fill("Catch stars", "Zoë", "StarCatch", "engine", "game", "Ten stars a round.\r\n\r\nName: not this\r\n");
+        string prompt = guide.Fill(Values with
+        {
+            Summary = "Catch stars",
+            Description = "Ten stars a round.\r\n\r\nName: not this\r\n",
+            Subtitle = "Catch them all",
+            Resources = ["- a.png: use it in the game.", "- b.wav: music or sound."],
+        });
 
-        Assert.Contains("THE GAME: Catch stars\n\nDETAILS:\nTen stars a round.\n\nName: not this\n\nName: StarCatch\n", prompt);
+        Assert.Contains(
+            "THE GAME: Catch stars\n\nDESCRIPTION:\nTen stars a round.\n\nName: not this\n\n"
+                + "RESOURCES:\n- a.png: use it in the game.\n- b.wav: music or sound.\n\n"
+                + "Title: Star Catch\nSubtitle: Catch them all\nMade by: Zoë\n",
+            prompt);
     }
 
     [Fact]
-    public void WithoutDetailsNothingIsLeftOfTheirLine()
+    public void ADescriptionWithoutASummaryIsPointedTo()
     {
         AgentGuide guide = AgentGuide.Read(Document);
-        Assert.Contains("\nDETAILS: <", guide.Prompt);
 
-        string prompt = guide.Fill("Catch stars", "Zoë", "StarCatch", "engine", "game", "  ");
+        string prompt = guide.Fill(Values with { Description = "Ten stars." });
 
-        Assert.Contains("THE GAME: Catch stars\n\nName: StarCatch\n", prompt);
-        Assert.DoesNotContain("DETAILS", prompt);
+        Assert.Contains("THE GAME: " + AgentGuide.SeeDescription + "\n\nDESCRIPTION:\nTen stars.\n\nTitle:", prompt);
     }
 
     [Theory]
     [InlineData("")]
     [InlineData("  ")]
-    public void ABlankIsNeverLeftEmpty(string idea)
+    public void ABlankIsNeverLeftEmpty(string title)
     {
         AgentGuide guide = AgentGuide.Read(Document);
 
-        Assert.ThrowsAny<ArgumentException>(() => guide.Fill(idea, "Zoë", "StarCatch", "engine", "game"));
+        Assert.ThrowsAny<ArgumentException>(() => guide.Fill(Values with { Title = title }));
     }
 
     [Theory]

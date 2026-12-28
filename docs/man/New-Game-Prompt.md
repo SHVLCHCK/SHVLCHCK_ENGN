@@ -60,19 +60,19 @@ Choose a version that runs on your computer, such as a desktop app. One that wor
 The [shelf](../../editors/Shelf/docs/manual.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt. These steps are also shown in it.
 
 1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
-2. Install the .NET 11 SDK, if you do not have it, and double-click **SHVLCHCK.cmd** (on a Mac, **SHVLCHCK.command**) in the engine's folder. The shelf opens.
-3. Choose the **Starter** cartridge, give your game a name, and choose **Make the game**. You get a small game that already works.
-4. Install an AI agent, and open the folder of your new game in it.
-5. On the shelf, open **Make it with an AI agent**, write your idea, any details and your name, and choose **Copy the prompt**.
+2. Install the .NET 11 SDK, if you do not have it, and double-click **start/Windows/Shelf.cmd** (on a Mac, **start/MacOS/Shelf.command**) in the engine's folder. The shelf opens.
+3. On the shelf, open **Make it with an AI agent** and fill in the form. A title, an author, a version, a filename and a location are enough.
+4. Choose **Copy game generation prompt**. The shelf makes a small game that already works, which takes about a minute, and copies the prompt.
+5. Install an AI agent, and open the folder of your new game in it. The shelf has a button that opens that folder.
 6. Paste the prompt into the agent, and let it work. It asks when it may do something.
-7. Play your game: choose **Play it** on the shelf, or ask the agent to start it.
+7. Play your game: ask the agent to start it.
 8. Say what should be different, one thing at a time, and play again.
 
-Windows may warn you about SHVLCHCK.cmd, because it came from the internet. If you got it from the page above, choose **More info** and then **Run anyway**.
+Windows may warn you about Shelf.cmd, because it came from the internet. If you got it from the page above, choose **More info** and then **Run anyway**.
 
 ## Without the shelf
 
-Get the engine and the .NET 11 SDK as in steps 1 and 2, and install an AI agent. Make an empty folder for your game, outside the engine's folder, and open it in the agent. Give the agent access to the engine's folder too. Then copy [the prompt](#the-prompt), fill in the lines at the top and paste it. The agent makes the game itself.
+Get the engine and the .NET 11 SDK as in steps 1 and 2, and install an AI agent. Make an empty folder for your game, outside the engine's folder, and open it in the agent. Give the agent access to the engine's folder too. Then copy [the prompt](#the-prompt), fill in the lines at the top and paste it. The agent makes the game itself. Files for the game, such as pictures, go into a folder `resources` in the folder of the game.
 
 Getting the engine with [Git](https://git-scm.com) works as well, and makes it easy to get new versions later:
 
@@ -82,23 +82,28 @@ git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN
 
 ### On a Mac
 
-The shelf was started on a real Mac with **SHVLCHCK.command** on 2026-12-28. Nobody has made a game this way on a Mac yet, so expect problems. A Terminal window opens with the shelf. Leave it open while you use the shelf.
+The shelf was started on a real Mac on 2026-12-28, before its file moved to **start/MacOS/Shelf.command**. Nobody has made a game this way on a Mac yet, so expect problems. A Terminal window opens with the shelf. Leave it open while you use the shelf.
 
 You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**.
 
 ## The prompt
 
-The shelf fills this in for you. By hand, fill in the lines at the top, from **THE GAME** to **Folder for the game**, and leave the rest as it is, because the AI agent takes the name and the folder from there.
+The shelf fills this in for you. By hand, fill in the lines at the top, from **THE GAME** to **Folder for the game**, and leave out the lines that you have nothing for. Leave the rest as it is, because the AI agent takes the name and the folder from there.
 
 ```text
 Make a game with the SHVLCHCK game engine.
 
-THE GAME: <what the player does, how you win or lose, 2D or 3D, how it should look and feel, and the controls>
+THE GAME: <a sentence or two about what the player does, or leave the blank out and write that you want to be asked>
 
-DETAILS: <anything more about the game, in as many lines as you like, or delete this line>
+DESCRIPTION: <how you win or lose, 2D or 3D, how it should look and feel, the controls and anything else, in as many lines as you like, or delete this line>
 
-Name: <GameName> (starts with a capital letter, only letters and digits, does not end in "Game")
+RESOURCES: <one line for each file in the folder "resources": its name, what it is for and anything to know about it, or delete this line>
+
+Title: <the name that players see>
+Subtitle: <a line under the title, or delete this line>
 Made by: <the name that players see as the maker>
+Version: <the version of the game, such as 1.0.0.0>
+Name: <GameName> (the name of its folder and program: starts with a capital letter, only letters and digits)
 Folder of the engine: <the folder that has the file Shvlchck.slnx>
 Folder for the game: <a folder outside the engine's folder, new or with this game in it>
 
@@ -106,8 +111,9 @@ SETUP:
 1. If the folder for the game has no game in it yet, run this once in the engine's folder. If the game is already there, do not run it:
    dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"
 2. From then on, run all commands in the game's folder.
-3. Read the game's AGENTS.md, and all of docs/man/AI-Guide.md and docs/man/Engine-Systems.md in the engine's folder, before writing code. Do not guess names from other engines.
-4. If a build says that SDL3 is missing, run this once: dotnet run --project engine -- setup
+3. In src/data/game.json, "title" is the Title above, "publisher" is Made by and "version" is Version. The title screen, in src/data/menus.json, shows the Title, and the Subtitle if there is one. Change what differs.
+4. Read the game's AGENTS.md, and all of docs/man/AI-Guide.md and docs/man/Engine-Systems.md in the engine's folder, before writing code. Do not guess names from other engines.
+5. If a build says that SDL3 is missing, run this once: dotnet run --project engine -- setup
 
 ONLY THE ENGINE'S SYSTEMS:
 The game uses only systems that the engine has. Never build a missing one yourself.
@@ -124,6 +130,7 @@ It holds for every later wish too, such as "add enemies", and when you notice on
 When you are done, list every system that is in the game's own code, or say that there is none.
 
 RULES:
+- The files that are listed under RESOURCES are in the folder "resources" of the game. Look at each one before you begin, and use it only for what it says. Draw in the style of an example of the art style as closely as the engine allows. Copy a file to be used in the game into src/data: the engine reads PNG pictures, WAV sounds and .song files, and no MP3 or OGG. If you cannot open, hear or use a file, say so at the end.
 - The engine is read-only. If it has a bug, do not work around it by changing the engine. Say what is wrong, and suggest a simpler way for the game.
 - Do not add packages or other libraries, and do not copy code or art from other projects.
 - Keep speeds, sizes, colors and texts in the game's data files.
@@ -201,13 +208,19 @@ It should not build the missing system inside your game. If it does so anyway, s
 
 ## An example
 
-The five lines could look like this:
+The lines at the top could look like this:
 
 ```text
-THE GAME: You steer a basket along the bottom of the screen and catch falling stars. Each star is a point. Three missed stars end the game. 2D, a calm night sky, slow at first and then faster. Left and right arrow keys, or A and D.
+THE GAME: You steer a basket along the bottom of the screen and catch falling stars.
 
-Name: StarCatch
+DESCRIPTION:
+Each star is a point. Three missed stars end the game.
+2D, a calm night sky, slow at first and then faster. Left and right arrow keys, or A and D.
+
+Title: Star Catch
 Made by: Robin's Games
+Version: 1.0.0.0
+Name: StarCatch
 Folder of the engine: C:\Games\SHVLCHCK_ENGN
 Folder for the game: C:\Games\StarCatch
 ```
@@ -224,6 +237,7 @@ Everything about your game is in its own folder:
 | `AGENTS.md` | What an AI model must know to work on it. Many find it by themselves, so you can also ask for changes later without this page |
 | `engine-folder.txt` | Where the engine is. This is the only line to change when you move the engine |
 | `engine/` and the other files | They connect the game to the engine. Leave them as they are |
+| `resources/` | The files that you gave for the game, if any |
 | `release/` | The zip for players, after an export |
 | `artifacts/` | What builds and test runs make. You can delete it at any time |
 

@@ -166,6 +166,16 @@ public sealed class NewCommandTests : IDisposable
     }
 
     [Fact]
+    public void ANameCanEndInGame()
+    {
+        Assert.Equal(ExitCode.Success, Run("MyGreatGame"));
+
+        string game = folder.PathTo("games", "MyGreatGame", "src");
+        Assert.True(File.Exists(Path.Combine(game, "MyGreatGameGame.cs")));
+        Assert.Contains("\"title\": \"My Great Game\"", File.ReadAllText(Path.Combine(game, "data", "game.json")));
+    }
+
+    [Fact]
     public void ANameThatAPrototypeHasIsRefused()
     {
         Directory.CreateDirectory(folder.PathTo("games", "prototypes", "Pong"));
@@ -208,7 +218,6 @@ public sealed class NewCommandTests : IDisposable
     [InlineData("../Rocks", "cannot be the name of a game")]
     [InlineData("Rocks\n", "cannot be the name of a game")]
     [InlineData("", "cannot be the name of a game")]
-    [InlineData("RocksGame", "Leave out 'Game' at the end of 'RocksGame'")]
     [InlineData("Game", "'Game' is already the name of something")]
     [InlineData("Sprite", "'Sprite' is already the name of something")]
     [InlineData("Starter", "games/prototypes/Starter already exists.")]

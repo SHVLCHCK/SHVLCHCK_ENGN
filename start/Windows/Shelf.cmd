@@ -1,7 +1,7 @@
 @echo off
 setlocal
 rem Starts the shelf of SHVLCHCK, which needs the source of the engine. See editors/Shelf/docs/manual.md.
-cd /d "%~dp0"
+cd /d "%~dp0..\.."
 
 where dotnet >nul 2>nul
 if errorlevel 1 goto nodotnet
@@ -17,13 +17,13 @@ if errorlevel 1 goto failed
 echo Starting the shelf. The first time takes about a minute.
 dotnet build editors\Shelf\src --nologo --verbosity quiet
 if errorlevel 1 goto failed
-start "" "%~dp0editors\Shelf\src\bin\Debug\net11.0\Shelf.exe"
+start "" "%CD%\editors\Shelf\src\bin\Debug\net11.0\Shelf.exe"
 exit /b 0
 
 :nodotnet
 echo.
 echo The .NET 11 SDK is missing. SHVLCHCK needs it to build programs.
-echo Get the SDK, not only the runtime, from this address, then double-click SHVLCHCK.cmd again:
+echo Get the SDK, not only the runtime, from this address, then double-click Shelf.cmd again:
 echo.
 echo     https://dotnet.microsoft.com/download/dotnet/11.0
 echo.

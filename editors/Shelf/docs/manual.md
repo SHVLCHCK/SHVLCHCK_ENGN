@@ -29,7 +29,7 @@ The shelf shows cartridges. A click on one starts an editor or makes a new game,
 
 ## Start it
 
-Double-click **SHVLCHCK.cmd** in the engine's folder, the one with `Shvlchck.slnx`. A black window shows what happens, and closes when the shelf opens. The first time takes about a minute, because the shelf is built.
+Open the engine's folder, the one with `Shvlchck.slnx`, then `start` and `Windows`, and double-click **Shelf.cmd**. A black window shows what happens, and closes when the shelf opens. The first time takes about a minute, because the shelf is built.
 
 You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). If it is missing, the black window says so and gives you the address. The first start also downloads SDL3, which opens the window. That needs the internet, once.
 
@@ -45,7 +45,7 @@ The editor for special effects. It starts from the source, so that what you save
 
 Choose the **Starter** cartridge. Give the game a name and say where its folder goes. The page shows the whole path of the game's folder before anything is made, and says at once when a name or a folder cannot be used.
 
-- A name starts with a capital letter, has only the letters A to Z and digits, and does not end in `Game`, such as `StarCatch`.
+- A name starts with a capital letter and has only the letters A to Z and digits, such as `StarCatch`.
 - The game gets a folder of its own inside the folder you chose. It is never inside the engine's folder, and nothing is written over.
 
 <div align="center">
@@ -64,13 +64,35 @@ If the game does not run, it stays in its folder, and **Copy the details** gives
 
 ## Make it with an AI agent
 
-An AI agent is a program that can change files and run commands on your computer. [This page](../../../docs/man/New-Game-Prompt.md) explains it, and the shelf shows its steps. Write your idea and your name, then choose **Copy the prompt**. **The details** is a larger box, which you can leave empty. Write or paste as much about your game there as you like. Enter begins a new line, and paste it into the agent. The name and both folders are filled in.
+An AI agent is a program that can change files and run commands on your computer. [This page](../../../docs/man/New-Game-Prompt.md) explains it, and the shelf shows its steps on the left. On the right, say what your game is, then choose **Copy game generation prompt** and paste the prompt into the agent.
 
 <div align="center">
 
-  <img src="../img/AgentPage.png" alt="The page about AI agents, with the fields for the idea, the details and who made it" width="720">
+  <img src="../img/AgentPage.png" alt="The page about AI agents, with a filled form for a game and two files" width="720">
 
 </div>
+
+| Field | What goes in it |
+|---|---|
+| **Game title** * | The name that players see |
+| **Game subtitle** | A line under the title |
+| **Game summary** | What the player does, in a sentence or two. If you leave it and the description empty, the agent asks you |
+| **Author** * | The name that players see as the maker |
+| **Version** * | The version of your game. It starts at 1.0.0.0 |
+| **Game description** | Everything else about your game. **Enter** begins a new line, the box grows with the text and then scrolls |
+| **Game resources** | Files for the game, see below |
+| **Filename** * | The name of the game's folder and program. **From title** makes one, so "My Great Game!" becomes `MyGreatGame`. You can change it |
+| **Location** * | The folder that the game's folder goes into. **Choose** opens a window for it |
+
+Fields with * have to be filled in.
+
+**Files for the game.** Drop them on the window, or click the box and choose one. For each file, say what it is for: an example of the art style, a file to use in the game, music or a sound, or something else. A note says more, such as "the calm colors". The files are copied into a folder `resources` in the game's folder, and the prompt lists them. No file is written over.
+
+- AI agents match an art style only roughly, and most cannot listen to music.
+- A game takes PNG pictures, WAV sounds and `.song` files of the Soundtrack Editor. A JPG is fine as an example, but MP3 and OGG do not play.
+- Only add files that you are allowed to use.
+
+**Copy game generation prompt** first makes the game, if its folder has none yet. That takes about a minute, as with **Make the game**, and the game gets your title, subtitle, author and version. Then the prompt is on the clipboard, and **Open the game's folder** shows you where to start the agent. A game that was made another time is not changed: the prompt tells the agent what to set in it. The title screen's letters are only the common English ones, so a title with other letters is also left to the agent.
 
 ## When something goes wrong
 
@@ -80,9 +102,9 @@ An AI agent is a program that can change files and run commands on your computer
 
 ## On a Mac
 
-Double-click **SHVLCHCK.command** in the engine's folder. It does what SHVLCHCK.cmd does on Windows, in a Terminal window. Leave that window open while you use the shelf, because closing it closes the shelf.
+Open the engine's folder, then `start` and `MacOS`, and double-click **Shelf.command**. It does what Shelf.cmd does on Windows, in a Terminal window. Leave that window open while you use the shelf, because closing it closes the shelf.
 
-You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**. The shelf was started on a real Mac on 2026-12-28.
+You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**. The shelf was started on a real Mac on 2026-12-28, before its file moved to `start/MacOS`.
 
 ***
 

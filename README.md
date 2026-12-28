@@ -4,13 +4,15 @@
   <br>
   <br>
 
-[![Release 26.12.8.6](https://img.shields.io/badge/Release-26.12.8.6-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 26.12.8.7](https://img.shields.io/badge/Release-26.12.8.7-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
 </div>
 
 SHVLCHCK_ENGN is a free, open-source engine for making 2D and 3D games.
+
+**To start without typing a command,** double-click `start/Windows/Shelf.cmd` in the engine's folder, or `start/MacOS/Shelf.command` on a Mac.
 
 There are three ways to create a new game:
 
@@ -20,7 +22,7 @@ The shelf is a small program with cartridges. It makes a new game for you and ch
 
 1. Get the engine: choose **Code** and then **Download ZIP** above, and unpack it.
 2. Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), if you do not have it.
-3. Double-click **SHVLCHCK.cmd** in the engine's folder. On a Mac, double-click **SHVLCHCK.command**.
+3. Open the engine's folder, then `start` and `Windows`, and double-click **Shelf.cmd**. On a Mac, open `start` and `MacOS`, and double-click **Shelf.command**.
 4. Choose the **Starter** cartridge.
 
 The [manual of the shelf](editors/Shelf/docs/manual.md) has pictures and the details. You need a 64-bit Windows computer with Direct3D 12 graphics, and an internet connection the first time.
@@ -48,7 +50,7 @@ cd SHVLCHCK_ENGN
 dotnet run --project tools/Shvlchck.Cli -- setup
 ```
 
-**2. Make your game.** `StarCatch` is its name and `C:/Games/Star Catch` is its folder. Change both if you like. The name starts with a capital letter, has only letters and digits, and does not end in `Game`. The folder must be new or empty, and outside the engine's folder.
+**2. Make your game.** `StarCatch` is its name and `C:/Games/Star Catch` is its folder. Change both if you like. The name starts with a capital letter and has only letters and digits. The folder must be new or empty, and outside the engine's folder.
 
 ```powershell
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"

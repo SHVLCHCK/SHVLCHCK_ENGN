@@ -5,6 +5,34 @@ using System.Text.RegularExpressions;
 
 namespace Shvlchck.Editors.Shelf;
 
+/// <summary>What goes into the blanks of the prompt. Texts that the player left empty leave their lines out.</summary>
+internal sealed record PromptValues
+{
+    public required string Title { get; init; }
+
+    public string Subtitle { get; init; } = "";
+
+    /// <summary>Gets a sentence or two about the game.</summary>
+    public string Summary { get; init; } = "";
+
+    /// <summary>Gets more about the game, in as many lines as it needs.</summary>
+    public string Description { get; init; } = "";
+
+    /// <summary>Gets a line about each file in the game's folder "resources".</summary>
+    public IReadOnlyList<string> Resources { get; init; } = [];
+
+    public required string Author { get; init; }
+
+    public required string Version { get; init; }
+
+    /// <summary>Gets the name of the game's folder and program.</summary>
+    public required string Name { get; init; }
+
+    public required string EngineFolder { get; init; }
+
+    public required string GameFolder { get; init; }
+}
+
 /// <summary>
 /// The steps and the prompt of docs/man/New-Game-Prompt.md. They are read from the document while the program runs, and written nowhere
 /// else, so the two cannot drift apart.
@@ -16,8 +44,15 @@ internal sealed partial class AgentGuide
 
     public const string PromptHeading = "## The prompt";
 
-    /// <summary>How the line of the prompt begins that has more about the game, and that is left out when there is nothing more.</summary>
-    private const string DetailsStart = "DETAILS:";
+    private const string DescriptionStart = "DESCRIPTION:";
+    private const string ResourcesStart = "RESOURCES:";
+
+    /// <summary>What stands for the game when the player said nothing about it.</summary>
+    internal const string NotDescribed =
+        "Not described yet. Ask me what happens in it, how it is won or lost and how it is steered, and wait for my answer before you "
+            + "write code.";
+
+    internal const string SeeDescription = "See the description below.";
 
     public const string RelativePath = "docs/man/New-Game-Prompt.md";
 
@@ -48,29 +83,32 @@ internal sealed partial class AgentGuide
     }
 
     /// <summary>Puts what is known into the blanks of the prompt.</summary>
-    /// <param name="idea">What the game is.</param>
-    /// <param name="maker">Who made it.</param>
-    /// <param name="name">The name of the game.</param>
-    /// <param name="engineFolder">The folder of the engine.</param>
-    /// <param name="gameFolder">The folder of the game.</param>
-    /// <param name="details">More about the game, in as many lines as it needs, or an empty text.</param>
-    /// <exception cref="ArgumentException">One of them is empty, apart from the details.</exception>
-    public string Fill(string idea, string maker, string name, string engineFolder, string gameFolder, string details = "")
+    /// <exception cref="ArgumentException">A value that every game has is empty.</exception>
+    public string Fill(PromptValues values)
     {
-        ArgumentNullException.ThrowIfNull(details);
-        ArgumentException.ThrowIfNullOrWhiteSpace(idea);
-        ArgumentException.ThrowIfNullOrWhiteSpace(maker);
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(engineFolder);
-        ArgumentException.ThrowIfNullOrWhiteSpace(gameFolder);
+        ArgumentNullException.ThrowIfNull(values);
+        ArgumentException.ThrowIfNullOrWhiteSpace(values.Title);
+        ArgumentException.ThrowIfNullOrWhiteSpace(values.Author);
+        ArgumentException.ThrowIfNullOrWhiteSpace(values.Version);
+        ArgumentException.ThrowIfNullOrWhiteSpace(values.Name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(values.EngineFolder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(values.GameFolder);
 
-        Dictionary<string, string> lines = new(StringComparer.Ordinal)
+        Dictionary<string, string> texts = new(StringComparer.Ordinal)
         {
-            ["THE GAME:"] = idea.Trim(),
-            ["Name:"] = name.Trim(),
-            ["Made by:"] = maker.Trim(),
-            ["Folder of the engine:"] = engineFolder,
-            ["Folder for the game:"] = gameFolder,
+            ["THE GAME:"] = FindSummary(values),
+            ["Title:"] = values.Title.Trim(),
+            ["Subtitle:"] = values.Subtitle.Trim(),
+            ["Made by:"] = values.Author.Trim(),
+            ["Version:"] = values.Version.Trim(),
+            ["Name:"] = values.Name.Trim(),
+            ["Folder of the engine:"] = values.EngineFolder,
+            ["Folder for the game:"] = values.GameFolder,
+        };
+        Dictionary<string, string> blocks = new(StringComparer.Ordinal)
+        {
+            [DescriptionStart] = values.Description.ReplaceLineEndings("\n").Trim(),
+            [ResourcesStart] = string.Join('\n', values.Resources),
         };
 
         StringBuilder filled = new();
@@ -79,36 +117,51 @@ internal sealed partial class AgentGuide
         foreach (string line in Prompt.Split('\n'))
         {
             // The empty line after a part that is left out goes with it.
-            if (isLeftOut && line.Length == 0)
-            {
-                isLeftOut = false;
-                continue;
-            }
-
+            bool isGapOfLeftOut = isLeftOut && line.Length == 0;
             isLeftOut = false;
 
-            if (line.StartsWith(DetailsStart, StringComparison.Ordinal))
+            if (isGapOfLeftOut)
             {
-                if (details.Trim().Length == 0)
-                {
-                    isLeftOut = true;
-                }
-                else
-                {
-                    filled.Append(DetailsStart).Append('\n').Append(details.ReplaceLineEndings("\n").Trim()).Append('\n');
-                }
-
                 continue;
             }
 
-            string? start = lines.Keys.FirstOrDefault(key => line.StartsWith(key, StringComparison.Ordinal));
-            string result = start is not null
-                ? $"{start} {lines[start]}"
-                : line.Replace("<GameName>", name.Trim()).Replace("<folder for the game>", gameFolder);
-            filled.Append(result).Append('\n');
+            string? result = FillLine(line, texts, blocks, values);
+            isLeftOut = result is null;
+
+            if (result is not null)
+            {
+                filled.Append(result).Append('\n');
+            }
         }
 
         return filled.ToString().TrimEnd('\n');
+    }
+
+    private static string FindSummary(PromptValues values)
+    {
+        if (values.Summary.Trim().Length > 0)
+        {
+            return values.Summary.Trim();
+        }
+
+        return values.Description.Trim().Length > 0 ? SeeDescription : NotDescribed;
+    }
+
+    /// <returns>The line with its blank filled in, or null when it is left out because there is nothing for it.</returns>
+    private static string? FillLine(
+        string line, Dictionary<string, string> texts, Dictionary<string, string> blocks, PromptValues values)
+    {
+        if (blocks.Keys.FirstOrDefault(key => line.StartsWith(key, StringComparison.Ordinal)) is string block)
+        {
+            return blocks[block].Length == 0 ? null : $"{block}\n{blocks[block]}";
+        }
+
+        if (texts.Keys.FirstOrDefault(key => line.StartsWith(key, StringComparison.Ordinal)) is string start)
+        {
+            return texts[start].Length == 0 ? null : $"{start} {texts[start]}";
+        }
+
+        return line.Replace("<GameName>", values.Name.Trim()).Replace("<folder for the game>", values.GameFolder);
     }
 
     private static List<string> ReadSteps(string[] lines)

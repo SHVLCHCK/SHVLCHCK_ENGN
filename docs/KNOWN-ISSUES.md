@@ -46,8 +46,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## The shelf
 
-- [The shelf](../editors/Shelf/docs/manual.md) is new and has not been tried by a person yet.
-- It is for the source of the engine, and has no download. On a Mac it was started on 2026-12-28, and nobody has made a game with it there yet.
+- [The shelf](../editors/Shelf/docs/manual.md) is new. Its form for a game for an AI agent, and the files in `start`, have not been tried by a person yet.
+- It is for the source of the engine, and has no download. On a Mac it was started on 2026-12-28, before its file moved into `start/MacOS`, and nobody has made a game with it there yet.
+- The form changes only a game that it has just made. For an older game, the prompt tells the AI agent what to set.
+- The title screen can show only the common English letters, so a title or subtitle with others is left to the AI agent.
 - It can only play the game that it made last.
 
 ## Making and testing games

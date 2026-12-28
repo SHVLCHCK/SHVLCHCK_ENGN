@@ -74,6 +74,7 @@ public sealed partial class ToolScreen : IDisposable
 
     private int disabledDepth;
     private float? nextWidth;
+    private float nextRoomRight;
     private Touch last;
 
     /// <summary>Creates a screen without controls.</summary>
@@ -107,6 +108,12 @@ public sealed partial class ToolScreen : IDisposable
             field = value;
         }
     } = 1f;
+
+    /// <summary>
+    /// Gets or sets whether the names beside fields and other controls stand against their control, as in a form, and not at the left
+    /// side of the line. It counts for the controls that are described after it.
+    /// </summary>
+    public bool AlignsNamesRight { get; set; }
 
     /// <summary>Gets how many pixels one unit is.</summary>
     public float Scale => look?.Scale ?? Zoom;
@@ -165,6 +172,7 @@ public sealed partial class ToolScreen : IDisposable
         controls.Clear();
         usedIds.Clear();
         nextWidth = null;
+        nextRoomRight = 0f;
         last = default;
         painter.Begin(Look, screenArea);
         layer = 0;

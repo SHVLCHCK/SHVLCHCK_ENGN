@@ -144,6 +144,17 @@ public sealed partial class ToolScreen
         nextWidth = Look.ToPixels(width);
     }
 
+    /// <summary>
+    /// Leaves room at the right of the next control that has its name beside it, such as for a button that <see cref="SameLine"/> then
+    /// puts there. The name stays as wide as in the other lines, so that a form stays straight.
+    /// </summary>
+    /// <param name="width">How wide the control beside it is, in units. The space between the two comes on top.</param>
+    public void LeaveRoomRight(float width)
+    {
+        NumberCheck.ThrowIfNotAboveZero(width, nameof(width));
+        nextRoomRight = Look.ToPixels(width) + Look.Spacing;
+    }
+
     /// <summary>Gets how wide the next control can be, in units.</summary>
     /// <returns>The width.</returns>
     public float GetFreeWidth()

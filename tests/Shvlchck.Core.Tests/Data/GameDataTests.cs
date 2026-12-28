@@ -133,6 +133,7 @@ public sealed class GameDataTests : IDisposable
     [InlineData("Shovelchick", "Shovel/chick")]
     [InlineData("Shovelchick", "..")]
     [InlineData("0.1.0", "0.1")]
+    [InlineData("0.1.0", "1.0.0.0.0")]
     [InlineData("\"Test\"", "\" \"")]
     public void GameFilesRefuseUnusableText(string good, string bad)
     {
@@ -140,6 +141,17 @@ public sealed class GameDataTests : IDisposable
         using GameData data = Open(usePack: false);
 
         Assert.Equal("SHV3001", Assert.Throws<ShvlchckException>(data.ReadGameFile).Code);
+    }
+
+    [Theory]
+    [InlineData("0.1.0")]
+    [InlineData("1.0.0.0")]
+    public void AVersionHasThreeOrFourNumbers(string version)
+    {
+        WriteData("game.json", GoodGameFile.Replace("0.1.0", version));
+        using GameData data = Open(usePack: false);
+
+        Assert.Equal(version, data.ReadGameFile().Version);
     }
 
     [Fact]

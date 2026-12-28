@@ -66,4 +66,15 @@ public sealed class MacAppBundleTests : IDisposable
         Assert.Equal("1.2.3", values["CFBundleShortVersionString"]);
         Assert.Equal("14.0", values["LSMinimumSystemVersion"]);
     }
+
+    [Theory]
+    [InlineData("1.2.3")]
+    [InlineData("1.2.3.4")]
+    public void MacOSGetsTheFirstThreeNumbersOfTheVersion(string version)
+    {
+        string text = MacAppBundle.DescribeProgram(Game with { Version = version });
+
+        Assert.Contains("<key>CFBundleShortVersionString</key>\n    <string>1.2.3</string>", text.ReplaceLineEndings("\n"));
+        Assert.Contains("<key>CFBundleVersion</key>\n    <string>1.2.3</string>", text.ReplaceLineEndings("\n"));
+    }
 }

@@ -8,7 +8,7 @@
 
 </div>
 
-This manual is for people who make games with SHVLCHCK. If you would rather not type commands, start [the shelf](../../editors/Shelf/docs/manual.md) with `SHVLCHCK.cmd`. This manual starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI agent make a whole game, follow [this page](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
+This manual is for people who make games with SHVLCHCK. If you would rather not type commands, start [the shelf](../../editors/Shelf/docs/manual.md) with `start/Windows/Shelf.cmd`. This manual starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI agent make a whole game, follow [this page](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
 
 | CONTENTS |
 |---|
@@ -52,7 +52,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 A new game is a small one that already works: a title screen, a ball that you steer around a field until the time is up, a pause menu and a result screen. You change it into your own.
 
-**1. Make it.** The name starts with a capital letter, has only letters and digits, and does not end in `Game`:
+**1. Make it.** The name starts with a capital letter and has only letters and digits:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"

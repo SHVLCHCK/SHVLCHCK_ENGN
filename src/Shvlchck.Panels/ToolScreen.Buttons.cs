@@ -152,10 +152,29 @@ public sealed partial class ToolScreen
         uint id = FindId(name);
         ScreenArea area = Current.Place(
             width == 0f ? Current.GetRoom() : Look.ToPixels(width), height == 0f ? Current.Free.Height : Look.ToPixels(height));
+        return RunOwnControl(id, name, area);
+    }
+
+    private OwnControl RunOwnControl(uint id, string name, ScreenArea area)
+    {
         Touch touch = AddControl(id, name, ControlKind.Own, area);
         bool wasClicked = WasChosen(touch);
         PaintFocus(touch);
         return new OwnControl(area, touch.IsHovered, touch.IsHeld, touch.HasFocus, wasClicked, touch.WasDoubleClicked);
+    }
+
+    /// <summary>
+    /// The same as <see cref="AddOwnControl"/>, with its name beside it as for a field. The control itself takes the rest of the line.
+    /// </summary>
+    /// <param name="name">Its name, which is shown.</param>
+    /// <param name="height">Its height in units.</param>
+    /// <returns>Where it is, without its name, and what the player does with it.</returns>
+    public OwnControl AddNamedOwnControl(string name, float height)
+    {
+        NumberCheck.ThrowIfNotAboveZero(height, nameof(height));
+        uint id = FindId(name);
+        ScreenArea area = PlaceWithName(name, Look.ToPixels(height));
+        return RunOwnControl(id, name, area);
     }
 
     /// <summary>Draws a box as a part of the controls. What is outside the current area is cut off.</summary>
@@ -271,7 +290,12 @@ public sealed partial class ToolScreen
     {
         ScreenArea clip = painter.Clip;
         painter.Clip = clip.Intersect(area);
-        float left = alignment == TextAlignment.Center ? area.Center.X : area.Left;
+        float left = alignment switch
+        {
+            TextAlignment.Center => area.Center.X,
+            TextAlignment.Right => area.Right,
+            _ => area.Left,
+        };
         painter.AddText(
             text, new Vector2(left, MathF.Floor(area.Center.Y - (Look.TextHeight / 2f))), color, lettering, alignment);
         painter.Clip = clip;

@@ -381,7 +381,7 @@ The look is compared with saved pictures at 100, 150 and 200 percent. When you c
 
 ## Change the shelf
 
-The shelf in `editors/Shelf` is started with `SHVLCHCK.cmd` on Windows and `SHVLCHCK.command` on a Mac, or with `dotnet run --project editors/Shelf/src`. Its tests are in `tests/Shvlchck.Shelf.Tests`, and one of them makes a real game, so they take about a minute. It reads [New-Game-Prompt.md](../man/New-Game-Prompt.md) while it runs: keep the headings "From nothing to a game" and "The prompt", and write each step on one line.
+The shelf in `editors/Shelf` is started with `start/Windows/Shelf.cmd` on Windows and `start/MacOS/Shelf.command` on a Mac (the folder `start` has one such file for each program, see [its README](../../start/README.md)), or with `dotnet run --project editors/Shelf/src`. Its tests are in `tests/Shvlchck.Shelf.Tests`, and one of them makes a real game, so they take about a minute. It reads [New-Game-Prompt.md](../man/New-Game-Prompt.md) while it runs: keep the headings "From nothing to a game" and "The prompt", and write each step on one line.
 
 ## Change scenes and large figures
 

@@ -77,26 +77,37 @@ public sealed partial class ToolScreen
     /// <summary>Writes the name of a control, and gives the place for the control itself.</summary>
     private ScreenArea PlaceWithName(string name)
     {
+        return PlaceWithName(name, Look.ControlHeight);
+    }
+
+    /// <summary>The same for a control that is higher than one line. The name stands beside its first line.</summary>
+    private ScreenArea PlaceWithName(string name, float height)
+    {
         string shown = FindShownName(name);
         float width = TakeWidth();
+        float roomRight = nextRoomRight;
+        nextRoomRight = 0f;
+        float lineWidth = Math.Max(0f, width - roomRight);
 
         if (shown.Length == 0)
         {
-            return Current.Place(width, Look.ControlHeight);
+            return Current.Place(lineWidth, height);
         }
 
         if (width < LeastWidthForNames * Look.Scale)
         {
             int nameHeight = Look.TextHeight;
-            ScreenArea both = Current.Place(width, nameHeight + Look.ControlHeight);
+            ScreenArea both = Current.Place(lineWidth, nameHeight + height);
             AddTextInside(shown, both with { Height = nameHeight }, Style.Colors.Text);
-            return both with { Top = both.Top + nameHeight, Height = Look.ControlHeight };
+            return both with { Top = both.Top + nameHeight, Height = height };
         }
 
-        ScreenArea line = Current.Place(width, Look.ControlHeight);
+        ScreenArea line = Current.Place(lineWidth, height);
         float nameWidth = MathF.Round(width * Look.NamePart);
-        AddTextInside(shown, line with { Width = Math.Max(0f, nameWidth - Look.Spacing) }, Style.Colors.Text);
-        return line with { Left = line.Left + nameWidth, Width = width - nameWidth };
+        ScreenArea nameArea = line with { Width = Math.Max(0f, nameWidth - Look.Spacing), Height = Math.Min(height, Look.ControlHeight) };
+        AddTextInside(
+            shown, nameArea, Style.Colors.Text, alignment: AlignsNamesRight ? TextAlignment.Right : TextAlignment.Left);
+        return line with { Left = line.Left + nameWidth, Width = Math.Max(0f, lineWidth - nameWidth) };
     }
 
     /// <summary>Says whether the field with the keyboard uses a shortcut itself.</summary>

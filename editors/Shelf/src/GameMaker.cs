@@ -1,6 +1,7 @@
 // 261228_code
 // 261228_documentation
 using System.ComponentModel;
+using System.Text.Json;
 using Shvlchck.Cli.New;
 
 namespace Shvlchck.Editors.Shelf;
@@ -29,6 +30,9 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
     private static readonly char[] ForbiddenCharacters = ['<', '>', ':', '"', '|', '?', '*'];
 
     private IRunningProgram? current;
+
+    /// <summary>What happens to a game after it was made and before it is played.</summary>
+    private Action<string>? whenMade;
 
     /// <summary>Gets an example of a whole path on this computer.</summary>
     public static string ExampleFolder => FindExampleFolder(OperatingSystem.IsWindows());
@@ -121,8 +125,13 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
     }
 
     /// <summary>Starts making the game. Call <see cref="Step"/> in every step until it is no longer busy.</summary>
+    /// <param name="name">The name of the game.</param>
+    /// <param name="parentFolder">The folder in which the game's own folder goes.</param>
+    /// <param name="prepare">
+    /// What changes the new game's files, given its folder. It runs before the game is played, so that the check sees what it did.
+    /// </param>
     /// <returns>False when something keeps it from being made.</returns>
-    public bool Make(string name, string parentFolder)
+    public bool Make(string name, string parentFolder, Action<string>? prepare = null)
     {
         if (IsBusy || FindProblem(name, parentFolder) is not null)
         {
@@ -131,6 +140,7 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
 
         GameFolder = FindGameFolder(name, parentFolder);
         Details = "";
+        whenMade = prepare;
         State = MakingState.Making;
         string tool = Path.Combine(engineFolder, "tools", "Shvlchck.Cli");
         Run(["run", "--project", tool, "--", "new", name, GameFolder!], engineFolder);
@@ -155,11 +165,30 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
         else if (State == MakingState.Making)
         {
             State = MakingState.Checking;
-            Run(["run", "--project", "engine", "--", "run", ".", "--steps", $"{CheckedSteps}"], GameFolder!);
+
+            if (Prepare())
+            {
+                Run(["run", "--project", "engine", "--", "run", ".", "--steps", $"{CheckedSteps}"], GameFolder!);
+            }
         }
         else
         {
             State = MakingState.Done;
+        }
+    }
+
+    private bool Prepare()
+    {
+        try
+        {
+            whenMade?.Invoke(GameFolder!);
+            return true;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            Details = exception.Message;
+            State = MakingState.CheckFailed;
+            return false;
         }
     }
 

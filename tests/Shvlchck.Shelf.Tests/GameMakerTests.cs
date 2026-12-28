@@ -26,7 +26,6 @@ public sealed class GameMakerTests : IDisposable
     [InlineData("star", "cannot be the name")]
     [InlineData("Star Catch", "cannot be the name")]
     [InlineData("Ärger", "cannot be the name")]
-    [InlineData("StarCatchGame", "Leave out 'Game'")]
     [InlineData("Sprite", "already the name of something")]
     public void ANameThatCannotBeUsedSaysWhy(string name, string reason)
     {

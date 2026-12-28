@@ -15,7 +15,7 @@ The library has 49 effects so far: fire, smoke, explosions and fireworks, hits t
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.4. It can change effects, but not yet [make new ones](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these.
+The download is version 26.12.8.4. It can change effects, but not yet [make new ones](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these: double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Starts the shelf of SHVLCHCK on a Mac, which needs the source of the engine. See editors/Shelf/docs/manual.md.
+# Starts SFXEDTR, the editor for special effects, on a Mac, from the source of the engine. See editors/SFXEDTR/docs/manual.md.
 # A double-click in the Finder opens this in the Terminal.
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/../.." || exit 1
 
 stop() {
     echo
@@ -22,13 +22,13 @@ fi
 
 if ! dotnet --list-sdks 2>/dev/null | grep -q '^11\.'; then
     stop "The .NET 11 SDK is missing. SHVLCHCK needs it to build programs." \
-        "Get the SDK for Arm64 macOS, not only the runtime, from this address, then double-click SHVLCHCK.command again:" \
+        "Get the SDK for Arm64 macOS, not only the runtime, from this address, then double-click SFXEDTR.command again:" \
         "" \
         "    https://dotnet.microsoft.com/download/dotnet/11.0"
 fi
 
 failed() {
-    stop "The shelf did not start, or it ended with an error. The lines above say why. Copy them and ask for help with them." \
+    stop "SFXEDTR did not start, or it ended with an error. The lines above say why. Copy them and ask for help with them." \
         "If SDL3 is the problem, check your internet connection and try again."
 }
 
@@ -37,8 +37,8 @@ if [ ! -f artifacts/native/sdl3/osx-arm64/installed.txt ]; then
     dotnet run --project tools/Shvlchck.Cli -- setup || failed
 fi
 
-echo "Starting the shelf. The first time takes about a minute."
-dotnet build editors/Shelf/src --nologo --verbosity quiet || failed
+echo "Starting SFXEDTR. The first time takes about a minute."
+dotnet build editors/SFXEDTR/src --nologo --verbosity quiet || failed
 
-echo "Leave this window open while you use the shelf. Closing it closes the shelf."
-dotnet run --no-build --project editors/Shelf/src || failed
+echo "Leave this window open while you use SFXEDTR. Closing it closes the editor."
+dotnet run --no-build --project editors/SFXEDTR/src || failed

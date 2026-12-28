@@ -73,6 +73,6 @@ public sealed class ShelfDataTests
         InvalidOperationException error =
             Assert.Throws<InvalidOperationException>(() => ShelfServices.FindEngineFolder(folder.FullPath));
 
-        Assert.Contains("SHVLCHCK.command", error.Message);
+        Assert.Contains("start/MacOS/Shelf.command", error.Message);
     }
 }

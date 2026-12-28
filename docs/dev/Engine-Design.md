@@ -4545,9 +4545,9 @@ A small program that shows cartridges and does what the chosen one stands for. c
 
 - **The pictures are like those of the games:** PNG, 346 pixels wide and 461 high, with a see-through edge around the cartridge. They are also used in the README files, so each exists only once.
 - **It lives in `editors/Shelf`,** next to what it starts. "Shelf" is a working name.
-- **It starts with a double-click** on `SHVLCHCK.cmd` in the engine's folder. No terminal is needed. It is not a download of its own, because it needs the engine's source to make games.
+- **It starts with a double-click** on `start/Windows/Shelf.cmd` in the engine's folder, or on a Mac `start/MacOS/Shelf.command`. No terminal is needed. It is not a download of its own, because it needs the engine's source to make games.
 - **It uses the `new` command,** so both always make the same game. The questions stay few. "2D or 3D?" makes sense only when there is more than one Starter.
-- **How to make a game with an AI agent** is a page in it. The steps and the prompt come from [New-Game-Prompt.md](../man/New-Game-Prompt.md) and are written nowhere else, so the two cannot drift apart. The page fills in the name and the folders and copies the prompt.
+- **How to make a game with an AI agent** is a page in it. The steps and the prompt come from [New-Game-Prompt.md](../man/New-Game-Prompt.md) and are written nowhere else, so the two cannot drift apart. The page has a form for the game, fills in the prompt from it and copies it.
 - **That document gets better first.** Today it is right and complete about folders, the prompt and the limits. But it is written for somebody who already uses such a program. It does not say what an AI agent is, which programs there are, how to go on after the first version, or what to do when the agent is stuck.
 
 ### What SFXEDTR is
@@ -5336,6 +5336,19 @@ Step 83 made it possible to build an effect from nothing on 2026-12-28, as versi
 - **A new kind of part** needs a line in `PartKind`, which says what its most important numbers are, and at least one file in `data/parts`. Tests fail without them.
 - **Swings and beams of steps 84 and 85** can use the second point: `EffectStage.HasSecondPoint` says when it is shown, which is only for a path so far.
 - **`look` of step 84** needs something to change in the view, which the place of an effect does not have yet.
+
+### What version 26.12.8.7 settled
+
+csb asked for a new form on the page about AI agents on 2026-12-28, and for the start files to move into one folder.
+
+- **The form** has a title, subtitle, summary, author, version, description, files, a filename and a location. Title, author, version, filename and location are required. The prompt leaves out the lines of what is empty.
+- **The shelf makes the game** when the prompt is copied and the folder has no game yet, so that nobody has to know the `new` command. It writes the title, subtitle, author and version into the game. A game that was made another time is not changed, and the prompt tells the AI agent what to set.
+- **Files** are copied into `resources` in the game's folder, each with what it is for and a note. A folder with only `resources` or `.git` still counts as empty.
+- **The filename** is made from the title: "My Great Game!" becomes `MyGreatGame`. So a name may now end in "Game", and its class is then `MyGreatGameGame`.
+- **A version** in `game.json` may have four numbers, such as 1.0.0.0. A Mac app takes the first three.
+- **`start`** holds the files to double-click, in `Windows` and `MacOS`, for the shelf and SFXEDTR. They replace `SHVLCHCK.cmd` and `SHVLCHCK.command`.
+
+Nobody has used the new files or the form on a Mac.
 
 ### After SFXEDTR
 

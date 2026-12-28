@@ -5,11 +5,12 @@ using System.Text.RegularExpressions;
 namespace Shvlchck.Cli.New;
 
 /// <summary>The name of a new game, in each of the ways it is written.</summary>
+/// <remarks>
+/// The game's class is the name with Game after it, such as StarCatchGame. A name can end in Game too, such as MyGreatGame, whose class
+/// is then MyGreatGameGame.
+/// </remarks>
 internal sealed partial class GameName
 {
-    /// <summary>The class of the game StarCatch is StarCatchGame.</summary>
-    private const string ClassEnding = "Game";
-
     /// <summary>A game's namespace ends with its name, which would hide the thing with the same name from the game's code.</summary>
     private static readonly string[] TakenNames =
     [
@@ -26,13 +27,6 @@ internal sealed partial class GameName
             throw new NewGameException(
                 $"'{name}' cannot be the name of a game. Start with an uppercase letter, and use only the letters A to Z and "
                     + "digits, such as StarCatch. The title that players see can be changed later.");
-        }
-
-        if (name.Length > ClassEnding.Length && name.EndsWith(ClassEnding, StringComparison.Ordinal))
-        {
-            throw new NewGameException(
-                $"Leave out '{ClassEnding}' at the end of '{name}', because the engine adds it to the name of the game's class: "
-                    + $"{name[..^ClassEnding.Length]}.");
         }
 
         if (TakenNames.Contains(name))

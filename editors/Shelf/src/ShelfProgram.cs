@@ -16,11 +16,10 @@ internal enum ShelfPage
 }
 
 /// <summary>A shelf of cartridges. A click on one starts an editor or makes a new game.</summary>
-internal sealed class ShelfProgram : Game
+internal sealed partial class ShelfProgram : Game
 {
     private const string CartridgesFolder = "cartridges";
     private const float FormWidth = 700f;
-    private const float StepsWidth = 620f;
 
     private readonly ShelfServices services;
     private readonly PanelStyle style;
@@ -32,17 +31,10 @@ internal sealed class ShelfProgram : Game
     private GameWindow? window;
     private CartridgePage? cartridgePage;
     private ProgramLauncher? player;
-    private AgentGuide? guide;
-    private string guideProblem = "";
-    private IReadOnlyList<string> stepTexts = [];
-    private string idea = "";
-    private string gameDetails = "";
-    private string makerName = "";
     private string gameName = "";
     private string parentFolder;
     private string problem = "";
     private string pathLine = "";
-    private string agentMessage = "";
 
     /// <summary>The folder of the game that the player started last with "Play it".</summary>
     private string playedFolder = "";
@@ -81,6 +73,8 @@ internal sealed class ShelfProgram : Game
 
     public string Problem => problem;
 
+    public string Missing => FindMissing();
+
     public string AgentMessage => agentMessage;
 
     public string GameName => gameName;
@@ -102,9 +96,10 @@ internal sealed class ShelfProgram : Game
         stepNumber = time.StepNumber;
         stepsPerSecond = time.StepsPerSecond;
         StepMaker();
+        StepPrompt();
         player?.Step();
         Cartridges.Step();
-        TakeChosenFolder(input);
+        TakeFiles(input);
         Screen.Begin(time, input);
         ShowPage();
 
@@ -284,7 +279,7 @@ internal sealed class ShelfProgram : Game
 
         if (Screen.Button("Choose a folder"))
         {
-            window!.AskForFile(folderQuestion with { StartPath = Directory.Exists(parentFolder) ? parentFolder : null });
+            AskForParentFolder();
         }
 
         if (isChanged)
@@ -410,138 +405,38 @@ internal sealed class ShelfProgram : Game
         agentMessage = services.Open(path) ? "" : $"It could not be opened. It is here: {path}";
     }
 
-    private void OpenAgentPage()
+    private void AskForParentFolder()
     {
-        Page = ShelfPage.Agent;
-        agentMessage = "";
-
-        // Read again every time, so that what the document says now is what the page shows.
-        try
-        {
-            guide = AgentGuide.Read(File.ReadAllText(Path.Combine(services.EngineFolder, AgentGuide.RelativePath)));
-            stepTexts = [.. guide.Steps.Select((step, index) => $"{index + 1}. {step}")];
-            guideProblem = "";
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
-        {
-            guide = null;
-            stepTexts = [];
-            guideProblem = $"The page cannot be shown. {exception.Message}";
-        }
+        window!.AskForFile(folderQuestion with { StartPath = Directory.Exists(parentFolder) ? parentFolder : null });
     }
 
-    private void ShowAgent()
-    {
-        Screen.BeginArea("steps", AreaSide.Left, StepsWidth);
-        Screen.Heading("Make it with an AI agent");
-
-        if (Screen.Button("Back to the shelf"))
-        {
-            Page = ShelfPage.Cartridges;
-        }
-
-        if (guideProblem.Length > 0)
-        {
-            Screen.Text(guideProblem);
-        }
-
-        foreach (string step in stepTexts)
-        {
-            Screen.Text(step);
-        }
-
-        if (Screen.Button("Open the whole page"))
-        {
-            OpenPath(Path.Combine(services.EngineFolder, AgentGuide.RelativePath));
-        }
-
-        Screen.EndArea();
-        Screen.BeginArea("prompt", AreaSide.Rest);
-        ShowPromptForm();
-        Screen.EndArea();
-    }
-
-    private void ShowPromptForm()
-    {
-        Screen.Heading("Your game");
-        bool isChanged = Screen.TextField("The idea", ref idea, "Catch falling stars with a basket", mostCharacters: 600);
-        Screen.Hint("What the player does, how you win or lose, how it looks, and the keys. A few sentences are enough.");
-        isChanged |= Screen.TextArea(
-            "The details, if you like", ref gameDetails, "Such as what happens in a round, how it gets harder and which keys it uses.");
-        Screen.Hint("As much as you like, in as many lines as you like. Pasted text works too.");
-        isChanged |= Screen.TextField("Made by", ref makerName, "Your name", mostCharacters: 60);
-        Screen.Hint("The name that players see as the maker.");
-
-        if (isChanged)
-        {
-            agentMessage = "";
-        }
-
-        ShowNameAndFolder();
-
-        if (pathLine.Length > 0)
-        {
-            Screen.Text(pathLine);
-        }
-
-        string missing = FindMissing();
-        Screen.BeginDisabled(missing.Length > 0);
-
-        if (Screen.Button("Copy the prompt"))
-        {
-            CopyPrompt();
-        }
-
-        Screen.EndDisabled();
-
-        if (missing.Length > 0)
-        {
-            Screen.Note(missing);
-        }
-
-        if (agentMessage.Length > 0)
-        {
-            Screen.Note(agentMessage);
-        }
-    }
-
-    /// <summary>What still has to be filled in before the prompt can be copied, or an empty text.</summary>
-    private string FindMissing()
-    {
-        if (guide is null)
-        {
-            return guideProblem;
-        }
-
-        if (idea.Trim().Length == 0)
-        {
-            return "Write your idea first.";
-        }
-
-        if (makerName.Trim().Length == 0)
-        {
-            return "Write who made it.";
-        }
-
-        // A folder that already has this game is fine here, although a new game could not be made in it.
-        return isExistingGame ? "" : problem;
-    }
-
-    private void CopyPrompt()
-    {
-        string prompt = guide!.Fill(idea, makerName, gameName, services.EngineFolder, GameFolder, gameDetails);
-        window!.CopyText(prompt);
-        agentMessage = "Copied. Paste it into your AI agent, in the game's folder.";
-    }
-
-    private void TakeChosenFolder(InputState input)
+    /// <summary>Takes the folder or the file that the player chose, and the files that were dropped on the window.</summary>
+    private void TakeFiles(InputState input)
     {
         foreach (FileAnswer answer in input.FileAnswers)
         {
-            if (answer.Path is not null)
+            if (answer.Path is null)
+            {
+                continue;
+            }
+
+            if (answer.Question == resourceQuestion.Name)
+            {
+                AddResource(answer.Path);
+            }
+            else
             {
                 parentFolder = answer.Path;
                 UpdateForm();
+            }
+        }
+
+        // Elsewhere nobody would see that a file was taken.
+        if (Page == ShelfPage.Agent && !isPromptWaiting)
+        {
+            foreach (DroppedFile file in input.DroppedFiles)
+            {
+                AddResource(file.Path);
             }
         }
     }

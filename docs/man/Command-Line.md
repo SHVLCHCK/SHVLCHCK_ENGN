@@ -10,7 +10,7 @@
 
 SHVLCHCK comes with one tool that you type commands into. It sets up the repository, makes new games, checks and tries them, and packages them for players. This page lists every command with an example.
 
-Not keen on typing? [The shelf](../../editors/Shelf/docs/manual.md), started with `SHVLCHCK.cmd` or on a Mac `SHVLCHCK.command`, makes new games with the same `new` command and starts the editors.
+Not keen on typing? [The shelf](../../editors/Shelf/docs/manual.md), started with `start/Windows/Shelf.cmd` or on a Mac `start/MacOS/Shelf.command`, makes new games with the same `new` command and starts the editors.
 
 | CONTENTS |
 |---|
@@ -81,7 +81,7 @@ dotnet run --project tools/Shvlchck.Cli -- setup
 
 Makes a small game and a test project for it. The game has a title screen, a ball that the player steers until the time is up, a pause menu and a result screen. Change it into your own game. [Your first game](README.md#your-first-game) walks through this.
 
-With a folder after the name, the game gets that folder for itself, anywhere on the computer. This is the way for most games. The folder must be new or empty, and outside the engine's folder:
+With a folder after the name, the game gets that folder for itself, anywhere on the computer. This is the way for most games. The folder must be new or empty, and outside the engine's folder. A folder that only has `.git` or a folder `resources`, with the files collected for the game, counts as empty:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch "C:/Games/Star Catch"
@@ -95,7 +95,7 @@ Without a folder, the game becomes a part of the engine's repository, in `games/
 dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 ```
 
-The name starts with a capital letter, has only the letters A to Z and digits, and does not end in `Game`. A name that C# or the engine already uses, such as `Camera`, is refused.
+The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as `Camera`, is refused.
 
 ## check
 

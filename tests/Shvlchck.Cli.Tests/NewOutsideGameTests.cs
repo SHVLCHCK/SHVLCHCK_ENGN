@@ -203,6 +203,18 @@ public sealed partial class NewOutsideGameTests : IDisposable
     }
 
     [Fact]
+    public void AFolderWithOnlyTheFilesForTheGameIsEmptyEnough()
+    {
+        string picture = Path.Combine(GameFolder, "resources", "hero.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(picture)!);
+        File.WriteAllText(picture, "mine");
+
+        Assert.Equal(ExitCode.Success, Create());
+
+        Assert.Equal("mine", File.ReadAllText(picture));
+    }
+
+    [Fact]
     public void AFileIsNotAFolder()
     {
         Directory.CreateDirectory(folder.PathTo("my games"));

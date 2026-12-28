@@ -12,7 +12,7 @@ public sealed partial class ToolScreen
     /// <summary>How many lines one notch of the mouse wheel scrolls in a text.</summary>
     private const float WheelLines = 3f;
 
-    /// <summary>Shows a field for text of several lines, with its name above it.</summary>
+    /// <summary>Shows a field for text of several lines, with its name above it or beside it.</summary>
     /// <remarks>
     /// Long lines break between words, and the text scrolls with the cursor and the mouse wheel. Enter begins a new line, Tab goes on to
     /// the next control, and Escape brings back the text from before. The value changes with every letter, and its lines end with
@@ -23,18 +23,39 @@ public sealed partial class ToolScreen
     /// <param name="example">What an empty field shows in a pale color.</param>
     /// <param name="lines">How many lines can be seen at once.</param>
     /// <param name="mostCharacters">The most characters that fit.</param>
+    /// <param name="mostLines">
+    /// Up to how many lines the field grows with its text, after which it scrolls. 0 keeps it at <paramref name="lines"/>.
+    /// </param>
+    /// <param name="isNameBeside">Whether the name is beside the field, as for a field of one line.</param>
     /// <returns>True when the player changed the text in this step.</returns>
-    public bool TextArea(string name, ref string text, string example = "", int lines = 6, int mostCharacters = 4000)
+    public bool TextArea(
+        string name,
+        ref string text,
+        string example = "",
+        int lines = 6,
+        int mostCharacters = 4000,
+        int mostLines = 0,
+        bool isNameBeside = false)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(example);
         ArgumentOutOfRangeException.ThrowIfLessThan(lines, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(mostCharacters, 1);
+
+        if (mostLines != 0)
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(mostLines, lines);
+        }
+
         uint id = FindId(name);
-        ScreenArea area = PlaceTextArea(name, lines);
-        Touch touch = AddControl(id, name, ControlKind.Field, area);
         FieldState state = FindField(id);
         state.Lines ??= new TextLines();
+
+        // The lines of the step before say how high it is now.
+        int shownLines = mostLines == 0 ? lines : Math.Clamp(state.Lines.Count, lines, mostLines);
+        float height = (shownLines * Look.TextHeight) + Look.Padding;
+        ScreenArea area = isNameBeside ? PlaceWithName(name, height) : PlaceTextArea(name, height);
+        Touch touch = AddControl(id, name, ControlKind.Field, area);
         ScreenArea inner = area.Shrink(Look.Padding / 2f);
         bool wasChanged = false;
         bool hasMovedCursor = false;
@@ -64,12 +85,12 @@ public sealed partial class ToolScreen
         return wasChanged;
     }
 
-    private ScreenArea PlaceTextArea(string name, int lines)
+    private ScreenArea PlaceTextArea(string name, float height)
     {
         string shown = FindShownName(name);
         float width = TakeWidth();
+        nextRoomRight = 0f;
         int nameHeight = shown.Length == 0 ? 0 : Look.TextHeight;
-        int height = (lines * Look.TextHeight) + Look.Padding;
         ScreenArea both = Current.Place(width, nameHeight + height);
 
         if (nameHeight > 0)

@@ -5,30 +5,39 @@ using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Shelf.Tests;
 
-/// <summary>The files that start the shelf with a double-click. Neither can be run by a test on the other system.</summary>
+/// <summary>
+/// The files in the folder start, which start the shelf and SFXEDTR with a double-click. A Mac file cannot be run by a test on Windows.
+/// </summary>
 public sealed class StartFileTests
 {
     private static readonly string Repository = SavedSchema.FindRepository();
 
-    [Fact]
-    public void TheMacFileCanBeRunByAMac()
+    [Theory]
+    [InlineData("Shelf")]
+    [InlineData("SFXEDTR")]
+    public void AMacFileCanBeRunByAMac(string name)
     {
-        string text = File.ReadAllText(Path.Combine(Repository, "SHVLCHCK.command"));
+        string text = Read($"start/MacOS/{name}.command");
 
         Assert.StartsWith("#!/bin/bash\n", text);
         Assert.DoesNotContain('\r', text);
+        Assert.Contains("cd \"$(dirname \"$0\")/../..\"", text);
     }
 
     [Theory]
-    [InlineData("SHVLCHCK.cmd", @"editors\Shelf\src", @"tools\Shvlchck.Cli -- setup")]
-    [InlineData("SHVLCHCK.command", "editors/Shelf/src", "tools/Shvlchck.Cli -- setup")]
-    public void BothFilesSetUpAndBuildTheShelf(string name, string shelf, string setup)
+    [InlineData("start/Windows/Shelf.cmd", @"editors\Shelf\src", @"tools\Shvlchck.Cli -- setup", @"cd /d ""%~dp0..\..""")]
+    [InlineData("start/Windows/SFXEDTR.cmd", @"editors\SFXEDTR\src", @"tools\Shvlchck.Cli -- setup", @"cd /d ""%~dp0..\..""")]
+    [InlineData("start/MacOS/Shelf.command", "editors/Shelf/src", "tools/Shvlchck.Cli -- setup", "/../..")]
+    [InlineData("start/MacOS/SFXEDTR.command", "editors/SFXEDTR/src", "tools/Shvlchck.Cli -- setup", "/../..")]
+    public void EveryFileSetsUpAndBuildsFromTheEnginesFolder(string path, string project, string setup, string change)
     {
-        string text = File.ReadAllText(Path.Combine(Repository, name));
+        string text = Read(path).Replace("\"\"", "\"");
 
+        Assert.Contains(change.Replace("\"\"", "\""), text);
         Assert.Contains(setup, text);
-        Assert.Contains($"dotnet build {shelf}", text);
+        Assert.Contains($"dotnet build {project}", text);
         Assert.Contains("https://dotnet.microsoft.com/download/dotnet/11.0", text);
+        Assert.True(Directory.Exists(Path.Combine(Repository, project.Replace('\\', '/'))));
     }
 
     [Theory]
@@ -37,5 +46,10 @@ public sealed class StartFileTests
     public void TheExampleFolderFitsTheComputer(bool isWindows, string expected)
     {
         Assert.Equal(expected, GameMaker.FindExampleFolder(isWindows));
+    }
+
+    private static string Read(string path)
+    {
+        return File.ReadAllText(Path.Combine(Repository, path));
     }
 }

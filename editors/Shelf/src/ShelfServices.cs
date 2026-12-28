@@ -57,7 +57,7 @@ internal sealed record ShelfServices(IProgramStarter Programs, Func<string, bool
 
         throw new InvalidOperationException(
             $"The shelf needs the engine's source, but there is no {SolutionName} in '{startingFolder}' or above it. Start it with "
-                + "SHVLCHCK.cmd, or SHVLCHCK.command on a Mac, in the engine's folder.");
+                + "start/Windows/Shelf.cmd, or start/MacOS/Shelf.command on a Mac, in the engine's folder.");
     }
 
     private static bool OpenWithSystem(string path)

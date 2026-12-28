@@ -7,7 +7,7 @@ Programs for making things that games use. They are built with the SHVLCHCK engi
 | Editor&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | | |
 |---|---|---|---|
 | <a href="SFXEDTR/README.md"><img src="SFXEDTR/img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="192"></a> | An editor for special effects with a library of fire, smoke, explosions, fireworks, hits, street lamps, moods, skies, light that dazzles, and shock waves. Change one while it plays, or build one from parts, save it, and copy it into a game | [Manual](SFXEDTR/docs/manual.md) | [Source](SFXEDTR/src) · [Download](SFXEDTR/release/SFXEDTR.zip) |
-| <a href="Shelf/README.md"><img src="Shelf/img/Shelf.png" alt="The shelf" width="192"></a> | A shelf of cartridges that starts an editor or makes a new game. Start it with `SHVLCHCK.cmd` in the engine's folder, or `SHVLCHCK.command` on a Mac. It has no download, because it needs the engine's source | [Manual](Shelf/docs/manual.md) | [Source](Shelf/src) |
+| <a href="Shelf/README.md"><img src="Shelf/img/Shelf.png" alt="The shelf" width="192"></a> | A shelf of cartridges that starts an editor or makes a new game. Start it with `start/Windows/Shelf.cmd` in the engine's folder, or `start/MacOS/Shelf.command` on a Mac. It has no download, because it needs the engine's source | [Manual](Shelf/docs/manual.md) | [Source](Shelf/src) |
 
 ## How the folders work
 
