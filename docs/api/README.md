@@ -14,13 +14,13 @@ The table links to the library's source until its reference page is ready. The p
 
 | Library | What it does |
 | --- | --- |
-| [Shvlchck.Animation](../../src/Shvlchck.Animation/) | Plays sprite animations and tracks the current frame. |
+| [Shvlchck.Animation](Shvlchck.Animation.md) | Plays sprite animations and tracks the current frame. |
 | [Shvlchck.Audio](Shvlchck.Audio.md) | Plays and mixes sound effects, voices and music. |
 | [Shvlchck.Cars](Shvlchck.Cars.md) | Simulates how a car drives. |
 | [Shvlchck.ChaseCameras](Shvlchck.ChaseCameras.md) | Keeps a camera behind a moving target. |
 | [Shvlchck.Conversations](Shvlchck.Conversations.md) | Runs conversations with choices and conditions. |
 | [Shvlchck.Core](../../src/Shvlchck.Core/) | Provides shared types for game data, input and player files. |
-| [Shvlchck.Dragging](../../src/Shvlchck.Dragging/) | Supports dragging and smooth movement toward a target. |
+| [Shvlchck.Dragging](Shvlchck.Dragging.md) | Tracks picking up, carrying and dropping things. |
 | [Shvlchck.Effects](../../src/Shvlchck.Effects/) | Loads and plays timed special effects. |
 | [Shvlchck.Engine](../../src/Shvlchck.Engine/) | Runs a game and gives it access to its devices. |
 | [Shvlchck.Figures](../../src/Shvlchck.Figures/) | Draws and animates figures with expressions. |
@@ -36,7 +36,7 @@ The table links to the library's source until its reference page is ready. The p
 | [Shvlchck.SavedGames](Shvlchck.SavedGames.md) | Saves and restores game state. |
 | [Shvlchck.Scenes](../../src/Shvlchck.Scenes/) | Reads and runs story scenes with choices. |
 | [Shvlchck.TileMaps](../../src/Shvlchck.TileMaps/) | Builds 2D levels from tiles and checks movement against them. |
-| [Shvlchck.TopDown](../../src/Shvlchck.TopDown/) | Moves characters and finds paths in games seen from above. |
+| [Shvlchck.TopDown](Shvlchck.TopDown.md) | Moves characters and finds paths in games seen from above. |
 | [Shvlchck.Travel](Shvlchck.Travel.md) | Moves the player between areas. |
 | [Shvlchck.TurnPlanning](../../src/Shvlchck.TurnPlanning/) | Helps a computer opponent choose moves in a turn-based game. |
 | [Shvlchck.Voices](../../src/Shvlchck.Voices/) | Makes speech and provides timing for words and mouths. |
