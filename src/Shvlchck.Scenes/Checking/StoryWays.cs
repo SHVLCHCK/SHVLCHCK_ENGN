@@ -199,7 +199,7 @@ public sealed class StoryWays
 
     private static IEnumerable<ConversationWay> FindOpen(IEnumerable<ConversationWay> all, HashSet<string> facts)
     {
-        return all.Where(way => (way.Needs?.All(facts.Contains) ?? true) && !(way.Unless?.Any(facts.Contains) ?? false));
+        return all.Where(way => way.IsOpen(facts.Contains));
     }
 
     private (int Words, float Seconds) Measure(StoryScene scene, string part)

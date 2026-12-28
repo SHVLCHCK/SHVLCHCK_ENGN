@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 
@@ -28,13 +28,13 @@ public record ConversationWay
     /// <summary>Says whether the way is open whatever the facts are.</summary>
     internal bool IsOpenAlways()
     {
-        return Needs is not { Count: > 0 } && Unless is not { Count: > 0 };
+        return WayFacts.IsOpenAlways(Needs, Unless);
     }
 
     /// <summary>Says whether the way is open now.</summary>
     /// <param name="hasFact">Says whether a fact is set.</param>
     internal bool IsOpen(Func<string, bool> hasFact)
     {
-        return (Needs?.All(hasFact) ?? true) && !(Unless?.Any(hasFact) ?? false);
+        return WayFacts.IsOpen(Needs, Unless, hasFact);
     }
 }

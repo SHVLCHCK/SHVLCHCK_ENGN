@@ -77,13 +77,13 @@ public sealed record SceneWay
     /// <summary>Says whether the way is open whatever the facts are.</summary>
     internal bool IsOpenAlways()
     {
-        return Needs is not { Count: > 0 } && Unless is not { Count: > 0 };
+        return WayFacts.IsOpenAlways(Needs, Unless);
     }
 
     /// <summary>Says whether the way is open now.</summary>
     internal bool IsOpen(IReadOnlySet<string> facts)
     {
-        return (Needs?.All(facts.Contains) ?? true) && !(Unless?.Any(facts.Contains) ?? false);
+        return WayFacts.IsOpen(Needs, Unless, facts.Contains);
     }
 }
 
