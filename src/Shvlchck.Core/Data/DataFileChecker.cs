@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -227,11 +227,22 @@ internal sealed class DataFileChecker
 
         foreach (string name in unknownNames.Distinct())
         {
-            string? closeName = CloseName.Find(name, absentProperties.Select(property => property.Name));
+            string? closeName = CloseName.Find(name, absentProperties.Where(CouldBeMeant).Select(property => property.Name));
+
+            if (closeName is null && file.Origin.AllowsUnknownValues)
+            {
+                continue;
+            }
+
             absentProperties.RemoveAll(property => property.Name == closeName);
             string advice = closeName is null ? "Remove it, or check its spelling." : $"Did you mean \"{closeName}\"?";
             AddProblem(json, startsByName[name], $"There is no value named \"{name}\"{place}. {advice}");
         }
+    }
+
+    private bool CouldBeMeant(DataProperty property)
+    {
+        return property.IsRequired || !file.Origin.AllowsUnknownValues;
     }
 
     private void ReportMissing(ReadOnlySpan<byte> json, List<DataProperty> absentProperties, string path, long start)

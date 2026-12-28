@@ -1,11 +1,11 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
 namespace Shvlchck.Menus;
 
-/// <summary>What a player can change on a settings screen: the two volumes and full screen.</summary>
+/// <summary>What a player can change on a settings screen: the volumes and full screen.</summary>
 /// <remarks>
 /// These are the contents of <c>settings.json</c>. The one in the game's data has the settings of a new player. The player's own
 /// one has the same format, and <see cref="SettingsKeeper"/> keeps it. Its schema is <c>schemas/settings.schema.json</c>.
@@ -14,6 +14,8 @@ public sealed record PlayerSettings
 {
     /// <summary>The name of the file, in the game's data folder and among the player's files.</summary>
     public const string FileName = "settings.json";
+
+    private const int LoudestVolume = 100;
 
     /// <summary>Gets the format of the file.</summary>
     public static DataFormat<PlayerSettings> Format { get; } = new(
@@ -27,6 +29,13 @@ public sealed record PlayerSettings
     [DataValue("The volume of all other sounds, from 0 for silent to 100.", Minimum = 0, Maximum = 100)]
     public required int EffectsVolume { get; init; }
 
+    /// <summary>
+    /// Gets the volume of the voices, from 0 for silent to 100. It is null in a game without voices, and in files that were saved
+    /// before a game had them. <see cref="SettingsKeeper"/> then takes the one of a new player.
+    /// </summary>
+    [DataValue("The volume of the voices, from 0 for silent to 100. A game without voices leaves it out.", Minimum = 0, Maximum = 100)]
+    public int? VoicesVolume { get; init; }
+
     /// <summary>Gets whether the game covers the whole screen.</summary>
     [DataValue("Whether the game covers the whole screen.")]
     public required bool IsFullScreen { get; init; }
@@ -39,6 +48,15 @@ public sealed record PlayerSettings
     [JsonIgnore]
     public float EffectsLoudness => ToLoudness(EffectsVolume);
 
+    /// <summary>
+    /// Gets <see cref="VoicesVolume"/> in the form that the sound mixer's <c>VoicesVolume</c> takes. Without one, it is the loudest.
+    /// </summary>
+    [JsonIgnore]
+    public float VoicesLoudness => ToLoudness(ShownVoicesVolume);
+
+    /// <summary>Gets the volume of the voices that a menu shows.</summary>
+    internal int ShownVoicesVolume => VoicesVolume ?? LoudestVolume;
+
     /// <summary>Adds the settings to what a game reports about itself.</summary>
     /// <param name="state">The group for them, such as <c>state.AddGroup("settings")</c>.</param>
     public void ReportState(GameState state)
@@ -46,6 +64,12 @@ public sealed record PlayerSettings
         ArgumentNullException.ThrowIfNull(state);
         state.Add("musicVolume", MusicVolume);
         state.Add("effectsVolume", EffectsVolume);
+
+        if (VoicesVolume is int voicesVolume)
+        {
+            state.Add("voicesVolume", voicesVolume);
+        }
+
         state.Add("isFullScreen", IsFullScreen);
     }
 

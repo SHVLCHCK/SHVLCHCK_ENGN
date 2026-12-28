@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Text;
 using System.Text.Json;
 using Shvlchck.Audio;
@@ -8,6 +8,7 @@ using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Graphics;
 using Shvlchck.Music;
+using Shvlchck.Voices;
 
 namespace Shvlchck.Cli.Data;
 
@@ -35,6 +36,7 @@ internal sealed class DataFolderChecker
     /// <summary>The picture that game.json names as the icon, or null when there is none.</summary>
     private readonly string? iconName;
     private readonly Dictionary<string, DataFileShape> shapesByPath = [];
+    private readonly VoiceChecker voices = new();
 
     private DataFolderChecker(string dataFolder, FolderSource source)
     {
@@ -51,16 +53,17 @@ internal sealed class DataFolderChecker
     {
         using FolderSource source = new(dataFolder);
         DataFolderChecker checker = new(dataFolder, source);
-        IEnumerable<DataProblem> problems = source.FileNames.SelectMany(checker.CheckFile);
+        List<DataProblem> problems = [.. source.FileNames.SelectMany(checker.CheckFile)];
 
         if (!source.FileNames.Contains(GameFile.FileName))
         {
             string advice = checker.index.FindMistake(GameFile.FileName)!.Message;
-            problems = problems.Prepend(new DataProblem(
+            problems.Insert(0, new DataProblem(
                 checker.Describe(GameFile.FileName), null, $"Every game needs this file. {advice}"));
         }
 
-        return new DataFolderReport(source.FileNames.Count, [.. problems]);
+        (IReadOnlyList<DataProblem> voiceProblems, IReadOnlyList<DataProblem> warnings) = checker.voices.Compare();
+        return new DataFolderReport(source.FileNames.Count, [.. problems, .. voiceProblems], warnings);
     }
 
     private IEnumerable<DataProblem> CheckFile(string name)
@@ -77,6 +80,9 @@ internal sealed class DataFolderChecker
         // The ending is compared in lowercase, so that a file with a wrong name is still checked.
         IEnumerable<DataProblem> contentProblems = Path.GetExtension(name).ToLowerInvariant() switch
         {
+            // The voice editor made this file, so it names no schema.
+            ".json" when VoiceBank.IsVoicesFile(name) =>
+                CheckByReading(name, contents => voices.AddVoices(contents, name, Describe(name))),
             ".json" => CheckJson(name, source.Read(name)),
             ".png" => CheckByReading(name, contents => ReadPicture(contents, name)),
             ".wav" => CheckByReading(name, contents => Sound.FromWav(contents, name)),
@@ -97,7 +103,7 @@ internal sealed class DataFolderChecker
         }
     }
 
-    /// <summary>Reads a picture, a sound or a song the way the game does it.</summary>
+    /// <summary>Reads a picture, a sound, a song or voices the way the game does it.</summary>
     private IEnumerable<DataProblem> CheckByReading(string name, Action<byte[]> read)
     {
         try
@@ -129,9 +135,15 @@ internal sealed class DataFolderChecker
         IEnumerable<DataProblem> schemaProblems = schemaMistake is null
             ? []
             : [new DataProblem(displayName, FindSchemaLine(contents), schemaMistake)];
-        IEnumerable<DataProblem> otherProblems = shape is null
+        IReadOnlyList<DataProblem> otherProblems = shape is null
             ? []
             : DataFileChecker.Check(contents, displayName, shape, index);
+
+        if (shape is not null && otherProblems.Count == 0)
+        {
+            otherProblems = voices.AddFile(contents, displayName, shape);
+        }
+
         return schemaProblems.Concat(otherProblems);
     }
 
@@ -217,4 +229,8 @@ internal sealed class DataFolderChecker
 }
 
 /// <summary>The result of checking a data folder.</summary>
-internal sealed record DataFolderReport(int FileCount, IReadOnlyList<DataProblem> Problems);
+/// <param name="FileCount">How many files there are.</param>
+/// <param name="Problems">What must be corrected.</param>
+/// <param name="Warnings">What could sound or look wrong, but does not stop the game.</param>
+internal sealed record DataFolderReport(
+    int FileCount, IReadOnlyList<DataProblem> Problems, IReadOnlyList<DataProblem> Warnings);

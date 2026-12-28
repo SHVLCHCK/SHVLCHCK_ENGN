@@ -17,6 +17,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Drawing](#drawing) |
 | [Games seen from above](#games-seen-from-above) |
 | [Sound](#sound) |
+| [Voices](#voices) |
 | [Input](#input) |
 | [Data and player files](#data-and-player-files) |
 | [Roadworks](#roadworks) |
@@ -79,7 +80,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Sound
 
 - Only uncompressed WAV files work, not MP3 or OGG.
-- A sound effect that does not repeat cannot be stopped early. Music fades into other music, but it cannot fade into silence.
+- Music fades into other music, but it cannot fade into silence.
+- An echo is a simple one, made for jars, rooms and caves. Only eight different places can echo at the same time.
 - Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
 - A change of a song waits for the next beat or bar, as in the Soundtrack Editor. A game cannot make it happen at once or wait for a phrase of four bars. The editor's own buttons for sections wait for such a phrase.
 - A game stands still for a moment while it reads a song that was dragged onto the window. This was at most a few hundredths of a second for our songs, and longer for the first one. The music goes on.
@@ -89,6 +91,15 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The `sounds` command cannot write loop points, so its tunes repeat as a whole.
 - The sounds of Marble Run were made from descriptions by an AI model that cannot hear. A person has to judge them.
 - A sound with high tones gets false ones when it is played at a higher pitch. Sounds that change their pitch a lot should have few tones above about 2,000 vibrations in a second.
+
+## Voices
+
+- [Voices](man/AI-Guide.md#speak-with-a-voice) sound like a talking computer of the 1980s. Without the text beside it, only part of what they say can be understood.
+- Feelings change only pitch, speed, breath and loudness, so real sadness or anger cannot be heard.
+- Real words are only for English. A word that no list knows is spoken by spelling rules, which are often wrong. `check` lists such words.
+- The times of words and the mouth follow the sound that was just handed to the computer. With wireless headphones, the voice is heard later than the text appears.
+- Nobody has listened to [the voices of the next game](../games/Voices/docs/manual.md) yet. Their numbers were chosen by an AI model that cannot hear.
+- That voices are the same as in the voice editor was checked only on Windows.
 
 ## Input
 
@@ -190,7 +201,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Menus
 
 - A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
-- The only settings that a menu changes by itself are the two volumes and full screen.
+- The only settings that a menu changes by itself are the three volumes and full screen.
 - When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
 
 ## Physics

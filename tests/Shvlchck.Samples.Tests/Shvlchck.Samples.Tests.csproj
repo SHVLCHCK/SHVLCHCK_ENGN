@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="../../games/ManySprites/src/ManySprites.csproj" />
     <ProjectReference Include="../../games/MixedScene/src/MixedScene.csproj" />
+    <ProjectReference Include="../../games/Voices/src/Voices.csproj" />
     <ProjectReference Include="../../games/Window/src/Window.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
@@ -31,6 +32,7 @@
     <ProjectReference Include="../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
     <ProjectReference Include="../../tools/Shvlchck.Measuring/Shvlchck.Measuring.csproj" />
   </ItemGroup>
 

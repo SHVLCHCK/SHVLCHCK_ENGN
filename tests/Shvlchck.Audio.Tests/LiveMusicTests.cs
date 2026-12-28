@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 namespace Shvlchck.Audio.Tests;
 
@@ -351,33 +351,6 @@ public sealed class LiveMusicTests
         Assert.Equal(0.5f, withFile[^1], tolerance: 0.0001f);
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(800)]
-    [InlineData(5000)]
-    public void SkippingMovesItOnAsIfItWasHeard(int samplesPerChannel)
-    {
-        CountingMusic music = CreateSteadyMusic(0.5f);
-        mixer.PlayMusic(music);
-
-        mixer.SkipLiveMusic(samplesPerChannel);
-
-        Assert.Equal(samplesPerChannel, music.Played);
-    }
-
-    [Fact]
-    public void SkippingAlsoEndsMusicThatFadesOut()
-    {
-        CountingMusic music = CreateSteadyMusic(0.5f);
-        mixer.PlayMusic(music);
-        mixer.StopMusic();
-
-        mixer.SkipLiveMusic(10 * LongEnoughToFade);
-
-        Assert.InRange(music.Played, 1, LongEnoughToFade);
-        Assert.Equal([0f, 0f], Mix(1));
-    }
-
     [Fact]
     public void ItTellsOnceThatItStartedAndStopped()
     {
@@ -437,7 +410,7 @@ public sealed class LiveMusicTests
         mixer.PlayMusic(second, volume: 0.5f, fadeSeconds: 0.5f);
         mixer.Mix(output);
         mixer.StopMusic();
-        mixer.SkipLiveMusic(1000);
+        mixer.Mix(output);
     }
 
     private float[] Mix(int samplesPerChannel)

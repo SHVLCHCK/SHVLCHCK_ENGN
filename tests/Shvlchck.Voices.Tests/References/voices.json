@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "sampleRate": 22050,
+  "volume": 0.6,
+  "voices": [
+    {
+      "name": "Words",
+      "engine": "formant",
+      "seed": 1,
+      "pitch": {
+        "hertz": 120,
+        "variance": 0.1,
+        "glide": 0.05
+      },
+      "timing": {
+        "syllable": 0.09,
+        "wordGap": 0.12,
+        "sentenceGap": 0.3
+      },
+      "tone": {
+        "waveform": "sawtooth",
+        "vowelStrength": 0.85,
+        "breath": 0.06,
+        "formantScale": 1,
+        "jitter": 0.008,
+        "volume": 0.9,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Hello there. Do you want to hear a story?"
+    },
+    {
+      "name": "Words, sad",
+      "engine": "formant",
+      "seed": 1,
+      "pitch": {
+        "hertz": 108,
+        "variance": 0.1,
+        "glide": 0.05
+      },
+      "timing": {
+        "syllable": 0.112500004,
+        "wordGap": 0.14999999,
+        "sentenceGap": 0.375
+      },
+      "tone": {
+        "waveform": "sawtooth",
+        "vowelStrength": 0.85,
+        "breath": 0.26,
+        "formantScale": 1,
+        "jitter": 0.008,
+        "volume": 0.9,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Hello there. Do you want to hear a story?"
+    },
+    {
+      "name": "Old jar",
+      "engine": "formant",
+      "seed": 77,
+      "pitch": {
+        "hertz": 84.5,
+        "variance": 0.1,
+        "glide": 0.05
+      },
+      "timing": {
+        "syllable": 0.09,
+        "wordGap": 0.12,
+        "sentenceGap": 0.3
+      },
+      "tone": {
+        "waveform": "sawtooth",
+        "vowelStrength": 0.85,
+        "breath": 0.4,
+        "formantScale": 0.86,
+        "jitter": 0.03,
+        "volume": 0.9,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.35,
+        "accent": 0.2
+      },
+      "preview": "Hello there. Do you want to hear a story?"
+    },
+    {
+      "name": "Child",
+      "engine": "formant",
+      "seed": -5,
+      "pitch": {
+        "hertz": 290,
+        "variance": 0.3,
+        "glide": 0.5
+      },
+      "timing": {
+        "syllable": 0.071,
+        "wordGap": 0.12,
+        "sentenceGap": 0.3
+      },
+      "tone": {
+        "waveform": "sawtooth",
+        "vowelStrength": 0.85,
+        "breath": 0.06,
+        "formantScale": 1.4,
+        "jitter": 0.008,
+        "volume": 0.9,
+        "consonantHiss": 0.3
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Hello there. Do you want to hear a story?"
+    },
+    {
+      "name": "Murmur",
+      "engine": "babble",
+      "seed": 1,
+      "pitch": {
+        "hertz": 300,
+        "variance": 0.25,
+        "glide": 0.2
+      },
+      "timing": {
+        "syllable": 0.06,
+        "wordGap": 0.07,
+        "sentenceGap": 0.2
+      },
+      "tone": {
+        "waveform": "square",
+        "vowelStrength": 0.5,
+        "breath": 0.05,
+        "formantScale": 1,
+        "jitter": 0.008,
+        "volume": 0.8,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Hello there. Do you want to hear a story?"
+    },
+    {
+      "name": "Sine",
+      "engine": "babble",
+      "seed": 9,
+      "pitch": {
+        "hertz": 180,
+        "variance": 0.25,
+        "glide": 0.2
+      },
+      "timing": {
+        "syllable": 0.06,
+        "wordGap": 0.07,
+        "sentenceGap": 0.2
+      },
+      "tone": {
+        "waveform": "sine",
+        "vowelStrength": 1,
+        "breath": 0.05,
+        "formantScale": 1,
+        "jitter": 0.008,
+        "volume": 0.8,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Hello there. Do you want to hear a story?"
+    },
+    {
+      "name": "Triangle",
+      "engine": "babble",
+      "seed": 12345,
+      "pitch": {
+        "hertz": 300,
+        "variance": 0.25,
+        "glide": 0.9
+      },
+      "timing": {
+        "syllable": 0.06,
+        "wordGap": 0.07,
+        "sentenceGap": 0.2
+      },
+      "tone": {
+        "waveform": "triangle",
+        "vowelStrength": 0,
+        "breath": 0.05,
+        "formantScale": 1,
+        "jitter": 0.008,
+        "volume": 0.8,
+        "consonantHiss": 1
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Hello there. Do you want to hear a story?"
+    },
+    {
+      "name": "Sawtooth",
+      "engine": "babble",
+      "seed": 3,
+      "pitch": {
+        "hertz": 300,
+        "variance": 0.25,
+        "glide": 0.2
+      },
+      "timing": {
+        "syllable": 0.06,
+        "wordGap": 0.07,
+        "sentenceGap": 0.2
+      },
+      "tone": {
+        "waveform": "sawtooth",
+        "vowelStrength": 0.5,
+        "breath": 0.6,
+        "formantScale": 1,
+        "jitter": 0.008,
+        "volume": 0.8,
+        "consonantHiss": 0.2
+      },
+      "prosody": {
+        "declination": 0.2,
+        "accent": 0.12
+      },
+      "preview": "Hello there. Do you want to hear a story?"
+    }
+  ],
+  "pronunciations": {
+    "a": "AH0",
+    "above": "AH0 B AH1 V",
+    "always": "AA1 L W EH0 IY Z",
+    "an": "AH0 N",
+    "and": "AH0 N D",
+    "are": "AA0 R",
+    "as": "AH0 Z",
+    "at": "AH0 T",
+    "back": "B AE1 K",
+    "be": "B IY",
+    "beacon": "B IY1 K AH0 N",
+    "behind": "B IH0 H AA1 IY N D",
+    "bite": "B AA1 IY T",
+    "brains": "B R EH1 IY N Z",
+    "but": "B AH0 T",
+    "caves": "K EH1 IY V Z",
+    "cheese": "T SH IY1 Z",
+    "city": "S IH1 T IY0",
+    "dark": "D AA1 R K",
+    "down": "D AA1 UW N",
+    "falling": "F AA1 L IH0 NG",
+    "find": "F AA1 IY N D",
+    "flutter": "F L AH1 T ER0",
+    "for": "F ER0",
+    "give": "G IH1 V",
+    "gnaw": "N AA1",
+    "hammers": "H AE1 M ER0 Z",
+    "hang": "H AE1 NG",
+    "he": "H IY",
+    "hello": "H AH0 L OW1",
+    "heroes": "H IY1 R OW0 Z",
+    "horde": "H OW1 R D",
+    "hungry": "H AH1 NG G R IY0",
+    "in": "IH N",
+    "is": "IH Z",
+    "it": "IH T",
+    "join": "D ZH OW1 IY N",
+    "justice": "D ZH AH1 S T IH0 S",
+    "lady": "L EH1 IY D IY0",
+    "light": "L AA1 IY T",
+    "me": "M IY",
+    "never": "N EH1 V ER0",
+    "not": "N AA1 T",
+    "of": "AH0 V",
+    "or": "ER0",
+    "shard": "SH AA1 R D",
+    "shards": "SH AA1 R D Z",
+    "she": "SH IY",
+    "skitter": "S K IH1 T ER0",
+    "so": "S OW",
+    "squeak": "S K W IY1 K",
+    "stay": "S T EH1 IY",
+    "swoop": "S W UW1 P",
+    "the": "DH AH0",
+    "through": "TH R UW1",
+    "to": "T AH0",
+    "tonight": "T AH0 N AA1 IY T",
+    "us": "AH1 S",
+    "very": "V EH1 R IY0",
+    "want": "W AA1 N T",
+    "was": "W AH0 Z",
+    "way": "W EH1 IY",
+    "we": "W IY",
+    "will": "W IH L",
+    "with": "W IH TH",
+    "you": "Y UW",
+    "zombie": "Z AA1 M B IY0",
+    "zombies": "Z AA1 M B IY0 Z"
+  }
+}

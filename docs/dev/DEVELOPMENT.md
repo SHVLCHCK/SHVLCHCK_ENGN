@@ -255,6 +255,18 @@ dotnet test --project tests/Shvlchck.Music.Tests
 
 When the editor's sound or file format changes on purpose, make those files again with a copy of its repository. `tools/Shvlchck.SongReferences/Program.cs` has the command.
 
+## Change how voices sound
+
+`src/Shvlchck.Voices` must give the same samples as the voice editor, so the same rule holds for it. [What step 71 settled](Engine-Design.md#what-step-71-settled) has the reasons, and [its rules](../../.github/agents/SHVLCHCK-Voices.agent.md) say what a change must keep. Its tests compare 160 lines with checksums that the editor's own code made:
+
+```sh
+dotnet test --project tests/Shvlchck.Voices.Tests
+```
+
+When the editor's sound or file format changes on purpose, make the checksums again with a copy of its repository. `tools/Shvlchck.VoiceReferences/Program.cs` has the command.
+
+The mixer is shared by all games. After a change to `src/Shvlchck.Audio`, compare what it gives for recorded runs of several games from before and after, sample for sample.
+
 ## Change the tile maps and animations
 
 `src/Shvlchck.TileMaps` and `src/Shvlchck.Animation` are carried only by games that name them in their project. The camera and the backgrounds for 2D levels are in `src/Shvlchck.Graphics`. [2D levels](../man/AI-Guide.md#2d-levels) in the guide shows how a game uses them, and [the rules for tile maps](../../.github/agents/SHVLCHCK-TileMaps.agent.md) say what a change must keep. Their own tests need no game:

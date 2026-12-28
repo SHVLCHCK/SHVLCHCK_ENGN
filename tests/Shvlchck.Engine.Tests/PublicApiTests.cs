@@ -20,6 +20,7 @@ using Shvlchck.TileMaps;
 using Shvlchck.TopDown;
 using Shvlchck.Travel;
 using Shvlchck.TurnPlanning;
+using Shvlchck.Voices;
 
 namespace Shvlchck.Engine.Tests;
 
@@ -50,6 +51,7 @@ public sealed class PublicApiTests
     private static readonly Assembly DraggingLibrary = typeof(DragSettings).Assembly;
     private static readonly Assembly GridsLibrary = typeof(GridWays).Assembly;
     private static readonly Assembly TurnPlanningLibrary = typeof(TurnPlannerSettings).Assembly;
+    private static readonly Assembly VoicesLibrary = typeof(VoiceBank).Assembly;
 
     [Fact]
     public void PlatformLibraryShowsNothingToGames()
@@ -65,6 +67,7 @@ public sealed class PublicApiTests
             CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
+            VoicesLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -104,6 +107,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(GridsLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TurnPlanningLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(DraggingLibrary));
+        Assert.Equal(["Shvlchck.Audio", "Shvlchck.Core"], GetEngineReferences(VoicesLibrary));
     }
 
     private static IEnumerable<string> GetEngineReferences(Assembly library)

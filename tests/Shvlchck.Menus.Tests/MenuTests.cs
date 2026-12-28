@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
@@ -101,6 +101,20 @@ public sealed class MenuTests
 
         // A volume can only be changed, and not chosen.
         Assert.Equal(default, menu.Step(Select));
+    }
+
+    [Fact]
+    public void TheVoicesHaveAVolumeToo()
+    {
+        MenuItem<TestAction> voices = new() { Text = "Voices", Setting = MenuSetting.VoicesVolume };
+        Menu<TestAction> small = new(TestMenus.Screen with { Items = [voices] }, TestMenus.Style, settings);
+
+        // Nobody chose one yet, so it is the loudest.
+        small.Step(Left);
+        Assert.Equal(TestMenus.NewPlayer with { VoicesVolume = 80 }, settings.Current);
+
+        small.Step(Click(small.GetSlider(0).Center));
+        Assert.Equal(50, settings.Current.VoicesVolume);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Reflection;
 using System.Text.Json;
@@ -139,7 +139,11 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options, DataFileOr
             throw new NotSupportedException($"{fullName} needs both Pattern and PatternMeaning, or neither.");
         }
 
-        return new TextShape(rules.Pattern, rules.PatternMeaning, rules.FileExtension);
+        return new TextShape(rules.Pattern, rules.PatternMeaning, rules.FileExtension)
+        {
+            IsSpoken = rules.IsSpoken,
+            IsVoiceName = rules.IsVoiceName,
+        };
     }
 
     private static ChoiceShape BuildChoice(JsonTypeInfo typeInfo, string fullName)

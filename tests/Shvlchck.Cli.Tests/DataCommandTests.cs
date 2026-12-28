@@ -1,9 +1,10 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
+using Shvlchck.Voices;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -20,6 +21,32 @@ public sealed class DataCommandTests : IDisposable
             "picture": { "description": "The picture.", "type": "string", "x-dataFile": ".png" }
           },
           "required": ["formatVersion", "hits", "picture"],
+          "additionalProperties": false
+        }
+        """;
+
+    private const string LinesSchema = """
+        {
+          "title": "lines",
+          "description": "What people say.",
+          "type": "object",
+          "properties": {
+            "formatVersion": { "const": 1 },
+            "people": {
+              "description": "The people.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "voice": { "description": "The voice.", "type": "string", "x-voice": true },
+                  "lines": { "description": "The lines.", "type": "array", "items": { "type": "string", "x-spoken": true } }
+                },
+                "required": ["voice", "lines"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["formatVersion", "people"],
           "additionalProperties": false
         }
         """;
@@ -49,6 +76,7 @@ public sealed class DataCommandTests : IDisposable
     [InlineData("games/Pong")]
     [InlineData("games/MarbleRun")]
     [InlineData("games/Jukebox")]
+    [InlineData("games/Voices")]
     public void TheDataOfEverySampleAndGameIsGood(string program)
     {
         int exitCode = Check(Path.Combine(SavedSchema.FindRepository(), program));
@@ -131,6 +159,91 @@ public sealed class DataCommandTests : IDisposable
     }
 
     [Fact]
+    public void WordsThatAVoiceCanOnlyGuessAreAWarning()
+    {
+        WriteVoices();
+        WriteLines("Words", "Who told you about the jar?", "It is 3 o'clock.");
+
+        Assert.Equal(ExitCode.Success, Check());
+
+        string report = output.ToString();
+        Assert.Contains("Warning: ", report);
+        Assert.Contains("voices/lines.json: Only the rules of spelling say how these words sound", report);
+        Assert.Contains("can sound wrong: told, about, jar, 3, o'clock. Add them", report);
+        Assert.Contains("Digits are silent", report);
+        Assert.Equal("", errors.ToString());
+    }
+
+    [Fact]
+    public void AVoiceThatMurmursNeedsNoWords()
+    {
+        WriteVoices();
+        WriteLines("Murmur", "Who told you about the jar?");
+
+        Assert.Equal(ExitCode.Success, Check());
+        Assert.DoesNotContain("Warning", output.ToString());
+    }
+
+    [Fact]
+    public void TheGameCanTeachAVoiceWords()
+    {
+        WriteVoices();
+        WriteLines("Words", "Who told you about the jar?");
+        WriteWords("""{ "told": "T OW1 L D", "about": "AH0 B AA1 UW T", "Jar": "D ZH AA1 R" }""");
+
+        Check();
+
+        Assert.Equal("", errors.ToString());
+        Assert.DoesNotContain("Warning", output.ToString());
+    }
+
+    [Fact]
+    public void ACurvedApostropheIsAWarning()
+    {
+        WriteVoices();
+        WriteLines("Words", "Hello.", "Don\u2019t.");
+
+        Assert.Equal(ExitCode.Success, Check());
+        Assert.Contains("lines.json, line 5: 'people[0].lines[1]' has the curved apostrophe", output.ToString());
+    }
+
+    [Fact]
+    public void MistakesInVoicesAndTheirWordsAreProblems()
+    {
+        WriteVoices(file => file.Replace("\"hertz\": 108", "\"hertz\": 8"));
+        WriteLines("Nobody", "Hello.");
+        WriteWords("""{ "honey badger": "B AE1" }""");
+
+        Assert.Equal(ExitCode.Failed, Check());
+
+        string report = errors.ToString();
+        Assert.Contains("Found 2 problems in 2 files:", report);
+        Assert.Contains("'voices[1].pitch.hertz' is 8. It must be a number from 40 to 2000.", report);
+        Assert.Contains("'pronunciations.honey badger' is no single word", report);
+    }
+
+    [Fact]
+    public void AnUnknownVoiceIsAProblem()
+    {
+        WriteVoices();
+        WriteLines("Wrods", "Hello.");
+
+        Assert.Equal(ExitCode.Failed, Check());
+        Assert.Contains(
+            "lines.json, line 3: 'people[0].voice': voices/voices.json has no voice named 'Wrods'. Did you mean 'Words'?",
+            errors.ToString());
+    }
+
+    [Fact]
+    public void AVoiceWithoutAFileOfVoicesIsAProblem()
+    {
+        WriteLines("Words", "Hello.");
+
+        Assert.Equal(ExitCode.Failed, Check());
+        Assert.Contains("'people[0].voice' names a voice, but the game has no voices.json.", errors.ToString());
+    }
+
+    [Fact]
     public void AProjectFileWithTheEndingOfTheEditorIsExplained()
     {
         game.WriteData("songs/Castle.SHVLCHCK_SNDTRK_project", ReadReferenceSong());
@@ -206,6 +319,33 @@ public sealed class DataCommandTests : IDisposable
         Assert.Equal(ExitCode.Failed, new PackCommand(output, errors).Run(game.ProgramFolder));
         Assert.Contains("Pack failed. Found 1 problem in 1 file:", errors.ToString());
         Assert.False(File.Exists(game.PackPath));
+    }
+
+    private void WriteVoices(Func<string, string>? change = null)
+    {
+        string path = Path.Combine(SavedSchema.FindRepository(), "tests", "Shvlchck.Voices.Tests", "References", "voices.json");
+        string file = File.ReadAllText(path);
+        game.WriteData("voices/voices.json", change?.Invoke(file) ?? file);
+    }
+
+    private void WriteLines(string voice, params string[] lines)
+    {
+        File.WriteAllText(folder.PathTo("schemas", "lines.schema.json"), LinesSchema);
+        string list = string.Join(",\n", lines.Select(line => $"\"{line}\""));
+        game.WriteData("voices/lines.json", $$"""
+            { "$schema": "../../../../schemas/lines.schema.json", "formatVersion": 1,
+              "people": [ {
+                "voice": "{{voice}}",
+                "lines": [ {{list}} ] } ] }
+            """);
+    }
+
+    private void WriteWords(string words)
+    {
+        File.WriteAllText(folder.PathTo("schemas", "pronunciations.schema.json"), PronunciationsFile.Format.CreateSchema());
+        game.WriteData("voices/words.json", $$"""
+            { "$schema": "../../../../schemas/pronunciations.schema.json", "formatVersion": 1, "pronunciations": {{words}} }
+            """);
     }
 
     private static string ReadReferenceSong()

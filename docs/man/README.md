@@ -243,7 +243,7 @@ A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and
 
 ## Menus
 
-The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, the volume of the sounds, or full screen. The menu changes and saves settings by itself.
+The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, or full screen. The menu changes and saves settings by itself.
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
@@ -251,11 +251,19 @@ The same library has a list that scrolls, for things such as an inventory. [A li
 
 ## Sound
 
-Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. One piece can fade into the next. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. Effects and music each have a volume for the player's settings. On a computer without sound the game goes on in silence.
+Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. One piece can fade into the next. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. An effect can also be stopped early, and any sound can echo, as in a cave. Effects, music and voices each have a volume for the player's settings. On a computer without sound the game goes on in silence.
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 
 A song that was made with the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) can play straight from its project file, without a WAV file, also when the player drags it onto the window. It sounds as in the editor, and the game can follow its bars, beats and layers. It can also change the song while it plays, such as for a fight or low health, and play short tunes over it. [Play a song of the Soundtrack Editor](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows how, and the [jukebox](../../games/Jukebox/docs/manual.md) is an example.
+
+### Voices
+
+`Shvlchck.Voices` lets people in a game speak without a single recording. The voices come from our [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR), which saves them in a file, and the engine makes the sound while the game runs. A voice either murmurs, with a short sound for each letter, or says real words. It sounds like a talking computer of the 1980s, so show the text too.
+
+The game knows when each word begins and how open the mouth is, so text and faces can follow the voice. A data file says how feelings change a voice. Only games that name the library in their project carry it.
+
+[Speak with a voice](AI-Guide.md#speak-with-a-voice) has an example, and the test program [Voices](../../games/Voices/docs/manual.md) lets you listen to twelve voices and change them.
 
 ## Text
 

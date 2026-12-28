@@ -104,6 +104,7 @@ src/
   Shvlchck.Graphics/    textures, sprites, meshes, cameras, text
   Shvlchck.Audio/       sounds, music, mixing
   Shvlchck.Music/       songs of the Soundtrack Editor, only for games that ask for them
+  Shvlchck.Voices/      voices that are made while the game runs, only for games that ask for them
   Shvlchck.Physics/     balls, bodies and what they touch, only for games that ask for it
   Shvlchck.Menus/       menus, scrolling lists and the player's settings, only for games that ask for them
   Shvlchck.TileMaps/    levels made of tiles and boxes that move through them, only for games that ask for them
@@ -124,6 +125,7 @@ tools/
   Shvlchck.Cli/         setup, new, check, run, sounds, song, pack, export and shaders commands
   Shvlchck.Measuring/   plays a game many times and says how sure the result is, for programs beside a game
   Shvlchck.SongReferences/  makes the reference files of the music tests with a copy of the editor, not in the solution
+  Shvlchck.VoiceReferences/  the same for the tests of the voices, with a copy of the voice editor
 build/                  build settings shared by every program made with the engine, also those outside this repository
 games/                  games, and small test programs that each show one feature
   README.md             a list of all of them, with links to their manuals, sources and downloads
@@ -138,7 +140,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. A game with [a folder of its own](#what-step-38b-settled) has the same `src/`, `docs/` and `release/`, and its tests in `tests/`. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. `Dragging`, [from the card game](#what-step-70-settled), depends only on `Core`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. `Dragging`, [from the card game](#what-step-70-settled), depends only on `Core`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. The same is true for [`Voices`](#what-step-71-settled). A library is split only when a game would really want one half without the other.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -509,7 +511,7 @@ Step 6 built both. What it settled for sound:
 - **Loud moments** are squeezed instead of cut off, so many sounds at once do not crackle.
 - **WAV files** can be mono or stereo with 8, 16, 24 or 32 bits, at any common speed. The mixer works at 48,000 samples a second.
 - **No sound device** is not an error. The game writes one warning to the console and goes on in silence. Tests and screenshots use the mixer without a device.
-- **Not there yet:** compressed files, fading from one piece of music to another, and stopping one effect early that does not repeat.
+- **Not there yet:** compressed files.
 
 Step 18 added sounds that go on:
 
@@ -527,6 +529,8 @@ Step 20 added loop points:
 - **Games, tests and `state.json` got nothing new.** Music starts and stops as before, and no game needs to know where it repeats.
 
 Step 22 added music that is made while it plays. [What step 22 settled](#what-step-22-settled) says how it passes the mixer.
+
+Step 71 added voices that are made while they are heard, an echo for single sounds, music that gets quieter for a voice, effects that can be stopped early and tell how far they are, sounds from a game's own samples, and a volume for voices. [What step 71 settled](#what-step-71-settled) has the details.
 
 And for text:
 
@@ -3931,7 +3935,7 @@ Step 70 moved the reusable parts of Call a Spade out of the game on 2026-12-27, 
 
 ## The visual novel
 
-The ninth game, planned on 2026-12-27. It comes right after Call a Spade, and steps 71 to 77 build it. **Nothing of it is built yet.**
+The ninth game, planned on 2026-12-27. It comes right after Call a Spade, and steps 71 to 77 build it. The voices are done, with [a small program](../../games/Voices/docs/manual.md) in which the cast speaks. **The game itself does not exist yet.**
 
 ### Before step 71
 
@@ -3941,7 +3945,7 @@ The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.a
 - **The reference library** had no new, removed or changed project since it was looked through for Call a Spade, so [the catalog](Reference-Catalog.md) is unchanged. [The table of ideas](#ideas-from-other-projects-for-the-visual-novel) names what helps this game. Nothing in it calls for work on the engine or an older game apart from the steps.
 - **The voice editor** is still version 0.1.3 (commit `a226f16`), and csb said it has not changed. [What it does not have](#what-the-editor-does-not-have), the engine does itself.
 - **Steps 71 to 77 were compared with the engine,** and their prompts say what turned out different. Every step keeps its model and effort.
-- **The version** becomes 26.12.7.0 with step 71.
+- **The version** became 26.12.7.0 with step 71.
 
 ### What csb decided about the visual novel
 
@@ -4151,7 +4155,49 @@ Ren'Py is the best-known tool for visual novels. It is not in csb's reference fo
 
 csb wants time for polishing or a sequel then. Murmuring voices for the older games would fit the polishing. Not planned here: a second story, translations, and typed names that a voice says aloud, although only made voices could do that.
 
-Step 71 begins with version 26.12.7.0.
+Step 71 began version 26.12.7.0.
+
+### What step 71 settled
+
+Step 71 gave the engine voices on 2026-12-27. [Speak with a voice](../man/AI-Guide.md#speak-with-a-voice) in the guide shows them with a small example, [a specialist file](../../.github/agents/SHVLCHCK-Voices.agent.md) has the rules for changing them, and [`games/Voices`](../../games/Voices/docs/manual.md) is the program for listening. **csb has not heard them yet.** Claude measured lengths, loudness and samples, and cannot say whether a voice is nice.
+
+**The library `Shvlchck.Voices`** depends on `Core` and `Audio`, and only games that name it carry it.
+
+| Part | What it does |
+|---|---|
+| `VoiceBank` | Loads `voices.json` as the editor writes it, with any number of further files of pronunciations. A game's own words win over those of the editor, so an export never removes them |
+| `SpeechPlayer` | Speaks one line after another. It says when each word begins, how many characters of the text to show, and how open the mouth is. Use one for each conversation |
+| `VoiceMode` | `WordsAndMurmurs`, `OnlyMurmurs` or `Silent` |
+| `Feeling`, `FeelingsFile` | How a feeling changes pitch, speed, breath and loudness |
+| `PronunciationsFile` | A list of words in the editor's own form |
+
+- **The samples are the same as in the editor,** for 160 test lines: ten lines, seven voices, one of them also with a feeling, and two sample rates. `tools/Shvlchck.VoiceReferences` made the checksums with a copy of version 0.1.3.
+- **A line is made in small pieces while it is heard,** and not as a whole like in the editor. So a long line does not make the picture wait, and it can be cut off without having made the rest. The size of the pieces changes no sample.
+- **Word times and the mouth come from the synthesizer's own plan of sounds,** which is ready before the first sample. No sample changes for them.
+- **Unknown values in `voices.json` are ignored,** because the editor can add some without a new version. A misspelled one that is needed is still found.
+- **The engine knows 27 very short words by itself,** like the editor's synthesizer. The editor's list of 68 words only fills its own files.
+
+**In the mixer,** which every game shares:
+
+- **`PlayEffect` returns a `PlayingSound`** that says how far it is and can stop it with a fade. Games that ignore it are not affected.
+- **`SoundEcho`** is an echo of one place, with a size, a strength and a length. It has four delay lines. Up to eight places can echo at once.
+- **`MusicDip`** is part of the call that starts a voice, so murmuring can leave the music alone.
+- **Voices have eight places and a volume of their own.** `PlayerSettings.VoicesVolume` can be missing, so every older `settings.json` still loads, and a menu has the setting `voicesVolume`.
+- **No other game sounds different.** Eleven recorded runs of nine games gave the same samples and the same state before and after.
+
+**The `check` command** reads `voices.json`, and finds texts that are spoken by two marks in a record: `[DataValue(..., IsSpoken = true)]` on the text and `IsVoiceName = true` on the name of the voice, which is beside it or in a group around it. The schema carries both as `x-spoken` and `x-voice`. A word that no list knows is a warning, and so are digits.
+
+**The twelve voices of the program:**
+
+| Who | How |
+|---|---|
+| Heroine, grandmother, smith, beekeeper, baker, child | Murmur |
+| The badger | Words, very low, in a den |
+| The jars: well digger, first beekeeper, child of long ago, badger of long ago, and the heroine herself | Words, in a jar |
+
+Real words come at 90 to 130 words a minute, which is slow, because slow is easier to understand. The plan's 30 minutes were counted with 200 words a minute for reading. The voices are about equally loud.
+
+**What the voice editor could take over from the engine,** if csb wants: the time of each word, the openness of the mouth, feelings as a file, a second list of words that an export does not change, a warning for words that are only guessed and for digits, which a voice leaves out, and the curved apostrophe ’, which it could treat like the straight one.
 
 ***
 
@@ -4598,8 +4644,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [68. Draw the table and the guests](#step-68-draw-the-table-and-the-guests) | Done | The finished look | Opus 5.6 | medium | |
 | [69. Add the story, menus, sounds and music](#step-69-add-the-story-menus-sounds-and-music) | Done | A complete game | Sonnet 5.6 | medium | |
 | [70. Move shared code into the engine and release](#step-70-move-shared-code-into-the-engine-and-release) | Done | A download, and parts for any game that drags things | Opus 5.6 | high | godot |
-| [71. Give the engine voices](#step-71-give-the-engine-voices) | Next | A small program in which the whole cast speaks. csb judges the voices | Opus 5.6 | high | csb's voice editor, Duack, NAudio |
-| [72. Set the stage](#step-72-set-the-stage) | Waiting | One scene with plain figures, voices, choices and looking back | Opus 5.6 | high | YarnSpinner, Dungine |
+| [71. Give the engine voices](#step-71-give-the-engine-voices) | Done | A small program in which the whole cast speaks. csb judges the voices | Opus 5.6 | high | csb's voice editor, Duack, NAudio |
+| [72. Set the stage](#step-72-set-the-stage) | Next | One scene with plain figures, voices, choices and looking back | Opus 5.6 | high | YarnSpinner, Dungine |
 | [73. Write the story](#step-73-write-the-story) | Waiting | The whole story from beginning to end, still plain | Opus 5.6 | medium | |
 | [74. Bring the people to life](#step-74-bring-the-people-to-life) | Waiting | Seven large, moving people with feelings and mouths | Opus 5.6 | high | godot |
 | [75. Paint the places and open the jars](#step-75-paint-the-places-and-open-the-jars) | Waiting | The finished look | Opus 5.6 | medium | |
@@ -6376,7 +6422,9 @@ Create the game games/WellSpoken with the "new" command, with the title "Well, S
 
 A line has a speaker, a text, a feeling, and a voice if it is not the speaker's usual one. Between lines there can be stage directions from a short, fixed list: enter, leave, look at, change place, wait, play a sound. Nothing in the files calculates. Anything cleverer is C# that sets a fact. Which people hear a jar is an ordinary choice that sets facts.
 
-Show plain figures in front of plain places: a colored shape for each person with a simple face and a mouth that follows the voice. Text appears together with the voice, word by word. ConversationBox and ScrollingText only type letters at a fixed speed today, so give them a way to follow the word times of step 71, and keep the fixed speed where there is no voice and for every older game. One button finishes the line, and the next press goes on. A finished line fades its voice out. Add reading on by itself, skipping lines that this player has already read, a page with everything said so far that can play a voice again, and going back to the last choice. All work with mouse, keyboard and gamepad. The engine's conversations take the mouse since step 61, also for choosing an answer.
+The voices exist since step 71: VoiceBank, SpeechPlayer, VoiceMode, Feeling and FeelingsFile in Shvlchck.Voices, SoundEcho and MusicDip in Shvlchck.Audio. Copy the folder games/Voices/src/data/voices and the echoes and the music dip of listening.json there into the new game. games/Voices/src/ListeningDesk.cs shows how a line is started. Mark what is said with IsSpoken and the name of the voice with IsVoiceName in [DataValue], so that the check command warns about words that no list knows. The engine's own conversations have no such marks, and the check of older games must not change.
+
+Show plain figures in front of plain places: a colored shape for each person with a simple face and a mouth that follows the voice. Text appears together with the voice, word by word. ConversationBox and ScrollingText only type letters at a fixed speed today, so give them a way to follow SpeechPlayer.CharactersBegun, and keep the fixed speed where there is no voice and for every older game. One button finishes the line, and the next press goes on. A finished line fades its voice out. Add reading on by itself, skipping lines that this player has already read, a page with everything said so far that can play a voice again, and going back to the last choice. All work with mouse, keyboard and gamepad. The engine's conversations take the mouse since step 61, also for choosing an answer.
 
 Save by itself at every line, with Shvlchck.SavedGames, and continue at exactly the same line with the same people on the stage. SavedPlace already has two free texts (AreaPath and Direction), and GameMemory has facts and whole numbers, which should be enough for a scene, a part and a line. If they are not, extend saved games so that all older ones still open. When a scene has changed since the save, continue at its last part that still exists, and never crash.
 
@@ -6402,7 +6450,7 @@ Write the five chapters, about 4,500 words for one time through and about 7,500 
 
 How it is written: short lines that fit into the box, ordinary words, warm and a little dry. People do not explain what both already know. No line says a feeling that a face can show. Each person can be recognized without the name. The badger is proud, easily offended and funny without knowing it, and never becomes cute. Jars talk like somebody who has only one jar and has to choose the words. A choice comes about every three minutes and never has a trick answer.
 
-Every word that is spoken aloud needs a pronunciation, or the check warns. There is no large word list: the editor brings 68 common words, so write the rest by hand into voices/words.json, in the form of the editor. The check shows no warning. Choose words for the jars and the badger that the voices say well, and try difficult lines in games/Voices.
+Every word that is spoken aloud needs a pronunciation, or the check warns. There is no large word list: the engine knows 27 very short words, and voices/words.json has the words of the lines in games/Voices. Write the rest by hand into it, in the form of the editor. "Speak with a voice" in the guide lists the sounds. A voice says no digits, so write numbers as words. The check shows no warning. Choose words for the jars and the badger that the voices say well, and try difficult lines in games/Voices (cast.json there, then F5). Real words come at only 90 to 130 a minute, so count the minutes with VoiceBank.MeasureSeconds.
 
 The reader for tests goes through every way. Put a table into the design document: how many words and minutes each way has, and which choices lead to which ending. No ending may need a guide to be found, and none may be the result of one single choice.
 
@@ -6418,11 +6466,11 @@ Do step 74 of the SHVLCHCK game engine: the large people of the visual novel.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "Pixel art", "What step 26 settled", "What step 68 settled", "What step 73 settled" and "Rules for every step". The game is games/WellSpoken. tools/Shvlchck.PixelArt draws small, whole figures. games/CallASpade/art/Guests draws the baker, the beekeeper, the smith, grandmother and the badger from the chest up, from faces that are numbers and can be mixed (Expression.Blend). For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\animation, for blending from one movement into another).
 
-What exists from the card game and after it: FigurePainter and SoftShape draw round parts in five tones with a line around them, Expression is a face as numbers that can be mixed, Moods has the usual faces, and GuestMovement shows a feeling as a way in, a loop and the way in backward, so no face jumps. Pose, SmoothedPose, SmoothedTurn and SmoothedValue in Shvlchck.Graphics let things follow a goal that changes. Use these and do not build them again. What is different here: the sheets of Call a Spade hold whole faces, but a mouth that follows a voice, and eyes that blink at any time, have to be pictures of their own over the head, or the sheets grow with every combination. If the art programs of both games share the painter, move it to tools/ and keep every picture of Call a Spade the same to the last byte. Do not turn or scale pixel art: of a Pose, use the place.
+What exists from the card game and after it: FigurePainter and SoftShape draw round parts in five tones with a line around them, Expression is a face as numbers that can be mixed, Moods has the usual faces, and GuestMovement shows a feeling as a way in, a loop and the way in backward, so no face jumps. Pose, SmoothedPose, SmoothedTurn and SmoothedValue in Shvlchck.Graphics let things follow a goal that changes. Use these and do not build them again. What is different here: the sheets of Call a Spade hold whole faces, but a mouth that follows a voice (SpeechPlayer.MouthOpenness, from 0 for closed to 1), and eyes that blink at any time, have to be pictures of their own over the head, or the sheets grow with every combination. If the art programs of both games share the painter, move it to tools/ and keep every picture of Call a Spade the same to the last byte. Do not turn or scale pixel art: of a Pose, use the place.
 
 Draw the heroine, grandmother, the smith, the beekeeper, the baker, the child and the giant honey badger from the hips up. Begin with how the card game draws the villagers and the badger, and share its programs where that makes sense. The heroine must clearly be the woman of Spadework and Deep Sett, and docs/dev/platformer/hero-reference.png is the reference for her. First finish the heroine alone with every movement, look at her closely, and only then draw the others.
 
-Everybody breathes, blinks at uneven times, looks at whoever speaks, and shifts their weight now and then. Each has the feelings that the story uses, and goes from one to another through pictures in between, never with a jump, also when the next change comes too early. Hair, clothes, ears and fur follow a moment later. Mouths follow the voice, with at least four shapes, and close in pauses. Whoever only murmurs moves the mouth in the same way. People walk in and out and make room for each other. Round what SmoothedValue and SmoothedPose say to whole pixels. Whoever listens is a little darker than whoever speaks.
+Everybody breathes, blinks at uneven times, looks at whoever speaks, and shifts their weight now and then. Each has the feelings that the story uses, and goes from one to another through pictures in between, never with a jump, also when the next change comes too early. Hair, clothes, ears and fur follow a moment later. Mouths follow the voice, with at least four shapes, and close in pauses. MouthOpenness does this for words, for murmuring and when voices are off. People walk in and out and make room for each other. Round what SmoothedValue and SmoothedPose say to whole pixels. Whoever listens is a little darker than whoever speaks.
 
 Everything is made of parts that move by whole pixels, so that the pixel art stays sharp. How much and how fast is in data files, and a key reads them again. Keep every picture sheet below 8192 pixels on each side (the badger of Deep Sett is already close to that), and write down how much graphics memory they take. The setting for calm movements also applies here.
 
@@ -6444,7 +6492,7 @@ Draw four places in pixel art, each with several layers that move against each o
 
 Use the engine's lamps, glow, color moods and particles, ScrollingBackground for the layers, and ViewShake where something heavy falls: her lantern in the well, the fire, the moon in the window, dust, drops, and the water at the end. Morning, evening and night come from moods and not from new pictures. People are lit like their place, and texts are never darkened.
 
-Draw the four jars and hers, each different in shape and age. A jar is opened by hand: pull off the wax with the mouse, or hold a button. Shvlchck.Dragging carries a thing to a place that accepts it: the wax can be the thing, and everything beside the jar the place. Then a click and keys work too. If the wax should follow the mouse only a little before it comes off, "Carry something with the mouse" in the guide fits better. Nobody can fail at it. While a jar speaks, the light gets narrower, a faint glow in the jar follows the voice, and the echo fits its size. Afterward the jar is dark and stays so.
+Draw the four jars and hers, each different in shape and age. A jar is opened by hand: pull off the wax with the mouse, or hold a button. Shvlchck.Dragging carries a thing to a place that accepts it: the wax can be the thing, and everything beside the jar the place. Then a click and keys work too. If the wax should follow the mouse only a little before it comes off, "Carry something with the mouse" in the guide fits better. Nobody can fail at it. While a jar speaks, the light gets narrower, a faint glow in the jar follows the voice (MouthOpenness), and the echo fits its size (EchoSettings.Size in meters; the echo of the jars of step 71 has 0.35). Afterward the jar is dark and stays so.
 
 Everything can be read in every window shape, and by people who see red and green alike. The calm setting applies.
 
@@ -6460,11 +6508,11 @@ Do step 76 of the SHVLCHCK game engine: menus, sounds and music for the visual n
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "Menus", "Sound and text", "What step 45 settled", "What step 71 settled", "What step 75 settled" and "Rules for every step". The game is games/WellSpoken.
 
-Build with Shvlchck.Menus: a title with the well (Shvlchck.Menus already takes the mouse and has sliders), new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. The first start shows the settings for voices and text once, with an example that can be heard. The engine's menus change only the volumes and full screen by themselves. Call a Spade has a settings page with two choices of its own, calm movements and lines during a game: see GameFlow.cs, EveningBook.cs and menus.json there. Look at that first, and extend the engine only if it is not enough.
+Build with Shvlchck.Menus: a title with the well (Shvlchck.Menus already takes the mouse and has sliders), new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. The first start shows the settings for voices and text once, with an example that can be heard. The engine's menus change only the three volumes and full screen by themselves. The one for voices is voicesVolume in menus.json and settings.json, and the kind of voices is SpeechPlayer.Mode, which the game keeps itself. Call a Spade has a settings page with two choices of its own, calm movements and lines during a game: see GameFlow.cs, EveningBook.cs and menus.json there. Look at that first, and extend the engine only if it is not enough.
 
 Make sounds with the "sounds" command: steps on grass, stone and mud, the rope, the shovel, drops, wax that breaks, clay, the fire, wind, paws at the window, water that comes back. Each place has a quiet sound that goes on. Nothing covers a voice.
 
-Claude writes the song of this game in a thread of its own before this step. Play it, with a state for each part that the plan names and stingers for a broken seal and the water. While a jar speaks, the music almost stops. A data file says which state is which. If the repository has no such song yet, use a copy of one that the repository already has, and say so.
+Claude writes the song of this game in a thread of its own before this step. Play it, with a state for each part that the plan names and stingers for a broken seal and the water. While a jar speaks, the music almost stops: give SpeechPlayer.Say a MusicDip with a small volume. A data file says which state is which. If the repository has no such song yet, use a copy of one that the repository already has, and say so.
 
 An automatic player goes from the title to each of the three endings. Tests show which states, stingers and sounds a recorded story asks for, and that large text fits everywhere.
 
@@ -6482,7 +6530,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 csb agreed that later games will use these, so they move now: scenes with stage directions, reading on by itself, skipping, looking back and going back to the last choice, large figures with feelings, blinking and mouths, and the reader that tries every way through a story. The story, the jars, the endings and the pictures stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Voices must also work without scenes, and scenes without voices. Try both on a tiny second example in the tests, such as two people who talk in a game seen from above.
 
-Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there: a voice, a scene, a person with two feelings. Look at how Deep Sett, Turned Earth and Call a Spade could get murmuring voices, and write down what it would take, but do not change them.
+Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there: a scene, and a person with two feelings. The one for a voice exists since step 71. Look at how Deep Sett, Turned Earth and Call a Spade could get murmuring voices, and write down what it would take, but do not change them.
 
 Show that the visual novel tells the same story as before in every way through it, and that every other game's pictures, sounds and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that all licenses are in the export, add it to games/README.md, and export it for Windows. csb makes the cartridge picture; put it in if it is there, and say that it is missing if not.
 

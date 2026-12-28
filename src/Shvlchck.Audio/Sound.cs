@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Audio;
@@ -7,6 +7,9 @@ namespace Shvlchck.Audio;
 /// <summary>A sound in memory. Play it with a <see cref="SoundMixer"/>, as often as you like and also several times at once.</summary>
 public sealed class Sound
 {
+    private const int FewestSamplesPerSecond = 1000;
+    private const int MostSamplesPerSecond = 192_000;
+
     private readonly float[] samples;
 
     /// <param name="name">The name of its file.</param>
@@ -55,6 +58,45 @@ public sealed class Sound
     {
         ArgumentNullException.ThrowIfNull(data);
         return FromWav(data.ReadBytes(name), name);
+    }
+
+    /// <summary>Makes a sound from samples that the game worked out itself.</summary>
+    /// <remarks>Do this while the game loads. The samples are copied.</remarks>
+    /// <param name="name">What tests and error messages call it, such as "wind".</param>
+    /// <param name="samples">
+    /// The samples from -1 to 1, at least one for each channel. With two channels, left and right come in turns.
+    /// </param>
+    /// <param name="samplesPerSecond">How many samples each channel has for one second, from 1000 to 192000.</param>
+    /// <param name="channelCount">1 for the same on both sides, or 2 for left and right.</param>
+    /// <returns>The sound.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the name is empty, there are no samples or a side has too few, or one of them is not a number.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when there are more than two channels or none, or the number of samples for one second is outside its limits.
+    /// </exception>
+    public static Sound FromSamples(string name, ReadOnlySpan<float> samples, int samplesPerSecond, int channelCount = 1)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        SoundMixer.ThrowIfOutside(samplesPerSecond, FewestSamplesPerSecond, MostSamplesPerSecond, nameof(samplesPerSecond));
+        SoundMixer.ThrowIfOutside(channelCount, 1, SoundMixer.ChannelCount, nameof(channelCount));
+
+        if (samples.IsEmpty || samples.Length % channelCount != 0)
+        {
+            throw new ArgumentException(
+                $"There are {samples.Length} samples for {channelCount} channels. Give at least one for each channel, and equally many.",
+                nameof(samples));
+        }
+
+        foreach (float sample in samples)
+        {
+            if (!float.IsFinite(sample))
+            {
+                throw new ArgumentException($"One of the samples is {sample}, which is no number from -1 to 1.", nameof(samples));
+            }
+        }
+
+        return new Sound(name, samples.ToArray(), channelCount, samplesPerSecond);
     }
 
     /// <summary>Reads the contents of a WAV file. The name tells sounds and error messages apart.</summary>

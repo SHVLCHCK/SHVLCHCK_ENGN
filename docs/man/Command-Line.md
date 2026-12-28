@@ -101,6 +101,8 @@ Reads all of a game's data without starting the game, and lists every problem at
 dotnet run --project tools/Shvlchck.Cli -- check games/Breakout
 ```
 
+In a game with [voices](AI-Guide.md#speak-with-a-voice), it also reads `voices.json` and looks at every text that a voice says. A name of a voice that does not exist is a problem. A line that starts with `Warning` is not: it lists words that no pronunciation is known for, and digits, which a voice leaves out. The game works anyway, and the command still ends with success.
+
 ## run
 
 Builds a game and plays it without a window, much faster than real time. It prints what the game reports about itself, such as the score, and can save pictures. A *step* is one update of the game, and 60 steps are usually one second.

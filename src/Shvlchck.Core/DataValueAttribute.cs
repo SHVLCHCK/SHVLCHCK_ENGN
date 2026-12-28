@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Core;
 
 /// <summary>Describes one value in a data file, and says what is allowed. Every property of a data type needs it.</summary>
@@ -34,4 +34,17 @@ public sealed class DataValueAttribute(string description) : Attribute
     /// text is its path from there, such as "art/ball.png".
     /// </summary>
     public string? FileExtension { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether a voice says the text aloud. The check command then warns about words that the voice cannot know.
+    /// </summary>
+    /// <remarks>
+    /// The voice is the one that a value with <see cref="IsVoiceName"/> names in the same group, or in the closest group around it.
+    /// </remarks>
+    public bool IsSpoken { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether the text is the name of a voice. The check command then looks whether the voices file of the game has it.
+    /// </summary>
+    public bool IsVoiceName { get; set; }
 }

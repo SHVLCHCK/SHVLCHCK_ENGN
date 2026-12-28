@@ -9,6 +9,7 @@
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
     <Compile Include="../Shvlchck.Platform.Tests/SdlTestControl.cs" Link="SdlTestControl.cs" />
     <Compile Include="../Shvlchck.Audio.Tests/CountingMusic.cs" Link="CountingMusic.cs" />
+    <Compile Include="../Shvlchck.Audio.Tests/CountingSound.cs" Link="CountingSound.cs" />
     <ProjectReference Include="../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
@@ -26,6 +27,7 @@
     <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
   </ItemGroup>
 
 </Project>

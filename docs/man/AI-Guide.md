@@ -1086,7 +1086,7 @@ internal sealed partial class MenusFileJson : JsonSerializerContext;
 }
 ```
 
-A line has either an `action`, which your code does, or a `setting`, which the menu shows, changes and saves by itself. The settings are `musicVolume`, `effectsVolume` and `fullScreen`. All places are in a screen of `designWidth` by `designHeight`, which fits itself into every window.
+A line has either an `action`, which your code does, or a `setting`, which the menu shows, changes and saves by itself. The settings are `musicVolume`, `effectsVolume`, `voicesVolume` and `fullScreen`. All places are in a screen of `designWidth` by `designHeight`, which fits itself into every window.
 
 The settings of a new player are in `data/settings.json`:
 
@@ -1100,6 +1100,8 @@ The settings of a new player are in `data/settings.json`:
   "isFullScreen": false
 }
 ```
+
+A game with [voices](#speak-with-a-voice) adds `"voicesVolume": 80`, and sets `Mixer.VoicesVolume` to `VoicesLoudness` of the settings. Players who saved their settings before keep them.
 
 This is a whole game with a title screen:
 
@@ -2903,7 +2905,7 @@ Assert.Contains(
     game.PlayedSounds, sound => sound is { File: "sounds/paddle.wav", Volume: > 0f } && sound.Step == game.StepCount);
 ```
 
-`Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. The volumes in the list do not include `EffectsVolume` and `MusicVolume`. A loop has `IsLoop`, and its `StoppedStep` is `null` while it still plays.
+`Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. A [voice](#speak-with-a-voice) is in it with its name in place of a file. The volumes in the list do not include `EffectsVolume`, `MusicVolume` and `VoicesVolume`. A loop has `IsLoop`, and its `StoppedStep` is `null` while it still plays.
 
 ### Play a song of the Soundtrack Editor
 
@@ -2962,6 +2964,118 @@ player.PlayStinger(SongStinger.ItemGet, start.Random);
 | `GoTo(SongSection.Intro)` | Starts the song again, also after its end | Next bar, or at once after the end |
 
 A new call takes the place of one of the same kind that still waits. `State` and `Stinger` are what is heard now, and `NextState`, `NextSection` and `NextStinger` are what waits. Each of them can be `null`. In a data file, `SongStinger` and `SongSection` are names such as `"levelUp"`. A state that the song does not have is the error `SHV7003`.
+
+### Stop a sound, let it echo, or make it in code
+
+`PlayEffect` gives back a `PlayingSound`. Most games do not need it. Its `SecondsPlayed` says how far the sound is, `IsPlaying` whether it is still heard, and `Stop` ends it early. After the end, all of them are harmless.
+
+An echo belongs to a place, such as a cave. Make one `SoundEcho` for each place, keep it, and give it to every sound there. `PlayEffect`, `PlayLoop` and voices take it. `EchoSettings` can be the type of a value in your data files:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+private readonly SoundEcho den = new(new EchoSettings { Size = 9f, Strength = 0.45f, Seconds = 1.8f });
+private readonly MusicDip quietMusic = new() { Volume = 0.35f, SecondsDown = 0.25f, SecondsHeld = 0.8f, SecondsUp = 1.2f };
+```
+
+A `MusicDip` says how the music gets quieter while [a voice](#speak-with-a-voice) speaks.
+
+A sound can also come from numbers that your code calculates, from -1 to 1. Make it in `Load`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+rumble = Sound.FromSamples("rumble", CreateRumble(), samplesPerSecond: 22050);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+playingRumble = mixer!.PlayEffect(rumble!, volume: 0.3f, echo: den);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+speech.Stop();
+playingRumble.Stop(fadeSeconds: 0.2f);
+```
+
+### Speak with a voice
+
+You cannot record voices, but the engine can make them while the game runs. A voice either *murmurs*, with a short sound for each letter, or *says words*. Words sound like a talking computer of the 1980s. That fits ghosts, robots, monsters and old jars better than ordinary people, for whom murmuring is nicer. Always show the text too, because only part of it can be understood by ear.
+
+Only games that ask for the library `Shvlchck.Voices` have it:
+
+<!-- from games/Voices/src/Voices.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
+```
+
+The voices are in `data/voices/voices.json`, which the [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR) exports. The file must have this name. Copy the one of `games/Voices` for a start: it has six voices that murmur (`"engine": "babble"`) and six that say words (`"formant"`), and its numbers can also be changed by hand. Two more files are yours: `words.json` with pronunciations, and `feelings.json`. Load them all in `Load`, with `using Shvlchck.Voices;` at the top of the file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+VoiceBank voices = VoiceBank.Load(start.Data, "voices/voices.json", "voices/words.json");
+feelings = start.Data.Read("voices/feelings.json", FeelingsFile.Format).Feelings;
+speech = new SpeechPlayer(devices.Mixer, voices);
+```
+
+Make one `SpeechPlayer` for each conversation and keep it. `Say` starts a line, and cuts off the one before with a short fade. The feeling, the echo and what happens to the music can be left out:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+speech.Say("badger", line, feelings!["proud"], echo: den, musicDip: quietMusic);
+```
+
+Ask in every `Update` how far the voice is. Each word then appears when it is said. After the line, and after `speech.Stop()`, it is the whole text:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+text = Lines[(lineCount - 1) % Lines.Length][..speech!.CharactersBegun];
+```
+
+`MouthOpenness` goes from 0 for closed to 1, also for murmuring. Here a square is the mouth:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+frame.Draw(new Sprite(white!) { Size = new Vector2(2f, 0.2f + speech!.MouthOpenness) });
+```
+
+`IsSpeaking` says whether the line still goes on, `Words` has the time of each word, and `voices.MeasureSeconds` tells how long a line takes without saying it. All this follows the speakers. Without a window, it goes on by the time of each step, so tests always see the same. Use it for what the player sees, and never in the rules.
+
+Not everybody likes voices. `speech.Mode` can be `WordsAndMurmurs`, `OnlyMurmurs` or `Silent`, which moves text and mouths in the same time without a sound. `Mixer.VoicesVolume` is the volume for the player's settings.
+
+English spelling says little about how a word sounds. A voice knows only 27 very short words, such as "the" and "you", and guesses the rest by rules, often wrongly. So write down every word that is said aloud:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/voice-game/words.json -->
+```json
+{
+  "$schema": "../../../../../schemas/pronunciations.schema.json",
+  "formatVersion": 1,
+  "pronunciations": {
+    "badger": "B AE1 D ZH ER0",
+    "claws": "K L AA1 Z",
+    "mine": "M AA1 IY N"
+  }
+}
+```
+
+- The vowels are `AA` as in father, `AE` as in cat, `AH` as in cup, `EH` as in bed, `IH` as in sit, `IY` as in see, `OW` as in go, `UH` as in book, `UW` as in moon and `ER` as in bird. `1` after a vowel makes it strong, and `0` weak.
+- Some sounds are two: `AA IY` as in my, `EH IY` as in day, `AA UW` as in now, `OW IY` as in boy, `T SH` as in chair and `D ZH` as in jar.
+- A digit is not spoken. Write "seven" and not "7".
+
+**check** finds words that no list knows, when it can see which texts are spoken. Mark them in your record. The name of the voice can be beside the text, or in a group around it:
+
+<!-- from games/Voices/src/CastFile.cs -->
+```csharp
+[DataValue("The name of the voice in voices.json.", IsVoiceName = true)]
+public required string Voice { get; init; }
+```
+
+<!-- from games/Voices/src/CastFile.cs -->
+```csharp
+[DataValue("What they say. There is room for 6 lines.", IsSpoken = true)]
+public required IReadOnlyList<string> Lines { get; init; }
+```
+
+A person has to judge how a voice sounds. Say in your report which file has the numbers. `games/Voices` is a program for listening, which reads the files again with F5.
 
 ### Make sounds
 
@@ -3114,7 +3228,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - Battles, hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is, and `games/TurnedEarth` has a battle.
 - Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
 - More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, shaders made by a game, and letters from TTF files.
-- MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
+- MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
@@ -3127,6 +3241,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
 - `games/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
 - `games/CallASpade` is a complete card game on a 3D table with pixel art cards. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Opponent` is a computer player that [guesses hidden cards](#guess-what-is-hidden) on three levels, and `src/WatchedTurn.cs` plays its turn so slowly that a person can follow it. `Shvlchck.Dragging` and `SmoothedPose` were made for it, and `src/CardDragTable.cs` says [what can be dragged where](#drag-things-to-places). `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. `src/Saving` keeps an interrupted game without writing down a single card: the number of the shuffling and the played commands give the same game again. `src/Lessons.cs` teaches rules one sentence at a time, when each is first needed. `src/Showing` deals, turns over and drops cards while the rules are already a step ahead. `GuestMovement` there shows feelings without telling a secret: it gets only what everybody sees, and each feeling has a way in, a loop and a way out. `src/Drawing/RoomPicture.cs` puts flat pixel art behind a 3D table so that each of its pixels has the same size in the window.
+- `games/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.

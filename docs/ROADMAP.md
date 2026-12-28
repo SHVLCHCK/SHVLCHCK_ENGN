@@ -88,6 +88,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 68 | The [look of the card game](../games/CallASpade/docs/manual.md#the-evening): pixel art cards, a room on a winter evening, and five opponents whose faces react to what happens on the table |
 | 69 | The [story](../games/CallASpade/docs/manual.md#the-story), menus, [sounds and music](../games/CallASpade/docs/manual.md#sounds-and-music) of the card game |
 | 70 | [Call a Spade](../games/CallASpade/docs/manual.md) as a download, and two parts that any game can use: [drag and drop](man/AI-Guide.md#drag-things-to-places), and [things that follow a goal softly](man/AI-Guide.md#a-value-that-follows-a-goal) with their place, turn and size |
+| 71 | [Voices](man/AI-Guide.md#speak-with-a-voice) that are made while a game runs, for any game, and [a small program](../games/Voices/docs/manual.md) in which the cast of the next game speaks. Echoes, sounds that can be stopped early, and music that gets quieter for a voice |
 
 All of it was made and tried on Windows.
 
@@ -99,7 +100,6 @@ The order of the next games is settled: "Well, Spoken", and then Demo Scenes.
 
 | Step | What it will give |
 |---|---|
-| 71 | Voices in the engine that are made while a game runs |
 | 72 | A stage for scenes, with choices, looking back and saving at every line |
 | 73 | The whole story, with three endings |
 | 74 | People who breathe, look at each other and show feelings |

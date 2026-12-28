@@ -1,5 +1,5 @@
 // 261227_code
-// 261226_documentation
+// 261227_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
@@ -73,8 +73,8 @@ public sealed class HeadlessGame<TGame> : IDisposable
     private readonly SilentSpeakers speakers;
     private readonly List<PlayedSound> playedSounds = [];
 
-    /// <summary>Where the loops and the music that still play are in the list, by the number that the mixer gave them.</summary>
-    private readonly Dictionary<long, int> soundsThatGoOn = [];
+    /// <summary>Where the sounds that were not stopped are in the list, by the number that the mixer gave them.</summary>
+    private readonly Dictionary<long, int> placesByNumber = [];
 
     /// <summary>The step that runs now, or the last one that did. 0 while the game loads.</summary>
     private long currentStep;
@@ -126,11 +126,11 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// <summary>Gets whether the game closed its window. No more steps run after that.</summary>
     public bool IsClosed => window.IsCloseRequested;
 
-    /// <summary>Gets every effect and all music that the game has started so far, in order.</summary>
+    /// <summary>Gets every effect, every spoken line and all music that the game has started so far, in order.</summary>
     /// <remarks>
     /// Nothing is heard, but a test can check that the right sound plays at the right moment. Music that the game asks for in
     /// every step is here only once, until other music starts or it is stopped and starts again.<br/>
-    /// When music or a loop is stopped, its entry gets a <see cref="PlayedSound.StoppedStep"/>.
+    /// When a sound is stopped before its end, its entry gets a <see cref="PlayedSound.StoppedStep"/>.
     /// </remarks>
     public IReadOnlyList<PlayedSound> PlayedSounds => playedSounds;
 
@@ -247,20 +247,17 @@ public sealed class HeadlessGame<TGame> : IDisposable
 
     private void RememberSound(StartedSound sound)
     {
-        if (sound.Number != 0)
-        {
-            soundsThatGoOn.Add(sound.Number, playedSounds.Count);
-        }
-
+        placesByNumber.Add(sound.Number, playedSounds.Count);
         playedSounds.Add(new PlayedSound(currentStep, sound.File, sound.IsMusic, sound.Volume, sound.Pan, sound.Pitch)
         {
             IsLoop = sound.IsLoop,
+            IsVoice = sound.IsVoice,
         });
     }
 
     private void RememberStop(long soundNumber)
     {
-        if (soundsThatGoOn.Remove(soundNumber, out int index))
+        if (placesByNumber.Remove(soundNumber, out int index))
         {
             playedSounds[index] = playedSounds[index] with { StoppedStep = currentStep };
         }

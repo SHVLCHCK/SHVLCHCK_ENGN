@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>Plays music that is made while it plays. At full volume its samples are not changed at all.</summary>
@@ -70,16 +70,17 @@ internal sealed class LiveVoice
 
     /// <summary>Adds the next part of the music to what is there.</summary>
     /// <param name="output">Left and right samples in turns.</param>
-    /// <param name="groupVolume">The volume of all music.</param>
-    public void AddTo(Span<float> output, float groupVolume)
+    /// <param name="groupVolumes">The volume of all music, for each pair of samples.</param>
+    public void AddTo(Span<float> output, ReadOnlySpan<float> groupVolumes)
     {
         while (output.Length > 0 && music is not null)
         {
             ReadOnlySpan<float> samples = music.NextSamples;
             int length = Math.Min(samples.Length, output.Length);
-            AddSamples(samples[..length], output, groupVolume);
+            AddSamples(samples[..length], output, groupVolumes);
             music.MoveOn(length / SoundMixer.ChannelCount);
             output = output[length..];
+            groupVolumes = groupVolumes[(length / SoundMixer.ChannelCount)..];
 
             if (isStopping && Loudness == 0f)
             {
@@ -88,13 +89,13 @@ internal sealed class LiveVoice
         }
     }
 
-    private void AddSamples(ReadOnlySpan<float> samples, Span<float> output, float groupVolume)
+    private void AddSamples(ReadOnlySpan<float> samples, Span<float> output, ReadOnlySpan<float> groupVolumes)
     {
         for (int index = 0; index < samples.Length; index += SoundMixer.ChannelCount)
         {
             volume.MoveOn();
             fade.MoveOn();
-            Loudness = Voice.MoveToward(Loudness, volume.Current * groupVolume * fade.Share);
+            Loudness = Voice.MoveToward(Loudness, volume.Current * groupVolumes[index / SoundMixer.ChannelCount] * fade.Share);
             output[index] += samples[index] * Loudness;
             output[index + 1] += samples[index + 1] * Loudness;
         }

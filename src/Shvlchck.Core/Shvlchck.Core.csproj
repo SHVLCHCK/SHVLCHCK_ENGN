@@ -10,6 +10,9 @@
     <!-- Songs are JSON files of another program, and are checked like the engine's own. -->
     <InternalsVisibleTo Include="Shvlchck.Music" />
     <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
+    <!-- Voices are a JSON file of another program too. -->
+    <InternalsVisibleTo Include="Shvlchck.Voices" />
+    <InternalsVisibleTo Include="Shvlchck.Voices.Tests" />
   </ItemGroup>
 
 </Project>

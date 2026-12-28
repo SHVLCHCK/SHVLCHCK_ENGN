@@ -24,6 +24,12 @@
       "minimum": 0,
       "maximum": 100
     },
+    "voicesVolume": {
+      "description": "The volume of the voices, from 0 for silent to 100. A game without voices leaves it out.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
     "isFullScreen": {
       "description": "Whether the game covers the whole screen.",
       "type": "boolean"

@@ -30,6 +30,7 @@ These are not games. Each one was made to try one part of the engine.
 | <a href="Window/README.md"><img src="Window/img/Window-Cartridge.png" alt="Window" width="192"></a> | A window whose background slowly changes color. It was the first thing the engine could do | [Manual](Window/docs/manual.md) | [Source](Window/src) | [Download](Window/release/Window.zip) |
 | <a href="MixedScene/README.md"><img src="MixedScene/img/MixedScene-Cartridge.png" alt="Mixed Scene" width="192"></a> | Flat pictures and a turning 3D crate in the same world | [Manual](MixedScene/docs/manual.md) | [Source](MixedScene/src) | [Download](MixedScene/release/MixedScene.zip) |
 | <a href="ManySprites/README.md"><img src="ManySprites/img/ManySprites-Cartridge.png" alt="Many Sprites" width="192"></a> | 20,000 moving dots, to measure how fast the engine draws | [Manual](ManySprites/docs/manual.md) | [Source](ManySprites/src) | [Download](ManySprites/release/ManySprites.zip) |
+| [Voices](Voices/README.md) | Twelve voices that the engine makes while the program runs. Choose who speaks, what and with which feeling, and change the pitch, the speed and the echo | [Manual](Voices/docs/manual.md) | [Source](Voices/src) | |
 
 ## How the folders work
 

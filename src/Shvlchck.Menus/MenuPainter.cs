@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -146,7 +146,12 @@ public sealed class MenuPainter : IDisposable
 
     private static int GetVolume(MenuSetting? setting, PlayerSettings settings)
     {
-        return setting == MenuSetting.MusicVolume ? settings.MusicVolume : settings.EffectsVolume;
+        return setting switch
+        {
+            MenuSetting.MusicVolume => settings.MusicVolume,
+            MenuSetting.VoicesVolume => settings.ShownVoicesVolume,
+            _ => settings.EffectsVolume,
+        };
     }
 
     private void DrawSlider(Frame frame, MenuBox slider, float fullPart)
