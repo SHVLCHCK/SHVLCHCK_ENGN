@@ -2,7 +2,7 @@
 
 You have not seen this engine before, so do not guess names from other engines. This page has what you need for a small game. Read all of it once before you write code.
 
-SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and macOS. It has no editor. A game is a normal C# program with a folder of JSON files, pictures and sounds next to it.
+SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and macOS. It has no editor for whole games. A game is a normal C# program with a folder of JSON files, pictures and sounds next to it.
 
 - Run the commands as this page shows them from the repository folder, the one with `Shvlchck.slnx`. A game in a folder of its own has [other commands](#where-the-game-is).
 - Do not add packages or other libraries, and do not change the engine in `src/` to make a game work. If something is missing, say so.
@@ -14,10 +14,11 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 |---|---|
 | Start a project | [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
-| Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Sound](#sound) |
+| Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Buttons and text fields](#buttons-sliders-and-text-fields) · [Sound](#sound) |
 | Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
 | Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
+| Make an editor or a tool | [Buttons, sliders and text fields](#buttons-sliders-and-text-fields) · `editors/SFXEDTR` |
 | Give the game to players | [Export](#export) · [Before you give it to players](Exporting.md#before-you-give-it-to-players) |
 
 ## Where the game is
@@ -124,6 +125,7 @@ wait 1 step
 - `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
 - `drop file songs/castle.txt` is the player dragging a file onto the window. The path starts at the folder of the script, or is a whole one, and can have spaces. It takes no step either. [Files that the player drags onto the window](#files-that-the-player-drags-onto-the-window) says what a game does with it.
 - `lose focus` is the player switching to another window. It takes no step either. In the next step, `input.WasFocusLost` is true, and a game that can be paused should pause then. It must not go on by itself when the player comes back.
+- Programs with text fields also have [instructions for typing, the mouse wheel and files](#type-without-a-window).
 
 A person can also record a game with `dotnet run --project games/StarCatch/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
 
@@ -308,6 +310,7 @@ internal sealed class AimGame(GameStart start) : Game
 
 - The `Position` of a text is the **top** of its first line, and `Alignment` says what X is. `\n` starts a new line, and so does `WrapWidth`. `Measure()` gives the size, and `SplitIntoLines()` the lines as they are drawn, to show a long text a few lines at a time.
 - The font of a new game has the characters of a US keyboard, without accented letters. Any other character is an error. `font.CanDraw(text)` finds out.
+- `Font.LoadTrueType(data, "fonts/roboto-regular.ttf", lineHeight, graphics)` makes a font from a `.ttf` file, with the accented, Greek and Cyrillic letters that the file has. It is sharp only when `LineHeight` is the same number of whole pixels and the position is whole too, so it suits texts on the screen. It shows an empty box for a character that the file does not have. Put the license of the font beside it as `<name>-license.txt`, and the export adds it to the licenses of the game.
 - The player can make the window larger. Work with `frame.ScreenSize`, never with fixed pixel sizes.
 - The width of the world changes with the shape of the window. To keep a whole field visible in every window, set `ViewHeight` to the height of the field and `MinimumViewWidth` to its width. In a narrow window the camera then shows more height. Without `MinimumViewWidth`, the sides are cut off there.
 
@@ -746,6 +749,8 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
+- `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
+- For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
 
 ### Carry something with the mouse
@@ -1255,6 +1260,193 @@ painter!.Draw(frame, list, fit, place: new Vector2(340f, 200f), width: 600f, get
 - Give `Draw` a `getValue` for a second text at the right end, such as how many there are.
 - `DesignFit` is what menus use too: it fits a picture of a size that you choose into every window. Use it for every screen of your own. `ToScreen` gives the pixel of a place, `FromScreen` the place of a pixel, and `Scale` the size of one unit.
 - The list has no panel behind it. For the mouse, `FindLine` says which line is below it, and `Select` selects that one.
+
+## Buttons, sliders and text fields
+
+For an editor or another program with many controls, use `Shvlchck.Panels`. For the title screen and settings of a game, [menus](#menus) are simpler and also work with a gamepad.
+
+Name the library in the project file, as `editors/SFXEDTR` does:
+
+<!-- from editors/SFXEDTR/src/SFXEDTR.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
+```
+
+Then copy `panels.json` and the folder `fonts` from `editors/SFXEDTR/src/data` into the program's `data` folder. `panels.json` has all colors, sizes and fonts. Sizes are in units: one unit is a pixel at 100 percent of Windows, and two at 200 percent. `game.json` needs `"windowGrowsWithDisplay": true`, so that the window grows in the same way. `input.json` needs an action `press` with `mouseLeft`.
+
+These are parts of `tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs`, a tool that writes a note:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+screen = new ToolScreen(data.Read(PanelStyle.FileName, PanelStyle.Format), data, devices.Graphics);
+```
+
+**Describe all controls anew in every step,** from the top to the bottom, in `Update` and never in `Draw`. There is nothing to keep: a button is a question, and the answer is whether it was pressed.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+protected override void Update(StepTime time, InputState input)
+{
+    ReadAnswers(input);
+    screen.Begin(time, input);
+
+    screen.BeginArea("note", AreaSide.Left, 380f, 200f);
+    ShowNote();
+    screen.EndArea();
+
+    screen.BeginArea("view", AreaSide.Rest);
+    screen.Heading(history.Current.Title);
+    screen.Note(message);
+    screen.EndArea();
+
+    screen.End();
+    window.Typing = screen.Typing;
+
+    if (screen.CopiedText is string copied)
+    {
+        window.CopyText(copied);
+    }
+}
+```
+
+- `BeginArea` takes a part away from the room that is left: `Left`, `Right`, `Top` or `Bottom` with a size, and `Rest` for what remains. The border can be dragged. Areas can be inside each other, and one with more than fits gets a bar for scrolling.
+- Set `window.Typing` in every step. Without it, nobody can type. While the cursor is in a field, the keys do no actions of `input.json`, apart from F1 to F12.
+- `screen.Draw(frame)` in `Draw` shows what the last step described.
+
+A control changes your value and says so:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+if (screen.TextField("Title", ref title))
+{
+    history.Change("Title", note with { Title = title });
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+if (screen.Slider("Size", ref size, 0.5f, 3f))
+{
+    history.Change("Size", note with { Size = size });
+}
+
+screen.Hint("How large the title is printed.");
+```
+
+| Call | What it is |
+|---|---|
+| `Heading`, `Text`, `Note`, `Separator` | Words and a line |
+| `Button`, `ToggleButton`, `CheckBox`, `Tabs` | Things to press |
+| `Slider`, `NumberField` | Numbers. A slider has a field beside it for typing the number |
+| `TextField`, `SearchField` | One line of text |
+| `List`, `Choice` | One of several lines, always shown or after a click |
+| `ColorField` | A color, with a square, sliders and a typed value |
+| `Question` | Asks something above everything else. Call it in every step until it gives an answer |
+| `Hint` | Explains the control before it when the mouse rests there |
+| `SameLine`, `SetNextWidth`, `Space`, `BeginNames` | Where the next control goes |
+| `BeginDisabled` | Everything up to `EndDisabled` is faint and cannot be used |
+| `AddOwnControl`, `PaintBox`, `PaintText`, `PaintSprite` | A control of your own |
+
+- The name of a control also tells it apart from the others in its area. Write `Delete##smoke` when the same word comes twice. Only what is before `##` is shown.
+- Everything works with the keyboard alone: Tab goes on, the arrow keys move, Enter and the space bar press.
+- Do not make new texts or lists in every step. Make them when something changes, and a screen that nobody touches makes no garbage.
+- `editors/SFXEDTR/src/ControlsPage.cs` uses every control once.
+
+### Undo a change
+
+`ChangeHistory` keeps a value and the ones before it. Use a record that is never changed, only replaced by a new one:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+private readonly ChangeHistory<Note> history = new(new Note("New note", 1f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+if (!screen.IsChanging)
+{
+    history.Settle();
+}
+
+if (screen.WasShortcutPressed('z'))
+{
+    history.Undo();
+}
+```
+
+`Change` keeps a new value under a name. Changes with the same name are one change until `Settle`, so dragging a slider can be undone at once. `HasUnsavedChanges` says whether something was not saved, and `MarkSaved` says that it is now. To ask before the window closes, set `window.AsksBeforeClosing` to it and look at `input.WasCloseRequested`, as `editors/SFXEDTR/src/EffectsEditor.cs` does.
+
+### Open and save files
+
+The windows of the system for files answer later. The program goes on in the meantime:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+private static readonly FileQuestion SaveQuestion =
+    new("save", FileQuestionKind.SaveFile) { FilesName = "Notes", Endings = [".txt"] };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+if (screen.Button("Save as"))
+{
+    window.AskForFile(SaveQuestion);
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteTool.cs -->
+```csharp
+foreach (FileAnswer answer in input.FileAnswers)
+{
+    if (answer.Path is null)
+    {
+        continue;
+    }
+
+    try
+    {
+        answer.WriteBytes(Encoding.UTF8.GetBytes(history.Current.Title));
+        history.MarkSaved();
+        message = "Saved";
+    }
+    catch (ShvlchckException exception)
+    {
+        message = exception.Message;
+    }
+}
+```
+
+`Path` is null when the player chose nothing. `FileQuestionKind` also has `OpenFile` and `ChooseFolder`. With several questions, `answer.Question` has the name of the one that was asked.
+
+### Type without a window
+
+Scripts and tests can type, turn the wheel and answer questions. Each line with `type`, `paste`, `press key` or `turn wheel` takes one step. The others take none:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/NoteToolTests.cs -->
+```csharp
+tool.Play("""
+    press key tab
+    type "Für Zoë"
+    press key tab
+    press key end
+    """);
+```
+
+| Instruction | What it does |
+|---|---|
+| `type "Für Zoë"`, `paste "two words"` | Types or pastes text into the field with the cursor |
+| `press key enter`, `press key left with shift and control`, `press key z with control` | Presses a key or a shortcut. The names of the keys are `enter`, `escape`, `tab`, `backspace`, `delete`, `space`, `left`, `right`, `up`, `down`, `home`, `end`, `pageUp` and `pageDown` |
+| `turn wheel down 3` | Turns the mouse wheel |
+| `answer save with my-note.txt`, `cancel save` | Answers the question named "save", or closes its window |
+| `ask to close` | The player closes the window |
+
+Nothing is really written then. In a test, `WrittenFiles` of `HeadlessGame` has what the program wrote, `FileQuestions` what it asked and `CopiedText` what it copied. `run --display-scale 200` shows everything as at 200 percent of Windows.
+
+### What the controls cannot do
+
+- A field has one line. There are no tables, trees of files, progress bars, pictures on buttons, or menus with a right click.
+- A gamepad does not reach the controls. Nothing can be dragged from one list to another, but [your own things can](#drag-things-to-places).
+- Letters go from left to right. The fonts have Latin, Greek and Cyrillic letters. Others are shown as an empty box, but are kept.
 
 ## 2D levels
 
@@ -3423,10 +3615,10 @@ Do not look for these. Write a small version in your game, or leave it out:
 - Inventories, quests, fights and enemies. `games/DeepSett` has some of its own, and [things can be dragged](#drag-things-to-places) to squares.
 - Battles, hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is, and `games/TurnedEarth` has a battle.
 - Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
-- More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, shaders made by a game, and letters from TTF files.
+- More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
-- Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
-- The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
+- Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/Jukebox` draws buttons of its own.
+- Vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
 ## Larger examples

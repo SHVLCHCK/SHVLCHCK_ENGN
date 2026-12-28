@@ -64,6 +64,10 @@
       ],
       "additionalProperties": false
     },
+    "windowGrowsWithDisplay": {
+      "description": "Whether the window opens larger when the system shows everything larger, such as at 150 percent in Windows. It suits programs with much text that also use the scale of the display. false if it is left out.",
+      "type": "boolean"
+    },
     "stepsPerSecond": {
       "description": "How many simulation steps make one second of game time. 60 suits most games.",
       "type": "integer",

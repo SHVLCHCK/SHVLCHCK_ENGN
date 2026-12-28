@@ -77,6 +77,7 @@ public sealed class DataCommandTests : IDisposable
     [InlineData("games/MarbleRun")]
     [InlineData("games/Jukebox")]
     [InlineData("games/Voices")]
+    [InlineData("editors/SFXEDTR")]
     public void TheDataOfEverySampleAndGameIsGood(string program)
     {
         int exitCode = Check(Path.Combine(SavedSchema.FindRepository(), program));
@@ -105,12 +106,13 @@ public sealed class DataCommandTests : IDisposable
         game.WriteData("bricks/blue.json", "{ \"hits\": 1, }");
         game.WriteData("art/blue.png", "GIF89a");
         game.WriteData("sounds/hit.wav", "OggS");
+        game.WriteData("fonts/letters.ttf", "OTTO");
         game.WriteData("Notes.txt", "");
 
         Assert.Equal(ExitCode.Failed, Check());
 
         string report = errors.ToString();
-        Assert.Contains("Found 8 problems in 6 files:", report);
+        Assert.Contains("Found 9 problems in 7 files:", report);
         Assert.Contains("data/game.json, line 5: There is no value named \"titel\". Did you mean \"title\"?", report);
         Assert.Contains("data/game.json, line 8: 'window.width' is \"wide\". It must be a whole number from 1 to 16384.", report);
         Assert.Contains("data/bricks/red.json, line 2: 'hits' is 0. It must be a whole number, 1 or more.", report);
@@ -118,6 +120,7 @@ public sealed class DataCommandTests : IDisposable
         Assert.Contains("data/bricks/blue.json, line 1: There is a comma before the closing }.", report);
         Assert.Contains("data/art/blue.png: SHV2003:", report);
         Assert.Contains("data/sounds/hit.wav: SHV5001:", report);
+        Assert.Contains("data/fonts/letters.ttf: SHV2005:", report);
         Assert.Contains("data/Notes.txt: 'Notes.txt' is not a name that a data file can have.", report);
     }
 

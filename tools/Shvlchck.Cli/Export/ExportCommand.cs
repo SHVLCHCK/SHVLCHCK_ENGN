@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
@@ -95,7 +95,9 @@ internal sealed class ExportCommand(
         output.WriteLine($"Compiling {game.Title} {game.Version} for {platform.RuntimeIdentifier}");
 
         string licensesPath = Path.ChangeExtension(packPath, ".licenses.txt");
-        File.WriteAllText(licensesPath, LicenseText.Create(game.Title, workplace.EngineFolder, sdl3Folder, program.DotNetFolder));
+        string dataFolder = GameDataFolder.Find(program.ProjectPath);
+        File.WriteAllText(
+            licensesPath, LicenseText.Create(game.Title, workplace.EngineFolder, sdl3Folder, program.DotNetFolder, dataFolder));
 
         await programs.RunAsync(
             "dotnet",

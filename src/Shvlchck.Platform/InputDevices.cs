@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -13,6 +13,7 @@ internal sealed class InputDevices : IDisposable
 {
     private readonly uint windowId;
     private readonly ControlStrengths keyboardAndMouse = new();
+    private readonly TypingKeyboard typing = new();
     private readonly Dictionary<uint, Gamepad> gamepads = [];
     private bool isDisposed;
 
@@ -39,6 +40,28 @@ internal sealed class InputDevices : IDisposable
     /// </summary>
     public IReadOnlyList<string> DroppedFiles { get; private set; } = [];
 
+    /// <summary>Gets what was typed since the last <see cref="EndStep"/>. Each list stays as it is.</summary>
+    public IReadOnlyList<Keystroke> Keystrokes => typing.Keystrokes;
+
+    /// <summary>Gets how far the wheel was turned since the last <see cref="EndStep"/>, in notches. X points right and Y points up.</summary>
+    public Vector2 WheelTurn { get; private set; }
+
+    /// <summary>Gets or sets what the keyboard is for. The window has to turn typed text on as well.</summary>
+    public TypingMode Typing
+    {
+        get => typing.Mode;
+
+        set
+        {
+            if (value == TypingMode.Text && typing.Mode != TypingMode.Text)
+            {
+                keyboardAndMouse.ReleaseTypingKeys();
+            }
+
+            typing.Mode = value;
+        }
+    }
+
     /// <summary>Says how far a control is pressed, from 0 to 1. A tap counts until <see cref="EndStep"/>.</summary>
     public float GetStrength(InputControl control)
     {
@@ -57,6 +80,8 @@ internal sealed class InputDevices : IDisposable
     {
         HasLostFocus = false;
         DroppedFiles = [];
+        WheelTurn = Vector2.Zero;
+        typing.EndStep();
         keyboardAndMouse.EndStep();
 
         foreach (Gamepad gamepad in gamepads.Values)
@@ -124,8 +149,22 @@ internal sealed class InputDevices : IDisposable
     {
         switch (sdlEvent.Type)
         {
-            case SdlEventType.KeyDown or SdlEventType.KeyUp when sdlEvent.WindowId == windowId:
-                Set(ControlTable.Find(sdlEvent.Scancode), sdlEvent.Type == SdlEventType.KeyDown);
+            case SdlEventType.KeyDown when sdlEvent.WindowId == windowId:
+                if (typing.HandleKeyDown(sdlEvent))
+                {
+                    Set(ControlTable.Find(sdlEvent.Scancode), isDown: true);
+                }
+
+                break;
+            case SdlEventType.KeyUp when sdlEvent.WindowId == windowId:
+                typing.HandleKeyUp(sdlEvent);
+                Set(ControlTable.Find(sdlEvent.Scancode), isDown: false);
+                break;
+            case SdlEventType.TextInput when sdlEvent.WindowId == windowId:
+                typing.HandleText(sdlEvent.Text);
+                break;
+            case SdlEventType.MouseWheel when sdlEvent.WindowId == windowId:
+                WheelTurn += new Vector2(sdlEvent.WheelX, sdlEvent.WheelY);
                 break;
             case SdlEventType.MouseButtonDown or SdlEventType.MouseButtonUp when sdlEvent.WindowId == windowId:
                 Set(ControlTable.Find(sdlEvent.MouseButton), sdlEvent.Type == SdlEventType.MouseButtonDown);
@@ -136,6 +175,7 @@ internal sealed class InputDevices : IDisposable
             case SdlEventType.WindowFocusLost when sdlEvent.WindowId == windowId:
                 // Another window gets the news when these are let go, so they would seem to be held down forever.
                 keyboardAndMouse.ReleaseAll();
+                typing.ReleaseAll();
                 HasLostFocus = true;
                 break;
         }

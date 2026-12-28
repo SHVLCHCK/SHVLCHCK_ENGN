@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Core;
 
 /// <summary>The contents of <c>game.json</c>, the file that every game's data folder starts with.</summary>
@@ -49,6 +49,12 @@ public sealed record GameFile
     /// <summary>Gets the size of the window when the game starts.</summary>
     [DataValue("The size of the window's drawing area when the game starts. The player can resize it.")]
     public required WindowSize Window { get; init; }
+
+    /// <summary>Gets whether the window opens larger when the system shows everything larger, or null when the file does not say so.</summary>
+    [DataValue(
+        "Whether the window opens larger when the system shows everything larger, such as at 150 percent in Windows. It suits programs "
+            + "with much text that also use the scale of the display. false if it is left out.")]
+    public bool? WindowGrowsWithDisplay { get; init; }
 
     /// <summary>Gets how many simulation steps make one second of game time.</summary>
     [DataValue("How many simulation steps make one second of game time. 60 suits most games.", Minimum = 1, Maximum = 1000)]

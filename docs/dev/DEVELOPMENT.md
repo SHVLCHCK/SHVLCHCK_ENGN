@@ -355,6 +355,20 @@ dotnet test --project tests/Shvlchck.Graphics.Tests
 
 `SmoothedValue` also moves the camera of a 2D level (`LevelCamera`), which Spadework and Deep Sett use. After a change to it, compare the pictures of these games and their recorded runs in `artifacts/recorded-runs` from before and after, as for the physics. The cards of Call a Spade have no recorded run. Its tests play whole games with the mouse, and single cards with clicks and keys.
 
+## Change buttons and text fields
+
+The controls for editors and tools are in `src/Shvlchck.Panels`, and [their rules](../../.github/agents/SHVLCHCK-Panels.agent.md) say what a change must keep. Typing, the mouse wheel and windows for files go through `Shvlchck.Platform`, `Shvlchck.Core` and `Shvlchck.Engine`, and letters from `.ttf` files are in `src/Shvlchck.Graphics/Fonts`. These tests cover all of it:
+
+```sh
+dotnet test --project tests/Shvlchck.Panels.Tests
+dotnet test --project tests/Shvlchck.SFXEDTR.Tests
+dotnet test --project tests/Shvlchck.Core.Tests
+dotnet test --project tests/Shvlchck.Platform.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests
+```
+
+The look is compared with saved pictures at 100, 150 and 200 percent. When you change it on purpose, look at the new pictures `actual-*.png` beside the test program, and then copy them to `tests/Shvlchck.Panels.Tests/Pictures` without `actual-`. To see the real program, run `dotnet run --project editors/SFXEDTR/src` and open "Try the controls".
+
 ## Change scenes and large figures
 
 Scenes (`src/Shvlchck.Scenes`) and large figures (`src/Shvlchck.Figures`) are libraries that only games which name them in their project carry. [Stories with scenes and large figures](../man/AI-Guide.md#stories-with-scenes-and-large-figures) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Scenes.agent.md) say what a change must keep. These tests cover both, with a whole story and the small example:

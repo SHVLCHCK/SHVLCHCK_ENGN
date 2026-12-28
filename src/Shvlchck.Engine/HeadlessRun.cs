@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Diagnostics;
 using System.Globalization;
 using Shvlchck.Core;
@@ -37,7 +37,7 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
         {
             Save(arguments.OutputFolder, folder => Directory.CreateDirectory(folder));
             using HeadlessGame<TGame> game = HeadlessGame.Start(
-                createGame, seed, arguments.HasScreenshots, arguments.ScreenSize, data);
+                createGame, seed, arguments.HasScreenshots, FindScreenSize(settings), data);
             return Play(game, input, seed, steps, guard);
         }
         catch (ShvlchckException exception)
@@ -55,6 +55,22 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
             errors.WriteLine($"The game's code failed while {activity}. {exception}");
             return GameExitCode.GameCrashed;
         }
+    }
+
+    /// <summary>Gives the size of the picture, as a window on a screen with the wanted setting would have it.</summary>
+    private ScreenSize? FindScreenSize(GameSettings settings)
+    {
+        if (arguments.DisplayPercent is not int percent)
+        {
+            return arguments.ScreenSize;
+        }
+
+        float scale = percent / 100f;
+        ScreenSize window = settings.WindowSize;
+        ScreenSize grown = settings.WindowGrowsWithDisplay
+            ? new ScreenSize((int)MathF.Round(window.Width * scale), (int)MathF.Round(window.Height * scale))
+            : window;
+        return (arguments.ScreenSize ?? grown) with { DisplayScale = scale };
     }
 
     private int Play<TGame>(HeadlessGame<TGame> game, InputRecording? input, int seed, int steps, StuckGameGuard guard)

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
@@ -205,6 +205,7 @@ public sealed class ExportCommandTests : IDisposable
     [Fact]
     public async Task AllLicensesAreGivenToTheCompiler()
     {
+        game.WriteData("fonts/roboto-license.txt", "The license of the font");
         FakePrograms programs = CreatePrograms();
         string licensesPath = Path.ChangeExtension(game.PackPath, ".licenses.txt");
 
@@ -217,6 +218,8 @@ public sealed class ExportCommandTests : IDisposable
         Assert.Contains("The license of SDL", licenses);
         Assert.Contains("The license of .NET", licenses);
         Assert.Contains("The notices of .NET", licenses);
+        Assert.Contains("\nRoboto\n", licenses);
+        Assert.Contains("The license of the font", licenses);
     }
 
     [Fact]

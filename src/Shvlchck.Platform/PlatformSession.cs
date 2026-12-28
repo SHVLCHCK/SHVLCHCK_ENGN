@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
@@ -53,11 +53,13 @@ internal sealed class PlatformSession : IDisposable
     /// <summary>Keeps SDL from asking every keyboard and mouse for its name, which can keep a closed game running.</summary>
     /// <remarks>
     /// Windows waits 5 seconds for each answer. SDL asks on a thread of its own, but when it stops, it waits until it has asked them
-    /// all. The engine does not use the names. Keys, mouse and gamepads work without this list.
+    /// all. The engine does not use the names. Keys, mouse and gamepads work without this list.<br/>
+    /// Without the list, SDL believes that there is no keyboard, and would show one on the screen whenever the player types.
     /// </remarks>
     private static void LeaveOutKeyboardAndMouseList()
     {
         SdlPlatform.SetHint(SdlPlatform.KeyboardAndMouseListHint, "0");
+        SdlPlatform.SetHint(SdlPlatform.ScreenKeyboardHint, "0");
     }
 
     private static int ReadInstalledVersion()

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Shvlchck.Platform.Sdl3;
@@ -29,6 +29,12 @@ public sealed class SdlEventLayoutTests
     [InlineData(nameof(SdlEvent.MouseX), 28)]
     [InlineData(nameof(SdlEvent.MouseY), 32)]
     [InlineData(nameof(SdlEvent.DropData), 40)]
+    [InlineData(nameof(SdlEvent.KeyCode), 28)]
+    [InlineData(nameof(SdlEvent.KeyModifiers), 32)]
+    [InlineData(nameof(SdlEvent.KeyRepeat), 37)]
+    [InlineData(nameof(SdlEvent.Text), 24)]
+    [InlineData(nameof(SdlEvent.WheelX), 24)]
+    [InlineData(nameof(SdlEvent.WheelY), 28)]
     public void EventFieldsAreWhereSdlPutsThem(string fieldName, int expectedOffset)
     {
         Assert.Equal(expectedOffset, (int)Marshal.OffsetOf<SdlEvent>(fieldName));
@@ -42,6 +48,7 @@ public sealed class SdlEventLayoutTests
         Assert.Equal(1, Unsafe.SizeOf<SdlMouseButton>());
         Assert.Equal(1, Unsafe.SizeOf<SdlGamepadButton>());
         Assert.Equal(1, Unsafe.SizeOf<SdlGamepadAxis>());
+        Assert.Equal(2, Unsafe.SizeOf<SdlKeyModifiers>());
         Assert.Equal(4, Unsafe.SizeOf<SdlInitFlags>());
         Assert.Equal(8, Unsafe.SizeOf<SdlWindowFlags>());
     }

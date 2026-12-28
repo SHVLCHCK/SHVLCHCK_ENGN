@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.New;
@@ -45,6 +45,7 @@ internal sealed class CommandLine(
                                --seed <number>        What the random numbers follow from. 0 if it is not given.
                                --screenshots <steps>  After which steps to save a picture, such as 0,60,end.
                                --size <size>          The size of the pictures, such as 640x360.
+                               --display-scale <number>  The size setting of the system in percent, such as 150.
                                --output <folder>      Where to save instead. Files there with the same names are replaced.
                              It returns 0 when all went well, 1 for a problem that is not in the game's code, such as a
                              data file, 2 for wrong options, 3 when the game's code failed or never finished, and 4 when

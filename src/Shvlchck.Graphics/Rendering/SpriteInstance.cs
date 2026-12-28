@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -57,6 +57,32 @@ internal struct SpriteInstance
             Tint = PackedColor.From(sprite.Tint),
             Facing = sprite.Facing,
         };
+    }
+
+    /// <summary>Cuts off what is outside an area, for a sprite on the screen whose Y still points down.</summary>
+    /// <returns>False when nothing is left.</returns>
+    public bool TryClip(ScreenArea clip)
+    {
+        ScreenArea whole = new(Center.X - (Size.X / 2f), Center.Y - (Size.Y / 2f), Size.X, Size.Y);
+        ScreenArea visible = whole.Intersect(clip);
+
+        if (visible.IsEmpty)
+        {
+            return false;
+        }
+
+        if (visible.Width < whole.Width || visible.Height < whole.Height)
+        {
+            Vector2 textureStart = new(TextureArea.X, TextureArea.Y);
+            Vector2 texturePerPixel = (new Vector2(TextureArea.Z, TextureArea.W) - textureStart) / Size;
+            Vector2 start = textureStart + ((new Vector2(visible.Left, visible.Top) - new Vector2(whole.Left, whole.Top)) * texturePerPixel);
+            Vector2 end = start + (new Vector2(visible.Width, visible.Height) * texturePerPixel);
+            TextureArea = new Vector4(start, end.X, end.Y);
+            Center = new Vector3(visible.Center, Center.Z);
+            Size = new Vector2(visible.Width, visible.Height);
+        }
+
+        return true;
     }
 
     /// <summary>The shader would look outside its list with any other number.</summary>

@@ -98,11 +98,13 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 
 All of it was made and tried on Windows.
 
-SFXEDTR comes next, and after it a game named FixinRunPong.
+SFXEDTR has begun, and after it comes a game named FixinRunPong.
 
-## Next: SFXEDTR
+## Now: SFXEDTR
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. Later you can also build one from parts. It takes the place of the planned "Demo Scenes".
+
+Its first step is done: [the editor](../editors/SFXEDTR/README.md) opens with empty screens, and a page has every button, slider and text field to try out.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 
@@ -139,7 +141,7 @@ Nothing here is decided.
 ## To revisit
 
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
-- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. Step 78 gives the engine most of what such a program uses, such as typed text, scrolling, general buttons, tabs and file dialogs.
+- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. It could be a reason for a sequel to Roadworks, perhaps with split screen. We would take the ideas, not the code.
 
 ## Not planned for now

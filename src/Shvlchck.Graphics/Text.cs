@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -39,6 +39,10 @@ public readonly record struct Text(Font Font, string Content)
     /// A line that is too long goes on in the next one after a space. A word that does not fit in a line of its own is split.
     /// </remarks>
     public float? WrapWidth { get; init; }
+
+    /// <summary>Gets the part of the screen in which the text can be seen, or null for all of it. Letters are cut off at its sides.</summary>
+    /// <remarks>It counts only for <see cref="Frame.DrawOnScreen(in Text)"/>.</remarks>
+    public ScreenArea? Clip { get; init; }
 
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>
     public int Layer { get; init; }

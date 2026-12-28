@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -82,7 +82,8 @@ public static class GameRunner
                     createGame(CreateRepeatableStart(data, recording.Seed)),
                     data,
                     settings,
-                    _ => new RecordedInput(recording, input));
+                    (_, _) => new RecordedInput(recording, input),
+                    isPlayingRecording: true);
                 break;
 
             default:
@@ -99,7 +100,12 @@ public static class GameRunner
             PlayerFiles.ForGame(data.ReadGameFile()),
             new RandomNumbers(ChooseSeed()),
             isExported: !DevelopmentOptions.AreIncluded);
-        RunInWindow(createGame(start), data, settings, window => new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit));
+        RunInWindow(createGame(start), data, settings, CreateLiveInput);
+
+        IStepInput CreateLiveInput(PlatformWindow window, GameWindow gameWindow)
+        {
+            return new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit, gameWindow);
+        }
     }
 
     /// <summary>Runs the game and writes down what the player does.</summary>
@@ -112,15 +118,20 @@ public static class GameRunner
             createGame(CreateRepeatableStart(data, seed)),
             data,
             settings,
-            window => new RecordingInput(new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit), recorder)));
+            (window, gameWindow) => new RecordingInput(
+                new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit, gameWindow), recorder)));
     }
 
     private static void RunInWindow(
-        Game game, GameData data, GameSettings settings, Func<PlatformWindow, IStepInput> createInput)
+        Game game,
+        GameData data,
+        GameSettings settings,
+        Func<PlatformWindow, GameWindow, IStepInput> createInput,
+        bool isPlayingRecording = false)
     {
         // These close in the opposite order, which SDL needs: the devices, then the window, then SDL itself.
         using PlatformSession platform = new();
-        using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight);
+        using PlatformWindow window = new(settings.Title, settings.WindowWidth, settings.WindowHeight, settings.WindowGrowsWithDisplay);
         using GraphicsDevice graphics = new(debugMode: false);
         using WindowRenderer renderer = new(graphics, window, new EdgeSmoothing(settings.SmoothsEdges, Console.Error));
 
@@ -128,13 +139,13 @@ public static class GameRunner
         using SoundDevice? soundDevice = Speakers.TryOpen(mixer, Console.Error);
         SilentSpeakers? silentSpeakers = soundDevice is null ? new SilentSpeakers(mixer, settings.StepsPerSecond) : null;
 
-        GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id));
+        GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id), isPlayingRecording);
         game.Load(new GameDevices(graphics, mixer, gameWindow));
         WindowedGame windowedGame = new(
             game,
             window,
             gameWindow,
-            createInput(window),
+            createInput(window, gameWindow),
             renderer,
             new Frame(graphics),
             soundDevice,

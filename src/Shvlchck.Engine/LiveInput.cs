@@ -1,7 +1,8 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Core.Input;
 using Shvlchck.Platform;
 
 namespace Shvlchck.Engine;
@@ -10,6 +11,8 @@ namespace Shvlchck.Engine;
 internal sealed class LiveInput : IStepInput
 {
     private readonly PlatformWindow window;
+    private readonly GameWindow? gameWindow;
+    private readonly ChosenFiles chosenFiles = ChosenFiles.OnDisk();
     private readonly int? artPixelsPerUnit;
     private readonly InputState state;
     private readonly InputControl[][] controlsByAction;
@@ -18,9 +21,11 @@ internal sealed class LiveInput : IStepInput
     /// <param name="window">The window that has the focus of the player.</param>
     /// <param name="file">The game's actions, or null when the player controls nothing.</param>
     /// <param name="artPixelsPerUnit">How many pixels of the art make one unit of the world, or null for a game that is not pixel art.</param>
-    public LiveInput(PlatformWindow window, InputFile? file, int? artPixelsPerUnit = null)
+    /// <param name="gameWindow">What the game sees of the window, or null when it cannot ask before it closes.</param>
+    public LiveInput(PlatformWindow window, InputFile? file, int? artPixelsPerUnit = null, GameWindow? gameWindow = null)
     {
         this.window = window;
+        this.gameWindow = gameWindow;
         this.artPixelsPerUnit = artPixelsPerUnit;
         controlsByAction = file is null ? [] : [.. file.Actions.Values.Select(controls => controls.ToArray())];
         strengths = new float[controlsByAction.Length];
@@ -38,11 +43,45 @@ internal sealed class LiveInput : IStepInput
 
         bool wasFocusLost = window.Input.HasLostFocus;
         IReadOnlyList<string> droppedPaths = window.Input.DroppedFiles;
+        ToolInput? toolInput = TakeToolInput();
         window.Input.EndStep();
         Vector2? pointer = window.GetPointerInPixels();
         ScreenSize screenSize = WindowScreenSize.Read(window, artPixelsPerUnit);
-        state.Advance(strengths, pointer, screenSize, wasFocusLost, CreateDroppedFiles(droppedPaths));
+        state.Advance(strengths, pointer, screenSize, wasFocusLost, CreateDroppedFiles(droppedPaths), toolInput);
         return state;
+    }
+
+    /// <summary>Gives what was typed and answered. Nearly always there is nothing, and then this makes no garbage.</summary>
+    private ToolInput? TakeToolInput()
+    {
+        IReadOnlyList<Keystroke> keystrokes = window.Input.Keystrokes;
+        Vector2 wheelTurn = window.Input.WheelTurn;
+        bool isCloseRequested = window.IsCloseRequested && (gameWindow?.AsksBeforeClosing ?? false);
+        List<FileAnswer>? answers = null;
+
+        while (window.FileWindows.TryTakeAnswer(out FileWindowAnswer answer))
+        {
+            answers ??= [];
+            answers.Add(new FileAnswer(answer.Question, answer.Path, answer.Problem, chosenFiles));
+        }
+
+        if (isCloseRequested)
+        {
+            window.TakeBackCloseRequest();
+        }
+
+        if (keystrokes.Count == 0 && wheelTurn == Vector2.Zero && answers is null && !isCloseRequested)
+        {
+            return null;
+        }
+
+        return new ToolInput
+        {
+            Keystrokes = keystrokes,
+            WheelTurn = wheelTurn,
+            FileAnswers = answers is null ? [] : answers,
+            IsCloseRequested = isCloseRequested,
+        };
     }
 
     /// <summary>Nearly always there are none, and then this makes no garbage.</summary>

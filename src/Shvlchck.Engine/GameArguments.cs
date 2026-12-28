@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Globalization;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -50,7 +50,7 @@ internal sealed record HeadlessArguments : GameArguments
     /// <summary>Stands for the last step in the list of screenshots.</summary>
     private const string LastStep = "end";
 
-    private static readonly string[] OptionNames = ["--steps", "--input", "--seed", "--screenshots", "--size", "--output"];
+    private static readonly string[] OptionNames = ["--steps", "--input", "--seed", "--screenshots", "--size", "--display-scale", "--output"];
 
     /// <summary>How many steps to run, or null for as many as the input has.</summary>
     public int? Steps { get; private init; }
@@ -69,6 +69,9 @@ internal sealed record HeadlessArguments : GameArguments
 
     public ScreenSize? ScreenSize { get; private init; }
 
+    /// <summary>How large the system would show everything, in percent, or null for 100.</summary>
+    public int? DisplayPercent { get; private init; }
+
     public required string OutputFolder { get; init; }
 
     public static HeadlessArguments ParseOptions(string[] options)
@@ -85,6 +88,7 @@ internal sealed record HeadlessArguments : GameArguments
                 [.. screenshots.Where(step => step != LastStep).Select(step => ReadNumber("--screenshots", step)).Distinct().Order()],
             HasLastScreenshot = screenshots.Contains(LastStep),
             ScreenSize = values.TryGetValue("--size", out string? size) ? ReadSize(size) : null,
+            DisplayPercent = values.TryGetValue("--display-scale", out string? percent) ? ReadPercent(percent) : null,
             OutputFolder = values.GetValueOrDefault("--output")
                 ?? throw new WrongArgumentsException("--output is missing. It is the folder for the results."),
         };
@@ -134,6 +138,14 @@ internal sealed record HeadlessArguments : GameArguments
             : throw new WrongArgumentsException(option == "--screenshots"
                 ? $"--screenshots has '{text}'. Give numbers of steps with commas between them and without spaces, such as 0,60,end."
                 : $"{option} is '{text}'. It must be a whole number, 0 or more.");
+    }
+
+    private static int ReadPercent(string text)
+    {
+        int percent = ReadNumber("--display-scale", text);
+        return percent is >= 100 and <= 500
+            ? percent
+            : throw new WrongArgumentsException($"--display-scale is {percent}. It must be a percentage from 100 to 500, such as 150.");
     }
 
     private static ScreenSize ReadSize(string text)

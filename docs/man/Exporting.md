@@ -78,7 +78,7 @@ An exported game contains the engine, SDL3 and parts of .NET. Their licenses ask
 
 The game must offer a way to read them. Call `ShowLicenses()` on the window that `Load` gets as `devices.Window`. It opens the texts in the player's text program. Fixin' has a **Licenses** line in its settings, and a game made with the `new` command has one on its title screen. The command cannot notice when a game leaves this out.
 
-If your game uses pictures, sounds or fonts by other people, take care of their licenses yourself.
+If your game uses pictures, sounds or fonts by other people, put each license into the game's data as `<name>-license.txt`, such as `fonts/roboto-license.txt`. The export command adds all of them to the texts. Whether a license allows what you do with it is still yours to find out.
 
 ## What differs from the development build
 

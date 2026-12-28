@@ -1,5 +1,6 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
+using Shvlchck.Core;
 using Shvlchck.Platform;
 
 namespace Shvlchck.Engine;
@@ -11,12 +12,22 @@ public sealed class GameWindow
     private readonly PlatformWindow? window;
     private readonly LicenseNotices? licenses;
 
+    /// <summary>The window for everything that a person has to do or gets, or null when nobody is there.</summary>
+    private readonly PlatformWindow? player;
+
+    private readonly List<FileQuestion> fileQuestions = [];
+
     /// <param name="window">The window on the desktop, or null when there is none.</param>
     /// <param name="licenses">What <see cref="ShowLicenses"/> shows, or null when nobody is there to read it.</param>
-    internal GameWindow(PlatformWindow? window, LicenseNotices? licenses)
+    /// <param name="isPlayingRecording">
+    /// Whether a recording plays in the window. The program then opens no windows for files and copies nothing, because the player who
+    /// did that is not there.
+    /// </param>
+    internal GameWindow(PlatformWindow? window, LicenseNotices? licenses, bool isPlayingRecording = false)
     {
         this.window = window;
         this.licenses = licenses;
+        player = isPlayingRecording ? null : window;
     }
 
     /// <summary>Gets or sets whether the game covers the whole screen.</summary>
@@ -41,6 +52,72 @@ public sealed class GameWindow
     {
         licenses?.Show();
     }
+
+    /// <summary>
+    /// Gets or sets what the keyboard is for. It is <see cref="TypingMode.Off"/> at the start, and most games never change that.
+    /// </summary>
+    /// <remarks>
+    /// Set it in every step to what the program needs now, such as <see cref="TypingMode.Text"/> while the cursor is in a field. It counts
+    /// from the next step on, in which <see cref="InputState.Keystrokes"/> has what was typed.
+    /// </remarks>
+    public TypingMode Typing
+    {
+        get;
+
+        set
+        {
+            field = value;
+            player?.Typing = value;
+        }
+    }
+
+    /// <summary>Gets or sets whether closing the window only sets <see cref="InputState.WasCloseRequested"/>.</summary>
+    /// <remarks>
+    /// Use it only while something is not saved. The program asks the player and then calls <see cref="Close"/>. A program that does
+    /// neither can no longer be closed in the usual way.
+    /// </remarks>
+    public bool AsksBeforeClosing { get; set; }
+
+    /// <summary>Gets the text that the program copied last, or null when it copied none.</summary>
+    /// <remarks>Tests look at it. What other programs copy is not here. It arrives in <see cref="InputState.Keystrokes"/> when it is pasted.</remarks>
+    public string? CopiedText { get; private set; }
+
+    /// <summary>Copies text, so that the player can paste it here and in other programs.</summary>
+    /// <param name="text">The text.</param>
+    public void CopyText(string text)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(text);
+        CopiedText = text;
+
+        if (player is not null)
+        {
+            Clipboard.Write(text);
+        }
+    }
+
+    /// <summary>Opens the system's window for choosing a file, saving a file or choosing a folder.</summary>
+    /// <remarks>
+    /// The program goes on running. The answer is in <see cref="InputState.FileAnswers"/> of a later step, also when the player chose
+    /// nothing. While one of these windows is open, another question is not asked.<br/>
+    /// Without a window, and while a recording plays, nothing opens. A script gives the answer instead.
+    /// </remarks>
+    /// <param name="question">The question.</param>
+    public void AskForFile(FileQuestion question)
+    {
+        ArgumentNullException.ThrowIfNull(question);
+
+        if (player is null)
+        {
+            fileQuestions.Add(question);
+        }
+        else
+        {
+            player.AskForFile(question);
+        }
+    }
+
+    /// <summary>What the program asked while nobody was there to answer.</summary>
+    internal IReadOnlyList<FileQuestion> FileQuestions => fileQuestions;
 
     internal bool IsCloseRequested { get; private set; }
 

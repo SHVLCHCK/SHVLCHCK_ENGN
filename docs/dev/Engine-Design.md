@@ -124,6 +124,7 @@ src/
   Shvlchck.Grids/       ways, sight, pointing at tiles and a view over a map, only for games that ask for them
   Shvlchck.TurnPlanning/  a computer opponent for games with turns, only for games that ask for it
   Shvlchck.Dragging/    moving things to places with the mouse, clicks, keys and a gamepad, only for games that ask for it
+  Shvlchck.Panels/      buttons, sliders, text fields and undo, only for editors and other tools
   Shvlchck.Engine/      the game loop, and the one library a game starts from
   Shared/               code that several libraries compile into themselves, such as the check for impossible numbers
 tools/
@@ -140,12 +141,14 @@ games/                  games, and small test programs that each show one featur
     release/            the exported game for visitors to download, one zip for each system
     src/                everything needed to work on the game: the project, the code, the schemas and the build output
       data/             everything a person or an AI might want to change
+editors/                programs for making things that games use, with the same folders as a game
+  SFXEDTR/              the editor for special effects
 tests/
 ```
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. A game with [a folder of its own](#what-step-38b-settled) has the same `src/`, `docs/` and `release/`, and its tests in `tests/`. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. `Dragging`, [from the card game](#what-step-70-settled), depends only on `Core`. Of the two [from the visual novel](#what-step-77-settled), `Scenes` depends on `Core`, `Graphics`, `Menus`, `Conversations` and `SavedGames`, and `Figures` on `Core` and `Graphics`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. The same is true for [`Voices`](#what-step-71-settled). A library is split only when a game would really want one half without the other. A few lines that many libraries need, such as `NumberCheck`, are in `src/Shared`. Each library compiles the file into itself, so that none has to depend on another one or open its inner parts for it. More than one small file there would be a sign that something belongs in `Core`.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. `Dragging`, [from the card game](#what-step-70-settled), depends only on `Core`. Of the two [from the visual novel](#what-step-77-settled), `Scenes` depends on `Core`, `Graphics`, `Menus`, `Conversations` and `SavedGames`, and `Figures` on `Core` and `Graphics`. [`Panels`](#what-step-78-settled), for editors, depends on `Core` and `Graphics`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. The same is true for [`Voices`](#what-step-71-settled). A library is split only when a game would really want one half without the other. A few lines that many libraries need, such as `NumberCheck`, are in `src/Shared`. Each library compiles the file into itself, so that none has to depend on another one or open its inner parts for it. More than one small file there would be a sign that something belongs in `Core`.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -209,7 +212,8 @@ Step 5 built this. What it settled:
 - **Scripts** are written input, such as `hold move-left for 30 steps`. They work wherever a recording does. Step 7 added them.
 - **Files that the player drags onto the window** are in `InputState.DroppedFiles` for one step. Step 24 added them. A `DroppedFile` has the path and reads the file when the game asks. Nothing else lets game code read outside its data and the player's files, and only the engine can make a `DroppedFile`.
 - **Recordings and scripts keep the path of such a file and not its contents.** Copying the contents would put the player's files into a recording and make it large. So a recording with a dropped file plays the same only while that file is there and unchanged, and one that is gone is an error before the game starts. In a script, `drop file castle.txt` drops a file. A path that is not whole starts at the folder of the recording or script, so tests can keep the files beside it. This works in a window and without one.
-- **Not there yet:** changing keys inside a game, the mouse wheel, typing text, vibration, and hiding or holding on to the mouse pointer.
+- **Typing, the mouse wheel, copying and pasting, and windows for choosing files** came with [step 78](#what-step-78-settled).
+- **Not there yet:** changing keys inside a game, vibration, and hiding or holding on to the mouse pointer.
 
 #### Why DirectInput is left out
 
@@ -240,7 +244,7 @@ On 2026-12-26, a closed game went on in the background for about 17 seconds. Whe
 | Closing Paddle Duel, run from source, 4 seconds after its start | 16.6 s | 0.2 s |
 | A run of Paddle Duel without a window that saves one picture | 22.6 s | 3.5 s |
 
-- **What is lost:** the names and the number of the keyboards and mice, which the engine never used. SDL itself uses the list only to decide whether typing text needs a keyboard on the screen. Think of this when the engine gets typing of text.
+- **What is lost:** the names and the number of the keyboards and mice, which the engine never used. SDL itself uses the list only to decide whether typing text needs a keyboard on the screen. Since step 78 the engine has typing of text, and `PlatformSession` also turns off that keyboard, because SDL would show it on every PC.
 - **What still works:** keys, mouse movement and mouse buttons reached a real window just as before. The search for gamepads does not use this list.
 - **SDL's documentation does not list the setting.** It is in the source of 3.4.22 and, on 2026-12-26, in the newest source too. A test starts and stops the real video part and fails when SDL lists a keyboard or mouse again, so it notices when a new version drops the setting.
 - **A way back:** the environment variable `SDL_WINDOWS_DETECT_DEVICE_HOTPLUG=1` turns the list on again.
@@ -506,7 +510,7 @@ Step 7 built this. What it settled:
 
 Our own mixer combines sounds, and SDL3 sends the result to the speakers. WAV comes first, because Breakout needs only short sounds. Compressed music waits for a game that needs it.
 
-Text uses fonts stored as an image plus a JSON file. Reading TTF files directly waits for a game with a lot of text.
+Text uses fonts stored as an image plus a JSON file. [Step 78](#what-step-78-settled) added fonts from TTF files, for tools.
 
 Step 6 built both. What it settled for sound:
 
@@ -557,7 +561,7 @@ Step 17 moved the menus from Breakout into the engine, when Marble Run needed th
 - **Settings** are in `PlayerSettings`, and `SettingsKeeper` keeps them for the player. A game ships those of a new player in `data/settings.json`. All games share `schemas/settings.schema.json`. Volumes go from 0 to 100, and their loudness is the square of that, so that a slider sounds even.
 - **`SafePlayerFiles` is in `Core`,** because a game without menus needs it too. A damaged file or a full disk gives a warning, and the game goes on.
 - **A list that scrolls** came with [step 46](#what-step-46-settled), as `ScrollingList` and `ScrollingListPainter`. It is not a menu: the game says what its lines are. `DesignFit` fits anything that a game draws on the screen into every window, as `MenuPainter` does.
-- **Not there yet:** columns, pages, text fields and settings of a game's own.
+- **Not there yet:** columns, pages and settings of a game's own. Text fields are in [`Shvlchck.Panels`](#what-step-78-settled), which is for tools and not for a gamepad.
 
 ### Physics
 
@@ -4473,7 +4477,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 99 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Rounds 1 and 2 have full step texts, and the others an outline. **Nothing of it is built yet.**
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 99 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Rounds 1 and 2 have full step texts, and the others an outline. Step 78 is done: the editor opens, with every control and no effects yet.
 
 ### What csb decided about SFXEDTR
 
@@ -4531,7 +4535,7 @@ A small program that shows cartridges and does what the chosen one stands for. c
 
 | Cartridge | What it does | Picture |
 |---|---|---|
-| SFXEDTR | Starts the editor | `editors/SFXEDTR/img/SFXEDTR-Cartridge.png`, still to come from csb |
+| SFXEDTR | Starts the editor | `editors/SFXEDTR/img/SFXEDTR-Cartridge.png`, exists |
 | Starter | Makes a new game: asks for a name and a folder, checks that the game runs, and then offers to play it, open its folder, or make it with an AI agent | `games/Starter/img/Starter-Cartridge.png`, exists. A new one replaces it under the same name |
 | Later editors, such as the Soundtrack Editor | Start them | `editors/<Name>/img/<Name>-Cartridge.png` |
 
@@ -4787,11 +4791,11 @@ Each round ends with csb playing, in a thread that stays open until csb is happy
 
 **Why this order:** fire, hits and magic appear in nearly every kind of game, and an editor is useful as soon as there are effects to change. The groundwork comes only where the next effects need it. Water was first in the old plan because it is the greatest risk. The editor is worth having even if the water should turn out more painted than real, so that risk can wait.
 
-**The version:** the next x.x.X.0 for step 78, and one higher for each step. csb says which number it is.
+**The version:** 26.12.8.0 for step 78, and one higher for each step after it. Before csb brings the work into `main`, the version moves to the next x.x.X.0, as [Adding a game](Adding-a-Game.md#review-documentation-and-push) says. csb decided this on 2026-12-28.
 
 ### What the engine lacks for SFXEDTR
 
-Checked in the code on 2026-12-28, at version 26.12.7.8. Step 78 looks again.
+Checked in the code on 2026-12-28, at version 26.12.7.8. The first two rows [came with step 78](#what-step-78-settled).
 
 | Missing | Needed for | Step |
 |---|---|---|
@@ -4809,7 +4813,7 @@ Sliders in menus, lists that scroll, dragging, files dropped onto the window, F5
 - **Smooth edges need care.** The graphics library cannot hand over the distances of a picture with four samples for each pixel ([SDL's own notes](https://github.com/libsdl-org/SDL/blob/release-3.4.x/include/SDL3/SDL_gpu.h) say so for depth). So the solid things are drawn once more for their distances alone, as the shadow picture already does.
 - **Everything that needs chance has its own random numbers.**
 
-**Screens for tools become a library, `Shvlchck.Panels`.** The Soundtrack Editor already has controls that we wrote ourselves, in `SHVLCHCK_SNDTRKEDTR\src\SHVLCHCK.Soundtrack.Editor\Ui`: buttons, tabs, sliders, tables, text fields and undo. They are csb's own code, so step 78 may take over what fits, unlike code from other projects. If `Shvlchck.Panels` works in a similar way, moving the Soundtrack Editor here later is far less work.
+**Screens for tools are a library, `Shvlchck.Panels`.** The Soundtrack Editor already has controls that we wrote ourselves, in `SHVLCHCK_SNDTRKEDTR\src\SHVLCHCK.Soundtrack.Editor\Ui`: buttons, tabs, sliders, tables, text fields and undo. They are csb's own code, so step 78 took over what fits, unlike code from other projects. `Shvlchck.Panels` works in a similar way, so moving the Soundtrack Editor here later is far less work.
 
 ### Adding effects later
 
@@ -4955,6 +4959,60 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once 
 | Blasts with weak sounds until round 5 | The sounds command makes simple ones. If that bothers csb, step 96 can come earlier |
 | Slow on weaker computers and never seen on a Mac | Only csb's PC can be tried. The plan uses no kind of shader program that the engine does not use already |
 | It never ends | The six rounds are the limit. New wishes go on the list "later", or are added after step 99 in one of the two ways above |
+
+### What step 78 settled
+
+Step 78 gave programs buttons and text fields on 2026-12-28, as version 26.12.8.0. The program `editors/SFXEDTR` opens with the empty screens of the plan and a page with every control. [Buttons, sliders and text fields](../man/AI-Guide.md#buttons-sliders-and-text-fields) in the guide shows how a program uses them, and [a specialist file](../../.github/agents/SHVLCHCK-Panels.agent.md) has the rules for changing them.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| Typed and pasted text, editing keys, shortcuts, the mouse wheel, answers from windows for files, and a wish to close | `InputState` in `Shvlchck.Core` |
+| `Typing`, `CopyText`, `AskForFile` and `AsksBeforeClosing` | `GameWindow` in `Shvlchck.Engine` |
+| Letters from a `.ttf` file, and drawing that stops at the edge of an area | `Font.LoadTrueType` and `ScreenArea` in `Shvlchck.Graphics` |
+| All controls, areas side by side, and undo | `Shvlchck.Panels`, a new library that depends on `Core` and `Graphics` |
+
+**Controls are described anew in every step, like in the Soundtrack Editor.** There, a control is a call that changes a value and says whether it did. That editor does it for each picture. Here, `Update` runs 60 times a second and `Draw` as often as the screen wants, and `Draw` must change nothing.
+
+- **So `Update` describes the controls, and `Draw` shows what the last step wrote down.** A click is never handled twice or lost, a recording plays the same everywhere, and tests need no graphics card.
+- **The other way was to keep an object for every control.** It would fit the steps just as well. But then the program and its controls each have their own copy of a value, and the Soundtrack Editor would have to be written anew. Now most of its screens need only other names: `##`, `SameLine`, `SetNextWidth`, disabled parts and changed values work in the same way.
+- **It costs** a description in every step also when nobody touches anything. That makes no garbage. `DrawingTests` measures it for every control.
+
+**Letters come from font files.** The fonts of games are finished pictures, which are sharp in one size only. For 100, 150 and 200 percent of Windows, times the size that csb chooses in the editor, there would have to be about 20 pictures for each font. `Font.LoadTrueType` paints the letters when the program starts, in exactly the size that is needed, with code from the Soundtrack Editor. Roboto (Apache 2.0) is the font there too. Games keep their pictures.
+
+**`PlainBoxes` and `PlainTexts` of `Shvlchck.Menus` do not fit.** They draw at once, know no round corners and cannot stop at the edge of an area. Controls are written down in one place and drawn in another, and a long list has to end at its border. So `Panels` has a painter of its own and does not need `Menus`. `NumberCheck` from `src/Shared` is used.
+
+**Typing**
+
+- **A program says what the keyboard is for,** with `TypingMode`: only actions, as in every game, or also moving between controls, or typing. While somebody types, keys do no actions, apart from F1 to F12. A key that was pressed in a field does nothing else until it is let go.
+- **Keystrokes come in their order,** many in one step if need be, so fast typing loses nothing.
+- **Pasting is input.** The text is in the recording, so it plays the same later. The clipboard is read only when somebody pastes.
+- **Recordings** got new, optional parts. Old ones play as before.
+
+**Windows for files** answer in `InputState.FileAnswers` of a later step. A program can read and write only the file that was chosen. While a recording plays or nobody is there, nothing opens, nothing is written and nothing is copied. Scripts give the answers.
+
+**Undo** is `ChangeHistory`: a program hands over the whole new value with a name. Changes with the same name count as one until `Settle`. It keeps 200.
+
+**Sizes:** a window can grow with the setting of Windows (`windowGrowsWithDisplay` in `game.json`). No game asks for it, so all of them open as before. `run --display-scale 200` shows a program as at 200 percent.
+
+**`editors/`** has the same two files for building as `games/`. The `new` command was used once and the result moved, because a new editor is rare. `check`, `run`, `export` and `dotnet test` work there. `check` now also reads `.ttf` files, and an export puts every `<name>-license.txt` of the data into the licenses of the program.
+
+**For step 79:** the area in the middle is only see-through. The world is still drawn in the whole window, so a camera has to move until the effect is in the middle of the area that `BeginArea` returns.
+
+**What the Soundtrack Editor will still need**
+
+- Tables, text with several lines, a progress bar and choosing one of several round buttons.
+- Lines, triangles and circles for its piano roll and its waves. `PaintBox`, `PaintText` and `PaintSprite` are there.
+- Boxes of its own that open above everything, with any controls in them. Today there are questions, choices and colors.
+- Colors and sizes that change for a single control.
+
+**What these parts cannot do**
+
+- A gamepad does not reach the controls, and there is no menu with a right click.
+- The pointer of the mouse stays an arrow over fields and borders.
+- For Chinese, Japanese and Korean, the small window of the system for choosing a character may be in the wrong place, and the fonts lack these characters. An empty box is shown for them, but they are kept.
+- Letters go from left to right.
 
 ### After SFXEDTR
 
@@ -5122,12 +5180,12 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [71. Give the engine voices](#step-71-give-the-engine-voices) | Done | A small program in which the whole cast speaks. csb judges the voices | Opus 5.6 | high | csb's voice editor, Duack, NAudio |
 | [72. Set the stage](#step-72-set-the-stage) | Done | One scene with plain figures, voices, choices and looking back | Opus 5.6 | high | YarnSpinner, Dungine |
 | [73. Write the story](#step-73-write-the-story) | Done | The whole story from beginning to end, still plain. csb reads it and changes it | Opus 5.6 | medium | |
-| [74. Bring the people to life](#step-74-bring-the-people-to-life) | Next | Seven large, moving people with feelings and mouths | Opus 5.6 | high | godot |
-| [75. Paint the places and open the jars](#step-75-paint-the-places-and-open-the-jars) | Waiting | The finished look | Opus 5.6 | medium | |
+| [74. Bring the people to life](#step-74-bring-the-people-to-life) | Done | Seven large, moving people with feelings and mouths | Opus 5.6 | high | godot |
+| [75. Paint the places and open the jars](#step-75-paint-the-places-and-open-the-jars) | Done | The finished look | Opus 5.6 | medium | |
 | [76. Add menus, sounds and music](#step-76-add-menus-sounds-and-music) | Done | A complete game | Sonnet 5.6 | medium | |
 | [77. Move shared code into the engine and release](#step-77-move-shared-code-into-the-engine-and-release) | Done | A download, and parts for any game that tells a story | Opus 5.6 | high | |
-| [78. Give programs buttons and text fields](#step-78-give-programs-buttons-and-text-fields) | Waiting | A program with every control to try out | Opus 5.6 | high | Soundtrack Editor (our own), godot |
-| [79. Open the library](#step-79-open-the-library) | Waiting | Pick an effect, change it, save it and copy it into a game | Opus 5.6 | high | TsubuNova, OpenVFX, DOOM-3-BFG |
+| [78. Give programs buttons and text fields](#step-78-give-programs-buttons-and-text-fields) | Done | A program with every control to try out | Opus 5.6 | high | Soundtrack Editor (our own) |
+| [79. Open the library](#step-79-open-the-library) | Next | Pick an effect, change it, save it and copy it into a game | Opus 5.6 | high | TsubuNova, OpenVFX, DOOM-3-BFG |
 | [80. Let light be brighter than white](#step-80-let-light-be-brighter-than-white) | Waiting | Sun glare, glowing metal, background blur, heat and shock waves | Opus 5.6 | high | WickedEngine, three.js, Nez |
 | [81. Light the lamps](#step-81-light-the-lamps) | Waiting | A street at night, with lamps that can be dragged | Opus 5.6 | high | WickedEngine, raylib |
 | [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Waiting | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
@@ -7043,7 +7101,7 @@ Done when the exported game runs on Windows from an empty folder and all tests p
 | Work | When |
 |---|---|
 | Move to SDL 3.6 | On its own, after its first bug-fix release. The platformer does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
-| Rebuild the Soundtrack Editor with SHVLCHCK | When csb says so. It then lives in `editors/`. Step 78 gives the engine most of what such a program uses, and its report says what is still missing |
+| Rebuild the Soundtrack Editor with SHVLCHCK | When csb says so. It then lives in `editors/`. Step 78 gave the engine most of what such a program uses, and [says what is still missing](#what-step-78-settled) |
 
 ### SFXEDTR, round 1: The editor opens
 

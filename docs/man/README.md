@@ -27,6 +27,7 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 | [Drag and drop](#drag-and-drop) |
 | [Stories and large figures](#stories-and-large-figures) |
 | [Menus](#menus) |
+| [Buttons and text fields](#buttons-and-text-fields) |
 | [Sound](#sound) |
 | [Voices](#voices) |
 | [Text](#text) |
@@ -283,6 +284,14 @@ The engine has menus that work with the keyboard, the mouse and a gamepad. A men
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
 The same library has a list that scrolls, for things such as an inventory. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
+
+## Buttons and text fields
+
+For an editor or another tool, `Shvlchck.Panels` has buttons, check boxes, tabs, sliders, text fields, lists, a way to choose a color, questions, hints and areas side by side whose borders can be dragged. All of it works with the mouse and with the keyboard alone, and stays sharp at every size that is set in Windows. It also has undo and redo. Colors, sizes and fonts are in one data file.
+
+A program can also open the windows of the system for choosing files and folders, and copy and paste text.
+
+[Buttons, sliders and text fields](AI-Guide.md#buttons-sliders-and-text-fields) shows a small tool, and [SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a page with every control.
 
 ## Sound
 

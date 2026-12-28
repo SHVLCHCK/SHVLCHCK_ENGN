@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -31,7 +31,7 @@ internal sealed class WindowedGame(
     /// <summary>Short enough that a minimized game still answers the system quickly.</summary>
     private static readonly TimeSpan LongestRest = TimeSpan.FromMilliseconds(100);
 
-    public bool IsCloseRequested => window.IsCloseRequested || IsGameOver;
+    public bool IsCloseRequested => (window.IsCloseRequested && !gameWindow.AsksBeforeClosing) || IsGameOver;
 
     public bool IsMinimized => window.IsMinimized;
 
@@ -40,6 +40,12 @@ internal sealed class WindowedGame(
     public void ReadInput()
     {
         window.ProcessEvents();
+
+        // The game asks a question first, which nobody would see in a minimized window.
+        if (window.IsCloseRequested && !IsCloseRequested && window.IsMinimized)
+        {
+            window.Restore();
+        }
     }
 
     public void WaitWhileMinimized()

@@ -76,7 +76,7 @@ Every C# file we wrote begins with two lines, each with a date as YYMMDD:
 - A new file gets both lines, with the day it is made.
 - The date is the local date on the user's computer, not UTC.
 - The lines are the first two of the file, above the `using` lines and any other comment.
-- This covers every `.cs` file in `src`, `games`, `tools` and `tests`, also one without a class, such as `Program.cs` or a file with only an enum. It does not cover `bin`, `obj`, generated files or files from another project.
+- This covers every `.cs` file in `src`, `games`, `editors`, `tools` and `tests`, also one without a class, such as `Program.cs` or a file with only an enum. It does not cover `bin`, `obj`, generated files or files from another project.
 
 ## Route the task
 
@@ -95,6 +95,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Drag and drop, and the values, turns and poses that follow a goal softly | [SHVLCHCK-Dragging.agent.md](.github/agents/SHVLCHCK-Dragging.agent.md) |
 | Voices: how they are made from the file of the voice editor, word times and mouths, feelings, and their public API | [SHVLCHCK-Voices.agent.md](.github/agents/SHVLCHCK-Voices.agent.md) |
 | Stories in scenes and large people: the scene format, the reader, the stage, saving a way, trying every way, faces and movement, and their public API | [SHVLCHCK-Scenes.agent.md](.github/agents/SHVLCHCK-Scenes.agent.md) |
+| Buttons, sliders, text fields and undo for editors and tools: how they are described, drawn and used with the keyboard, typing, letters from font files, and their public API | [SHVLCHCK-Panels.agent.md](.github/agents/SHVLCHCK-Panels.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
 | Refactoring rounds between games, one chunk of the repository at a time: the chunks, the rules and the prompts, for every model | [SHVLCHCK-Refactoring.agent.md](.github/agents/SHVLCHCK-Refactoring.agent.md) |

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Globalization;
 using Shvlchck.Core.Data;
 
@@ -19,6 +19,16 @@ internal sealed class InputScript
           move mouse to 640 360
           lose focus
           drop file songs/castle.txt
+        In a program that lets the player type:
+          type "Käse #1"
+          paste "two\nlines"
+          press key enter
+          press key left with shift and control
+          press key z with control
+          turn wheel down 2
+          answer open-song with songs/castle.txt
+          cancel open-song
+          ask to close
         """;
 
     private readonly string name;
@@ -36,6 +46,12 @@ internal sealed class InputScript
 
     /// <summary>The files that are dragged onto the window in the next step.</summary>
     private List<string> waitingFiles = [];
+
+    /// <summary>What was chosen in the system's windows, for the next step.</summary>
+    private List<RecordedFileAnswer> waitingAnswers = [];
+
+    /// <summary>The player wants to close the window. It counts in the next step.</summary>
+    private bool isClosingWaiting;
 
     private int stepCount;
 
@@ -85,10 +101,8 @@ internal sealed class InputScript
         foreach (string line in text.ReplaceLineEndings("\n").Split('\n'))
         {
             lineNumber++;
-            string instruction = line.Split('#')[0];
-            string[] words = instruction.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 
-            if (words.Length > 0 && FollowLine(words, instruction) is string mistake)
+            if (FollowLine(line) is string mistake)
             {
                 problems.Add(new DataProblem(name, lineNumber, mistake));
             }
@@ -113,7 +127,31 @@ internal sealed class InputScript
             return "The focus is lost";
         }
 
+        if (waitingAnswers.Count > 0)
+        {
+            return "A question is answered";
+        }
+
+        if (isClosingWaiting)
+        {
+            return "The window is asked to close";
+        }
+
         return waitingFiles.Count > 0 ? "A file is dropped" : null;
+    }
+
+    /// <summary>Follows one line, which can be empty. Returns null, or what is wrong with it.</summary>
+    private string? FollowLine(string line)
+    {
+        // Text in quotes can have a #, which starts a comment everywhere else.
+        if (WrittenKeystrokes.FindText(line) is WrittenText text)
+        {
+            return text.Mistake ?? AddSteps([], 1, new RecordedChange { Step = stepCount, Keystrokes = [text.Keystroke!] });
+        }
+
+        string instruction = line.Split('#')[0];
+        string[] words = instruction.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return words.Length == 0 ? null : FollowLine(words, instruction);
     }
 
     /// <summary>Follows one instruction. Returns null, or what is wrong with it.</summary>
@@ -124,13 +162,55 @@ internal sealed class InputScript
         return words switch
         {
             ["wait", string count, "step" or "steps"] => Hold([], count),
+            ["press", "key", not "and", ..] => PressKey(words[2..]),
             ["press", .. string[] actions] => Press(actions),
             ["hold", .. string[] actions, "for", string count, "step" or "steps"] => Hold(actions, count),
             ["move", "mouse", "to", string x, string y] => MoveMouse(x, y),
             ["lose", "focus"] => LoseFocus(),
-            ["drop", "file", _, ..] => DropFile(instruction[(instruction.IndexOf("file", StringComparison.Ordinal) + "file".Length)..].Trim()),
+            ["drop", "file", _, ..] => DropFile(FindRest(instruction, after: "file")),
+            ["turn", "wheel", "up", string notches] => TurnWheel(notches, direction: 1f),
+            ["turn", "wheel", "down", string notches] => TurnWheel(notches, direction: -1f),
+            ["answer", string question, "with", _, ..] => AnswerWith(question, FindRest(instruction, after: "with")),
+            ["cancel", string question] => Answer(new RecordedFileAnswer { Question = question }),
+            ["ask", "to", "close"] => AskToClose(),
             _ => $"'{string.Join(' ', words)}' is not an instruction.",
         };
+    }
+
+    /// <summary>Gives everything after a word. A path can have several spaces in a row, so the single words are not enough.</summary>
+    private static string FindRest(string instruction, string after)
+    {
+        return instruction[(instruction.IndexOf($" {after} ", StringComparison.Ordinal) + after.Length + 2)..].Trim();
+    }
+
+    private string? PressKey(string[] words)
+    {
+        (RecordedKeystroke? keystroke, string? mistake) = WrittenKeystrokes.ReadKey(words);
+        return mistake ?? AddSteps([], 1, new RecordedChange { Step = stepCount, Keystrokes = [keystroke!] });
+    }
+
+    private string? TurnWheel(string notches, float direction)
+    {
+        return TryReadNumber(notches, out float number) && number > 0f
+            ? AddSteps([], 1, new RecordedChange { Step = stepCount, Wheel = new RecordedWheel { X = 0f, Y = number * direction } })
+            : $"'{notches}' is not a number of notches. It must be a number above 0, such as 1.";
+    }
+
+    private string? AnswerWith(string question, string path)
+    {
+        return Answer(new RecordedFileAnswer { Question = question, Path = Path.GetFullPath(path, folder) });
+    }
+
+    private string? Answer(RecordedFileAnswer answer)
+    {
+        waitingAnswers.Add(answer);
+        return null;
+    }
+
+    private string? AskToClose()
+    {
+        isClosingWaiting = true;
+        return null;
     }
 
     private string? LoseFocus()
@@ -254,7 +334,12 @@ internal sealed class InputScript
         return $"There is no action named '{action}'. {advice}";
     }
 
-    private string? AddSteps(Dictionary<string, float> strengths, int steps)
+    /// <summary>Goes on by some steps.</summary>
+    /// <param name="strengths">The actions that are held during these steps.</param>
+    /// <param name="steps">How many steps.</param>
+    /// <param name="first">What else happens in the first of them, such as typing, or null for nothing.</param>
+    /// <returns>Null, or what is wrong.</returns>
+    private string? AddSteps(Dictionary<string, float> strengths, int steps, RecordedChange? first = null)
     {
         if (steps > int.MaxValue - stepCount)
         {
@@ -263,22 +348,28 @@ internal sealed class InputScript
 
         Dictionary<string, float> changedStrengths = FindChanges(strengths);
 
-        if (changedStrengths.Count > 0 || waitingPointer is not null || isFocusLossWaiting || waitingFiles.Count > 0)
+        RecordedChange nothing = new() { Step = stepCount };
+        RecordedChange change = (first ?? nothing) with
         {
-            changes.Add(new RecordedChange
-            {
-                Step = stepCount,
-                Strengths = changedStrengths.Count > 0 ? changedStrengths : null,
-                Pointer = waitingPointer,
-                FocusLost = isFocusLossWaiting ? true : null,
-                DroppedFiles = waitingFiles.Count > 0 ? waitingFiles : null,
-            });
+            Strengths = changedStrengths.Count > 0 ? changedStrengths : null,
+            Pointer = waitingPointer,
+            FocusLost = isFocusLossWaiting ? true : null,
+            DroppedFiles = waitingFiles.Count > 0 ? waitingFiles : null,
+            FileAnswers = waitingAnswers.Count > 0 ? waitingAnswers : null,
+            CloseRequested = isClosingWaiting ? true : null,
+        };
+
+        if (change != nothing)
+        {
+            changes.Add(change);
         }
 
         heldStrengths = strengths;
         waitingPointer = null;
         isFocusLossWaiting = false;
         waitingFiles = [];
+        waitingAnswers = [];
+        isClosingWaiting = false;
         stepCount += steps;
         return null;
     }

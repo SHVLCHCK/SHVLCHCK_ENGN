@@ -1,0 +1,25 @@
+❰ [Back to repository main page](../README.md)
+
+# Editors
+
+Programs for making things that games use. They are built with the SHVLCHCK engine, like the [games](../games/README.md), and every command that works for a game works for them too.
+
+| Editor&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | | |
+|---|---|---|---|
+| <a href="SFXEDTR/README.md"><img src="SFXEDTR/img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="192"></a> | An editor for special effects. It is at its very beginning: the screens are still empty, apart from a page for trying every button, slider and field | [Manual](SFXEDTR/docs/manual.md) | [Source](SFXEDTR/src) |
+
+## How the folders work
+
+They are the same as for games:
+
+| Folder | What is in it |
+|---|---|
+| `<Name>/src/` | Everything needed to work on the program: the project, the code and the data |
+| `<Name>/docs/` | `manual.md`, which explains the program and its controls |
+| `<Name>/release/` | The finished program, once there is one |
+
+Buttons, fields and lists come from the library `Shvlchck.Panels`. [The guide](../docs/man/AI-Guide.md#buttons-sliders-and-text-fields) shows how to use it. Add every new editor to this page.
+
+***
+
+❰ [Back to repository main page](../README.md)

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../schemas/game.schema.json",
+  "formatVersion": 1,
+  "id": "sfxedtr",
+  "title": "SFXEDTR",
+  "publisher": "Shovelchick",
+  "version": "0.1.0",
+  "window": { "width": 1280, "height": 720 },
+  "windowGrowsWithDisplay": true,
+  "stepsPerSecond": 60
+}

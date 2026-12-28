@@ -134,6 +134,7 @@ Give `--steps`, `--input` or both.
 | `--seed <number>` | What the random numbers follow from. It is 0 if you leave it out |
 | `--screenshots <steps>` | After which steps to save a picture, such as `0,60,end` |
 | `--size <size>` | The size of the pictures, such as `640x360` |
+| `--display-scale <number>` | How large the system shows everything, in percent, such as `150`. It matters for programs whose texts and window grow with it, such as an editor |
 | `--output <folder>` | Where to save. Files there with the same names are replaced |
 
 Without `--output`, the results are in `artifacts/runs/<Name>/`, which is emptied first. A script is a text file that says which actions to press and for how long. [The guide](AI-Guide.md#play-without-a-window) shows how to write one.

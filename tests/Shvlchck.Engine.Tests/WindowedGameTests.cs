@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Audio.Tests;
@@ -194,6 +194,58 @@ public sealed class WindowedGameTests : IDisposable
         RunStep(windowedGame);
 
         Assert.Equal(2 * SoundMixer.SamplesPerSecond / 60, music.Played);
+    }
+
+    [Fact]
+    public void WhatThePlayerTypesReachesTheGame()
+    {
+        LiveInput input = new(window, Input, gameWindow: gameWindow);
+        gameWindow.Typing = TypingMode.Text;
+
+        SdlTestControl.TypeText("ä", WindowId, window.ProcessEvents);
+        SdlTestControl.TurnWheel(0f, -1f, WindowId);
+        window.ProcessEvents();
+        InputState state = input.Next();
+
+        Assert.Equal([Keystroke.ForText("ä")], state.Keystrokes);
+        Assert.Equal(new Vector2(0f, -1f), state.WheelTurn);
+        Assert.Empty(input.Next().Keystrokes);
+        Assert.Equal(Vector2.Zero, input.Next().WheelTurn);
+    }
+
+    [Fact]
+    public void AProgramCanAskBeforeItCloses()
+    {
+        LiveInput input = new(window, Input, gameWindow: gameWindow);
+        WindowedGame windowedGame = Create(input);
+        gameWindow.AsksBeforeClosing = true;
+        SdlTestControl.SendWindowEvent(SdlEventType.WindowCloseRequested, WindowId);
+        windowedGame.ReadInput();
+
+        Assert.False(windowedGame.IsCloseRequested);
+        Assert.True(input.Next().WasCloseRequested);
+        Assert.False(input.Next().WasCloseRequested);
+
+        gameWindow.AsksBeforeClosing = false;
+        SdlTestControl.SendWindowEvent(SdlEventType.WindowCloseRequested, WindowId);
+        windowedGame.ReadInput();
+        Assert.True(windowedGame.IsCloseRequested);
+    }
+
+    /// <summary>The person who watches a recording did none of this, and may have something of their own in the clipboard.</summary>
+    [Fact]
+    public void ARecordingAsksAndCopiesNothing()
+    {
+        GameWindow watched = new(window, licenses: null, isPlayingRecording: true) { Typing = TypingMode.Text };
+        Clipboard.Write("own");
+
+        watched.CopyText("from the recording");
+        watched.AskForFile(new FileQuestion("open", FileQuestionKind.OpenFile));
+
+        Assert.Equal("own", Clipboard.Read(100));
+        Assert.Equal("from the recording", watched.CopiedText);
+        Assert.False(window.FileWindows.IsOpen);
+        Assert.Equal(TypingMode.Off, window.Typing);
     }
 
     [Fact]

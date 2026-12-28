@@ -1,20 +1,19 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core.Input;
 
 namespace Shvlchck.Core;
 
 /// <summary>A file that the player dragged onto the window. <see cref="InputState.DroppedFiles"/> has it in one step.</summary>
 /// <remarks>
-/// It is the only way for a game to read a file from outside its data and the player's files, because the player chose it.<br/>
+/// This and a <see cref="FileAnswer"/> are the only ways for a game to read a file from outside its data and the player's files,
+/// because the player chose it.<br/>
 /// Anything can be dragged onto a window, so expect files that the game cannot use, and tell the player instead of stopping.
 /// </remarks>
 public sealed class DroppedFile
 {
     /// <summary>The size in bytes of the largest file that <see cref="ReadBytes"/> reads. The game waits while it reads.</summary>
-    public const int LargestSize = 64 * BytesPerMegabyte;
-
-    private const int BytesPerMegabyte = 1024 * 1024;
+    public const int LargestSize = 64 * 1024 * 1024;
 
     /// <param name="path">The whole path of the file.</param>
     internal DroppedFile(string path)
@@ -38,33 +37,10 @@ public sealed class DroppedFile
     /// </exception>
     public byte[] ReadBytes()
     {
-        if (Directory.Exists(Path))
-        {
-            throw CreateError("It is a folder. Drag a single file onto the window.");
-        }
-
-        try
-        {
-            // The program that made the file may still have it open.
-            using FileStream stream = new(Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-
-            if (stream.Length > LargestSize)
-            {
-                throw CreateError($"It is larger than {LargestSize / BytesPerMegabyte} MB. Use a smaller file.");
-            }
-
-            byte[] contents = new byte[stream.Length];
-            stream.ReadExactly(contents);
-            return contents;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
-        {
-            throw CreateError($"{exception.Message} Close other programs that use it, then drag it onto the window again.", exception);
-        }
-    }
-
-    private ShvlchckException CreateError(string reason, Exception? cause = null)
-    {
-        return new ShvlchckException(InputErrorCodes.DroppedFileFailed, $"Could not read the file '{Path}'. {reason}", cause);
+        return OutsideFile.Read(
+            Path,
+            InputErrorCodes.DroppedFileFailed,
+            folderAdvice: "Drag a single file onto the window.",
+            closingAdvice: "Close other programs that use it, then drag it onto the window again.");
     }
 }

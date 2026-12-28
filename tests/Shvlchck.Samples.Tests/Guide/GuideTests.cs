@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
@@ -225,6 +225,8 @@ public sealed class GuideTests
             AssertShowsSomething(HeadlessGame.Start(_ => new BallGame(), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(_ => new CarryGame(), canTakeScreenshots: true, data: data));
             AssertShowsSomething(HeadlessGame.Start(_ => new ValleyGame(), canTakeScreenshots: true, data: data));
+            using GameData editorData = OpenEditorData();
+            AssertShowsSomething(HeadlessGame.Start(start => new NoteTool(start), canTakeScreenshots: true, data: editorData));
             using GameData jukeboxData = OpenJukeboxData();
             AssertShowsSomething(HeadlessGame.Start(start => new SongGame(start), canTakeScreenshots: true, data: jukeboxData));
             using GuideGameData folder = new("menu-game");
@@ -292,6 +294,12 @@ public sealed class GuideTests
     internal static GameData OpenStarterData()
     {
         return GameData.OpenFolder(Path.Combine(Repository, "games/Starter/src/data"));
+    }
+
+    /// <summary>Opens data with the look and the fonts of controls. The guide says to copy them from there.</summary>
+    internal static GameData OpenEditorData()
+    {
+        return GameData.OpenFolder(Path.Combine(Repository, "editors/SFXEDTR/src/data"));
     }
 
     private static GameData OpenJukeboxData()

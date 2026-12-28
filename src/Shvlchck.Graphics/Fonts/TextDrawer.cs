@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Text;
 
@@ -20,6 +20,12 @@ internal static class TextDrawer
 
         foreach (TextLine line in text.GetLines())
         {
+            if (isOnScreen && text.Clip is ScreenArea clip && (top >= clip.Bottom || top + (2f * text.LineHeight) <= clip.Top))
+            {
+                top += text.LineHeight;
+                continue;
+            }
+
             DrawLine(frame, text, line, top, down, isOnScreen);
             top += down * text.LineHeight;
         }
@@ -48,16 +54,20 @@ internal static class TextDrawer
                     Glow = text.Glow,
                     Layer = text.Layer,
                 };
-                DrawSprite(frame, sprite, isOnScreen);
+                DrawSprite(frame, sprite, isOnScreen ? text.Clip : null, isOnScreen);
             }
 
             x += character.Advance * scale;
         }
     }
 
-    private static void DrawSprite(Frame frame, in Sprite sprite, bool isOnScreen)
+    private static void DrawSprite(Frame frame, in Sprite sprite, ScreenArea? clip, bool isOnScreen)
     {
-        if (isOnScreen)
+        if (clip is ScreenArea visible)
+        {
+            frame.DrawOnScreen(sprite, visible);
+        }
+        else if (isOnScreen)
         {
             frame.DrawOnScreen(sprite);
         }

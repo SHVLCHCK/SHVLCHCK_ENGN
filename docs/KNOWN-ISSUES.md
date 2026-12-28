@@ -105,8 +105,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Input
 
-- There is no mouse wheel, typing of text, vibration, hiding or holding the mouse pointer, or changing of keys inside a game.
-- A file that is dragged onto the window can have at most 64 MB, and a game reads it as a whole. A folder cannot be opened, and there is no window for choosing a file.
+- There is no vibration, hiding or holding the mouse pointer, or changing of keys inside a game.
+- A file that is dragged onto the window can have at most 64 MB, and a game reads it as a whole. A folder cannot be dragged. The same size counts for a file that is chosen in a window of the system.
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
@@ -160,7 +160,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Raiders appear on a hole without climbing out, and a ditch is there as soon as the digging begins.
 - The game takes a few seconds to start, because it loads the pictures of everybody at once.
 - Nobody has played it by hand yet, so it is not known whether choosing with the mouse is quick enough.
-- The view cannot be made larger or smaller while playing, because the engine has no mouse wheel. `camera.json` has the size.
+- The view cannot be made larger or smaller while playing, because the game does not use the mouse wheel yet. `camera.json` has the size.
 - It is a test for the engine, so its battles are balanced only roughly. In a quick look at 50 battles of each between two computers, the villagers won 82 of 100 in the orchard and in the burrow, and 94 in the mill. So the mill is probably too easy.
 - The computer opponent does not think of the player digging in its way, and it looks no farther than one answer of the player. Without anybody in sight, its raiders often arrive one after the other.
 - The giant honey badger is not very dangerous. It sometimes digs itself in on the same spot again and again.
@@ -218,9 +218,18 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Menus
 
-- A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
+- A menu is one list of lines. There are no columns, pages or text fields. Text fields are in [a library for tools](#buttons-and-text-fields). A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
 - The only settings that a menu changes by itself are the three volumes and full screen.
 - When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
+
+## Buttons and text fields
+
+- The controls for editors and tools work with the mouse and the keyboard, not with a gamepad.
+- A text field has one line. There are no tables, progress bars or menus with a right click.
+- The mouse pointer stays an arrow over fields and over the borders between areas.
+- Fonts from `.ttf` files show only Latin, Greek and Cyrillic letters, from left to right. Others are kept, but an empty box is shown for them. When somebody types Chinese, Japanese or Korean, the small window of the system for choosing a character may be in the wrong place.
+- On a tablet without a keyboard, no keyboard appears on the screen for typing.
+- Windows for choosing files, copying and pasting were tried only on Windows.
 
 ## Physics
 
@@ -244,7 +253,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Missing altogether
 
-Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, shaders made by a game, letters from TTF files and networking. A game writes its own small version or does without.
+Physics for anything but [balls and bodies on 3D ground](#physics), scenes and entities, shaders made by a game and networking. A game writes its own small version or does without.
 
 ***
 

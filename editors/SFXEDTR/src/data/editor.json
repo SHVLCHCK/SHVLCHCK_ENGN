@@ -1,0 +1,9 @@
+{
+  "$schema": "../schemas/editor.schema.json",
+  "formatVersion": 1,
+  "libraryWidth": 270,
+  "controlsWidth": 340,
+  "leastAreaWidth": 160,
+  "viewColor": "#050506",
+  "zooms": [75, 90, 100, 110, 125, 150, 200]
+}

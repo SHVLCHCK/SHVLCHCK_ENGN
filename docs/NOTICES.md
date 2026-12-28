@@ -42,6 +42,10 @@ freely, subject to the following restrictions:
 
 The full texts are in `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the .NET version that a game is exported with. The export command takes them from there, so they always belong to the right version. The current ones are in [the .NET repository](https://github.com/dotnet/dotnet).
 
+## Roboto
+
+[Roboto](https://github.com/googlefonts/roboto-classic) is the font of `editors/SFXEDTR`, in `editors/SFXEDTR/src/data/fonts`. It has the Apache License 2.0 and is not changed. The full text is beside it in `roboto-license.txt`. Only programs that have the font in their data contain it, and the export command adds its license to theirs.
+
 ***
 
 ❰ [Back to repository main page](../README.md)

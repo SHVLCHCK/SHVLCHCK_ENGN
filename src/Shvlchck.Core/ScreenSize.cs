@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Core;
 
 /// <summary>The size of the picture that a game draws.</summary>
@@ -16,4 +16,11 @@ public readonly record struct ScreenSize(int Width, int Height)
     /// know how much of the world fits on the picture, so give the camera one of those sizes and not one that you made.
     /// </remarks>
     public int? ArtPixelsPerUnit { get; init; }
+
+    /// <summary>Gets how much larger the system shows everything on this screen. It is 1.5 when Windows is set to 150 percent.</summary>
+    /// <remarks>
+    /// Sizes in pixels do not change with it. Programs with much small text multiply their sizes by it, and a game that fits its texts to
+    /// the height of the picture does not need it.
+    /// </remarks>
+    public float DisplayScale { get; init; } = 1f;
 }

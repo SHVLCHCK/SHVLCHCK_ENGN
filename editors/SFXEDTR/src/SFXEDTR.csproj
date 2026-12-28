@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Editors.SFXEDTR</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />
+  </ItemGroup>
+
+</Project>

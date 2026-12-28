@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Core.Input;
@@ -14,6 +14,7 @@ internal sealed class InputRecorder
     private readonly List<RecordedChange> changes = [];
     private Vector2? lastPointer;
     private ScreenSize? lastScreen;
+    private float lastDisplayScale = 1f;
     private int stepCount;
 
     public InputRecorder(IEnumerable<string> actionNames, int stepsPerSecond, int seed)
@@ -35,9 +36,14 @@ internal sealed class InputRecorder
             Screen = TakeChangedScreen(input.ScreenSize),
             FocusLost = input.WasFocusLost ? true : null,
             DroppedFiles = input.DroppedFiles.Count > 0 ? [.. input.DroppedFiles.Select(file => file.Path)] : null,
+            DisplayScale = TakeChangedDisplayScale(input.ScreenSize.DisplayScale),
+            Keystrokes = input.Keystrokes.Count > 0 ? [.. input.Keystrokes.Select(ToolInputRecords.Record)] : null,
+            Wheel = input.WheelTurn == Vector2.Zero ? null : new RecordedWheel { X = input.WheelTurn.X, Y = input.WheelTurn.Y },
+            FileAnswers = input.FileAnswers.Count > 0 ? [.. input.FileAnswers.Select(ToolInputRecords.Record)] : null,
+            CloseRequested = input.WasCloseRequested ? true : null,
         };
 
-        if (change is not { Strengths: null, Pointer: null, Screen: null, FocusLost: null, DroppedFiles: null })
+        if (change != new RecordedChange { Step = stepCount })
         {
             changes.Add(change);
         }
@@ -88,12 +94,23 @@ internal sealed class InputRecorder
 
     private WindowSize? TakeChangedScreen(ScreenSize screen)
     {
-        if (screen == lastScreen)
+        if (lastScreen is ScreenSize last && (screen.Width, screen.Height) == (last.Width, last.Height))
         {
             return null;
         }
 
         lastScreen = screen;
         return new WindowSize { Width = screen.Width, Height = screen.Height };
+    }
+
+    private float? TakeChangedDisplayScale(float displayScale)
+    {
+        if (displayScale == lastDisplayScale)
+        {
+            return null;
+        }
+
+        lastDisplayScale = displayScale;
+        return displayScale;
     }
 }

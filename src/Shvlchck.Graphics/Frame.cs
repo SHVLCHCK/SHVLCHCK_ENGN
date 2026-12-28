@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -241,6 +241,39 @@ public sealed class Frame
         instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
         instance.Center.Y = -instance.Center.Y;
         ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
+    }
+
+    /// <summary>Draws a sprite on the screen, but only the part of it that is inside an area.</summary>
+    /// <remarks>
+    /// It is for lists that scroll and pictures in a view with a border. Everything else is as for <see cref="DrawOnScreen(in Sprite)"/>.
+    /// </remarks>
+    /// <param name="sprite">The sprite to draw. It cannot be turned or mirrored.</param>
+    /// <param name="clip">The area in which it can be seen, in pixels.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the sprite is turned or mirrored, or for the same reasons as without an area.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the texture was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the texture belongs to another run of the game.
+    /// </exception>
+    public void DrawOnScreen(in Sprite sprite, ScreenArea clip)
+    {
+        SpriteInstance instance = SpriteInstance.Create(sprite);
+        DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
+        instance.Size = sprite.Size ?? instance.Size * sprite.Sheet.PixelsPerUnit;
+
+        if (sprite.Rotation != 0f || instance.Size.X < 0f || instance.Size.Y < 0f)
+        {
+            throw new ArgumentException("A sprite that is turned or mirrored cannot be cut off at an area.", nameof(sprite));
+        }
+
+        if (instance.TryClip(clip))
+        {
+            instance.Center.Y = -instance.Center.Y;
+            ScreenDrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer);
+        }
     }
 
     /// <summary>Draws a text on top of the world, at a place on the screen that no camera changes.</summary>
