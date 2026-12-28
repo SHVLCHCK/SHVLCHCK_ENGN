@@ -32,8 +32,8 @@ internal sealed unsafe class WorldRenderer : IDisposable
     /// <summary>The ways to draw without a light and without a haze.</summary>
     public ScenePipelines PlainPipelines { get; }
 
-    /// <summary>Draws the shadows. Returns null when the frame has no light.</summary>
-    public LightRenderer? PrepareLight(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world)
+    /// <summary>Draws the shadows and chooses the lamps. Returns null when the frame has no light.</summary>
+    public LightRenderer? PrepareLight(SdlGpuCommandBuffer* commandBuffer, Frame frame, ScreenSize size, in Scene world)
     {
         if (frame.LightPose is not LightPose light)
         {
@@ -41,7 +41,7 @@ internal sealed unsafe class WorldRenderer : IDisposable
         }
 
         lightRenderer ??= new LightRenderer(device, targetFormat, sampleCount);
-        lightRenderer.Prepare(commandBuffer, light, frame.CameraPose, world);
+        lightRenderer.Prepare(commandBuffer, light, frame.CameraPose, size.AspectRatio, world);
         return lightRenderer;
     }
 

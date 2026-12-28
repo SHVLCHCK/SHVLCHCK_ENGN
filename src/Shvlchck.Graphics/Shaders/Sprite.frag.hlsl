@@ -13,11 +13,14 @@ struct SpriteCorner
     float2 TextureCoordinates : TEXCOORD0;
     nointerpolation float4 TextureArea : TEXCOORD1;
     float4 Tint : TEXCOORD2;
-#ifdef HAS_HAZE
+#if defined(HAS_HAZE) || defined(HAS_LIGHT)
     float3 WorldPosition : TEXCOORD3;
 #endif
 #ifdef HAS_GLOW
     nointerpolation float2 Glow : TEXCOORD4; // How bright the sprite is by itself, and how strong its halo is.
+#endif
+#ifdef HAS_LIGHT
+    nointerpolation float4 NormalAndHalfWidth : TEXCOORD5; // Which way the visible side looks.
 #endif
 };
 
@@ -34,14 +37,18 @@ float4 FindColor(SpriteCorner input)
 
     float4 color = SheetTexture.Sample(SheetSampler, coordinates) * input.Tint;
 
-#if defined(HAS_HAZE) && !defined(HAS_BRIGHT_LIGHT)
+#if defined(HAS_HAZE) && !defined(HAS_BRIGHT_LIGHT) && !defined(HAS_LIGHT)
     color.rgb = AddHaze(color.rgb, color.a, input.WorldPosition);
 #endif
 
     return color;
 }
 
-#if defined(HAS_BRIGHT_LIGHT)
+#if defined(HAS_LIGHT)
+
+#include "LitSprite.hlsli"
+
+#elif defined(HAS_BRIGHT_LIGHT)
 
 #include "BrightSprite.hlsli"
 

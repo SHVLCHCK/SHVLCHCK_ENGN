@@ -15,6 +15,14 @@ internal sealed class Backdrops
     private const int PathLayer = -9;
     private const int ThingsLayer = -1;
 
+    /// <summary>
+    /// A wet road and what it mirrors are below everything else. A see-through road between see-through effects would cover some of them.
+    /// </summary>
+    private const int RoadLayer = -1;
+
+    /// <summary>How many pixels each side of the picture of a road has.</summary>
+    private const int RoadPixels = 256;
+
     /// <summary>A wall is larger than any view, so that shaking never shows its end.</summary>
     private const float WallSize = 400f;
 
@@ -28,6 +36,7 @@ internal sealed class Backdrops
     private readonly AnimationPlayer figure;
     private readonly SolidThings solids;
     private readonly Dictionary<SpaceEntry, Texture> tiles = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<RoadEntry, Texture> roads = new(ReferenceEqualityComparer.Instance);
 
     public Backdrops(BackdropsFile file, GameData data, GraphicsDevice graphics, int stepsPerSecond)
     {
@@ -43,9 +52,14 @@ internal sealed class Backdrops
         figure = new AnimationPlayer(animations, "stand-down", stepsPerSecond);
         solids = new SolidThings(graphics, white);
 
-        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld])
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage])
         {
             tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));
+
+            if (space.Road is RoadEntry road)
+            {
+                roads.Add(road, graphics.CreateTexture(RoadPicture.Paint(road, RoadPixels)));
+            }
         }
 
         SpriteSheet LoadSheet(string name)
@@ -98,14 +112,72 @@ internal sealed class Backdrops
     }
 
     /// <summary>Draws a floor with everything on it.</summary>
-    public void DrawSpace(Frame frame, SpaceEntry space)
+    /// <param name="frame">The picture.</param>
+    /// <param name="space">The place.</param>
+    /// <param name="isBlurred">
+    /// Whether the background is blurred. A see-through road has no distance for that, so it is a dry floor then.
+    /// </param>
+    /// <param name="hasLamps">Whether the lamps of the place are on.</param>
+    public void DrawSpace(Frame frame, SpaceEntry space, bool isBlurred, bool hasLamps)
     {
-        solids.DrawFloor(frame, tiles[space], space.Size);
+        if (space.Road is RoadEntry road && !isBlurred)
+        {
+            DrawRoad(frame, space, road);
+        }
+        else
+        {
+            solids.DrawFloor(frame, tiles[space], space.Size);
+        }
 
         foreach (SolidEntry thing in space.Things)
         {
             solids.Draw(frame, thing);
         }
+
+        if (space.Figure is FloorSpotEntry spot)
+        {
+            Sprite sprite = figurePicture.CreateSprite(figure.Cell, new Vector2(spot.X, spot.Height ?? 0f));
+            Vector3 place = sprite.Position with { Z = spot.Z };
+            frame.Draw(sprite with { Position = place, Facing = SpriteFacing.Upright, IsLit = true });
+        }
+
+        if (hasLamps && space.Lamps is IReadOnlyList<SpaceLampEntry> lamps)
+        {
+            foreach (SpaceLampEntry lamp in lamps)
+            {
+                frame.Draw(CreateLamp(lamp));
+            }
+        }
+    }
+
+    private void DrawRoad(Frame frame, SpaceEntry space, RoadEntry road)
+    {
+        foreach (SolidEntry thing in space.Things)
+        {
+            solids.Draw(frame, thing, RoadLayer);
+        }
+
+        solids.DrawRoad(frame, roads[road], road, space.Size, RoadLayer);
+    }
+
+    private static Lamp CreateLamp(SpaceLampEntry lamp)
+    {
+        Vector3 place = ToVector(lamp.Place);
+        Vector3 target = lamp.Target is FloorSpotEntry spot ? ToVector(spot) : place - Vector3.UnitY;
+        return new Lamp(lamp.Reach)
+        {
+            Position = place,
+            Direction = target - place,
+            Color = lamp.Color,
+            Strength = lamp.Strength,
+            ConeDegrees = lamp.ConeDegrees,
+            ConeSoftness = lamp.ConeSoftness,
+        };
+    }
+
+    private static Vector3 ToVector(FloorSpotEntry spot)
+    {
+        return new Vector3(spot.X, spot.Height ?? 0f, spot.Z);
     }
 
     private void DrawGround(Frame frame, PixelRegion region, int layer, int lines)

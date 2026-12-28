@@ -1,9 +1,10 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
+  "farthestMove": 24,
   "dark": { "wall": "#8088a0", "light": "#24272f" },
   "bright": { "wall": "#dfe3ea", "light": "#ffffff" },
   "place": {
@@ -159,5 +160,82 @@
       { "shape": "cone", "x": 1.11, "z": 3.4, "width": 0.42, "height": 0.36, "bottom": 1.28, "color": "#c44a42" }
     ]
   },
-  "closeUp": { "distance": 2.6, "height": 1.35, "targetHeight": 0.95, "targetX": 1.05, "targetZ": 3.4, "startDegrees": 12, "swingDegrees": 14, "swingSeconds": 24 }
+  "closeUp": { "distance": 2.6, "height": 1.35, "targetHeight": 0.95, "targetX": 1.05, "targetZ": 3.4, "startDegrees": 12, "swingDegrees": 14, "swingSeconds": 24 },
+  "street": {
+    "background": "#0a0e1a",
+    "lightTile": "#2a2d34",
+    "darkTile": "#272a31",
+    "size": 72,
+    "tilesPerSide": 72,
+    "camera": { "distance": 10, "height": 2.7, "targetHeight": 1.7, "targetZ": -1, "swingDegrees": 7, "swingSeconds": 30 },
+    "sun": { "turnDegrees": 150, "heightDegrees": 48, "color": "#8fa6e0", "strength": 0.05, "shade": "#6f86c4", "shadeStrength": 0.035, "shadowDistance": 45 },
+    "sky": { "top": "#060914", "horizon": "#1a2136", "below": "#07080c", "horizonDegrees": 22 },
+    "hasBrightLight": true,
+    "effectHeight": 0.9,
+    "road": { "width": 6.4, "color": "#3a3d45", "puddleShine": 0.42, "wetShine": 0.045, "puddleSize": 1.4 },
+    "figure": { "x": -1.7, "z": -0.6 },
+    "lamps": [
+      { "place": { "x": -2.7, "z": -9, "height": 4.4 }, "color": "#ffc27a", "strength": 3.4, "reach": 11, "coneDegrees": 140, "coneSoftness": 0.8 },
+      { "place": { "x": 2.7, "z": -20, "height": 4.4 }, "color": "#ffc27a", "strength": 3.4, "reach": 11, "coneDegrees": 140, "coneSoftness": 0.8 },
+      { "place": { "x": -2.7, "z": -31, "height": 4.4 }, "color": "#ffc27a", "strength": 3.4, "reach": 11, "coneDegrees": 140, "coneSoftness": 0.8 }
+    ],
+    "things": [
+      { "x": -4.6, "z": 0, "width": 2.8, "height": 0.14, "depth": 72, "color": "#6b6a6c" },
+      { "x": 4.6, "z": 0, "width": 2.8, "height": 0.14, "depth": 72, "color": "#6b6a6c" },
+      { "shape": "townHouse", "x": -8.5, "z": 5, "width": 7, "height": 8.1, "depth": 5, "turnDegrees": 90, "color": "#8a5a4a", "roofColor": "#5a4a46", "lightColor": "#ffc56e", "ownLight": 1.6 },
+      { "shape": "townHouse", "x": -8.5, "z": -2.5, "width": 8, "height": 10.8, "depth": 5, "turnDegrees": 90, "color": "#a0876a", "roofColor": "#6a5a4c", "lightColor": "#ffd08a", "ownLight": 1.5 },
+      { "shape": "townHouse", "x": -8.6, "z": -10.5, "width": 8, "height": 8.1, "depth": 5, "turnDegrees": 90, "color": "#6d7886", "roofColor": "#4a5260", "lightColor": "#ffc56e", "ownLight": 1.6 },
+      { "shape": "townHouse", "x": -8.5, "z": -19, "width": 9, "height": 13.5, "depth": 5, "turnDegrees": 90, "color": "#8c6a5c", "roofColor": "#5a4a46", "lightColor": "#ffe0a8", "ownLight": 1.4 },
+      { "shape": "townHouse", "x": -8.5, "z": -28.5, "width": 10, "height": 10.8, "depth": 5, "turnDegrees": 90, "color": "#8a8272", "roofColor": "#5c564c", "lightColor": "#ffc56e", "ownLight": 1.6 },
+      { "shape": "townHouse", "x": 8.5, "z": 4, "width": 8, "height": 10.8, "depth": 5, "turnDegrees": -90, "color": "#7a8272", "roofColor": "#545a4e", "lightColor": "#ffd08a", "ownLight": 1.5 },
+      { "shape": "townHouse", "x": 8.5, "z": -4.5, "width": 8.6, "height": 8.1, "depth": 5, "turnDegrees": -90, "color": "#9a6452", "roofColor": "#644640", "lightColor": "#ffc56e", "ownLight": 1.6 },
+      { "shape": "townHouse", "x": 8.5, "z": -13, "width": 8, "height": 13.5, "depth": 5, "turnDegrees": -90, "color": "#7c7488", "roofColor": "#524c5c", "lightColor": "#ffe0a8", "ownLight": 1.4 },
+      { "shape": "townHouse", "x": 8.5, "z": -22, "width": 9.6, "height": 10.8, "depth": 5, "turnDegrees": -90, "color": "#a08a70", "roofColor": "#6a5a4c", "lightColor": "#ffc56e", "ownLight": 1.6 },
+      { "shape": "townHouse", "x": 8.5, "z": -31.5, "width": 9, "height": 8.1, "depth": 5, "turnDegrees": -90, "color": "#6d7886", "roofColor": "#4a5260", "lightColor": "#ffd08a", "ownLight": 1.5 },
+      { "shape": "townHouse", "x": 0, "z": -39, "width": 15, "height": 13.5, "depth": 5, "color": "#80685c", "roofColor": "#54463f", "lightColor": "#ffc56e", "ownLight": 1.6 },
+      { "shape": "streetLamp", "x": -3.1, "z": -9, "width": 0.24, "height": 4.6, "depth": 1.4, "turnDegrees": 90, "color": "#3d4348", "lightColor": "#ffd9a0", "ownLight": 9 },
+      { "shape": "streetLamp", "x": 3.1, "z": -20, "width": 0.24, "height": 4.6, "depth": 1.4, "turnDegrees": -90, "color": "#3d4348", "lightColor": "#ffd9a0", "ownLight": 9 },
+      { "shape": "streetLamp", "x": -3.1, "z": -31, "width": 0.24, "height": 4.6, "depth": 1.4, "turnDegrees": 90, "color": "#3d4348", "lightColor": "#ffd9a0", "ownLight": 9 },
+      { "shape": "car", "x": 2.1, "z": -6.2, "width": 1.75, "height": 1.45, "depth": 4, "turnDegrees": 180, "color": "#3f6f8c", "ownLight": 2.5 },
+      { "shape": "car", "x": 2.1, "z": -14, "width": 1.75, "height": 1.45, "depth": 4, "turnDegrees": 180, "color": "#a8442e", "ownLight": 2.5 },
+      { "x": 3.9, "z": 0.6, "width": 0.62, "height": 1.05, "bottom": 0.14, "color": "#4a7a52" },
+      { "x": 3.9, "z": 0.6, "width": 0.7, "height": 0.09, "bottom": 1.19, "color": "#35583b" },
+      { "x": 4.7, "z": 1.1, "width": 0.55, "height": 0.5, "bottom": 0.14, "turnDegrees": 20, "color": "#a5794e" },
+      { "x": 4.7, "z": 1.1, "width": 0.4, "height": 0.38, "bottom": 0.64, "turnDegrees": -12, "color": "#b58858" },
+      { "x": -3.9, "z": 1.6, "width": 0.5, "height": 0.08, "depth": 1.7, "bottom": 0.55, "color": "#8a6440" },
+      { "x": -4.16, "z": 1.6, "width": 0.08, "height": 0.5, "depth": 1.7, "bottom": 0.66, "color": "#8a6440" },
+      { "x": -3.9, "z": 1, "width": 0.4, "height": 0.42, "depth": 0.08, "bottom": 0.14, "color": "#3a3e42" },
+      { "x": -3.9, "z": 2.2, "width": 0.4, "height": 0.42, "depth": 0.08, "bottom": 0.14, "color": "#3a3e42" },
+      { "shape": "cone", "x": 1.5, "z": 0.5, "width": 0.5, "height": 0.8, "color": "#e0672a" }
+    ]
+  },
+  "stage": {
+    "background": "#050508",
+    "lightTile": "#c9c4bc",
+    "darkTile": "#bdb7ae",
+    "size": 11,
+    "tilesPerSide": 22,
+    "camera": { "distance": 9.5, "height": 3.9, "targetHeight": 1.75, "swingDegrees": 14, "swingSeconds": 30 },
+    "sun": { "turnDegrees": 20, "heightDegrees": 60, "color": "#aab4d8", "strength": 0.02, "shade": "#8a94c0", "shadeStrength": 0.03 },
+    "hasBrightLight": true,
+    "effectHeight": 0.9,
+    "lampsMakeRoom": true,
+    "figure": { "x": 1.9, "z": 0.7 },
+    "lamps": [
+      { "place": { "x": -3.4, "z": 2.2, "height": 5 }, "target": { "x": -0.75, "z": 0.3 }, "color": "#ff2a1c", "strength": 5, "reach": 14, "coneDegrees": 32, "coneSoftness": 0.35 },
+      { "place": { "x": 0, "z": 2.6, "height": 5.2 }, "target": { "x": 0, "z": -0.8 }, "color": "#22e03a", "strength": 4, "reach": 14, "coneDegrees": 32, "coneSoftness": 0.35 },
+      { "place": { "x": 3.4, "z": 2.2, "height": 5 }, "target": { "x": 0.75, "z": 0.3 }, "color": "#2a48ff", "strength": 6, "reach": 14, "coneDegrees": 32, "coneSoftness": 0.35 }
+    ],
+    "things": [
+      { "x": 0, "z": -4.6, "width": 11, "height": 6.4, "depth": 0.3, "color": "#8c8790" },
+      { "x": -5.2, "z": -1.6, "width": 0.7, "height": 6.4, "depth": 6, "color": "#7c2630" },
+      { "x": 5.2, "z": -1.6, "width": 0.7, "height": 6.4, "depth": 6, "color": "#7c2630" },
+      { "x": 0, "z": -2.4, "width": 5.2, "height": 0.5, "depth": 2.2, "color": "#b0a89c" },
+      { "shape": "ball", "x": -1.3, "z": -2.3, "width": 1.3, "height": 1.3, "bottom": 0.5, "color": "#ece8e0" },
+      { "shape": "cone", "x": 0.3, "z": -2.5, "width": 1, "height": 1.7, "bottom": 0.5, "color": "#ece8e0" },
+      { "x": 1.7, "z": -2.3, "width": 0.95, "height": 0.95, "bottom": 0.5, "turnDegrees": 28, "color": "#ece8e0" },
+      { "x": -2.6, "z": 0.8, "width": 0.7, "height": 0.8, "turnDegrees": -18, "color": "#a5794e" }
+    ]
+  }
+
 }

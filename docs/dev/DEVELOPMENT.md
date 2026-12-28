@@ -418,6 +418,8 @@ Two things about the converter are easy to miss:
 
 Bright light has shaders of its own, whose names begin with `Bright`. When you change how something is drawn in plain light, look at both. `ScreenLight.hlsli` has the curve that turns bright light into colors for the screen. [What step 80 settled](Engine-Design.md#what-step-80-settled) says how the picture is put together.
 
+Things that lamps light have shaders of their own too, so that a picture without lamps needs none of them: `LampLitMesh`, `LitSprite`, and the same with `Hazy` and `Bright`. `WorldLighting.hlsli` adds up the light for all of them. Its lamps come from `LampLight.cs` and `LampLightUniforms.cs`, in the same order.
+
 ## Change what MixedScene looks like
 
 The tests compare MixedScene and an example of the guide with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:

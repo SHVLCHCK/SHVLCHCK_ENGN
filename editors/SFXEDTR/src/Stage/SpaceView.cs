@@ -16,26 +16,34 @@ internal sealed class SpaceView
     private readonly Camera camera = new() { View = CameraView.Perspective };
     private readonly Light light = new();
     private readonly Sky sky = new();
-    private float previousSeconds;
+    private float previousCameraSeconds;
+    private float cameraSeconds;
     private float seconds;
+
+    /// <summary>The camera as it was aimed last.</summary>
+    public Camera Camera => camera;
+
+    /// <summary>Whether the camera stands still, such as while somebody drags something in the picture.</summary>
+    public bool IsCameraHeld { get; set; }
 
     /// <summary>Goes on.</summary>
     public void Step(float stepSeconds)
     {
-        previousSeconds = seconds;
         seconds += stepSeconds;
+        previousCameraSeconds = cameraSeconds;
+        cameraSeconds += IsCameraHeld ? 0f : stepSeconds;
     }
 
-    public void UseCamera(Frame frame, CameraEntry entry)
+    /// <summary>Lets the camera look from where it is at a moment between the last two steps.</summary>
+    public void Aim(CameraEntry entry, float blend)
     {
-        float moment = float.Lerp(previousSeconds, seconds, frame.Blend);
+        float moment = float.Lerp(previousCameraSeconds, cameraSeconds, blend);
         float swing = MathF.Sin(moment * MathF.Tau / (entry.SwingSeconds ?? UsualSwingSeconds)) * (entry.SwingDegrees ?? 0f);
         float degrees = (entry.StartDegrees ?? 0f) + ((entry.TurnDegreesPerSecond ?? 0f) * moment) + swing;
         (float sine, float cosine) = MathF.SinCos(float.DegreesToRadians(degrees));
         Vector3 spot = new(entry.TargetX ?? 0f, 0f, entry.TargetZ ?? 0f);
         camera.LookFrom(
             spot + new Vector3(sine * entry.Distance, entry.Height, cosine * entry.Distance), spot with { Y = entry.TargetHeight });
-        frame.UseCamera(camera);
     }
 
     /// <summary>Uses the light and the sky of a place itself.</summary>

@@ -11,6 +11,9 @@ internal sealed class SolidThings
 {
     private static readonly Color DoorColor = new(0.23f, 0.16f, 0.12f);
     private static readonly Color TrunkColor = new(0.36f, 0.25f, 0.17f);
+    private static readonly Color DarkWindowColor = new(0.13f, 0.16f, 0.22f);
+    private static readonly Color TireColor = new(0.07f, 0.07f, 0.08f);
+    private static readonly Color TailLightColor = new(1f, 0.12f, 0.08f);
 
     private readonly Mesh box;
     private readonly Mesh ball;
@@ -27,6 +30,28 @@ internal sealed class SolidThings
         roof = graphics.CreateMesh(CreateRoof());
     }
 
+    /// <summary>Draws a road whose upper side is at height 0. What is mirrored in it shines through its puddles.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="puddles">A picture for one square piece of the road, which is see-through where it mirrors.</param>
+    /// <param name="road">The road.</param>
+    /// <param name="length">How long it is.</param>
+    /// <param name="layer">The layer.</param>
+    public void DrawRoad(Frame frame, Texture puddles, RoadEntry road, float length, int layer)
+    {
+        const float Thickness = 0.01f;
+        int pieces = (int)MathF.Ceiling(length / road.Width);
+
+        for (int piece = 0; piece < pieces; piece++)
+        {
+            frame.Draw(new MeshInstance(box, puddles)
+            {
+                Position = new Vector3(0f, -Thickness / 2f, (piece - ((pieces - 1) / 2f)) * road.Width),
+                Scale = new Vector3(road.Width, Thickness, road.Width),
+                Layer = layer,
+            });
+        }
+    }
+
     /// <summary>Draws a floor whose upper side is at height 0.</summary>
     public void DrawFloor(Frame frame, Texture tiles, float size)
     {
@@ -38,9 +63,15 @@ internal sealed class SolidThings
         });
     }
 
-    public void Draw(Frame frame, SolidEntry thing)
+    /// <summary>Draws a thing.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="thing">The thing.</param>
+    /// <param name="mirrorLayer">
+    /// The layer for what a wet road mirrors: only what shines by itself, upside down below the ground. Null draws the thing itself.
+    /// </param>
+    public void Draw(Frame frame, SolidEntry thing, int? mirrorLayer = null)
     {
-        Placement place = new(thing);
+        Placement place = new(thing, mirrorLayer);
 
         switch (thing.Shape ?? SolidShape.Box)
         {
@@ -58,6 +89,18 @@ internal sealed class SolidThings
 
             case SolidShape.Tree:
                 DrawTree(frame, thing, place);
+                break;
+
+            case SolidShape.TownHouse:
+                DrawTownHouse(frame, thing, place);
+                break;
+
+            case SolidShape.StreetLamp:
+                DrawStreetLamp(frame, thing, place);
+                break;
+
+            case SolidShape.Car:
+                DrawCar(frame, thing, place);
                 break;
 
             default:
@@ -82,16 +125,93 @@ internal sealed class SolidThings
         DrawPart(frame, cone, place, new Vector3(0f, 0.27f, 0f), new Vector3(0.72f, 0.46f, 0.72f), tree.Color);
     }
 
+    /// <summary>Draws a house with a flat roof and rows of windows, of which some are lit. Its front looks along Z.</summary>
+    private void DrawTownHouse(Frame frame, SolidEntry house, in Placement place)
+    {
+        const float WindowDistance = 1.7f;
+        const float FloorHeight = 2.7f;
+        int columns = Math.Max((int)MathF.Round(house.Width / WindowDistance), 1);
+        int floors = Math.Max((int)MathF.Round(house.Height / FloorHeight), 1);
+        int doorColumn = columns / 2;
+
+        DrawPart(frame, box, place, Vector3.Zero, Vector3.One, house.Color);
+        DrawPart(frame, box, place, new Vector3(0f, 0.5f, 0f), new Vector3(1.04f, 0.035f, 1.08f), house.RoofColor ?? house.Color);
+
+        for (int index = 0; index < columns * floors; index++)
+        {
+            int column = index % columns;
+            int floor = index / columns;
+            bool isDoor = floor == 0 && column == doorColumn;
+            bool isLit = !isDoor && house.LightColor is not null && IsWindowLit(house, index);
+            float x = ((column + 0.5f) / columns) - 0.5f;
+            float y = ((floor + (isDoor ? 0.4f : 0.52f)) / floors) - 0.5f;
+            Vector3 size = new(0.5f / columns, (isDoor ? 0.78f : 0.52f) / floors, 0.02f);
+            Color color = isDoor ? DoorColor : isLit ? house.LightColor!.Value : DarkWindowColor;
+            DrawPart(frame, box, place, new Vector3(x, y, 0.5f), size, color, isLit ? house.OwnLight ?? 0f : 0f);
+        }
+    }
+
+    /// <summary>Chooses about every third window, always the same ones.</summary>
+    private static bool IsWindowLit(SolidEntry house, int index)
+    {
+        int number = unchecked(((int)(house.Z * 10f) * 7919) + ((int)(house.X * 10f) * 104729) + (index * 15485863));
+        return (((uint)number >> 5) % 10) < 3;
+    }
+
+    /// <summary>Draws a post with an arm along Z, at whose end the bulb hangs.</summary>
+    private void DrawStreetLamp(Frame frame, SolidEntry lamp, in Placement place)
+    {
+        DrawPart(frame, box, place, new Vector3(0f, 0f, -0.5f), new Vector3(0.5f, 1f, 0.09f), lamp.Color);
+        DrawPart(frame, box, place, new Vector3(0f, 0.49f, 0f), new Vector3(0.45f, 0.02f, 1f), lamp.Color);
+        DrawPart(frame, box, place, new Vector3(0f, 0.475f, 0.4f), new Vector3(1.5f, 0.03f, 0.42f), lamp.Color);
+        DrawPart(
+            frame, box, place, new Vector3(0f, 0.456f, 0.4f), new Vector3(1.2f, 0.012f, 0.34f), lamp.LightColor ?? lamp.Color, lamp.OwnLight ?? 0f);
+    }
+
+    /// <summary>Draws a car that drives along Z. Its tail lights are on.</summary>
+    private void DrawCar(Frame frame, SolidEntry car, in Placement place)
+    {
+        DrawPart(frame, box, place, new Vector3(0f, -0.12f, 0f), new Vector3(1f, 0.4f, 1f), car.Color);
+        DrawPart(frame, box, place, new Vector3(0f, 0.26f, -0.04f), new Vector3(0.84f, 0.4f, 0.52f), DarkWindowColor);
+        DrawPart(frame, box, place, new Vector3(0f, 0.48f, -0.04f), new Vector3(0.86f, 0.05f, 0.5f), car.Color);
+
+        for (int corner = 0; corner < 4; corner++)
+        {
+            float side = corner % 2 == 0 ? -1f : 1f;
+            float end = corner < 2 ? -1f : 1f;
+            DrawPart(frame, box, place, new Vector3(side * 0.44f, -0.34f, end * 0.31f), new Vector3(0.14f, 0.32f, 0.17f), TireColor);
+
+            if (corner < 2)
+            {
+                DrawPart(
+                    frame, box, place, new Vector3(side * 0.38f, -0.04f, -0.5f), new Vector3(0.18f, 0.1f, 0.012f), TailLightColor, car.OwnLight ?? 0f);
+            }
+        }
+    }
+
     /// <summary>Draws one shape of a thing. Its place and size are parts of the whole thing, which goes from -0.5 to 0.5 in each direction.</summary>
     private void DrawPart(Frame frame, Mesh mesh, in Placement place, Vector3 offset, Vector3 size, Color color, float ownLight = 0f)
     {
+        Vector3 position = place.Middle + Vector3.Transform(offset * place.Size, place.Rotation);
+
+        if (place.MirrorLayer is not null)
+        {
+            if (ownLight == 0f)
+            {
+                return;
+            }
+
+            position.Y = -position.Y;
+        }
+
         frame.Draw(new MeshInstance(mesh, white)
         {
-            Position = place.Middle + Vector3.Transform(offset * place.Size, place.Rotation),
+            Position = position,
             Rotation = place.Rotation,
             Scale = size * place.Size,
             Tint = color,
             OwnLight = ownLight,
+            Layer = place.MirrorLayer ?? 0,
         });
     }
 
@@ -159,12 +279,16 @@ internal sealed class SolidThings
     /// <summary>Where a thing is, from its entry.</summary>
     private readonly record struct Placement
     {
-        public Placement(SolidEntry thing)
+        public Placement(SolidEntry thing, int? mirrorLayer)
         {
+            MirrorLayer = mirrorLayer;
             Size = new Vector3(thing.Width, thing.Height, thing.Depth ?? thing.Width);
             Middle = new Vector3(thing.X, (thing.Bottom ?? 0f) + (thing.Height / 2f), thing.Z);
             Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, float.DegreesToRadians(thing.TurnDegrees ?? 0f));
         }
+
+        /// <summary>The layer for the mirrored lights of the thing, or null for the thing itself.</summary>
+        public int? MirrorLayer { get; }
 
         public Vector3 Middle { get; }
 

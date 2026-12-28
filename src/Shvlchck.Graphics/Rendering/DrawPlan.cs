@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>Decides the order in which to draw a frame, and puts neighbors with the same texture together.</summary>
+/// <summary>Decides the order in which to draw a frame, and puts neighbors with the same texture and light together.</summary>
 /// <remarks>
 /// Layers go from low to high. In each layer, the solid meshes come first and fill the depth buffer. The sprites and
 /// see-through meshes follow from back to front, and the depth buffer hides the parts that are behind a solid mesh.
@@ -91,6 +91,7 @@ internal sealed class DrawPlan
         ReadOnlySpan<DrawItem> items = list.Items;
         ReadOnlySpan<Texture> spriteTextures = list.SpriteTextures;
         Texture? batchTexture = null;
+        bool isBatchLit = false;
         int currentLayer = int.MinValue;
         bool isDepthUsed = false;
 
@@ -126,8 +127,10 @@ internal sealed class DrawPlan
             else
             {
                 Texture texture = spriteTextures[item.Index];
-                AddSprite(list, item.Index, startsBatch: texture != batchTexture || clearsDepth, clearsDepth);
+                bool startsBatch = texture != batchTexture || item.IsLitSprite != isBatchLit || clearsDepth;
+                AddSprite(list, item, startsBatch, clearsDepth);
                 batchTexture = texture;
+                isBatchLit = item.IsLitSprite;
             }
 
             if (isNewLayer)
@@ -142,21 +145,21 @@ internal sealed class DrawPlan
         }
     }
 
-    private void AddSprite(DrawList list, int spriteIndex, bool startsBatch, bool clearsDepth)
+    private void AddSprite(DrawList list, in DrawItem item, bool startsBatch, bool clearsDepth)
     {
         if (startsBatch)
         {
-            batches.Add(new DrawBatch(DrawKind.Sprite, spriteOrder.Count, Count: 0, clearsDepth));
+            batches.Add(new DrawBatch(DrawKind.Sprite, spriteOrder.Count, Count: 0, clearsDepth) { HasLitSprites = item.IsLitSprite });
         }
 
         ref DrawBatch batch = ref CollectionsMarshal.AsSpan(batches)[^1];
         batch.Count++;
-        spriteOrder.Add(spriteIndex);
+        spriteOrder.Add(item.Index);
 
         // Looking at every sprite in this order is slow, because they are all over the memory.
         if (list.HasUprightSprites)
         {
-            batch.HasUprightSprites |= list.Sprites[spriteIndex].Facing == SpriteFacing.Upright;
+            batch.HasUprightSprites |= list.Sprites[item.Index].Facing == SpriteFacing.Upright;
         }
     }
 

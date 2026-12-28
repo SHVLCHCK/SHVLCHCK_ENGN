@@ -58,7 +58,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         screenSprites.Upload(commandBuffer, frame.ScreenDrawList, screenPlan.SpriteOrder, grid: null);
 
         Scene world = new(frame.DrawList, worldPlan, worldSprites);
-        LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, world);
+        LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
 
         if (effects is EffectsPose usedEffects)
         {
@@ -144,6 +144,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
             uniforms = EffectsUniforms.From(effects, bright, targetSize);
             renderer.DrawBrightPictures(commandBuffer, effects, bright, targetSize, ref pictures);
         }
+
+        uniforms.HasSoftLight = light?.HasLamps == true ? 1f : 0f;
 
         // Without layers above the effects no edges are left to smooth. Then the canvas for the screen saves the memory and the time for
         // samples.

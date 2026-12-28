@@ -16,6 +16,8 @@ internal enum BackdropKind
     LowSun,
     ToyWorld,
     CloseUp,
+    Street,
+    Stage,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -24,7 +26,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 2, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 3, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -34,6 +36,9 @@ internal sealed record BackdropsFile
 
     [DataValue("How far above the middle of a flat view an effect is.", Minimum = -50, Maximum = 50)]
     public required float EffectHeight { get; init; }
+
+    [DataValue("How far a lamp can be dragged to each side, in units.", Minimum = 0, Maximum = 1000)]
+    public required float FarthestMove { get; init; }
 
     [DataValue("A plain dark wall.")]
     public required WallEntry Dark { get; init; }
@@ -58,6 +63,12 @@ internal sealed record BackdropsFile
 
     [DataValue("The camera that looks at the figure in the toy world from near by.")]
     public required CameraEntry CloseUp { get; init; }
+
+    [DataValue("A street at night with a wet road.")]
+    public required SpaceEntry Street { get; init; }
+
+    [DataValue("A small stage with three colored lights.")]
+    public required SpaceEntry Stage { get; init; }
 }
 
 /// <summary>A plain wall.</summary>
@@ -181,6 +192,75 @@ internal sealed record SpaceEntry
 
     [DataValue("What stands on the floor.")]
     public required IReadOnlyList<SolidEntry> Things { get; init; }
+
+    [DataValue("Its lamps. Without them, only the sun shines.")]
+    public IReadOnlyList<SpaceLampEntry>? Lamps { get; init; }
+
+    [DataValue("Whether its lamps are off while an effect brings cones of light of its own.")]
+    public bool? LampsMakeRoom { get; init; }
+
+    [DataValue("Where the figure stands. Without it, there is none.")]
+    public FloorSpotEntry? Figure { get; init; }
+
+    [DataValue("A wet road along the middle, in which everything is mirrored that shines by itself. Without it, there is only the floor.")]
+    public RoadEntry? Road { get; init; }
+}
+
+/// <summary>A spot on a floor with depth.</summary>
+internal sealed record FloorSpotEntry
+{
+    [DataValue("How far it is to the right.")]
+    public required float X { get; init; }
+
+    [DataValue("How far it is to the front.")]
+    public required float Z { get; init; }
+
+    [DataValue("How high above the floor it is. Without it, it is on the floor.", Minimum = 0, Maximum = 100)]
+    public float? Height { get; init; }
+}
+
+/// <summary>A lamp of a place with depth. It shines in a cone.</summary>
+internal sealed record SpaceLampEntry
+{
+    [DataValue("Where it is.")]
+    public required FloorSpotEntry Place { get; init; }
+
+    [DataValue("The spot at which it points. Without it, it shines straight down.")]
+    public FloorSpotEntry? Target { get; init; }
+
+    [DataValue("Its color.")]
+    public required Color Color { get; init; }
+
+    [DataValue("How strong it is.", Minimum = 0, Maximum = 100)]
+    public required float Strength { get; init; }
+
+    [DataValue("How far it reaches.", Minimum = 0.1, Maximum = 1000)]
+    public required float Reach { get; init; }
+
+    [DataValue("How wide its cone is, in degrees.", Minimum = 1, Maximum = 180)]
+    public required float ConeDegrees { get; init; }
+
+    [DataValue("Which part of the cone gets softly darker toward its edge.", Minimum = 0, Maximum = 1)]
+    public required float ConeSoftness { get; init; }
+}
+
+/// <summary>A wet road that goes away from the camera.</summary>
+internal sealed record RoadEntry
+{
+    [DataValue("How wide it is.", Minimum = 0.1, Maximum = 100)]
+    public required float Width { get; init; }
+
+    [DataValue("Its color.")]
+    public required Color Color { get; init; }
+
+    [DataValue("How much its puddles mirror. 0 is a dry road, and 1 is a mirror.", Minimum = 0, Maximum = 1)]
+    public required float PuddleShine { get; init; }
+
+    [DataValue("How much the rest of it mirrors.", Minimum = 0, Maximum = 1)]
+    public required float WetShine { get; init; }
+
+    [DataValue("How large the puddles are, in units of the world.", Minimum = 0.1, Maximum = 100)]
+    public required float PuddleSize { get; init; }
 }
 
 /// <summary>A camera that goes around a spot.</summary>
@@ -301,10 +381,13 @@ internal sealed record SolidEntry
     [DataValue("Its color, or that of the walls of a house and of the leaves of a tree.")]
     public required Color Color { get; init; }
 
+    [DataValue("The color of the light in the windows of a town house and of the bulb of a street lamp. Without it, all windows are dark.")]
+    public Color? LightColor { get; init; }
+
     [DataValue("The color of the roof of a house. Without it, the roof has the color of the walls.")]
     public Color? RoofColor { get; init; }
 
-    [DataValue("How much light it gives off by itself, where light can be brighter than white. Glowing metal has about 5. Without it, it gives off none.", Minimum = 0, Maximum = 1000)]
+    [DataValue("How much light it gives off by itself, or its windows, bulbs and tail lights, where light can be brighter than white. Glowing metal has about 5. Without it, it gives off none.", Minimum = 0, Maximum = 1000)]
     public float? OwnLight { get; init; }
 }
 
@@ -317,4 +400,7 @@ internal enum SolidShape
     Cone,
     House,
     Tree,
+    TownHouse,
+    StreetLamp,
+    Car,
 }

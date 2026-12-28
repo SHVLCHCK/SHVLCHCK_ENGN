@@ -657,6 +657,10 @@
                 "minimum": 0,
                 "maximum": 1
               },
+              "isLit": {
+                "description": "Whether the sun, its shadows and the lamps of a 3D world fall on them, such as for smoke and dust. Without it, they always have their own colors there.",
+                "type": "boolean"
+              },
               "id": {
                 "description": "The name by which controls and other parts find it. No other part has the same.",
                 "type": "string",
@@ -728,7 +732,7 @@
                 "type": "string"
               },
               "strength": {
-                "description": "How much light there is in the middle. 1 is full light. A curve goes on for 'seconds'.",
+                "description": "How much light there is in the middle. 1 is full light. In 3D, light gets weaker faster on its way, so a lamp there needs about 4. A curve goes on for 'seconds'.",
                 "anyOf": [
                   {
                     "type": "number",
@@ -810,7 +814,7 @@
                 "maximum": 600
               },
               "heightForWidth": {
-                "description": "How high the light is for its width. 1 is a circle, which also counts without this value, and 0.7 looks right on ground that is seen at a slant.",
+                "description": "How high the light is for its width. 1 is a circle, which also counts without this value, and 0.7 looks right on ground that is seen at a slant. It makes no difference in 3D.",
                 "type": "number",
                 "minimum": 0.1,
                 "maximum": 10
@@ -838,6 +842,30 @@
                 "type": "number",
                 "minimum": 0.1,
                 "maximum": 5
+              },
+              "coneDegrees": {
+                "description": "How wide the cone of light is in 3D, from one side to the other, in degrees. Without it, the lamp shines to all sides, as it always does in 2D.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
+              "coneSoftness": {
+                "description": "Which part of the cone gets softly darker toward its edge. 0 is a sharp edge, and 1 fades from the middle on. Without it, this is 0.5.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "raisedDegrees": {
+                "description": "How far the cone is raised from straight down, in degrees. 0 shines down, which also counts without this value, 90 along the ground, and 180 up.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+              },
+              "aimDegrees": {
+                "description": "Which way a raised cone points, seen from above, in degrees. 0 is right, 90 away from the viewer, 180 left and 270 toward the viewer. Without it, it points in the direction that the game gives the effect, such as the front of a car.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
               },
               "id": {
                 "description": "The name by which controls and other parts find it. No other part has the same.",

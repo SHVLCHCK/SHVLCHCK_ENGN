@@ -21,4 +21,5 @@ internal enum DrawKind : byte
 /// <param name="Kind">What it is.</param>
 /// <param name="Index">Its place among the sprites, the meshes or the bends of the frame.</param>
 /// <param name="Layer">Its draw layer.</param>
-internal readonly record struct DrawItem(DrawKind Kind, int Index, int Layer);
+/// <param name="IsLitSprite">Whether it is a sprite that takes the light of the world.</param>
+internal readonly record struct DrawItem(DrawKind Kind, int Index, int Layer, bool IsLitSprite = false);

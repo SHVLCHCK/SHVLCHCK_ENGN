@@ -12,7 +12,7 @@ internal sealed class DrawList
     private readonly List<SpriteInstance> sprites = [];
     private readonly List<Texture> spriteTextures = [];
     private readonly List<MeshInstance> meshes = [];
-    private readonly List<LampInstance> lamps = [];
+    private readonly List<Lamp> lamps = [];
     private readonly List<Bend> bends = [];
 
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
@@ -27,7 +27,7 @@ internal sealed class DrawList
 
     public ReadOnlySpan<MeshInstance> Meshes => CollectionsMarshal.AsSpan(meshes);
 
-    public ReadOnlySpan<LampInstance> Lamps => CollectionsMarshal.AsSpan(lamps);
+    public ReadOnlySpan<Lamp> Lamps => CollectionsMarshal.AsSpan(lamps);
 
     public ReadOnlySpan<Bend> Bends => CollectionsMarshal.AsSpan(bends);
 
@@ -37,11 +37,15 @@ internal sealed class DrawList
     /// <summary>True when at least one sprite is upright. Without any, nobody has to look for them.</summary>
     public bool HasUprightSprites { get; private set; }
 
-    public void Add(in SpriteInstance sprite, Texture texture, int layer, Glow glow = default)
+    /// <summary>True when at least one sprite takes the light of the world.</summary>
+    public bool HasLitSprites { get; private set; }
+
+    public void Add(in SpriteInstance sprite, Texture texture, int layer, Glow glow = default, bool isLit = false)
     {
         AddGlow(glow);
         HasUprightSprites |= sprite.Facing == SpriteFacing.Upright;
-        items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer));
+        HasLitSprites |= isLit;
+        items.Add(new DrawItem(DrawKind.Sprite, sprites.Count, layer, isLit));
         sprites.Add(sprite);
         spriteTextures.Add(texture);
     }
@@ -53,7 +57,7 @@ internal sealed class DrawList
         meshes.Add(mesh);
     }
 
-    public void Add(in LampInstance lamp)
+    public void Add(in Lamp lamp)
     {
         lamps.Add(lamp);
     }
@@ -96,6 +100,7 @@ internal sealed class DrawList
         bends.Clear();
         glows.Clear();
         HasUprightSprites = false;
+        HasLitSprites = false;
     }
 
     /// <summary>Remembers how the next sprite shines. The first one that does also needs an entry for each sprite before it.</summary>

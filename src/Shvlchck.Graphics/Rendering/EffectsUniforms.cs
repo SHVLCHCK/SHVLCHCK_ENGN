@@ -20,8 +20,11 @@ internal struct EffectsUniforms
     public float Contrast;
     public float DarkCorners;
 
+    /// <summary>1 when lamps in space shine, whose light is soft and would show rings on a screen without a pattern.</summary>
+    public float HasSoftLight;
+
     /// <summary>The graphics card wants each group of four numbers to be complete.</summary>
-    public Vector2 Unused;
+    public float Unused;
     public float Brightness;
     public float WhiteFrom;
     public float GlareFrom;

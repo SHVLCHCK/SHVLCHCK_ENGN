@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game.
 
-The library has 28 effects so far: hits that shake the view, lamps, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves. Fire, smoke, explosions and much more come with the next steps.
+The library has 31 effects so far: hits that shake the view, lamps, street lamps and torches for worlds with depth, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves. Fire, smoke, explosions and much more come with the next steps.
 
 There is no download yet. Start it from the folder of the repository:
 
@@ -42,13 +42,31 @@ There you also choose how you see it. This changes nothing in the file:
 
 - **Style** shows the effect as a realistic, a cartoon or a pixel art game draws it. When you see another style than the one it was made for, what you change under **Every number** counts only in that style.
 - **Redraw** shows it with more or fewer pictures in one second. Pixel art has 12 and cartoons 15, as if somebody had drawn each one. **Smooth** moves in every picture. A game can choose its own number, as [the guide](../../../docs/man/AI-Guide.md#how-often-an-effect-moves) shows.
-- **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth: a floor, a dark workshop, a meadow with a low sun, a toy world, and a figure seen from near by. Each effect offers only those on which one can see it, so hot air has no plain wall.
+- **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth: a floor, a dark workshop, a meadow with a low sun, a toy world, a figure seen from near by, a street at night, and a small stage with three colored lights. Each effect offers only those on which one can see it, so hot air has no plain wall. In the street and on the stage, the lamps of an effect light everything around them.
 - **Calm** shows what players see who turned on calm effects: less shaking and flashing, and no flicker.
 - **Sound** turns the sounds of the effects on or off.
 
 The line at the bottom of the picture says how many particles there are at most, and how much of the view they paint. An effect that paints the view many times over can make a game slow.
 
 **See saved** jumps between the saved version and yours. **Undo** takes back every change, one after the other, also after saving.
+
+## Move a lamp
+
+The effects of **Lamps in 3D** shine on what is around them. Rest the mouse on the view, and two handles appear:
+
+- **Drag the lamp** to move it over the ground.
+- **Drag the small handle above it** to raise or lower it.
+- **A double click** on the lamp puts it back.
+
+Without a mouse, go to the lamp with the Tab key. The arrow keys move it, Page Up and Page Down raise and lower it, and Home puts it back. The place is only for trying and is not saved: in a game, the code decides where an effect starts.
+
+| Effect | What to try |
+|---|---|
+| Street lamp | **Brightness** changes it the most. **Broken lamp** makes it flicker |
+| Flickering torch | **Reach** decides whether it lights one person or the whole street |
+| Stage lights | **Width** goes from three narrow spots to a stage that is lit everywhere. Where the three lights meet, their colors add up |
+
+A lamp throws no shadows, so its light goes through houses and people.
 
 ## Light, blur and bending
 

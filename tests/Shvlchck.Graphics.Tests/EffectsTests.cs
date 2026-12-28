@@ -49,6 +49,7 @@ public sealed class EffectsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => frame.Draw(new Lamp(1f) { HeightForWidth = 0f }));
         Assert.Throws<ArgumentException>(() => frame.Draw(new Lamp(1f) { Position = new Vector3(float.NaN) }));
         Assert.Throws<ArgumentOutOfRangeException>(() => frame.Draw(default(Lamp)));
+        Assert.Throws<ArgumentException>(() => frame.Draw(new Lamp(1f) { Direction = new Vector3(float.NaN) }));
     }
 
     [Fact]
@@ -81,19 +82,47 @@ public sealed class EffectsTests
     }
 
     [Fact]
-    public void ALampNeedsAFlatCameraWhateverComesFirst()
+    public void ALampInSpaceNeedsALightWhateverComesFirst()
     {
-        frame.UseCamera(new Camera { View = CameraView.Flat });
+        frame.UseCamera(new Camera { View = CameraView.Perspective });
         frame.Draw(new Lamp(3f));
         frame.UseEffects(new WorldEffects());
-        frame.ThrowIfWrong();
-        frame.UseCamera(new Camera { View = CameraView.Perspective });
 
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(frame.ThrowIfWrong);
 
-        Assert.Contains("CameraView.Flat", error.Message);
-        frame.Begin(blend: 1f, new ScreenSize(64, 64));
+        Assert.Contains("frame.UseLight(light)", error.Message);
+        Assert.False(frame.CanShowLamps);
+        frame.UseLight(new Light());
         frame.ThrowIfWrong();
+        Assert.True(frame.CanShowLamps);
+    }
+
+    [Fact]
+    public void AConeNeedsAPerspectiveCamera()
+    {
+        frame.UseCamera(new Camera { View = CameraView.Flat });
+        frame.UseEffects(new WorldEffects());
+        frame.UseLight(new Light());
+        frame.Draw(new Lamp(3f) { Direction = -Vector3.UnitY });
+
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(frame.ThrowIfWrong);
+
+        Assert.Contains("CameraView.Perspective", error.Message);
+        frame.UseCamera(new Camera { View = CameraView.Perspective });
+        frame.ThrowIfWrong();
+    }
+
+    [Theory]
+    [InlineData(0f, 0.5f)]
+    [InlineData(181f, 0.5f)]
+    [InlineData(60f, -0.1f)]
+    [InlineData(60f, 1.1f)]
+    [InlineData(float.NaN, 0.5f)]
+    public void AConeHasLimits(float degrees, float softness)
+    {
+        Lamp cone = new(3f) { Direction = Vector3.UnitX, ConeDegrees = degrees, ConeSoftness = softness };
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => frame.Draw(cone));
     }
 
     [Fact]

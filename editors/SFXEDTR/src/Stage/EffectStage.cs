@@ -51,6 +51,10 @@ internal sealed class EffectStage
     private EffectSky? sky;
     private EffectBrightLight? brightLight;
     private EffectBlur? blur;
+    private PlayingEffect playing;
+
+    /// <summary>Where somebody moved the effect, or null while it is where the backdrop wants it.</summary>
+    private Vector3? movedPlace;
     private float seconds;
     private float pause;
     private float stepsForEyes;
@@ -92,6 +96,12 @@ internal sealed class EffectStage
     /// <summary>Whether something plays. The other families are only there.</summary>
     public bool CanPlay => effect is not null;
 
+    /// <summary>Whether the effect has a lamp that shines in front of this backdrop, and can be moved.</summary>
+    public bool CanMoveLamp => HasLamp && effect is not null;
+
+    /// <summary>Whether the lamp can be raised too. A flat world has no height for it.</summary>
+    public bool CanRaiseLamp => CanMoveLamp && Space is not null;
+
     private bool HasLamp { get; set; }
 
     /// <summary>What the effect wished for in the last step, for sounds.</summary>
@@ -111,8 +121,12 @@ internal sealed class EffectStage
         BackdropKind.Workshop => backdrops.File.Workshop,
         BackdropKind.LowSun => backdrops.File.LowSun,
         BackdropKind.ToyWorld or BackdropKind.CloseUp => backdrops.File.ToyWorld,
+        BackdropKind.Street => backdrops.File.Street,
+        BackdropKind.Stage => backdrops.File.Stage,
         _ => null,
     };
+
+    private Vector3 Place => movedPlace ?? FindUsualPlace();
 
     /// <summary>Gives the backdrops in front of which an effect can be seen, with the best one first.</summary>
     public static IReadOnlyList<BackdropKind> FindBackdrops(EffectFile file)
@@ -121,7 +135,7 @@ internal sealed class EffectStage
         IEnumerable<BackdropKind> walls = Bends(file) ? [] : [BackdropKind.Dark, BackdropKind.Bright];
         IEnumerable<BackdropKind> flat = file.Views.Contains(EffectWorld.Flat) ? [.. walls, BackdropKind.Place] : [];
         IEnumerable<BackdropKind> deep = file.Views.Contains(EffectWorld.Space)
-            ? [BackdropKind.Floor, BackdropKind.Workshop, BackdropKind.LowSun, BackdropKind.ToyWorld]
+            ? [BackdropKind.Floor, BackdropKind.Workshop, BackdropKind.LowSun, BackdropKind.ToyWorld, BackdropKind.Street, BackdropKind.Stage]
             : [];
 
         // The figure is so near that an effect in the middle would be hidden or behind the camera.
@@ -143,8 +157,20 @@ internal sealed class EffectStage
             { BrightLight: not null } => BackdropKind.Workshop,
             { Mood: not null } or { Style: ArtStyleName.PixelArt } => BackdropKind.Place,
             _ when Bends(file) => BackdropKind.Place,
+            _ when CountCones(file) > 1 => BackdropKind.Stage,
+            _ when HasLampOnlyInSpace(file) => BackdropKind.Street,
             _ => BackdropKind.Dark,
         };
+    }
+
+    private static int CountCones(EffectFile file)
+    {
+        return file.Parts?.Count(part => part is LampPart { ConeDegrees: not null }) ?? 0;
+    }
+
+    private static bool HasLampOnlyInSpace(EffectFile file)
+    {
+        return !file.Views.Contains(EffectWorld.Flat) && (file.Parts?.Any(part => part is LampPart) ?? false);
     }
 
     private static bool Bends(EffectFile file)
@@ -219,7 +245,84 @@ internal sealed class EffectStage
 
         if (effect is not null)
         {
-            Player.Start(effect, FindPlace(), Chance);
+            playing = Player.Start(effect, Place, Chance);
+        }
+    }
+
+    /// <summary>Puts the effect back to where the backdrop wants it.</summary>
+    public void PutBack()
+    {
+        movedPlace = null;
+        playing.MoveTo(Place);
+    }
+
+    /// <summary>Whether the camera of a place with depth stands still.</summary>
+    public bool IsCameraHeld
+    {
+        get => spaceView.IsCameraHeld;
+        set => spaceView.IsCameraHeld = value;
+    }
+
+    /// <summary>Finds the lamp of the effect in the view. When there are several, it is the middle of them.</summary>
+    /// <param name="view">The size of the view.</param>
+    /// <param name="isOnGround">Whether to find the spot on the ground below it instead.</param>
+    /// <returns>The place in pixels, or null when it is behind the camera.</returns>
+    public Vector2? FindLampInView(ScreenSize view, bool isOnGround = false)
+    {
+        Vector3 lamp = Place + FindLampOffset();
+
+        if (Space is null)
+        {
+            return AimFlatCamera(view).WorldToScreen(Backdrop == BackdropKind.Place ? new Vector3(lamp.X, lamp.Z + lamp.Y, 0f) : lamp, view);
+        }
+
+        return AimSpaceCamera().WorldToScreen(isOnGround ? lamp with { Y = 0f } : lamp, view);
+    }
+
+    /// <summary>Moves the effect so that its lamp is above a spot of the ground, or at a spot of a flat world.</summary>
+    /// <param name="spot">The spot in the view, in pixels.</param>
+    /// <param name="view">The size of the view.</param>
+    public void MoveLampTo(Vector2 spot, ScreenSize view)
+    {
+        Vector3 offset = FindLampOffset();
+
+        if (Space is not null)
+        {
+            if (AimSpaceCamera().ScreenToGround(spot, view) is Vector3 ground)
+            {
+                MoveTo(new Vector3(ground.X - offset.X, Place.Y, ground.Z - offset.Z));
+            }
+
+            return;
+        }
+
+        if (AimFlatCamera(view).ScreenToWorld(spot, view) is Vector3 point)
+        {
+            Vector3 wanted = point - offset;
+            MoveTo(Backdrop == BackdropKind.Place
+                ? ParticleCloud.GetPlace(new Vector2(wanted.X, wanted.Y - Place.Y), Place.Y)
+                : wanted);
+        }
+    }
+
+    /// <summary>Moves the effect along the axes of its world.</summary>
+    public void MoveLampBy(Vector3 way)
+    {
+        MoveTo(Place + (Backdrop == BackdropKind.Place ? new Vector3(way.X, 0f, way.Y - way.Z) : Space is null ? new Vector3(way.X, way.Y - way.Z, 0f) : way));
+    }
+
+    /// <summary>Raises the lamp in a place with depth, or lowers it.</summary>
+    /// <param name="pixels">How far up in the view.</param>
+    /// <param name="view">The size of the view.</param>
+    public void RaiseLamp(float pixels, ScreenSize view)
+    {
+        Vector3 lamp = Place + FindLampOffset();
+        Camera camera = AimSpaceCamera();
+
+        if (Space is not null && camera.WorldToScreen(lamp, view) is Vector2 here
+            && camera.WorldToScreen(lamp + Vector3.UnitY, view) is Vector2 above && here.Y - above.Y > 1f)
+        {
+            MoveTo(Place + new Vector3(0f, pixels / (here.Y - above.Y), 0f));
         }
     }
 
@@ -270,6 +373,11 @@ internal sealed class EffectStage
 
     private void SetUp(EffectFile adjusted, ArtStyle style, BackdropKind backdrop)
     {
+        if (backdrop != Backdrop)
+        {
+            movedPlace = null;
+        }
+
         file = adjusted;
         Backdrop = backdrop;
         HasLamp = adjusted.Parts?.Any(part => part is LampPart) ?? false;
@@ -366,7 +474,60 @@ internal sealed class EffectStage
         }
     }
 
-    private Vector3 FindPlace()
+    /// <summary>Keeps the effect near the middle, so that nobody loses it, and its lamp above the ground.</summary>
+    private void MoveTo(Vector3 place)
+    {
+        const float LowestLamp = 0.1f;
+        const float HighestLamp = 12f;
+        float farthest = backdrops.File.FarthestMove;
+        Vector3 usual = FindUsualPlace();
+        Vector3 distance = Vector3.Clamp(place - usual, new Vector3(-farthest), new Vector3(farthest));
+        Vector3 moved = usual + distance;
+
+        if (Space is not null)
+        {
+            float offset = FindLampOffset().Y;
+            moved.Y = Math.Clamp(place.Y + offset, LowestLamp, HighestLamp) - offset;
+        }
+
+        movedPlace = moved;
+        playing.MoveTo(moved);
+    }
+
+    private Vector3 FindLampOffset()
+    {
+        Vector3 sum = Vector3.Zero;
+        int count = 0;
+
+        foreach (EffectPart part in file?.Parts ?? [])
+        {
+            if (part is LampPart)
+            {
+                sum += new Vector3(part.Right ?? 0f, part.Up ?? 0f, 0f);
+                count++;
+            }
+        }
+
+        return count == 0 ? Vector3.Zero : sum / count * (file!.Size ?? 1f);
+    }
+
+    private Camera AimFlatCamera(ScreenSize view)
+    {
+        flatCamera.ViewHeight = FindViewHeight(view);
+        return flatCamera;
+    }
+
+    private Camera AimSpaceCamera(float blend = 1f)
+    {
+        if (Space is SpaceEntry space)
+        {
+            spaceView.Aim(Backdrop == BackdropKind.CloseUp ? backdrops.File.CloseUp : space.Camera, blend);
+        }
+
+        return spaceView.Camera;
+    }
+
+    private Vector3 FindUsualPlace()
     {
         SpotEntry place = backdrops.File.Place.Effect;
 
@@ -400,8 +561,7 @@ internal sealed class EffectStage
     private void DrawFlat(Frame frame)
     {
         frame.Clear(Color.Black);
-        flatCamera.ViewHeight = FindViewHeight(frame.ScreenSize);
-        frame.UseCamera(flatCamera);
+        frame.UseCamera(AimFlatCamera(frame.ScreenSize));
         frame.UseEffects(world);
         frame.ShakeView(shake.GetOffset(frame.Blend));
         brightLight?.Use(frame);
@@ -459,7 +619,7 @@ internal sealed class EffectStage
     private void DrawSpace(Frame frame, SpaceEntry space)
     {
         frame.Clear(space.Background);
-        spaceView.UseCamera(frame, Backdrop == BackdropKind.CloseUp ? backdrops.File.CloseUp : space.Camera);
+        frame.UseCamera(AimSpaceCamera(frame.Blend));
         frame.UseEffects(world);
         frame.ShakeView(shake.GetOffset(frame.Blend));
 
@@ -482,7 +642,7 @@ internal sealed class EffectStage
         }
 
         blur?.Use(frame);
-        backdrops.DrawSpace(frame, space);
+        backdrops.DrawSpace(frame, space, isBlurred: blur is not null, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0));
         Player.Draw(frame, frame.Blend);
     }
 }

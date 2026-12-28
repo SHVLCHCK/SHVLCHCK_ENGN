@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Particles;
 
@@ -197,12 +198,20 @@ internal sealed class ReadyParticles(ParticlesPart part, EffectFile file)
     public float Shine { get; } = part.Shine ?? 0f;
 
     public float Halo { get; } = part.Halo ?? 0f;
+
+    public bool IsLit { get; } = part.IsLit ?? false;
 }
 
 /// <summary>The values of <see cref="LampPart"/>, ready for use.</summary>
 internal sealed class ReadyLamp(LampPart part, EffectFile file)
 {
     private const float UsualChangesPerSecond = 3f;
+
+    /// <summary>What counts for values that the file leaves out.</summary>
+    private static readonly Graphics.Lamp Usual = new(1f);
+
+    private readonly float raised = float.DegreesToRadians(part.RaisedDegrees ?? 0f);
+    private readonly float? aim = part.AimDegrees is float degrees ? float.DegreesToRadians(degrees) : null;
 
     public Color Color { get; } = file.Colors[part.Color];
 
@@ -219,6 +228,21 @@ internal sealed class ReadyLamp(LampPart part, EffectFile file)
     public float Halo { get; } = part.Halo ?? 0f;
 
     public Graphics.LampFlicker Flicker { get; } = new(part.Flicker ?? 0f, part.ChangesPerSecond ?? UsualChangesPerSecond);
+
+    /// <summary>How wide the cone is in 3D, or null when it shines to all sides.</summary>
+    public float? ConeDegrees { get; } = part.ConeDegrees;
+
+    public float ConeSoftness { get; } = part.ConeSoftness ?? Usual.ConeSoftness;
+
+    /// <summary>Gives the way that the cone shines.</summary>
+    /// <param name="effectDirection">The direction of the effect, which counts when the file gives none.</param>
+    public Vector3 FindDirection(Vector3 effectDirection)
+    {
+        Vector3 aside = aim is float angle
+            ? new Vector3(MathF.Cos(angle), 0f, -MathF.Sin(angle))
+            : effectDirection;
+        return (aside * MathF.Sin(raised)) - (Vector3.UnitY * MathF.Cos(raised));
+    }
 }
 
 /// <summary>The values of <see cref="BendPart"/>, ready for use.</summary>

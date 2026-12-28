@@ -34,6 +34,21 @@ public sealed class DrawPlanTests
         Assert.Equal([new DrawBatch(DrawKind.Sprite, First: 0, Count: 100, ClearsDepth: false)], plan.Batches.ToArray());
     }
 
+    /// <summary>They need other shaders than the rest, but still keep their order.</summary>
+    [Fact]
+    public void SpritesThatTakeLightAreDrawnApart()
+    {
+        frame.Draw(new Sprite(sheet));
+        frame.Draw(new Sprite(sheet) { IsLit = true });
+        frame.Draw(new Sprite(sheet) { IsLit = true });
+        frame.Draw(new Sprite(sheet));
+
+        Build();
+
+        Assert.Equal([(1, false), (2, true), (1, false)], plan.Batches.ToArray().Select(batch => (batch.Count, batch.HasLitSprites)));
+        Assert.Equal([0, 1, 2, 3], plan.SpriteOrder.ToArray());
+    }
+
     [Fact]
     public void SpritesAreDrawnFromBackToFront()
     {

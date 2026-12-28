@@ -158,6 +158,10 @@ public sealed record ParticlesPart : EffectPart
     [DataValue("How strong the soft light around each one is, in a game with effects of light.", Minimum = 0, Maximum = 1)]
     public float? Halo { get; init; }
 
+    /// <summary>Gets whether the light of a 3D world falls on them, or null for no.</summary>
+    [DataValue("Whether the sun, its shadows and the lamps of a 3D world fall on them, such as for smoke and dust. Without it, they always have their own colors there.")]
+    public bool? IsLit { get; init; }
+
     internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
     {
         return [("color", Color), ("otherColor", OtherColor), ("endColor", EndColor)];
@@ -169,7 +173,9 @@ public sealed record ParticlesPart : EffectPart
     }
 }
 
-/// <summary>A light on everything around the effect. It needs a flat world and <c>frame.UseEffects</c>.</summary>
+/// <summary>
+/// A light on everything around the effect. A flat world needs <c>frame.UseEffects</c> for it, and a 3D world <c>frame.UseLight</c>.
+/// </summary>
 public sealed record LampPart : EffectPart
 {
     /// <summary>Gets the name of the color.</summary>
@@ -177,7 +183,7 @@ public sealed record LampPart : EffectPart
     public required string Color { get; init; }
 
     /// <summary>Gets how much light there is in the middle.</summary>
-    [DataValue("How much light there is in the middle. 1 is full light. A curve goes on for 'seconds'.", Minimum = 0, Maximum = 10, CanUseCurve = true)]
+    [DataValue("How much light there is in the middle. 1 is full light. In 3D, light gets weaker faster on its way, so a lamp there needs about 4. A curve goes on for 'seconds'.", Minimum = 0, Maximum = 10, CanUseCurve = true)]
     public required Amount Strength { get; init; }
 
     /// <summary>Gets how far the light reaches.</summary>
@@ -189,7 +195,7 @@ public sealed record LampPart : EffectPart
     public float? Seconds { get; init; }
 
     /// <summary>Gets how high the light is for its width, or null for a circle.</summary>
-    [DataValue("How high the light is for its width. 1 is a circle, which also counts without this value, and 0.7 looks right on ground that is seen at a slant.", Minimum = 0.1, Maximum = 10)]
+    [DataValue("How high the light is for its width. 1 is a circle, which also counts without this value, and 0.7 looks right on ground that is seen at a slant. It makes no difference in 3D.", Minimum = 0.1, Maximum = 10)]
     public float? HeightForWidth { get; init; }
 
     /// <summary>Gets how wide the bright spot is that shows the lamp itself, or null for a light without one.</summary>
@@ -207,6 +213,22 @@ public sealed record LampPart : EffectPart
     /// <summary>Gets how often a flickering light changes in one second, or null for 3.</summary>
     [DataValue("How often a flickering light changes in one second. Without it, this is 3.", Minimum = 0.1, Maximum = 5)]
     public float? ChangesPerSecond { get; init; }
+
+    /// <summary>Gets how wide a cone of light is in 3D, in degrees, or null for a lamp that shines to all sides.</summary>
+    [DataValue("How wide the cone of light is in 3D, from one side to the other, in degrees. Without it, the lamp shines to all sides, as it always does in 2D.", Minimum = 1, Maximum = 180)]
+    public float? ConeDegrees { get; init; }
+
+    /// <summary>Gets which part of the cone gets softly darker, or null for half of it.</summary>
+    [DataValue("Which part of the cone gets softly darker toward its edge. 0 is a sharp edge, and 1 fades from the middle on. Without it, this is 0.5.", Minimum = 0, Maximum = 1)]
+    public float? ConeSoftness { get; init; }
+
+    /// <summary>Gets how far the cone is raised from straight down, in degrees, or null for 0.</summary>
+    [DataValue("How far the cone is raised from straight down, in degrees. 0 shines down, which also counts without this value, 90 along the ground, and 180 up.", Minimum = 0, Maximum = 180)]
+    public float? RaisedDegrees { get; init; }
+
+    /// <summary>Gets which way a raised cone points, in degrees, or null for the direction that the game gives the effect.</summary>
+    [DataValue("Which way a raised cone points, seen from above, in degrees. 0 is right, 90 away from the viewer, 180 left and 270 toward the viewer. Without it, it points in the direction that the game gives the effect, such as the front of a car.", Minimum = 0, Maximum = 360)]
+    public float? AimDegrees { get; init; }
 
     internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
     {

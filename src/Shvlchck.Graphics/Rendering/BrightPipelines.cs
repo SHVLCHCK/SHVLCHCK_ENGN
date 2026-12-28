@@ -9,6 +9,10 @@ namespace Shvlchck.Graphics.Rendering;
 internal sealed unsafe class BrightPipelines : IDisposable
 {
     private readonly GraphicsDevice device;
+    private readonly PipelineSettings litMeshes;
+    private readonly PipelineSettings litSprites;
+    private SdlGpuPipeline* litSpritePipeline;
+    private BrightLitMeshes? meshesWithLamps;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="sampleCount">How many samples the picture keeps for each pixel.</param>
@@ -39,9 +43,9 @@ internal sealed unsafe class BrightPipelines : IDisposable
         SolidMeshes = PipelineFactory.CreateForMeshes(device, meshes);
         SeeThroughMeshes = PipelineFactory.CreateForMeshes(device, meshes with { IsSeeThrough = true });
 
-        PipelineSettings litMeshes = meshes with { FragmentShader = "BrightLitMesh", SamplerCount = 2 };
-        LitSolidMeshes = PipelineFactory.CreateForMeshes(device, litMeshes);
-        LitSeeThroughMeshes = PipelineFactory.CreateForMeshes(device, litMeshes with { IsSeeThrough = true });
+        litMeshes = meshes with { FragmentShader = "BrightLitMesh", SamplerCount = 2 };
+        litSprites = sprites with { VertexShader = "LitSprite", FragmentShader = "BrightLitSprite", SamplerCount = 2 };
+        MeshesWithoutLamps = new BrightLitMeshes(device, litMeshes);
     }
 
     public SdlGpuPipeline* Sprites { get; }
@@ -50,16 +54,47 @@ internal sealed unsafe class BrightPipelines : IDisposable
 
     public SdlGpuPipeline* SeeThroughMeshes { get; }
 
-    public SdlGpuPipeline* LitSolidMeshes { get; }
+    public BrightLitMeshes MeshesWithoutLamps { get; }
 
-    public SdlGpuPipeline* LitSeeThroughMeshes { get; }
+    /// <summary>Like the next one, it exists only from the first frame that needs it.</summary>
+    public BrightLitMeshes MeshesWithLamps =>
+        meshesWithLamps ??= new BrightLitMeshes(device, litMeshes with { FragmentShader = "BrightLampLitMesh" });
+
+    /// <summary>For sprites that take the light of the world.</summary>
+    public SdlGpuPipeline* LitSprites
+    {
+        get
+        {
+            if (litSpritePipeline == null)
+            {
+                litSpritePipeline = PipelineFactory.CreateForGlowingSprites(device, litSprites);
+            }
+
+            return litSpritePipeline;
+        }
+    }
 
     public void Dispose()
     {
         SdlGpu.ReleasePipeline(device.Handle, Sprites);
         SdlGpu.ReleasePipeline(device.Handle, SolidMeshes);
         SdlGpu.ReleasePipeline(device.Handle, SeeThroughMeshes);
-        SdlGpu.ReleasePipeline(device.Handle, LitSolidMeshes);
-        SdlGpu.ReleasePipeline(device.Handle, LitSeeThroughMeshes);
+        SdlGpu.ReleasePipeline(device.Handle, litSpritePipeline);
+        MeshesWithoutLamps.Dispose();
+        meshesWithLamps?.Dispose();
+    }
+}
+
+/// <summary>The two ways to draw meshes that take the light of the world, when it can be brighter than white.</summary>
+internal sealed unsafe class BrightLitMeshes(GraphicsDevice device, PipelineSettings settings) : IDisposable
+{
+    public SdlGpuPipeline* Solid { get; } = PipelineFactory.CreateForMeshes(device, settings);
+
+    public SdlGpuPipeline* SeeThrough { get; } = PipelineFactory.CreateForMeshes(device, settings with { IsSeeThrough = true });
+
+    public void Dispose()
+    {
+        SdlGpu.ReleasePipeline(device.Handle, Solid);
+        SdlGpu.ReleasePipeline(device.Handle, SeeThrough);
     }
 }

@@ -40,7 +40,8 @@ cbuffer Effects : register(b0, space3)
     float4 Flash;
     float Contrast;
     float DarkCorners;
-    float2 Unused;
+    float HasSoftLight; // 1 when lamps in space shine, whose light is soft and shows rings as well.
+    float Unused;
 };
 
 #endif
@@ -71,7 +72,7 @@ float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position
     float alpha = World.Sample(WorldSampler, textureCoordinates).a;
     float3 light = (FindLightInWorld(textureCoordinates, lamps) * brightness) + halo + glare;
     float3 color = FromLinear(ShowOnScreen(light, WhiteFrom));
-    float3 unevenLight = lamps + halo + max(glare - LeastGlare, 0.0);
+    float3 unevenLight = lamps + halo + max(glare - LeastGlare, 0.0) + HasSoftLight;
 #else
     float4 world = World.Sample(WorldSampler, textureCoordinates);
     float3 ownColor = OwnColors.Sample(OwnColorsSampler, textureCoordinates).rgb;
@@ -83,7 +84,7 @@ float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position
     float3 color = FromLinear(saturate(surface * (LightEverywhere + lamps))) + ownColor;
     color = FromLinear(saturate(ToLinear(color) + halo));
     float alpha = world.a;
-    float3 unevenLight = lamps + halo;
+    float3 unevenLight = lamps + halo + HasSoftLight;
 #endif
 
     color *= MoodTint;

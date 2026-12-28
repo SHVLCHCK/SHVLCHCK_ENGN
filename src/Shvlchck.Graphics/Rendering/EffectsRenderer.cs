@@ -109,7 +109,8 @@ internal sealed unsafe class EffectsRenderer : IDisposable
         ScreenSize size = surroundings.Size;
         EffectsPictures pictures = new(world.Handle, nothing.Handle);
 
-        if (!scene.List.Lamps.IsEmpty)
+        // In space, the lamps already shine on the things themselves.
+        if (!scene.List.Lamps.IsEmpty && frame.CameraPose.Eye is null)
         {
             pictures.Lamps = lampRenderer.Draw(commandBuffer, scene.List.Lamps, size);
         }

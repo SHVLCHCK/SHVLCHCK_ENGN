@@ -43,8 +43,18 @@ public sealed class Frame
     /// <summary>Gets the size of this picture. It changes when the player resizes the window.</summary>
     public ScreenSize ScreenSize { get; private set; }
 
-    /// <summary>Gets whether <see cref="UseEffects"/> was called for this picture, so that a <see cref="Lamp"/> can shine.</summary>
+    /// <summary>Gets whether <see cref="UseEffects"/> was called for this picture, so that a <see cref="Lamp"/> can shine in a flat view.</summary>
+    /// <remarks><see cref="CanShowLamps"/> also knows about pictures with a perspective camera.</remarks>
     public bool HasEffects => EffectsPose is not null;
+
+    /// <summary>Gets whether this picture shows a world with depth, which is one with a perspective camera. Ask after <see cref="UseCamera"/>.</summary>
+    public bool IsInSpace => CameraPose.Eye is not null;
+
+    /// <summary>
+    /// Gets whether a <see cref="Lamp"/> can shine now: after <see cref="UseLight"/> with a perspective camera, and after
+    /// <see cref="UseEffects"/> with a flat one. Ask after <see cref="UseCamera"/>.
+    /// </summary>
+    public bool CanShowLamps => IsInSpace ? LightPose is not null : HasEffects;
 
     /// <summary>Gets whether <see cref="UseBrightLight"/> was called for this picture, so that something can be brighter than white.</summary>
     public bool HasBrightLight => BrightLightPose is not null;
@@ -54,7 +64,7 @@ public sealed class Frame
 
     internal CameraPose CameraPose => shakeOffset == Vector2.Zero ? calmPose : calmPose.Move(shakeOffset);
 
-    /// <summary>The light on the meshes of the world, or null when every mesh has its own colors.</summary>
+    /// <summary>The light on the things of the world, or null when they have their own colors.</summary>
     internal LightPose? LightPose { get; private set; }
 
     /// <summary>The sky behind the world, or null for the background color.</summary>
@@ -119,11 +129,12 @@ public sealed class Frame
         shakeOffset = offset;
     }
 
-    /// <summary>Chooses the light on this picture's meshes. Without this call every mesh has its own colors.</summary>
+    /// <summary>Chooses the light on this picture's meshes and lit sprites. Without this call everything has its own colors.</summary>
     /// <remarks>
     /// One light counts for the whole picture and all its layers, also for what was drawn before this call. If a game calls this
     /// again, the last light counts. Changing the light afterwards has no effect on this picture.<br/>
-    /// It changes no sprites, no texts and nothing on the screen. <see cref="MeshInstance.IsLit"/> takes a mesh out.
+    /// It changes no texts and nothing on the screen, and only sprites with <see cref="Sprite.IsLit"/>. <see cref="MeshInstance.IsLit"/>
+    /// takes a mesh out. With a perspective camera, a <see cref="Lamp"/> adds light around a place.
     /// </remarks>
     /// <param name="light">The light.</param>
     public void UseLight(Light light)
@@ -210,14 +221,18 @@ public sealed class Frame
         DrawList.Add(bend);
     }
 
-    /// <summary>Lights the world around a place. The picture also needs <see cref="UseEffects"/> and a flat camera.</summary>
+    /// <summary>Lights the world around a place.</summary>
+    /// <remarks>
+    /// With a flat camera, the picture also needs <see cref="UseEffects"/>. With a perspective one, it needs <see cref="UseLight"/>.
+    /// </remarks>
     /// <param name="lamp">The lamp.</param>
     /// <exception cref="ArgumentException">
     /// Thrown when one of its numbers is not possible.
     /// </exception>
     public void Draw(in Lamp lamp)
     {
-        DrawList.Add(LampInstance.Create(lamp));
+        lamp.ThrowIfImpossible();
+        DrawList.Add(lamp);
     }
 
     /// <summary>Draws a sprite.</summary>
@@ -236,7 +251,7 @@ public sealed class Frame
         SpriteInstance instance = SpriteInstance.Create(sprite);
         sprite.Glow.ThrowIfImpossible();
         DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
-        DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer, sprite.Glow);
+        DrawList.Add(instance, sprite.Sheet.Texture, sprite.Layer, sprite.Glow, sprite.IsLit);
     }
 
     /// <summary>Draws a mesh.</summary>
@@ -410,6 +425,20 @@ public sealed class Frame
             return;
         }
 
+        if (!IsInSpace)
+        {
+            ThrowIfFlatLampsCannotShine();
+        }
+        else if (LightPose is null)
+        {
+            throw new InvalidOperationException(
+                "This picture has a lamp and a perspective camera but no light, so everything already shows its full colors. Call "
+                    + "frame.UseLight(light), where light.Strength and light.AmbientStrength say how dark the world is without lamps.");
+        }
+    }
+
+    private void ThrowIfFlatLampsCannotShine()
+    {
         if (EffectsPose is null)
         {
             throw new InvalidOperationException(
@@ -417,11 +446,14 @@ public sealed class Frame
                     + "effects.LightColor says how dark the world is without lamps.");
         }
 
-        if (CameraPose.Eye is not null)
+        foreach (ref readonly Lamp lamp in DrawList.Lamps)
         {
-            throw new InvalidOperationException(
-                "Lamps work only with a flat camera, but this picture has a perspective one. Set the camera's View to CameraView.Flat, "
-                    + "or light the meshes with frame.UseLight(light). The other effects work with both cameras.");
+            if (lamp.IsCone)
+            {
+                throw new InvalidOperationException(
+                    "This picture has a lamp with a Direction, but its camera is flat. A cone of light needs CameraView.Perspective. Leave "
+                        + "out the Direction for a lamp that shines to all sides, or draw a picture of a cone with a Glow.");
+            }
         }
     }
 

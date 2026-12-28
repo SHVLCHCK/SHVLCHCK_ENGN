@@ -4,7 +4,7 @@ using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>Draws the shadow map of a frame, and has what is needed to draw meshes with its light.</summary>
+/// <summary>Draws the shadow map of a frame, chooses its lamps, and has what is needed to draw things with its light.</summary>
 /// <remarks>It exists only from the first frame with a light on, so that other games do not pay for it.</remarks>
 internal sealed unsafe class LightRenderer : IDisposable
 {
@@ -17,8 +17,17 @@ internal sealed unsafe class LightRenderer : IDisposable
     private readonly SdlGpuPipeline* spriteShadows;
     private readonly SdlGpuTextureFormat targetFormat;
     private readonly SdlGpuSampleCount sampleCount;
-    private LitPipelines? pipelines;
-    private LightUniforms uniforms;
+    private readonly LampChooser lampChooser = new();
+
+    /// <summary>The ways to draw lit meshes and sprites. Each exists only from the first frame that needs it.</summary>
+    private readonly LitPipelines?[] meshPipelines = new LitPipelines?[4];
+    private SdlGpuPipeline* spritePipeline;
+    private SdlGpuPipeline* hazySpritePipeline;
+
+    /// <summary>How each lit sprite shines by itself, or null before the first one.</summary>
+    private GlowBuffer? glows;
+    private LampLightUniforms uniforms;
+    private bool hasLitSprites;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -46,12 +55,34 @@ internal sealed unsafe class LightRenderer : IDisposable
         });
     }
 
-    /// <summary>The ways to draw lit meshes without a haze. A game that always uses bright light never needs them.</summary>
-    public LitPipelines Pipelines => pipelines ??= new LitPipelines(device, targetFormat, sampleCount, hasHaze: false);
+    /// <summary>Whether lamps in space shine on this frame.</summary>
+    public bool HasLamps { get; private set; }
 
-    /// <summary>Draws the shadow map. Do this before drawing the picture starts.</summary>
-    public void Prepare(SdlGpuCommandBuffer* commandBuffer, in LightPose light, in CameraPose camera, in Scene scene)
+    /// <summary>Gives the ways to draw lit meshes. A game that always uses bright light never needs them.</summary>
+    public LitPipelines GetMeshPipelines(bool hasHaze)
     {
+        ref LitPipelines? pipelines = ref meshPipelines[(hasHaze ? 1 : 0) + (HasLamps ? 2 : 0)];
+        return pipelines ??= new LitPipelines(device, targetFormat, sampleCount, hasHaze, HasLamps);
+    }
+
+    /// <summary>Gives the way to draw lit sprites. It is only for plain colors too.</summary>
+    public SdlGpuPipeline* GetSpritePipeline(bool hasHaze)
+    {
+        ref SdlGpuPipeline* pipeline = ref hasHaze ? ref hazySpritePipeline : ref spritePipeline;
+
+        if (pipeline == null)
+        {
+            pipeline = CreateSpritePipeline(hasHaze);
+        }
+
+        return pipeline;
+    }
+
+    /// <summary>Draws the shadow map and chooses the lamps. Do this before drawing the picture starts.</summary>
+    public void Prepare(
+        SdlGpuCommandBuffer* commandBuffer, in LightPose light, in CameraPose camera, float aspectRatio, in Scene scene)
+    {
+        PrepareLitSprites(commandBuffer, scene);
         ShadowPose shadow = new(light, camera, ShadowMap.Size);
         DrawCommands.PushScene(commandBuffer, SceneUniforms.ForShadows(shadow));
         SdlGpuRenderPass* renderPass = shadowMap.BeginPass(commandBuffer);
@@ -63,29 +94,78 @@ internal sealed unsafe class LightRenderer : IDisposable
         }
 
         SdlGpu.EndRenderPass(renderPass);
-        uniforms = LightUniforms.From(light, shadow);
+        uniforms.Light = LightUniforms.From(light, shadow);
+        ChooseLamps(scene.List.Lamps, camera, aspectRatio);
     }
 
     /// <summary>Gives the light of the last <see cref="Prepare"/> to the shaders.</summary>
     public void Push(SdlGpuCommandBuffer* commandBuffer)
     {
-        LightUniforms pushed = uniforms;
-        SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &pushed, (uint)sizeof(LightUniforms));
+        LampLightUniforms pushed = uniforms;
+
+        // The shaders for meshes without lamps read only the start. Lit sprites have only one shader, which always reads all of it.
+        int length = HasLamps || hasLitSprites ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
+        SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &pushed, (uint)length);
     }
 
-    /// <summary>Lets the lit pipelines read the shadow map. Each new pass needs this again.</summary>
-    public void BindShadowMap(SdlGpuRenderPass* renderPass)
+    /// <summary>Lets the lit pipelines read the shadow map and how sprites shine. Each new pass needs this again.</summary>
+    public void Bind(SdlGpuRenderPass* renderPass)
     {
+        if (hasLitSprites)
+        {
+            glows?.Bind(renderPass);
+        }
+
         SdlGpuTextureSamplerBinding binding = shadowMap.Binding;
         SdlGpu.BindFragmentSamplers(renderPass, ShadowMapSlot, in binding, bindingCount: 1);
     }
 
     public void Dispose()
     {
-        pipelines?.Dispose();
+        foreach (LitPipelines? pipelines in meshPipelines)
+        {
+            pipelines?.Dispose();
+        }
+
+        glows?.Dispose();
+        SdlGpu.ReleasePipeline(device.Handle, spritePipeline);
+        SdlGpu.ReleasePipeline(device.Handle, hazySpritePipeline);
         SdlGpu.ReleasePipeline(device.Handle, meshShadows);
         SdlGpu.ReleasePipeline(device.Handle, spriteShadows);
         shadowMap.Dispose();
+    }
+
+    private SdlGpuPipeline* CreateSpritePipeline(bool hasHaze)
+    {
+        return PipelineFactory.CreateForGlowingSprites(device, new PipelineSettings("LitSprite", hasHaze ? "HazyLitSprite" : "LitSprite")
+        {
+            VertexUniformBufferCount = 1,
+            FragmentUniformBufferCount = hasHaze ? HazeRenderer.UniformBufferCount : 1,
+            SamplerCount = 2,
+            ColorFormat = targetFormat,
+            DepthFormat = Canvas.DepthFormat,
+            SampleCount = sampleCount,
+            IsSeeThrough = true,
+        });
+    }
+
+    private void PrepareLitSprites(SdlGpuCommandBuffer* commandBuffer, in Scene scene)
+    {
+        hasLitSprites = scene.List.HasLitSprites;
+
+        if (hasLitSprites)
+        {
+            glows ??= new GlowBuffer(device, mostBrightness: 1f);
+            glows.Upload(commandBuffer, scene);
+        }
+    }
+
+    /// <summary>The lamps of a flat view shine on the finished picture and not on the things in it.</summary>
+    private void ChooseLamps(ReadOnlySpan<Lamp> lamps, in CameraPose camera, float aspectRatio)
+    {
+        int count = camera.Eye is null || lamps.IsEmpty ? 0 : lampChooser.Choose(lamps, camera, aspectRatio, uniforms.Lamps);
+        uniforms.LampCount = count;
+        HasLamps = count > 0;
     }
 
     /// <summary>Layers make no difference here. They say what covers what on the picture, not where things are.</summary>

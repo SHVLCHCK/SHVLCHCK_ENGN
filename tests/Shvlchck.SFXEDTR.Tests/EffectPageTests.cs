@@ -1,5 +1,7 @@
 // 261228_code
 // 261228_documentation
+using System.Globalization;
+using System.Numerics;
 using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
@@ -50,7 +52,7 @@ public sealed class EffectPageTests : IDisposable
         editor.Play($"type \"{words}\"\nwait 2 steps");
 
         Assert.Contains(editor.Game.LibraryPage.Cards, card => card.Group == group);
-        Assert.True(editor.Game.LibraryPage.Cards.Count < 5);
+        Assert.True(editor.Game.LibraryPage.Cards.Count < 6);
     }
 
     [Fact]
@@ -130,6 +132,95 @@ public sealed class EffectPageTests : IDisposable
         // It stays while somebody looks through the library.
         Open("effects/fire-and-blasts/shock-wave.json");
         Assert.Null(Page.Look.PicturesPerSecond);
+    }
+
+    [Fact]
+    public void ALampIsDraggedOverTheStreet()
+    {
+        OpenStreetLamp();
+        Vector2 before = FindLamp();
+
+        Drag(before, before + new Vector2(80f, -30f));
+
+        Vector2 after = FindLamp();
+        Assert.InRange(after.X - before.X, 50f, 110f);
+        Assert.True(after.Y != before.Y);
+        Assert.False(Document.History.HasUnsavedChanges);
+        Assert.False(Page.Stage.IsCameraHeld);
+
+        // It stays there when a value changes or the effect begins again.
+        Page.Stage.Restart();
+        Assert.Equal(after, FindLamp());
+
+        // Another backdrop is another place.
+        Choose("Backdrop", 0);
+        Choose("Backdrop", 1);
+        Assert.NotEqual(after, FindLamp());
+    }
+
+    [Fact]
+    public void TheHandleAboveALampRaisesIt()
+    {
+        OpenStreetLamp();
+        Vector2 before = FindLamp();
+        Vector2 ground = Page.Stage.FindLampInView(View, isOnGround: true)!.Value;
+        Vector2 handle = before - new Vector2(0f, 46f);
+
+        Drag(handle, handle + new Vector2(0f, 60f));
+
+        Assert.Equal(before.X, FindLamp().X, 1f);
+        Assert.Equal(before.Y + 60f, FindLamp().Y, 8f);
+        Assert.Equal(ground, Page.Stage.FindLampInView(View, isOnGround: true));
+    }
+
+    [Fact]
+    public void NothingMovesWhenTheMouseIsBesideTheHandles()
+    {
+        OpenStreetLamp();
+        Vector2 before = FindLamp();
+
+        Drag(before + new Vector2(60f, 60f), before + new Vector2(160f, 60f));
+
+        Assert.Equal(before, FindLamp());
+    }
+
+    [Fact]
+    public void ALampIsMovedWithTheKeyboardAndPutBack()
+    {
+        OpenStreetLamp();
+        Vector2 before = FindLamp();
+
+        GiveKeyboardTo("lamp");
+        editor.Play("press key right\npress key right\npress key pageDown");
+        Assert.True(FindLamp().X > before.X + 5f);
+        Assert.True(FindLamp().Y > before.Y + 5f);
+
+        editor.Play("press key home");
+        Assert.Equal(before, FindLamp());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void ALampOfAFlatWorldFollowsTheMouse(int backdrop)
+    {
+        Open(TorchName);
+        Choose("Backdrop", backdrop);
+        Vector2 before = FindLamp();
+
+        Drag(before, before + new Vector2(90f, 40f));
+
+        Assert.Equal(before.X + 90f, FindLamp().X, 1f);
+        Assert.Equal(before.Y + 40f, FindLamp().Y, 1f);
+    }
+
+    [Fact]
+    public void AnEffectWithoutALampHasNoHandles()
+    {
+        Open("effects/fire-and-blasts/shock-wave.json");
+
+        Assert.False(Page.Stage.CanMoveLamp);
+        Assert.False(editor.Game.Screen.GiveKeyboardTo("lamp"));
     }
 
     [Fact]
@@ -417,6 +508,35 @@ public sealed class EffectPageTests : IDisposable
         Choose("Game", 1);
         GiveKeyboardTo("Copy");
         editor.Play("press key space\nwait 2 steps");
+    }
+
+    /// <summary>Opens it with the camera standing still, so that only the lamp moves in the view.</summary>
+    private void OpenStreetLamp()
+    {
+        Open("effects/light-and-moods/street-lamp.json");
+        GiveKeyboardTo("Pause");
+        editor.Play("press key space\nwait 15 steps");
+    }
+
+    private ScreenSize View => new((int)Page.ViewArea.Width, (int)Page.ViewArea.Height);
+
+    /// <summary>Gives where the lamp is in the view, in pixels.</summary>
+    private Vector2 FindLamp()
+    {
+        return Page.Stage.FindLampInView(View)!.Value;
+    }
+
+    /// <summary>Drags from one place in the view to another one.</summary>
+    private void Drag(Vector2 from, Vector2 to)
+    {
+        Vector2 corner = new(Page.ViewArea.Left, Page.ViewArea.Top);
+        editor.Play($"{MoveMouse(corner + from)}\nhold press for 2 steps\n{MoveMouse(corner + ((from + to) / 2f))}\nhold press for 2 steps\n"
+            + $"{MoveMouse(corner + to)}\nhold press for 2 steps\nwait 2 steps");
+    }
+
+    private static string MoveMouse(Vector2 place)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"move mouse to {place.X:0.##} {place.Y:0.##}");
     }
 
     /// <summary>Chooses from a list that opens.</summary>

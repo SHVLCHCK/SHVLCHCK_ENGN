@@ -1,11 +1,11 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>One lamp in the form that Lamp.vert.hlsl reads. The fields are in the same order there.</summary>
+/// <summary>One lamp of a flat view in the form that Lamp.vert.hlsl reads. The fields are in the same order there.</summary>
 [StructLayout(LayoutKind.Sequential)]
 internal struct LampInstance
 {
@@ -19,8 +19,6 @@ internal struct LampInstance
 
     public static LampInstance Create(in Lamp lamp)
     {
-        lamp.ThrowIfImpossible();
-
         return new LampInstance
         {
             Center = lamp.Position,

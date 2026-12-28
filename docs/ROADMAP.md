@@ -107,7 +107,7 @@ SFXEDTR has begun. After it come two games: FixinRunPong, and then Not Sett in S
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. Later you can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first three steps are done: [the editor](../editors/SFXEDTR/README.md) has a library with 28 effects, such as hits, lamps, moods and sparks. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, and bend the picture for hot air and shock waves. Lamps in 3D come next.
+Its first four steps are done: [the editor](../editors/SFXEDTR/README.md) has a library with 31 effects, such as hits, lamps, moods and sparks. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. Fire, smoke and explosions come next.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 

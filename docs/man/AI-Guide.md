@@ -452,13 +452,13 @@ frame.UseCamera(Camera);
 frame.UseLight(sun);
 ```
 
-- There is one light in a picture, for all layers. Like the camera, the last one given counts. `AmbientStrength` and `AmbientColor` are the softer light from everywhere, which also reaches the shadows.
+- There is one such light in a picture, for all layers. [Lamps](#lamps-in-a-world-with-depth) come on top of it. Like the camera, the last one given counts. `AmbientStrength` and `AmbientColor` are the softer light from everywhere, which also reaches the shadows.
 - Where both strengths together are 1, a surface that faces the light has its own color. More makes it brighter, up to white.
 - `IsLit = false` on a `MeshInstance` keeps its own color, for things that glow. It also throws no shadow.
 - A shape of your own needs nothing extra: the engine works out which way its triangles face, and the sides have sharp edges. For a round shape, set `Normal` of each `MeshVertex` to the direction away from the surface.
 - Shadows are drawn around the `Target` of the camera. `ShadowDistance` says how far, in units, and is twice the height of the view when you leave it out. Farther shadows are less sharp.
 - Shadows show how high something is. A shadow needs ground below it: over a gap there is none to see.
-- Sprites and texts are never lit, and see-through models throw no shadow.
+- Texts are never lit, and sprites only with [`IsLit`](#lamps-in-a-world-with-depth). See-through models throw no shadow.
 
 ### Sky and haze
 
@@ -522,12 +522,67 @@ frame.Draw(new Lamp(Reach: 4f)
 ```
 
 - **`LightColor`** is the light where no lamp shines. White changes nothing, and a dark blue is a night.
-- **A `Lamp`** lights only what is already there. Draw the lantern itself as a sprite. Lamps add up, shine through walls, and need `UseEffects` in the same picture and a camera with `CameraView.Flat`.
+- **A `Lamp`** lights only what is already there. Draw the lantern itself as a sprite. Lamps add up, shine through walls, and need `UseEffects` in the same picture.
 - **`Glow`** of a `Sprite` or `Text` keeps its own brightness in the dark. With `Halo` it also gets a soft shine around it. Something in front covers it.
 - **`Mood`** changes all colors: a tint, how colorful, how much contrast. `ColorMood.Blend` goes from one to another. `DarkCorners` and `Flash` do what their names say.
 - **`LastLayer`** is the highest layer that is changed. Whatever is above it, and everything from `DrawOnScreen`, keeps its colors.
 - **Never flash more than three times in one second,** and let players turn flashes and flickering off. `LampFlicker` stays below that limit by itself.
-- Only sprites, models and texts of the world are changed. Everything but lamps also works with `CameraView.Perspective`. A game that uses none of this looks exactly as it would without it.
+- Only sprites, models and texts of the world are changed. All of it also works with `CameraView.Perspective`, but [lamps](#lamps-in-a-world-with-depth) light things there in another way. A game that uses none of this looks exactly as it would without it.
+
+### Lamps in a world with depth
+
+With `CameraView.Perspective`, the same `Lamp` lights the things around it from its side, together with the [light](#light-and-shadows) of the picture. Give that light little strength for a night:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/AlleyGame.cs -->
+```csharp
+// What is left of the light where no lamp shines.
+private readonly Light moon = new()
+{
+    Direction = new Vector3(0.4f, -1f, -0.5f),
+    Color = new Color(0.6f, 0.7f, 1f),
+    Strength = 0.1f,
+    AmbientColor = new Color(0.5f, 0.6f, 1f),
+    AmbientStrength = 0.08f,
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/AlleyGame.cs -->
+```csharp
+// A street lamp: a cone that shines down from 4 units above the ground.
+frame.Draw(new Lamp(Reach: 9f)
+{
+    Position = new Vector3(-3f, 4f, 0f),
+    Color = WarmWhite,
+    Strength = 5f,
+    Direction = -Vector3.UnitY,
+    ConeDegrees = 80f,
+});
+
+// A torch: a lamp that shines to all sides and flickers.
+frame.Draw(new Lamp(Reach: 6f)
+{
+    Position = new Vector3(4f, 1.5f, 0f),
+    Color = Orange,
+    Strength = 2f * flame.GetBrightness(seconds, lampNumber: 1),
+});
+
+// Somebody stands below the street lamp. Without IsLit, they would be as bright as by day.
+frame.Draw(new Sprite(person!)
+{
+    Position = new Vector3(-3f, 0.9f, 0f),
+    Size = new Vector2(0.8f, 1.8f),
+    Facing = SpriteFacing.Upright,
+    IsLit = true,
+});
+```
+
+- **Lamps need `UseLight` in the same picture,** and not `UseEffects`. They work with shadows of the sun, haze, moods, glow and [bright light](#light-that-is-brighter-than-white).
+- **They light meshes, and sprites with `IsLit`.** Particles are sprites, so `IsLit` works for them too. Leave it out for what shines by itself, such as sparks. `MeshInstance.IsLit = false` and `OwnLight` stay as they are.
+- **`Strength` has to be higher than in a flat world,** often 2 to 8. The light gets weaker as real light does, and ends softly at `Reach`.
+- **A `Direction` makes a cone.** `ConeDegrees` is its whole width, and `ConeSoftness` says how much of it fades toward the edge.
+- **One picture has 32 lamps, and all of them can light the same thing.** When you draw more, those that matter least go out softly, so nothing jumps. Lamps that light nothing in view do not count.
+- **Lamps throw no shadows.** Their light goes through walls and below tables. Keep `Reach` short near a wall, or use a cone that points away from it.
+- A lamp cannot be seen. Draw a bulb or a flame at its place, with `OwnLight` or a `Glow`.
 
 ### Light that is brighter than white
 
@@ -776,7 +831,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **The same number for chance looks the same.** Give it to `Start` as `chance`. Without it, each start looks a little different. Never let a rule of the game depend on an effect.
 - **The art style** is the one in the file. For another one, give `Effect.Read` a style: `ArtStyle.Realistic`, `ArtStyle.Cartoon` or `ArtStyle.PixelArt`. [A game can also have its own](#how-often-an-effect-moves).
 - **There is a limit:** 1,000 particles and 32 effects at once, unless you give the player other numbers. What is too much is left out.
-- **Lamps shine only in 2D and only after `UseEffects`.** Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A sky with haze and sun is read with `EffectSky.Read` and used with `Use(frame)`.
+- **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A sky with haze and sun is read with `EffectSky.Read` and used with `Use(frame)`.
 - **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
 - **Connect `IsCalm` to a setting** that players can find.
@@ -893,6 +948,8 @@ frame.Draw(new Sprite(sprites!)
 | `Camera` | Sparks, stars and signs in the air. It always shows its whole picture | None |
 
 `Position` is the middle of the sprite, so lift it by half its height to stand it on the ground.
+
+In a dark world, give it `IsLit = true`, so that the light, its shadows and [lamps](#lamps-in-a-world-with-depth) change it as they change models.
 
 ### Free what is no longer needed
 
@@ -3771,7 +3828,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
-| A lamp stops the game with an error | Call `UseEffects` in every picture with lamps, and use a flat camera |
+| A lamp stops the game with an error | Call `UseEffects` in every picture with lamps when the camera is flat, and `UseLight` when it shows depth. A lamp with a `Direction` needs a camera that shows depth |
 | Marks, bars or letters are too dark at night | Give them a `Glow`, put them above `LastLayer`, or use `DrawOnScreen` |
 | A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
 | A ball falls through the floor | The corners of the triangles run the wrong way around. Seen from above, they must run counterclockwise |
@@ -3810,7 +3867,7 @@ Do not look for these. Write a small version in your game, or leave it out:
 - Inventories, quests, fights and enemies. `games/DeepSett` has some of its own, and [things can be dragged](#drag-things-to-places) to squares.
 - Battles, hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is, and `games/TurnedEarth` has a battle.
 - Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
-- More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, and shaders made by a game.
+- More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/Jukebox` draws buttons of its own.
 - Vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.

@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.2.
+This covers versions 26.12.0.1 to 26.12.8.3.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.3 | Games with depth can have lamps: a street lamp with a cone of light, a torch that flickers, or colored lights on a stage. Up to 32 of them light shapes, people and dust around them, together with the sun and its shadows. SFXEDTR has 3 new effects for it, a street at night and a small stage, and a lamp can be moved with the mouse. In pixel art, its shock wave bends people less. A game without such lamps looks as before |
 | 26.12.8.2 | In any game, light can now be brighter than white: the sun dazzles, metal glows from red to white, and eyes get used to the dark. The background can be blurred, and hot air or a shock wave can bend the picture, in 2D and 3D and also in pixel art. SFXEDTR has 8 new effects for it, new backdrops, and a setting for how often an effect is redrawn. A game that uses none of this looks as before |
 | 26.12.8.1 | SFXEDTR has its library: 20 special effects in 5 groups, such as hits, lamps, moods, sparks and skies. You can find one, change it while it plays, see it in three art styles and on four backdrops, save it, and copy it into a game. Any game can now play such an effect from one file, with particles, lamps, shaking, flashes and sounds, and can draw pictures of its own to use like any other. The new command `effects` lists the library and copies from it, and `check` finds mistakes in effects |
 | 26.12.8.0 | The start of SFXEDTR, an editor for special effects. It has no effects yet, but a page for trying every control. Any program can now have buttons, sliders, text fields, lists, colors to choose and undo, which work with the mouse and with the keyboard alone and are sharp at every size that is set in Windows. Programs can read typed text and the mouse wheel, copy and paste, open the windows of the system for files, and use fonts from `.ttf` files |

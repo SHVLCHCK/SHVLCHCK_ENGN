@@ -16,7 +16,8 @@
     { "name": "Dust", "about": "How much dust the blow throws up.", "most": 3, "changes": ["dust.count"] }
   ],
   "styles": {
-    "cartoon": { "dust.opacity": 1, "dust.size": ["pop", 0.2, 0.4] }
+    "cartoon": { "dust.opacity": 1, "dust.size": ["pop", 0.2, 0.4] },
+    "pixelArt": { "ring.strength": ["pulse", 0.16] }
   },
   "parts": [
     { "id": "ring", "kind": "bend", "form": "ring", "strength": ["pulse", 0.36], "size": ["swell", 8], "seconds": 0.75, "ringWidth": 0.4 },
@@ -24,7 +25,7 @@
     {
       "id": "dust", "kind": "particles", "picture": "glow", "color": "dust",
       "count": 14, "life": [0.4, 0.8], "size": ["swell", 0.4, 0.8], "opacity": ["fade", 0.45],
-      "spread": 0.2, "sidewaysSpeed": [1.5, 5], "upwardSpeed": [0, 1], "slowing": 4
+      "spread": 0.2, "sidewaysSpeed": [1.5, 5], "upwardSpeed": [0, 1], "slowing": 4, "isLit": true
     }
   ]
 }

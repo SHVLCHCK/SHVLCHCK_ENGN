@@ -4478,7 +4478,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 and 2 have full step texts, and the others an outline. Steps 78 to 80 are done: the editor opens with its library, effects can be changed, saved and copied into a game, and light can be brighter than white.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 and 2 have full step texts, and the others an outline. Steps 78 to 81 are done: the editor opens with its library, effects can be changed, saved and copied into a game, light can be brighter than white, and lamps light a world with depth.
 
 ### What csb decided about SFXEDTR
 
@@ -4590,7 +4590,7 @@ All four are in one library, and their files begin in the same way.
 | Part | What it does | Step |
 |---|---|---|
 | `particles` | Many small things that fly, fall, float or circle | There (60c). More in 82 |
-| `lamp` | Light on the surroundings | 2D is there (60b). 3D in 81 |
+| `lamp` | Light on the surroundings, to all sides or as a cone | There, in 2D (60b) and 3D (81) |
 | `feel` | Shake and flash. Later a short freeze and a small zoom | Shake and flash are there. The rest in 84 |
 | `sound` | A sound with its own start | There, for sounds that are files |
 | `bend` | Bends the picture behind it: heat, a shock wave | There (80) |
@@ -4818,11 +4818,10 @@ Checked in the code on 2026-12-28, at version 26.12.7.8. The first two rows [cam
 | Buttons, tabs, sliders outside of menus, areas side by side, choosing a color, undo | Every screen | 78 |
 | One description for effects that have several parts | Everything | 79 |
 | Colors brighter than white, the distance of each pixel, a copy of the picture that a shader can bend | Glow, soft smoke, heat, black holes, later water and glass | 80 |
-| More than one light in 3D | Fire, blasts, magic | 81 |
 | Particles that burst into others, soft puffs, ribbons, solid pieces | Fire and fireworks | 82 |
 | Patterns, beams, words, marks, looks on things | Round 2 | 84 to 86 |
 
-Sliders in menus, lists that scroll, dragging, files dropped onto the window, F5, particles, 2D lamps, glow, moods, shaking and flashes are there.
+Sliders in menus, lists that scroll, dragging, files dropped onto the window, F5, particles, lamps in 2D and 3D, glow, moods, shaking and flashes are there.
 
 - **All of it is asked for by a game.** A game that does not ask is drawn as before, byte for byte.
 - **Smooth edges need care.** The graphics library cannot hand over the distances of a picture with four samples for each pixel ([SDL's own notes](https://github.com/libsdl-org/SDL/blob/release-3.4.x/include/SDL3/SDL_gpu.h) say so for depth). So the solid things are drawn once more for their distances alone, as the shadow picture already does.
@@ -5150,6 +5149,65 @@ A picture has 16.7 milliseconds at 60 in one second.
 - **The converter leaves out what a pixel shader does not read.** Only the last outputs of the vertex shader before it may be missing, or Direct3D cannot connect the two. Put what only some shaders read at the end. [Change a shader](DEVELOPMENT.md#change-a-shader) has this and one more such lesson.
 - **The prompts of steps 81 to 87 did not have to change because of this step.** On the same day, csb asked for four additions, which are in the prompts of steps 82, 84 and 86, and for a manual, which is step 100.
 
+### What step 81 settled
+
+Step 81 gave worlds with depth lamps on 2026-12-28, as version 26.12.8.3. [Lamps in a world with depth](../man/AI-Guide.md#lamps-in-a-world-with-depth) in the guide shows how a game uses them.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| `Lamp` with a `Direction` for cones, and `Sprite.IsLit` | `Shvlchck.Graphics` |
+| The part `lamp` in 3D, with cones, and `isLit` for particles | `Shvlchck.Effects` |
+| Three recipes: street lamp, flickering torch and stage lights | `editors/SFXEDTR/src/data/effects/light-and-moods` |
+| Two backdrops made by code: a street at night with a wet road, and a small stage with three colored lights | `editors/SFXEDTR/src/Stage` |
+| Two handles in the view that move and raise a lamp | `LampGrip` in SFXEDTR |
+
+**How lamps work**
+
+- **It is the same `Lamp` as in 2D, and the camera decides.** With a flat camera, it brightens the picture as before. With a perspective camera, it lights the sides of things that face it. So an effect has one part for both.
+- **In 3D, `UseLight` says how dark the world is,** and not `UseEffects`. Its strengths are the moon and what is left of the light in the sky.
+- **32 lamps, and each one can light everything.** There is no smaller number for one thing, so nothing changes when somebody walks from lamp to lamp. When a game draws more, `LampChooser` finds the ones that matter least for the picture. They go out softly before others take their places. Lamps whose light cannot be in view take no place.
+- **Light gets weaker as real light does, and is 0 with a level curve at its reach.** Half of the way to its end, less than a fifth is left. So a lamp in 3D needs a higher `Strength` than one in 2D.
+- **Lamps are added to the other light.** They never make anything darker.
+- **A flat figure takes light from behind too, but only a fifth of it.** Without that, somebody in front of a lamp would be black.
+- **A picture without lamps is drawn by the same shaders as before,** so all 15 games give the same pictures, byte for byte.
+
+**A cone with a shadow is not easy, so it was left out.** It needs a second shadow picture in perspective, one more texture in every shader that lights something, and distances to a surface that are right near the lamp and far from it. The sun's shadow has them for one size only.
+
+**What a lamp without a shadow gets wrong**
+
+- Its light goes through walls, so a lamp in a room also lights the street.
+- It lights the ground below a table, and behind somebody who stands in front of it.
+- Things that stand on the ground seem to float a little, because nothing dark is below them. The sun's shadow helps, even when it is weak.
+
+**SFXEDTR**
+
+- **Dragging follows the ground below the lamp,** and not the lamp itself. A plane at the height of the lamp can be level with the eye, and then a small move would throw the lamp far away. The camera stands still while somebody drags.
+- **The place of a lamp is not saved,** because in a game the code says where an effect starts.
+- **The wet road is a trick of the backdrop:** the lit windows are drawn once more below a road that lets a little through. Real mirrors come in step 90. The lamp of an effect is not mirrored yet.
+- **In pixel art, the shock wave is less than half as strong.** csb found that it bent people too much.
+
+**What it costs,** in milliseconds on csb's PC (GeForce RTX 4070), for a 3D world with 400 boxes, shadows and a sky. The second number is with smooth edges. Each lamp reaches everything that one sees:
+
+| | 1280 by 720 | 1920 by 1080 | 2560 by 1440 |
+|---|---|---|---|
+| No lamp | 0.21 / 0.24 | 0.28 / 0.31 | 0.35 / 0.47 |
+| 1 lamp | 0.20 / 0.24 | 0.27 / 0.32 | 0.37 / 0.48 |
+| 8 lamps | 0.25 / 0.28 | 0.36 / 0.42 | 0.51 / 0.60 |
+| 32 lamps | 0.40 / 0.45 | 0.69 / 0.75 | 1.09 / 1.17 |
+| 32 cones | 0.41 / 0.47 | 0.75 / 0.77 | 1.11 / 1.17 |
+| 32 lamps and bright light | 0.53 / 0.57 | 0.92 / 0.99 | 1.41 / 1.59 |
+
+32 lamps with a short reach cost nearly as much, because each pixel asks every lamp. On this card, that did not make anything more complicated worth it.
+
+**For the later steps**
+
+- **`FindArrivingLight` in `WorldLighting.hlsli` gives the way to a lamp and its light, apart from the surface.** Shiny things of step 90 need both. The uniform buffer `b3` of the fragment shaders is free for their materials.
+- **Puffs of step 82 take the color of the light with the same functions.** A sprite with `IsLit` shows how.
+- **When very many effects run, their lamps compete for 32 places.** Step 82 decides which parts are left out first, and `LampChooser` then chooses among the lamps that are left.
+- **The prompts of steps 82 to 87 did not have to change because of this step.**
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5325,8 +5383,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [78. Give programs buttons and text fields](#step-78-give-programs-buttons-and-text-fields) | Done | A program with every control to try out | Opus 5.6 | high | Soundtrack Editor (our own) |
 | [79. Open the library](#step-79-open-the-library) | Done | Pick an effect, change it, save it and copy it into a game | Opus 5.6 | high | TsubuNova, OpenVFX, DOOM-3-BFG |
 | [80. Let light be brighter than white](#step-80-let-light-be-brighter-than-white) | Done | Sun glare, glowing metal, background blur, heat and shock waves | Opus 5.6 | high | WickedEngine, three.js, Nez |
-| [81. Light the lamps](#step-81-light-the-lamps) | Next | A street at night, with lamps that can be dragged | Opus 5.6 | high | WickedEngine, raylib |
-| [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Waiting | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
+| [81. Light the lamps](#step-81-light-the-lamps) | Done | A street at night, with lamps that can be dragged | Opus 5.6 | high | WickedEngine, raylib |
+| [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Next | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
 | [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Waiting | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
 | [83. Build with parts](#step-83-build-with-parts) | Waiting | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
 | [84. Strike](#step-84-strike) | Waiting | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
@@ -7329,6 +7387,8 @@ Done when all of them run in SFXEDTR on Windows. In your report, show each with 
 ### Step 81: Light the lamps
 
 **Model:** `claude-opus-5-6`, because it adds lamps that every 3D game will use · **Effort:** high, because light that is added up wrongly only looks "somehow odd"
+
+**Result:** done on 2026-12-28 as version 26.12.8.3. All three recipes run in SFXEDTR on Windows, and a lamp can be moved through the street. [What step 81 settled](#what-step-81-settled) has the decisions, the cost and what a lamp without a shadow gets wrong. Nobody has tried it on a Mac.
 
 ```text
 Do step 81 of the SHVLCHCK game engine: lamps in 3D.

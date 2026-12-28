@@ -30,6 +30,7 @@ internal sealed class EffectPage
     private readonly GraphicsDevice graphics;
     private readonly SoundMixer mixer;
     private readonly EffectControls controls = new();
+    private readonly LampGrip lampGrip = new();
     private readonly string[] redrawNames;
     private readonly Dictionary<string, EffectDocument> documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Sound> sounds = new(StringComparer.Ordinal);
@@ -78,6 +79,9 @@ internal sealed class EffectPage
 
     public EffectStage Stage { get; }
 
+    /// <summary>Where the effect is seen, in pixels.</summary>
+    public ScreenArea ViewArea { get; private set; }
+
     public GameCopies Copies { get; }
 
     public EffectDocument? Document => document;
@@ -119,6 +123,7 @@ internal sealed class EffectPage
         isPaused = false;
         isNaming = false;
         savingNote = "";
+        Stage.PutBack();
         FindVersions();
         ShowOnStage(isNew: true);
     }
@@ -160,7 +165,7 @@ internal sealed class EffectPage
         ShowVersions(screen, window);
         ShowControls(screen, input);
         ShowPlaying(screen, input);
-        ShowView(screen);
+        ShowView(screen, input);
         KeepHistory(screen);
     }
 
@@ -229,6 +234,8 @@ internal sealed class EffectPage
             BackdropKind.LowSun => "Low sun",
             BackdropKind.ToyWorld => "Toy world",
             BackdropKind.CloseUp => "Close up",
+            BackdropKind.Street => "Street at night",
+            BackdropKind.Stage => "Small stage",
             _ => "3D floor",
         };
     }
@@ -487,15 +494,18 @@ internal sealed class EffectPage
         }
     }
 
-    private void ShowView(ToolScreen screen)
+    private void ShowView(ToolScreen screen, InputState input)
     {
         ScreenArea area = screen.BeginArea("view", AreaSide.Rest, options: AreaOptions.SeeThrough | AreaOptions.NoPadding);
+        ViewArea = area;
         KeepView((int)area.Width, (int)area.Height);
 
         if (viewSheet is not null && !area.IsEmpty)
         {
             screen.PaintSprite(new Sprite(viewSheet) { Position = new Vector3(area.Center, 0f), Size = new Vector2(area.Width, area.Height) });
         }
+
+        lampGrip.Show(screen, input, Stage, area);
 
         if (Stage.CanPlay)
         {

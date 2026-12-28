@@ -12,7 +12,8 @@ struct type_Effects
     float4 Flash;
     float Contrast;
     float DarkCorners;
-    float2 Unused;
+    float HasSoftLight;
+    float Unused;
     float Brightness;
     float WhiteFrom;
     float GlareFrom;

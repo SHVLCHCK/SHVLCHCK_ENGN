@@ -3,8 +3,8 @@
 namespace Shvlchck.Graphics;
 
 /// <summary>
-/// How a sprite or a text shines by itself in a picture with <see cref="WorldEffects"/> or <see cref="BrightLight"/>. Without them it makes
-/// no difference.
+/// How a sprite or a text shines by itself in a picture with <see cref="WorldEffects"/> or <see cref="BrightLight"/>. Without them it counts
+/// only for a sprite with <see cref="Sprite.IsLit"/>, which the light then cannot make darker than this.
 /// </summary>
 /// <remarks>Something in front covers it as usual. A halo can still be seen around the edges of what is in front.</remarks>
 /// <param name="Brightness">

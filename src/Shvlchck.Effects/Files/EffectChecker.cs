@@ -272,6 +272,10 @@ internal sealed class EffectChecker
                 AddProblem($"{path}.changesPerSecond", $"'{path}.changesPerSecond' is only for a light that flickers. Remove it, or add 'flicker'.");
                 break;
 
+            case LampPart { ConeDegrees: null } lamp when FindValueOfCone(lamp) is string name:
+                AddProblem($"{path}.{name}", $"'{path}.{name}' is only for a cone of light. Remove it, or add 'coneDegrees'.");
+                break;
+
             case BendPart { Form: not BendForm.Ring, RingWidth: not null }:
                 AddProblem($"{path}.ringWidth", $"'{path}.ringWidth' is only for a ring. Remove it, or change 'form'.");
                 break;
@@ -280,6 +284,18 @@ internal sealed class EffectChecker
                 AddProblem($"{path}.waveLength", $"'{path}.waveLength' is only for heat. Remove it, or change 'form'.");
                 break;
         }
+    }
+
+    /// <summary>Gives the name of a value that only a cone needs, or null when the lamp has none.</summary>
+    private static string? FindValueOfCone(LampPart lamp)
+    {
+        return lamp switch
+        {
+            { ConeSoftness: not null } => "coneSoftness",
+            { RaisedDegrees: not null } => "raisedDegrees",
+            { AimDegrees: not null } => "aimDegrees",
+            _ => null,
+        };
     }
 
     private void CheckCircles()

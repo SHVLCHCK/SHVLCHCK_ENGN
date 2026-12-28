@@ -133,7 +133,9 @@ internal sealed class EffectControls
         {
             ColorRow row = colors[index];
             Color color = row.Color;
-            screen.BeginNames(index);
+
+            // A control and a color can have the same name, such as Smoke, so their numbers must differ.
+            screen.BeginNames(-1 - index);
 
             if (screen.ColorField(row.ShownName, ref color))
             {

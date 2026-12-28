@@ -1,11 +1,11 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>Adds up the light of all lamps on a picture of its own.</summary>
+/// <summary>Adds up the light of all lamps of a flat view on a picture of its own.</summary>
 internal sealed unsafe class LampRenderer(GraphicsDevice device) : IDisposable
 {
     /// <summary>The light is soft, so half as many pixels in each direction look the same and take a quarter of the time.</summary>
@@ -28,9 +28,15 @@ internal sealed unsafe class LampRenderer(GraphicsDevice device) : IDisposable
 
     /// <summary>Draws the light. Give the camera to the shaders first.</summary>
     /// <returns>The light for each place, where the whole picture is 1.</returns>
-    public SdlGpuTexture* Draw(SdlGpuCommandBuffer* commandBuffer, ReadOnlySpan<LampInstance> lamps, ScreenSize size)
+    public SdlGpuTexture* Draw(SdlGpuCommandBuffer* commandBuffer, ReadOnlySpan<Lamp> lamps, ScreenSize size)
     {
-        lamps.CopyTo(buffer.Map(lamps.Length));
+        Span<LampInstance> memory = buffer.Map(lamps.Length);
+
+        for (int index = 0; index < lamps.Length; index++)
+        {
+            memory[index] = LampInstance.Create(lamps[index]);
+        }
+
         buffer.Upload(commandBuffer, lamps.Length);
         picture.Resize(size.ShrinkBy(PixelsForOne));
 

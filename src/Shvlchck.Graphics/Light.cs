@@ -6,7 +6,7 @@ using Shvlchck.Core;
 namespace Shvlchck.Graphics;
 
 /// <summary>
-/// The light on a picture's meshes: one that shines everywhere from the same direction, like the sun, and a softer one that
+/// The light on a picture's meshes and lit sprites: one that shines everywhere from the same direction, like the sun, and a softer one that
 /// comes from everywhere. Use it with <see cref="Frame.UseLight"/>.
 /// </summary>
 /// <remarks>
@@ -68,7 +68,8 @@ public sealed class Light
 
     /// <summary>Gets or sets whether things throw shadows.</summary>
     /// <remarks>
-    /// Solid lit meshes and <see cref="SpriteFacing.Upright"/> sprites throw shadows, and every lit mesh shows them.
+    /// Solid lit meshes and <see cref="SpriteFacing.Upright"/> sprites throw shadows, and every lit mesh and sprite shows them. A
+    /// <see cref="Lamp"/> throws none.
     /// </remarks>
     public bool HasShadows { get; set; } = true;
 

@@ -22,6 +22,8 @@ public sealed class EffectPlayer
     /// <summary>How long a lamp or a bend without an end takes to go out when the game ends its effect, in seconds.</summary>
     private const float SecondsToGoOut = 0.3f;
 
+    private static readonly Lamp UsualLamp = new(1f);
+
     private readonly GraphicsDevice graphics;
     private readonly PlayingSlot[] slots;
     private readonly EffectThing[] things;
@@ -154,8 +156,8 @@ public sealed class EffectPlayer
 
     /// <summary>Draws all effects on one layer.</summary>
     /// <remarks>
-    /// Their lamps shine only when the game called <see cref="Frame.UseEffects"/> before, and in a flat world. Particles that are brighter than
-    /// white are only white, unless the game called <see cref="Frame.UseBrightLight"/> before.
+    /// Their lamps shine only when the game called <see cref="Frame.UseEffects"/> before in a flat world, or <see cref="Frame.UseLight"/> in one
+    /// with depth. Particles that are brighter than white are only white, unless the game called <see cref="Frame.UseBrightLight"/> before.
     /// </remarks>
     /// <param name="frame">The picture. It already uses the camera.</param>
     /// <param name="blend">How far the drawn moment is between the last two steps, or 1 while everything stands still.</param>
@@ -496,6 +498,7 @@ public sealed class EffectPlayer
             Rotation = particle.Turn + (particle.TurnSpeed * particle.Age),
             Tint = color with { Alpha = color.Alpha * opacity },
             Glow = new Glow(MathF.Min(part.Shine, mostShine), part.Halo * opacity),
+            IsLit = part.IsLit && View == ParticleView.Space,
         };
     }
 
@@ -627,6 +630,12 @@ public sealed class EffectPlayer
         return frame.HasBrightLight ? float.PositiveInfinity : 1f;
     }
 
+    /// <summary>A lamp for a world with depth needs a camera that shows one, and the other way round.</summary>
+    private bool CanLampsShine(Frame frame)
+    {
+        return frame.CanShowLamps && frame.IsInSpace == (View == ParticleView.Space);
+    }
+
     private void DrawLamp(Frame frame, PlayingSlot slot, int partIndex, ReadyLamp lamp, float blend, int layer)
     {
         ref readonly PartProgress progress = ref slot.Progress[partIndex];
@@ -636,7 +645,7 @@ public sealed class EffectPlayer
         float reach = progress.OtherNumber * lamp.Reach.GetFactor(share) * slot.TotalSize;
         Vector3 place = ToPicture(slot.GetPlace(slot.Effect!.Parts[partIndex], blend));
 
-        if (frame.HasEffects && View != ParticleView.Space && reach > 0f && brightness > 0f)
+        if (CanLampsShine(frame) && reach > 0f && brightness > 0f)
         {
             frame.Draw(new Lamp(reach)
             {
@@ -644,16 +653,22 @@ public sealed class EffectPlayer
                 Color = lamp.Color,
                 Strength = brightness,
                 HeightForWidth = lamp.HeightForWidth,
+                Direction = View == ParticleView.Space && lamp.ConeDegrees is not null ? lamp.FindDirection(slot.Direction) : Vector3.Zero,
+                ConeDegrees = lamp.ConeDegrees ?? UsualLamp.ConeDegrees,
+                ConeSoftness = lamp.ConeSoftness,
             });
         }
 
         if (lamp.Spot > 0f && brightness > 0f)
         {
             float solid = MathF.Min(brightness, 1f);
+            float shine = Math.Clamp(brightness, 1f, FindMostShine(frame));
             frame.Draw(CreatePicture(slot.Effect.Style, ParticlePicture.Glow, place, lamp.Spot * slot.TotalSize) with
             {
                 Tint = lamp.Color with { Alpha = solid },
-                Glow = new Glow(Math.Clamp(brightness, 1f, FindMostShine(frame)), lamp.Halo * solid),
+
+                // A halo grows with the brightness, and bright light has glare for that. So the halo stays as it is without bright light.
+                Glow = new Glow(shine, lamp.Halo * solid / shine),
                 Layer = layer,
             });
         }

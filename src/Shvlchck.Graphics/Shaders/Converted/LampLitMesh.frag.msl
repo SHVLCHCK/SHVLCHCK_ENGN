@@ -1,0 +1,116 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template <typename T>
+static inline depth2d<T> spvDepthCast(texture2d<T> t)
+{
+    return reinterpret_cast<thread const depth2d<T> &>(t);
+}
+
+template <typename T>
+static inline depth2d_array<T> spvDepthCast(texture2d_array<T> t)
+{
+    return reinterpret_cast<thread const depth2d_array<T> &>(t);
+}
+
+template <typename T>
+static inline depthcube<T> spvDepthCast(texturecube<T> t)
+{
+    return reinterpret_cast<thread const depthcube<T> &>(t);
+}
+
+template <typename T>
+static inline depthcube_array<T> spvDepthCast(texturecube_array<T> t)
+{
+    return reinterpret_cast<thread const depthcube_array<T> &>(t);
+}
+
+struct LampLight
+{
+    packed_float3 Position;
+    float PartOfReach;
+    packed_float3 Light;
+    float ConeScale;
+    packed_float3 Direction;
+    float ConeOffset;
+};
+
+struct type_Lighting
+{
+    float4x4 WorldToShadow;
+    packed_float3 TowardLight;
+    float ShadowPixelSize;
+    packed_float3 DirectLight;
+    float Unused1;
+    packed_float3 AmbientLight;
+    float Unused2;
+    float LampCount;
+    packed_float3 Unused3;
+    LampLight Lamps[32];
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0), centroid_perspective]];
+    float4 in_var_TEXCOORD1 [[user(locn1), centroid_perspective]];
+    float3 in_var_TEXCOORD2 [[user(locn2), centroid_perspective]];
+    float3 in_var_TEXCOORD3 [[user(locn3), centroid_perspective]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Lighting [[buffer(0)]], texture2d<float> MeshTexture [[texture(0)]], texture2d<float> ShadowMap [[texture(1)]], sampler MeshSampler [[sampler(0)]], sampler ShadowSampler [[sampler(1)]])
+{
+    main0_out out = {};
+    float4 _87 = MeshTexture.sample(MeshSampler, in.in_var_TEXCOORD0);
+    float4 _88 = _87 * in.in_var_TEXCOORD1;
+    float3 _89 = fast::normalize(in.in_var_TEXCOORD2);
+    float _93 = fast::clamp(dot(_89, float3(Lighting.TowardLight)), 0.0, 1.0);
+    float4 _111 = Lighting.WorldToShadow * float4(in.in_var_TEXCOORD3 + ((_89 * Lighting.ShadowPixelSize) * (0.5 + (3.0 * sqrt(fast::clamp(1.0 - (_93 * _93), 0.0, 1.0))))), 1.0);
+    float _112 = _111.x;
+    float2 _118 = float2(0.5 + (_112 * 0.5), 0.5 - (_111.y * 0.5));
+    uint2 _120 = uint2(ShadowMap.get_width(), ShadowMap.get_height());
+    float2 _125 = float2(float(_120.x), float(_120.y));
+    float _127;
+    int _130;
+    _127 = 0.0;
+    _130 = -1;
+    float _128;
+    for (; _130 <= 1; _127 = _128, _130++)
+    {
+        _128 = _127;
+        for (int _138 = -1; _138 <= 1; )
+        {
+            _128 += spvDepthCast(ShadowMap).sample_compare(ShadowSampler, (_118 + (float2(float(_138), float(_130)) / _125)), _111.z, level(0.0));
+            _138++;
+            continue;
+        }
+    }
+    float3 _170;
+    _170 = float3(0.0);
+    for (int _173 = 0; _173 < int(Lighting.LampCount); )
+    {
+        float3 _188 = float3(Lighting.Lamps[_173].Position) - in.in_var_TEXCOORD3;
+        float _189 = dot(_188, _188);
+        float3 _193 = _188 / float3(sqrt(precise::max(_189, 9.9999999747524270787835121154785e-07)));
+        float _195 = (_189 * Lighting.Lamps[_173].PartOfReach) * Lighting.Lamps[_173].PartOfReach;
+        float _197 = fast::clamp(1.0 - _195, 0.0, 1.0);
+        float _206 = fast::clamp((dot(float3(Lighting.Lamps[_173].Direction), -_193) * Lighting.Lamps[_173].ConeScale) + Lighting.Lamps[_173].ConeOffset, 0.0, 1.0);
+        _170 += ((float3(Lighting.Lamps[_173].Light) * (((((_197 * _197) / (1.0 + (8.0 * _195))) * _206) * _206) * (3.0 - (2.0 * _206)))) * fast::clamp(dot(_89, _193), 0.0, 1.0));
+        _173++;
+        continue;
+    }
+    float _218 = _88.w;
+    float3 _221 = _88.xyz / float3(precise::max(_218, 9.9999997473787516355514526367188e-05));
+    float3 _230 = fast::clamp(mix(powr((precise::max(_221, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _221 * float3(0.077399380505084991455078125), step(_221, float3(0.040449999272823333740234375))) * ((float3(Lighting.AmbientLight) + ((float3(Lighting.DirectLight) * _93) * mix(_127 * 0.111111111938953399658203125, 1.0, fast::clamp((length(float3(_112, _111.y, (_111.z * 2.0) - 1.0)) - 0.89999997615814208984375) * 9.9999980926513671875, 0.0, 1.0)))) + _170), float3(0.0), float3(1.0));
+    out.out_var_SV_Target0 = float4(mix((powr(precise::max(_230, float3(0.003130800090730190277099609375)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), _230 * 12.9200000762939453125, step(_230, float3(0.003130800090730190277099609375))) * _218, _218);
+    return out;
+}
+
