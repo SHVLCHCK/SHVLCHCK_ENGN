@@ -1,10 +1,19 @@
 # Call a Spade
 
-A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. It has a story, sounds and music. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
+A small card game for one player and about half an hour. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. It has a story, sounds and music. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says how the game came to be.
+
+| CONTENTS | |
+|---|---|
+| First game | [Start](#start-the-game) · [Controls](#controls) · [A turn](#a-turn) · [The rules](#the-rules) |
+| The evening | [Opponents](#the-evening) · [The story](#the-story) · [The computer](#the-computer) · [Cards that are still out](#cards-that-are-still-out) |
+| Around it | [Movement](#movement) · [Menus](#menus) · [Sounds and music](#sounds-and-music) · [What is kept](#what-is-kept) |
+| Make it your own | [Change the game](#change-the-game) |
 
 ## Start the game
 
-There is no download yet. Run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To play it on Windows,** download [`CallASpade.zip`](../release/CallASpade.zip), unpack it and start `Call a Spade.exe`. It needs nothing else. [What players see on Windows](../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+
+**To work on it,** run this in the folder of the repository. [Build and run](../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/CallASpade/src

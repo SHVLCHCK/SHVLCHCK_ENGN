@@ -24,6 +24,7 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 | [Physics](#physics) |
 | [Cars and roads](#cars-and-roads) |
 | [Games with turns](#games-with-turns) |
+| [Drag and drop](#drag-and-drop) |
 | [Menus](#menus) |
 | [Sound](#sound) |
 | [Text](#text) |
@@ -129,7 +130,8 @@ Pick the part you want to try. The middle column shows how to build it. The last
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/Jukebox/docs/manual.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/Spadework/docs/manual.md#change-a-level) |
 | Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/DeepSett/docs/manual.md#change-what-somebody-says) |
-| Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/CallASpade/docs/manual.md#movement), not finished |
+| Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/CallASpade/docs/manual.md#movement) |
+| Let the player drag things to places | [Drag things to places](AI-Guide.md#drag-things-to-places) | [Call a Spade](../../games/CallASpade/docs/manual.md#controls) |
 | Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/Roadworks/docs/manual.md#laps) |
 | Show where a villager can go | [Find everything within reach](AI-Guide.md#find-everything-within-reach) | [Turned Earth](../../games/TurnedEarth/docs/manual.md#your-first-move-in-the-orchard) |
 
@@ -231,7 +233,13 @@ Two libraries are for games in which everybody stands on tiles or takes turns. N
 
 A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.
 
-[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples. [Turned Earth](../../games/TurnedEarth/docs/manual.md) is a whole strategy game, and the computer in the unfinished [Call a Spade](../../games/CallASpade/docs/manual.md) guesses hidden cards.
+[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples. [Turned Earth](../../games/TurnedEarth/docs/manual.md) is a whole strategy game, and the computer in [Call a Spade](../../games/CallASpade/docs/manual.md) guesses hidden cards.
+
+### Drag and drop
+
+`Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or things in the squares of an inventory. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
+
+[Drag things to places](AI-Guide.md#drag-things-to-places) shows an inventory with five squares, and [Call a Spade](../../games/CallASpade/docs/manual.md) drags cards into holes on a 3D table.
 
 ## Menus
 

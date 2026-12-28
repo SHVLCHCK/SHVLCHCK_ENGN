@@ -2,14 +2,14 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Games.CallASpade.Dragging;
+using Shvlchck.Dragging;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Rules;
 
 namespace Shvlchck.Games.CallASpade;
 
 /// <summary>Tells dragging about the cards and holes: the cards of a person whose turn it is can be picked up, and every open hole accepts them.</summary>
-internal sealed class CardDragTable(TableLayout layout, Duel duel) : IDragTable<int, int>
+internal sealed class CardDragTable(TableLayout layout, Duel duel) : IDragGame<int, int>
 {
     private static readonly int[] Holes = [.. Enumerable.Range(0, Duel.HoleCount)];
 

@@ -2,7 +2,6 @@
 // 261227_documentation
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
-using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Graphics;
@@ -42,7 +41,8 @@ internal sealed class HandMovement
     public static MovingCard DrawFromPile(int? card, DuelDesk desk, TableFile table, int stepsPerSecond)
     {
         float height = desk.Duel.DeckCount * table.Card.PileThickness;
-        return new MovingCard(card, new SmoothedPose(TableLayout.GetPoseOnPile(desk.Layout.GetDeckPlace(), height).TurnOver(), stepsPerSecond));
+        Pose top = TableLayout.GetPoseOnPile(desk.Layout.GetDeckPlace(), height).TurnOver();
+        return new MovingCard(card, new SmoothedPose(top, secondsBehind: 0f, stepsPerSecond));
     }
 
     /// <summary>Takes a card out of the hand, with the place that it has now. From a hidden hand, it is always the one in the middle.</summary>

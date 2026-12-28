@@ -86,24 +86,14 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 66 | [An evening of five games](../games/CallASpade/docs/manual.md#the-evening) in the card game, with opponents who play in their own ways, and progress that saves itself |
 | 67 | [Cards that move](../games/CallASpade/docs/manual.md#movement) like things on a table, [smaller copies of pictures](man/AI-Guide.md#draw) for what is far away, and [a value that follows a goal](man/AI-Guide.md#a-value-that-follows-a-goal), for any game |
 | 68 | The [look of the card game](../games/CallASpade/docs/manual.md#the-evening): pixel art cards, a room on a winter evening, and five opponents whose faces react to what happens on the table |
+| 69 | The [story](../games/CallASpade/docs/manual.md#the-story), menus, [sounds and music](../games/CallASpade/docs/manual.md#sounds-and-music) of the card game |
+| 70 | [Call a Spade](../games/CallASpade/docs/manual.md) as a download, and two parts that any game can use: [drag and drop](man/AI-Guide.md#drag-things-to-places), and [things that follow a goal softly](man/AI-Guide.md#a-value-that-follows-a-goal) with their place, turn and size |
 
 All of it was made and tried on Windows.
 
-The order of the next games is settled: Call a Spade, "Well, Spoken", and then Demo Scenes.
+The order of the next games is settled: "Well, Spoken", and then Demo Scenes.
 
-## Next: a card game
-
-[Call a Spade](../games/CallASpade/docs/manual.md) is a short duel with rules of our own and one small deck that both sides share, with pixel art cards on a 3D table. The heroine plays against four villagers and at last against the badger.
-
-| Step | What it will give |
-|---|---|
-| 68 | The table and the guests in pixel art |
-| 69 | The story, menus, sounds and music |
-| 70 | A download, and drag and drop for any game |
-
-[The engine design](dev/Engine-Design.md#the-card-game) has the plan.
-
-## Later: a visual novel
+## Next: a visual novel
 
 "Well, Spoken" is a short story with large, moving people in pixel art. The heroine finds old clay jars in the village well, and each one speaks only once. The player chooses who hears it. The voices come from a voice editor of our own.
 

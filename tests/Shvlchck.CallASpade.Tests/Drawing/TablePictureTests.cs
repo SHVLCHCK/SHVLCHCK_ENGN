@@ -6,7 +6,6 @@ using Shvlchck.Engine;
 using Shvlchck.Games.CallASpade;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
-using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Showing;
@@ -137,7 +136,7 @@ public sealed class TablePictureTests
             Desk = new DuelDesk(files, match, duel, new OpponentChoice(false, default, 1), []);
             movement = new TableMovement(files, stepsPerSecond: 120, Desk, isDealt: false);
             int number = Enumerable.Range(0, duel.Setup.Cards.Count).First(index => duel.Setup.Cards[index] == new Card(CardKind.Digging, 4, Tool.Shovel));
-            card = new MovingCard(number, new SmoothedPose(InHand, stepsPerSecond: 120));
+            card = new MovingCard(number, new SmoothedPose(InHand, secondsBehind: 0f, stepsPerSecond: 120));
             movement.GetHand(Side.Near).Cards.Clear();
             movement.GetHand(Side.Near).Cards.Add(card);
         }

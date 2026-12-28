@@ -8,7 +8,7 @@
 
 </div>
 
-This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 65 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. After Turned Earth comes [a card game](#the-card-game), whose [rules and table](#what-step-64-settled) exist since step 64 and whose [computer opponent](#what-step-65-settled) guesses hidden cards since step 65, and then [a visual novel](#the-visual-novel) and [Demo Scenes](#demo-scenes), a program that shows special effects.
+This document says what SHVLCHCK is, how it will be built, and the steps to build it. It was written on 2026-12-23, before any engine code existed, so everything under [Design](#design) is a plan until a step proves it. Steps 1 to 70 are done. On Windows they have proven the window, the game loop, the project layout, the single-file export, drawing 2D and 3D together, light and shadows, loading data from outside the engine, input, sound and text. The first game, Breakout, is complete, with menus, sounds and high scores, and is exported as one file that players can start. A second one, Paddle Duel, was built by an AI model that knew only the guide. The code that both shared is now in the engine. In the third one, Marble Run, a marble rolls over three 3D courses against the clock, with physics of our own, light and shadows, smooth edges, sounds and scenery. It uses the same menus as Breakout, which are now in the engine, and so is its physics. Music can have an intro that plays only once. The engine also plays a project of the Soundtrack Editor live, with the same samples as the editor, and can change it while it plays. [The jukebox](#the-jukebox) shows it: it plays any project that the player drags onto its window, and is exported too. The fourth game, [Spadework](#the-platformer), is a platformer with three levels in crisp [pixel art](#pixel-art). Its tile maps, animations and camera are now in the engine, and it is exported too. The fifth game, [Deep Sett](#the-honey-badger-rpg), is an RPG that is seen from above. Its story can be played from start to end in a village, a forest and a burrow in pixel art: its hero talks to villagers, fights, digs, follows two quests and drives off the badger, and the game can be saved and continued. It has sounds, and a song for each place that follows the fights. Its walking, its ways between areas, its saved games, its conversations and its scrolling lists are now in the engine, and it is exported too. Since step 38b, a game can also have [a folder of its own](#what-step-38b-settled) outside the repository. The sixth game is [Roadworks](#the-racing-game), a 3D racing game that steps 47 to 53 build. Since step 47 a gray car [drives around a test area](#what-step-47-settled), since step 48 it [drives laps against the clock](#what-step-48-settled) on three tracks, since step 49 it [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 [menus and sounds](#what-step-51-settled), and since step 52 [music](#what-step-52-settled). Its car, its camera and its roads are [now in the engine](#what-step-53-settled), and it is exported too. The seventh game is [Turned Earth](#the-strategy-game), a small turn-based strategy game that steps 54 to 63 built. Since step 54 one person can [play both sides](#what-step-54-settled) of a small battle, and since step 55 [dig, use special actions and look into hidden areas](#what-step-55-settled). Since step 56 [the computer leads the raiders](#what-step-56-settled), since step 57 [a program measures the battles](#what-step-57-settled), since step 58 [the giant honey badger](#what-step-58-settled) can be fought, and since step 59 there are [three battles](#what-step-59-settled) to win. Step 60b gave the engine [light and glow for 2D](#what-step-60b-settled), and step 60c [particles and a view that shakes](#what-step-60c-settled). Since step 61 it has [a story, menus and sounds](#what-step-61-settled), and since step 62 [music](#what-step-62-settled). Its grid and its computer opponent are [now in the engine](#what-step-63-settled), and it is exported too. The eighth game is [Call a Spade](#the-card-game), a card game on a 3D table that steps 64 to 70 built. It has a [computer opponent that guesses hidden cards](#what-step-65-settled), [an evening of five guests](#what-step-66-settled) in [pixel art](#what-step-68-settled), and [a story with sounds and music](#what-step-69-settled). Its drag and drop and its soft movements are [now in the engine](#what-step-70-settled), and it is exported too. After it come [a visual novel](#the-visual-novel) and [Demo Scenes](#demo-scenes), a program that shows special effects.
 
 | CONTENTS |
 |---|
@@ -118,6 +118,7 @@ src/
   Shvlchck.Roads/       roads and land from a few points, only for games that ask for them
   Shvlchck.Grids/       ways, sight, pointing at tiles and a view over a map, only for games that ask for them
   Shvlchck.TurnPlanning/  a computer opponent for games with turns, only for games that ask for it
+  Shvlchck.Dragging/    moving things to places with the mouse, clicks, keys and a gamepad, only for games that ask for it
   Shvlchck.Engine/      the game loop, and the one library a game starts from
 tools/
   Shvlchck.Cli/         setup, new, check, run, sounds, song, pack, export and shaders commands
@@ -137,7 +138,7 @@ tests/
 
 A game keeps everything that is needed to work on it in its `src/` folder, and next to it are its manual and its download. People who read about the engine find a sample game, its source and the finished program in one place. A game with [a folder of its own](#what-step-38b-settled) has the same `src/`, `docs/` and `release/`, and its tests in `tests/`. The `check`, `run`, `pack` and `export` commands accept the short form, such as `games/Breakout`, and name everything after the project and never after the folder. `dotnet run` does not know the short form and needs `games/Breakout/src`. The samples in this document are the test programs Window, MixedScene and ManySprites. They were in a folder of their own until csb asked for everything to be in one place.
 
-Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
+Dependencies go one way. `Core` depends on nothing else here. `Platform` and `Audio` depend on `Core`, `Graphics` depends on `Core` and `Platform`, and `Engine` depends on all of them. `Menus` depends on `Core` and `Graphics`: [a game that wants menus](#menus) names it in its project. `Physics` depends only on `Core`, and [a game that wants it](#physics) names it in the same way. So does one that wants [`TileMaps`](#what-step-33-settled), which depends only on `Core`, or `Animation`, which depends on `Core` and `Graphics`. The four libraries [from the RPG](#what-step-46-settled) are named in the same way: `TopDown` depends on `Core` and `TileMaps`, `Travel` and `SavedGames` on `Core`, and `Conversations` on `Core`, `Graphics` and `Menus`. So are the three [from the racing game](#what-step-53-settled): `Cars` depends on `Core` and `Physics`, `ChaseCameras` on `Core`, `Graphics` and `Physics`, and `Roads` on `Core`. So are the two [from the strategy game](#what-step-63-settled): `Grids` depends on `Core` and `Graphics`, and `TurnPlanning` on `Core`. `Dragging`, [from the card game](#what-step-70-settled), depends only on `Core`. [`Music`](#what-step-21-settled) may use `Core` and `Audio`, and a game names it too. A library is split only when a game would really want one half without the other. A voice library will be added when a game needs it.
 
 `Core`, `Audio` mixing and every game's rules must run without a window, graphics card or sound device, so that tests can cover them.
 
@@ -3409,7 +3410,7 @@ Step 63 moved the reusable parts of Turned Earth out of the game on 2026-12-27, 
 
 ## The card game
 
-The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Steps 64 to 69 are done, and [What step 64 settled](#what-step-64-settled), [What step 65 settled](#what-step-65-settled), [What step 66 settled](#what-step-66-settled), [What step 67 settled](#what-step-67-settled), [What step 68 settled](#what-step-68-settled) and [What step 69 settled](#what-step-69-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
+The eighth game, planned on 2026-12-27. It came after Turned Earth, and steps 64 to 70 built it. It is finished, and [its shared parts](#what-step-70-settled) are in the engine. [What step 64 settled](#what-step-64-settled), [What step 65 settled](#what-step-65-settled), [What step 66 settled](#what-step-66-settled), [What step 67 settled](#what-step-67-settled), [What step 68 settled](#what-step-68-settled), [What step 69 settled](#what-step-69-settled) and [What step 70 settled](#what-step-70-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
 
 ### What csb decided about the card game
 
@@ -3579,15 +3580,15 @@ The planned lamps need a flat camera, so they do not work on this table. Only pi
 
 | New | Where it is built | Moves into the engine |
 |---|---|---|
-| Drag and drop: picking something up, carrying it, places that accept it or not, letting go, going back. With the mouse, and in the same way with click, keys and gamepad | Step 64, in the game | Step 70 |
+| Drag and drop: picking something up, carrying it, places that accept it or not, letting go, going back. With the mouse, and in the same way with click, keys and gamepad | `Shvlchck.Dragging`. Step 64 built it in the game | Done in step 70 |
 | Knowing that a button was let go, and finding the point on a level table below the mouse | Step 64, in the engine | At once |
-| Movements that follow a goal softly and can change their mind on the way, for places, turns and sizes, built on the `SmoothedValue` of the cameras | Step 67, in the game | Step 70 |
+| Movements that follow a goal softly and can change their mind on the way, for places, turns and sizes, built on the `SmoothedValue` of the cameras | `SmoothedPose` and `SmoothedTurn` in `Shvlchck.Graphics`. Step 67 built them in the game | Done in step 70 |
 | Smaller copies of pictures for things that are farther away | Step 67, in the engine | At once, and only for games that turn it on |
 | Guessing what is hidden, in the search of the computer player | Done in step 65, in the engine's search: `TurnPlanner.BeginWithGuesses` | At once |
 | Cards: a hand that spreads out, piles, shuffling, turning over | In the game | Stays, until a second card game needs it |
 | The rules, the guests, the evening | In the game | Stays |
 
-**By agreeing to this plan, csb agrees that later games will use the parts marked "Step 70".** Drag and drop is also needed for inventories, board games and the Soundtrack Editor one day.
+**By agreeing to the plan, csb agreed that later games will use the parts marked "Done in step 70".** Drag and drop is also needed for inventories, board games and the Soundtrack Editor one day.
 
 ### What is in the data files of the card game
 
@@ -3655,7 +3656,7 @@ Not planned here, and only if csb wants it: more guests with cards of their own,
 | Folder in `src` | What is in it | What it does not know |
 |---|---|---|
 | `Rules` | `Duel`, one situation, `DuelRules`, which says what is allowed, foresees a card and plays it, and `SideView` | Drawing, input, time and data files |
-| `Dragging` | `DragAndDrop`, which picks up, carries and puts down, and `IDragTable`, the questions that it asks a game | Cards, holes, the 3D table and the names of actions |
+| `Dragging` | `DragAndDrop`, which picks up, carries and puts down, and `IDragTable`, the questions that it asks a game | Cards, holes, the 3D table and the names of actions. Since step 70 it is the library `Shvlchck.Dragging`, and `IDragTable` is `IDragGame` |
 | `Files` | The data files, and the check of what no schema can find | |
 | `Drawing` | Where everything lies, the shapes of the cards and the table, signs, texts and buttons | |
 | `Texts` | The words for the preview and for what happened | |
@@ -3802,7 +3803,7 @@ The cards of `games/CallASpade` move. [The manual](../../games/CallASpade/docs/m
 
 | Folder in `src` | What is in it | What it does not know |
 |---|---|---|
-| `Moving` | `Pose` (a place, a turn and a size), `SmoothedTurn` and `SmoothedPose`, which follow a goal that may change in every step, wait and hop | Cards, the table and the game. Step 70 moves it into the engine |
+| `Moving` | `Pose` (a place, a turn and a size), `SmoothedTurn` and `SmoothedPose`, which follow a goal that may change in every step, wait and hop | Cards, the table and the game. Since step 70 it is in `Shvlchck.Graphics` |
 | `Showing` | `HandMovement`, `FallingCard`, `HoleMovement`, `HoneyMovement`, and `TableMovement`, which leads them | The rules' reasons. It only sees results |
 
 **What must stay secret**
@@ -3882,11 +3883,55 @@ The cards of `games/CallASpade` move. [The manual](../../games/CallASpade/docs/m
 
 **What only csb can say** is whether the words sound like these people, and whether the sounds and the music fit. None of them has been heard by anybody.
 
+### What step 70 settled
+
+Step 70 moved the reusable parts of Call a Spade out of the game on 2026-12-27, and released it. [Drag things to places](../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide show them with small examples, and [a specialist file](../../.github/agents/SHVLCHCK-Dragging.agent.md) has the rules for changing them.
+
+**Where they went**
+
+| Part | Place | Depends on |
+|---|---|---|
+| Drag and drop (`DragAndDrop`, `IDragGame`, `DragInput`, `DragResult`, `DragEnd`, `DragKind`, `DragSettings`) | `Shvlchck.Dragging`, a new library | `Core` |
+| Things that follow a goal (`Pose`, `SmoothedPose`, `SmoothedTurn`) | `Shvlchck.Graphics`, beside `SmoothedValue` | `Core` and `Platform`, like the rest of it |
+
+- **A library for dragging,** because most games never drag anything.
+- **The movements are with `SmoothedValue`,** because they are made of it, and every game that draws already carries `Graphics`. An exported game leaves out what it does not use.
+- **Neither knows the other.** An inventory can be dragged without soft movement, and a coin can fly without being dragged.
+
+**What changed for other games to use them**
+
+- **Names for a reader who knows only the guide.** `IDragTable` is `IDragGame`, like `ITurnGame`, because an inventory has no table. `CarryKind` is `DragKind`, and `DragInput.Steps` is `StepsToNext`.
+- **The movements work like `SmoothedValue`:** the time comes with the constructor and can change with `SecondsBehind`, then `StepTo` and `JumpTo`.
+- **A thing or a place is any struct,** also an enum, which has no `IEquatable`.
+- **A second click on a place means the place, not the thing in it,** when the place accepts what is carried. So a game can let two things change places. In Call a Spade nothing lies where a card can be dropped, so nothing changed there.
+- **`DragResult.Thing` is empty when nothing ended.** Before, it held the first thing by accident.
+- **What makes no sense is refused where it comes in:** a mouse without the size of the picture, a step of more than one, and times and distances beyond their limits.
+
+**A second example, without cards and without a table:** `InventoryGame` in `tests/Shvlchck.Samples.Tests/Guide` has five squares on a flat screen, and the last one accepts only food. The same small game is in the guide.
+
+**What stayed in the game:** the rules, the cards, the hand, the guests, `src/Showing`, the room, the art program, `CardDragTable`, which answers the questions of `IDragGame`, and how high and how tilted a card is carried.
+
+**What these parts cannot do**
+
+- One thing is carried at a time, to places from a list. Putting something down anywhere is [a small example](../man/AI-Guide.md#carry-something-with-the-mouse) in the guide.
+- Keys go through things and places in one row, and a list does not scroll by itself while something is carried.
+- Movements have no fixed end time and no curve to choose, one size for all directions, and hop only upward.
+
+**Proof that nothing changed**
+
+- 24 runs of all games and test programs were made before and after the move, with 100 pictures and 24 state reports. **Every state report and 99 pictures are the same to the last byte,** also three runs of Call a Spade with the mouse, keys and its story.
+- One picture of Roadworks differs in fewer than 100 pixels, by 1 or 2 of 255 shades. It does so from one run to the next, also with the code from before this step, so it comes from the graphics card.
+- The recorded runs of Marble Run, Spadework, Deep Sett and Roadworks are the same in every digit.
+
+**The download:** `Call a Spade.exe` has 15.9 MB, and its zip 6.4 MB. The exported game was opened from an empty folder for a few seconds, without sound. It showed its title and its icon, closed when asked, and left no files behind. The licenses and the song are inside. The icon, a card with a shovel on the table, is pixel art from the game's own art program.
+
+**What only csb can say** is whether dragging and the movements feel good, how the sounds and the song fit, whether the words sound like these people, and whether the computer is fun to play against. On a Mac nobody has tried anything.
+
 ***
 
 ## The visual novel
 
-The ninth game, planned on 2026-12-27. It comes after Call a Spade, when csb says so, and steps 71 to 77 build it. **Nothing of it is built yet.**
+The ninth game, planned on 2026-12-27. It comes right after Call a Spade, and steps 71 to 77 build it. **Nothing of it is built yet.**
 
 ### What csb decided about the visual novel
 
@@ -4002,7 +4047,7 @@ csb has samples and a list of what would help the editor most. Both are in the p
 - **Four places:** the village square with the well, inside the well, grandmother's room, and the badger's den. Each has several layers that move against each other a little.
 - **The well grows.** It is one tall picture, and each chapter goes deeper. One sees at once how far the story is.
 - **Light from Turned Earth.** The camera is flat, so the lamps of step 60b work here: her lantern in the well, the fire, the moon. Color moods make morning, evening and night out of one picture.
-- **Jars are opened by hand:** pull off the wax with the mouse, or hold a button. The dragging comes from Call a Spade.
+- **Jars are opened by hand:** pull off the wax with the mouse, or hold a button. The dragging comes from [`Shvlchck.Dragging`](#what-step-70-settled).
 
 ### What is in the data files of the visual novel
 
@@ -4028,7 +4073,6 @@ csb has samples and a list of what would help the editor most. Both are in the p
 | Scenes with stage directions | Step 72, in the game | Step 77 |
 | Reading on by itself, skipping what was read, looking back | Step 72, in the game | Step 77 |
 | Trying every way through a story, for tests | Step 72 | Step 77 |
-| Choosing answers with the mouse | Step 72, in the engine's conversations | At once |
 | The story, the jars, the endings | In the game | Stays |
 
 **By agreeing to this plan, csb agrees that later games will use the parts marked "Step 77".**
@@ -6252,6 +6296,8 @@ Done when csb can start, play, quit, continue and finish on Windows. Put all con
 
 **Model:** `claude-opus-5-6`, because public names stay for every later game, and drag and drop has to fit games that are nothing like this one · **Effort:** high, because it touches the engine, the game and the guide at once
 
+**Result:** done on 2026-12-27. [Call a Spade](../../games/CallASpade/docs/manual.md) is a download for Windows, and drag and drop and the soft movements are in the engine. [What step 70 settled](#what-step-70-settled) has the decisions. No gamepad or Mac was tried, and nobody has played the download by hand.
+
 ```text
 Do step 70 of the SHVLCHCK game engine: move what other games can use into the engine, and release the card game.
 
@@ -6293,13 +6339,13 @@ Done when csb can listen on Windows. In your report, give the command and say wh
 ```text
 Do step 72 of the SHVLCHCK game engine: start the visual novel with one scene that can be played.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 40 settled", "What step 46 settled", "What step 71 settled", "Menus" and "Rules for every step".
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 40 settled", "What step 46 settled", "What step 61 settled", "What step 71 settled", "Menus" and "Rules for every step".
 
 Create the game games/WellSpoken with the "new" command, with the title "Well, Spoken", with the comma, which csb chose. The folder and code names have no comma. Use Shvlchck.Conversations for parts, choices, facts and the check for dead ends. Compare two ways and choose one, with the reason in the design document: more fields for each line in the engine's conversations, or a scene format of the game that uses them. Old conversations of other games stay valid without a change.
 
 A line has a speaker, a text, a feeling, and a voice if it is not the speaker's usual one. Between lines there can be stage directions from a short, fixed list: enter, leave, look at, change place, wait, play a sound. Nothing in the files calculates. Anything cleverer is C# that sets a fact. Which people hear a jar is an ordinary choice that sets facts.
 
-Show plain figures in front of plain places: a colored shape for each person with a simple face and a mouth that follows the voice. Text appears together with the voice, word by word. One button finishes the line, and the next press goes on. A finished line fades its voice out. Add reading on by itself, skipping lines that this player has already read, a page with everything said so far that can play a voice again, and going back to the last choice. All work with mouse, keyboard and gamepad, and answers can be chosen with the mouse, which the engine's conversations learn in this step.
+Show plain figures in front of plain places: a colored shape for each person with a simple face and a mouth that follows the voice. Text appears together with the voice, word by word. One button finishes the line, and the next press goes on. A finished line fades its voice out. Add reading on by itself, skipping lines that this player has already read, a page with everything said so far that can play a voice again, and going back to the last choice. All work with mouse, keyboard and gamepad. The engine's conversations take the mouse since step 61, also for choosing an answer.
 
 Save by itself at every line, with Shvlchck.SavedGames, and continue at exactly the same line with the same people on the stage. If saved games cannot hold the name of a scene, extend them so that all older saved games still open. When a scene has changed since the save, continue at its last part that still exists, and never crash.
 
@@ -6343,7 +6389,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 Draw the heroine, grandmother, the smith, the beekeeper, the baker, the child and the giant honey badger from the hips up. Begin with how the card game draws the villagers and the badger, and share its programs where that makes sense. The heroine must clearly be the woman of Spadework and Deep Sett, and docs/dev/platformer/hero-reference.png is the reference for her. First finish the heroine alone with every movement, look at her closely, and only then draw the others.
 
-Everybody breathes, blinks at uneven times, looks at whoever speaks, and shifts their weight now and then. Each has the feelings that the story uses, and goes from one to another through pictures in between, never with a jump, also when the next change comes too early. Hair, clothes, ears and fur follow a moment later. Mouths follow the voice, with at least four shapes, and close in pauses. Whoever only murmurs moves the mouth in the same way. People walk in and out and make room for each other. Whoever listens is a little darker than whoever speaks.
+Everybody breathes, blinks at uneven times, looks at whoever speaks, and shifts their weight now and then. Each has the feelings that the story uses, and goes from one to another through pictures in between, never with a jump, also when the next change comes too early. Hair, clothes, ears and fur follow a moment later. Mouths follow the voice, with at least four shapes, and close in pauses. Whoever only murmurs moves the mouth in the same way. People walk in and out and make room for each other. SmoothedValue follows a place that can change on the way, but round what it says to whole pixels. Whoever listens is a little darker than whoever speaks.
 
 Everything is made of parts that move by whole pixels, so that the pixel art stays sharp. How much and how fast is in data files, and a key reads them again. Keep every picture sheet below 8192 pixels on each side (the badger of Deep Sett is already close to that), and write down how much graphics memory they take. The setting for calm movements also applies here.
 
@@ -6365,7 +6411,7 @@ Draw four places in pixel art, each with several layers that move against each o
 
 Use the engine's lamps, glow, color moods and particles: her lantern in the well, the fire, the moon in the window, dust, drops, and the water at the end. Morning, evening and night come from moods and not from new pictures. People are lit like their place, and texts are never darkened.
 
-Draw the four jars and hers, each different in shape and age. A jar is opened by hand: pull off the wax with the mouse, using the engine's drag and drop, or hold a button. Nobody can fail at it. While a jar speaks, the light gets narrower, a faint glow in the jar follows the voice, and the echo fits its size. Afterward the jar is dark and stays so.
+Draw the four jars and hers, each different in shape and age. A jar is opened by hand: pull off the wax with the mouse, or hold a button. Shvlchck.Dragging carries a thing to a place that accepts it: the wax can be the thing, and everything beside the jar the place. Then a click and keys work too. If the wax should follow the mouse only a little before it comes off, "Carry something with the mouse" in the guide fits better. Nobody can fail at it. While a jar speaks, the light gets narrower, a faint glow in the jar follows the voice, and the echo fits its size. Afterward the jar is dark and stays so.
 
 Everything can be read in every window shape, and by people who see red and green alike. The calm setting applies.
 
@@ -6381,7 +6427,7 @@ Do step 76 of the SHVLCHCK game engine: menus, sounds and music for the visual n
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "Menus", "Sound and text", "What step 45 settled", "What step 71 settled", "What step 75 settled" and "Rules for every step". The game is games/WellSpoken.
 
-Build with Shvlchck.Menus: a title with the well, new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. The first start shows the settings for voices and text once, with an example that can be heard. The menus had no settings of a game's own after step 17, so look at what exists now, and extend it in the engine if needed.
+Build with Shvlchck.Menus: a title with the well, new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. The first start shows the settings for voices and text once, with an example that can be heard. The engine's menus change only the volumes and full screen by themselves. Call a Spade has a settings page with two choices of its own, calm movements and lines during a game: see GameFlow.cs, EveningBook.cs and menus.json there. Look at that first, and extend the engine only if it is not enough.
 
 Make sounds with the "sounds" command: steps on grass, stone and mud, the rope, the shovel, drops, wax that breaks, clay, the fire, wind, paws at the window, water that comes back. Each place has a quiet sound that goes on. Nothing covers a voice.
 

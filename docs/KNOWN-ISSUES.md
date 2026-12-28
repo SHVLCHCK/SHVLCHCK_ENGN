@@ -24,6 +24,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Turned Earth](#turned-earth) |
 | [Games with turns](#games-with-turns) |
 | [Call a Spade](#call-a-spade) |
+| [Drag and drop](#drag-and-drop) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -160,7 +161,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Games with turns
 
-- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/TurnedEarth/docs/manual.md), and the computer opponent also in the unfinished [Call a Spade](../games/CallASpade/docs/manual.md).
+- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/TurnedEarth/docs/manual.md), and the computer opponent also in [Call a Spade](../games/CallASpade/docs/manual.md).
 - Tiles are squares. There are no hexagons, no slanting steps and no floors above each other.
 - Nobody can see farther than 12 tiles.
 - The view over a map cannot zoom or turn.
@@ -169,7 +170,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Call a Spade
 
-- [Call a Spade](../games/CallASpade/docs/manual.md) is not finished. It has no download. Its sounds and music have not been heard by anybody yet, and nothing of it was tried on a Mac or with a gamepad.
+- Nobody has played [Call a Spade](../games/CallASpade/docs/manual.md) from start to end by hand. An automatic player has. Its sounds and music have not been heard by anybody yet, and nothing of it was tried on a Mac or with a gamepad.
 - In very high windows, most of the picture is table and ceiling. The room and the opponents were looked at in windows from 720 by 1000 to 1720 by 720.
 - Its five opponents have not been balanced. In one quick look of 30 games each against the computer without a character, they won between 9 (grandmother) and 17 (the smith). Nobody has played against them by hand.
 - Whether the computer is fun to play against and seems fair has only been looked at with 500 games in which it played against itself. Nobody has played against it by hand yet.
@@ -177,6 +178,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Nobody has said yet whether dragging feels good.
 - Leaving the window with a card was tested only with a pretend mouse. A test shows that Windows keeps the mouse for the game while its button is held, but nobody has tried it with a real one.
 - Whether its movements feel good, too slow or too strong is only a guess so far. They were looked at in single pictures.
+
+## Drag and drop
+
+- [Drag and drop](man/AI-Guide.md#drag-things-to-places) has been used in one game, [Call a Spade](../games/CallASpade/docs/manual.md), and in a small example with an inventory.
+- One thing is carried at a time, and it goes to places from a list. Putting something down anywhere needs [a few lines of your own](man/AI-Guide.md#carry-something-with-the-mouse).
+- Keys and a gamepad go through things and places in one row, to the next and to the one before. In a field of squares they cannot go up or down.
+- A list does not scroll by itself while something is carried over its edge.
+- [Things that move softly](man/AI-Guide.md#a-value-that-follows-a-goal) have no fixed end time and one size for all directions, and they hop only upward.
 
 ## Menus
 

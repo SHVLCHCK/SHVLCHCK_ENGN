@@ -1,10 +1,9 @@
 // 261227_code
 // 261227_documentation
 using System.Numerics;
-using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Tests.Shared;
 
-namespace Shvlchck.CallASpade.Tests.Moving;
+namespace Shvlchck.Graphics.Tests;
 
 public sealed class SmoothedPoseTests
 {
@@ -18,16 +17,15 @@ public sealed class SmoothedPoseTests
     [Fact]
     public void ItTurnsAroundOnTheWayWithoutAJerk()
     {
-        const float Slowly = 0.4f;
-        SmoothedPose thing = new(Start, StepsPerSecond);
+        SmoothedPose thing = new(Start, secondsBehind: 0.4f, StepsPerSecond);
 
         for (int step = 0; step < 60; step++)
         {
-            thing.StepTo(Right, Slowly);
+            thing.StepTo(Right);
         }
 
         float speed = thing.Speed.X;
-        thing.StepTo(Back, Slowly);
+        thing.StepTo(Back);
 
         // It still goes on for a moment, only slower.
         Assert.True(speed > 3f);
@@ -35,7 +33,7 @@ public sealed class SmoothedPoseTests
 
         for (int step = 0; step < 600; step++)
         {
-            thing.StepTo(Back, Slowly);
+            thing.StepTo(Back);
         }
 
         Assert.True(thing.IsAtGoal);
@@ -45,10 +43,10 @@ public sealed class SmoothedPoseTests
     [Fact]
     public void WithoutATimeItIsThereAtOnceAlsoWhenItWaits()
     {
-        SmoothedPose thing = new(Start, StepsPerSecond);
+        SmoothedPose thing = new(Start, secondsBehind: 0f, StepsPerSecond);
         thing.Wait(seconds: 5f);
 
-        thing.StepTo(Right.TurnOver(), secondsBehind: 0f, hop: 3f);
+        thing.StepTo(Right.TurnOver(), hop: 3f);
 
         Assert.True(thing.IsNear(Right.TurnOver(), 0.0001f));
         Assert.True(thing.IsAtGoal);
@@ -58,19 +56,19 @@ public sealed class SmoothedPoseTests
     [Fact]
     public void ItWaitsAsLongAsItWasTold()
     {
-        SmoothedPose thing = new(Start, StepsPerSecond);
+        SmoothedPose thing = new(Start, SecondsBehind, StepsPerSecond);
         thing.Wait(seconds: 0.5f);
 
         for (int step = 0; step < 55; step++)
         {
-            thing.StepTo(Right, SecondsBehind);
+            thing.StepTo(Right);
         }
 
         Assert.Equal((Start, true, false), (thing.Value, thing.IsWaiting, thing.IsAtGoal));
 
         for (int step = 0; step < 10; step++)
         {
-            thing.StepTo(Right, SecondsBehind);
+            thing.StepTo(Right);
         }
 
         Assert.False(thing.IsWaiting);
@@ -82,12 +80,12 @@ public sealed class SmoothedPoseTests
     [InlineData(0.3f, 0.3f, 1.8f)]
     public void AHopGoesUpAndComesDownAgain(float hop, float leastHeight, float mostHeight)
     {
-        SmoothedPose thing = new(Start, StepsPerSecond);
+        SmoothedPose thing = new(Start, SecondsBehind, StepsPerSecond);
         float highest = 0f;
 
         for (int step = 0; step < 240; step++)
         {
-            thing.StepTo(Right, SecondsBehind, hop);
+            thing.StepTo(Right, hop);
             highest = MathF.Max(highest, thing.Value.Position.Y);
         }
 
@@ -98,13 +96,13 @@ public sealed class SmoothedPoseTests
     [Fact]
     public void ItTurnsOverWithEvenlyLongAxes()
     {
-        SmoothedPose thing = new(Start, StepsPerSecond);
+        SmoothedPose thing = new(Start, SecondsBehind, StepsPerSecond);
         Pose goal = Start.TurnOver();
         bool wasUpright = false;
 
         for (int step = 0; step < 240; step++)
         {
-            thing.StepTo(goal, SecondsBehind);
+            thing.StepTo(goal);
             Vector3 up = Vector3.Transform(Vector3.UnitY, thing.Value.Rotation);
             Assert.Equal(1f, up.Length(), 0.001f);
             wasUpright |= MathF.Abs(up.Y) < 0.3f;
@@ -117,9 +115,9 @@ public sealed class SmoothedPoseTests
     [Fact]
     public void ThePictureIsBetweenTheLastTwoSteps()
     {
-        SmoothedPose thing = new(Start, StepsPerSecond);
-        thing.StepTo(Right, SecondsBehind);
-        thing.StepTo(Right, SecondsBehind);
+        SmoothedPose thing = new(Start, SecondsBehind, StepsPerSecond);
+        thing.StepTo(Right);
+        thing.StepTo(Right);
         float before = thing.GetBetween(0f).Position.X;
         float after = thing.GetBetween(1f).Position.X;
 
@@ -140,13 +138,65 @@ public sealed class SmoothedPoseTests
     }
 
     [Fact]
+    public void TheTimeCanChangeOnTheWay()
+    {
+        SmoothedPose slow = new(Start, secondsBehind: 0.5f, StepsPerSecond);
+        SmoothedPose hurrying = new(Start, secondsBehind: 0.5f, StepsPerSecond);
+
+        for (int step = 0; step < 60; step++)
+        {
+            hurrying.SecondsBehind = step < 30 ? 0.5f : 0.05f;
+            slow.StepTo(Right.TurnOver());
+            hurrying.StepTo(Right.TurnOver());
+        }
+
+        Assert.Equal(0.05f, hurrying.SecondsBehind);
+        Assert.True(hurrying.IsNear(Right.TurnOver(), 0.1f));
+        Assert.False(slow.IsNear(Right.TurnOver(), 0.1f));
+    }
+
+    [Fact]
+    public void ATurnGoesTheShorterWay()
+    {
+        Quaternion goal = Quaternion.CreateFromAxisAngle(Vector3.UnitY, 1f);
+        SmoothedTurn turn = new(Quaternion.Identity, SecondsBehind, StepsPerSecond);
+
+        // The same rotation, written the other way around.
+        turn.StepTo(Quaternion.Negate(goal));
+        Assert.InRange(Vector3.Transform(Vector3.UnitX, turn.Value).X, 0.9f, 1f);
+
+        for (int step = 0; step < 240; step++)
+        {
+            turn.StepTo(Quaternion.Negate(goal));
+        }
+
+        Assert.Equal(1f, MathF.Abs(Quaternion.Dot(goal, turn.Value)), 0.0001f);
+    }
+
+    [Fact]
+    public void WhatWouldMakeAThingVanishIsRefused()
+    {
+        SmoothedPose thing = new(Start, SecondsBehind, StepsPerSecond);
+
+        Assert.Contains("Rotation", Assert.Throws<ArgumentException>(() => thing.StepTo(default)).Message, StringComparison.Ordinal);
+        Assert.Throws<ArgumentException>(() => thing.JumpTo(Start with { Scale = float.NaN }));
+        Assert.Throws<ArgumentException>(() => thing.StepTo(Start with { Position = new Vector3(float.PositiveInfinity, 0f, 0f) }));
+        Assert.Throws<ArgumentException>(() => thing.StepTo(Start, hop: float.NaN));
+        Assert.Throws<ArgumentException>(() => new SmoothedTurn(default, SecondsBehind, StepsPerSecond));
+        Assert.Throws<ArgumentOutOfRangeException>(() => thing.Wait(-1f));
+        Assert.Throws<ArgumentOutOfRangeException>(() => thing.SecondsBehind = -1f);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SmoothedPose(Start, SecondsBehind, stepsPerSecond: 0));
+        Assert.Equal(Start, thing.Value);
+    }
+
+    [Fact]
     public void MovingMakesNoGarbage()
     {
-        SmoothedPose thing = new(Start, StepsPerSecond);
+        SmoothedPose thing = new(Start, SecondsBehind, StepsPerSecond);
 
         GarbageCheck.AssertMakesNone(() =>
         {
-            thing.StepTo(Right.TurnOver(), SecondsBehind, hop: 0.2f);
+            thing.StepTo(Right.TurnOver(), hop: 0.2f);
             _ = thing.GetBetween(0.5f);
         });
     }

@@ -2,13 +2,13 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
-using Shvlchck.Games.CallASpade.Dragging;
+using Shvlchck.Dragging;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
-using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Texts;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CallASpade;
 
@@ -304,12 +304,12 @@ internal sealed class DuelDesk
     {
         return new DragInput
         {
-            Mouse = input.MousePosition,
+            MousePosition = input.MousePosition,
             HasMouseMoved = input.HasMouseMoved,
             ScreenSize = input.ScreenSize,
             IsGrabPressed = isGrabPressed,
             IsGrabReleased = input.WasReleased("grab"),
-            Steps = (input.WasPressed("next") ? 1 : 0) - (input.WasPressed("previous") ? 1 : 0),
+            StepsToNext = (input.WasPressed("next") ? 1 : 0) - (input.WasPressed("previous") ? 1 : 0),
             IsChoosePressed = input.WasPressed("choose"),
             IsBackPressed = input.WasPressed("back"),
         };
@@ -317,25 +317,25 @@ internal sealed class DuelDesk
 
     private void StepDrag(in DragInput input)
     {
-        CarryKind kindBefore = Drag.Kind;
+        DragKind kindBefore = Drag.Kind;
         DragResult<int, int> result = Drag.Step(input, dragTable);
 
-        if (input.IsGrabPressed && Drag.Kind == CarryKind.Held && Drag.Carried is int grabbed)
+        if (input.IsGrabPressed && Drag.Kind == DragKind.Held && Drag.Carried is int grabbed)
         {
             RememberWhereItWasGrabbed(grabbed, input);
         }
 
         if (result.End == DragEnd.None)
         {
-            LastEnd = Drag.Kind != CarryKind.None && kindBefore == CarryKind.None ? DragEnd.None : LastEnd;
+            LastEnd = Drag.Kind != DragKind.None && kindBefore == DragKind.None ? DragEnd.None : LastEnd;
             return;
         }
 
         LastEnd = result.End;
 
-        if (result is { End: DragEnd.Dropped, Place: int hole })
+        if (result is { End: DragEnd.Dropped, Thing: int card, Place: int hole })
         {
-            Drop(result.Thing, hole);
+            Drop(card, hole);
         }
     }
 
@@ -357,7 +357,7 @@ internal sealed class DuelDesk
     {
         CardNumbers numbers = Duel.Setup.Numbers;
         int count = numbers.ClawMost - numbers.ClawLeast + 1;
-        int? pointed = input.Mouse is Vector2 mouse ? hudLayout.FindDepth(mouse, input.ScreenSize, count) : null;
+        int? pointed = input.MousePosition is Vector2 mouse ? hudLayout.FindDepth(mouse, input.ScreenSize, count) : null;
 
         if (input.IsBackPressed || (input.IsGrabPressed && pointed is null))
         {
@@ -368,7 +368,7 @@ internal sealed class DuelDesk
 
         int digs = pointed is int index && (input.HasMouseMoved || input.IsGrabPressed)
             ? numbers.ClawLeast + index
-            : Math.Clamp(question.Digs + input.Steps, numbers.ClawLeast, numbers.ClawMost);
+            : Math.Clamp(question.Digs + input.StepsToNext, numbers.ClawLeast, numbers.ClawMost);
         Question = question with { Digs = digs };
 
         if (input.IsGrabPressed || input.IsChoosePressed)
@@ -511,7 +511,7 @@ internal sealed class DuelDesk
 
     private Pose FindCarriedPose(int card, in DragInput input)
     {
-        if (Drag.FollowsMouse && input.Mouse is Vector2 mouse)
+        if (Drag.FollowsMouse && input.MousePosition is Vector2 mouse)
         {
             return Layout.FindCarriedPose(mouse + (wayToCardCenter * input.ScreenSize.Height), input.ScreenSize)
                 ?? CarriedPose

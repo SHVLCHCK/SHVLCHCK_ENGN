@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.6.5.
+This covers versions 26.12.0.1 to 26.12.6.6.
 
 | Version | What it brought |
 |---|---|
+| 26.12.6.6 | Call a Spade is finished and can be downloaded for Windows, with an icon. Any game can now let players drag things to places with the mouse, clicks, keys or a gamepad, and let things move, turn and grow softly toward a goal that may change on the way |
 | 26.12.6.5 | Call a Spade, not yet released, has its story, sounds and music: conversations before and after the games of the evening and a closing scene, short remarks from the opponents, a song that follows the game, pages with the rules and settings, and a way to give up a game |
 | 26.12.6.2 | Call a Spade, still unfinished, has its evening: five opponents who each bring their own cards and play in their own way, a first game that teaches the rules, a neighbor who lends cards before the badger, free games afterwards, a page with the cards that are still out, and progress that saves itself |
 | 26.12.6.4 | Call a Spade has its look: pixel art cards, a wooden table with a tray of earth, and the corner of a warm room on a winter evening. The five opponents sit behind the table, hold their cards, think, and are pleased or shocked by what happens. There is still no story and no sound |

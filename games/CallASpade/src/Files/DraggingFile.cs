@@ -1,7 +1,7 @@
 // 261227_code
 // 261227_documentation
 using Shvlchck.Core;
-using Shvlchck.Games.CallASpade.Dragging;
+using Shvlchck.Dragging;
 
 namespace Shvlchck.Games.CallASpade.Files;
 

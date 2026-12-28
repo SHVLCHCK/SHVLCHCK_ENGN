@@ -2,7 +2,6 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Games.CallASpade.Files;
-using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Graphics;
 
@@ -33,8 +32,8 @@ internal sealed class HoleMovement
         this.number = number;
         this.files = files;
         depth = new SmoothedValue(secondsBehind: 0f, stepsPerSecond);
-        treasure = new SmoothedPose(default(Pose) with { Rotation = Quaternion.Identity }, stepsPerSecond);
-        leaving = new SmoothedPose(default(Pose) with { Rotation = Quaternion.Identity }, stepsPerSecond);
+        treasure = new SmoothedPose(default(Pose) with { Rotation = Quaternion.Identity }, secondsBehind: 0f, stepsPerSecond);
+        leaving = new SmoothedPose(default(Pose) with { Rotation = Quaternion.Identity }, secondsBehind: 0f, stepsPerSecond);
     }
 
     /// <summary>The hole with the numbers that are on the picture. It changes only when the card hits the ground.</summary>
@@ -91,12 +90,14 @@ internal sealed class HoleMovement
         previousDepth = depth.Value;
         depth.SecondsBehind = pace.Time(motion.HoleSeconds);
         depth.StepTo(MathF.Min(Seen.Dug + 0.5f, row.DeepestSeen) * row.DepthOfOne);
-        treasure.StepTo(desk.Layout.GetTreasurePose(number), pace.Time(motion.SecondsBehind), pace.Strength(motion.Hop));
+        treasure.SecondsBehind = pace.Time(motion.SecondsBehind);
+        treasure.StepTo(desk.Layout.GetTreasurePose(number), pace.Strength(motion.Hop));
 
         if (LeavingHole is not null)
         {
             Pose honey = FindHoney(desk);
-            leaving.StepTo(honey, pace.Time(motion.SecondsBehind), pace.Strength(motion.Hop));
+            leaving.SecondsBehind = pace.Time(motion.SecondsBehind);
+            leaving.StepTo(honey, pace.Strength(motion.Hop));
             LeavingHole = leaving.IsNear(honey, HoneyDistance) ? null : LeavingHole;
         }
     }

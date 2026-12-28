@@ -2,7 +2,7 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Games.CallASpade.Files;
-using Shvlchck.Games.CallASpade.Moving;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CallASpade.Showing;
 
@@ -47,7 +47,8 @@ internal sealed class FallingCard(MovingCard card, PlayedCard played)
             return;
         }
 
-        card.Pose.StepTo(ground with { Scale = motion.ScaleInHole }, pace.Time(motion.FallSeconds));
+        card.Pose.SecondsBehind = pace.Time(motion.FallSeconds);
+        card.Pose.StepTo(ground with { Scale = motion.ScaleInHole });
 
         if (HasHit)
         {
@@ -62,7 +63,8 @@ internal sealed class FallingCard(MovingCard card, PlayedCard played)
     {
         isOutOfHole = isOutOfHole || pace.TimeShare == 0f || card.Pose.Value.Position.Y >= OutOfHoleHeight;
         Pose above = ground with { Position = ground.Position with { Y = 2f * OutOfHoleHeight }, Scale = motion.ScaleInHole };
-        card.Pose.StepTo(isOutOfHole ? pile : above, pace.Time(motion.LeaveSeconds), isOutOfHole ? pace.Strength(motion.Hop) : 0f);
+        card.Pose.SecondsBehind = pace.Time(motion.LeaveSeconds);
+        card.Pose.StepTo(isOutOfHole ? pile : above, isOutOfHole ? pace.Strength(motion.Hop) : 0f);
         HasLanded = isOutOfHole && card.Pose.IsNear(pile, PileDistance);
     }
 }

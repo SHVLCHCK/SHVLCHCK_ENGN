@@ -2,8 +2,8 @@
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Games.CallASpade.Files;
-using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Rules;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CallASpade.Showing;
 
@@ -34,7 +34,7 @@ internal sealed class HoneyMovement(Side side, TreasureMotion motion, int stepsP
 
         for (int added = 1; pieces.Count < count; added++)
         {
-            SmoothedPose piece = new(new Pose(source, Quaternion.Identity, Scale: 1f), stepsPerSecond);
+            SmoothedPose piece = new(new Pose(source, Quaternion.Identity, Scale: 1f), secondsBehind: 0f, stepsPerSecond);
             piece.Wait(pace.Time(added * motion.HoneyPauseSeconds));
             pieces.Add(piece);
         }
@@ -46,7 +46,8 @@ internal sealed class HoneyMovement(Side side, TreasureMotion motion, int stepsP
         for (int index = 0; index < pieces.Count; index++)
         {
             Pose place = new(desk.Layout.GetHoneyPlace(side, index), Quaternion.Identity, Scale: 1f);
-            pieces[index].StepTo(place, pace.Time(motion.HoneySeconds), pace.Strength(motion.Hop));
+            pieces[index].SecondsBehind = pace.Time(motion.HoneySeconds);
+            pieces[index].StepTo(place, pace.Strength(motion.Hop));
         }
     }
 }

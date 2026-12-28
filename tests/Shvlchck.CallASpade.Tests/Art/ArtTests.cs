@@ -34,6 +34,18 @@ public sealed class ArtTests
         Assert.All(differences, difference => Assert.True(difference is null, $"{difference} {HowToDrawThem}"));
     }
 
+    /// <summary>The export command makes the icon of the program from this picture, and needs exactly this size.</summary>
+    [Fact]
+    public void TheGameHasItsIcon()
+    {
+        using GameData data = GameData.Open(typeof(CallASpadeGame).Assembly);
+        Image icon = IconArt.Draw();
+
+        Assert.Equal("art/icon.png", data.ReadGameFile().Icon);
+        Assert.Equal((1024, 1024), (icon.Width, icon.Height));
+        Assert.Equal(0f, icon.GetPixel(0, 0).Alpha);
+    }
+
     /// <summary>The engine draws a picture with clear pixels in another way, without shadows.</summary>
     [Fact]
     public void TheCardsHaveNoClearPixels()

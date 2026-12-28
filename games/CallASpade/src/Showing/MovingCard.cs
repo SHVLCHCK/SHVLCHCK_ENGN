@@ -1,6 +1,7 @@
 // 261227_code
 // 261227_documentation
-using Shvlchck.Games.CallASpade.Moving;
+
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CallASpade.Showing;
 
@@ -26,7 +27,8 @@ internal sealed class MovingCard(int? card, SmoothedPose pose)
     /// <param name="hop">How much higher it flies for each unit that it still has to go.</param>
     public void StepTo(in Pose goal, float flySeconds, float otherSeconds, float hop)
     {
-        Pose.StepTo(goal, IsFlying ? flySeconds : otherSeconds, IsFlying ? hop : 0f);
+        Pose.SecondsBehind = IsFlying ? flySeconds : otherSeconds;
+        Pose.StepTo(goal, IsFlying ? hop : 0f);
         IsFlying = IsFlying && !Pose.IsNear(goal, Arrived);
     }
 

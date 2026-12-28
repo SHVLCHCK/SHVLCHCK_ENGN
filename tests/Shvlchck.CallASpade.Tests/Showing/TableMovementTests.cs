@@ -5,11 +5,11 @@ using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.CallASpade;
 using Shvlchck.Games.CallASpade.Files;
-using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Showing;
 using Shvlchck.Tests.Shared;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.CallASpade.Tests.Showing;
 

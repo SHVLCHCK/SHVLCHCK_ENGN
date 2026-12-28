@@ -16,6 +16,7 @@ internal static class AllArt
         ("art/signs.png", SignArt.Draw),
         ("art/table.png", TableArt.Draw),
         ("art/room.png", DrawRoom),
+        ("art/icon.png", IconArt.Draw),
     ];
 
     /// <summary>The five guests of the evening, in its order.</summary>

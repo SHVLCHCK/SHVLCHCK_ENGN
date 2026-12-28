@@ -7,6 +7,7 @@ using Shvlchck.Cars;
 using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
+using Shvlchck.Dragging;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
 using Shvlchck.Menus;
@@ -46,6 +47,7 @@ public sealed class PublicApiTests
     private static readonly Assembly ChaseCamerasLibrary = typeof(ChaseCamera).Assembly;
     private static readonly Assembly ParticlesLibrary = typeof(ParticleCloud).Assembly;
     private static readonly Assembly RoadsLibrary = typeof(RoadBuilder).Assembly;
+    private static readonly Assembly DraggingLibrary = typeof(DragSettings).Assembly;
     private static readonly Assembly GridsLibrary = typeof(GridWays).Assembly;
     private static readonly Assembly TurnPlanningLibrary = typeof(TurnPlannerSettings).Assembly;
 
@@ -62,7 +64,7 @@ public sealed class PublicApiTests
         [
             CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
-            CarsLibrary, ChaseCamerasLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary,
+            CarsLibrary, ChaseCamerasLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -101,6 +103,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(ParticlesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(GridsLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TurnPlanningLibrary));
+        Assert.Equal(["Shvlchck.Core"], GetEngineReferences(DraggingLibrary));
     }
 
     private static IEnumerable<string> GetEngineReferences(Assembly library)

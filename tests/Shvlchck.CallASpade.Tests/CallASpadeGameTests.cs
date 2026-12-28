@@ -3,9 +3,9 @@
 using System.Numerics;
 using System.Text.Json;
 using Shvlchck.Core;
+using Shvlchck.Dragging;
 using Shvlchck.Engine;
 using Shvlchck.Games.CallASpade;
-using Shvlchck.Games.CallASpade.Dragging;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Games.CallASpade.Rules;

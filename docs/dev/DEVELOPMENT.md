@@ -325,6 +325,17 @@ The battles of Turned Earth show whether a change alters how the opponent plays.
 dotnet run --project games/TurnedEarth/balance -- --battles 6 --output artifacts/balance-before
 ```
 
+## Change drag and drop and the soft movements
+
+Drag and drop (`src/Shvlchck.Dragging`) is a library that only games which name it in their project carry. The soft movements (`SmoothedValue`, `SmoothedTurn` and `SmoothedPose`) are in `src/Shvlchck.Graphics`. [Drag things to places](../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide show how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Dragging.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Dragging.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests
+```
+
+`SmoothedValue` also moves the camera of a 2D level (`LevelCamera`), which Spadework and Deep Sett use. After a change to it, compare the pictures of these games and their recorded runs in `artifacts/recorded-runs` from before and after, as for the physics. The cards of Call a Spade have no recorded run. Its tests play whole games with the mouse, and single cards with clicks and keys.
+
 ## Change a shader
 
 Shaders are small programs for the graphics card. They are the `.hlsl` files in `src/Shvlchck.Graphics/Shaders/`. Parts that several of them share are in `.hlsli` files there. The engine uses the converted files in `Converted/` next to them: `.dxil` for Direct3D 12 and `.msl` for Metal. After changing a shader, convert them all again and keep the new files:

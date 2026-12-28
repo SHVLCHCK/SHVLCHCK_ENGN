@@ -4,8 +4,8 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
-using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Rules;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.CallASpade.Tests.Drawing;
 
