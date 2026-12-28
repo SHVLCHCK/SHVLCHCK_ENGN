@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Falling leaves",
+  "about": "Autumn leaves that turn while they sail down.",
+  "theme": "natureAndGround",
+  "group": "Dust and sparks",
+  "tags": ["autumn", "fall", "tree", "forest", "wind"],
+  "views": ["2d", "3d"],
+  "style": "cartoon",
+  "colors": { "red": "#c8502a", "yellow": "#e2a83c" },
+  "controls": [
+    { "name": "Amount", "about": "How many leaves fall.", "most": 4, "changes": ["leaves.perSecond"] },
+    { "name": "Wind", "about": "How far the wind takes them.", "most": 4, "changes": ["leaves.wind"] },
+    { "name": "Turning", "about": "How fast they turn.", "most": 3, "changes": ["leaves.turnDegrees"] }
+  ],
+  "parts": [
+    {
+      "id": "leaves", "kind": "particles", "picture": "leaf", "color": "red", "otherColor": "yellow",
+      "perSecond": 5, "life": [6, 9], "size": [0.28, 0.46], "opacity": "comeAndGo",
+      "spread": 7.5, "spreadUp": [2.5, 5], "sidewaysSpeed": [0.1, 0.6], "rising": [-1.1, -0.7], "wind": [0.2, 0.7], "bendDegrees": [-70, 70], "turnDegrees": [-150, 150]
+    }
+  ]
+}

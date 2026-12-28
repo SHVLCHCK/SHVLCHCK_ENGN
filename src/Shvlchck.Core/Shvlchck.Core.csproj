@@ -4,6 +4,9 @@
     <!-- The check and pack commands use the same code as games, so that they can never disagree. -->
     <InternalsVisibleTo Include="Shvlchck.Cli" />
     <InternalsVisibleTo Include="Shvlchck.Core.Tests" />
+    <!-- Effects are saved as the text that a person wrote, and their controls need the limits of each value. -->
+    <InternalsVisibleTo Include="Shvlchck.Effects" />
+    <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />
     <!-- The engine fills in what the player does, which games can only read. -->
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />

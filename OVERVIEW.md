@@ -99,7 +99,7 @@ dotnet test
 | [src/](src/) | Engine runtime, including its platform, graphics, audio, and optional libraries |
 | [tools/](tools/) | Command-line tools for working with the engine and its games |
 | [games/](games/) | Games, prototypes, and samples |
-| [editors/](editors/) | Programs for making things that games use, such as SFXEDTR for special effects |
+| [editors/](editors/) | Programs for making things that games use, such as [SFXEDTR](editors/SFXEDTR/docs/manual.md) with its library of special effects |
 | [tests/](tests/) | Engine, CLI, and game tests |
 | [schemas/](schemas/) | Shared JSON schemas |
 | [docs/](docs/) | Manuals, engine design, and release documentation |

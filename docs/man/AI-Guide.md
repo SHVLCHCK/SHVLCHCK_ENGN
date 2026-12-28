@@ -605,6 +605,98 @@ maker.Cloud.Draw(frame, white!, frame.Blend, layer: 1);
 - **Let players turn shaking off,** as `IsCalm` does here.
 - To sort particles with people and trees, do not call `Draw` of the cloud. Take each one with `CreateSprite`, as `games/TurnedEarth/src/Drawing/BattlePicture.cs` does.
 
+### Play an effect from the library
+
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as hits, lamps and moods. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects
+dotnet run --project tools/Shvlchck.Cli -- effects heavy-hit games/StarCatch
+```
+
+A game in the engine's repository needs two lines in its `.csproj` file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj -->
+```xml
+<ProjectReference Include="../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
+```
+
+<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
+```
+
+In `games/StarCatch/src`, both begin with `../../../src/`. The parts below are from a game in which each click makes a heavy hit. Load the effect once:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
+```csharp
+effects = new EffectPlayer(devices.Graphics, ParticleView.Flat);
+heavyHit = Effect.Read(data, "effects/heavy-hit.json");
+effects.Prepare(heavyHit);
+sounds["sounds/heavy-hit.wav"] = Sound.Load(data, "sounds/heavy-hit.wav");
+```
+
+Start it at a place, and step everything in `Update`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
+```csharp
+if (input.WasPressed("hit") && input.MousePosition is Vector2 mouse
+    && camera.ScreenToWorld(mouse, input.ScreenSize) is Vector3 place)
+{
+    effects!.Start(heavyHit!, place);
+}
+
+effects!.IsCalm = IsCalm;
+effects.Step(time.StepSeconds);
+shake.Step(time.StepSeconds);
+flash.Step(time.StepSeconds);
+DoWhatEffectsWishFor();
+```
+
+An effect never changes the game. It says what it would like, and the game does it or not:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
+```csharp
+foreach (EffectWish wish in effects!.Wishes)
+{
+    switch (wish.Kind)
+    {
+        case EffectWishKind.Shake:
+            shake.Begin(wish.Strength, wish.Seconds);
+            break;
+
+        case EffectWishKind.Flash:
+            flash.Begin(wish);
+            break;
+
+        case EffectWishKind.Sound:
+            mixer!.PlayEffect(sounds[wish.File!], wish.Volume, pan: 0f, wish.Pitch);
+            break;
+    }
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
+```csharp
+world.Flash = flash.GetColor(frame.Blend);
+frame.UseEffects(world);
+frame.ShakeView(shake.GetOffset(frame.Blend));
+effects!.Draw(frame, frame.Blend, layer: 1);
+```
+
+- **`Start` gives back the playing effect.** `MoveTo` lets it follow something, `PointAlong` turns what flies forward, and `Adjust` makes it larger, faster or stronger. `End` lets it finish softly, which an effect without an end needs, such as a torch. `Stop` takes it away at once.
+- **The same number for chance looks the same.** Give it to `Start` as `chance`. Without it, each start looks a little different. Never let a rule of the game depend on an effect.
+- **The art style** is the one in the file. For another one, give `Effect.Read` a style: `ArtStyle.Realistic`, `ArtStyle.Cartoon` or `ArtStyle.PixelArt`.
+- **There is a limit:** 1,000 particles and 32 effects at once, unless you give the player other numbers. What is too much is left out.
+- **Lamps shine only in 2D and only after `UseEffects`.** Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A sky with haze and sun is read with `EffectSky.Read` and used with `Use(frame)`.
+- **Connect `IsCalm` to a setting** that players can find.
+- **To change an effect,** use SFXEDTR, or change the numbers in your copy. `check` finds mistakes. The library never changes your copy.
+- **Is the effect not there?** Then it belongs into the library too, as [the rules for a new game](../../.github/agents/SHVLCHCK-NewGame.agent.md#special-effects) say.
+
+### A picture that the game draws itself
+
+`DrawnPicture` is a texture that is filled like the window: with a camera, sprites, 3D shapes and light of its own. Use it for a small map, a mirror or a preview. Make it in `Load`, call its `Draw` with a method that fills it, and give its `Texture` to a `SpriteSheet`. It keeps what was drawn last. Every pixel is solid. `editors/SFXEDTR/src/Library/CardPictures.cs` draws the cards of the library in this way.
+
 ### Smooth edges
 
 The slanted edges of 3D shapes have small steps. Add `"smoothEdges": true` to `data/game.json` to smooth them, in the window and in screenshots. The graphics card then works harder. Without the value it is off, which suits 2D games.

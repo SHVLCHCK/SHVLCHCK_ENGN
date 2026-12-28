@@ -6,7 +6,7 @@ Programs for making things that games use. They are built with the SHVLCHCK engi
 
 | Editor&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it is | | |
 |---|---|---|---|
-| <a href="SFXEDTR/README.md"><img src="SFXEDTR/img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="192"></a> | An editor for special effects. It is at its very beginning: the screens are still empty, apart from a page for trying every button, slider and field | [Manual](SFXEDTR/docs/manual.md) | [Source](SFXEDTR/src) |
+| <a href="SFXEDTR/README.md"><img src="SFXEDTR/img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="192"></a> | An editor for special effects with a library of hits, lamps, moods, sparks and skies. Change one while it plays, save it, and copy it into a game. Fire, smoke and explosions are still to come | [Manual](SFXEDTR/docs/manual.md) | [Source](SFXEDTR/src) |
 
 ## How the folders work
 

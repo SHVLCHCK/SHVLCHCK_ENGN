@@ -293,6 +293,16 @@ The recorded run of Spadework shows whether a change alters how boxes move. Keep
 dotnet test --project tests/Shvlchck.Particles.Tests
 ```
 
+## Change the special effects
+
+`src/Shvlchck.Effects` plays the effects of SFXEDTR, and the command line tool compiles its folder `Files` too. [Their rules](../../.github/agents/SHVLCHCK-Effects.agent.md) say what a change must keep. After changing the C# types of the file, the tests say how to copy the new schemas. These tests cover all of it:
+
+```sh
+dotnet test --project tests/Shvlchck.Effects.Tests
+dotnet test --project tests/Shvlchck.SFXEDTR.Tests
+dotnet test --project tests/Shvlchck.Cli.Tests
+```
+
 ## Change the parts for games seen from above
 
 Walking and finding a way (`src/Shvlchck.TopDown`), going between areas (`src/Shvlchck.Travel`), saved games (`src/Shvlchck.SavedGames`) and conversations (`src/Shvlchck.Conversations`) are four libraries that do not know each other. Only games that name them in their project carry them. [Games seen from above](../man/AI-Guide.md#games-seen-from-above) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) say what a change must keep. Their own tests need no game:

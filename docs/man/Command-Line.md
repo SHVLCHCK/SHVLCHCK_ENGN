@@ -22,6 +22,7 @@ SHVLCHCK comes with one tool that you type commands into. It sets up the reposit
 | [export](#export) |
 | [sounds](#sounds) |
 | [song](#song) |
+| [effects](#effects) |
 | [shaders](#shaders) |
 | [help](#help) |
 | [Options of a game](#options-of-a-game) |
@@ -62,6 +63,7 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | [`export <program>`](#export) | Makes the zip that you give to players |
 | [`sounds <program>`](#sounds) | Makes simple sounds from descriptions |
 | [`song <file> <wav>`](#song) | Turns a song into a WAV file |
+| [`effects <effect> <program>`](#effects) | Lists the special effects of the library, or copies one into a game |
 | [`shaders`](#shaders) | Converts the engine's shaders |
 | [`help`](#help) | Lists the commands |
 
@@ -100,6 +102,8 @@ Reads all of a game's data without starting the game, and lists every problem at
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- check games/Breakout
 ```
+
+In a game with [effects](#effects), it also finds what would never play right: a part that waits for itself, a color or curve that does not exist, a control that changes nothing, and more than three flashes in one second.
 
 In a game with [voices](AI-Guide.md#speak-with-a-voice), it also reads `voices.json` and looks at every text that a voice says. A name of a voice that does not exist is a problem. A line that starts with `Warning` is not: it lists words that no pronunciation is known for, and digits, which a voice leaves out. The game works anyway, and the command still ends with success.
 
@@ -182,6 +186,24 @@ This saves `artifacts/songs/test1.wav`. To choose the file, give its path after 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- song games/Jukebox/src/data/songs/test1.song artifacts/songs/castle.wav
 ```
+
+## effects
+
+Lists the special effects in the library of [SFXEDTR](../../editors/SFXEDTR/docs/manual.md), each with a sentence that says what it is, and whether it works in 2D or 3D:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects
+```
+
+To copy one into a game, give its name from the list and the game's folder:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects heavy-hit games/StarCatch
+```
+
+This writes `data/effects/heavy-hit.json` and the sounds that the effect uses. The game keeps its copy, also when the library changes later. When the game has another file with one of these names, nothing is copied, and the command says which file it is. Put `--replace` at the end to replace it, which cannot be undone.
+
+[Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows how the game plays it.
 
 ## shaders
 

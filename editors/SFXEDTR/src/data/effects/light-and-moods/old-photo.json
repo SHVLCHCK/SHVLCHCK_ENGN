@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Old photo",
+  "about": "Brown and faded, like a picture from an old box.",
+  "theme": "lightAndMoods",
+  "group": "Moods",
+  "tags": ["sepia", "memory", "flashback", "past"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#fff2dc", "tint": "#ffe2b4" },
+  "controls": [
+    { "name": "Colorfulness", "about": "From gray to strong colors.", "changes": ["mood.colorfulness"] },
+    { "name": "Contrast", "about": "How far bright and dark are apart.", "changes": ["mood.contrast"] },
+    { "name": "Dark corners", "about": "How dark the corners of the picture are.", "changes": ["mood.darkCorners"] }
+  ],
+  "mood": { "light": "light", "tint": "tint", "colorfulness": 0.22, "contrast": 0.9, "darkCorners": 0.45 }
+}

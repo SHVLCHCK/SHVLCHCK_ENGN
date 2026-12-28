@@ -1,6 +1,7 @@
 // 261228_code
 // 261228_documentation
 using Shvlchck.Core;
+using Shvlchck.Effects;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
 using Shvlchck.Panels;
@@ -10,32 +11,37 @@ namespace Shvlchck.Editors.SFXEDTR;
 /// <summary>The pages of the editor, in the order of their tabs.</summary>
 internal enum EditorPage
 {
-    Effects,
+    Library,
+    Effect,
     Controls,
 }
 
-/// <summary>An editor for special effects. Its screens are still empty, apart from a page for trying out every control.</summary>
+/// <summary>An editor for special effects: a library with cards, a page for changing one effect, and one for trying out every control.</summary>
 internal sealed class EffectsEditor : Game
 {
-    private static readonly string[] PageNames = ["Effects", "Try the controls"];
+    private static readonly string[] PageNames = ["Library", "Effect", "Try the controls"];
 
     private readonly GameData data;
     private readonly EditorFile file;
     private readonly PanelStyle style;
-    private readonly EffectsPage effectsPage;
+    private readonly BackdropsFile backdropsFile;
+    private readonly int stepsPerSecond;
     private readonly ControlsPage controlsPage;
     private readonly string[] zoomNames;
     private Loaded? loaded;
     private int page;
     private int zoom;
     private bool isAskingToClose;
+    private string closingText = "";
 
     public EffectsEditor(GameStart start)
     {
         data = start.Data;
         file = data.Read(EditorFile.FileName, EditorFile.Format);
         style = data.Read(PanelStyle.FileName, PanelStyle.Format);
-        effectsPage = new EffectsPage(file);
+        backdropsFile = data.Read(BackdropsFile.FileName, BackdropsFile.Format);
+        stepsPerSecond = data.ReadGameFile().StepsPerSecond;
+        Library = new EffectLibrary(start);
         controlsPage = new ControlsPage();
         zoomNames = [.. file.Zooms.Select(percent => $"{percent} %")];
         zoom = Math.Max(0, file.Zooms.ToList().IndexOf(100));
@@ -43,56 +49,145 @@ internal sealed class EffectsEditor : Game
 
     public EditorPage Page => (EditorPage)page;
 
+    public EffectLibrary Library { get; }
+
+    public LibraryPage LibraryPage => GetLoaded().LibraryPage;
+
+    public EffectPage EffectPage => GetLoaded().EffectPage;
+
     public ControlsPage ControlsPage => controlsPage;
 
     public ToolScreen Screen => GetLoaded().Screen;
 
+    /// <summary>Opens an effect, as a click on its card does.</summary>
+    public void Open(ShelfEffect effect)
+    {
+        GetLoaded().EffectPage.Open(effect);
+        page = (int)EditorPage.Effect;
+    }
+
     protected override void Load(GameDevices devices)
     {
-        loaded = new Loaded(devices.Window, new ToolScreen(style, data, devices.Graphics));
+        GraphicsDevice graphics = devices.Graphics;
+        Backdrops backdrops = new(backdropsFile, data, graphics, stepsPerSecond);
+        CardPictures pictures = new(graphics, backdrops, file);
+        loaded = new Loaded(
+            devices.Window,
+            new ToolScreen(style, data, graphics),
+            backdrops,
+            pictures,
+            new LibraryPage(Library, pictures, file),
+            new EffectPage(Library, file, new EffectStage(backdrops, graphics), devices));
     }
 
     protected override void Update(StepTime time, InputState input)
     {
-        (GameWindow window, ToolScreen screen) = GetLoaded();
+        Loaded parts = GetLoaded();
+        ToolScreen screen = parts.Screen;
+
+        if (input.WasPressed("reload"))
+        {
+            Reload(parts);
+        }
+
         screen.Zoom = file.Zooms[zoom] / 100f;
         screen.Begin(time, input);
-        ShowTopBar(window, screen);
-
-        if (Page == EditorPage.Effects)
-        {
-            effectsPage.Show(screen);
-        }
-        else
-        {
-            controlsPage.Show(screen, window, input);
-        }
-
-        AskBeforeClosing(window, screen, input);
+        ShowTopBar(parts.Window, screen);
+        ShowPage(parts, input);
+        AskBeforeClosing(parts, input);
         screen.End();
+        StepEffects(parts);
 
-        window.Typing = screen.Typing;
-        window.AsksBeforeClosing = controlsPage.History.HasUnsavedChanges;
+        parts.Window.Typing = screen.Typing;
+        parts.Window.AsksBeforeClosing = parts.EffectPage.HasUnsavedChanges || controlsPage.History.HasUnsavedChanges;
 
         if (screen.CopiedText is string copied)
         {
-            window.CopyText(copied);
+            parts.Window.CopyText(copied);
         }
     }
 
     protected override void Draw(Frame frame)
     {
+        Loaded parts = GetLoaded();
+
+        // These draw their own pictures, which the controls then show.
+        if (Page == EditorPage.Library)
+        {
+            parts.Pictures.Draw(frame.Blend);
+        }
+        else if (Page == EditorPage.Effect)
+        {
+            parts.EffectPage.Draw(frame.Blend);
+        }
+
         frame.Clear(file.ViewColor);
-        GetLoaded().Screen.Draw(frame);
+        parts.Screen.Draw(frame);
     }
 
     protected override void ReportState(GameState state)
     {
+        Loaded parts = GetLoaded();
         state.Add("page", Page);
         state.Add("zoom", file.Zooms[zoom]);
         state.Add("isAskingToClose", isAskingToClose);
+        parts.LibraryPage.ReportState(state.AddGroup("library"));
+        parts.EffectPage.ReportState(state.AddGroup("effect"));
         controlsPage.ReportState(state.AddGroup("tryOut"));
-        GetLoaded().Screen.ReportState(state.AddGroup("controls"));
+        parts.Screen.ReportState(state.AddGroup("controls"));
+    }
+
+    private void Reload(Loaded parts)
+    {
+        Library.Reload();
+        parts.EffectPage.TakeOverFiles();
+        parts.LibraryPage.Refresh();
+    }
+
+    private void ShowPage(Loaded parts, InputState input)
+    {
+        switch (Page)
+        {
+            case EditorPage.Library:
+                if (parts.LibraryPage.Show(parts.Screen) is ShelfEffect opened)
+                {
+                    Open(opened);
+                }
+
+                break;
+
+            case EditorPage.Effect:
+                parts.EffectPage.Show(parts.Screen, parts.Window, input);
+                break;
+
+            default:
+                controlsPage.Show(parts.Screen, parts.Window, input);
+                break;
+        }
+
+        if (parts.EffectPage.WasSaved)
+        {
+            parts.EffectPage.WasSaved = false;
+            parts.EffectPage.TakeOverFiles();
+        }
+
+        // What is a favorite or saved can have changed on the page of an effect.
+        if (Page != EditorPage.Library)
+        {
+            parts.LibraryPage.Refresh();
+        }
+    }
+
+    private void StepEffects(Loaded parts)
+    {
+        parts.Backdrops.Step();
+        parts.Pictures.IsCalm = Library.Memory.IsCalm;
+        parts.Pictures.Step(Page == EditorPage.Library ? parts.LibraryPage.Hovered : null);
+
+        if (Page == EditorPage.Effect)
+        {
+            parts.EffectPage.Step();
+        }
     }
 
     private void ShowTopBar(GameWindow window, ToolScreen screen)
@@ -121,25 +216,27 @@ internal sealed class EffectsEditor : Game
         screen.EndArea();
     }
 
-    private void AskBeforeClosing(GameWindow window, ToolScreen screen, InputState input)
+    private void AskBeforeClosing(Loaded parts, InputState input)
     {
-        isAskingToClose |= input.WasCloseRequested;
+        if (input.WasCloseRequested && !isAskingToClose)
+        {
+            isAskingToClose = true;
+            closingText = parts.EffectPage.HasUnsavedChanges
+                ? $"These effects have changes that are not saved: {string.Join(", ", parts.EffectPage.UnsavedNames)}. They would be lost."
+                : "You changed something on the page for trying the controls. Nothing there is worth keeping.";
+        }
 
         if (!isAskingToClose)
         {
             return;
         }
 
-        int? answer = screen.Question(
-            "close",
-            "Close without saving?",
-            "You changed something on the page for trying the controls. Nothing there is worth keeping, but this is how the editor will ask.",
-            ["Close", "Go on"]);
+        int? answer = parts.Screen.Question("close", "Close without saving?", closingText, ["Close", "Go on"]);
         isAskingToClose = answer is null;
 
         if (answer == 0)
         {
-            window.Close();
+            parts.Window.Close();
         }
     }
 
@@ -148,5 +245,6 @@ internal sealed class EffectsEditor : Game
         return loaded ?? throw new InvalidOperationException("The editor has not been loaded yet.");
     }
 
-    private sealed record Loaded(GameWindow Window, ToolScreen Screen);
+    private sealed record Loaded(
+        GameWindow Window, ToolScreen Screen, Backdrops Backdrops, CardPictures Pictures, LibraryPage LibraryPage, EffectPage EffectPage);
 }

@@ -1,0 +1,50 @@
+// 261228_code
+// 261228_documentation
+using System.Text;
+
+namespace Shvlchck.Effects.Tests;
+
+/// <summary>Makes small effect files for tests.</summary>
+internal static class EffectSamples
+{
+    public const string Sparks =
+        """{ "id": "sparks", "kind": "particles", "picture": "disk", "color": "hot", "count": 10, "life": 1, "size": 0.2 }""";
+
+    public const string Smoke =
+        """{ "id": "smoke", "kind": "particles", "picture": "glow", "color": "hot", "perSecond": 20, "life": 0.5, "size": 0.2 }""";
+
+    public static string Write(string parts, string more = "")
+    {
+        return $$"""
+            {
+              "formatVersion": 1,
+              "name": "Test",
+              "about": "For tests.",
+              "theme": "hits",
+              "group": "Tests",
+              "tags": [],
+              "views": ["2d", "3d"],
+              "style": "realistic",
+              "colors": { "hot": "#ffaa00" },
+              {{more}}
+              "parts": [
+                {{parts}}
+              ]
+            }
+            """;
+    }
+
+    public static Effect Read(string parts, string more = "", ArtStyle? style = null)
+    {
+        ArtStyle usedStyle = style ?? ArtStyle.Realistic;
+        byte[] contents = Encoding.UTF8.GetBytes(Write(parts, more));
+        Assert.Empty(EffectChecker.Check(contents, "test.json", otherFiles: null));
+        return new Effect(EffectReader.Read(contents, "test.json", usedStyle.Name), usedStyle);
+    }
+
+    /// <summary>Gives the only mistake in a file.</summary>
+    public static string FindMistake(string json)
+    {
+        return Assert.Single(EffectChecker.Check(Encoding.UTF8.GetBytes(json), "test.json", otherFiles: null)).Message;
+    }
+}

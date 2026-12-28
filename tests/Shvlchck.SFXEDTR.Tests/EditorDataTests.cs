@@ -9,8 +9,10 @@ public sealed class EditorDataTests
 {
     /// <summary>When the record in EditorFile.cs changes, this fails and says how to save its schema again.</summary>
     [Fact]
-    public void TheSavedSchemaIsCurrent()
+    public void TheSavedSchemasAreCurrent()
     {
-        SavedSchema.AssertAreCurrent((EditorFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/editor.schema.json"));
+        SavedSchema.AssertAreCurrent(
+            (BackdropsFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/backdrops.schema.json"),
+            (EditorFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/editor.schema.json"));
     }
 }

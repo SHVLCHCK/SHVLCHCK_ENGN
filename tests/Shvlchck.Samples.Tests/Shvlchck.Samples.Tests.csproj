@@ -22,6 +22,7 @@
     <ProjectReference Include="../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />

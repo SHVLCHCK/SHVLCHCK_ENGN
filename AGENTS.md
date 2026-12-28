@@ -96,6 +96,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Voices: how they are made from the file of the voice editor, word times and mouths, feelings, and their public API | [SHVLCHCK-Voices.agent.md](.github/agents/SHVLCHCK-Voices.agent.md) |
 | Stories in scenes and large people: the scene format, the reader, the stage, saving a way, trying every way, faces and movement, and their public API | [SHVLCHCK-Scenes.agent.md](.github/agents/SHVLCHCK-Scenes.agent.md) |
 | Buttons, sliders, text fields and undo for editors and tools: how they are described, drawn and used with the keyboard, typing, letters from font files, and their public API | [SHVLCHCK-Panels.agent.md](.github/agents/SHVLCHCK-Panels.agent.md) |
+| Special effects: the file of an effect, the library that plays it, its checks, the recipes, and the pages of SFXEDTR | [SHVLCHCK-Effects.agent.md](.github/agents/SHVLCHCK-Effects.agent.md) |
 | Data outside the engine: JSON files, game data folders, schemas, validation, saves and player settings | [SHVLCHCK-GameData.agent.md](.github/agents/SHVLCHCK-GameData.agent.md) |
 | Prototype games: choosing, scoping and building them, and moving proven features into the engine | [SHVLCHCK-Prototypes.agent.md](.github/agents/SHVLCHCK-Prototypes.agent.md) |
 | Refactoring rounds between games, one chunk of the repository at a time: the chunks, the rules and the prompts, for every model | [SHVLCHCK-Refactoring.agent.md](.github/agents/SHVLCHCK-Refactoring.agent.md) |

@@ -6,6 +6,7 @@ using Shvlchck.Audio;
 using Shvlchck.Cli.Export;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
+using Shvlchck.Effects;
 using Shvlchck.Graphics;
 using Shvlchck.Graphics.Fonts;
 using Shvlchck.Music;
@@ -146,7 +147,9 @@ internal sealed class DataFolderChecker
 
         if (shape is not null && otherProblems.Count == 0)
         {
-            otherProblems = voices.AddFile(contents, displayName, shape);
+            otherProblems = shape.Name == EffectFile.Format.Shape.Name
+                ? EffectChecker.CheckMeaning(contents, displayName)
+                : voices.AddFile(contents, displayName, shape);
         }
 
         return schemaProblems.Concat(otherProblems);

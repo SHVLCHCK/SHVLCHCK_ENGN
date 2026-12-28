@@ -31,6 +31,7 @@ Errors from the engine start with a code. Find the code here to see what to do. 
 | `SHV3004` | A pack is damaged, or was made for another version of the engine | Players should download the game again. If you made the pack, export the game again |
 | `SHV3005` | The data folder or the pack does not exist | Put a `data` folder with a `game.json` next to the game's project, then build again |
 | `SHV3006` | A player's settings or save could not be read or written | The message names the file and the reason. A damaged file is never deleted. When a new one is written, the old one is kept with `.unreadable` after its name |
+| `SHV3007` | An effect could not be saved, or not be copied into a game | The message names the file and the reason. The old file is still as it was. Close other programs that use it, and check that writing is allowed there |
 | `SHV4001` | The game's code asked for an action that its `data/input.json` does not have | The message lists the actions that exist. Add the action to the file, or correct its name in the code |
 | `SHV4002` | A recording of a game could not be read, written or played | The message names the file and the reason. A recording works only with the simulation speed it was made at |
 | `SHV4003` | A script with written input has a mistake | The message names the line and what is allowed there. [The guide for AI models](man/AI-Guide.md#play-without-a-window) shows every instruction |

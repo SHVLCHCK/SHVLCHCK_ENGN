@@ -1,6 +1,7 @@
 // 261228_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
+using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
@@ -22,6 +23,7 @@ internal sealed class CommandLine(
     ShadersCommand shaders,
     SoundsCommand sounds,
     SongCommand song,
+    EffectsCommand effects,
     TextWriter output,
     TextWriter errors)
 {
@@ -59,6 +61,10 @@ internal sealed class CommandLine(
                              files in src/data/sounds. Run it again after changing a description.
           song <file> <wav>  Play a project file of the Soundtrack Editor into a WAV file, to listen to it: the intro, and
                              then the loop twice. Without <wav>, it is saved in artifacts/songs.
+          effects            List the special effects of the library in SFXEDTR, each with a sentence that says what it is.
+          effects <effect> <program>
+                             Copy an effect with its sounds into the data/effects folder of a game. It never replaces
+                             another file, unless --replace is at the end.
           shaders            Convert the shaders in src/Shvlchck.Graphics/Shaders after changing one. Only on Windows.
           help               Show this text.
         """;
@@ -97,6 +103,15 @@ internal sealed class CommandLine(
             case ["song", string songPath, string wavPath]:
                 return song.Run(AppContext.BaseDirectory, songPath, wavPath);
 
+            case ["effects"]:
+                return effects.List(AppContext.BaseDirectory);
+
+            case ["effects", string effectName, string programPath]:
+                return effects.Copy(AppContext.BaseDirectory, effectName, programPath, canReplace: false);
+
+            case ["effects", string effectName, string programPath, EffectsCommand.ReplaceOption]:
+                return effects.Copy(AppContext.BaseDirectory, effectName, programPath, canReplace: true);
+
             case ["shaders"]:
                 return await shaders.RunAsync(AppContext.BaseDirectory);
 
@@ -125,6 +140,7 @@ internal sealed class CommandLine(
             ["export", ..] => "The export command takes one argument, the program's folder.",
             ["sounds", ..] => "The sounds command takes one argument, the program's folder.",
             ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
+            ["effects", ..] => "The effects command takes nothing, or the name of an effect and the game's folder.",
             ["shaders", ..] => "The shaders command takes no arguments.",
             _ => $"'{arguments[0]}' is not a command.",
         };

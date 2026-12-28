@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Magic stone",
+  "about": "A cool light that breathes slowly, with little stars that rise from it.",
+  "theme": "lightAndMoods",
+  "group": "Lamps and glow",
+  "tags": ["crystal", "gem", "spell", "blue", "treasure"],
+  "views": ["2d"],
+  "style": "pixelArt",
+  "colors": { "light": "#5fd8ff", "stars": "#c8f6ff", "deep": "#4a6cff" },
+  "controls": [
+    { "name": "Stars", "about": "How many stars rise.", "most": 4, "changes": ["stars.perSecond"] },
+    { "name": "Breathing", "about": "How much the light comes and goes.", "changes": ["light.flicker"] }
+  ],
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": 0.9, "reach": 3.5, "heightForWidth": 0.8, "spot": 0.9, "halo": 1, "flicker": 0.4, "changesPerSecond": 0.8 },
+    {
+      "id": "stars", "kind": "particles", "picture": "star", "color": "stars", "endColor": "deep",
+      "perSecond": 6, "life": [1.2, 2.4], "size": ["pop", 0.18, 0.36],
+      "spread": 0.7, "spreadUp": [-0.3, 0.3], "rising": [0.4, 0.9], "shine": 1, "halo": 0.7
+    }
+  ]
+}

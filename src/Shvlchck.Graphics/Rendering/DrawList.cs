@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -53,6 +53,28 @@ internal sealed class DrawList
     public void Add(in LampInstance lamp)
     {
         lamps.Add(lamp);
+    }
+
+    /// <summary>Whether something in the list shows a texture.</summary>
+    public bool Uses(Texture texture)
+    {
+        foreach (Texture used in SpriteTextures)
+        {
+            if (used == texture)
+            {
+                return true;
+            }
+        }
+
+        foreach (ref readonly MeshInstance mesh in Meshes)
+        {
+            if (mesh.Texture == texture)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void Clear()

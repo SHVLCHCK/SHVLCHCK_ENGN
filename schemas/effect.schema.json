@@ -1,0 +1,1249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "effect",
+  "description": "An effect that a game can play, or a mood or sky that it can use. SFXEDTR changes it.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "name": {
+      "description": "The name that people read, such as Heavy hit.",
+      "type": "string",
+      "pattern": "\\S",
+      "patternErrorMessage": "a name that is not empty"
+    },
+    "about": {
+      "description": "What it is, in one sentence.",
+      "type": "string",
+      "pattern": "\\S",
+      "patternErrorMessage": "a sentence that is not empty"
+    },
+    "theme": {
+      "description": "Where it is in the library.",
+      "enum": [
+        "fireAndBlasts",
+        "hits",
+        "magicAndEnergy",
+        "breakingAndChanging",
+        "rewardsAndSigns",
+        "screenAndSceneChanges",
+        "lightAndMoods",
+        "water",
+        "weatherAndSky",
+        "natureAndGround",
+        "sounds"
+      ]
+    },
+    "group": {
+      "description": "The card in the library. Effects with the same group are versions of each other.",
+      "type": "string",
+      "pattern": "\\S",
+      "patternErrorMessage": "a name that is not empty"
+    },
+    "tags": {
+      "description": "Everyday words that somebody could search for, such as boom.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "views": {
+      "description": "Where it works: in flat games (2d), in games with depth (3d), or in both.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "2d",
+          "3d"
+        ]
+      }
+    },
+    "style": {
+      "description": "The art style that it was made for.",
+      "enum": [
+        "realistic",
+        "cartoon",
+        "pixelArt"
+      ]
+    },
+    "colors": {
+      "description": "The colors by name. The rest of the file uses the names, so a change here is seen everywhere.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+        "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+        "format": "color-hex"
+      }
+    },
+    "size": {
+      "description": "How large all of it is. 1 is as written below, which is also what counts without this value.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "speed": {
+      "description": "How fast all of it runs. 1 is as written below.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "strength": {
+      "description": "How strong all of it is: how many things fly, how bright lamps are and how much the view shakes. 0 is none, and 1 is as written below.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "controls": {
+      "description": "Up to four controls of its own, for what somebody would most like to change.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name beside the control, such as Smoke.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "a name that is not empty"
+          },
+          "about": {
+            "description": "What it does, in one sentence.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "a sentence that is not empty"
+          },
+          "value": {
+            "description": "Where the control is now. 0 is none, 1 is as written, which also counts without this value, and 2 is twice as much.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "most": {
+            "description": "Where the control ends. Without it, this is 2.",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "changes": {
+            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For a mood or a sky, it is mood.contrast or sky.haze.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "about",
+          "changes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "curves": {
+      "description": "Curves of its own by name. The usual ones, such as fade and swell, are always there.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "at": {
+              "description": "When it is: 0 is the beginning, and 1 the end.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "value": {
+              "description": "By how much the number is multiplied then.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "required": [
+            "at",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "styles": {
+      "description": "Values that are different in another art style. First the name of the style, then the place of each value, such as smoke.size.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string"
+                }
+              ],
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "minItems": 2,
+              "maxItems": 3
+            }
+          ]
+        }
+      }
+    },
+    "parts": {
+      "description": "What it is made of, for an effect that plays at a place. A file has either parts, or a mood, or a sky.",
+      "type": "array",
+      "items": {
+        "x-kind": "kind",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "description": "The kind. It decides which other values there are.",
+                "enum": [
+                  "particles"
+                ]
+              },
+              "picture": {
+                "description": "What each one looks like. The art style decides about its edges.",
+                "enum": [
+                  "glow",
+                  "disk",
+                  "square",
+                  "star",
+                  "leaf"
+                ]
+              },
+              "color": {
+                "description": "The name of the color.",
+                "type": "string"
+              },
+              "otherColor": {
+                "description": "The name of a second color, which about half of them have.",
+                "type": "string"
+              },
+              "endColor": {
+                "description": "The name of the color to which they change until they are gone.",
+                "type": "string"
+              },
+              "count": {
+                "description": "How many there are. They begin all at once, or one after the other when there is 'seconds'. A part has either this or 'perSecond'.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "perSecond": {
+                "description": "How many begin in each second. A curve goes on for 'seconds'.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 2000
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  }
+                ]
+              },
+              "seconds": {
+                "description": "For how long new ones begin, in seconds. Without it, 'perSecond' goes on until the game ends the effect.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 600
+              },
+              "life": {
+                "description": "How long each one is there, in seconds.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 60
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0.05,
+                      "maximum": 60
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "size": {
+                "description": "How wide and high each one is.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  }
+                ]
+              },
+              "opacity": {
+                "description": "How solid each one is. 0 cannot be seen, and 1 is solid, which also counts without this value.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  }
+                ]
+              },
+              "spread": {
+                "description": "How far from the place they begin, to every side along the ground.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "spreadUp": {
+                "description": "How far above the place they begin. A range such as [-2, 2] fills the air around it.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "sidewaysSpeed": {
+                "description": "How fast they fly apart, to every side along the ground, in units each second.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "upwardSpeed": {
+                "description": "How fast they fly up at first, in units each second. Below 0 they fly down.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "forwardSpeed": {
+                "description": "How fast they fly in the direction that the game gives the effect, in units each second.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "gravity": {
+                "description": "How strongly they are pulled down: how much faster they fall each second.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "rising": {
+                "description": "How fast they rise all the time, such as warm smoke, in units each second. Below 0 they sink.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "wind": {
+                "description": "How fast the wind takes them to the right all the time, in units each second. Below 0 it is to the left.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -1000,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -1000,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "slowing": {
+                "description": "Which part of their speed they lose each second, such as 2 for smoke.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "bendDegrees": {
+                "description": "How far their way along the ground bends each second, in degrees, such as [-90, 90] for fireflies.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -3600,
+                    "maximum": 3600
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -3600,
+                      "maximum": 3600
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "turnDegrees": {
+                "description": "How far they turn each second, in degrees, such as [-180, 180]. Without it they stand straight.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": -3600,
+                    "maximum": 3600
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -3600,
+                      "maximum": 3600
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "groundBelow": {
+                "description": "How far below the place of the effect the ground is. They land there and stay. Without it they fall on.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "movesAlong": {
+                "description": "Whether they move along when the game moves the effect. Without it, they stay behind where they began.",
+                "type": "boolean"
+              },
+              "shine": {
+                "description": "How much of their brightness they keep in the dark. 1 is as bright as by day. Without it they are as dark as the world.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "halo": {
+                "description": "How strong the soft light around each one is, in a game with effects of light.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "id": {
+                "description": "The name by which controls and other parts find it. No other part has the same.",
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9-]*$",
+                "patternErrorMessage": "a name that begins with a lowercase letter and has only letters, digits and hyphens, such as smoke"
+              },
+              "start": {
+                "description": "When it starts, in seconds from the beginning of the effect, or from the moment that 'startWith' or 'startAfter' names. Without it, it starts then at once.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 600
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "startWith": {
+                "description": "The id of another part. 'start' then counts from the beginning of that part.",
+                "type": "string"
+              },
+              "startAfter": {
+                "description": "The id of another part. 'start' then counts from the end of that part, when nothing of it is left. A part without an end ends when the game ends the effect.",
+                "type": "string"
+              },
+              "right": {
+                "description": "How far to the right of the place of the effect it is. Below 0 it is to the left.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "up": {
+                "description": "How far above the place of the effect it is. Below 0 it is below.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "kind",
+              "picture",
+              "color",
+              "life",
+              "size",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "description": "The kind. It decides which other values there are.",
+                "enum": [
+                  "lamp"
+                ]
+              },
+              "color": {
+                "description": "The name of the color.",
+                "type": "string"
+              },
+              "strength": {
+                "description": "How much light there is in the middle. 1 is full light. A curve goes on for 'seconds'.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  }
+                ]
+              },
+              "reach": {
+                "description": "How far the light reaches to each side. A curve goes on for 'seconds'.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 1000
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  }
+                ]
+              },
+              "seconds": {
+                "description": "For how long it shines, in seconds. Without it, it shines until the game ends the effect.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 600
+              },
+              "heightForWidth": {
+                "description": "How high the light is for its width. 1 is a circle, which also counts without this value, and 0.7 looks right on ground that is seen at a slant.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 10
+              },
+              "spot": {
+                "description": "How wide the bright spot is that shows the lamp itself. Without it, only its light is seen.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "halo": {
+                "description": "How strong the soft light around that spot is.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "flicker": {
+                "description": "How much of the light can go away for a moment, such as 0.25 for a flame. Without it the light is steady.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "changesPerSecond": {
+                "description": "How often a flickering light changes in one second. Without it, this is 3.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 5
+              },
+              "id": {
+                "description": "The name by which controls and other parts find it. No other part has the same.",
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9-]*$",
+                "patternErrorMessage": "a name that begins with a lowercase letter and has only letters, digits and hyphens, such as smoke"
+              },
+              "start": {
+                "description": "When it starts, in seconds from the beginning of the effect, or from the moment that 'startWith' or 'startAfter' names. Without it, it starts then at once.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 600
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "startWith": {
+                "description": "The id of another part. 'start' then counts from the beginning of that part.",
+                "type": "string"
+              },
+              "startAfter": {
+                "description": "The id of another part. 'start' then counts from the end of that part, when nothing of it is left. A part without an end ends when the game ends the effect.",
+                "type": "string"
+              },
+              "right": {
+                "description": "How far to the right of the place of the effect it is. Below 0 it is to the left.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "up": {
+                "description": "How far above the place of the effect it is. Below 0 it is below.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "kind",
+              "color",
+              "strength",
+              "reach",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "description": "The kind. It decides which other values there are.",
+                "enum": [
+                  "feel"
+                ]
+              },
+              "shake": {
+                "description": "How far the view shakes to each side at first. It gets weaker until 'seconds' are over.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "flash": {
+                "description": "How much of the picture the flash covers at first. 1 hides it. It fades until 'seconds' are over.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "color": {
+                "description": "The name of the color of the flash. Without it, the flash is white.",
+                "type": "string"
+              },
+              "seconds": {
+                "description": "How long it takes, in seconds.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 60
+              },
+              "id": {
+                "description": "The name by which controls and other parts find it. No other part has the same.",
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9-]*$",
+                "patternErrorMessage": "a name that begins with a lowercase letter and has only letters, digits and hyphens, such as smoke"
+              },
+              "start": {
+                "description": "When it starts, in seconds from the beginning of the effect, or from the moment that 'startWith' or 'startAfter' names. Without it, it starts then at once.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 600
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "startWith": {
+                "description": "The id of another part. 'start' then counts from the beginning of that part.",
+                "type": "string"
+              },
+              "startAfter": {
+                "description": "The id of another part. 'start' then counts from the end of that part, when nothing of it is left. A part without an end ends when the game ends the effect.",
+                "type": "string"
+              },
+              "right": {
+                "description": "How far to the right of the place of the effect it is. Below 0 it is to the left.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "up": {
+                "description": "How far above the place of the effect it is. Below 0 it is below.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "kind",
+              "seconds",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "description": "The kind. It decides which other values there are.",
+                "enum": [
+                  "sound"
+                ]
+              },
+              "file": {
+                "description": "The sound. When the effect is copied into a game, its sounds are copied too.",
+                "type": "string",
+                "x-dataFile": ".wav"
+              },
+              "volume": {
+                "description": "How loud it is. 1 is as in the file, which also counts without this value.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "pitch": {
+                "description": "How high and fast it sounds. 1 is as in the file, and 2 one octave higher.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0.25,
+                    "maximum": 4
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0.25,
+                      "maximum": 4
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "id": {
+                "description": "The name by which controls and other parts find it. No other part has the same.",
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9-]*$",
+                "patternErrorMessage": "a name that begins with a lowercase letter and has only letters, digits and hyphens, such as smoke"
+              },
+              "start": {
+                "description": "When it starts, in seconds from the beginning of the effect, or from the moment that 'startWith' or 'startAfter' names. Without it, it starts then at once.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 600
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "startWith": {
+                "description": "The id of another part. 'start' then counts from the beginning of that part.",
+                "type": "string"
+              },
+              "startAfter": {
+                "description": "The id of another part. 'start' then counts from the end of that part, when nothing of it is left. A part without an end ends when the game ends the effect.",
+                "type": "string"
+              },
+              "right": {
+                "description": "How far to the right of the place of the effect it is. Below 0 it is to the left.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "up": {
+                "description": "How far above the place of the effect it is. Below 0 it is below.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "kind",
+              "file",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "mood": {
+      "description": "The light and the colors of the whole picture.",
+      "type": "object",
+      "properties": {
+        "light": {
+          "description": "The name of the color of the light that is everywhere. Something white looks exactly like it. Without it, there is full light.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "The name of a color by which all others are multiplied, such as a pale orange for something warm.",
+          "type": "string"
+        },
+        "colorfulness": {
+          "description": "How strong the colors are. 0 is gray, 1 changes nothing, and more is stronger.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "contrast": {
+          "description": "How far bright and dark are apart. 1 changes nothing.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "darkCorners": {
+          "description": "How much darker the corners of the picture are. 1 makes them black.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "sky": {
+      "description": "The sky, the haze and the sun of a world with depth.",
+      "type": "object",
+      "properties": {
+        "top": {
+          "description": "The name of the color straight up.",
+          "type": "string"
+        },
+        "horizon": {
+          "description": "The name of the color at the horizon. The haze has it too.",
+          "type": "string"
+        },
+        "below": {
+          "description": "The name of the color below the horizon.",
+          "type": "string"
+        },
+        "horizonDegrees": {
+          "description": "How high the color of the horizon reaches, in degrees.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 90
+        },
+        "haze": {
+          "description": "How much the haze hides very far away. 1 hides everything there, and without it there is no haze.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "hazeStart": {
+          "description": "How far from the camera the haze begins.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "hazeHalf": {
+          "description": "How much farther away half is hidden. Without it, this is 100.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100000
+        },
+        "sun": {
+          "description": "The name of the color of the sun.",
+          "type": "string"
+        },
+        "sunStrength": {
+          "description": "How strong the sun is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "sunDegrees": {
+          "description": "How high the sun stands above the horizon, in degrees.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 90
+        },
+        "shade": {
+          "description": "The name of the color of the light in the shade.",
+          "type": "string"
+        },
+        "shadeStrength": {
+          "description": "How much light there is in the shade.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "top",
+        "horizon",
+        "below",
+        "horizonDegrees",
+        "sun",
+        "sunStrength",
+        "sunDegrees",
+        "shade",
+        "shadeStrength"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "name",
+    "about",
+    "theme",
+    "group",
+    "tags",
+    "views",
+    "style",
+    "colors"
+  ],
+  "additionalProperties": false
+}

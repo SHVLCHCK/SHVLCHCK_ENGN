@@ -1,0 +1,400 @@
+// 261228_code
+// 261228_documentation
+using System.Text;
+using Shvlchck.Core;
+using Shvlchck.Editors.SFXEDTR;
+using Shvlchck.Effects;
+using Shvlchck.Engine;
+using Shvlchck.Tests.Shared;
+
+namespace Shvlchck.SFXEDTR.Tests;
+
+/// <summary>Finds, changes, saves and copies effects, in a copy of the library so that the real one stays as it is.</summary>
+public sealed class EffectPageTests : IDisposable
+{
+    private const string TorchName = "effects/light-and-moods/torch.json";
+
+    private readonly TemporaryGames games = new();
+    private readonly TemporaryFolderOfPlayer player = new();
+    private readonly string dataFolder;
+    private HeadlessGame<EffectsEditor> editor;
+
+    public EffectPageTests()
+    {
+        dataFolder = games.AddCopy(Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data"), "editors/SFXEDTR/src/data");
+        games.AddGame("First");
+        editor = Start();
+        editor.Play("wait 2 steps");
+    }
+
+    private EffectPage Page => editor.Game.EffectPage;
+
+    private EffectDocument Document => Page.Document!;
+
+    public static TheoryData<string> Names =>
+        [.. HeadlessGame.Start(start => new EffectsEditor(start)).Game.Library.Effects.Select(effect => effect.Name)];
+
+    public void Dispose()
+    {
+        editor.Dispose();
+        player.Dispose();
+        games.Dispose();
+    }
+
+    [Theory]
+    [InlineData("boom", "Shaking and flashes")]
+    [InlineData("night", "Moods")]
+    public void WordsFindEffects(string words, string group)
+    {
+        GiveKeyboardTo("search");
+        editor.Play($"type \"{words}\"\nwait 2 steps");
+
+        Assert.Contains(editor.Game.LibraryPage.Cards, card => card.Group == group);
+        Assert.True(editor.Game.LibraryPage.Cards.Count < 5);
+    }
+
+    [Fact]
+    public void AThemeShowsOnlyItsCards()
+    {
+        GiveKeyboardTo("themes");
+        editor.Play("press key down\nwait 1 step");
+
+        Assert.Equal(["Shaking and flashes"], editor.Game.LibraryPage.Cards.Select(card => card.Group));
+    }
+
+    [Theory]
+    [InlineData("effects/nature-and-ground/metal-sparks.json")]
+    [InlineData("effects/hits/heavy-hit.json")]
+    public void ThePictureOfABurstShowsItAfterItHasFlownApart(string name)
+    {
+        editor.Game.Open(editor.Game.Library.Find(name)!);
+
+        Page.Stage.GoToStill();
+
+        Assert.InRange(Page.Stage.Seconds, 0.15f, 1f);
+        Assert.True(Page.Stage.ThingCount > 0);
+    }
+
+    [Fact]
+    public void ACardOpensItsEffect()
+    {
+        GiveKeyboardTo("Lamps and glow");
+        editor.Play("press key enter\nwait 30 steps");
+
+        Assert.Equal(EditorPage.Effect, editor.Game.Page);
+        Assert.Equal(TorchName, Document.Name);
+        Assert.True(Page.Stage.ThingCount > 0);
+    }
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public void EveryEffectIsShownInEveryStyleAndOnEveryBackdrop(string name)
+    {
+        Open(name);
+        int backdrops = EffectStage.FindBackdrops(editor.Game.Library.Find(name)!.File).Count;
+
+        HashSet<(BackdropKind, ArtStyleName)> seen = [];
+
+        for (int style = 0; style < 3; style++)
+        {
+            Choose("Style", style);
+
+            for (int backdrop = 0; backdrop < backdrops; backdrop++)
+            {
+                Choose("Backdrop", backdrop);
+                editor.Play("wait 5 steps");
+                seen.Add((Page.Stage.Backdrop, Page.Style));
+            }
+        }
+
+        Assert.Equal(3 * backdrops, seen.Count);
+        Assert.False(Document.History.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public void ASliderChangesTheEffectAndUndoBringsItBack()
+    {
+        Open(TorchName);
+        string before = Document.History.Current;
+        GiveKeyboardTo("Size");
+        editor.Play("press key right\nwait 60 steps");
+        Assert.NotEqual(before, Document.History.Current);
+
+        editor.Play("press key z with control\nwait 1 step");
+
+        Assert.Equal(before, Document.History.Current);
+    }
+
+    [Fact]
+    public void AKeyJumpsBetweenSavedAndCurrent()
+    {
+        Open(TorchName);
+        editor.Play("press compare\nwait 1 step");
+        Assert.False(Document.ShowsSaved);
+        ChangeSize();
+        string changed = Document.History.Current;
+
+        editor.Play("press compare\nwait 1 step");
+        Assert.Equal(Document.SavedText, Document.ShownText);
+
+        editor.Play("press compare\nwait 1 step");
+        Assert.Equal(changed, Document.ShownText);
+    }
+
+    [Fact]
+    public void SavingChangesOnlyWhatWasChanged()
+    {
+        string[] before = File.ReadAllLines(PathTo(TorchName));
+        Open(TorchName);
+        ChangeSize();
+        editor.Play("press key s with control\nwait 1 step");
+
+        string[] after = File.ReadAllLines(PathTo(TorchName));
+        Assert.Single(after.Except(before));
+        Assert.Empty(before.Except(after));
+        Assert.False(Document.History.HasUnsavedChanges);
+        Assert.Equal(EffectEdits.ToText(File.ReadAllBytes(PathTo(TorchName))), Document.SavedText);
+    }
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public void SavingWithoutAChangeLeavesTheFileTheSame(string name)
+    {
+        byte[] before = File.ReadAllBytes(PathTo(name));
+
+        editor.Game.Library.Save(name, new EffectDocument(editor.Game.Library.Find(name)!).History.Current);
+
+        Assert.Equal(before, File.ReadAllBytes(PathTo(name)));
+    }
+
+    [Fact]
+    public void AFileWithAMistakeIsNeverWritten()
+    {
+        byte[] before = File.ReadAllBytes(PathTo(TorchName));
+        string broken = Encoding.UTF8.GetString(before).Replace("\"particles\"", "\"unknown\"");
+
+        Assert.Throws<ShvlchckException>(() => editor.Game.Library.Save(TorchName, broken));
+
+        Assert.Equal(before, File.ReadAllBytes(PathTo(TorchName)));
+    }
+
+    [Fact]
+    public void ANewEffectGetsItsOwnFile()
+    {
+        byte[] before = File.ReadAllBytes(PathTo(TorchName));
+        Open(TorchName);
+        ChangeSize();
+        SaveAs("Blue torch");
+
+        Assert.Equal("effects/light-and-moods/blue-torch.json", Document.Name);
+        Assert.Equal(before, File.ReadAllBytes(PathTo(TorchName)));
+        Assert.True(File.Exists(PathTo(Document.Name)));
+        Assert.Equal([Document.Name], editor.Game.Library.Memory.Own);
+        Assert.False(Page.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public void ANameThatExistsIsRefused()
+    {
+        byte[] before = File.ReadAllBytes(PathTo("effects/light-and-moods/lantern.json"));
+        Open(TorchName);
+        SaveAs("Lantern");
+
+        Assert.Equal(TorchName, Document.Name);
+        Assert.Contains("already an effect with this name", editor.GetState().ToJson());
+        Assert.Equal(before, File.ReadAllBytes(PathTo("effects/light-and-moods/lantern.json")));
+    }
+
+    [Fact]
+    public void ACopyGoesIntoTheChosenGame()
+    {
+        Open(TorchName);
+        CopyToFirstGame();
+        string copy = Path.Combine(games.Folder, "games/First/src/data/effects/torch.json");
+        Assert.Equal("Torch", Effect.Read(GameData.OpenFolder(Path.Combine(games.Folder, "games/First/src/data")), "effects/torch.json").Name);
+
+        File.WriteAllText(copy, File.ReadAllText(copy).Replace("\"Torch\"", "\"Other torch\""));
+        editor.Play("press reload\nwait 1 step");
+        CopyToFirstGame();
+        Assert.True(Page.Copies.IsAsking);
+        Assert.Contains("Other torch", File.ReadAllText(copy));
+
+        editor.Play("press key enter\nwait 2 steps");
+        Assert.DoesNotContain("Other torch", File.ReadAllText(copy));
+    }
+
+    [Fact]
+    public void AnotherFolderIsRemembered()
+    {
+        string outside = games.AddGameOutside("Far");
+        Open(TorchName);
+        editor.Play($"answer gameFolder with {outside}\nwait 1 step");
+        Assert.Contains("Far", Page.Copies.LastNote);
+
+        editor.Dispose();
+        editor = Start();
+
+        Assert.Contains(editor.Game.Library.Games, game => game.Title == "Far");
+    }
+
+    [Fact]
+    public void ReadingAgainShowsWhatSomebodyElseWrote()
+    {
+        Open(TorchName);
+        ChangeSize();
+        string mine = Document.History.Current;
+        string theirs = File.ReadAllText(PathTo(TorchName)).Replace("\"Torch\"", "\"Wild torch\"");
+        File.WriteAllText(PathTo(TorchName), theirs);
+
+        editor.Play("press reload\nwait 1 step");
+
+        Assert.Equal("Wild torch", editor.Game.Library.Find(TorchName)!.File.Name);
+        Assert.Equal(mine, Document.History.Current);
+        editor.Play("press key z with control\nwait 1 step");
+        Assert.Contains("Wild torch", Document.History.Current);
+    }
+
+    [Fact]
+    public void ABrokenFileIsNamedAndTheOthersStay()
+    {
+        File.WriteAllText(PathTo(TorchName), "{ broken");
+
+        editor.Play("press reload\nwait 1 step");
+
+        Assert.Contains(editor.Game.Library.Problems, problem => problem.Contains("torch.json", StringComparison.Ordinal));
+        Assert.True(editor.Game.Library.Effects.Count > 10);
+    }
+
+    [Fact]
+    public void ItAsksBeforeUnsavedEffectsAreLost()
+    {
+        Open(TorchName);
+        ChangeSize();
+
+        editor.Play("ask to close\nwait 2 steps");
+
+        Assert.False(editor.IsClosed);
+        Assert.True(editor.Game.Screen.HasPopup);
+    }
+
+    [Fact]
+    public void CalmEffectsAndFavoritesAreRemembered()
+    {
+        Open(TorchName);
+        GiveKeyboardTo("Calm");
+        editor.Play("press key space\nwait 1 step");
+        GiveKeyboardTo("Favorite");
+        editor.Play("press key space\nwait 1 step");
+        Assert.True(Page.Stage.IsCalm);
+
+        editor.Dispose();
+        editor = Start();
+
+        Assert.True(editor.Game.Library.Memory.IsCalm);
+        Assert.Equal([TorchName], editor.Game.Library.Memory.Favorites);
+    }
+
+    [Fact]
+    public void AnExportedEditorWritesIntoTheFolderOfThePlayer()
+    {
+        byte[] before = File.ReadAllBytes(PathTo(TorchName));
+        editor.Dispose();
+        editor = Start(isExported: true);
+        editor.Play("wait 1 step");
+        Open(TorchName);
+        ChangeSize();
+        editor.Play("press key s with control\nwait 1 step");
+
+        Assert.Equal(before, File.ReadAllBytes(PathTo(TorchName)));
+        Assert.True(File.Exists(player.PathTo(TorchName)));
+        Assert.False(Document.History.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public void WithoutAPlayerNothingIsWritten()
+    {
+        byte[] before = File.ReadAllBytes(PathTo(TorchName));
+        editor.Dispose();
+        editor = HeadlessGame.Start(start => new EffectsEditor(start), data: GameData.OpenFolder(dataFolder));
+        editor.Play("wait 1 step");
+        Open(TorchName);
+        ChangeSize();
+        editor.Play("press key s with control\nwait 1 step");
+        CopyToFirstGame();
+
+        Assert.Equal(before, File.ReadAllBytes(PathTo(TorchName)));
+        Assert.False(File.Exists(Path.Combine(games.Folder, "games/First/src/data/effects/torch.json")));
+        Assert.Contains("Nothing is copied", Page.Copies.LastNote);
+    }
+
+    [Fact]
+    public void ANumberCanBeTypedOnTheSecondPage()
+    {
+        Open(TorchName);
+        string before = Document.History.Current;
+        GiveKeyboardTo("control pages");
+        editor.Play("press key right\nwait 1 step");
+        GiveKeyboardTo("Reach");
+        editor.Play("press key a with control\ntype \"2\"\npress key enter\nwait 1 step");
+
+        Assert.NotEqual(before, Document.History.Current);
+        Assert.Null(editor.Game.Library.FindMistake(TorchName, Document.History.Current));
+    }
+
+    private HeadlessGame<EffectsEditor> Start(bool isExported = false)
+    {
+        return HeadlessGame.Start(
+            start => new EffectsEditor(start),
+            screenSize: new ScreenSize(1600, 900),
+            data: GameData.OpenFolder(dataFolder),
+            playerFiles: player.Files,
+            isExported: isExported);
+    }
+
+    private string PathTo(string name)
+    {
+        return Path.Combine(dataFolder, name);
+    }
+
+    private void Open(string name)
+    {
+        editor.Game.Open(editor.Game.Library.Find(name)!);
+        editor.Play("wait 2 steps");
+    }
+
+    private void ChangeSize()
+    {
+        GiveKeyboardTo("Size");
+        editor.Play("press key right\npress key right\nwait 2 steps");
+        Assert.True(Document.History.HasUnsavedChanges);
+    }
+
+    private void SaveAs(string name)
+    {
+        GiveKeyboardTo("Save as a new one");
+        editor.Play("press key space\nwait 1 step");
+        GiveKeyboardTo("New name");
+        editor.Play($"type \"{name}\"\npress key enter\nwait 1 step");
+        GiveKeyboardTo("Save the new one");
+        editor.Play("press key space\nwait 2 steps");
+    }
+
+    private void CopyToFirstGame()
+    {
+        Choose("Game", 1);
+        GiveKeyboardTo("Copy");
+        editor.Play("press key space\nwait 2 steps");
+    }
+
+    /// <summary>Chooses from a list that opens.</summary>
+    private void Choose(string name, int index)
+    {
+        GiveKeyboardTo(name);
+        editor.Play("press key enter\npress key home\n" + string.Concat(Enumerable.Repeat("press key down\n", index)) + "press key enter\nwait 1 step");
+    }
+
+    private void GiveKeyboardTo(string name)
+    {
+        Assert.True(editor.Game.Screen.GiveKeyboardTo(name), $"There is no control named '{name}'.");
+    }
+}

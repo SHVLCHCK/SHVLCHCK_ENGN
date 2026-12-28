@@ -4,9 +4,9 @@
 
 </div>
 
-SFXEDTR will be an editor for special effects, such as fire, smoke and rain. You will open a library, pick an effect, change it while it plays, and save it or copy it into a game.
+SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game.
 
-It is at its very beginning. The page **Effects** shows the empty screens: the library on the left, the effect in the middle and its controls on the right. The page **Try the controls** has every kind of control that the editor will use, so that you can say whether they feel right.
+The library has 20 effects so far: hits that shake the view, lamps, dust and sparks, moods for a whole picture, and skies. Fire, smoke, explosions and much more come with the next steps.
 
 There is no download yet. Start it from the folder of the repository:
 
@@ -14,37 +14,77 @@ There is no download yet. Start it from the folder of the repository:
 dotnet run --project editors/SFXEDTR/src
 ```
 
-## With the mouse
+## Find an effect
 
-| What you do | What happens |
+The page **Library** shows a card for each group of effects. Rest the mouse on a card to see it play.
+
+- **Search** knows everyday words, such as `boom` or `night`.
+- **Themes** on the left show one kind, such as hits.
+- **Show only** leaves out what you do not need: flat games or games with depth, an art style, or the effects that one of your games has a copy of.
+- **Favorites** has the effects that you marked, and **My own** those that you saved as new ones.
+
+Click a card to open it. A group has several versions, such as an earthquake, a heavy hit and a small hit. They are in a list on the left of the next page.
+
+## Change an effect
+
+The page **Effect** shows it large in the middle, with its controls on the right.
+
+| Control | What it does |
 |---|---|
-| Click | Presses a button, opens a tab or a choice, or puts the cursor into a field |
-| Drag a slider | Changes its value. You can also type the number beside it |
-| Double-click a word in a field | Marks the word. Dragging marks any part of the text |
-| Turn the wheel | Scrolls the list or the area under the mouse |
-| Drag the line between two areas | Makes one larger and the other smaller. A double click brings back the first size |
-| Rest on a control | Shows a hint, when there is one |
+| Size, Speed, Strength | Change the whole effect. 1 is as it was made |
+| Colors | Each color has a name. A change is seen everywhere that color is used |
+| This effect | Up to four controls that fit this effect, such as Dust or Flicker |
+| Every number | A second page beside **Simple**, with all values of each part. Rest on one to read what it does |
 
-## With the keyboard
+Below the effect you can play it again, pause it, let it repeat and see it in slow motion. A number for chance decides how the pieces fly, and the same number always looks the same. **New chance** takes another one, as a game does each time.
+
+There you also choose how you see it. This changes nothing in the file:
+
+- **Style** shows the effect as a realistic, a cartoon or a pixel art game draws it. When you see another style than the one it was made for, what you change under **Every number** counts only in that style.
+- **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth.
+- **Calm** shows what players see who turned on calm effects: less shaking and flashing, and no flicker.
+- **Sound** turns the sounds of the effects on or off.
+
+The line at the bottom of the picture says how many particles there are at most, and how much of the view they paint. An effect that paints the view many times over can make a game slow.
+
+**See saved** jumps between the saved version and yours. **Undo** takes back every change, one after the other, also after saving.
+
+## Save it
+
+- **Save** writes your changes into the file of the library. All effects of the library are in `editors/SFXEDTR/src/data/effects`, and Git keeps the older versions.
+- **Save as a new one** asks for a name and leaves the first one as it was.
+- Nothing is saved by itself. When you close the window with changes, the editor asks first.
+
+## Copy it into a game
+
+Under **Copy into a game**, choose a game and press **Copy**. The game gets a copy of the saved effect and its sounds, in `data/effects` and `data/sounds`. For a game in a folder outside the repository, press **Another folder** once. The editor remembers it.
+
+- **The copy belongs to the game.** When you change the effect in the library later, the game does not change.
+- When the game already has the effect in another version, the editor asks before it replaces it.
+- A copy does nothing by itself. The game's code has to start it, for example when something explodes. [Play an effect from the library](../../../docs/man/AI-Guide.md#play-an-effect-from-the-library) shows how.
+
+## Keys
 
 | Key | What it does |
 |---|---|
+| F2 | Jumps between the saved version and yours |
+| F3 | Plays the effect again |
+| F5 | Reads the files again, for example after somebody changed them in a text editor. Your unsaved changes stay |
+| Ctrl and S | Saves |
+| Ctrl and Z | Takes the last change back |
+| Ctrl and Y, or Ctrl, Shift and Z | Does it again |
 | Tab, Shift and Tab | Go to the next or the previous control. A blue frame shows where you are |
 | Arrow keys | Move a slider, a line between two areas or the choice in a list, or go to the control beside this one. With Shift, a slider moves ten times as far |
 | Enter, space bar | Press a button, or open a choice |
 | Escape | Closes what is open. In a field, it brings back the text from before |
-| Home, End, Page up, Page down | Go to the start or the end, or a page further in a list |
-| Ctrl and Z | Takes the last change back |
-| Ctrl and Y, or Ctrl, Shift and Z | Does it again |
-| Ctrl and C, X, V or A in a field | Copy, cut, paste, or mark everything |
 
 On a Mac, use the Command key instead of Ctrl.
 
+With the mouse, you can also drag the lines between the areas. A double click on a line brings back the first size. The number beside each slider can be typed.
+
 ## The page for trying the controls
 
-- Nothing on it is kept, and nothing can break.
-- **Open** reads a file and says how large it is. **Save as** writes the name from the text field into a file that you choose.
-- When you changed something and close the window, the editor asks first. **Count as saved** stops that.
+**Try the controls** has every kind of button, slider and field that the editor uses. Nothing on it is kept, and nothing can break.
 
 ## The size of everything
 

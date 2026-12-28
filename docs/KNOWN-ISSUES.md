@@ -231,6 +231,15 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - On a tablet without a keyboard, no keyboard appears on the screen for typing.
 - Windows for choosing files, copying and pasting were tried only on Windows.
 
+## Special effects
+
+- Effects have particles, lamps, shaking, flashes and sounds. Fire, smoke in soft clouds, beams, ribbons and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- Lamps of an effect shine only in 2D.
+- Moods and skies are not changed by the art styles.
+- SFXEDTR cannot say how long the graphics card needs for an effect, because the graphics library has no clock for it. It shows how many particles there are and how much they paint.
+- An effect is built from existing parts by changing its file. The editor changes numbers and colors, but cannot add or remove a part yet.
+- SFXEDTR was tried only on Windows.
+
 ## Physics
 
 - Only balls, and bodies made of balls, move freely. There are no exact boxes, no people that walk, no joints and no 2D physics. Cars are in [a library of their own](#cars-and-roads).

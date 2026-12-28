@@ -112,6 +112,7 @@ src/
   Shvlchck.TileMaps/    levels made of tiles and boxes that move through them, only for games that ask for them
   Shvlchck.Animation/   pictures with many frames, only for games that ask for them
   Shvlchck.Particles/   dust, sparks and other little pictures that fly, only for games that ask for them
+  Shvlchck.Effects/     effects from the library of SFXEDTR, only for games that ask for them
   Shvlchck.TopDown/     walking and finding the way seen from above, only for games that ask for it
   Shvlchck.Travel/      going from one area to another, only for games that ask for it
   Shvlchck.SavedGames/  saved games in slots, only for games that ask for them
@@ -4477,7 +4478,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 99 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 and 2 have full step texts, and the others an outline. Step 78 is done: the editor opens, with every control and no effects yet.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 99 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 and 2 have full step texts, and the others an outline. Steps 78 and 79 are done: the editor opens with its library, and effects can be changed, saved and copied into a game.
 
 ### What csb decided about SFXEDTR
 
@@ -4563,7 +4564,7 @@ A small program that shows cartridges and does what the chosen one stands for. c
 - **Save, or save as a new one** with a name.
 - **Copy into a game.** The program says when a game's copy differs from the library.
 - **Nine variations** (round 2): nine slightly different ones at once. You pick the best and go on from there.
-- **The cost** of the effect in milliseconds.
+- **The cost** of the effect: the most particles at once, and how much of the view they paint. The graphics library cannot tell milliseconds.
 - **Backdrops:** plain dark, plain bright, a pixel art place, and in 3D a floor, a street at night and more with each round.
 
 **csb can also just say it:** "the smoke is too thick, and the sparks should fly higher". Claude changes the file, and F5 shows it.
@@ -4613,7 +4614,6 @@ One recipe is one small JSON file. The editor writes it, a person can read it, a
   "formatVersion": 1,
   "name": "Big blast",
   "about": "A round fireball with flying pieces and dark smoke.",
-  "effect": "parts",
   "theme": "fireAndBlasts",
   "group": "Explosions",
   "tags": ["bomb", "boom"],
@@ -4621,24 +4621,24 @@ One recipe is one small JSON file. The editor writes it, a person can read it, a
   "style": "realistic",
   "colors": { "hot": "#fff3c4", "main": "#ff8a30", "smoke": "#3a3634" },
   "controls": [
-    { "name": "Smoke", "about": "From none to twice as much.", "most": 2, "changes": ["smoke.count", "smoke.seconds"] }
+    { "name": "Smoke", "about": "From none to twice as much.", "changes": ["smoke.count", "smoke.life"] }
   ],
   "parts": [
     { "id": "flash", "kind": "shape", "pattern": "glow", "color": "hot", "size": 2.5, "seconds": 0.09 },
-    { "id": "pieces", "kind": "pieces", "color": "smoke", "start": 0.01, "count": [8, 14], "speed": [4, 9], "seconds": 1.2 },
-    { "id": "smoke", "kind": "puffs", "color": "smoke", "startAfter": "flash", "start": 0.1, "count": 12, "size": "swell", "seconds": 1.6 },
-    { "id": "light", "kind": "lamp", "color": "main", "strength": "quickFade", "seconds": 0.4 },
+    { "id": "pieces", "kind": "pieces", "color": "smoke", "start": 0.01, "count": [8, 14], "size": 0.3, "sidewaysSpeed": [4, 9], "life": 1.2 },
+    { "id": "smoke", "kind": "puffs", "color": "smoke", "startAfter": "flash", "start": 0.1, "count": 12, "size": ["swell", 2.4], "life": 1.6 },
+    { "id": "light", "kind": "lamp", "color": "main", "strength": ["quickFade", 3], "reach": 6, "seconds": 0.4 },
     { "id": "kick", "kind": "feel", "shake": 0.5, "seconds": 0.3 }
   ]
 }
 ```
 
-It is a sketch. Step 79 settles the names.
+Step 79 settled this form, and [says what changed from the first sketch and why](#what-step-79-settled). `shape`, `pieces` and `puffs` come with step 82, so this file does not play yet. The files in `editors/SFXEDTR/src/data/effects` do.
 
 | Rule | Why |
 |---|---|
-| **The beginning is the same for all families.** `effect` says what follows: `parts`, or the name of a surrounding or look | One library, one search, one command |
-| **A value is one number, a range `[from, to]` or the name of a curve** | A plain number stays plain. nixie-fx needs about 20 lines for one, and its files are hard to read |
+| **The beginning is the same for all families.** Then comes one section: `parts`, or the name of a surrounding or look | One library, one search, one command |
+| **A value is one number, a range `[from, to]` or a curve with its height,** such as `["swell", 2]` | A plain number stays plain. nixie-fx needs about 20 lines for one, and its files are hard to read |
 | **A part can start after another part begins or ends** | Making the flash longer moves the smoke along |
 | **Colors have names,** and parts use the names | Three changes turn an orange blast green |
 | **Size, speed and strength are there for every effect,** plus up to four controls of its own | The simple view is never empty and never full |
@@ -4807,7 +4807,7 @@ csb asked on 2026-12-28 to build these during SFXEDTR, after a look through the 
 
 ### What the engine lacks for SFXEDTR
 
-Checked in the code on 2026-12-28, at version 26.12.7.8. The first two rows [came with step 78](#what-step-78-settled).
+Checked in the code on 2026-12-28, at version 26.12.7.8. The first two rows [came with step 78](#what-step-78-settled), and the third [with step 79](#what-step-79-settled).
 
 | Missing | Needed for | Step |
 |---|---|---|
@@ -5011,7 +5011,7 @@ Step 78 gave programs buttons and text fields on 2026-12-28, as version 26.12.8.
 
 **`editors/`** has the same two files for building as `games/`. The `new` command was used once and the result moved, because a new editor is rare. `check`, `run`, `export` and `dotnet test` work there. `check` now also reads `.ttf` files, and an export puts every `<name>-license.txt` of the data into the licenses of the program.
 
-**For step 79:** the area in the middle is only see-through. The world is still drawn in the whole window, so a camera has to move until the effect is in the middle of the area that `BeginArea` returns.
+**A see-through area** shows the world, which is still drawn in the whole window. Since step 79, SFXEDTR draws effects into [a picture of their own](../man/AI-Guide.md#a-picture-that-the-game-draws-itself) instead.
 
 **What the Soundtrack Editor will still need**
 
@@ -5026,6 +5026,62 @@ Step 78 gave programs buttons and text fields on 2026-12-28, as version 26.12.8.
 - The pointer of the mouse stays an arrow over fields and borders.
 - For Chinese, Japanese and Korean, the small window of the system for choosing a character may be in the wrong place, and the fonts lack these characters. An empty box is shown for them, but they are kept.
 - Letters go from left to right.
+
+### What step 79 settled
+
+Step 79 gave the engine one file for every effect, a library that plays it, and the pages of SFXEDTR, on 2026-12-28 as version 26.12.8.1. [Play an effect from the library](../man/AI-Guide.md#play-an-effect-from-the-library) in the guide shows how a game uses it, and [a specialist file](../../.github/agents/SHVLCHCK-Effects.agent.md) has the rules for changing it.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| The file, its checks, the styles, the usual curves, and changing, saving and copying a file | `Files` and `Values` in `Shvlchck.Effects` |
+| `Effect`, `EffectPlayer`, `PlayingEffect`, `EffectMood`, `EffectSky` and `ViewFlash`, which games use | The rest of `Shvlchck.Effects`. It depends on `Core`, `Graphics` and `Particles` |
+| `Amount`, a value that is a number, a range or a curve, and changing one value in the text of a file | `Shvlchck.Core` |
+| `DrawnPicture`, a picture that a game draws itself and then uses like any other | `Shvlchck.Graphics` |
+| The 20 recipes | `editors/SFXEDTR/src/data/effects` |
+| `effects`, and the check of what a schema cannot say | `Shvlchck.Cli`, with the source of `Files`, because it must build before SDL3 is there |
+
+**How seven effects would look in the file.** They were written down first. Kinds of parts that do not exist yet are marked with their step.
+
+| Effect | Parts | What it showed |
+|---|---|---|
+| Big blast | `flash`: `shape` (82), 0.09 seconds. `pieces` (82) `startWith` flash. `smoke`: `puffs` (82) `startAfter` flash, with `"size": ["swell", 1, 2.4]`. `light`: `lamp`, `"strength": ["quickFade", 3]`. `kick`: `feel` | The sketch had `"size": "swell"`, which says nothing about how large it gets |
+| Sword swing | `band`: `ribbon` (82) between two points that the game gives in each step. `sparks`: `particles` with `forwardSpeed` | `MoveTo` and `PointAlong` belong to the playing effect and not to the file. A second point comes with the ribbon |
+| Shield that is hit | `shell`: `shape` on a ball (85), without `seconds`. `end`: `particles`, `startAfter` shell | The shell has no end of its own, so "after" can only mean "when the game ends it". Each hit is a small effect of its own, started at the place of the hit |
+| Frozen figure | `ice`: `look` (85), without `seconds`. `cold`: `particles` with `perSecond`. `shards`: `pieces`, `startAfter` ice | The same. The figure is the game's, and the game hands it over when it starts the effect |
+| Change of scene | A section `change` in place of `parts` (86), with a pattern, colors and seconds | It has no place and no parts, so it is a family of its own |
+| Drizzle | A section `rain` (92), with `amount`, `length`, `slant` and colors, and controls such as `rain.amount` | Controls work the same for all families: the name of the section, a dot and the value |
+| Lake | A section `water` (88), with waves, depth, clearness and colors | Its many settings need no parts. Styles make little sense, and the file can leave them out |
+
+**What changed from the sketch, and why**
+
+- **There is no `effect` that says what follows.** A file has exactly one of `parts`, `mood` or `sky`, and later families add a section. With both, the two could contradict each other.
+- **A curve comes with its height:** `["swell", 2.5]`, or `["swell", 2, 3]` for a height by chance. The name alone means 1. Curves are allowed only where something changes over time, and the schema says where.
+- **`startWith` and `startAfter`** say what `start` counts from. After a part without an end means after the game ended the effect. Such a part must end by itself, or the effect would never be over.
+- **`life` is how long one particle is there, and `seconds` how long a part goes on.** The sketch used one word for both.
+- **Size, speed, strength and the place of each control are saved in the file.** So a tweaked effect stays as csb left it, 1 stays "as written", and a game can multiply once more with `Adjust`.
+- **Styles name single values,** such as `"dust.size": 3`. A whole second list of parts would drift apart from the first.
+- **An unused color and a control that changes nothing are mistakes.** They would be controls in the editor that do nothing.
+
+**Playing**
+
+- **Each part has random numbers of its own.** When one part gets more particles, the others stay as they were.
+- **An effect never flashes more than three times in one second,** and neither do several at once: the player leaves out the ones that are too many. `check` refuses a file that would do it alone.
+- **A game reads the wishes after each step:** shake, flash and sound. A freeze and a zoom are not in it yet. They come in step 84, as new wishes.
+- **Styles** make their own small pictures with soft edges, hard steps or whole pixels, and move 12 or 15 times a second. The places of the particles are calculated in every step, so the effect stays the same.
+
+**The editor**
+
+- **The effect is drawn into a picture of its own.** So it is in the middle of its area, has a world of its own, and cards and the large view work in the same way. No game that does not ask for a `DrawnPicture` is drawn differently.
+- **What is changed is the text of the file.** A slider replaces one number in it. So the order, the spaces and the ends of lines stay, saving without a change gives the same bytes, and undo keeps texts.
+- **After each change the effect is built again and played up to the same moment with the same chance,** so a slider shows what it does while it is dragged.
+- **Changes to several effects can be open at once.** The editor asks only before it closes.
+- **F5 keeps unsaved changes** as one change on top of the new file, which can be undone.
+- **How long the graphics card needs is not shown.** SDL's graphics library has no clock for it. The editor shows the most particles at once, and how much of the view they paint. Painting much of the view several times is what makes effects slow.
+- **What the editor remembers is not in the library:** favorites, own effects, folders of games, calm effects and sound are in the player's folder.
+
+**For the later steps:** a new kind of part is a class beside the others in `EffectPart.cs`, and a new family a section in `EffectFile.cs`. New values are optional, so old files stay good and `formatVersion` stays 1. The editor shows every number of a new part by itself. A game's copy of an effect never changes when the library does. The prompts of the later steps did not have to change.
 
 ### After SFXEDTR
 

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "art-style",
+  "description": "How all effects of a game are drawn.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "edges": {
+      "description": "What edges look like: 'soft' for the realistic style, 'hard' for the cartoon style, or 'pixels' for pixel art.",
+      "enum": [
+        "soft",
+        "hard",
+        "pixels"
+      ]
+    },
+    "colorSteps": {
+      "description": "In how many steps a color changes and fades. Without it, both are smooth.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "picturesPerSecond": {
+      "description": "How often everything moves in one second, as if somebody had drawn each picture. Without it, it moves all the time.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "outline": {
+      "description": "How wide the dark outline around each thing is, as a part of its width. Only hard edges can have one.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.4
+    },
+    "pixelsPerUnit": {
+      "description": "How many pixels of the art fit into a unit of the world. Only pixel art uses it. Without it, this is 16.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 256
+    }
+  },
+  "required": [
+    "formatVersion",
+    "edges"
+  ],
+  "additionalProperties": false
+}

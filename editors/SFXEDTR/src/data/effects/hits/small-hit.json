@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Small hit",
+  "about": "A short knock with a little dust, for hits that happen all the time.",
+  "theme": "hits",
+  "group": "Shaking and flashes",
+  "tags": ["punch", "bump", "step", "land", "shake"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "dust": "#d8c8a8" },
+  "controls": [
+    { "name": "Shaking", "about": "How far the view shakes.", "most": 3, "changes": ["knock.shake"] },
+    { "name": "Dust", "about": "How much dust flies up.", "most": 3, "changes": ["dust.count"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.opacity": 1, "dust.size": ["pop", 0.3, 0.5] },
+    "pixelArt": { "dust.opacity": ["lateFade", 0.9] }
+  },
+  "parts": [
+    { "id": "knock", "kind": "feel", "shake": 0.08, "seconds": 0.22 },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "dust",
+      "count": [7, 10], "life": [0.3, 0.6], "size": ["swell", 0.4, 0.7], "opacity": ["fade", 0.6],
+      "spread": 0.2, "sidewaysSpeed": [0.8, 2.4], "upwardSpeed": [0.2, 1.2], "slowing": 4
+    }
+  ]
+}

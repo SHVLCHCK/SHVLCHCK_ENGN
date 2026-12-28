@@ -8,6 +8,7 @@ using Shvlchck.ChaseCameras;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Dragging;
+using Shvlchck.Effects;
 using Shvlchck.Figures;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
@@ -50,6 +51,7 @@ public sealed class PublicApiTests
     private static readonly Assembly CarsLibrary = typeof(Car).Assembly;
     private static readonly Assembly ChaseCamerasLibrary = typeof(ChaseCamera).Assembly;
     private static readonly Assembly ParticlesLibrary = typeof(ParticleCloud).Assembly;
+    private static readonly Assembly EffectsLibrary = typeof(EffectPlayer).Assembly;
     private static readonly Assembly PanelsLibrary = typeof(ToolScreen).Assembly;
     private static readonly Assembly RoadsLibrary = typeof(RoadBuilder).Assembly;
     private static readonly Assembly DraggingLibrary = typeof(DragSettings).Assembly;
@@ -73,7 +75,7 @@ public sealed class PublicApiTests
             CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
             CarsLibrary, ChaseCamerasLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
-            VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary,
+            VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary,
         ];
 
         IEnumerable<string> leaks =
@@ -111,6 +113,9 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(ParticlesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(PanelsLibrary));
+
+        // An effect asks for sounds, and the game plays them.
+        Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Particles"], GetEngineReferences(EffectsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(GridsLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(TurnPlanningLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(DraggingLibrary));

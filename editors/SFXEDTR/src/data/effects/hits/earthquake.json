@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Earthquake",
+  "about": "The ground trembles twice, and dust and small stones fall from above.",
+  "theme": "hits",
+  "group": "Shaking and flashes",
+  "tags": ["tremble", "rumble", "cave-in", "collapse", "shake"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "dust": "#b9a688", "stones": "#64564a" },
+  "controls": [
+    { "name": "Shaking", "about": "How far the view shakes.", "changes": ["first.shake", "second.shake"] },
+    { "name": "Falling stones", "about": "How many stones fall.", "most": 4, "changes": ["stones.perSecond"] },
+    { "name": "Dust", "about": "How much dust fills the air.", "most": 3, "changes": ["dust.perSecond"] }
+  ],
+  "parts": [
+    { "id": "first", "kind": "feel", "shake": 0.14, "seconds": 2 },
+    { "id": "second", "kind": "feel", "startWith": "first", "start": 1.1, "shake": 0.24, "seconds": 2.6 },
+    {
+      "id": "stones", "kind": "particles", "picture": "square", "color": "stones", "startWith": "first", "start": 0.3,
+      "perSecond": ["pulse", 22], "seconds": 3, "life": [1.2, 1.9], "size": [0.08, 0.26], "opacity": "lateFade",
+      "spread": 6, "spreadUp": [4, 5], "gravity": 11, "turnDegrees": [-300, 300], "groundBelow": 2.5
+    },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "dust", "startWith": "first",
+      "perSecond": ["pulse", 26], "seconds": 3.4, "life": [1.4, 2.6], "size": ["swell", 1, 2], "opacity": ["comeAndGo", 0.3],
+      "spread": 6.5, "spreadUp": [1, 4.5], "sidewaysSpeed": [0.1, 0.5], "rising": [-1.1, -0.5]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -29,6 +29,9 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     /// <summary>False for a device that only pretends, so that a game can run on a computer without a graphics card.</summary>
     private readonly bool hasCard;
+
+    /// <summary>Draws every <see cref="DrawnPicture"/>, or null before the first one.</summary>
+    private SceneRenderer? pictureRenderer;
 
     private bool isDisposed;
 
@@ -120,6 +123,45 @@ public sealed unsafe class GraphicsDevice : IDisposable
         return texture;
     }
 
+    /// <summary>Makes the texture of a <see cref="DrawnPicture"/>, which the graphics card fills itself.</summary>
+    internal Texture CreateDrawnTexture(int width, int height, TextureFilter filter)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(width, Image.MaximumSize);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(height, Image.MaximumSize);
+        ObjectDisposedException.ThrowIf(isDisposed, this);
+
+        if (!hasCard)
+        {
+            return new Texture(this, null, width, height, filter, smallerCopies: 0, isSeeThrough: false);
+        }
+
+        SdlGpuTextureCreateInfo createInfo = new()
+        {
+            Format = SdlGpuTextureFormat.Rgba8,
+            Usage = SdlGpuTextureUsages.ColorTarget | SdlGpuTextureUsages.Sampler,
+            Width = (uint)width,
+            Height = (uint)height,
+            LayerCountOrDepth = 1,
+            LevelCount = 1,
+        };
+        SdlGpuTexture* handle = SdlGpu.CreateTexture(Handle, in createInfo);
+        SdlGpuError.ThrowIfNull(handle, $"Could not make a {width} by {height} picture to draw on.");
+        Texture texture = new(this, handle, width, height, filter, smallerCopies: 0, isSeeThrough: false);
+        textures.Add(texture);
+        return texture;
+    }
+
+    /// <summary>Gives the renderer that all drawn pictures share. Edges are always smooth, because such pictures are often small.</summary>
+    internal SceneRenderer GetPictureRenderer()
+    {
+        return pictureRenderer ??= new SceneRenderer(
+            this,
+            SdlGpuTextureFormat.Rgba8,
+            new EdgeSmoothing(isWanted: true, TextWriter.Null).ChooseSampleCount(this, SdlGpuTextureFormat.Rgba8));
+    }
+
     /// <summary>Copies a shape to the graphics card, so that it can be drawn.</summary>
     /// <param name="data">The shape.</param>
     /// <returns>The mesh.</returns>
@@ -165,6 +207,8 @@ public sealed unsafe class GraphicsDevice : IDisposable
         {
             return;
         }
+
+        pictureRenderer?.Dispose();
 
         foreach (Texture texture in textures)
         {

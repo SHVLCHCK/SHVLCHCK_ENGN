@@ -1,0 +1,131 @@
+// 261228_code
+// 261228_documentation
+using System.Numerics;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Shvlchck.Core;
+using Shvlchck.Graphics;
+using Shvlchck.Particles;
+using Shvlchck.Tests.Shared;
+
+namespace Shvlchck.Effects.Tests;
+
+/// <summary>Checks every effect of the library in SFXEDTR.</summary>
+public sealed class EffectLibraryTests
+{
+    private static readonly string DataFolder = Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data");
+
+    private readonly GameData data = GameData.OpenFolder(DataFolder);
+    private readonly GraphicsDevice graphics = GraphicsDevice.CreateWithoutCard();
+
+    public static TheoryData<string> Files => [.. Directory
+        .EnumerateFiles(Path.Combine(DataFolder, "effects"), "*.json", SearchOption.AllDirectories)
+        .Select(path => Path.GetRelativePath(DataFolder, path).Replace('\\', '/'))
+        .Order(StringComparer.Ordinal)];
+
+    [Theory]
+    [MemberData(nameof(Files))]
+    public void EveryEffectPlaysInEveryStyleAndView(string name)
+    {
+        EffectFile file = data.Read(name, EffectFile.Format);
+
+        if (file.Mood is not null)
+        {
+            EffectMood.Read(data, name).Apply(new WorldEffects());
+            return;
+        }
+
+        if (file.Sky is not null)
+        {
+            Assert.Equal(file.Name, EffectSky.Read(data, name).Name);
+            return;
+        }
+
+        foreach (ArtStyleName style in Enum.GetValues<ArtStyleName>())
+        {
+            Effect effect = Effect.Read(data, name, ArtStyle.Get(style));
+
+            foreach (ParticleView view in Enum.GetValues<ParticleView>())
+            {
+                Play(effect, view);
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Files))]
+    public void EveryControlCanGoToBothEnds(string name)
+    {
+        string text = File.ReadAllText(Path.Combine(DataFolder, name));
+        EffectFile file = data.Read(name, EffectFile.Format);
+        Assert.InRange(file.Controls!.Count, 1, 4);
+
+        for (int index = 0; index < file.Controls.Count; index++)
+        {
+            foreach (float value in (float[])[0f, file.Controls[index].Most ?? 2f])
+            {
+                string changed = Core.Data.JsonTextPatch.Set(
+                    text, ["controls", $"[{index}]", "value"], JsonSerializer.Serialize(value), before: "changes");
+                byte[] contents = System.Text.Encoding.UTF8.GetBytes(changed);
+                Assert.Empty(EffectChecker.Check(contents, name, otherFiles: null));
+                EffectFile adjusted = EffectReader.Read(contents, name, file.Style);
+
+                if (adjusted.Parts is not null)
+                {
+                    Play(new Effect(adjusted, ArtStyle.Get(file.Style)), ParticleView.Flat);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Files))]
+    public void WritingAndReadingGivesTheSameEffect(string name)
+    {
+        byte[] written = EffectFile.Format.Write(data.Read(name, EffectFile.Format));
+        JsonObject original = EffectText.Parse(File.ReadAllBytes(Path.Combine(DataFolder, name)));
+        JsonObject again = EffectText.Parse(written);
+        original.Remove("$schema");
+        again.Remove("$schema");
+
+        Assert.True(JsonNode.DeepEquals(original, again), $"{again}\nis not\n{original}");
+    }
+
+    /// <summary>When a type of a file changes, this fails and says how to save its schema again.</summary>
+    [Fact]
+    public void TheSavedSchemasAreCurrent()
+    {
+        SavedSchema.AssertAreCurrent(
+            (EffectFile.Format.CreateSchema(), "schemas/effect.schema.json"),
+            (ArtStyle.Format.CreateSchema(), "schemas/art-style.schema.json"));
+    }
+
+    private void Play(Effect effect, ParticleView view)
+    {
+        const float StepSeconds = 1f / 30f;
+        const int Steps = 90;
+        EffectPlayer player = new(graphics, view, mostThings: 4000);
+        Frame frame = new(graphics);
+        PlayingEffect playing = player.Start(effect, Vector3.Zero, chance: 1);
+        bool wasSeen = false;
+
+        for (int step = 0; step < Steps; step++)
+        {
+            player.Step(StepSeconds);
+            frame.Begin(blend: 1f, new ScreenSize(320, 180));
+            player.Draw(frame, frame.Blend);
+            wasSeen |= player.ThingCount > 0 || !player.Wishes.IsEmpty || effect.File.Parts!.Any(part => part is LampPart);
+        }
+
+        Assert.True(wasSeen);
+        Assert.True(float.IsFinite(player.MeasurePaintedArea()));
+        playing.End();
+
+        for (int step = 0; step < 400; step++)
+        {
+            player.Step(StepSeconds);
+        }
+
+        Assert.Equal(0, player.EffectCount);
+    }
+}

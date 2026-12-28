@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -17,6 +17,12 @@ internal static class SchemaWriter
 
     /// <summary>The keyword of our own that says that a text names a voice.</summary>
     public const string VoiceKeyword = "x-voice";
+
+    /// <summary>The keyword of our own that says which value names the kind of a group.</summary>
+    public const string KindKeyword = "x-kind";
+
+    /// <summary>An ordinary keyword of schemas, which the engine uses only for an <see cref="Amount"/>.</summary>
+    public const string AmountKeyword = "anyOf";
 
     private static readonly JsonWriterOptions WriterOptions = new()
     {
@@ -65,6 +71,10 @@ internal static class SchemaWriter
                 WriteNumber(writer, number);
                 break;
 
+            case AmountShape amount:
+                WriteAmount(writer, amount);
+                break;
+
             case SwitchShape:
                 writer.WriteString("type", "boolean");
                 break;
@@ -83,6 +93,10 @@ internal static class SchemaWriter
 
             case GroupShape group:
                 WriteGroup(writer, group, file: null);
+                break;
+
+            case KindsShape kinds:
+                WriteKinds(writer, kinds);
                 break;
 
             default:
@@ -137,6 +151,54 @@ internal static class SchemaWriter
         {
             writer.WriteNumber("maximum", maximum);
         }
+    }
+
+    /// <summary>Lists what an <see cref="Amount"/> can be: a number, a range, and two ways to use a curve if it can have one.</summary>
+    private static void WriteAmount(Utf8JsonWriter writer, AmountShape amount)
+    {
+        writer.WriteStartArray(AmountKeyword);
+        WriteValue(writer, amount.Number, description: null);
+        WriteNumberList(writer, amount.Number, hasCurve: false);
+
+        if (amount.CanUseCurve)
+        {
+            WriteValue(writer, new TextShape(), description: null);
+            WriteNumberList(writer, amount.Number, hasCurve: true);
+        }
+
+        writer.WriteEndArray();
+    }
+
+    private static void WriteNumberList(Utf8JsonWriter writer, NumberShape number, bool hasCurve)
+    {
+        writer.WriteStartObject();
+        writer.WriteString("type", "array");
+
+        if (hasCurve)
+        {
+            writer.WriteStartArray("prefixItems");
+            WriteValue(writer, new TextShape(), description: null);
+            writer.WriteEndArray();
+        }
+
+        writer.WritePropertyName("items");
+        WriteValue(writer, number, description: null);
+        writer.WriteNumber("minItems", 2);
+        writer.WriteNumber("maxItems", hasCurve ? 3 : 2);
+        writer.WriteEndObject();
+    }
+
+    private static void WriteKinds(Utf8JsonWriter writer, KindsShape kinds)
+    {
+        writer.WriteString(KindKeyword, kinds.KindName);
+        writer.WriteStartArray("oneOf");
+
+        foreach (GroupShape group in kinds.Kinds.Values)
+        {
+            WriteValue(writer, group, description: null);
+        }
+
+        writer.WriteEndArray();
     }
 
     /// <summary>The file is given for the outermost group, which has two values that every file has.</summary>

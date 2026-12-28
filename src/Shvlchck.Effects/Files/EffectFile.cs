@@ -1,0 +1,195 @@
+// 261228_code
+// 261228_documentation
+using System.Text.Json.Serialization;
+using Shvlchck.Core;
+
+namespace Shvlchck.Effects;
+
+/// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does.</summary>
+/// <remarks>
+/// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/> or <see cref="EffectSky.Read"/>, which also find mistakes that
+/// a schema cannot.
+/// </remarks>
+public sealed record EffectFile
+{
+    /// <summary>The part of an identifier or of the name of a color or curve, in words.</summary>
+    internal const string NameMeaning = "a name that begins with a lowercase letter and has only letters, digits and hyphens, such as smoke";
+
+    internal const string NamePattern = "^[a-z][a-zA-Z0-9-]*$";
+
+    /// <summary>Gets the format of the file.</summary>
+    public static DataFormat<EffectFile> Format { get; } = new(
+        "effect",
+        version: 1,
+        "An effect that a game can play, or a mood or sky that it can use. SFXEDTR changes it.",
+        EffectsJson.Default.EffectFile);
+
+    /// <summary>Gets the name that people read.</summary>
+    [DataValue("The name that people read, such as Heavy hit.", Pattern = "\\S", PatternMeaning = "a name that is not empty")]
+    public required string Name { get; init; }
+
+    /// <summary>Gets what it is, in one sentence.</summary>
+    [DataValue("What it is, in one sentence.", Pattern = "\\S", PatternMeaning = "a sentence that is not empty")]
+    public required string About { get; init; }
+
+    /// <summary>Gets its shelf in the library.</summary>
+    [DataValue("Where it is in the library.")]
+    public required EffectTheme Theme { get; init; }
+
+    /// <summary>Gets the name of its card, which it shares with other versions.</summary>
+    [DataValue("The card in the library. Effects with the same group are versions of each other.", Pattern = "\\S", PatternMeaning = "a name that is not empty")]
+    public required string Group { get; init; }
+
+    /// <summary>Gets everyday words that find it.</summary>
+    [DataValue("Everyday words that somebody could search for, such as boom.")]
+    public required IReadOnlyList<string> Tags { get; init; }
+
+    /// <summary>Gets where it works.</summary>
+    [DataValue("Where it works: in flat games (2d), in games with depth (3d), or in both.")]
+    public required IReadOnlyList<EffectWorld> Views { get; init; }
+
+    /// <summary>Gets the art style that it was made for.</summary>
+    [DataValue("The art style that it was made for.")]
+    public required ArtStyleName Style { get; init; }
+
+    /// <summary>Gets its colors by name.</summary>
+    [DataValue("The colors by name. The rest of the file uses the names, so a change here is seen everywhere.")]
+    public required IReadOnlyDictionary<string, Color> Colors { get; init; }
+
+    /// <summary>Gets how large it is, or null for 1.</summary>
+    [DataValue("How large all of it is. 1 is as written below, which is also what counts without this value.", Minimum = 0.1, Maximum = 10)]
+    public float? Size { get; init; }
+
+    /// <summary>Gets how fast it runs, or null for 1.</summary>
+    [DataValue("How fast all of it runs. 1 is as written below.", Minimum = 0.1, Maximum = 10)]
+    public float? Speed { get; init; }
+
+    /// <summary>Gets how strong it is, or null for 1.</summary>
+    [DataValue("How strong all of it is: how many things fly, how bright lamps are and how much the view shakes. 0 is none, and 1 is as written below.", Minimum = 0, Maximum = 3)]
+    public float? Strength { get; init; }
+
+    /// <summary>Gets up to four controls of its own, or null for none.</summary>
+    [DataValue("Up to four controls of its own, for what somebody would most like to change.")]
+    public IReadOnlyList<EffectControl>? Controls { get; init; }
+
+    /// <summary>Gets curves of its own by name, or null for none.</summary>
+    [DataValue("Curves of its own by name. The usual ones, such as fade and swell, are always there.")]
+    public IReadOnlyDictionary<string, IReadOnlyList<CurvePoint>>? Curves { get; init; }
+
+    /// <summary>Gets values that differ in another art style, or null for none.</summary>
+    [DataValue("Values that are different in another art style. First the name of the style, then the place of each value, such as smoke.size.", Minimum = -10000, Maximum = 10000, CanUseCurve = true)]
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, Amount>>? Styles { get; init; }
+
+    /// <summary>Gets what it is made of, or null when it is a mood or a sky.</summary>
+    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts, or a mood, or a sky.")]
+    public IReadOnlyList<EffectPart>? Parts { get; init; }
+
+    /// <summary>Gets the light and colors of a whole flat or deep world, or null.</summary>
+    [DataValue("The light and the colors of the whole picture.")]
+    public MoodValues? Mood { get; init; }
+
+    /// <summary>Gets the sky and haze of a world with depth, or null.</summary>
+    [DataValue("The sky, the haze and the sun of a world with depth.")]
+    public SkyValues? Sky { get; init; }
+}
+
+/// <summary>A theme of the library of SFXEDTR.</summary>
+[JsonConverter(typeof(DataEnumConverter<EffectTheme>))]
+public enum EffectTheme
+{
+    /// <summary>Fire, smoke, explosions and fireworks.</summary>
+    FireAndBlasts,
+
+    /// <summary>Swings, sparks, shots, marks and numbers.</summary>
+    Hits,
+
+    /// <summary>Beams, shields, portals, healing and conditions.</summary>
+    MagicAndEnergy,
+
+    /// <summary>Shattering, dissolving and teleporting.</summary>
+    BreakingAndChanging,
+
+    /// <summary>Coins, confetti and treasure.</summary>
+    RewardsAndSigns,
+
+    /// <summary>Old screens, blur and ways from one scene to the next.</summary>
+    ScreenAndSceneChanges,
+
+    /// <summary>Lamps, evening and neon.</summary>
+    LightAndMoods,
+
+    /// <summary>Lakes, rivers, the sea and slime.</summary>
+    Water,
+
+    /// <summary>Rain, snow, clouds, lightning and the sky.</summary>
+    WeatherAndSky,
+
+    /// <summary>Grass, wind, leaves, footprints and fog.</summary>
+    NatureAndGround,
+
+    /// <summary>Weather, fire, steps and rooms that are only heard.</summary>
+    Sounds,
+}
+
+/// <summary>A kind of world in which an effect works.</summary>
+[JsonConverter(typeof(DataEnumConverter<EffectWorld>))]
+public enum EffectWorld
+{
+    /// <summary>A flat world, seen from the side or from above.</summary>
+    [JsonStringEnumMemberName("2d")]
+    Flat,
+
+    /// <summary>A world with depth.</summary>
+    [JsonStringEnumMemberName("3d")]
+    Space,
+}
+
+/// <summary>One of the art styles in which effects can be drawn.</summary>
+[JsonConverter(typeof(DataEnumConverter<ArtStyleName>))]
+public enum ArtStyleName
+{
+    /// <summary>Soft edges and many colors, and everything moves in every picture.</summary>
+    Realistic,
+
+    /// <summary>Hard edges, few steps of color and fewer pictures in a second.</summary>
+    Cartoon,
+
+    /// <summary>Whole pixels of the size of the game's art, few colors and fewer pictures in a second.</summary>
+    PixelArt,
+}
+
+/// <summary>A control that only one effect has. It multiplies values, so that 1 is the effect as it was written.</summary>
+public sealed record EffectControl
+{
+    /// <summary>Gets the name beside the control.</summary>
+    [DataValue("The name beside the control, such as Smoke.", Pattern = "\\S", PatternMeaning = "a name that is not empty")]
+    public required string Name { get; init; }
+
+    /// <summary>Gets what it does, in one sentence.</summary>
+    [DataValue("What it does, in one sentence.", Pattern = "\\S", PatternMeaning = "a sentence that is not empty")]
+    public required string About { get; init; }
+
+    /// <summary>Gets where it is now, or null for 1.</summary>
+    [DataValue("Where the control is now. 0 is none, 1 is as written, which also counts without this value, and 2 is twice as much.", Minimum = 0, Maximum = 10)]
+    public float? Value { get; init; }
+
+    /// <summary>Gets where it ends, or null for 2.</summary>
+    [DataValue("Where the control ends. Without it, this is 2.", Minimum = 1, Maximum = 10)]
+    public float? Most { get; init; }
+
+    /// <summary>Gets the values that it multiplies.</summary>
+    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For a mood or a sky, it is mood.contrast or sky.haze.")]
+    public required IReadOnlyList<string> Changes { get; init; }
+}
+
+/// <summary>A point of a curve. Between two points, the curve goes straight.</summary>
+public sealed record CurvePoint
+{
+    /// <summary>Gets when it is.</summary>
+    [DataValue("When it is: 0 is the beginning, and 1 the end.", Minimum = 0, Maximum = 1)]
+    public required float At { get; init; }
+
+    /// <summary>Gets how much there is then.</summary>
+    [DataValue("By how much the number is multiplied then.", Minimum = 0, Maximum = 10)]
+    public required float Value { get; init; }
+}

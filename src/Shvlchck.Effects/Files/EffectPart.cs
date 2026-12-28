@@ -1,0 +1,285 @@
+// 261228_code
+// 261228_documentation
+using System.Text.Json.Serialization;
+using Shvlchck.Core;
+
+namespace Shvlchck.Effects;
+
+/// <summary>One part of an effect, such as its smoke. Lengths are in units of the world.</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = KindName)]
+[JsonDerivedType(typeof(ParticlesPart), "particles")]
+[JsonDerivedType(typeof(LampPart), "lamp")]
+[JsonDerivedType(typeof(FeelPart), "feel")]
+[JsonDerivedType(typeof(SoundPart), "sound")]
+public abstract record EffectPart
+{
+    internal const string KindName = "kind";
+
+    private protected EffectPart()
+    {
+    }
+
+    /// <summary>Gets the name by which controls and other parts find it.</summary>
+    [DataValue("The name by which controls and other parts find it. No other part has the same.", Pattern = EffectFile.NamePattern, PatternMeaning = EffectFile.NameMeaning)]
+    public required string Id { get; init; }
+
+    /// <summary>Gets when it starts, in seconds, or null for at once.</summary>
+    [DataValue("When it starts, in seconds from the beginning of the effect, or from the moment that 'startWith' or 'startAfter' names. Without it, it starts then at once.", Minimum = 0, Maximum = 600)]
+    public Amount? Start { get; init; }
+
+    /// <summary>Gets the part with whose beginning its time starts, or null.</summary>
+    [DataValue("The id of another part. 'start' then counts from the beginning of that part.")]
+    public string? StartWith { get; init; }
+
+    /// <summary>Gets the part with whose end its time starts, or null.</summary>
+    [DataValue("The id of another part. 'start' then counts from the end of that part, when nothing of it is left. A part without an end ends when the game ends the effect.")]
+    public string? StartAfter { get; init; }
+
+    /// <summary>Gets how far to the right of the effect's place it is, or null for not at all.</summary>
+    [DataValue("How far to the right of the place of the effect it is. Below 0 it is to the left.", Minimum = -1000, Maximum = 1000)]
+    public float? Right { get; init; }
+
+    /// <summary>Gets how far above the effect's place it is, or null for not at all.</summary>
+    [DataValue("How far above the place of the effect it is. Below 0 it is below.", Minimum = -1000, Maximum = 1000)]
+    public float? Up { get; init; }
+
+    /// <summary>Gives the names of its colors with the names of the values that use them. A color that it does not use is null.</summary>
+    internal abstract IEnumerable<(string ValueName, string? Color)> GetColorNames();
+
+    /// <summary>Gives its values that can have a curve, with their names.</summary>
+    internal virtual IEnumerable<(string ValueName, Amount? Amount)> GetCurvedAmounts()
+    {
+        return [];
+    }
+}
+
+/// <summary>Many small things that fly, fall or float.</summary>
+/// <remarks>Each of them chooses its own number from a range. A curve goes on while one of them gets older.</remarks>
+public sealed record ParticlesPart : EffectPart
+{
+    /// <summary>Gets what each one looks like.</summary>
+    [DataValue("What each one looks like. The art style decides about its edges.")]
+    public required ParticlePicture Picture { get; init; }
+
+    /// <summary>Gets the name of the color.</summary>
+    [DataValue("The name of the color.")]
+    public required string Color { get; init; }
+
+    /// <summary>Gets the name of the color of about every second one, or null.</summary>
+    [DataValue("The name of a second color, which about half of them have.")]
+    public string? OtherColor { get; init; }
+
+    /// <summary>Gets the name of the color to which all of them change, or null.</summary>
+    [DataValue("The name of the color to which they change until they are gone.")]
+    public string? EndColor { get; init; }
+
+    /// <summary>Gets how many begin, or null for a stream.</summary>
+    [DataValue("How many there are. They begin all at once, or one after the other when there is 'seconds'. A part has either this or 'perSecond'.", Minimum = 0, Maximum = 1000)]
+    public Amount? Count { get; init; }
+
+    /// <summary>Gets how many begin in each second, or null when they are counted.</summary>
+    [DataValue("How many begin in each second. A curve goes on for 'seconds'.", Minimum = 0, Maximum = 2000, CanUseCurve = true)]
+    public Amount? PerSecond { get; init; }
+
+    /// <summary>Gets for how long new ones begin, in seconds, or null.</summary>
+    [DataValue("For how long new ones begin, in seconds. Without it, 'perSecond' goes on until the game ends the effect.", Minimum = 0.01, Maximum = 600)]
+    public float? Seconds { get; init; }
+
+    /// <summary>Gets how long each one is there, in seconds.</summary>
+    [DataValue("How long each one is there, in seconds.", Minimum = 0.05, Maximum = 60)]
+    public required Amount Life { get; init; }
+
+    /// <summary>Gets how wide and high each one is.</summary>
+    [DataValue("How wide and high each one is.", Minimum = 0, Maximum = 1000, CanUseCurve = true)]
+    public required Amount Size { get; init; }
+
+    /// <summary>Gets how solid each one is, or null for fully.</summary>
+    [DataValue("How solid each one is. 0 cannot be seen, and 1 is solid, which also counts without this value.", Minimum = 0, Maximum = 1, CanUseCurve = true)]
+    public Amount? Opacity { get; init; }
+
+    /// <summary>Gets how far to each side they begin, or null for all at one place.</summary>
+    [DataValue("How far from the place they begin, to every side along the ground.", Minimum = 0, Maximum = 1000)]
+    public Amount? Spread { get; init; }
+
+    /// <summary>Gets how far up they begin, or null for all at one height.</summary>
+    [DataValue("How far above the place they begin. A range such as [-2, 2] fills the air around it.", Minimum = -1000, Maximum = 1000)]
+    public Amount? SpreadUp { get; init; }
+
+    /// <summary>Gets how fast they fly apart along the ground, or null for not at all.</summary>
+    [DataValue("How fast they fly apart, to every side along the ground, in units each second.", Minimum = 0, Maximum = 1000)]
+    public Amount? SidewaysSpeed { get; init; }
+
+    /// <summary>Gets how fast they fly up, or null for not at all.</summary>
+    [DataValue("How fast they fly up at first, in units each second. Below 0 they fly down.", Minimum = -1000, Maximum = 1000)]
+    public Amount? UpwardSpeed { get; init; }
+
+    /// <summary>Gets how fast they fly in the direction of the effect, or null for not at all.</summary>
+    [DataValue("How fast they fly in the direction that the game gives the effect, in units each second.", Minimum = -1000, Maximum = 1000)]
+    public Amount? ForwardSpeed { get; init; }
+
+    /// <summary>Gets how much faster they fall each second, or null for not at all.</summary>
+    [DataValue("How strongly they are pulled down: how much faster they fall each second.", Minimum = 0, Maximum = 1000)]
+    public Amount? Gravity { get; init; }
+
+    /// <summary>Gets how fast they rise all the time, or null for not at all.</summary>
+    [DataValue("How fast they rise all the time, such as warm smoke, in units each second. Below 0 they sink.", Minimum = -1000, Maximum = 1000)]
+    public Amount? Rising { get; init; }
+
+    /// <summary>Gets how fast they are blown to the right all the time, or null for not at all.</summary>
+    [DataValue("How fast the wind takes them to the right all the time, in units each second. Below 0 it is to the left.", Minimum = -1000, Maximum = 1000)]
+    public Amount? Wind { get; init; }
+
+    /// <summary>Gets which part of their speed they lose each second, or null for none.</summary>
+    [DataValue("Which part of their speed they lose each second, such as 2 for smoke.", Minimum = 0, Maximum = 100)]
+    public Amount? Slowing { get; init; }
+
+    /// <summary>Gets how far their way bends each second, in degrees, or null for straight ways.</summary>
+    [DataValue("How far their way along the ground bends each second, in degrees, such as [-90, 90] for fireflies.", Minimum = -3600, Maximum = 3600)]
+    public Amount? BendDegrees { get; init; }
+
+    /// <summary>Gets how far they turn each second, in degrees, or null when they stand straight.</summary>
+    [DataValue("How far they turn each second, in degrees, such as [-180, 180]. Without it they stand straight.", Minimum = -3600, Maximum = 3600)]
+    public Amount? TurnDegrees { get; init; }
+
+    /// <summary>Gets how far below the effect's place they land, or null when they fall on.</summary>
+    [DataValue("How far below the place of the effect the ground is. They land there and stay. Without it they fall on.", Minimum = 0, Maximum = 1000)]
+    public float? GroundBelow { get; init; }
+
+    /// <summary>Gets whether they move along with the effect, or null for no.</summary>
+    [DataValue("Whether they move along when the game moves the effect. Without it, they stay behind where they began.")]
+    public bool? MovesAlong { get; init; }
+
+    /// <summary>Gets how much of their brightness they keep in the dark, or null for none.</summary>
+    [DataValue("How much of their brightness they keep in the dark. 1 is as bright as by day. Without it they are as dark as the world.", Minimum = 0, Maximum = 1)]
+    public float? Shine { get; init; }
+
+    /// <summary>Gets how strong the soft light around each one is, or null for none.</summary>
+    [DataValue("How strong the soft light around each one is, in a game with effects of light.", Minimum = 0, Maximum = 1)]
+    public float? Halo { get; init; }
+
+    internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
+    {
+        return [("color", Color), ("otherColor", OtherColor), ("endColor", EndColor)];
+    }
+
+    internal override IEnumerable<(string ValueName, Amount? Amount)> GetCurvedAmounts()
+    {
+        return [("perSecond", PerSecond), ("size", Size), ("opacity", Opacity)];
+    }
+}
+
+/// <summary>A light on everything around the effect. It needs a flat world and <c>frame.UseEffects</c>.</summary>
+public sealed record LampPart : EffectPart
+{
+    /// <summary>Gets the name of the color.</summary>
+    [DataValue("The name of the color.")]
+    public required string Color { get; init; }
+
+    /// <summary>Gets how much light there is in the middle.</summary>
+    [DataValue("How much light there is in the middle. 1 is full light. A curve goes on for 'seconds'.", Minimum = 0, Maximum = 10, CanUseCurve = true)]
+    public required Amount Strength { get; init; }
+
+    /// <summary>Gets how far the light reaches.</summary>
+    [DataValue("How far the light reaches to each side. A curve goes on for 'seconds'.", Minimum = 0.01, Maximum = 1000, CanUseCurve = true)]
+    public required Amount Reach { get; init; }
+
+    /// <summary>Gets for how long it shines, in seconds, or null.</summary>
+    [DataValue("For how long it shines, in seconds. Without it, it shines until the game ends the effect.", Minimum = 0.01, Maximum = 600)]
+    public float? Seconds { get; init; }
+
+    /// <summary>Gets how high the light is for its width, or null for a circle.</summary>
+    [DataValue("How high the light is for its width. 1 is a circle, which also counts without this value, and 0.7 looks right on ground that is seen at a slant.", Minimum = 0.1, Maximum = 10)]
+    public float? HeightForWidth { get; init; }
+
+    /// <summary>Gets how wide the bright spot is that shows the lamp itself, or null for a light without one.</summary>
+    [DataValue("How wide the bright spot is that shows the lamp itself. Without it, only its light is seen.", Minimum = 0, Maximum = 1000)]
+    public float? Spot { get; init; }
+
+    /// <summary>Gets how strong the soft light around the spot is, or null for none.</summary>
+    [DataValue("How strong the soft light around that spot is.", Minimum = 0, Maximum = 1)]
+    public float? Halo { get; init; }
+
+    /// <summary>Gets how much of the light can go away for a moment, or null for a steady light.</summary>
+    [DataValue("How much of the light can go away for a moment, such as 0.25 for a flame. Without it the light is steady.", Minimum = 0, Maximum = 1)]
+    public float? Flicker { get; init; }
+
+    /// <summary>Gets how often a flickering light changes in one second, or null for 3.</summary>
+    [DataValue("How often a flickering light changes in one second. Without it, this is 3.", Minimum = 0.1, Maximum = 5)]
+    public float? ChangesPerSecond { get; init; }
+
+    internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
+    {
+        return [("color", Color)];
+    }
+
+    internal override IEnumerable<(string ValueName, Amount? Amount)> GetCurvedAmounts()
+    {
+        return [("strength", Strength), ("reach", Reach)];
+    }
+}
+
+/// <summary>What the player feels: the view shakes, or a color flashes over the picture. The game does both when the effect asks for it.</summary>
+public sealed record FeelPart : EffectPart
+{
+    /// <summary>Gets how far the view shakes at first, or null for not at all.</summary>
+    [DataValue("How far the view shakes to each side at first. It gets weaker until 'seconds' are over.", Minimum = 0, Maximum = 100)]
+    public Amount? Shake { get; init; }
+
+    /// <summary>Gets how much of the picture the flash covers at first, or null for no flash.</summary>
+    [DataValue("How much of the picture the flash covers at first. 1 hides it. It fades until 'seconds' are over.", Minimum = 0, Maximum = 1)]
+    public Amount? Flash { get; init; }
+
+    /// <summary>Gets the name of the color of the flash, or null for white.</summary>
+    [DataValue("The name of the color of the flash. Without it, the flash is white.")]
+    public string? Color { get; init; }
+
+    /// <summary>Gets how long it takes, in seconds.</summary>
+    [DataValue("How long it takes, in seconds.", Minimum = 0.01, Maximum = 60)]
+    public required float Seconds { get; init; }
+
+    internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
+    {
+        return [("color", Color)];
+    }
+}
+
+/// <summary>A sound from a file of the game. The game plays it when the effect asks for it.</summary>
+public sealed record SoundPart : EffectPart
+{
+    /// <summary>Gets the file.</summary>
+    [DataValue("The sound. When the effect is copied into a game, its sounds are copied too.", FileExtension = ".wav")]
+    public required string File { get; init; }
+
+    /// <summary>Gets how loud it is, or null for 1.</summary>
+    [DataValue("How loud it is. 1 is as in the file, which also counts without this value.", Minimum = 0, Maximum = 1)]
+    public Amount? Volume { get; init; }
+
+    /// <summary>Gets how high it sounds, or null for 1.</summary>
+    [DataValue("How high and fast it sounds. 1 is as in the file, and 2 one octave higher.", Minimum = 0.25, Maximum = 4)]
+    public Amount? Pitch { get; init; }
+
+    internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
+    {
+        return [];
+    }
+}
+
+/// <summary>What a particle looks like. The library paints all of them itself.</summary>
+[JsonConverter(typeof(DataEnumConverter<ParticlePicture>))]
+public enum ParticlePicture
+{
+    /// <summary>A round spot that is brightest in its middle, such as dust in the light.</summary>
+    Glow,
+
+    /// <summary>A round disk.</summary>
+    Disk,
+
+    /// <summary>A square.</summary>
+    Square,
+
+    /// <summary>A star with four points.</summary>
+    Star,
+
+    /// <summary>A leaf with a point at both ends.</summary>
+    Leaf,
+}

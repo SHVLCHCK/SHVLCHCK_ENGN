@@ -34,7 +34,7 @@ Go through these in order.
 4. **Review the reference library** in `D:\Repositories\SHVLCHCK_DEV`. Only read it: do not change, build or run anything there.
    - Bring [Reference-Catalog.md](../../docs/dev/Reference-Catalog.md) up to date: projects that are new, removed or changed, and their licenses.
    - Decide which projects would help this game, and name them in the steps that use them. We take ideas, never code, and each idea that is used goes into `docs/dev/Inspiration.md`, as "Ideas from other projects" in `AGENTS.md` says.
-   - The review covers special effects too. List the effects that the game needs, check which of them SFXEDTR already has, and look in `SHVLCHCK_DEV/Effect` for ideas for the missing ones. We build our own versions. They go into the engine and into the library of SFXEDTR, so that later games can use them too, as the four rules in ["SFXEDTR"](../../docs/dev/Engine-Design.md#sfxedtr) say.
+   - The review covers special effects too. List the effects that the game needs, check which of them SFXEDTR already has, and look in `SHVLCHCK_DEV/Effect` for ideas for the missing ones. We build our own versions. They go into the engine and into the library of SFXEDTR, so that later games can use them too, as [the four rules](#special-effects) say.
    - Ask too whether a new or changed project would improve something that the engine or an older game already has, and tell the user about each find.
    - The user decides what happens to a find. It goes into the engine as work of its own, apart from the new game, when it makes something better or faster without changing how a game plays. Older games then get it too. If it changes the feel a little, the engine offers it and each game chooses, as with the exact direction of a stick.
    - Or a new game or sequel is built around it, usually with something else that is new, and the older games stay as they are.
@@ -42,3 +42,16 @@ Go through these in order.
 5. **Write the plan.** Describe the game in plain words, what goes into data files, and the risks. Split the work into small steps, each with a prompt, a model, an effort and the reason for both, as "Choose the model and the effort" in `AGENTS.md` and "How the steps work" in `Engine-Design.md` say. The riskiest part comes early.
 6. **The user decides** the name, the idea and the open questions. Nothing gets built before the user's yes.
 7. **Start clean.** The first step takes the version x.x.X.1, and each step after it is one higher. Add the plan to `Engine-Design.md`, and ask for what only the user can supply, such as a cartridge or a song.
+
+## Special effects
+
+Every game takes its special effects from the engine and from the library of [SFXEDTR](../../editors/SFXEDTR/docs/manual.md). These are the user's rules, word for word:
+
+1. **Game needs a new effect** (e.g., rain): The effect is added to engine, the game references it, and SFXEDTR is updated to reference it.
+2. **Game needs a new effect recipe** (drizzle, hard): The recipe is added to the game, and SFXEDTR is updated to include it.
+3. **Game needs an existing effect**: The game references the effect in the engine.
+4. **Game needs an existing recipe**: The game pulls the recipe from SFXEDTR.
+
+"Pulls" means that the game gets a copy. Changing a recipe in SFXEDTR later never changes a finished game.
+
+An effect is something the engine can do, in C# and shaders, such as a kind of part. A recipe is one file with values, such as `torch.json`. Run [`effects`](../../docs/man/Command-Line.md#effects) first to see which recipes there are and to copy one. [SHVLCHCK-Effects.agent.md](SHVLCHCK-Effects.agent.md) has the rules for making new ones.

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Hazy evening",
+  "about": "A low sun behind warm haze that swallows everything far away.",
+  "theme": "weatherAndSky",
+  "group": "Sky and haze",
+  "tags": ["sunset", "mist", "fog", "dusk", "gold"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "top": "#5a6f9e", "horizon": "#f5c48c", "below": "#8d7660", "sun": "#ffc27a", "shade": "#b9a8c4" },
+  "controls": [
+    { "name": "Haze", "about": "How much far things disappear.", "changes": ["sky.haze"] },
+    { "name": "Clear air", "about": "How far away the haze is.", "most": 4, "changes": ["sky.hazeHalf"] },
+    { "name": "Sun", "about": "How strong the sun is.", "changes": ["sky.sunStrength"] }
+  ],
+  "sky": {
+    "top": "top", "horizon": "horizon", "below": "below", "horizonDegrees": 24,
+    "haze": 0.95, "hazeStart": 4, "hazeHalf": 22,
+    "sun": "sun", "sunStrength": 0.85, "sunDegrees": 14,
+    "shade": "shade", "shadeStrength": 0.45
+  }
+}

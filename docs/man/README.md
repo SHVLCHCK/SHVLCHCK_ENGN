@@ -203,6 +203,10 @@ Four more libraries are for games such as Deep Sett, and none of them needs anot
 
 Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
 
+### Special effects
+
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as hits, lamps, moods and sparks. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one.
+
 ## Input
 
 Code asks for actions, such as `move-left`, and never for keys. `data/input.json` connects each action to keys, mouse buttons and gamepad controls:

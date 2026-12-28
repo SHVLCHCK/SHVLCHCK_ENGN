@@ -1,0 +1,49 @@
+{
+  "$schema": "../schemas/backdrops.schema.json",
+  "formatVersion": 1,
+  "viewHeight": 8,
+  "cardViewHeight": 5,
+  "effectHeight": -0.6,
+  "dark": { "wall": "#8088a0", "light": "#24272f" },
+  "bright": { "wall": "#dfe3ea", "light": "#ffffff" },
+  "place": {
+    "pixelsPerUnit": 32,
+    "ground": [0, 0, 256, 256],
+    "path": [0, 260, 128, 128],
+    "duskLight": "#5563a0",
+    "figure": { "x": -1.6, "y": -0.6 },
+    "effect": { "x": 0.4, "y": -0.9, "height": 0.7 },
+    "lamp": { "x": -2.6, "y": 0.6, "color": "#ffbc5c", "strength": 0.9, "reach": 4 },
+    "things": [
+      { "area": [116, 0, 64, 78], "x": -4.6, "y": 1.6 },
+      { "area": [186, 0, 62, 78], "x": 3.4, "y": 1.9 },
+      { "area": [116, 0, 64, 78], "x": 6.2, "y": 0.7 },
+      { "area": [205, 103, 38, 48], "x": 4.6, "y": -1.7 },
+      { "area": [250, 105, 34, 40], "x": -4.2, "y": -2.2 }
+    ]
+  },
+  "floor": {
+    "background": "#1b1e27",
+    "lightTile": "#7f8696",
+    "darkTile": "#666d7d",
+    "size": 240,
+    "tilesPerSide": 160,
+    "cameraDistance": 9.5,
+    "cameraHeight": 3.2,
+    "targetHeight": 1.1,
+    "turnDegreesPerSecond": 9,
+    "effectHeight": 0.9,
+    "boxes": [
+      { "x": -2.6, "z": -1.8, "width": 1.1, "height": 1.7, "color": "#b9805c" },
+      { "x": 2.8, "z": -2.4, "width": 0.9, "height": 1, "color": "#6d8fb0" },
+      { "x": 2.2, "z": 2.6, "width": 0.7, "height": 0.6, "color": "#8aa56e" },
+      { "x": -9, "z": -14, "width": 2, "height": 6, "color": "#9a8f86" },
+      { "x": 12, "z": -26, "width": 3, "height": 9, "color": "#8f8a92" },
+      { "x": 22, "z": 14, "width": 3, "height": 8, "color": "#948b80" },
+      { "x": -24, "z": 20, "width": 4, "height": 11, "color": "#8d9096" },
+      { "x": -40, "z": -36, "width": 6, "height": 18, "color": "#8b8f98" },
+      { "x": 44, "z": -52, "width": 7, "height": 22, "color": "#90888c" },
+      { "x": 8, "z": 58, "width": 6, "height": 17, "color": "#8c928c" }
+    ]
+  }
+}

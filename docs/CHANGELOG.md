@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.0.
+This covers versions 26.12.0.1 to 26.12.8.1.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.1 | SFXEDTR has its library: 20 special effects in 5 groups, such as hits, lamps, moods, sparks and skies. You can find one, change it while it plays, see it in three art styles and on four backdrops, save it, and copy it into a game. Any game can now play such an effect from one file, with particles, lamps, shaking, flashes and sounds, and can draw pictures of its own to use like any other. The new command `effects` lists the library and copies from it, and `check` finds mistakes in effects |
 | 26.12.8.0 | The start of SFXEDTR, an editor for special effects. It has no effects yet, but a page for trying every control. Any program can now have buttons, sliders, text fields, lists, colors to choose and undo, which work with the mouse and with the keyboard alone and are sharp at every size that is set in Windows. Programs can read typed text and the mouse wheel, copy and paste, open the windows of the system for files, and use fonts from `.ttf` files |
 | 26.12.7.9 | New pages show how to give somebody a voice, tell a story with choices, draw large figures and move things with a mouse, keys or a gamepad. A story with named speakers no longer needs voices to pass the check or to be exported |
 | 26.12.7.8 | The second round of cleaning up the code between two games, for the foundation: data files, menus, conversations and scenes. Code that was there several times is there once. Nothing changes for players |

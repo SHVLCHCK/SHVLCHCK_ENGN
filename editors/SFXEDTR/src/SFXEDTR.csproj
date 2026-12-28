@@ -6,6 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
     <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />

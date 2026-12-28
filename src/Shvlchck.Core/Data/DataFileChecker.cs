@@ -1,5 +1,5 @@
 // 261228_code
-// 261227_documentation
+// 261228_documentation
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -143,6 +143,10 @@ internal sealed class DataFileChecker
                 CheckGroup(ref reader, json, group, path);
                 break;
 
+            case KindsShape kinds when reader.TokenType == JsonTokenType.StartObject:
+                CheckKinds(ref reader, json, kinds, path);
+                break;
+
             case NamedValuesShape namedValues when reader.TokenType == JsonTokenType.StartObject:
                 CheckNamedValues(ref reader, json, namedValues, path);
                 break;
@@ -164,6 +168,40 @@ internal sealed class DataFileChecker
                 reader.Skip();
                 break;
         }
+    }
+
+    /// <summary>Looks for the kind first. Without it, nobody knows which other values are right.</summary>
+    private void CheckKinds(ref Utf8JsonReader reader, ReadOnlySpan<byte> json, KindsShape kinds, string path)
+    {
+        long start = reader.TokenStartIndex;
+        Utf8JsonReader search = reader;
+        string kindPath = Join(path, kinds.KindName);
+
+        while (search.Read() && search.TokenType == JsonTokenType.PropertyName)
+        {
+            bool isKind = search.ValueTextEquals(kinds.KindName);
+            search.Read();
+
+            if (!isKind)
+            {
+                search.Skip();
+                continue;
+            }
+
+            if (DataValueChecker.FindMistake(ref search, kinds.Choice) is string advice)
+            {
+                AddProblem(ref search, json, $"'{kindPath}' is {Describe(ref search)}. It must be {kinds.Choice.Expected}. {advice}");
+                reader.Skip();
+                return;
+            }
+
+            CheckGroup(ref reader, json, kinds.Kinds[search.GetString()!], path);
+            return;
+        }
+
+        AddProblem(
+            json, start, $"'{kindPath}' is missing. It must be {kinds.Choice.Expected}. Add it to the group that starts on this line.");
+        reader.Skip();
     }
 
     private void CheckGroup(ref Utf8JsonReader reader, ReadOnlySpan<byte> json, GroupShape group, string path)

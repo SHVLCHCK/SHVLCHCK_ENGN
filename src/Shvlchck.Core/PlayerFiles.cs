@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core.Data;
 
 namespace Shvlchck.Core;
@@ -28,8 +28,9 @@ public sealed class PlayerFiles
         memory = new Dictionary<string, byte[]>(StringComparer.Ordinal);
     }
 
-    /// <summary>The full path of the folder. It is empty when the files are only in memory.</summary>
-    internal string Folder { get; }
+    /// <summary>Gets the whole path of the folder. It is empty when the files are only in memory, and then nothing outside may change.</summary>
+    /// <remarks>An editor needs it to say where it saved something. The folder does not exist before the first file is written.</remarks>
+    public string Folder { get; }
 
     /// <summary>Finds the folder for a game. A game gets the result in its <c>GameStart</c>.</summary>
     /// <param name="game">The game, which <see cref="GameData.ReadGameFile"/> gives.</param>

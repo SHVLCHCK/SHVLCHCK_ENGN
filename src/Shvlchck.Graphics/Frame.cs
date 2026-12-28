@@ -42,6 +42,9 @@ public sealed class Frame
     /// <summary>Gets the size of this picture. It changes when the player resizes the window.</summary>
     public ScreenSize ScreenSize { get; private set; }
 
+    /// <summary>Gets whether <see cref="UseEffects"/> was called for this picture, so that a <see cref="Lamp"/> can shine.</summary>
+    public bool HasEffects => EffectsPose is not null;
+
     /// <summary>The color behind everything else.</summary>
     internal Color BackgroundColor { get; private set; }
 
@@ -335,6 +338,15 @@ public sealed class Frame
 
         DrawableCheck.ThrowIfSomethingWasFreed(DrawList);
         DrawableCheck.ThrowIfSomethingWasFreed(ScreenDrawList);
+    }
+
+    /// <summary>Stops a picture that shows itself. The graphics card cannot read what it is just drawing.</summary>
+    internal void ThrowIfDrawnOnItself(Texture picture)
+    {
+        if (DrawList.Uses(picture) || ScreenDrawList.Uses(picture))
+        {
+            throw new InvalidOperationException("A drawn picture cannot show itself. Draw it on another picture, or on the window.");
+        }
     }
 
     private void ThrowIfLampsCannotShine()

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Mill at night",
+  "about": "The dark blue of the second battle in Turned Earth. It needs lamps.",
+  "theme": "lightAndMoods",
+  "group": "Moods",
+  "tags": ["night", "lantern", "dark", "turned earth"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#5068b4", "tint": "#ffffff" },
+  "controls": [
+    { "name": "Colorfulness", "about": "From gray to strong colors.", "changes": ["mood.colorfulness"] },
+    { "name": "Contrast", "about": "How far bright and dark are apart.", "changes": ["mood.contrast"] },
+    { "name": "Dark corners", "about": "How dark the corners of the picture are.", "changes": ["mood.darkCorners"] }
+  ],
+  "mood": { "light": "light", "tint": "tint", "colorfulness": 1, "contrast": 1, "darkCorners": 0.35 }
+}

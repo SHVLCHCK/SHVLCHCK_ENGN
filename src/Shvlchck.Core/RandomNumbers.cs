@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Core;
 
 /// <summary>Random numbers that always follow from the seed. The same seed gives the same numbers in the same order.</summary>
@@ -24,7 +24,7 @@ public sealed class RandomNumbers
     }
 
     /// <summary>Gets the number that all the others follow from.</summary>
-    public int Seed { get; }
+    public int Seed { get; private set; }
 
     /// <summary>Gives a whole number, such as a roll of a die with <c>NextInteger(1, 6)</c>.</summary>
     /// <param name="lowest">The lowest number that can come up.</param>
@@ -115,6 +115,13 @@ public sealed class RandomNumbers
             int chosen = NextInteger(0, place);
             (items[place], items[chosen]) = (items[chosen], items[place]);
         }
+    }
+
+    /// <summary>Begins again with another seed, for something that must not make garbage each time it starts.</summary>
+    internal void Restart(int seed)
+    {
+        Seed = seed;
+        state = (ulong)seed;
     }
 
     /// <summary>Gives 64 random bits with the published SplitMix64 method, which needs only one number as its state.</summary>

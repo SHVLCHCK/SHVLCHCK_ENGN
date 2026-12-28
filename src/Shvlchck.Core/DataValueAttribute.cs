@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261228_documentation
 namespace Shvlchck.Core;
 
@@ -34,6 +34,11 @@ public sealed class DataValueAttribute(string description) : Attribute
     /// text is its path from there, such as "art/ball.png".
     /// </summary>
     public string? FileExtension { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether an <see cref="Amount"/> can use a curve. Say it only for a value that can change while something goes on.
+    /// </summary>
+    public bool CanUseCurve { get; set; }
 
     /// <summary>
     /// Gets or sets whether a voice says the text aloud. The check command then warns about words that the voice cannot know.

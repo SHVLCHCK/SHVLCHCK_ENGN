@@ -24,6 +24,7 @@ internal static class DataValueChecker
             TextShape text => FindMistakeInText(ref reader, text),
             ChoiceShape choice => FindMistakeInChoice(ref reader, choice),
             NumberShape number => FindMistakeInNumber(ref reader, number),
+            AmountShape amount => FindMistakeInAmount(reader, amount),
             SwitchShape => reader.TokenType is JsonTokenType.True or JsonTokenType.False ? null : "Write true or false, without quotes.",
             ListShape => "Put [ before the values and ] after them.",
             _ => "Put { before the values and } after them.",
@@ -96,6 +97,57 @@ internal static class DataValueChecker
 
         // 5.0 is refused too, because .NET cannot read it as a whole number.
         return shape.IsWhole && !IsWhole(ref reader, shape) ? "Write it without a decimal point or exponent." : null;
+    }
+
+    /// <summary>Gets a copy of the reader, because the caller goes on from the beginning of the value.</summary>
+    private static string? FindMistakeInAmount(Utf8JsonReader reader, AmountShape shape)
+    {
+        switch (reader.TokenType)
+        {
+            case JsonTokenType.String when shape.CanUseCurve:
+                return null;
+
+            case JsonTokenType.String when !double.TryParse(reader.GetString(), CultureInfo.InvariantCulture, out _):
+                return "This value stays the same, so it cannot have a curve. Write a number or a range.";
+
+            case JsonTokenType.StartArray:
+                return FindMistakeInRange(ref reader, shape);
+
+            default:
+                return FindMistakeInNumber(ref reader, shape.Number);
+        }
+    }
+
+    private static string? FindMistakeInRange(ref Utf8JsonReader reader, AmountShape shape)
+    {
+        reader.Read();
+        bool hasCurve = reader.TokenType == JsonTokenType.String && shape.CanUseCurve;
+
+        if (hasCurve)
+        {
+            reader.Read();
+        }
+
+        List<double> numbers = [];
+
+        for (; reader.TokenType != JsonTokenType.EndArray; reader.Read())
+        {
+            if (FindMistakeInNumber(ref reader, shape.Number) is string mistake)
+            {
+                return mistake;
+            }
+
+            numbers.Add(reader.GetDouble());
+        }
+
+        return (numbers.Count, hasCurve) switch
+        {
+            (1, false) => "Write a single number without the [ ].",
+            (1, true) => null,
+            (2, _) => numbers[0] <= numbers[1] ? null : "Write the smaller number first.",
+            (_, true) => "Write one or two numbers after the name of the curve.",
+            _ => "Write two numbers, the smallest and the largest.",
+        };
     }
 
     private static bool IsWhole(ref Utf8JsonReader reader, NumberShape shape)

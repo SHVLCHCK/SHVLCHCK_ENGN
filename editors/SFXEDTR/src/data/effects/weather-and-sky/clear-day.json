@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Clear day",
+  "about": "A blue sky with a high sun, and air that lets you see far.",
+  "theme": "weatherAndSky",
+  "group": "Sky and haze",
+  "tags": ["blue", "sun", "noon", "summer", "far"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "top": "#3f86cc", "horizon": "#d3e6ec", "below": "#a9bf9c", "sun": "#fff3dc", "shade": "#d3e2f3" },
+  "controls": [
+    { "name": "Haze", "about": "How much far things disappear.", "changes": ["sky.haze"] },
+    { "name": "Clear air", "about": "How far away the haze is.", "most": 4, "changes": ["sky.hazeHalf"] },
+    { "name": "Sun", "about": "How strong the sun is.", "changes": ["sky.sunStrength"] }
+  ],
+  "sky": {
+    "top": "top", "horizon": "horizon", "below": "below", "horizonDegrees": 11,
+    "haze": 0.6, "hazeStart": 12, "hazeHalf": 120,
+    "sun": "sun", "sunStrength": 0.92, "sunDegrees": 52,
+    "shade": "shade", "shadeStrength": 0.4
+  }
+}

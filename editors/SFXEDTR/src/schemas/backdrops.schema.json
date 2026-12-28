@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "backdrops",
+  "description": "The places in which SFXEDTR shows effects.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "viewHeight": {
+      "description": "How much of a flat world is seen from top to bottom, in units.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "cardViewHeight": {
+      "description": "The same for the small pictures of the library, which show less so that it is larger.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "effectHeight": {
+      "description": "How far above the middle of a flat view an effect is.",
+      "type": "number",
+      "minimum": -50,
+      "maximum": 50
+    },
+    "dark": {
+      "description": "A plain dark wall.",
+      "type": "object",
+      "properties": {
+        "wall": {
+          "description": "The color of the wall in full light. A lamp brings it out.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "light": {
+          "description": "The light that is everywhere.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "wall",
+        "light"
+      ],
+      "additionalProperties": false
+    },
+    "bright": {
+      "description": "A plain bright wall.",
+      "type": "object",
+      "properties": {
+        "wall": {
+          "description": "The color of the wall in full light. A lamp brings it out.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "light": {
+          "description": "The light that is everywhere.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "wall",
+        "light"
+      ],
+      "additionalProperties": false
+    },
+    "place": {
+      "description": "A place in pixel art with a figure.",
+      "type": "object",
+      "properties": {
+        "pixelsPerUnit": {
+          "description": "How many pixels of the art fit into a unit.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "ground": {
+          "description": "Where the ground is in its picture: left, top, width and height in pixels.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "path": {
+          "description": "Where the path is in the same picture.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "duskLight": {
+          "description": "The light for effects with lamps, which nobody would see by day.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "figure": {
+          "description": "Where the feet of the figure are.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "effect": {
+          "description": "Where the effect is.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "lamp": {
+          "description": "A lamp that shows what a dark mood does.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How bright it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "reach": {
+              "description": "How far it reaches.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "color",
+            "strength",
+            "reach"
+          ],
+          "additionalProperties": false
+        },
+        "things": {
+          "description": "What stands around.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "description": "Where it is in its picture: left, top, width and height in pixels.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "x": {
+                "description": "How far it is to the right of the middle.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Where its lower edge is.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "area",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "pixelsPerUnit",
+        "ground",
+        "path",
+        "duskLight",
+        "figure",
+        "effect",
+        "lamp",
+        "things"
+      ],
+      "additionalProperties": false
+    },
+    "floor": {
+      "description": "A floor with depth, around which the camera turns.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "The color behind everything, when the effect brings no sky.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "lightTile": {
+          "description": "The color of every other tile.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "darkTile": {
+          "description": "The color of the tiles between them.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "size": {
+          "description": "How long each side is.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "tilesPerSide": {
+          "description": "How many tiles each side has.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 512
+        },
+        "cameraDistance": {
+          "description": "How far the camera is from the middle.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cameraHeight": {
+          "description": "How high the camera is.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "targetHeight": {
+          "description": "How high the point is at which it looks.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "turnDegreesPerSecond": {
+          "description": "How far it turns around the middle in one second.",
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "effectHeight": {
+          "description": "How high above the floor the effect is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "boxes": {
+          "description": "Boxes on the floor. Those far away show what haze does.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "description": "How far it is to the right.",
+                "type": "number"
+              },
+              "z": {
+                "description": "How far it is to the front.",
+                "type": "number"
+              },
+              "width": {
+                "description": "How wide and deep it is.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "height": {
+                "description": "How high it is.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "color": {
+                "description": "Its color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "width",
+              "height",
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "background",
+        "lightTile",
+        "darkTile",
+        "size",
+        "tilesPerSide",
+        "cameraDistance",
+        "cameraHeight",
+        "targetHeight",
+        "turnDegreesPerSecond",
+        "effectHeight",
+        "boxes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "viewHeight",
+    "cardViewHeight",
+    "effectHeight",
+    "dark",
+    "bright",
+    "place",
+    "floor"
+  ],
+  "additionalProperties": false
+}

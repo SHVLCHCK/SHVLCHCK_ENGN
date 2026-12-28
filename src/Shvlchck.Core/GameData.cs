@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Reflection;
 using Shvlchck.Core.Data;
 
@@ -30,6 +30,10 @@ public sealed class GameData : IDisposable
 
     /// <summary>Gets the names of all data files, in alphabetical order.</summary>
     public IReadOnlyList<string> FileNames => [.. index.Names.Order(StringComparer.Ordinal)];
+
+    /// <summary>Gets the whole path of the data folder, or null when the data is in a pack, as in an exported game.</summary>
+    /// <remarks>An editor writes there what it makes. A game never does, because the player has no such folder.</remarks>
+    public string? Folder => (source as FolderSource)?.Folder;
 
     /// <summary>Opens the data of a game: the pack inside an exported game, or the data folder next to its project.</summary>
     /// <param name="program">The game's program, such as <c>typeof(MyGame).Assembly</c>.</param>

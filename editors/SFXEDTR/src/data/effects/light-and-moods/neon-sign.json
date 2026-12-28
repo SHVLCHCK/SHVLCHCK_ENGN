@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Neon sign",
+  "about": "Two tubes in pink and blue. The pink one does not have long to live.",
+  "theme": "lightAndMoods",
+  "group": "Lamps and glow",
+  "tags": ["city", "bar", "shop", "tube", "night", "eighties"],
+  "views": ["2d"],
+  "style": "cartoon",
+  "colors": { "pink": "#ff4fa0", "blue": "#3fc4ff" },
+  "controls": [
+    { "name": "Broken", "about": "How badly the pink tube flickers.", "changes": ["pink.flicker"] },
+    { "name": "Glow", "about": "How far both tubes light up the wall.", "changes": ["pink.reach", "blue.reach"] }
+  ],
+  "parts": [
+    { "id": "pink", "kind": "lamp", "color": "pink", "right": -0.8, "strength": 0.9, "reach": 3, "spot": 0.8, "halo": 1, "flicker": 0.5, "changesPerSecond": 4.5 },
+    { "id": "blue", "kind": "lamp", "color": "blue", "right": 0.8, "up": -0.2, "strength": 0.8, "reach": 3, "spot": 0.8, "halo": 1 }
+  ]
+}

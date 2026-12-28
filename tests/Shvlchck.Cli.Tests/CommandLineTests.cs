@@ -1,7 +1,8 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Net;
 using Shvlchck.Cli.Data;
+using Shvlchck.Cli.Effects;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Run;
@@ -147,6 +148,7 @@ public sealed class CommandLineTests : IDisposable
             CreateShadersCommand(downloads, output, errors),
             new SoundsCommand(output, errors),
             new SongCommand(output, errors),
+            new EffectsCommand(output, errors),
             output,
             errors);
     }

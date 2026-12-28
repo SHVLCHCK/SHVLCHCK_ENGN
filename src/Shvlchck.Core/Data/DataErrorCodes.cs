@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>The error codes for data. docs/TROUBLESHOOTING.md explains each one.</summary>
@@ -16,4 +16,6 @@ internal static class DataErrorCodes
     public const string DataNotFound = "SHV3005";
 
     public const string PlayerFileFailed = "SHV3006";
+
+    public const string FileNotWritten = "SHV3007";
 }
