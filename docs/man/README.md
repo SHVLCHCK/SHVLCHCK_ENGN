@@ -173,7 +173,7 @@ Use `JumpTo` after a sudden change of place. When a texture looks restless in th
 
 Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
 
-One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes, or [pixel art](AI-Guide.md#pixel-art), which stays crisp in a window of any size. A flat world can be dark, with [lamps and things that glow](AI-Guide.md#night-lamps-and-glow). Dust, sparks and smoke can fly, and [the view can shake](AI-Guide.md#particles-and-shaking) for a moment. The particles are in a library of their own, `Shvlchck.Particles`, so a game without them does not carry it.
+One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes, or [pixel art](AI-Guide.md#pixel-art), which stays crisp in a window of any size. A flat world can be dark, with [lamps and things that glow](AI-Guide.md#night-lamps-and-glow). [Light can be brighter than white](AI-Guide.md#light-that-is-brighter-than-white), so that the sun dazzles and hot metal glows. [The background can be blurred](AI-Guide.md#blur-the-background-and-bend-the-picture), and hot air or a blast can bend the picture. Dust, sparks and smoke can fly, and [the view can shake](AI-Guide.md#particles-and-shaking) for a moment. The particles are in a library of their own, `Shvlchck.Particles`, so a game without them does not carry it.
 
 [Draw](AI-Guide.md#draw) has complete examples, including 3D, light and shadows.
 
@@ -205,7 +205,7 @@ Saved games and conversations fit other kinds of games too. [Games seen from abo
 
 ### Special effects
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as hits, lamps, moods and sparks. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one.
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as hits, lamps, moods, sparks and shock waves. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one.
 
 ## Input
 

@@ -19,7 +19,7 @@ public sealed class EffectPlayer
 {
     private const int MostWishes = 64;
 
-    /// <summary>How long a lamp without an end takes to go out when the game ends its effect, in seconds.</summary>
+    /// <summary>How long a lamp or a bend without an end takes to go out when the game ends its effect, in seconds.</summary>
     private const float SecondsToGoOut = 0.3f;
 
     private readonly GraphicsDevice graphics;
@@ -154,7 +154,8 @@ public sealed class EffectPlayer
 
     /// <summary>Draws all effects on one layer.</summary>
     /// <remarks>
-    /// Their lamps shine only when the game called <see cref="Frame.UseEffects"/> before, and in a flat world.
+    /// Their lamps shine only when the game called <see cref="Frame.UseEffects"/> before, and in a flat world. Particles that are brighter than
+    /// white are only white, unless the game called <see cref="Frame.UseBrightLight"/> before.
     /// </remarks>
     /// <param name="frame">The picture. It already uses the camera.</param>
     /// <param name="blend">How far the drawn moment is between the last two steps, or 1 while everything stands still.</param>
@@ -167,13 +168,15 @@ public sealed class EffectPlayer
         {
             if (slot.Effect is not null)
             {
-                DrawLamps(frame, slot, blend, layer);
+                DrawLampsAndBends(frame, slot, blend, layer);
             }
         }
 
+        float mostShine = FindMostShine(frame);
+
         for (int index = 0; index < ThingCount; index++)
         {
-            frame.Draw(CreateSprite(in things[index], blend) with { Layer = layer });
+            frame.Draw(CreateSprite(in things[index], blend, mostShine) with { Layer = layer });
         }
     }
 
@@ -188,8 +191,13 @@ public sealed class EffectPlayer
 
         for (int index = 0; index < ThingCount; index++)
         {
-            Vector2 size = CreateSprite(in things[index], blend: 1f).Size!.Value;
+            Vector2 size = CreateSprite(in things[index], blend: 1f, mostShine: 1f).Size!.Value;
             area += size.X * size.Y;
+        }
+
+        foreach (PlayingSlot slot in slots)
+        {
+            area += MeasureBentArea(slot);
         }
 
         return area;
@@ -295,7 +303,7 @@ public sealed class EffectPlayer
             return StepParticles(slotIndex, slot, partIndex, particles, isNew ? slot.Seconds - progress.Begin : ownSeconds);
         }
 
-        if (part.Lamp is not null)
+        if (part.Lamp is not null || part.Bend is not null)
         {
             return slot.Seconds < slot.GetEnd(partIndex, SecondsToGoOut);
         }
@@ -463,7 +471,7 @@ public sealed class EffectPlayer
         };
     }
 
-    private Sprite CreateSprite(in EffectThing thing, float blend)
+    private Sprite CreateSprite(in EffectThing thing, float blend, float mostShine)
     {
         PlayingSlot slot = slots[thing.Slot];
         ArtStyle style = slot.Effect!.Style;
@@ -487,7 +495,7 @@ public sealed class EffectPlayer
         {
             Rotation = particle.Turn + (particle.TurnSpeed * particle.Age),
             Tint = color with { Alpha = color.Alpha * opacity },
-            Glow = new Glow(part.Shine, part.Halo * opacity),
+            Glow = new Glow(MathF.Min(part.Shine, mostShine), part.Halo * opacity),
         };
     }
 
@@ -499,8 +507,7 @@ public sealed class EffectPlayer
 
         if (style.Edges == StyleEdges.Pixels)
         {
-            const float UsualPixelsPerUnit = 16f;
-            float pixelsPerUnit = style.PixelsPerUnit ?? UsualPixelsPerUnit;
+            float pixelsPerUnit = GetPixelsPerUnit(style);
             pixels = Math.Max((int)MathF.Round(size * pixelsPerUnit), size > 0f ? 1 : 0);
             size = pixels / pixelsPerUnit;
 
@@ -522,30 +529,110 @@ public sealed class EffectPlayer
         };
     }
 
-    private void DrawLamps(Frame frame, PlayingSlot slot, float blend, int layer)
+    private void DrawLampsAndBends(Frame frame, PlayingSlot slot, float blend, int layer)
     {
         ReadyPart[] parts = slot.Effect!.Parts;
 
         for (int index = 0; index < parts.Length; index++)
         {
-            ref readonly PartProgress progress = ref slot.Progress[index];
+            if (!IsShown(slot, index))
+            {
+                continue;
+            }
 
-            if (parts[index].Lamp is ReadyLamp lamp && progress.HasBegun && slot.Seconds < slot.GetEnd(index, SecondsToGoOut))
+            if (parts[index].Lamp is ReadyLamp lamp)
             {
                 DrawLamp(frame, slot, index, lamp, blend, layer);
             }
+            else if (parts[index].Bend is ReadyBend bend)
+            {
+                DrawBend(frame, slot, index, bend, blend, layer);
+            }
         }
+    }
+
+    /// <summary>Returns whether a lamp or a bend is there now.</summary>
+    private static bool IsShown(PlayingSlot slot, int partIndex)
+    {
+        return slot.Progress[partIndex].HasBegun && slot.Seconds < slot.GetEnd(partIndex, SecondsToGoOut);
+    }
+
+    /// <summary>Gives how much of the time of a part is over at a moment. It stays 0 for a part without an end.</summary>
+    private static float FindShare(PlayingSlot slot, int partIndex, float? partSeconds, float moment)
+    {
+        return partSeconds is float length ? Math.Clamp((moment - slot.Progress[partIndex].Begin) / length, 0f, 1f) : 0f;
+    }
+
+    /// <summary>Gives how much is left of a part without an end while it goes out, from 1 to 0.</summary>
+    private static float FindRest(PlayingSlot slot, float? partSeconds)
+    {
+        return partSeconds is null && slot.EndedAt is float ended
+            ? Math.Clamp(1f - ((slot.Seconds - ended) / SecondsToGoOut), 0f, 1f)
+            : 1f;
+    }
+
+    private void DrawBend(Frame frame, PlayingSlot slot, int partIndex, ReadyBend bend, float blend, int layer)
+    {
+        ArtStyle style = slot.Effect!.Style;
+        float moment = FindShownMoment(slot, style);
+        float share = FindShare(slot, partIndex, bend.Seconds, moment);
+        float strength = slot.Progress[partIndex].Number * bend.Strength.GetFactor(share) * slot.TotalStrength * slot.TotalSize;
+        float width = slot.Progress[partIndex].OtherNumber * bend.Size.GetFactor(share) * slot.TotalSize;
+
+        frame.Draw(new Bend(bend.Shape, new Vector2(width, width * bend.HeightForWidth))
+        {
+            Position = ToPicture(slot.GetPlace(slot.Effect.Parts[partIndex], blend)),
+            Strength = strength * FindRest(slot, bend.Seconds),
+            RingWidth = bend.RingWidth,
+            WaveLength = bend.WaveLength * slot.TotalSize,
+            Seconds = moment - slot.Progress[partIndex].Begin,
+            PixelSize = style.Edges == StyleEdges.Pixels ? 1f / GetPixelsPerUnit(style) : 0f,
+            Layer = layer,
+        });
+    }
+
+    /// <summary>Gives the moment that is seen, which stands still for a while in a style with few pictures in a second.</summary>
+    private static float FindShownMoment(PlayingSlot slot, ArtStyle style)
+    {
+        if (style.PicturesPerSecond is not float pictures)
+        {
+            return slot.Seconds;
+        }
+
+        // The seconds of the effect go by faster in a faster one, but its pictures do not.
+        float secondsPerPicture = slot.TotalSpeed / pictures;
+        return MathF.Floor(slot.Seconds / secondsPerPicture) * secondsPerPicture;
+    }
+
+    private static float MeasureBentArea(PlayingSlot slot)
+    {
+        float area = 0f;
+
+        for (int index = 0; index < (slot.Effect?.Parts.Length ?? 0); index++)
+        {
+            if (slot.Effect!.Parts[index].Bend is ReadyBend bend && IsShown(slot, index))
+            {
+                float share = FindShare(slot, index, bend.Seconds, slot.Seconds);
+                float width = slot.Progress[index].OtherNumber * bend.Size.GetFactor(share) * slot.TotalSize;
+                area += width * width * bend.HeightForWidth;
+            }
+        }
+
+        return area;
+    }
+
+    /// <summary>Gives how bright something can be by itself. Without bright light, nothing is brighter than white.</summary>
+    private static float FindMostShine(Frame frame)
+    {
+        return frame.HasBrightLight ? float.PositiveInfinity : 1f;
     }
 
     private void DrawLamp(Frame frame, PlayingSlot slot, int partIndex, ReadyLamp lamp, float blend, int layer)
     {
         ref readonly PartProgress progress = ref slot.Progress[partIndex];
-        float share = lamp.Seconds is float length ? Math.Clamp((slot.Seconds - progress.Begin) / length, 0f, 1f) : 0f;
-        float goingOut = lamp.Seconds is null && slot.EndedAt is float ended
-            ? Math.Clamp(1f - ((slot.Seconds - ended) / SecondsToGoOut), 0f, 1f)
-            : 1f;
+        float share = FindShare(slot, partIndex, lamp.Seconds, slot.Seconds);
         float flicker = IsCalm ? 1f : lamp.Flicker.GetBrightness(slot.Seconds, slot.Chance + partIndex);
-        float brightness = progress.Number * lamp.Strength.GetFactor(share) * slot.TotalStrength * goingOut * flicker;
+        float brightness = progress.Number * lamp.Strength.GetFactor(share) * slot.TotalStrength * FindRest(slot, lamp.Seconds) * flicker;
         float reach = progress.OtherNumber * lamp.Reach.GetFactor(share) * slot.TotalSize;
         Vector3 place = ToPicture(slot.GetPlace(slot.Effect!.Parts[partIndex], blend));
 
@@ -566,10 +653,16 @@ public sealed class EffectPlayer
             frame.Draw(CreatePicture(slot.Effect.Style, ParticlePicture.Glow, place, lamp.Spot * slot.TotalSize) with
             {
                 Tint = lamp.Color with { Alpha = solid },
-                Glow = new Glow(1f, lamp.Halo * solid),
+                Glow = new Glow(Math.Clamp(brightness, 1f, FindMostShine(frame)), lamp.Halo * solid),
                 Layer = layer,
             });
         }
+    }
+
+    private static float GetPixelsPerUnit(ArtStyle style)
+    {
+        const float UsualPixelsPerUnit = 16f;
+        return style.PixelsPerUnit ?? UsualPixelsPerUnit;
     }
 
     /// <summary>Turns a place of the world into where it is in the picture.</summary>

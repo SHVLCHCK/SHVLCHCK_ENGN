@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Graphics.Sdl3;
 
@@ -88,6 +88,12 @@ internal static unsafe class PipelineFactory
         ];
 
         return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<LampInstance>(slot: 0)], attributes);
+    }
+
+    /// <summary>Makes a pipeline for places that bend the picture. Solid things in front hide them, but they hide nothing.</summary>
+    public static SdlGpuPipeline* CreateForBends(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings with { HidesNothing = true }, SdlGpuPrimitiveType.TriangleStrip, [], []);
     }
 
     /// <summary>Makes a pipeline for one triangle that covers the picture behind everything. The shader makes its corners.</summary>
@@ -212,7 +218,7 @@ internal static unsafe class PipelineFactory
             // Nearer things have a larger depth. CameraPose explains why.
             CompareOperation = SdlGpuCompareOperation.GreaterOrEqual,
             EnableDepthTest = (byte)(ignoresDepth ? 0 : 1),
-            EnableDepthWrite = (byte)(settings.IsSeeThrough || ignoresDepth ? 0 : 1),
+            EnableDepthWrite = (byte)(settings.IsSeeThrough || settings.HidesNothing || ignoresDepth ? 0 : 1),
         };
     }
 

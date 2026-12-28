@@ -1,6 +1,7 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Net;
+using System.Text.RegularExpressions;
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.External;
 using Shvlchck.Cli.Setup;
@@ -112,6 +113,41 @@ public sealed class ShadersCommandTests : IDisposable
             Assert.True(File.Exists(Path.Combine(convertedFolder, shaderName + ".dxil")));
             Assert.True(File.Exists(Path.Combine(convertedFolder, shaderName + ".msl")));
         }
+    }
+
+    /// <summary>The converter has given two textures the same place before, and no program on Windows notices that.</summary>
+    [Fact]
+    public void EveryTextureHasTheSamePlaceOnAMac()
+    {
+        string shaderFolder = ShadersCommand.GetShaderFolder(SavedSchema.FindRepository());
+        string convertedFolder = ShadersCommand.GetConvertedFolder(shaderFolder);
+
+        foreach (string shaderPath in ShaderRecord.FindShaders(shaderFolder))
+        {
+            ILookup<string, string> places = FindTexturePlaces(shaderPath).ToLookup(place => place.Name, place => place.Number);
+            string shaderName = Path.GetFileNameWithoutExtension(shaderPath);
+            string converted = File.ReadAllText(Path.Combine(convertedFolder, shaderName + ".msl"));
+
+            Match[] textures = Regex.Matches(converted, @"(\w+) \[\[texture\((\d+)\)\]\]").ToArray();
+
+            Assert.Distinct(textures.Select(texture => texture.Groups[2].Value));
+            Assert.All(textures, texture => Assert.Contains(texture.Groups[2].Value, places[texture.Groups[1].Value]));
+        }
+    }
+
+    /// <summary>
+    /// Reads the places of the textures from a shader and from everything that it includes. A name has two when only a defined word chooses
+    /// between them.
+    /// </summary>
+    private static IEnumerable<(string Name, string Number)> FindTexturePlaces(string shaderPath)
+    {
+        string source = File.ReadAllText(shaderPath);
+        string folder = Path.GetDirectoryName(shaderPath)!;
+
+        return Regex.Matches(source, @"(\w+) : register\(t(\d+)")
+            .Select(match => (match.Groups[1].Value, match.Groups[2].Value))
+            .Concat(Regex.Matches(source, "#include \"(.+)\"")
+                .SelectMany(include => FindTexturePlaces(Path.Combine(folder, include.Groups[1].Value))));
     }
 
     /// <summary>Writes the file that the real converter would write.</summary>

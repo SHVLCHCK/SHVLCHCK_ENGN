@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Sdl3;
@@ -12,6 +12,9 @@ internal enum SdlGpuTextureFormat
 
     /// <summary>Four numbers of 16 bits each, which can be above 1 and have far more steps than a byte.</summary>
     RgbaFloat16 = 29,
+
+    /// <summary>One exact number, such as a distance.</summary>
+    Float32 = 30,
 
     DepthInteger16 = 58,
     DepthFloat32 = 60,
@@ -169,6 +172,18 @@ internal unsafe struct SdlGpuTextureRegion
     public uint Width;
     public uint Height;
     public uint Depth;
+}
+
+/// <summary>SDL_GPUTextureLocation.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct SdlGpuTextureLocation
+{
+    public SdlGpuTexture* Texture;
+    public uint MipLevel;
+    public uint Layer;
+    public uint X;
+    public uint Y;
+    public uint Z;
 }
 
 /// <summary>SDL_GPUBufferRegion.</summary>

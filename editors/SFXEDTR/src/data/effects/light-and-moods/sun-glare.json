@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Sun glare",
+  "about": "The sun stands in the sky, dazzles, and lets its light run over trees and roofs.",
+  "theme": "lightAndMoods",
+  "group": "Bright light",
+  "tags": ["sun", "bloom", "shine", "dazzle", "morning", "hdr"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Sun", "about": "How bright the sun itself is.", "most": 3, "changes": ["brightLight.sunBrightness"] },
+    { "name": "Size of the sun", "about": "How large the sun is.", "most": 3, "changes": ["brightLight.sunDegrees"] },
+    { "name": "Glare", "about": "How far its light runs over everything.", "changes": ["brightLight.glareStrength"] },
+    { "name": "Brightness", "about": "How bright the whole picture is.", "changes": ["brightLight.brightness"] }
+  ],
+  "brightLight": { "brightness": 1, "whiteFrom": 6, "glareStrength": 0.5, "glareFrom": 1, "sunBrightness": 33, "sunDegrees": 2.6 }
+}

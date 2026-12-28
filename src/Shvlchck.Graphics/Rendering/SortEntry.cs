@@ -1,10 +1,10 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>The place of one item in the drawing order. A smaller key is drawn earlier.</summary>
 /// <param name="Key">
-/// The order. From the highest bits down: the layer, then solid before see-through, then the farthest first.
+/// The order. From the highest bits down: the layer, then solid before see-through, then the farthest first and what bends the picture last.
 /// </param>
 /// <param name="ItemIndex">The item's place in the draw list.</param>
 internal readonly record struct SortEntry(ulong Key, int ItemIndex)
@@ -25,6 +25,12 @@ internal readonly record struct SortEntry(ulong Key, int ItemIndex)
     {
         uint farthestFirst = DistanceMask - (GetOrderedBits(distance) >> 1);
         return GetLayerBits(layer) | SeeThroughBit | farthestFirst;
+    }
+
+    /// <summary>What bends the picture comes after everything else on its layer.</summary>
+    public static ulong CreateBendKey(int layer)
+    {
+        return GetLayerBits(layer) | SeeThroughBit | DistanceMask;
     }
 
     private static ulong GetLayerBits(int layer)

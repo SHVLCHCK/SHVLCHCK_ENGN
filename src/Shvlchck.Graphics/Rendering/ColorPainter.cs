@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -8,8 +8,9 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="PlainPipelines">The ways to draw without a light and without a haze.</param>
 /// <param name="Light">The light on the meshes, or null for none.</param>
 /// <param name="Haze">The haze in the distance, or null for none.</param>
-internal readonly unsafe record struct ColorPainter(ScenePipelines PlainPipelines, LightRenderer? Light, HazeRenderer? Haze)
-    : IBatchPainter
+/// <param name="Bends">What bends the picture, or null for a frame without that.</param>
+internal readonly unsafe record struct ColorPainter(
+    ScenePipelines PlainPipelines, LightRenderer? Light, HazeRenderer? Haze, BendRenderer? Bends) : IBatchPainter
 {
     public void StartPass(SdlGpuRenderPass* renderPass)
     {

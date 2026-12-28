@@ -25,6 +25,7 @@ public sealed class Frame
     /// <summary>What the camera shows without shaking.</summary>
     private CameraPose calmPose;
     private Vector2 shakeOffset;
+    private BackgroundBlurPose? backgroundBlurPose;
 
     /// <param name="device">The only device whose textures and meshes can be drawn. Tests without one use null.</param>
     internal Frame(GraphicsDevice? device)
@@ -45,6 +46,9 @@ public sealed class Frame
     /// <summary>Gets whether <see cref="UseEffects"/> was called for this picture, so that a <see cref="Lamp"/> can shine.</summary>
     public bool HasEffects => EffectsPose is not null;
 
+    /// <summary>Gets whether <see cref="UseBrightLight"/> was called for this picture, so that something can be brighter than white.</summary>
+    public bool HasBrightLight => BrightLightPose is not null;
+
     /// <summary>The color behind everything else.</summary>
     internal Color BackgroundColor { get; private set; }
 
@@ -61,6 +65,15 @@ public sealed class Frame
 
     /// <summary>What happens to the colors of the world, or null when they stay as they are.</summary>
     internal EffectsPose? EffectsPose { get; private set; }
+
+    /// <summary>The light that can be brighter than white, or null for plain colors.</summary>
+    internal BrightLightPose? BrightLightPose { get; private set; }
+
+    /// <summary>The blur of the background, or null when the picture shows none.</summary>
+    internal BackgroundBlurPose? VisibleBlur => backgroundBlurPose is { Strength: > 0f } && CameraPose.Eye is not null ? backgroundBlurPose : null;
+
+    /// <summary>Whether the haze changes something. A flat view has no distances, so it has no haze.</summary>
+    internal bool HasVisibleHaze => HazePose is not null && CameraPose.Eye is not null;
 
     internal DrawList DrawList { get; } = new();
 
@@ -157,6 +170,44 @@ public sealed class Frame
     {
         ArgumentNullException.ThrowIfNull(effects);
         EffectsPose = new EffectsPose(effects);
+    }
+
+    /// <summary>Lets light in this picture be brighter than white, with glare, a sun and eyes that adapt.</summary>
+    /// <remarks>
+    /// One bright light counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one
+    /// counts. Changing it afterwards has no effect on this picture.<br/>
+    /// It works with everything else, such as <see cref="UseEffects"/> and <see cref="UseLight"/>. A <see cref="Glow"/>, a
+    /// <see cref="MeshInstance.OwnLight"/>, a <see cref="Lamp"/> and a <see cref="Light"/> can then be brighter than 1.
+    /// </remarks>
+    /// <param name="brightLight">How a screen shows such light.</param>
+    public void UseBrightLight(BrightLight brightLight)
+    {
+        ArgumentNullException.ThrowIfNull(brightLight);
+        BrightLightPose = new BrightLightPose(brightLight);
+    }
+
+    /// <summary>Blurs the world far away from the camera. It needs a perspective camera, because nothing is far from a flat one.</summary>
+    /// <remarks>
+    /// One blur counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts.
+    /// Changing it afterwards has no effect on this picture.<br/>
+    /// Meshes and the solid parts of sprites have a distance. Something see-through is as blurred as what is behind it.
+    /// </remarks>
+    /// <param name="blur">The blur.</param>
+    public void UseBackgroundBlur(BackgroundBlur blur)
+    {
+        ArgumentNullException.ThrowIfNull(blur);
+        backgroundBlurPose = new BackgroundBlurPose(blur);
+    }
+
+    /// <summary>Bends the picture at one place, such as above a fire.</summary>
+    /// <param name="bend">What bends it.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of its numbers is not possible.
+    /// </exception>
+    public void Draw(in Bend bend)
+    {
+        bend.ThrowIfImpossible();
+        DrawList.Add(bend);
     }
 
     /// <summary>Lights the world around a place. The picture also needs <see cref="UseEffects"/> and a flat camera.</summary>
@@ -305,6 +356,8 @@ public sealed class Frame
         SkyPose = null;
         HazePose = null;
         EffectsPose = null;
+        BrightLightPose = null;
+        backgroundBlurPose = null;
         ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();
         ScreenDrawList.Clear();
@@ -313,7 +366,7 @@ public sealed class Frame
 
     /// <summary>Notices mistakes that show only when the whole picture is known. The engine asks after the game has drawn.</summary>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when the picture has lamps that cannot shine.
+    /// Thrown when the picture has lamps that cannot shine, or something that cannot bend it.
     /// </exception>
     /// <exception cref="ObjectDisposedException">
     /// Thrown when something on this picture no longer exists.
@@ -322,6 +375,7 @@ public sealed class Frame
     {
         ThrowIfSomethingWasFreed();
         ThrowIfLampsCannotShine();
+        ThrowIfBendsAreAboveEffects();
     }
 
     /// <summary>Notices a texture or mesh that was drawn on this picture and then freed.</summary>
@@ -368,6 +422,20 @@ public sealed class Frame
             throw new InvalidOperationException(
                 "Lamps work only with a flat camera, but this picture has a perspective one. Set the camera's View to CameraView.Flat, "
                     + "or light the meshes with frame.UseLight(light). The other effects work with both cameras.");
+        }
+    }
+
+    /// <summary>The layers above the effects are drawn straight on the window, and nothing can read that picture.</summary>
+    private void ThrowIfBendsAreAboveEffects()
+    {
+        foreach (ref readonly Bend bend in DrawList.Bends)
+        {
+            if (bend.Layer > EffectsPose?.LastLayer)
+            {
+                throw new InvalidOperationException(
+                    $"This picture has a bend on layer {bend.Layer}, but the effects end at layer {EffectsPose?.LastLayer}. Draw it on that "
+                        + "layer or a lower one, or raise effects.LastLayer.");
+            }
         }
     }
 

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Rendering;
 
@@ -167,7 +167,7 @@ public sealed class DrawPlanTests
 
         Build();
 
-        Assert.Equal(new DrawPart(0, 2, DepthClearCount: 1), plan.MainPart);
+        Assert.Equal(new DrawPart(0, 2), plan.MainPart);
         Assert.Equal(0, plan.PartAboveEffects.BatchCount);
         Assert.Equal(0, plan.PartWithGlow.BatchCount);
         Assert.False(plan.HasHalo);
@@ -184,8 +184,8 @@ public sealed class DrawPlanTests
 
         Build(lastLayerWithEffects: 3);
 
-        Assert.Equal(new DrawPart(0, 2, DepthClearCount: 0), plan.MainPart);
-        Assert.Equal(new DrawPart(2, 3, DepthClearCount: 1), plan.PartAboveEffects);
+        Assert.Equal(new DrawPart(0, 2), plan.MainPart);
+        Assert.Equal(new DrawPart(2, 3), plan.PartAboveEffects);
         Assert.False(plan.Batches[2].ClearsDepth);
         Assert.True(plan.Batches[4].ClearsDepth);
     }
@@ -198,7 +198,7 @@ public sealed class DrawPlanTests
         Build(lastLayerWithEffects: -1);
 
         Assert.Equal(0, plan.MainPart.BatchCount);
-        Assert.Equal(new DrawPart(0, 1, DepthClearCount: 0), plan.PartAboveEffects);
+        Assert.Equal(new DrawPart(0, 1), plan.PartAboveEffects);
         Assert.Equal(0, plan.PartWithGlow.BatchCount);
         Assert.False(plan.HasHalo);
     }
@@ -213,7 +213,7 @@ public sealed class DrawPlanTests
 
         Build(lastLayerWithEffects: int.MaxValue);
 
-        Assert.Equal(new DrawPart(1, 3, DepthClearCount: 0), plan.PartWithGlow);
+        Assert.Equal(new DrawPart(1, 3), plan.PartWithGlow);
         Assert.False(plan.HasHalo);
     }
 
@@ -241,6 +241,40 @@ public sealed class DrawPlanTests
     public void ALargerHaloIsBlurredOnASmallerPicture(float reach, int halvings)
     {
         Assert.Equal(halvings, BlurredHalo.CountHalvings(reach));
+    }
+
+    [Fact]
+    public void WhatBendsThePictureComesLastOnItsLayerAndNeighborsShareAPicture()
+    {
+        frame.Draw(CreateBend(layer: 0));
+        DrawSprite(sheet, z: 5f);
+        frame.Draw(CreateBend(layer: 0));
+        frame.Draw(CreateBend(layer: 1));
+        frame.Draw(FakeGraphics.CreateMesh(layer: 0));
+
+        Build();
+
+        Assert.Equal([DrawKind.SolidMesh, DrawKind.Sprite, DrawKind.Bend, DrawKind.Bend, DrawKind.Bend], GetKinds());
+        Assert.Equal([false, false, true, false, true], plan.Batches.ToArray().Select(batch => batch.NeedsPictureBehind));
+        Assert.Equal([false, false, false, false, true], plan.Batches.ToArray().Select(batch => batch.ClearsDepth));
+    }
+
+    [Fact]
+    public void AShiningMeshCountsOnlyInBrightLight()
+    {
+        DrawSprite(sheet);
+        frame.Draw(FakeGraphics.CreateMesh(layer: 1) with { OwnLight = 2f });
+
+        plan.Build(frame.DrawList, frame.CameraPose, int.MaxValue, GlowSearch.Sprites);
+        Assert.Equal(0, plan.PartWithGlow.BatchCount);
+
+        plan.Build(frame.DrawList, frame.CameraPose, int.MaxValue, GlowSearch.SpritesAndMeshes);
+        Assert.Equal(new DrawPart(1, 1), plan.PartWithGlow);
+    }
+
+    private static Bend CreateBend(int layer)
+    {
+        return new Bend(BendShape.Ring, Vector2.One) { Layer = layer };
     }
 
     private void DrawSprite(SpriteSheet spriteSheet, float z = 0f, int layer = 0, Glow glow = default)

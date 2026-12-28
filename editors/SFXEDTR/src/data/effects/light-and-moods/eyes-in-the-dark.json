@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Eyes in the dark",
+  "about": "When the light goes out, everything is black at first, and then the eyes get used to it.",
+  "theme": "lightAndMoods",
+  "group": "Bright light",
+  "tags": ["cave", "tunnel", "night", "dazzle", "exposure", "hdr"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Eyes", "about": "How much the eyes make up for the dark. 0 leaves it dark.", "most": 1.4, "changes": ["brightLight.eyes"] },
+    { "name": "Time in the dark", "about": "How long the eyes need after the light goes out.", "most": 4, "changes": ["brightLight.secondsToDark"] },
+    { "name": "Time in the light", "about": "How long bright light dazzles.", "most": 4, "changes": ["brightLight.secondsToBright"] },
+    { "name": "Glare", "about": "How much bright things glare.", "most": 4, "changes": ["brightLight.glareStrength"] }
+  ],
+  "brightLight": { "glareStrength": 0.12, "eyes": 0.7, "secondsToDark": 3.5, "secondsToBright": 1.2, "mostBrighter": 12, "mostDarker": 6 }
+}

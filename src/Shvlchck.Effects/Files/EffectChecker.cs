@@ -67,12 +67,14 @@ internal sealed class EffectChecker
 
     private void CheckFamily()
     {
-        int families = new object?[] { file.Parts, file.Mood, file.Sky }.Count(family => family is not null);
+        string[] families = [.. EffectText.SingleGroups.Prepend("parts").Where(name => json[name] is not null)];
 
-        if (families != 1)
+        if (families.Length != 1)
         {
-            string found = families == 0 ? "The file has none of 'parts', 'mood' and 'sky'" : "The file has more than one of 'parts', 'mood' and 'sky'";
-            AddProblem("name", $"{found}. It needs exactly one, which says what the effect does.");
+            string found = families.Length == 0
+                ? "The file does not say what the effect does"
+                : $"The file has {string.Join(" and ", families.Select(name => $"'{name}'"))}";
+            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}.");
         }
 
         if (file.Parts is { Count: 0 or > MostParts })
@@ -205,7 +207,7 @@ internal sealed class EffectChecker
         {
             string path = $"parts[{index}]";
 
-            if (!ids.Add(Parts[index].Id) || Parts[index].Id is "mood" or "sky")
+            if (!ids.Add(Parts[index].Id) || EffectText.SingleGroups.Contains(Parts[index].Id))
             {
                 AddProblem($"{path}.id", $"'{path}.id' is \"{Parts[index].Id}\", which something else is called already. Choose another id.");
             }
@@ -268,6 +270,14 @@ internal sealed class EffectChecker
 
             case LampPart { Flicker: null, ChangesPerSecond: not null }:
                 AddProblem($"{path}.changesPerSecond", $"'{path}.changesPerSecond' is only for a light that flickers. Remove it, or add 'flicker'.");
+                break;
+
+            case BendPart { Form: not BendForm.Ring, RingWidth: not null }:
+                AddProblem($"{path}.ringWidth", $"'{path}.ringWidth' is only for a ring. Remove it, or change 'form'.");
+                break;
+
+            case BendPart { Form: not BendForm.Heat, WaveLength: not null }:
+                AddProblem($"{path}.waveLength", $"'{path}.waveLength' is only for heat. Remove it, or change 'form'.");
                 break;
         }
     }
@@ -346,7 +356,7 @@ internal sealed class EffectChecker
     {
         IEnumerable<(string Id, JsonObject Group)> groups = (json["parts"] as JsonArray ?? [])
             .Select(part => (part!["id"]!.GetValue<string>(), part.AsObject()))
-            .Concat(new[] { "mood", "sky" }.Where(name => json[name] is not null).Select(name => (name, json[name]!.AsObject())));
+            .Concat(EffectText.SingleGroups.Where(name => json[name] is not null).Select(name => (name, json[name]!.AsObject())));
         return groups.SelectMany(group => group.Group.Select(value => $"{group.Id}.{value.Key}"));
     }
 

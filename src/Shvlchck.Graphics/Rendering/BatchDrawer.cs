@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -7,6 +7,17 @@ namespace Shvlchck.Graphics.Rendering;
 /// <summary>Draws a part of a plan, in its order.</summary>
 internal static unsafe class BatchDrawer
 {
+    /// <summary>Says how the first pass of a part must end, which has to be known when it starts.</summary>
+    /// <typeparam name="TPainter">A struct, so that nothing has to be made for each picture.</typeparam>
+    /// <param name="plan">The plan.</param>
+    /// <param name="part">Which part of it to draw.</param>
+    /// <param name="painter">What will draw it.</param>
+    public static PassEnd FindFirstPassEnd<TPainter>(DrawPlan plan, in DrawPart part, in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
+        return FindPassEnd(GetBatches(plan, part), painter.Bends is not null);
+    }
+
     /// <summary>Draws the part. It ends the pass, and all others that it needs.</summary>
     /// <typeparam name="TPainter">A struct, so that nothing has to be made for each picture.</typeparam>
     /// <param name="commandBuffer">Where the commands go.</param>
@@ -24,22 +35,39 @@ internal static unsafe class BatchDrawer
         in TPainter painter)
         where TPainter : struct, IBatchPainter
     {
+        ReadOnlySpan<DrawBatch> batches = GetBatches(scene.Plan, part);
+        BendRenderer? bends = painter.Bends;
         SdlGpuPipeline* boundPipeline = null;
-        int depthClearsLeft = part.DepthClearCount;
         painter.StartPass(renderPass);
 
-        foreach (DrawBatch batch in scene.Plan.Batches.Slice(part.FirstBatch, part.BatchCount))
+        for (int index = 0; index < batches.Length; index++)
         {
-            if (batch.ClearsDepth)
+            DrawBatch batch = batches[index];
+            bool needsPictureBehind = batch.NeedsPictureBehind && bends is not null;
+
+            if (batch.ClearsDepth || needsPictureBehind)
             {
                 SdlGpu.EndRenderPass(renderPass);
-                depthClearsLeft--;
-                renderPass = canvas.BeginNextPass(commandBuffer, isLast: depthClearsLeft == 0);
+                PassEnd end = FindPassEnd(batches[(index + 1)..], bends is not null);
+                renderPass = BeginPass(commandBuffer, canvas, batch.ClearsDepth, needsPictureBehind, end);
                 boundPipeline = null;
                 painter.StartPass(renderPass);
             }
 
+            if (batch.Kind == DrawKind.Bend)
+            {
+                bends?.Draw(commandBuffer, renderPass, canvas, scene.List.Bends[batch.First]);
+                boundPipeline = null;
+                continue;
+            }
+
             SdlGpuPipeline* pipeline = painter.GetPipeline(batch, scene.List);
+
+            // The painter leaves this out.
+            if (pipeline == null)
+            {
+                continue;
+            }
 
             if (pipeline != boundPipeline)
             {
@@ -47,18 +75,58 @@ internal static unsafe class BatchDrawer
                 boundPipeline = pipeline;
             }
 
-            if (batch.Kind == DrawKind.Sprite)
-            {
-                DrawCommands.DrawSprites(renderPass, batch, scene);
-            }
-            else
-            {
-                MeshInstance mesh = scene.List.Meshes[batch.First];
-                DrawCommands.BindTexture(renderPass, mesh.Texture);
-                DrawCommands.DrawMesh(commandBuffer, renderPass, mesh);
-            }
+            DrawBatchOf(commandBuffer, renderPass, scene, batch);
         }
 
         SdlGpu.EndRenderPass(renderPass);
+    }
+
+    private static ReadOnlySpan<DrawBatch> GetBatches(DrawPlan plan, in DrawPart part)
+    {
+        return plan.Batches.Slice(part.FirstBatch, part.BatchCount);
+    }
+
+    /// <summary>Looks for the next thing that needs a new pass.</summary>
+    private static PassEnd FindPassEnd(ReadOnlySpan<DrawBatch> batches, bool drawsBends)
+    {
+        foreach (ref readonly DrawBatch batch in batches)
+        {
+            if (batch.NeedsPictureBehind && drawsBends)
+            {
+                return PassEnd.PictureBehind;
+            }
+
+            if (batch.ClearsDepth)
+            {
+                return PassEnd.More;
+            }
+        }
+
+        return PassEnd.Last;
+    }
+
+    private static SdlGpuRenderPass* BeginPass(
+        SdlGpuCommandBuffer* commandBuffer, Canvas canvas, bool clearsDepth, bool needsPictureBehind, PassEnd end)
+    {
+        if (needsPictureBehind)
+        {
+            canvas.KeepPictureBehind(commandBuffer);
+        }
+
+        return clearsDepth ? canvas.BeginNextPass(commandBuffer, end) : canvas.ContinuePass(commandBuffer, end);
+    }
+
+    private static void DrawBatchOf(
+        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in Scene scene, in DrawBatch batch)
+    {
+        if (batch.Kind == DrawKind.Sprite)
+        {
+            DrawCommands.DrawSprites(renderPass, batch, scene);
+            return;
+        }
+
+        MeshInstance mesh = scene.List.Meshes[batch.First];
+        DrawCommands.BindTexture(renderPass, mesh.Texture);
+        DrawCommands.DrawMesh(commandBuffer, renderPass, mesh);
     }
 }

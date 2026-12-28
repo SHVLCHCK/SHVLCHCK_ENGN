@@ -13,6 +13,7 @@ internal sealed class DrawList
     private readonly List<Texture> spriteTextures = [];
     private readonly List<MeshInstance> meshes = [];
     private readonly List<LampInstance> lamps = [];
+    private readonly List<Bend> bends = [];
 
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
     private readonly List<Glow> glows = [];
@@ -27,6 +28,8 @@ internal sealed class DrawList
     public ReadOnlySpan<MeshInstance> Meshes => CollectionsMarshal.AsSpan(meshes);
 
     public ReadOnlySpan<LampInstance> Lamps => CollectionsMarshal.AsSpan(lamps);
+
+    public ReadOnlySpan<Bend> Bends => CollectionsMarshal.AsSpan(bends);
 
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
@@ -53,6 +56,12 @@ internal sealed class DrawList
     public void Add(in LampInstance lamp)
     {
         lamps.Add(lamp);
+    }
+
+    public void Add(in Bend bend)
+    {
+        items.Add(new DrawItem(DrawKind.Bend, bends.Count, bend.Layer));
+        bends.Add(bend);
     }
 
     /// <summary>Whether something in the list shows a texture.</summary>
@@ -84,6 +93,7 @@ internal sealed class DrawList
         spriteTextures.Clear();
         meshes.Clear();
         lamps.Clear();
+        bends.Clear();
         glows.Clear();
         HasUprightSprites = false;
     }

@@ -34,14 +34,18 @@ float4 FindColor(SpriteCorner input)
 
     float4 color = SheetTexture.Sample(SheetSampler, coordinates) * input.Tint;
 
-#ifdef HAS_HAZE
+#if defined(HAS_HAZE) && !defined(HAS_BRIGHT_LIGHT)
     color.rgb = AddHaze(color.rgb, color.a, input.WorldPosition);
 #endif
 
     return color;
 }
 
-#ifdef HAS_GLOW
+#if defined(HAS_BRIGHT_LIGHT)
+
+#include "BrightSprite.hlsli"
+
+#elif defined(HAS_GLOW)
 
 #include "ColorScale.hlsli"
 

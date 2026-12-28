@@ -1,11 +1,13 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Shvlchck.Core;
 
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>The effects of a picture for Effects.frag.hlsl. The fields are in the same order there.</summary>
+/// <summary>The effects of a picture for Effects.frag.hlsl and WorldLight.hlsli. The fields are in the same order there. The first one
+/// reads only the start.</summary>
 [StructLayout(LayoutKind.Sequential)]
 internal struct EffectsUniforms
 {
@@ -20,6 +22,10 @@ internal struct EffectsUniforms
 
     /// <summary>The graphics card wants each group of four numbers to be complete.</summary>
     public Vector2 Unused;
+    public float Brightness;
+    public float WhiteFrom;
+    public float GlareFrom;
+    public float GlareStrength;
 
     public static EffectsUniforms From(in EffectsPose effects)
     {
@@ -34,6 +40,20 @@ internal struct EffectsUniforms
             Flash = new Vector4(effects.Flash.Red, effects.Flash.Green, effects.Flash.Blue, effects.Flash.Alpha),
             Contrast = mood.Contrast,
             DarkCorners = effects.DarkCorners,
+        };
+    }
+
+    /// <param name="effects">What happens to the colors.</param>
+    /// <param name="light">The bright light.</param>
+    /// <param name="size">The size of the picture.</param>
+    public static EffectsUniforms From(in EffectsPose effects, in BrightLightPose light, ScreenSize size)
+    {
+        return From(effects) with
+        {
+            Brightness = light.Brightness,
+            WhiteFrom = light.WhiteFrom,
+            GlareFrom = light.GlareFrom,
+            GlareStrength = light.GlareStrength / GlareRenderer.CountPictures(size),
         };
     }
 }

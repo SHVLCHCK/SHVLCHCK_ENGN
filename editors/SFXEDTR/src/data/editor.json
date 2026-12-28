@@ -1,10 +1,10 @@
 {
   "$schema": "../schemas/editor.schema.json",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "libraryWidth": 250,
   "controlsWidth": 360,
   "leastAreaWidth": 160,
-  "playingHeight": 100,
+  "playingHeight": 122,
   "savingHeight": 220,
   "leastCardWidth": 230,
   "cardPictureWidth": 480,
@@ -13,5 +13,6 @@
   "viewColor": "#050506",
   "favoriteColor": "#ffd257",
   "slowMotionSpeed": 0.2,
+  "picturesPerSecond": [6, 8, 10, 12, 15, 20, 24, 30],
   "zooms": [75, 90, 100, 110, 125, 150, 200]
 }

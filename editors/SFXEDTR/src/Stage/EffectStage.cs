@@ -11,10 +11,14 @@ namespace Shvlchck.Editors.SFXEDTR;
 /// <summary>Plays one effect in front of a backdrop, and draws both into a picture of any size.</summary>
 internal sealed class EffectStage
 {
-    private const float StepSeconds = 1f / 60f;
+    private const int StepsPerSecond = 60;
+    private const float StepSeconds = 1f / StepsPerSecond;
 
     /// <summary>After a change, an effect without an end is played for so long before it is shown. By then it looks as it always does.</summary>
     private const float MostSecondsToCatchUp = 8f;
+
+    /// <summary>How long the focus of a blur rests before it moves again.</summary>
+    private const float SecondsBetweenFocusMoves = 1.5f;
 
     /// <summary>When an effect without an end is a good picture of itself.</summary>
     private const float StillSecondsWithoutEnd = 5f;
@@ -34,21 +38,22 @@ internal sealed class EffectStage
     private readonly Backdrops backdrops;
     private readonly EffectPlayer flatPlayer;
     private readonly EffectPlayer placePlayer;
-    private readonly EffectPlayer floorPlayer;
+    private readonly EffectPlayer spacePlayer;
     private readonly ViewShake shake = new();
     private readonly ViewFlash flash = new();
     private readonly WorldEffects world = new();
     private readonly Camera flatCamera = new();
-    private readonly Camera floorCamera = new() { View = CameraView.Perspective };
-    private readonly Light floorLight = new() { Direction = new Vector3(-0.5f, -1f, -0.4f), Strength = 0.75f, AmbientStrength = 0.45f };
+    private readonly SpaceView spaceView = new();
+    private readonly BrightLight usualBrightLight = new();
     private EffectFile? file;
     private Effect? effect;
     private EffectMood? mood;
     private EffectSky? sky;
+    private EffectBrightLight? brightLight;
+    private EffectBlur? blur;
     private float seconds;
-    private float previousTurn;
-    private float turn;
     private float pause;
+    private float stepsForEyes;
 
     public EffectStage(Backdrops backdrops, GraphicsDevice graphics)
     {
@@ -56,7 +61,7 @@ internal sealed class EffectStage
         ViewHeight = backdrops.File.ViewHeight;
         flatPlayer = new EffectPlayer(graphics, ParticleView.Flat, MostThings);
         placePlayer = new EffectPlayer(graphics, ParticleView.FromAbove, MostThings);
-        floorPlayer = new EffectPlayer(graphics, ParticleView.Space, MostThings);
+        spacePlayer = new EffectPlayer(graphics, ParticleView.Space, MostThings);
     }
 
     public BackdropKind Backdrop { get; private set; }
@@ -84,7 +89,7 @@ internal sealed class EffectStage
     /// <summary>The most that was painted at once so far. 1 is as much as the whole view once.</summary>
     public float MostPaintedSoFar { get; private set; }
 
-    /// <summary>Whether something plays. A mood or a sky only is there.</summary>
+    /// <summary>Whether something plays. The other families are only there.</summary>
     public bool CanPlay => effect is not null;
 
     private bool HasLamp { get; set; }
@@ -95,22 +100,56 @@ internal sealed class EffectStage
     private EffectPlayer Player => Backdrop switch
     {
         BackdropKind.Place => placePlayer,
-        BackdropKind.Floor => floorPlayer,
-        _ => flatPlayer,
+        BackdropKind.Dark or BackdropKind.Bright => flatPlayer,
+        _ => spacePlayer,
+    };
+
+    /// <summary>The place with depth that is seen, or null for a flat backdrop.</summary>
+    private SpaceEntry? Space => Backdrop switch
+    {
+        BackdropKind.Floor => backdrops.File.Floor,
+        BackdropKind.Workshop => backdrops.File.Workshop,
+        BackdropKind.LowSun => backdrops.File.LowSun,
+        BackdropKind.ToyWorld or BackdropKind.CloseUp => backdrops.File.ToyWorld,
+        _ => null,
     };
 
     /// <summary>Gives the backdrops in front of which an effect can be seen, with the best one first.</summary>
     public static IReadOnlyList<BackdropKind> FindBackdrops(EffectFile file)
     {
-        if (!file.Views.Contains(EffectWorld.Flat))
-        {
-            return [BackdropKind.Floor];
-        }
+        // Nobody sees a plain wall bend.
+        IEnumerable<BackdropKind> walls = Bends(file) ? [] : [BackdropKind.Dark, BackdropKind.Bright];
+        IEnumerable<BackdropKind> flat = file.Views.Contains(EffectWorld.Flat) ? [.. walls, BackdropKind.Place] : [];
+        IEnumerable<BackdropKind> deep = file.Views.Contains(EffectWorld.Space)
+            ? [BackdropKind.Floor, BackdropKind.Workshop, BackdropKind.LowSun, BackdropKind.ToyWorld]
+            : [];
 
-        BackdropKind[] flat = file.Mood is not null || file.Style == ArtStyleName.PixelArt
-            ? [BackdropKind.Place, BackdropKind.Dark, BackdropKind.Bright]
-            : [BackdropKind.Dark, BackdropKind.Bright, BackdropKind.Place];
-        return file.Views.Contains(EffectWorld.Space) ? [.. flat, BackdropKind.Floor] : flat;
+        // The figure is so near that an effect in the middle would be hidden or behind the camera.
+        IEnumerable<BackdropKind> near = file.Blur is null ? [] : [BackdropKind.CloseUp];
+        BackdropKind best = FindBestBackdrop(file);
+        BackdropKind[] fitting = [.. flat, .. deep, .. near];
+        return [.. fitting.Where(kind => kind == best), .. fitting.Where(kind => kind != best)];
+    }
+
+    private static BackdropKind FindBestBackdrop(EffectFile file)
+    {
+        const float LongestCloseUp = 8f;
+
+        return file switch
+        {
+            { Blur.SharpUntil: < LongestCloseUp } => BackdropKind.CloseUp,
+            { Blur: not null } => BackdropKind.ToyWorld,
+            { BrightLight.SunBrightness: > 0f } => BackdropKind.LowSun,
+            { BrightLight: not null } => BackdropKind.Workshop,
+            { Mood: not null } or { Style: ArtStyleName.PixelArt } => BackdropKind.Place,
+            _ when Bends(file) => BackdropKind.Place,
+            _ => BackdropKind.Dark,
+        };
+    }
+
+    private static bool Bends(EffectFile file)
+    {
+        return file.Parts?.Any(part => part is BendPart) ?? false;
     }
 
     /// <summary>Shows an effect from its beginning.</summary>
@@ -139,7 +178,12 @@ internal sealed class EffectStage
     {
         Restart();
 
-        if (effect?.Seconds is not float length)
+        if (effect is null)
+        {
+            return;
+        }
+
+        if (effect.Seconds is not float length)
         {
             CatchUp(StillSecondsWithoutEnd);
             return;
@@ -165,8 +209,10 @@ internal sealed class EffectStage
         MostThingsSoFar = 0;
         MostPaintedSoFar = 0f;
         shake.Stop();
+        brightLight?.BrightLight.Eyes?.AdaptAtOnce();
+        blur?.FocusAtOnce(blur.SharpUntil);
 
-        foreach (EffectPlayer player in (ReadOnlySpan<EffectPlayer>)[flatPlayer, placePlayer, floorPlayer])
+        foreach (EffectPlayer player in (ReadOnlySpan<EffectPlayer>)[flatPlayer, placePlayer, spacePlayer])
         {
             player.Clear();
         }
@@ -189,8 +235,7 @@ internal sealed class EffectStage
     public void Step(float speed)
     {
         StepEffect(StepSeconds * speed);
-        previousTurn = turn;
-        turn += float.DegreesToRadians(backdrops.File.Floor.TurnDegreesPerSecond) * StepSeconds * speed;
+        spaceView.Step(StepSeconds * speed);
 
         if (speed > 0f && effect is not null && Player.EffectCount == 0 && IsRepeated)
         {
@@ -213,9 +258,9 @@ internal sealed class EffectStage
 
         UseMood(frame.Blend);
 
-        if (Backdrop == BackdropKind.Floor)
+        if (Space is SpaceEntry space)
         {
-            DrawOnFloor(frame);
+            DrawSpace(frame, space);
         }
         else
         {
@@ -234,14 +279,14 @@ internal sealed class EffectStage
         effect = adjusted.Parts is null ? null : new Effect(adjusted, fitting);
         mood = adjusted.Mood is null ? null : new EffectMood(adjusted);
         sky = adjusted.Sky is null ? null : new EffectSky(adjusted);
+        brightLight = adjusted.BrightLight is null ? null : new EffectBrightLight(adjusted, StepsPerSecond);
+        blur = adjusted.Blur is null ? null : new EffectBlur(adjusted);
     }
 
-    private ArtStyle? placeStyle;
-
-    /// <summary>The pixels of an effect are as large as those of the place. It is kept, because each style has pictures of its own.</summary>
+    /// <summary>The pixels of an effect are as large as those of the place.</summary>
     private ArtStyle GetPlaceStyle(ArtStyle style)
     {
-        return placeStyle ??= style with { PixelsPerUnit = backdrops.File.Place.PixelsPerUnit };
+        return style with { PixelsPerUnit = backdrops.File.Place.PixelsPerUnit };
     }
 
     private void Repeat()
@@ -271,6 +316,7 @@ internal sealed class EffectStage
         Player.Step(stepSeconds);
         shake.Step(stepSeconds);
         flash.Step(stepSeconds);
+        StepSurroundings(stepSeconds);
 
         foreach (ref readonly EffectWish wish in Player.Wishes)
         {
@@ -289,6 +335,37 @@ internal sealed class EffectStage
         MostPaintedSoFar = MathF.Max(MostPaintedSoFar, Player.MeasurePaintedArea() / (view.X * view.Y));
     }
 
+    private void StepSurroundings(float stepSeconds)
+    {
+        // Eyes only know whole steps, so in slow motion some steps pass without one.
+        stepsForEyes += stepSeconds * StepsPerSecond;
+
+        if (stepsForEyes >= 1f)
+        {
+            stepsForEyes -= 1f;
+            brightLight?.Step();
+        }
+
+        if (blur is not null)
+        {
+            blur.Step(stepSeconds);
+            MoveFocus(blur, stepSeconds);
+        }
+    }
+
+    /// <summary>Lets the focus go back and forth, when the effect has two places for it.</summary>
+    private void MoveFocus(EffectBlur blur, float stepSeconds)
+    {
+        float round = (file!.Blur!.MoveSeconds ?? 1f) + SecondsBetweenFocusMoves;
+        float before = MathF.Floor(((seconds - stepSeconds) / round) + 0.5f);
+        float now = MathF.Floor((seconds / round) + 0.5f);
+
+        if (blur.MovesTo is float other && now > before)
+        {
+            blur.FocusOn(now % 2f == 1f ? other : blur.SharpUntil);
+        }
+    }
+
     private Vector3 FindPlace()
     {
         SpotEntry place = backdrops.File.Place.Effect;
@@ -296,8 +373,7 @@ internal sealed class EffectStage
         return Backdrop switch
         {
             BackdropKind.Place => ParticleCloud.GetPlace(new Vector2(place.X, place.Y), place.Height ?? 0f),
-            BackdropKind.Floor => new Vector3(0f, backdrops.File.Floor.EffectHeight, 0f),
-            _ => new Vector3(0f, backdrops.File.EffectHeight, 0f),
+            _ => new Vector3(0f, Space?.EffectHeight ?? backdrops.File.EffectHeight, 0f),
         };
     }
 
@@ -328,6 +404,7 @@ internal sealed class EffectStage
         frame.UseCamera(flatCamera);
         frame.UseEffects(world);
         frame.ShakeView(shake.GetOffset(frame.Blend));
+        brightLight?.Use(frame);
 
         if (Backdrop == BackdropKind.Place)
         {
@@ -379,28 +456,33 @@ internal sealed class EffectStage
         return MathF.Max(color.Red, MathF.Max(color.Green, color.Blue));
     }
 
-    private void DrawOnFloor(Frame frame)
+    private void DrawSpace(Frame frame, SpaceEntry space)
     {
-        FloorEntry floor = backdrops.File.Floor;
-        (float sine, float cosine) = MathF.SinCos(float.Lerp(previousTurn, turn, frame.Blend));
-        floorCamera.LookFrom(
-            new Vector3(sine * floor.CameraDistance, floor.CameraHeight, cosine * floor.CameraDistance),
-            new Vector3(0f, floor.TargetHeight, 0f));
-        frame.Clear(floor.Background);
-        frame.UseCamera(floorCamera);
+        frame.Clear(space.Background);
+        spaceView.UseCamera(frame, Backdrop == BackdropKind.CloseUp ? backdrops.File.CloseUp : space.Camera);
         frame.UseEffects(world);
         frame.ShakeView(shake.GetOffset(frame.Blend));
 
         if (sky is null)
         {
-            frame.UseLight(floorLight);
+            spaceView.UseLight(frame, space, getsDark: brightLight?.BrightLight.Eyes is not null);
         }
         else
         {
             sky.Use(frame);
         }
 
-        backdrops.DrawFloor(frame);
+        if (brightLight is not null)
+        {
+            brightLight.Use(frame);
+        }
+        else if (space.HasBrightLight ?? false)
+        {
+            frame.UseBrightLight(usualBrightLight);
+        }
+
+        blur?.Use(frame);
+        backdrops.DrawSpace(frame, space);
         Player.Draw(frame, frame.Blend);
     }
 }

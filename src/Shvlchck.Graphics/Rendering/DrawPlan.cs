@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -43,7 +43,8 @@ internal sealed class DrawPlan
     /// <param name="list">What to draw.</param>
     /// <param name="camera">The camera, which decides what is behind what.</param>
     /// <param name="lastLayerWithEffects">The highest layer that the effects change, or null when there are no effects.</param>
-    public void Build(DrawList list, in CameraPose camera, int? lastLayerWithEffects = null)
+    /// <param name="glowSearch">What can shine by itself. Without effects, nothing can.</param>
+    public void Build(DrawList list, in CameraPose camera, int? lastLayerWithEffects = null, GlowSearch glowSearch = GlowSearch.Sprites)
     {
         entries.Clear();
         spriteOrder.Clear();
@@ -55,7 +56,7 @@ internal sealed class DrawPlan
 
         CreateEntries(list, camera);
         sorter.Sort(CollectionsMarshal.AsSpan(entries));
-        CreateBatches(list, lastLayerWithEffects);
+        CreateBatches(list, lastLayerWithEffects, lastLayerWithEffects is null ? GlowSearch.None : glowSearch);
         FindParts();
     }
 
@@ -72,6 +73,7 @@ internal sealed class DrawPlan
                 DrawKind.SolidMesh => SortEntry.CreateSolidKey(item.Layer),
                 DrawKind.SeeThroughMesh => SortEntry.CreateSeeThroughKey(
                     item.Layer, camera.GetDistance(list.Meshes[item.Index].Position)),
+                DrawKind.Bend => SortEntry.CreateBendKey(item.Layer),
                 _ => SortEntry.CreateSeeThroughKey(item.Layer, GetDistance(list.Sprites[item.Index], camera)),
             };
 
@@ -84,7 +86,7 @@ internal sealed class DrawPlan
         return camera.GetSpriteDistance(sprite.Center, sprite.Facing);
     }
 
-    private void CreateBatches(DrawList list, int? lastLayerWithEffects)
+    private void CreateBatches(DrawList list, int? lastLayerWithEffects, GlowSearch glowSearch)
     {
         ReadOnlySpan<DrawItem> items = list.Items;
         ReadOnlySpan<Texture> spriteTextures = list.SpriteTextures;
@@ -110,7 +112,13 @@ internal sealed class DrawPlan
             currentLayer = item.Layer;
             isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind == DrawKind.SolidMesh;
 
-            if (item.Kind != DrawKind.Sprite)
+            if (item.Kind == DrawKind.Bend)
+            {
+                bool isFirstBend = isNewLayer || batches.Count == 0 || batches[^1].Kind != DrawKind.Bend;
+                batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = isFirstBend });
+                batchTexture = null;
+            }
+            else if (item.Kind != DrawKind.Sprite)
             {
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth));
                 batchTexture = null;
@@ -127,9 +135,9 @@ internal sealed class DrawPlan
                 firstBatchOfLayer = batches.Count - 1;
             }
 
-            if (lastLayerWithEffects is not null && item.Kind == DrawKind.Sprite)
+            if (glowSearch != GlowSearch.None && firstBatchAboveEffects is null)
             {
-                RememberGlow(list, item.Index);
+                RememberGlow(list, item, glowSearch);
             }
         }
     }
@@ -152,16 +160,25 @@ internal sealed class DrawPlan
         }
     }
 
-    /// <summary>A sprite above the effects has its own colors anyway, so it does not count.</summary>
-    private void RememberGlow(DrawList list, int spriteIndex)
+    private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
     {
-        if (list.Glows.IsEmpty || firstBatchAboveEffects is not null || list.Glows[spriteIndex] == default)
+        if (item.Kind == DrawKind.Bend)
         {
             return;
         }
 
-        firstBatchWithGlow ??= firstBatchOfLayer;
-        HasHalo |= list.Glows[spriteIndex].Halo > 0f;
+        if (item.Kind == DrawKind.Sprite)
+        {
+            if (!list.Glows.IsEmpty && list.Glows[item.Index] != default)
+            {
+                firstBatchWithGlow ??= firstBatchOfLayer;
+                HasHalo |= list.Glows[item.Index].Halo > 0f;
+            }
+        }
+        else if (glowSearch == GlowSearch.SpritesAndMeshes && list.Meshes[item.Index].OwnLight > 0f)
+        {
+            firstBatchWithGlow ??= firstBatchOfLayer;
+        }
     }
 
     private void FindParts()
@@ -172,15 +189,8 @@ internal sealed class DrawPlan
         PartWithGlow = CreatePart(firstBatchWithGlow ?? endOfMainPart, endOfMainPart);
     }
 
-    private DrawPart CreatePart(int start, int end)
+    private static DrawPart CreatePart(int start, int end)
     {
-        int depthClearCount = 0;
-
-        foreach (DrawBatch batch in Batches[start..end])
-        {
-            depthClearCount += batch.ClearsDepth ? 1 : 0;
-        }
-
-        return new DrawPart(start, end - start, depthClearCount);
+        return new DrawPart(start, end - start);
     }
 }

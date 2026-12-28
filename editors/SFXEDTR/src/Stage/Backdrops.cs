@@ -26,24 +26,27 @@ internal sealed class Backdrops
     private readonly SpriteSheet things;
     private readonly AnimationPicture figurePicture;
     private readonly AnimationPlayer figure;
-    private readonly Mesh box;
-    private readonly Texture white;
-    private readonly Texture tiles;
+    private readonly SolidThings solids;
+    private readonly Dictionary<SpaceEntry, Texture> tiles = new(ReferenceEqualityComparer.Instance);
 
     public Backdrops(BackdropsFile file, GameData data, GraphicsDevice graphics, int stepsPerSecond)
     {
         File = file;
         Image whitePixel = new(1, 1);
         whitePixel.SetPixel(0, 0, Color.White);
-        white = graphics.CreateTexture(whitePixel);
+        Texture white = graphics.CreateTexture(whitePixel);
         plain = new SpriteSheet(white, pixelsPerUnit: 1f);
         grounds = LoadSheet("art/grounds.png");
         things = LoadSheet("art/things.png");
         AnimationSheet animations = AnimationSheet.Load(data, "animations/heroine.json", "stand-down");
         figurePicture = new AnimationPicture(animations, graphics);
         figure = new AnimationPlayer(animations, "stand-down", stepsPerSecond);
-        box = graphics.CreateMesh(MeshData.CreateBox(Vector3.One));
-        tiles = graphics.CreateTexture(PaintTiles(file.Floor), TextureFilter.Pixelated);
+        solids = new SolidThings(graphics, white);
+
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld])
+        {
+            tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));
+        }
 
         SpriteSheet LoadSheet(string name)
         {
@@ -94,24 +97,14 @@ internal sealed class Backdrops
         frame.Draw(figurePicture.CreateSprite(figure.Cell, new Vector2(place.Figure.X, place.Figure.Y)) with { Layer = ThingsLayer });
     }
 
-    public void DrawFloor(Frame frame)
+    /// <summary>Draws a floor with everything on it.</summary>
+    public void DrawSpace(Frame frame, SpaceEntry space)
     {
-        FloorEntry floor = File.Floor;
-        const float Thickness = 0.2f;
-        frame.Draw(new MeshInstance(box, tiles)
-        {
-            Position = new Vector3(0f, -Thickness / 2f, 0f),
-            Scale = new Vector3(floor.Size, Thickness, floor.Size),
-        });
+        solids.DrawFloor(frame, tiles[space], space.Size);
 
-        foreach (BoxEntry entry in floor.Boxes)
+        foreach (SolidEntry thing in space.Things)
         {
-            frame.Draw(new MeshInstance(box, white)
-            {
-                Position = new Vector3(entry.X, entry.Height / 2f, entry.Z),
-                Scale = new Vector3(entry.Width, entry.Height, entry.Width),
-                Tint = entry.Color,
-            });
+            solids.Draw(frame, thing);
         }
     }
 
@@ -137,7 +130,7 @@ internal sealed class Backdrops
             : throw new ShvlchckException("SHV3001", $"{BackdropsFile.FileName}: An area needs four numbers: left, top, width and height.");
     }
 
-    private static Image PaintTiles(FloorEntry floor)
+    private static Image PaintTiles(SpaceEntry floor)
     {
         Image image = new(floor.TilesPerSide, floor.TilesPerSide);
 

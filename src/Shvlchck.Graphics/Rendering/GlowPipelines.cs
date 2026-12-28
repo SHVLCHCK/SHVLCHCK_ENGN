@@ -1,10 +1,10 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>The three ways in which the graphics card finds out what shines by itself, with or without a haze.</summary>
+/// <summary>The three ways in which the graphics card finds out what shines by itself, with or without a haze or bright light.</summary>
 internal sealed unsafe class GlowPipelines : IDisposable
 {
     private readonly GraphicsDevice device;
@@ -13,11 +13,13 @@ internal sealed unsafe class GlowPipelines : IDisposable
     /// <param name="targetFormat">The kind of pixels in both pictures.</param>
     /// <param name="sampleCount">How many samples those pictures keep for each pixel.</param>
     /// <param name="hasHaze">Whether things far away get the color of a haze.</param>
-    public GlowPipelines(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount, bool hasHaze)
+    /// <param name="isBright">Whether light can be brighter than white. Meshes can shine by themselves then, and there always is a haze.</param>
+    public GlowPipelines(
+        GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount, bool hasHaze, bool isBright)
     {
         this.device = device;
         string sprite = hasHaze ? "HazyGlowingSprite" : "GlowingSprite";
-        PipelineSettings sprites = new(sprite, sprite)
+        PipelineSettings sprites = new(sprite, isBright ? "BrightGlowingSprite" : sprite)
         {
             VertexUniformBufferCount = 1,
             FragmentUniformBufferCount = hasHaze ? HazeRenderer.UniformBufferCount : 0,
@@ -32,10 +34,10 @@ internal sealed unsafe class GlowPipelines : IDisposable
 
         PipelineSettings solidMeshes = sprites with
         {
-            VertexShader = "Mesh",
-            FragmentShader = "DarkMesh",
+            VertexShader = isBright ? "BrightMesh" : "Mesh",
+            FragmentShader = isBright ? "BrightGlowingMesh" : "DarkMesh",
             VertexUniformBufferCount = 2,
-            FragmentUniformBufferCount = 0,
+            FragmentUniformBufferCount = isBright ? HazeRenderer.UniformBufferCount : 0,
             IsSeeThrough = false,
             HidesBacks = true,
         };

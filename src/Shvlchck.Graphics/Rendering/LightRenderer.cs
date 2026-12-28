@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -15,6 +15,9 @@ internal sealed unsafe class LightRenderer : IDisposable
     private readonly ShadowMap shadowMap;
     private readonly SdlGpuPipeline* meshShadows;
     private readonly SdlGpuPipeline* spriteShadows;
+    private readonly SdlGpuTextureFormat targetFormat;
+    private readonly SdlGpuSampleCount sampleCount;
+    private LitPipelines? pipelines;
     private LightUniforms uniforms;
 
     /// <param name="device">The device to draw with.</param>
@@ -23,8 +26,9 @@ internal sealed unsafe class LightRenderer : IDisposable
     public LightRenderer(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount)
     {
         this.device = device;
+        this.targetFormat = targetFormat;
+        this.sampleCount = sampleCount;
         shadowMap = new ShadowMap(device);
-        Pipelines = new LitPipelines(device, targetFormat, sampleCount, hasHaze: false);
 
         // Things between the light and the map's ball still throw a shadow into it. Both sides of a triangle stop the light.
         meshShadows = PipelineFactory.CreateForMeshes(device, new PipelineSettings("Mesh", "MeshShadow")
@@ -42,8 +46,8 @@ internal sealed unsafe class LightRenderer : IDisposable
         });
     }
 
-    /// <summary>The ways to draw lit meshes without a haze.</summary>
-    public LitPipelines Pipelines { get; }
+    /// <summary>The ways to draw lit meshes without a haze. A game that always uses bright light never needs them.</summary>
+    public LitPipelines Pipelines => pipelines ??= new LitPipelines(device, targetFormat, sampleCount, hasHaze: false);
 
     /// <summary>Draws the shadow map. Do this before drawing the picture starts.</summary>
     public void Prepare(SdlGpuCommandBuffer* commandBuffer, in LightPose light, in CameraPose camera, in Scene scene)
@@ -78,7 +82,7 @@ internal sealed unsafe class LightRenderer : IDisposable
 
     public void Dispose()
     {
-        Pipelines.Dispose();
+        pipelines?.Dispose();
         SdlGpu.ReleasePipeline(device.Handle, meshShadows);
         SdlGpu.ReleasePipeline(device.Handle, spriteShadows);
         shadowMap.Dispose();

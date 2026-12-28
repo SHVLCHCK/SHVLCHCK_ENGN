@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using Shvlchck.Effects;
 using Shvlchck.Engine;
 using Shvlchck.Tests.Shared;
 
@@ -42,5 +43,17 @@ public sealed class BlastGameTests
 
         Assert.True(game.Game.ThingCount > one);
         Assert.Equal(2, game.PlayedSounds.Count);
+    }
+
+    [Fact]
+    public void AGameCanDrawAStyleWithANumberOfPicturesOfItsOwn()
+    {
+        // Pixel art that moves 24 times in one second, and one that moves in every picture.
+        ArtStyle faster = ArtStyle.PixelArt with { PicturesPerSecond = 24f };
+        ArtStyle smooth = ArtStyle.PixelArt with { PicturesPerSecond = null };
+
+        using GuideGameData folder = new("blast-game");
+        Assert.Equal(24f, Effect.Read(folder.Data, "effects/heavy-hit.json", faster).Style.PicturesPerSecond);
+        Assert.Null(Effect.Read(folder.Data, "effects/heavy-hit.json", smooth).Style.PicturesPerSecond);
     }
 }

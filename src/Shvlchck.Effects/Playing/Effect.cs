@@ -6,7 +6,10 @@ using Shvlchck.Particles;
 namespace Shvlchck.Effects;
 
 /// <summary>An effect made of parts, ready to be played by an <see cref="EffectPlayer"/>. Load it once, and start it as often as needed.</summary>
-/// <remarks>A mood or a sky does not play. Read it with <see cref="EffectMood.Read"/> or <see cref="EffectSky.Read"/>.</remarks>
+/// <remarks>
+/// The other families do not play. Read them with <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
+/// <see cref="EffectBrightLight.Read"/> or <see cref="EffectBlur.Read"/>.
+/// </remarks>
 public sealed class Effect
 {
     internal Effect(EffectFile file, ArtStyle style)
@@ -53,7 +56,7 @@ public sealed class Effect
     /// <param name="style">The style in which it is drawn, or null for the usual values of the one that it was made for.</param>
     /// <returns>The effect.</returns>
     /// <exception cref="ShvlchckException">
-    /// Thrown when the file is missing or has mistakes, or when it is a mood or a sky. The message says what to do.
+    /// Thrown when the file is missing or has mistakes, or when it belongs to another family, such as a mood. The message says what to do.
     /// </exception>
     public static Effect Read(GameData data, string name, ArtStyle? style = null)
     {
@@ -73,6 +76,8 @@ internal static class EffectFamilies
         {
             { Mood: not null } => ("a mood", nameof(EffectMood)),
             { Sky: not null } => ("a sky", nameof(EffectSky)),
+            { BrightLight: not null } => ("a bright light", nameof(EffectBrightLight)),
+            { Blur: not null } => ("a background blur", nameof(EffectBlur)),
             _ => ("an effect made of parts", nameof(Effect)),
         };
         return new ShvlchckException(
@@ -92,6 +97,7 @@ internal sealed class ReadyPart
         Length = EffectTimes.GetLength(part);
         Particles = part is ParticlesPart particles ? new ReadyParticles(particles, file) : null;
         Lamp = part is LampPart lamp ? new ReadyLamp(lamp, file) : null;
+        Bend = part is BendPart bend ? new ReadyBend(bend, file) : null;
         Shake = Prepare((part as FeelPart)?.Shake, 0f, file);
         Flash = Prepare((part as FeelPart)?.Flash, 0f, file);
         FlashColor = part is FeelPart { Color: string color } ? file.Colors[color] : Color.White;
@@ -114,6 +120,8 @@ internal sealed class ReadyPart
     public ReadyParticles? Particles { get; }
 
     public ReadyLamp? Lamp { get; }
+
+    public ReadyBend? Bend { get; }
 
     public ReadyAmount Shake { get; }
 
@@ -211,4 +219,25 @@ internal sealed class ReadyLamp(LampPart part, EffectFile file)
     public float Halo { get; } = part.Halo ?? 0f;
 
     public Graphics.LampFlicker Flicker { get; } = new(part.Flicker ?? 0f, part.ChangesPerSecond ?? UsualChangesPerSecond);
+}
+
+/// <summary>The values of <see cref="BendPart"/>, ready for use.</summary>
+internal sealed class ReadyBend(BendPart part, EffectFile file)
+{
+    /// <summary>What counts for values that the file leaves out.</summary>
+    private static readonly Graphics.Bend Usual = new(Graphics.BendShape.Heat, System.Numerics.Vector2.One);
+
+    public Graphics.BendShape Shape { get; } = part.Form == BendForm.Ring ? Graphics.BendShape.Ring : Graphics.BendShape.Heat;
+
+    public ReadyAmount Strength { get; } = ReadyPart.Prepare(part.Strength, 0f, file);
+
+    public ReadyAmount Size { get; } = ReadyPart.Prepare(part.Size, 1f, file);
+
+    public float HeightForWidth { get; } = part.HeightForWidth ?? 1f;
+
+    public float? Seconds { get; } = part.Seconds;
+
+    public float RingWidth { get; } = part.RingWidth ?? Usual.RingWidth;
+
+    public float WaveLength { get; } = part.WaveLength ?? Usual.WaveLength;
 }

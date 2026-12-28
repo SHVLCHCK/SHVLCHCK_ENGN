@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -31,6 +31,13 @@ public readonly record struct MeshInstance(Mesh Mesh, Texture Texture)
     /// <summary>Gets whether a haze changes the mesh. Without <see cref="Frame.UseHaze"/> it makes no difference.</summary>
     /// <remarks>Turn it off for what belongs to the sky, such as clouds.</remarks>
     public bool HasHaze { get; init; } = true;
+
+    /// <summary>Gets how much light the mesh gives off by itself, in a picture with <see cref="Frame.UseBrightLight"/>. 0 is none.</summary>
+    /// <remarks>
+    /// With 1, it has the color of its texture even in the dark. Glowing metal has about 5, and more than that looks white. It does not
+    /// light other things.
+    /// </remarks>
+    public float OwnLight { get; init; }
 
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>
     public int Layer { get; init; }

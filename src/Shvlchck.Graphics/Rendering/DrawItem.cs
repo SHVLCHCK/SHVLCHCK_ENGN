@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What a <see cref="DrawItem"/> or a <see cref="DrawBatch"/> draws.</summary>
@@ -12,10 +12,13 @@ internal enum DrawKind : byte
 
     /// <summary>A mesh with see-through parts, which is mixed with what is behind it.</summary>
     SeeThroughMesh,
+
+    /// <summary>Something that bends the picture behind it.</summary>
+    Bend,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>
 /// <param name="Kind">What it is.</param>
-/// <param name="Index">Its place among the sprites or the meshes of the frame.</param>
+/// <param name="Index">Its place among the sprites, the meshes or the bends of the frame.</param>
 /// <param name="Layer">Its draw layer.</param>
 internal readonly record struct DrawItem(DrawKind Kind, int Index, int Layer);

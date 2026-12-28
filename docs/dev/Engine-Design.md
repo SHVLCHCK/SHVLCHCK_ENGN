@@ -4478,7 +4478,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 99 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 and 2 have full step texts, and the others an outline. Steps 78 and 79 are done: the editor opens with its library, and effects can be changed, saved and copied into a game.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 and 2 have full step texts, and the others an outline. Steps 78 to 80 are done: the editor opens with its library, effects can be changed, saved and copied into a game, and light can be brighter than white.
 
 ### What csb decided about SFXEDTR
 
@@ -4498,6 +4498,7 @@ An editor for special effects, planned on 2026-12-28. It takes the place of "Dem
 | Looking at the projects again | About every six months |
 | Water only in round 3, and three art styles from the start | Suggested by Claude. csb agreed to the plan as a whole, and can still change both |
 | Tweaking | csb wants to tweak the effects together with Claude: "That will be fun" |
+| A detailed manual | After everything else, as step 100: "When we are done with the SFX editor, lets create a very detailed manual with screenshots/animations that go over every aspect of the editor." |
 | Sounds | We make all of them ourselves. If one still isn't good after tweaking, we discuss it then. No recording is used without asking csb |
 | Where effects and recipes live | The four rules below |
 
@@ -4592,7 +4593,7 @@ All four are in one library, and their files begin in the same way.
 | `lamp` | Light on the surroundings | 2D is there (60b). 3D in 81 |
 | `feel` | Shake and flash. Later a short freeze and a small zoom | Shake and flash are there. The rest in 84 |
 | `sound` | A sound with its own start | There, for sounds that are files |
-| `bend` | Bends the picture behind it: heat, a shock wave | 80 |
+| `bend` | Bends the picture behind it: heat, a shock wave | There (80) |
 | `puffs` | Soft, rolling clouds for fire, smoke and steam | 82 |
 | `ribbon` | A band behind something that moves | 82 |
 | `pieces` | Small solid shapes, or pieces of pixel art | 82 |
@@ -4670,7 +4671,7 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 
 | Theme | What is in it |
 |---|---|
-| Fire and blasts | Fire, smoke, explosions, fireworks |
+| Fire and blasts | Fire, smoke, explosions, fireworks, hot air and shock waves |
 | Hits | Swings, sparks, shots, marks, numbers |
 | Magic and energy | Beams, shields, portals, healing, conditions |
 | Breaking and changing | Shattering, dissolving, teleporting |
@@ -4679,7 +4680,7 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 | Light and moods | Lamps, evening, neon |
 | Water | Lake, river, sea, slime |
 | Weather and sky | Rain, snow, clouds, lightning |
-| Nature and ground | Grass, wind, leaves, footprints, fog |
+| Nature and ground | Grass, wind, leaves, footprints, fog, digging |
 | Sounds | Weather, fire, steps, rooms |
 
 - **One card for each group,** such as "Rain", with all its versions inside. Two hundred recipes are then about sixty cards.
@@ -4702,9 +4703,9 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 | Dust and sparks | Drifting dust, metal sparks, fireflies, falling leaves | Both | There, 79 |
 | Shaking and flashes | Small hit, heavy hit, earthquake | Both | There, 79 |
 | Sky and haze | Clear day, hazy evening | 3D | There, 79 |
-| Bright light | Sun glare, glowing metal, eyes that get used to the dark | 3D | 80 |
-| Background blur | Close-up, toy world, focus that moves | 3D | 80 |
-| Bending | Heat haze, shock wave | Both | 80 |
+| Bright light | Sun glare, glowing metal, eyes that get used to the dark | 3D | There, 80 |
+| Background blur | Close-up, toy world, focus that moves | 3D | There, 80 |
+| Bending | Heat haze, shock wave | Both | There, 80 |
 | Lamps in 3D | Street lamp, flickering torch, stage lights | 3D | 81 |
 | Fire | Candle, campfire, torch, burning house | Both | 82 |
 | Smoke | Chimney, steam, dust cloud | Both | 82 |
@@ -4717,8 +4718,9 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 | Group | Versions | View | Step |
 |---|---|---|---|
 | Swings | Sword, heavy axe, double cut, claws, whip | Both | 84 |
-| Hit sparks | Metal, stone, wood, water | Both | 84 |
-| Hit on a figure | White flash, outline, copies behind a fast move | Both | 84 |
+| Hit sparks | Metal, stone, wood, earth, water | Both | 84 |
+| Digging | Soil that flies, a mound that runs, something that bursts out of the ground | Both | 84 |
+| Hit on a figure | White flash, outline, an outline that shows through walls, copies behind a fast move | Both | 84 |
 | Heavy hit | Freeze and zoom, ground slam | Both | 84 |
 | Comic hit | Black and white moment, speed lines | Both | 84 |
 | Shots | Pistol, shotgun, cannon, flying shells | Both | 84 |
@@ -4737,7 +4739,7 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 | Ice | Crystals from the ground, creeping frost, cold breath | Both | 85 |
 | Black hole | Black hole, implosion | Both | 85 |
 | Flying magic | Fireball, magic missile, meteor, rain of arrows, comet | Both | 85 |
-| Shattering | Glass, clay, metal | Both | 86 |
+| Shattering | Glass, clay, metal, earth | Both | 86 |
 | Dissolving | Burning away, crumbling, melting into light, appearing | Both | 86 |
 | Teleport and hologram | Teleport, hologram, broken signal | Both | 86 |
 | Hidden things | Seen only in a lamp's light, scanner, invisible shimmer | Both | 86 |
@@ -4772,6 +4774,7 @@ Each round ends with csb playing, in a thread that stays open until csb is happy
 | 95 | Sky, weather, ground and 2D water |
 | 97 | Everything that is heard |
 | 99 | The timeline, and anything that still bothers csb |
+| 100 | Whether the manual is clear for somebody who has never seen the editor |
 
 - **After the steps in between** it can go straight on, if csb likes that as before. csb can still play after every step.
 - **What a slider cannot do is noted.** If an effect needs something new, it goes into the step that is running or the next one that fits.
@@ -4793,11 +4796,11 @@ csb asked on 2026-12-28 to build these during SFXEDTR, after a look through the 
 | Round | Steps | What csb has afterwards | Step texts |
 |---|---|---|---|
 | 1. The editor opens | 78 to 82b | A first editor with 14 groups. Pick, change, save, copy into a game. And a shelf of cartridges to start it, or to make a new game | Written |
-| 2. Hits, magic and rewards | 83 to 87b | The real version 1, with 48 groups and building from parts. And gamepads that vibrate, and keys that a player can choose | Written |
+| 2. Hits, magic and rewards | 83 to 87b | The real version 1, with 49 groups and building from parts. And gamepads that vibrate, and keys that a player can choose | Written |
 | 3. Water and materials | 88 to 90 | Lake, river, sea, metal, glass, lava | Still to be written |
 | 4. Sky, weather and ground | 91 to 95 | A whole storm over a lake, and fog that parts around you | Still to be written |
 | 5. Sound | 96, 97 | Sounds of our own, and rooms for them | Still to be written |
-| 6. Timeline and finish | 98, 99 | The complete editor | Still to be written |
+| 6. Timeline and finish | 98 to 100 | The complete editor, and a detailed manual with pictures of every page | Still to be written |
 
 **All six rounds come before the next game.** After each one the work stops until csb has tweaked its effects and says that the next round may begin. Rounds 3, 4 and 5 can change places, except that a storm at the lake needs 3 and 4, and wet ground uses the materials of step 90.
 
@@ -4807,7 +4810,7 @@ csb asked on 2026-12-28 to build these during SFXEDTR, after a look through the 
 
 ### What the engine lacks for SFXEDTR
 
-Checked in the code on 2026-12-28, at version 26.12.7.8. The first two rows [came with step 78](#what-step-78-settled), and the third [with step 79](#what-step-79-settled).
+Checked in the code on 2026-12-28, at version 26.12.7.8. The first two rows [came with step 78](#what-step-78-settled), the third [with step 79](#what-step-79-settled), and the fourth [with step 80](#what-step-80-settled).
 
 | Missing | Needed for | Step |
 |---|---|---|
@@ -4971,7 +4974,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md` once 
 | It is slow | Each effect shows its cost. Goal: below 4 milliseconds for a picture at 2560 by 1440 on csb's PC, with the heaviest effect of the library |
 | Blasts with weak sounds until round 5 | The sounds command makes simple ones. If that bothers csb, step 96 can come earlier |
 | Slow on weaker computers and never seen on a Mac | Only csb's PC can be tried. The plan uses no kind of shader program that the engine does not use already |
-| It never ends | The six rounds are the limit. New wishes go on the list "later", or are added after step 99 in one of the two ways above |
+| It never ends | The six rounds are the limit. New wishes go on the list "later", or are added after step 100 in one of the two ways above |
 
 ### What step 78 settled
 
@@ -5083,9 +5086,75 @@ Step 79 gave the engine one file for every effect, a library that plays it, and 
 
 **For the later steps:** a new kind of part is a class beside the others in `EffectPart.cs`, and a new family a section in `EffectFile.cs`. New values are optional, so old files stay good and `formatVersion` stays 1. The editor shows every number of a new part by itself. A game's copy of an effect never changes when the library does. The prompts of the later steps did not have to change.
 
+### What step 80 settled
+
+Step 80 let light be brighter than white on 2026-12-28, as version 26.12.8.2. It also gave the engine distances, a blurred background, and pictures that bend. [Light that is brighter than white](../man/AI-Guide.md#light-that-is-brighter-than-white) and [Blur the background, and bend the picture](../man/AI-Guide.md#blur-the-background-and-bend-the-picture) in the guide show how a game uses it, and which of its colors look different.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| `BrightLight` with `EyeAdaptation`, `BackgroundBlur`, `Bend`, `Camera.GetDistance` and `MeshInstance.OwnLight` | `Shvlchck.Graphics` |
+| The part `bend`, and the sections `brightLight` and `blur` for whole pictures, with `EffectBrightLight` and `EffectBlur` | `Shvlchck.Effects` |
+| Eight recipes in three groups | `editors/SFXEDTR/src/data/effects` |
+| Four backdrops made by code: a dark workshop, a meadow with a low sun, a toy village, and a figure seen from near by | `editors/SFXEDTR/src/Stage` |
+| **Redraw** beside **Style**, which shows an effect with more or fewer pictures in one second | SFXEDTR |
+
+**Bright light**
+
+- **A picture with it is drawn by shaders of its own** on a picture that can hold any brightness. All shaders from before are as they were, so all 15 games give the same pictures, byte for byte.
+- **Colors up to 203 of 255 stay exact.** Above that, a curve leaves room for what is brighter than white, so white becomes 238. The other way was a curve like those of films, which changes every color of a file. Then every texture of a game would have to be judged again.
+- **The weaker parts of a bright color catch up with its strongest one.** So red goes over orange and yellow to white, as hot metal does. Mixing in white, which is simpler, made hot metal pink.
+- **Glare is no blur of one size.** The picture is halved until it is about 6 pixels high, and all sizes are added up. So the glare has no end that somebody could see. A pixel glares at most as if it were 100 times as bright as white, or a tiny sun would flicker.
+- **Eyes measure on the graphics card,** and the game never gets the result. So a recorded game stays the same on every card.
+- **The curve comes first, and then moods, dark corners and flashes,** in the same way as without bright light. So a mood looks the same in both. What is above `LastLayer` or on the screen is drawn after all of it.
+
+**Distances**
+
+- **Solid things are drawn once more,** with their distance as a number that can be read directly. That is the way that the plan suggested. Taking one of the four samples of smooth edges is not possible, because SDL gives a shader no such depth picture, and an average of them would give an edge a distance at which nothing is.
+- **See-through things have no distance.** For soft smoke, that is what is needed: smoke asks how far away the solid thing behind it is.
+- **It happens only in a picture in which something asks for it.**
+
+**The picture behind**
+
+- **Drawing stops at the first bend of a layer, the picture is copied, and drawing goes on.** So a bend changes everything below it and nothing above it. Each layer with bends makes one copy. More bends on the same layer share it, so they do not bend each other.
+- **A bend never reads beyond the edge of the picture.** It gets weaker near the edge. Repeating the last pixel would smear it.
+- **In pixel art, whole pixels of the art move,** also while the camera moves.
+
+**What it costs,** in milliseconds on csb's PC (GeForce RTX 4070), for a 3D world with 400 boxes, shadows and a sky. The second number is with smooth edges:
+
+| | 1280 by 720 | 1920 by 1080 | 2560 by 1440 |
+|---|---|---|---|
+| Nothing of it | 0.20 / 0.24 | 0.27 / 0.31 | 0.35 / 0.47 |
+| Light and moods of step 60b | 0.23 / 0.26 | 0.31 / 0.36 | 0.43 / 0.55 |
+| Bright light | 0.41 / 0.55 | 0.60 / 1.01 | 0.84 / 1.66 |
+| Bright light with eyes | 0.45 / 0.59 | 0.63 / 1.06 | 0.88 / 1.72 |
+| Background blur | 0.37 / 0.39 | 0.55 / 0.64 | 0.81 / 0.91 |
+| One bend | 0.33 / 0.35 | 0.45 / 0.49 | 0.59 / 0.72 |
+| Everything | 0.76 / 0.90 | 1.16 / 1.62 | 1.78 / 2.65 |
+
+A picture has 16.7 milliseconds at 60 in one second.
+
+**What it cannot do**
+
+- With smooth edges, small steps stay beside something very bright, because the four samples are mixed before the curve.
+- There is no blur in front of what is sharp, and see-through things are as blurred as what is behind them.
+- Two kinds of light still need `UseEffects` in the same picture: lamps, and halos. Glare does not.
+- Glare is smooth, also in pixel art.
+
+**For the later steps**
+
+- **The distances are a picture with one number for each pixel,** in units of the world. A shader reads it as `Bend.frag.hlsl` does. Step 82 needs it for puffs that fade at the ground, and step 88 for the depth of a lake. `DistanceRenderer` draws it, and `Frame` has to say that something needs it, as it does for the blur.
+- **`DrawPlan` finds the places at which the picture is copied.** Water and glass can stop there in the same way as a bend.
+- **Shaders for bright light and for plain light are two sets.** A new way to draw, such as the lamps of step 81, needs both, and shares its code in an `.hlsli` file.
+- **The converter leaves out what a pixel shader does not read.** Only the last outputs of the vertex shader before it may be missing, or Direct3D cannot connect the two. Put what only some shaders read at the end. [Change a shader](DEVELOPMENT.md#change-a-shader) has this and one more such lesson.
+- **The prompts of steps 81 to 87 did not have to change because of this step.** On the same day, csb asked for four additions, which are in the prompts of steps 82, 84 and 86, and for a manual, which is step 100.
+
 ### After SFXEDTR
 
-csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished. A sequel to Roadworks is still only an idea.
+csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
+
+After it comes **Not Sett in Stone**, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#then-not-sett-in-stone) also lists the games that csb wants to look at again later, such as a sequel to Roadworks and a small game with turns and 3D characters.
 
 FixinRunPong is a good test of the four rules, because it can take a lot from the library:
 
@@ -5254,9 +5323,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [76. Add menus, sounds and music](#step-76-add-menus-sounds-and-music) | Done | A complete game | Sonnet 5.6 | medium | |
 | [77. Move shared code into the engine and release](#step-77-move-shared-code-into-the-engine-and-release) | Done | A download, and parts for any game that tells a story | Opus 5.6 | high | |
 | [78. Give programs buttons and text fields](#step-78-give-programs-buttons-and-text-fields) | Done | A program with every control to try out | Opus 5.6 | high | Soundtrack Editor (our own) |
-| [79. Open the library](#step-79-open-the-library) | Next | Pick an effect, change it, save it and copy it into a game | Opus 5.6 | high | TsubuNova, OpenVFX, DOOM-3-BFG |
-| [80. Let light be brighter than white](#step-80-let-light-be-brighter-than-white) | Waiting | Sun glare, glowing metal, background blur, heat and shock waves | Opus 5.6 | high | WickedEngine, three.js, Nez |
-| [81. Light the lamps](#step-81-light-the-lamps) | Waiting | A street at night, with lamps that can be dragged | Opus 5.6 | high | WickedEngine, raylib |
+| [79. Open the library](#step-79-open-the-library) | Done | Pick an effect, change it, save it and copy it into a game | Opus 5.6 | high | TsubuNova, OpenVFX, DOOM-3-BFG |
+| [80. Let light be brighter than white](#step-80-let-light-be-brighter-than-white) | Done | Sun glare, glowing metal, background blur, heat and shock waves | Opus 5.6 | high | WickedEngine, three.js, Nez |
+| [81. Light the lamps](#step-81-light-the-lamps) | Next | A street at night, with lamps that can be dragged | Opus 5.6 | high | WickedEngine, raylib |
 | [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Waiting | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
 | [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Waiting | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
 | [83. Build with parts](#step-83-build-with-parts) | Waiting | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
@@ -5266,7 +5335,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Waiting | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
 | [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Waiting | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
 | [87b. Choose your keys](#step-87b-choose-your-keys) | Waiting | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
-| [88 to 99. Water, sky and weather, sound, and the timeline](#sfxedtr-rounds-3-to-6-outline) | Outline | Rounds 3 to 6 of SFXEDTR | | | |
+| [88 to 100. Water, sky and weather, sound, the timeline, and a detailed manual](#sfxedtr-rounds-3-to-6-outline) | Outline | Rounds 3 to 6 of SFXEDTR | | | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -7234,6 +7303,8 @@ Done when csb can find an effect, change it, save it and copy it into a game on 
 
 **Model:** `claude-opus-5-6`, because it changes how a whole picture is put together · **Effort:** high, because fire, magic, water and glass build on it, and no other game may change
 
+**Result:** done on 2026-12-28 as version 26.12.8.2. All eight recipes run in SFXEDTR on Windows. [What step 80 settled](#what-step-80-settled) has the decisions, the cost and what it cannot do. Nobody has tried it on a Mac.
+
 ```text
 Do step 80 of the SHVLCHCK game engine: bright light, distances, and a picture that can be bent.
 
@@ -7286,6 +7357,8 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 Extend Shvlchck.Particles: a particle can burst into others when its time is over or at a chosen moment, bounce, circle around a point, be pulled to one, and follow a wind that the game gives as a direction and a strength. Games with particles from step 60c look and play as before.
 
+When very many effects run at once, the unimportant parts are left out first, such as smoke and lamps, so that every hit can still be seen. Each part can say in its file how important it is, with a sensible choice for each kind when it says nothing. Today, whatever comes too late is left out, however important it is.
+
 Add new parts to Shvlchck.Effects:
 - "puffs": soft, rolling clouds. They fade softly where they meet the ground, with the distances of step 80, take the color of the light, glow from within for fire, and hide less when they are thin.
 - "ribbon": a band behind anything that moves, for 2D and 3D, without kinks or gaps in a sharp turn.
@@ -7302,7 +7375,7 @@ The switch for calm effects softens flashes, and nothing flashes more than three
 
 When csb can play with all of that, make the first version of SFXEDTR: an icon, a short manual with pictures, a README like those of the games, a page editors/README.md, the file about the Mac version, a link from the main README, and an export for Windows. Check that every license is in the export, and that saving works from an empty folder. csb makes the cartridge picture, if there should be one. Say that it is missing if not.
 
-Tests check limits, that nothing makes garbage, that the same number gives the same fireworks, all styles, ribbons in sharp turns, and that no other game changes. Measure the finale and the burning house on the processor and on the graphics card at three sizes.
+Tests check limits, that nothing makes garbage, that the same number gives the same fireworks, all styles, ribbons in sharp turns, that the least important parts are left out first, and that no other game changes. Measure the finale and the burning house on the processor and on the graphics card at three sizes, and also 200 small bursts within one second.
 
 Done when csb can start each one with a click on Windows. In your report, attach short animated pictures of the finale, the campfire and the big blast, the blast in all three styles, name the three controls that change the most for each group, and ask csb which ones need more punch.
 
@@ -7387,14 +7460,14 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 Add to Shvlchck.Effects:
 - "word": a number or a short word that the game gives when it starts the effect. It pops up, flies, and fades, and stays readable over any backdrop. Many at once do not lie on top of each other.
 - "mark": something that stays on the ground or a wall for a while, such as a scorch or a crack. There is a limit, and the oldest fade first. In 3D it follows the ground without flickering and does not hang over an edge. Say how, and what it cannot do.
-- "look": something that changes a figure or thing. For now a flash of one color, an outline, and copies that stay behind a fast move. Tints come in step 85, and dissolving in step 86. A sprite or mesh without a look is drawn as before, byte for byte.
+- "look": something that changes a figure or thing. For now a flash of one color, an outline, and copies that stay behind a fast move. An outline can also show through walls, in one color, so that a figure behind something is not lost. Tints come in step 85, and dissolving in step 86. A sprite or mesh without a look is drawn as before, byte for byte.
 - "feel" can now also ask for a short freeze and a small zoom. The effect only asks. The guide shows how a game freezes itself for a few steps without breaking recordings, and how it leaves the freeze out.
 - A ribbon can hang between two points of a weapon, its handle and its tip, so that a swing leaves a crescent and not a line. The game or the backdrop gives both points in each step.
 - A moment in which the whole picture is black and white with hard edges, and lines that run toward a point.
 
 A hit is a small sequence, and that is what makes it strong: contact, a freeze of a few hundredths of a second in which only the sparks move, then the shake and the recoil. Put this into the recipes and explain it in the guide.
 
-Build the recipes that the plan lists for step 84, in 2D and 3D and all three styles. Sparks differ by what is hit. Warning areas fill up until the hit comes, and are readable also for people who cannot tell red from green. For a backdrop, a figure swings a weapon at a wooden post, and one can choose what the post is made of. Copy the figure from a finished game.
+Build the recipes that the plan lists for step 84, in 2D and 3D and all three styles. Sparks differ by what is hit: metal, stone, wood, earth and water. The group "Digging" has soil that flies from a shovel, a mound that runs over the ground, and something that bursts out of it. It needs only parts that exist by then. Warning areas fill up until the hit comes, and are readable also for people who cannot tell red from green. For a backdrop, a figure swings a weapon at a wooden post, and one can choose what the post is made of, also earth. Copy the figure from a finished game.
 
 The black and white moment counts as a flash. The switch for calm effects leaves out the black and white moment and the zoom, and softens the rest.
 
@@ -7458,7 +7531,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 On a thing, as part of "look": it dissolves or appears through any pattern of step 85, with a glowing edge, from one side or from a point. It turns into a hologram or a broken signal. It is seen only where a chosen lamp shines, or when a scanner passes, or only as a shimmer that bends the picture behind it.
 
-Things break: a sprite falls into pieces of its own picture, and a 3D box or ball into solid pieces, with the pattern of glass, clay or metal. The pieces start from the place of the hit, and use "pieces" of step 82. At the first moment, all pieces together are exactly the whole thing.
+Things break: a sprite falls into pieces of its own picture, and a 3D box or ball into solid pieces, with the pattern of glass, clay or metal, or crumbles like earth. The pieces start from the place of the hit, and use "pieces" of step 82. At the first moment, all pieces together are exactly the whole thing.
 
 The whole picture: an old TV with a curved screen, lines and soft colors, a broken signal, an old film, color fringes, danger that creeps in from the edges, night vision, a fisheye, big pixels, and rain drops and frost on the lens. Each is a recipe with its own settings. Several can be used at once, in an order that the engine fixes and the guide explains. Texts and menus stay readable where the game wants it.
 
@@ -7541,6 +7614,9 @@ All four will be built before the next game. Each gets its full texts when the r
 | **Round 6** | **Timeline and finish** | | |
 | 98: Draw the time | A timeline with a bar for each part, and curves drawn by hand | New | Opus, high |
 | 99: Finish and release | Scenes with several effects, a tour through all of them, documents, release | 91 | Sonnet, medium |
+| 100: Write the manual | A very detailed manual with pictures and animations of every page and every control, and a few walkthroughs that make an effect from start to finish | New | Opus, medium |
+
+**Step 100, which csb asked for on 2026-12-28,** is the last one of SFXEDTR. It has Opus, because it has to explain every part of the editor clearly to somebody new, and medium, because the editor is finished by then. A program takes all pictures and animations, so that they can be made again when the editor changes. Until then, each step keeps the short [manual](../../editors/SFXEDTR/docs/manual.md) up to date.
 
 **For the full texts of these steps:** step 90 shows the ground patterns on a floor in SFXEDTR, and Roadworks stays as it is. Step 97 lets a sound follow its place while it plays, and shows it in a backdrop where a thing that makes a noise can be dragged around. Breakout, Marble Run and Roadworks already work out left and right themselves and stay as they are. For ideas, look at `Sound\Duack\src\Duack\SpatialMath.cs` in `SHVLCHCK_DEV`.
 

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 
@@ -7,7 +7,7 @@ namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>
 /// The place and color of one mesh for Mesh.vert.hlsl and LitMesh.vert.hlsl. The fields are in the same order there. The first
-/// one reads only the start.
+/// one reads only the start, and only BrightMesh.vert.hlsl reads all of it.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 internal struct MeshUniforms
@@ -20,6 +20,9 @@ internal struct MeshUniforms
     /// <summary>Turns the direction that a surface faces. The result can have any length.</summary>
     public Matrix4x4 NormalToWorld;
 
+    /// <summary>How bright the mesh is by itself, and 1 or 0 for whether it has haze. Only bright light needs them.</summary>
+    public Vector4 OwnLight;
+
     public static MeshUniforms From(in MeshInstance mesh)
     {
         Matrix4x4 rotation = Matrix4x4.CreateFromQuaternion(Quaternion.Normalize(mesh.Rotation));
@@ -29,6 +32,7 @@ internal struct MeshUniforms
             MeshToWorld = Matrix4x4.CreateScale(mesh.Scale) * rotation * Matrix4x4.CreateTranslation(mesh.Position),
             Tint = new Vector4(mesh.Tint.Red, mesh.Tint.Green, mesh.Tint.Blue, mesh.Tint.Alpha),
             NormalToWorld = Matrix4x4.CreateScale(GetNormalScale(mesh.Scale)) * rotation,
+            OwnLight = new Vector4(mesh.OwnLight, mesh.HasHaze ? 1f : 0f, 0f, 0f),
         };
     }
 

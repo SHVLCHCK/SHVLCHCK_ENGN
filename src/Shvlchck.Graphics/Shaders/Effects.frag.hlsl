@@ -3,6 +3,21 @@
 
 #include "ColorScale.hlsli"
 
+#ifdef HAS_BRIGHT_LIGHT
+
+#include "WorldLight.hlsli"
+#include "ScreenLight.hlsli"
+
+Texture2D<float4> Halos : register(t4, space2);
+SamplerState HalosSampler : register(s4, space2);
+Texture2D<float4> Glare : register(t5, space2);
+SamplerState GlareSampler : register(s5, space2);
+
+// Less glare than this cannot be seen, and its pattern would only disturb plain colors.
+static const float LeastGlare = 0.0005;
+
+#else
+
 Texture2D<float4> World : register(t0, space2);
 SamplerState WorldSampler : register(s0, space2);
 
@@ -28,6 +43,8 @@ cbuffer Effects : register(b0, space3)
     float2 Unused;
 };
 
+#endif
+
 // Dark corners start at this part of the way from the middle to a corner.
 static const float CornerStart = 0.4;
 
@@ -46,6 +63,16 @@ float FindPatternOffset(uint2 pixel)
 
 float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position) : SV_Target0
 {
+#ifdef HAS_BRIGHT_LIGHT
+    float3 lamps = Lamps.Sample(LampsSampler, textureCoordinates).rgb;
+    float brightness = FindBrightness();
+    float3 halo = Halos.Sample(HalosSampler, textureCoordinates).rgb * (HaloStrength * brightness);
+    float3 glare = Glare.Sample(GlareSampler, textureCoordinates).rgb * GlareStrength;
+    float alpha = World.Sample(WorldSampler, textureCoordinates).a;
+    float3 light = (FindLightInWorld(textureCoordinates, lamps) * brightness) + halo + glare;
+    float3 color = FromLinear(ShowOnScreen(light, WhiteFrom));
+    float3 unevenLight = lamps + halo + max(glare - LeastGlare, 0.0);
+#else
     float4 world = World.Sample(WorldSampler, textureCoordinates);
     float3 ownColor = OwnColors.Sample(OwnColorsSampler, textureCoordinates).rgb;
     float3 lamps = Lamps.Sample(LampsSampler, textureCoordinates).rgb;
@@ -55,6 +82,9 @@ float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position
     float3 surface = ToLinear(max(world.rgb - ownColor, 0.0));
     float3 color = FromLinear(saturate(surface * (LightEverywhere + lamps))) + ownColor;
     color = FromLinear(saturate(ToLinear(color) + halo));
+    float alpha = world.a;
+    float3 unevenLight = lamps + halo;
+#endif
 
     color *= MoodTint;
     color = lerp(dot(color, EyeWeights).xxx, color, Colorfulness);
@@ -66,7 +96,7 @@ float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position
     color = lerp(color * (1.0 - corner), Flash.rgb, Flash.a);
 
     // Where the light is even, colors stay exactly as they are.
-    bool isEven = !any(lamps + halo) && corner == 0.0;
+    bool isEven = !any(unevenLight) && corner == 0.0;
     color += isEven ? 0.0 : FindPatternOffset(uint2(position.xy));
-    return float4(color, world.a);
+    return float4(color, alpha);
 }

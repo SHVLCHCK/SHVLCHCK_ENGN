@@ -136,7 +136,11 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
             }
 
             EffectCard card = Cards[index];
+
+            // Cards of two themes can have the same name.
+            screen.BeginNames((int)card.Cover.File.Theme);
             OwnControl control = screen.AddOwnControl(card.Group, width, MathF.Max(0f, pictureHeight) + CardTextHeight + (2f * CardPadding));
+            screen.EndNames();
             PaintCard(screen, card, control);
 
             if (control.IsHovered || control.HasFocus)

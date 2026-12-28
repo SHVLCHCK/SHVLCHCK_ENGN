@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -32,6 +32,9 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
 
     /// <summary>True for things that are mixed with what is behind them, and that hide nothing.</summary>
     public bool IsSeeThrough { get; init; }
+
+    /// <summary>True for what replaces the picture behind it, but leaves room for things that come later and are farther away.</summary>
+    public bool HidesNothing { get; init; }
 
     /// <summary>True to add the colors to what is there already, as light does.</summary>
     public bool AddsUp { get; init; }

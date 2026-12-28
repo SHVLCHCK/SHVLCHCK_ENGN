@@ -411,6 +411,13 @@ This works on Windows only, and needs Visual Studio with **Desktop development w
 
 The download addresses and checksums are in `tools/Shvlchck.Cli/Shaders/ShaderConverterSource.cs`. `Converted/converted-from.txt` records which shaders and converter made the files, and a test fails when it is out of date.
 
+Two things about the converter are easy to miss:
+
+- **It leaves out what a pixel shader does not read.** Direct3D can connect the two shaders only when what is missing comes last. So a vertex shader that is used with several pixel shaders puts what only some of them read at the end, as `BrightMeshCorner.hlsli` does. Otherwise the pipeline cannot be made, and the message says only that a parameter is incorrect.
+- **On a Mac, a texture that is only read with `Load` can get a wrong number,** because the converter counts it differently from the ones with a sampler. A test of the command line tool compares the numbers in the `.msl` files with those in the `.hlsl` files.
+
+Bright light has shaders of its own, whose names begin with `Bright`. When you change how something is drawn in plain light, look at both. `ScreenLight.hlsli` has the curve that turns bright light into colors for the screen. [What step 80 settled](Engine-Design.md#what-step-80-settled) says how the picture is put together.
+
 ## Change what MixedScene looks like
 
 The tests compare MixedScene and an example of the guide with the pictures in `tests/Shvlchck.Samples.Tests/Pictures/`. When a picture should change, save new ones, look at them, and only then replace the old ones:

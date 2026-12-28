@@ -11,7 +11,7 @@ internal sealed record EditorFile
     public const string FileName = "editor.json";
 
     public static DataFormat<EditorFile> Format { get; } = new(
-        "editor", version: 2, "The screens of SFXEDTR.", EditorJson.Default.EditorFile);
+        "editor", version: 3, "The screens of SFXEDTR.", EditorJson.Default.EditorFile);
 
     [DataValue("The width of the themes and versions on the left at the start, in pixels of a screen at 100 percent.", Minimum = 50, Maximum = 2000)]
     public required float LibraryWidth { get; init; }
@@ -48,6 +48,9 @@ internal sealed record EditorFile
 
     [DataValue("How fast slow motion is. 1 is the usual speed.", Minimum = 0.01, Maximum = 1)]
     public required float SlowMotionSpeed { get; init; }
+
+    [DataValue("How often in one second effects can be redrawn, to choose from. They only change what the editor shows.", Minimum = 1, Maximum = 60)]
+    public required IReadOnlyList<float> PicturesPerSecond { get; init; }
 
     [DataValue("The sizes of everything that can be chosen, in percent. 100 must be one of them.", Minimum = 50, Maximum = 300)]
     public required IReadOnlyList<int> Zooms { get; init; }

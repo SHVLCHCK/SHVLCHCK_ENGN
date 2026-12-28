@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -52,6 +52,20 @@ public sealed class CameraTests
 
         Vector3 corner = camera.ScreenToWorld(Vector2.Zero, narrow)!.Value;
         Assert.InRange(Vector3.Distance(new Vector3(-6f, 12f, 0f), corner), 0f, 0.001f);
+    }
+
+    [Fact]
+    public void TheDistanceIsStraightAlongTheView()
+    {
+        Camera camera = new() { View = CameraView.Perspective };
+        camera.LookFrom(new Vector3(0f, 0f, 10f), Vector3.Zero);
+
+        Assert.Equal(10f, camera.GetDistance(Vector3.Zero, Screen), 0.001f);
+        Assert.Equal(10f, camera.GetDistance(new Vector3(7f, 3f, 0f), Screen), 0.001f);
+        Assert.Equal(-2f, camera.GetDistance(new Vector3(0f, 0f, 12f), Screen), 0.001f);
+
+        camera.View = CameraView.Flat;
+        Assert.Equal(3f, camera.GetDistance(new Vector3(1f, 1f, -3f), Screen), 0.001f);
     }
 
     [Theory]

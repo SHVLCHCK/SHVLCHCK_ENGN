@@ -59,7 +59,7 @@ public sealed class EffectPageTests : IDisposable
         GiveKeyboardTo("themes");
         editor.Play("press key down\nwait 1 step");
 
-        Assert.Equal(["Shaking and flashes"], editor.Game.LibraryPage.Cards.Select(card => card.Group));
+        Assert.Equal(["Bending"], editor.Game.LibraryPage.Cards.Select(card => card.Group));
     }
 
     [Theory]
@@ -109,6 +109,39 @@ public sealed class EffectPageTests : IDisposable
 
         Assert.Equal(3 * backdrops, seen.Count);
         Assert.False(Document.History.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public void TheNumberOfPicturesChangesOnlyTheView()
+    {
+        Open(TorchName);
+        Choose("Style", (int)ArtStyleName.PixelArt);
+        Assert.Equal(ArtStyle.PixelArt, Page.Look);
+
+        Choose("Redraw", 1);
+        Assert.Equal(6f, Page.Look.PicturesPerSecond);
+        Assert.Contains("6 a second", editor.GetState().ToJson());
+
+        Choose("Redraw", GameData.OpenFolder(dataFolder).Read("editor.json", EditorFile.Format).PicturesPerSecond.Count + 1);
+        Assert.Null(Page.Look.PicturesPerSecond);
+        Assert.Equal(ArtStyle.PixelArt.PixelsPerUnit, Page.Look.PixelsPerUnit);
+        Assert.False(Document.History.HasUnsavedChanges);
+
+        // It stays while somebody looks through the library.
+        Open("effects/fire-and-blasts/shock-wave.json");
+        Assert.Null(Page.Look.PicturesPerSecond);
+    }
+
+    [Fact]
+    public void AnEffectWithoutColorsCanBeChanged()
+    {
+        Open("effects/light-and-moods/sun-glare.json");
+        string text = Document.History.Current;
+
+        GiveKeyboardTo("Glare");
+        editor.Play("press key right\nwait 2 steps");
+
+        Assert.NotEqual(text, Document.History.Current);
     }
 
     [Fact]

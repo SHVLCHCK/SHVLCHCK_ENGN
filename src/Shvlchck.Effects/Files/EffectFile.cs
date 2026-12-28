@@ -7,8 +7,8 @@ namespace Shvlchck.Effects;
 
 /// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does.</summary>
 /// <remarks>
-/// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/> or <see cref="EffectSky.Read"/>, which also find mistakes that
-/// a schema cannot.
+/// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
+/// <see cref="EffectBrightLight.Read"/> or <see cref="EffectBlur.Read"/>, which also find mistakes that a schema cannot.
 /// </remarks>
 public sealed record EffectFile
 {
@@ -21,7 +21,7 @@ public sealed record EffectFile
     public static DataFormat<EffectFile> Format { get; } = new(
         "effect",
         version: 1,
-        "An effect that a game can play, or a mood or sky that it can use. SFXEDTR changes it.",
+        "An effect that a game can play, or a mood, sky, bright light or blur that it can use. SFXEDTR changes it.",
         EffectsJson.Default.EffectFile);
 
     /// <summary>Gets the name that people read.</summary>
@@ -80,8 +80,8 @@ public sealed record EffectFile
     [DataValue("Values that are different in another art style. First the name of the style, then the place of each value, such as smoke.size.", Minimum = -10000, Maximum = 10000, CanUseCurve = true)]
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, Amount>>? Styles { get; init; }
 
-    /// <summary>Gets what it is made of, or null when it is a mood or a sky.</summary>
-    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts, or a mood, or a sky.")]
+    /// <summary>Gets what it is made of, or null for the other families.</summary>
+    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight or blur.")]
     public IReadOnlyList<EffectPart>? Parts { get; init; }
 
     /// <summary>Gets the light and colors of a whole flat or deep world, or null.</summary>
@@ -91,6 +91,14 @@ public sealed record EffectFile
     /// <summary>Gets the sky and haze of a world with depth, or null.</summary>
     [DataValue("The sky, the haze and the sun of a world with depth.")]
     public SkyValues? Sky { get; init; }
+
+    /// <summary>Gets how light that is brighter than white is shown, or null.</summary>
+    [DataValue("How the picture shows light that is brighter than white.")]
+    public BrightLightValues? BrightLight { get; init; }
+
+    /// <summary>Gets how the background blurs, or null.</summary>
+    [DataValue("How everything far away blurs in a world with depth.")]
+    public BlurValues? Blur { get; init; }
 }
 
 /// <summary>A theme of the library of SFXEDTR.</summary>
@@ -178,7 +186,7 @@ public sealed record EffectControl
     public float? Most { get; init; }
 
     /// <summary>Gets the values that it multiplies.</summary>
-    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For a mood or a sky, it is mood.contrast or sky.haze.")]
+    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness or blur.strength.")]
     public required IReadOnlyList<string> Changes { get; init; }
 }
 

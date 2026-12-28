@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -8,6 +8,9 @@ namespace Shvlchck.Graphics.Rendering;
 internal readonly record struct EffectsPose(
     Color LightColor, ColorMood Mood, float DarkCorners, Color Flash, float HaloStrength, float HaloReach, int LastLayer)
 {
+    /// <summary>For a frame without effects of its own that needs the last pass for something else. It changes nothing.</summary>
+    public static EffectsPose Neutral { get; } = new(new WorldEffects());
+
     public EffectsPose(WorldEffects effects)
         : this(
             effects.LightColor,

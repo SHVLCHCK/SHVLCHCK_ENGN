@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -88,6 +88,12 @@ internal readonly struct CameraPose
     /// <summary>Where the viewer is, or null for a flat view, which has no distances.</summary>
     public Vector3? Eye => isFlat ? null : origin;
 
+    /// <summary>The nearest visible distance of a perspective view, or 0 for a flat one. Its depth is this number divided by the distance.</summary>
+    public float NearestDistance => isFlat ? 0f : targetDistance * NearestPart;
+
+    /// <summary>How far a flat view reaches in front of the target and behind it, in units of the world.</summary>
+    public float FlatReachInUnits => FlatReach * ViewHeight;
+
     /// <summary>The way that the camera looks, with a length of 1.</summary>
     public Vector3 Forward { get; }
 
@@ -136,6 +142,12 @@ internal readonly struct CameraPose
     public float GetDistance(Vector3 position)
     {
         return MakeSortable(Vector3.Dot(position - origin, Forward));
+    }
+
+    /// <summary>Gives how much of the world fits between the bottom and the top of the picture as far away as a point is.</summary>
+    public float GetViewHeightAt(Vector3 position)
+    {
+        return isFlat ? ViewHeight : ViewHeight * MathF.Max(GetDistance(position), NearestDistance) / targetDistance;
     }
 
     /// <summary>Gives how far along the middle of the view a sprite's plane is.</summary>
@@ -248,7 +260,7 @@ internal readonly struct CameraPose
 
     private Matrix4x4 GetFlatProjection(float aspectRatio)
     {
-        float reach = FlatReach * ViewHeight;
+        float reach = FlatReachInUnits;
 
         return new Matrix4x4(
             2f / (ViewHeight * aspectRatio), 0f, 0f, 0f,
@@ -266,6 +278,6 @@ internal readonly struct CameraPose
             scale / aspectRatio, 0f, 0f, 0f,
             0f, scale, 0f, 0f,
             0f, 0f, 0f, -1f,
-            0f, 0f, targetDistance * NearestPart, 0f);
+            0f, 0f, NearestDistance, 0f);
     }
 }

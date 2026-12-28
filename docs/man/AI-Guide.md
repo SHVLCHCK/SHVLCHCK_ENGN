@@ -529,6 +529,94 @@ frame.Draw(new Lamp(Reach: 4f)
 - **Never flash more than three times in one second,** and let players turn flashes and flickering off. `LampFlicker` stays below that limit by itself.
 - Only sprites, models and texts of the world are changed. Everything but lamps also works with `CameraView.Perspective`. A game that uses none of this looks exactly as it would without it.
 
+### Light that is brighter than white
+
+Without help, every color ends at white, and a fire is no brighter than paper. `UseBrightLight` changes that for a picture: a fire can be 5 times as bright as white, light adds up as it really does, and very bright things glare. A last pass turns all of it into colors for the screen.
+
+These parts are from a dark forge in 3D with a glowing bar of iron:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+// The eyes get used to the dark, but a forge should never look more than twice as bright as it is.
+private readonly BrightLight brightLight = new()
+{
+    GlareStrength = 0.15f,
+    Eyes = new EyeAdaptation(StepsPerSecond) { MostBrighter = 2f },
+};
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+seconds += time.StepSeconds;
+brightLight.Eyes!.Step();
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+frame.UseCamera(camera);
+frame.UseLight(light);
+frame.UseBrightLight(brightLight);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+// With 1, the iron would have the color of its texture. With 5, it glows.
+frame.Draw(new MeshInstance(box!, iron!) { Position = IronPlace, Scale = new Vector3(2f, 0.3f, 0.3f), OwnLight = 5f });
+```
+
+- **What can be brighter than white:** a mesh with `OwnLight`, a sprite or text with a `Glow` above 1, a `Light` or `Lamp` with a high `Strength`, and the sun. A bright color gets whiter as it gets brighter, so red metal turns orange, then yellow, then white.
+- **`Brightness`** works like the exposure of a camera. **`Eyes`** changes it slowly by itself: dark places get brighter after a while, and bright ones dazzle at first. Call `Step` in every step, and `AdaptAtOnce` after a jump to another place. Leave `Eyes` out when the brightness must always be the same.
+- **`WhiteFrom`** is the brightness that becomes the white of the screen. More keeps the differences between very bright things.
+- **`GlareStrength`** lets light run out of everything brighter than `GlareFrom`, far over the picture. A `Halo` belongs to a single sprite and stays near it.
+- **A sun** appears with a `SunBrightness` above 0, together with `UseSky`, `UseLight` and a perspective camera. It stands where the light comes from, and does not glare when something covers it. Above 100, it glares no more than at 100.
+- It works with `UseEffects` and everything in it. `LastLayer` and `DrawOnScreen` keep things out of moods as before. What is drawn on the screen keeps its exact colors.
+
+**Some colors of your files look different with bright light:**
+
+| What | How it looks |
+|---|---|
+| Solid colors in which red, green and blue are all 203 or less, out of 255 | Exactly as in the file |
+| Solid colors with a higher part | A little darker, to leave room for what is brighter than white. White becomes 238 |
+| Everything see-through, such as smoke, soft edges and haze | Mixed like real light, which is brighter. Half of a white over black is 188 and not 128 |
+| Whatever is drawn on the screen, such as texts and menus | Exactly as in the file |
+
+With a `WhiteFrom` of 1, all solid colors stay exact, and what is brighter than white is only white. It can still glare. Decide early whether a game uses bright light, because its see-through pictures have to be judged with it.
+
+**A 2D game in pixel art usually should not use it.** It would gain lamps that add up without a hard end, and glare. But its light colors and its soft shadows change, and the glare is smooth and not made of the pixels of the art. `LightColor`, `Lamp` and `Glow` with a `Halo` give a pixel art game nearly the same look with its exact colors, and [bending](#blur-the-background-and-bend-the-picture) works without bright light. If you want the glare all the same, set `WhiteFrom` to 1, and make glowing things brighter than 1.
+
+### Blur the background, and bend the picture
+
+`UseBackgroundBlur` blurs what is far away, as a camera does. Only a perspective camera can do that. `GetDistance` finds how far away something is, so that it stays sharp:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+// Everything up to a little behind the iron stays sharp.
+blur.SharpUntil = camera.GetDistance(IronPlace, frame.ScreenSize) + 1f;
+frame.UseBackgroundBlur(blur);
+```
+
+A `Bend` moves the picture behind it: `BendShape.Heat` for hot air, and `BendShape.Ring` for a blast, whose `Size` the game lets grow. It works in 2D and 3D:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/ForgeGame.cs -->
+```csharp
+// The air above the iron bends what is behind it.
+frame.Draw(new Bend(BendShape.Heat, new Vector2(2.4f, 2f))
+{
+    Position = IronPlace + new Vector3(0f, 1.1f, 0f),
+    Strength = 0.08f,
+    Seconds = seconds,
+});
+```
+
+- **Both work with and without bright light.** A game that uses neither pays nothing for them.
+- **Near things stay sharp,** also when they are closer than what the player looks at. There is no blur in front.
+- **Something see-through has no distance of its own.** It is as blurred as what is behind it.
+- **A bend needs something behind it that can move.** Nobody sees it in front of a plain wall. It bends its own layer and those below it, and solid things in front of it stay as they are in 3D.
+- **In pixel art,** set `PixelSize` to the size of one pixel, such as 1/16 with 16 pixels in a unit. Then every pixel of the art moves by whole pixels.
+- **Several bends on one layer do not bend each other.** Give them different layers if they should.
+- With `UseEffects`, a bend cannot be on a layer above `LastLayer`.
+- Finished versions of all this are in [the library of effects](#play-an-effect-from-the-library), such as sun glare, a toy world, heat haze and a shock wave.
+
 ### Particles and shaking
 
 `Shvlchck.Particles` lets many little pictures fly: dust, sparks, smoke, leaves or fireflies. It works in 2D and 3D, and needs a line in the `.csproj` file:
@@ -686,12 +774,27 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 - **`Start` gives back the playing effect.** `MoveTo` lets it follow something, `PointAlong` turns what flies forward, and `Adjust` makes it larger, faster or stronger. `End` lets it finish softly, which an effect without an end needs, such as a torch. `Stop` takes it away at once.
 - **The same number for chance looks the same.** Give it to `Start` as `chance`. Without it, each start looks a little different. Never let a rule of the game depend on an effect.
-- **The art style** is the one in the file. For another one, give `Effect.Read` a style: `ArtStyle.Realistic`, `ArtStyle.Cartoon` or `ArtStyle.PixelArt`.
+- **The art style** is the one in the file. For another one, give `Effect.Read` a style: `ArtStyle.Realistic`, `ArtStyle.Cartoon` or `ArtStyle.PixelArt`. [A game can also have its own](#how-often-an-effect-moves).
 - **There is a limit:** 1,000 particles and 32 effects at once, unless you give the player other numbers. What is too much is left out.
 - **Lamps shine only in 2D and only after `UseEffects`.** Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A sky with haze and sun is read with `EffectSky.Read` and used with `Use(frame)`.
+- **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
+- **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
 - **Connect `IsCalm` to a setting** that players can find.
 - **To change an effect,** use SFXEDTR, or change the numbers in your copy. `check` finds mistakes. The library never changes your copy.
 - **Is the effect not there?** Then it belongs into the library too, as [the rules for a new game](../../.github/agents/SHVLCHCK-NewGame.agent.md#special-effects) say.
+
+### How often an effect moves
+
+In the pixel art style, effects move 12 times in one second, and in the cartoon style 15 times, as if somebody had drawn each picture. Realistic ones move in every picture. This is only the look of the effect: the game, its figures and its camera always move as smoothly as the screen can show. A game can have a style with a number of its own:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGameTests.cs -->
+```csharp
+// Pixel art that moves 24 times in one second, and one that moves in every picture.
+ArtStyle faster = ArtStyle.PixelArt with { PicturesPerSecond = 24f };
+ArtStyle smooth = ArtStyle.PixelArt with { PicturesPerSecond = null };
+```
+
+Give it to `Effect.Read` for every effect. A game that changes more of a style can keep it in a data file, read with `ArtStyle.Format`. In SFXEDTR, **Redraw** beside **Style** shows an effect with another number.
 
 ### A picture that the game draws itself
 
@@ -701,7 +804,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 The slanted edges of 3D shapes have small steps. Add `"smoothEdges": true` to `data/game.json` to smooth them, in the window and in screenshots. The graphics card then works harder. Without the value it is off, which suits 2D games.
 
-It changes nothing about texts, menus, the outlines inside the pictures of sprites, or shadows. A graphics card that cannot do it gives a warning, and the game goes on without it.
+It changes nothing about texts, menus, the outlines inside the pictures of sprites, or shadows. In [bright light](#light-that-is-brighter-than-white), small steps stay beside something very bright. A graphics card that cannot do it gives a warning, and the game goes on without it.
 
 ### Pixel art
 

@@ -1,5 +1,6 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
+using System.Runtime.InteropServices;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
 using Shvlchck.Graphics.Sdl3;
@@ -14,7 +15,6 @@ internal sealed unsafe class ResizingRenderer(GraphicsDevice device, SdlGpuSampl
     /// <summary>Draws the frame and gives back the bytes of the picture, which must not have see-through parts.</summary>
     public byte[] Draw(Frame frame, ScreenSize size)
     {
-        int length = size.Width * size.Height * Image.BytesPerPixel;
         SdlGpuTextureCreateInfo createInfo = new()
         {
             Format = SdlGpuTextureFormat.Rgba8,
@@ -25,42 +25,16 @@ internal sealed unsafe class ResizingRenderer(GraphicsDevice device, SdlGpuSampl
             LevelCount = 1,
         };
         SdlGpuTexture* target = SdlGpu.CreateTexture(device.Handle, in createInfo);
-        SdlGpuTransferBuffer* download = device.CreateTransferBuffer(SdlGpuTransferBufferUsage.Download, length);
 
         SdlGpuCommandBuffer* commandBuffer = device.StartCommands();
         scene.Draw(commandBuffer, target, size, frame);
-        AddDownload(commandBuffer, target, size, download);
-
-        SdlGpuFence* fence = SdlGpu.SubmitCommandBufferAndAcquireFence(commandBuffer);
-        SdlGpu.WaitForFences(device.Handle, waitForAll: true, &fence, fenceCount: 1);
-        SdlGpu.ReleaseFence(device.Handle, fence);
-
-        byte[] pixels = new ReadOnlySpan<byte>(
-            SdlGpu.MapTransferBuffer(device.Handle, download, cycle: false), length).ToArray();
-        SdlGpu.UnmapTransferBuffer(device.Handle, download);
-        SdlGpu.ReleaseTransferBuffer(device.Handle, download);
+        uint[] pixels = PictureReader.Read<uint>(device, commandBuffer, target, size);
         SdlGpu.ReleaseTexture(device.Handle, target);
-        return pixels;
+        return MemoryMarshal.AsBytes(pixels.AsSpan()).ToArray();
     }
 
     public void Dispose()
     {
         scene.Dispose();
-    }
-
-    private static void AddDownload(
-        SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target, ScreenSize size, SdlGpuTransferBuffer* download)
-    {
-        SdlGpuTextureRegion source = new()
-        {
-            Texture = target,
-            Width = (uint)size.Width,
-            Height = (uint)size.Height,
-            Depth = 1,
-        };
-        SdlGpuTextureTransferInfo destination = new() { TransferBuffer = download };
-        SdlGpuCopyPass* copyPass = SdlGpu.BeginCopyPass(commandBuffer);
-        SdlGpu.DownloadFromTexture(copyPass, in source, in destination);
-        SdlGpu.EndCopyPass(copyPass);
     }
 }

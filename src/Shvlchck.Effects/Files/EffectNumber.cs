@@ -10,7 +10,7 @@ namespace Shvlchck.Effects;
 
 /// <summary>One number of an effect with everything that an editor needs to show and change it.</summary>
 /// <param name="Group">The way to its part or other group, such as <c>parts</c> and <c>[2]</c>.</param>
-/// <param name="Id">The id of the part, or mood or sky.</param>
+/// <param name="Id">The id of the part, or the name of the family, such as mood.</param>
 /// <param name="Name">The name of the value in the file.</param>
 /// <param name="About">What it does.</param>
 /// <param name="Amount">What it is now. A plain number has no range and no curve.</param>
@@ -21,7 +21,7 @@ internal sealed record EffectNumber(
 {
     public string Place => $"{Id}.{Name}";
 
-    /// <summary>Lists every number that a file has in its parts, mood or sky, in the order of the file.</summary>
+    /// <summary>Lists every number that a file has in its parts or its other family, in the order of the file.</summary>
     /// <param name="text">A file without mistakes.</param>
     /// <param name="style">The style whose values count. The controls change nothing here.</param>
     public static IReadOnlyList<EffectNumber> List(string text, ArtStyleName style)
@@ -61,7 +61,7 @@ internal sealed record EffectNumber(
             }
         }
 
-        foreach (string name in new[] { "mood", "sky" })
+        foreach (string name in EffectText.SingleGroups)
         {
             if (file[name] is JsonObject group)
             {

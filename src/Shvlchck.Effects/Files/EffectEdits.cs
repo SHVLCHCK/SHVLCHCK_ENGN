@@ -15,7 +15,7 @@ internal static class EffectEdits
     private const int MostDigits = 5;
 
     /// <summary>The multipliers of the whole effect, in the order of the file.</summary>
-    private static readonly string[] BeforeControls = ["controls", "curves", "styles", "parts", "mood", "sky"];
+    private static readonly string[] BeforeControls = ["controls", "curves", "styles", "parts", .. EffectText.SingleGroups];
 
     public static string ToText(byte[] contents)
     {
@@ -57,7 +57,7 @@ internal static class EffectEdits
         return JsonTextPatch.Set(text, ["colors", name], JsonSerializer.Serialize(color, EffectsJson.Default.Color));
     }
 
-    /// <summary>Sets an amount or a plain number of a part, a mood or a sky.</summary>
+    /// <summary>Sets an amount or a plain number of a part or of another family.</summary>
     /// <param name="text">The file.</param>
     /// <param name="group">The way to the part or other group, such as <c>parts</c> and <c>[2]</c>.</param>
     /// <param name="name">The name of the value.</param>

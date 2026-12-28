@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game.
 
-The library has 20 effects so far: hits that shake the view, lamps, dust and sparks, moods for a whole picture, and skies. Fire, smoke, explosions and much more come with the next steps.
+The library has 28 effects so far: hits that shake the view, lamps, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves. Fire, smoke, explosions and much more come with the next steps.
 
 There is no download yet. Start it from the folder of the repository:
 
@@ -41,13 +41,30 @@ Below the effect you can play it again, pause it, let it repeat and see it in sl
 There you also choose how you see it. This changes nothing in the file:
 
 - **Style** shows the effect as a realistic, a cartoon or a pixel art game draws it. When you see another style than the one it was made for, what you change under **Every number** counts only in that style.
-- **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth.
+- **Redraw** shows it with more or fewer pictures in one second. Pixel art has 12 and cartoons 15, as if somebody had drawn each one. **Smooth** moves in every picture. A game can choose its own number, as [the guide](../../../docs/man/AI-Guide.md#how-often-an-effect-moves) shows.
+- **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth: a floor, a dark workshop, a meadow with a low sun, a toy world, and a figure seen from near by. Each effect offers only those on which one can see it, so hot air has no plain wall.
 - **Calm** shows what players see who turned on calm effects: less shaking and flashing, and no flicker.
 - **Sound** turns the sounds of the effects on or off.
 
 The line at the bottom of the picture says how many particles there are at most, and how much of the view they paint. An effect that paints the view many times over can make a game slow.
 
 **See saved** jumps between the saved version and yours. **Undo** takes back every change, one after the other, also after saving.
+
+## Light, blur and bending
+
+These effects change how the whole picture looks, so what is behind them matters:
+
+| Effect | What to try |
+|---|---|
+| Sun glare | **Glare** and **Sun**, in front of the low sun. The sun dazzles less when a tree covers it |
+| Glowing metal | **White from** decides how hot metal must be to look white. More of it leaves the metal orange |
+| Eyes in the dark | Wait until the light goes out. After a few seconds, one sees the room again |
+| Close-up, Toy world | **Blur**, and the distance at which it begins |
+| Focus that moves | Play it again to see the focus go from the near figure to what is behind it |
+| Heat haze | It needs lines behind it, such as pillars or walls. Above calm ground, it can hardly be seen |
+| Shock wave | **Force** and **Reach**. Slow motion shows how the ring bends the world |
+
+The first six need a game with depth. Hot air and shock waves work in flat games too, and move by whole pixels in pixel art.
 
 ## Save it
 

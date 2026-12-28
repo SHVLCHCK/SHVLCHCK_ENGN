@@ -11,6 +11,7 @@ namespace Shvlchck.Effects;
 [JsonDerivedType(typeof(LampPart), "lamp")]
 [JsonDerivedType(typeof(FeelPart), "feel")]
 [JsonDerivedType(typeof(SoundPart), "sound")]
+[JsonDerivedType(typeof(BendPart), "bend")]
 public abstract record EffectPart
 {
     internal const string KindName = "kind";
@@ -149,8 +150,8 @@ public sealed record ParticlesPart : EffectPart
     [DataValue("Whether they move along when the game moves the effect. Without it, they stay behind where they began.")]
     public bool? MovesAlong { get; init; }
 
-    /// <summary>Gets how much of their brightness they keep in the dark, or null for none.</summary>
-    [DataValue("How much of their brightness they keep in the dark. 1 is as bright as by day. Without it they are as dark as the world.", Minimum = 0, Maximum = 1)]
+    /// <summary>Gets how bright they are by themselves, or null for not at all.</summary>
+    [DataValue("How much of their brightness they keep in the dark. 1 is as bright as by day, and without it they are as dark as the world. More than 1 is brighter than white, which only a game with bright light can show.", Minimum = 0, Maximum = 100)]
     public float? Shine { get; init; }
 
     /// <summary>Gets how strong the soft light around each one is, or null for none.</summary>
@@ -262,6 +263,59 @@ public sealed record SoundPart : EffectPart
     {
         return [];
     }
+}
+
+/// <summary>A place where the picture behind the effect bends, such as in hot air or at the ring of a blast.</summary>
+public sealed record BendPart : EffectPart
+{
+    /// <summary>Gets how it bends.</summary>
+    [DataValue("How it bends: 'heat' swings and rises like the air above a fire, and 'ring' is a ring at the edge, like a lens. A ring that grows is a blast.")]
+    public required BendForm Form { get; init; }
+
+    /// <summary>Gets how far the picture moves where it bends the most.</summary>
+    [DataValue("How far the picture moves where it bends the most. Below 0, a ring pulls it inward. A curve goes on for 'seconds'.", Minimum = -100, Maximum = 100, CanUseCurve = true)]
+    public required Amount Strength { get; init; }
+
+    /// <summary>Gets how wide it is.</summary>
+    [DataValue("How wide it is. A curve goes on for 'seconds', such as 'swell' for a ring that runs outward.", Minimum = 0, Maximum = 1000, CanUseCurve = true)]
+    public required Amount Size { get; init; }
+
+    /// <summary>Gets how high it is for its width, or null for as high as wide.</summary>
+    [DataValue("How high it is for its width. 1 is as high as wide, which also counts without this value.", Minimum = 0.1, Maximum = 10)]
+    public float? HeightForWidth { get; init; }
+
+    /// <summary>Gets for how long it bends, in seconds, or null.</summary>
+    [DataValue("For how long it bends, in seconds. Without it, it bends until the game ends the effect.", Minimum = 0.01, Maximum = 600)]
+    public float? Seconds { get; init; }
+
+    /// <summary>Gets how wide the ring is, or null for 0.4.</summary>
+    [DataValue("How wide the ring is, as a part of the way from its middle to its edge. Without it, this is 0.4.", Minimum = 0.01, Maximum = 1)]
+    public float? RingWidth { get; init; }
+
+    /// <summary>Gets how long the waves of heat are, or null for 0.5.</summary>
+    [DataValue("How long the waves of heat are. Without it, this is 0.5.", Minimum = 0.01, Maximum = 100)]
+    public float? WaveLength { get; init; }
+
+    internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
+    {
+        return [];
+    }
+
+    internal override IEnumerable<(string ValueName, Amount? Amount)> GetCurvedAmounts()
+    {
+        return [("strength", Strength), ("size", Size)];
+    }
+}
+
+/// <summary>How a part bends the picture behind it.</summary>
+[JsonConverter(typeof(DataEnumConverter<BendForm>))]
+public enum BendForm
+{
+    /// <summary>Waves that rise and swing to the sides.</summary>
+    Heat,
+
+    /// <summary>A ring at the edge.</summary>
+    Ring,
 }
 
 /// <summary>What a particle looks like. The library paints all of them itself.</summary>

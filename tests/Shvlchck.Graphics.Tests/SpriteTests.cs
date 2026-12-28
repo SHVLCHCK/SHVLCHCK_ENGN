@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -98,9 +98,16 @@ public sealed class SpriteTests
     {
         Assert.Equal(48, Unsafe.SizeOf<SpriteInstance>());
         Assert.Equal(36, Unsafe.SizeOf<GpuMeshVertex>());
-        Assert.Equal(144, Unsafe.SizeOf<MeshUniforms>());
+        Assert.Equal(160, Unsafe.SizeOf<MeshUniforms>());
         Assert.Equal(160, Unsafe.SizeOf<SceneUniforms>());
         Assert.Equal(112, Unsafe.SizeOf<LightUniforms>());
+        Assert.Equal(80, Unsafe.SizeOf<EffectsUniforms>());
+        Assert.Equal(96, Unsafe.SizeOf<BrightSkyUniforms>());
+        Assert.Equal(16, Unsafe.SizeOf<BlurredBackgroundUniforms>());
+        Assert.Equal(16, Unsafe.SizeOf<DistanceUniforms>());
+        Assert.Equal(32, Unsafe.SizeOf<EyeUniforms>());
+        Assert.Equal(32, Unsafe.SizeOf<BendPlacement>());
+        Assert.Equal(64, Unsafe.SizeOf<BendUniforms>());
         Assert.Equal(4, Unsafe.SizeOf<PackedColor>());
     }
 }

@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
 namespace Shvlchck.Editors.SFXEDTR;
@@ -11,6 +12,10 @@ internal enum BackdropKind
     Bright,
     Place,
     Floor,
+    Workshop,
+    LowSun,
+    ToyWorld,
+    CloseUp,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -19,7 +24,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 1, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 2, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -40,7 +45,19 @@ internal sealed record BackdropsFile
     public required PlaceEntry Place { get; init; }
 
     [DataValue("A floor with depth, around which the camera turns.")]
-    public required FloorEntry Floor { get; init; }
+    public required SpaceEntry Floor { get; init; }
+
+    [DataValue("A dark workshop with glowing metal.")]
+    public required SpaceEntry Workshop { get; init; }
+
+    [DataValue("A meadow with the sun low behind it.")]
+    public required SpaceEntry LowSun { get; init; }
+
+    [DataValue("A village that looks like toys, seen from above.")]
+    public required SpaceEntry ToyWorld { get; init; }
+
+    [DataValue("The camera that looks at the figure in the toy world from near by.")]
+    public required CameraEntry CloseUp { get; init; }
 }
 
 /// <summary>A plain wall.</summary>
@@ -126,10 +143,10 @@ internal sealed record ThingEntry
     public required float Y { get; init; }
 }
 
-/// <summary>A floor with depth.</summary>
-internal sealed record FloorEntry
+/// <summary>A place with depth: a floor with things on it.</summary>
+internal sealed record SpaceEntry
 {
-    [DataValue("The color behind everything, when the effect brings no sky.")]
+    [DataValue("The color behind everything, when neither the place nor the effect brings a sky.")]
     public required Color Background { get; init; }
 
     [DataValue("The color of every other tile.")]
@@ -144,40 +161,160 @@ internal sealed record FloorEntry
     [DataValue("How many tiles each side has.", Minimum = 2, Maximum = 512)]
     public required int TilesPerSide { get; init; }
 
-    [DataValue("How far the camera is from the middle.", Minimum = 1, Maximum = 100)]
-    public required float CameraDistance { get; init; }
+    [DataValue("From where it is seen.")]
+    public required CameraEntry Camera { get; init; }
 
-    [DataValue("How high the camera is.", Minimum = 0.1, Maximum = 100)]
-    public required float CameraHeight { get; init; }
+    [DataValue("Its light, when the effect brings no sky.")]
+    public required SunEntry Sun { get; init; }
 
-    [DataValue("How high the point is at which it looks.", Minimum = 0, Maximum = 100)]
-    public required float TargetHeight { get; init; }
+    [DataValue("Its sky, when the effect brings none.")]
+    public SkyEntry? Sky { get; init; }
 
-    [DataValue("How far it turns around the middle in one second.", Minimum = -360, Maximum = 360)]
-    public required float TurnDegreesPerSecond { get; init; }
+    [DataValue("Whether light can always be brighter than white here, and not only for an effect that is made for it.")]
+    public bool? HasBrightLight { get; init; }
+
+    [DataValue("For how long it is bright and dark, for effects with eyes that get used to it.")]
+    public DarknessEntry? Darkness { get; init; }
 
     [DataValue("How high above the floor the effect is.", Minimum = 0, Maximum = 100)]
     public required float EffectHeight { get; init; }
 
-    [DataValue("Boxes on the floor. Those far away show what haze does.")]
-    public required IReadOnlyList<BoxEntry> Boxes { get; init; }
+    [DataValue("What stands on the floor.")]
+    public required IReadOnlyList<SolidEntry> Things { get; init; }
 }
 
-/// <summary>A box on the floor.</summary>
-internal sealed record BoxEntry
+/// <summary>A camera that goes around a spot.</summary>
+internal sealed record CameraEntry
 {
+    [DataValue("How far the camera is from the spot, along the floor.", Minimum = 1, Maximum = 100)]
+    public required float Distance { get; init; }
+
+    [DataValue("How high the camera is.", Minimum = 0.1, Maximum = 100)]
+    public required float Height { get; init; }
+
+    [DataValue("How high the spot is.", Minimum = 0, Maximum = 100)]
+    public required float TargetHeight { get; init; }
+
+    [DataValue("How far the spot is to the right of the middle. Without it, it is not.")]
+    public float? TargetX { get; init; }
+
+    [DataValue("How far the spot is in front of the middle. Without it, it is not.")]
+    public float? TargetZ { get; init; }
+
+    [DataValue("Where the camera starts, in degrees around the spot. Without it, it starts in front.", Minimum = -360, Maximum = 360)]
+    public float? StartDegrees { get; init; }
+
+    [DataValue("How far it turns around the spot in one second. Without it, it does not go around.", Minimum = -360, Maximum = 360)]
+    public float? TurnDegreesPerSecond { get; init; }
+
+    [DataValue("How far it swings to each side. Without it, it does not swing.", Minimum = 0, Maximum = 180)]
+    public float? SwingDegrees { get; init; }
+
+    [DataValue("How long it takes to swing to both sides and back. Without it, this is 20 seconds.", Minimum = 1, Maximum = 600)]
+    public float? SwingSeconds { get; init; }
+}
+
+/// <summary>The light of a place with depth.</summary>
+internal sealed record SunEntry
+{
+    [DataValue("Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.", Minimum = -360, Maximum = 360)]
+    public required float TurnDegrees { get; init; }
+
+    [DataValue("How high it stands, in degrees.", Minimum = 1, Maximum = 90)]
+    public required float HeightDegrees { get; init; }
+
+    [DataValue("Its color.")]
+    public required Color Color { get; init; }
+
+    [DataValue("How strong it is.", Minimum = 0, Maximum = 10)]
+    public required float Strength { get; init; }
+
+    [DataValue("The color in the shade.")]
+    public required Color Shade { get; init; }
+
+    [DataValue("How much light there is in the shade.", Minimum = 0, Maximum = 10)]
+    public required float ShadeStrength { get; init; }
+
+    [DataValue("How far from the camera shadows are seen. Without it, the engine chooses.", Minimum = 1, Maximum = 1000)]
+    public float? ShadowDistance { get; init; }
+}
+
+/// <summary>The sky of a place with depth.</summary>
+internal sealed record SkyEntry
+{
+    [DataValue("The color straight up.")]
+    public required Color Top { get; init; }
+
+    [DataValue("The color at the horizon.")]
+    public required Color Horizon { get; init; }
+
+    [DataValue("The color below the horizon.")]
+    public required Color Below { get; init; }
+
+    [DataValue("How high the color of the horizon reaches, in degrees.", Minimum = 0.1, Maximum = 90)]
+    public required float HorizonDegrees { get; init; }
+}
+
+/// <summary>How a place gets dark and bright again.</summary>
+internal sealed record DarknessEntry
+{
+    [DataValue("How long it is bright, in seconds.", Minimum = 0.1, Maximum = 600)]
+    public required float BrightSeconds { get; init; }
+
+    [DataValue("How long it is dark, in seconds.", Minimum = 0.1, Maximum = 600)]
+    public required float DarkSeconds { get; init; }
+
+    [DataValue("By how much its light is multiplied while it is bright.", Minimum = 0, Maximum = 100)]
+    public required float BrightLight { get; init; }
+
+    [DataValue("By how much its light is multiplied while it is dark.", Minimum = 0, Maximum = 100)]
+    public required float DarkLight { get; init; }
+}
+
+/// <summary>Something solid on a floor.</summary>
+internal sealed record SolidEntry
+{
+    [DataValue("What it is. Without it, it is a box.")]
+    public SolidShape? Shape { get; init; }
+
     [DataValue("How far it is to the right.")]
     public required float X { get; init; }
 
     [DataValue("How far it is to the front.")]
     public required float Z { get; init; }
 
-    [DataValue("How wide and deep it is.", Minimum = 0.1, Maximum = 100)]
+    [DataValue("How far above the floor it begins. Without it, it stands on the floor.", Minimum = 0, Maximum = 100)]
+    public float? Bottom { get; init; }
+
+    [DataValue("How wide it is.", Minimum = 0.01, Maximum = 200)]
     public required float Width { get; init; }
 
-    [DataValue("How high it is.", Minimum = 0.1, Maximum = 100)]
+    [DataValue("How high it is.", Minimum = 0.01, Maximum = 200)]
     public required float Height { get; init; }
 
-    [DataValue("Its color.")]
+    [DataValue("How deep it is. Without it, it is as deep as wide.", Minimum = 0.01, Maximum = 200)]
+    public float? Depth { get; init; }
+
+    [DataValue("How far it is turned, in degrees. Without it, it stands straight.", Minimum = -360, Maximum = 360)]
+    public float? TurnDegrees { get; init; }
+
+    [DataValue("Its color, or that of the walls of a house and of the leaves of a tree.")]
     public required Color Color { get; init; }
+
+    [DataValue("The color of the roof of a house. Without it, the roof has the color of the walls.")]
+    public Color? RoofColor { get; init; }
+
+    [DataValue("How much light it gives off by itself, where light can be brighter than white. Glowing metal has about 5. Without it, it gives off none.", Minimum = 0, Maximum = 1000)]
+    public float? OwnLight { get; init; }
+}
+
+/// <summary>What something solid looks like.</summary>
+[JsonConverter(typeof(DataEnumConverter<SolidShape>))]
+internal enum SolidShape
+{
+    Box,
+    Ball,
+    Cone,
+    House,
+    Tree,
 }

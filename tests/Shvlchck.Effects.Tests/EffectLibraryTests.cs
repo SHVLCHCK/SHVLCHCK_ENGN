@@ -41,6 +41,18 @@ public sealed class EffectLibraryTests
             return;
         }
 
+        if (file.BrightLight is not null)
+        {
+            Assert.Equal(file.Name, EffectBrightLight.Read(data, name).Name);
+            return;
+        }
+
+        if (file.Blur is not null)
+        {
+            Assert.Equal(file.Name, EffectBlur.Read(data, name).Name);
+            return;
+        }
+
         foreach (ArtStyleName style in Enum.GetValues<ArtStyleName>())
         {
             Effect effect = Effect.Read(data, name, ArtStyle.Get(style));
@@ -73,6 +85,14 @@ public sealed class EffectLibraryTests
                 if (adjusted.Parts is not null)
                 {
                     Play(new Effect(adjusted, ArtStyle.Get(file.Style)), ParticleView.Flat);
+                }
+                else if (adjusted.BrightLight is not null)
+                {
+                    Assert.NotNull(new EffectBrightLight(adjusted, stepsPerSecond: 60).BrightLight);
+                }
+                else if (adjusted.Blur is not null)
+                {
+                    Assert.InRange(new EffectBlur(adjusted).Strength, 0f, 1f);
                 }
             }
         }
@@ -114,7 +134,7 @@ public sealed class EffectLibraryTests
             player.Step(StepSeconds);
             frame.Begin(blend: 1f, new ScreenSize(320, 180));
             player.Draw(frame, frame.Blend);
-            wasSeen |= player.ThingCount > 0 || !player.Wishes.IsEmpty || effect.File.Parts!.Any(part => part is LampPart);
+            wasSeen |= player.ThingCount > 0 || !player.Wishes.IsEmpty || effect.File.Parts!.Any(part => part is LampPart or BendPart);
         }
 
         Assert.True(wasSeen);

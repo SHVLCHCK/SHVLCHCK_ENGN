@@ -122,6 +122,11 @@ internal sealed class EffectControls
 
     private void ShowColors(ToolScreen screen, EffectDocument document)
     {
+        if (colors.Length == 0)
+        {
+            return;
+        }
+
         screen.Heading("Colors");
 
         for (int index = 0; index < colors.Length; index++)

@@ -45,6 +45,7 @@ internal static class EffectTimes
             ParticlesPart { Seconds: null, PerSecond: not null } => float.PositiveInfinity,
             ParticlesPart particles => (particles.Seconds ?? 0f) + particles.Life.To,
             LampPart lamp => lamp.Seconds ?? float.PositiveInfinity,
+            BendPart bend => bend.Seconds ?? float.PositiveInfinity,
             FeelPart feel => feel.Seconds,
             _ => 0f,
         };

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Heat haze",
+  "about": "Hot air rises and lets everything behind it swim.",
+  "theme": "fireAndBlasts",
+  "group": "Bending",
+  "tags": ["hot", "desert", "fire", "air", "shimmer", "engine"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Heat", "about": "How far the picture swims.", "most": 3, "changes": ["air.strength"] },
+    { "name": "Waves", "about": "From short, nervous waves to long, calm ones.", "most": 3, "changes": ["air.waveLength"] },
+    { "name": "Height", "about": "How high the hot air rises.", "changes": ["air.heightForWidth"] }
+  ],
+  "styles": {
+    "pixelArt": { "air.strength": 0.28, "air.waveLength": 0.8 }
+  },
+  "parts": [
+    { "id": "air", "kind": "bend", "form": "heat", "strength": 0.24, "size": 3.2, "heightForWidth": 1.15, "up": 0.9, "waveLength": 0.6 }
+  ]
+}

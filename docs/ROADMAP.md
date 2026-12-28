@@ -95,16 +95,19 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 75 | The [places and jars of "Well, Spoken"](../games/WellSpoken/docs/manual.md#change-a-place), with light, weather and things that change with the story. Jars are opened by hand |
 | 76 | The [menus, sounds and music of "Well, Spoken"](../games/WellSpoken/docs/manual.md#settings), with three saved stories, chapters and its own song |
 | 77 | ["Well, Spoken"](../games/WellSpoken/docs/manual.md) as a download, and two parts that any game can use: [scenes](man/AI-Guide.md#a-scene) and [large people with feelings](man/AI-Guide.md#a-person-with-two-feelings) |
+| 78 | The start of [SFXEDTR](../editors/SFXEDTR/README.md), and [buttons, sliders and text fields](man/AI-Guide.md#buttons-sliders-and-text-fields) for any tool |
+| 79 | [The library of SFXEDTR](../editors/SFXEDTR/docs/manual.md), in which effects can be changed while they play, and [a way to play them](man/AI-Guide.md#play-an-effect-from-the-library) in any game |
+| 80 | [Light that is brighter than white](man/AI-Guide.md#light-that-is-brighter-than-white), [a blurred background, and pictures that bend](man/AI-Guide.md#blur-the-background-and-bend-the-picture), for any game |
 
 All of it was made and tried on Windows.
 
-SFXEDTR has begun, and after it comes a game named FixinRunPong.
+SFXEDTR has begun. After it come two games: FixinRunPong, and then Not Sett in Stone.
 
 ## Now: SFXEDTR
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. Later you can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first two steps are done: [the editor](../editors/SFXEDTR/README.md) has a library with 20 effects from what the engine could already do, such as hits, lamps, moods and sparks. They can be changed, saved and copied into a game. Light that is brighter than white comes next.
+Its first three steps are done: [the editor](../editors/SFXEDTR/README.md) has a library with 28 effects, such as hits, lamps, moods and sparks. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, and bend the picture for hot air and shock waves. Lamps in 3D come next.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 
@@ -115,7 +118,7 @@ It is built in six rounds. After each one the work stops, so that the effects ca
 | 3 | 88 to 90 | Lakes, rivers and the sea, metal, glass, polished wood and lava, and gravel and grass on the ground |
 | 4 | 91 to 95 | Sky, wind, rain and snow, footprints, fog that parts, and water in 2D |
 | 5 | 96 and 97 | Sounds of weather, water, fire and steps, all made by ourselves, rooms for them, and sounds that come from a place |
-| 6 | 98 and 99 | A timeline, scenes with several effects, and the finished editor |
+| 6 | 98 to 100 | A timeline, scenes with several effects, the finished editor, and a very detailed manual with pictures and animations of every page |
 
 [The engine design](dev/Engine-Design.md#sfxedtr) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
@@ -130,10 +133,17 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 
 New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover. It can use many effects of SFXEDTR, such as fireworks when all blocks are broken. The three originals stay as they are. It starts when the whole editor is finished, and has no plan yet.
 
-## Ideas we are still thinking about
+## Then: Not Sett in Stone
 
-Nothing here is decided.
+A dungeon game in the style of Cult of the Lamb. Its figures are 2D and stand in a 3D world. The dungeons are different each time, and between them a village grows. It uses much of what SFXEDTR brings, such as hits, magic, lamps in 3D and digging.
 
+## Games to look at again later
+
+The goal is an engine that can make games as simple as Mega Man, Final Fantasy III, Streets of Rage and Vampire Survivors, and also larger ones in 2D and 3D like Cult of the Lamb, Armello and XCOM 2. These wait until the games above are done. Nothing about them is decided.
+
+- **A small game with turns and moving 3D characters,** in the style of XCOM.
+- **Retro games,** in the style of the four named above.
+- **Larger 2D and 3D games,** such as one in the style of Armello.
 - **A sequel to Roadworks.** Two things could come with it:
   - Cars that look realistic. They would be made up and not real brands, and use the materials and reflections from SFXEDTR.
   - Loading 3D models into the engine, which it cannot do today. Then the shape of a car can come from a model file. Later 3D games could use that too.

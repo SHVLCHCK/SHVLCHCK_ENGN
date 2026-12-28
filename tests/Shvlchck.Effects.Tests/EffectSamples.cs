@@ -15,6 +15,8 @@ internal static class EffectSamples
 
     public static string Write(string parts, string more = "")
     {
+        // A bend has no color, and a color that nothing uses is a mistake.
+        string colors = parts.Contains("\"hot\"", StringComparison.Ordinal) ? "\"hot\": \"#ffaa00\"" : "";
         return $$"""
             {
               "formatVersion": 1,
@@ -25,7 +27,7 @@ internal static class EffectSamples
               "tags": [],
               "views": ["2d", "3d"],
               "style": "realistic",
-              "colors": { "hot": "#ffaa00" },
+              "colors": { {{colors}} },
               {{more}}
               "parts": [
                 {{parts}}

@@ -57,7 +57,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - No model files can be loaded.
 - 3D shapes have one light, from one direction. See-through models throw no shadow.
 - [Lamps](man/AI-Guide.md#night-lamps-and-glow) need a flat camera. Walls do not stop their light, and they do not light one side of a sprite more than the other.
-- Night, lamps and glow have been tried on one computer with an NVIDIA card, and never on a Mac or a weak graphics card.
+- Night, lamps, glow, [bright light, background blur and bends](man/AI-Guide.md#light-that-is-brighter-than-white) have been tried on one computer with an NVIDIA card, and never on a Mac or a weak graphics card.
+- With bright light, light and see-through colors of a file [look a little different](man/AI-Guide.md#light-that-is-brighter-than-white). Smooth edges still show small steps beside something very bright.
+- Background blur does not blur what is closer than the sharp part, and see-through things are as blurred as what is behind them. Bends on the same layer do not bend each other.
+- Something that glows does not light what is around it. Lamps in 3D come with [the next step](ROADMAP.md#now-sfxedtr).
 - Shadows reach only so far around the place that the camera looks at. Behind that, they fade out.
 - The light and shadows have never been drawn on a Mac.
 - Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
@@ -233,9 +236,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Special effects
 
-- Effects have particles, lamps, shaking, flashes and sounds. Fire, smoke in soft clouds, beams, ribbons and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- Effects have particles, lamps, shaking, flashes and sounds, and can bend the picture. Fire, smoke in soft clouds, beams, ribbons and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
 - Lamps of an effect shine only in 2D.
-- Moods and skies are not changed by the art styles.
+- [Heat haze and shock waves](man/AI-Guide.md#blur-the-background-and-bend-the-picture) can hardly be seen in front of something plain, such as a clear sky. In pixel art, a shock wave bends a small figure very strongly for a moment.
+- Moods, skies, bright light and background blur are not changed by the art styles.
 - SFXEDTR cannot say how long the graphics card needs for an effect, because the graphics library has no clock for it. It shows how many particles there are and how much they paint.
 - An effect is built from existing parts by changing its file. The editor changes numbers and colors, but cannot add or remove a part yet.
 - SFXEDTR was tried only on Windows.

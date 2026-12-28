@@ -21,6 +21,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     private readonly HashSet<Texture> textures = [];
     private readonly HashSet<Mesh> meshes = [];
+    private readonly List<EyeMemory> eyeMemories = [];
     private readonly SdlGpuSampler* smoothSampler;
     private readonly SdlGpuSampler* pixelatedSampler;
     private readonly SdlGpuSampler* smoothCopiesSampler;
@@ -162,6 +163,18 @@ public sealed unsafe class GraphicsDevice : IDisposable
             new EdgeSmoothing(isWanted: true, TextWriter.Null).ChooseSampleCount(this, SdlGpuTextureFormat.Rgba8));
     }
 
+    /// <summary>Gives what eyes are used to. It stays on the graphics card until the game ends, because it is only a few bytes.</summary>
+    internal EyeMemory GetEyeMemory(EyeAdaptation eyes)
+    {
+        if (eyes.Memory?.Device != this)
+        {
+            eyes.Memory = new EyeMemory(this);
+            eyeMemories.Add(eyes.Memory);
+        }
+
+        return eyes.Memory;
+    }
+
     /// <summary>Copies a shape to the graphics card, so that it can be drawn.</summary>
     /// <param name="data">The shape.</param>
     /// <returns>The mesh.</returns>
@@ -209,6 +222,11 @@ public sealed unsafe class GraphicsDevice : IDisposable
         }
 
         pictureRenderer?.Dispose();
+
+        foreach (EyeMemory memory in eyeMemories)
+        {
+            memory.Dispose();
+        }
 
         foreach (Texture texture in textures)
         {

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -10,7 +10,8 @@ internal readonly struct LightPose
     public LightPose(Light light)
     {
         Direction = light.Direction;
-        DirectLight = ColorScale.ToLinear(light.Color) * light.Strength;
+        DirectColor = ColorScale.ToLinear(light.Color);
+        DirectLight = DirectColor * light.Strength;
         AmbientLight = ColorScale.ToLinear(light.AmbientColor) * light.AmbientStrength;
         HasShadows = light.HasShadows;
         ShadowDistance = light.ShadowDistance;
@@ -18,6 +19,9 @@ internal readonly struct LightPose
 
     /// <summary>The way that the light travels, with a length of 1.</summary>
     public Vector3 Direction { get; }
+
+    /// <summary>The color of the light with a direction, on a linear scale and without its strength.</summary>
+    public Vector3 DirectColor { get; }
 
     /// <summary>The red, green and blue of the light with a direction, on a linear scale.</summary>
     public Vector3 DirectLight { get; }

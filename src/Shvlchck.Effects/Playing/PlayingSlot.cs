@@ -78,7 +78,7 @@ internal sealed class PlayingSlot
             progress.Random.Restart(unchecked((chance * 397) ^ (index * 7919)));
             progress.Start = part.Start.Choose(progress.Random);
             progress.Number = ChooseNumber(part, progress.Random);
-            progress.OtherNumber = part.Lamp?.Reach.Choose(progress.Random) ?? 0f;
+            progress.OtherNumber = part.Lamp?.Reach.Choose(progress.Random) ?? part.Bend?.Size.Choose(progress.Random) ?? 0f;
             progress.HasBegun = false;
             progress.Made = 0;
             progress.EndsWithEffect = true;
@@ -128,7 +128,7 @@ internal sealed class PlayingSlot
 
     /// <summary>Gives when a part ends, in the time of the effect.</summary>
     /// <param name="index">The part.</param>
-    /// <param name="secondsToGoOut">How long it takes until a lamp without an end is dark.</param>
+    /// <param name="secondsToGoOut">How long it takes until a lamp or a bend without an end is gone.</param>
     public float GetEnd(int index, float secondsToGoOut)
     {
         ReadyPart part = Effect!.Parts[index];
@@ -155,7 +155,10 @@ internal sealed class PlayingSlot
 
     private static float ChooseNumber(ReadyPart part, RandomNumbers random)
     {
-        return part.Particles?.Number.Choose(random) ?? part.Lamp?.Strength.Choose(random) ?? 0f;
+        return part.Particles?.Number.Choose(random)
+            ?? part.Lamp?.Strength.Choose(random)
+            ?? part.Bend?.Strength.Choose(random)
+            ?? 0f;
     }
 
     private void FindBegins()
@@ -205,10 +208,10 @@ internal struct PartProgress
     /// <summary>Whether it stops when the game ends the effect. A part that waits for that end does not.</summary>
     public bool EndsWithEffect;
 
-    /// <summary>What was chosen for how many particles there are, or for the strength of a lamp.</summary>
+    /// <summary>What was chosen for how many particles there are, or for the strength of a lamp or a bend.</summary>
     public float Number;
 
-    /// <summary>What was chosen for the reach of a lamp.</summary>
+    /// <summary>What was chosen for the reach of a lamp or the size of a bend.</summary>
     public float OtherNumber;
 
     /// <summary>How many particles began so far.</summary>

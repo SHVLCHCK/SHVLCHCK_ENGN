@@ -1,0 +1,30 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Shock wave",
+  "about": "A ring runs outward from a blow and bends the world as it passes.",
+  "theme": "fireAndBlasts",
+  "group": "Bending",
+  "tags": ["blast", "explosion", "ring", "boom", "shockwave", "pulse"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "dust": "#e8dcc4" },
+  "controls": [
+    { "name": "Force", "about": "How far the ring moves the picture.", "most": 3, "changes": ["ring.strength"] },
+    { "name": "Reach", "about": "How far the ring runs.", "changes": ["ring.size"] },
+    { "name": "Width", "about": "From a thin line to a wide wave.", "changes": ["ring.ringWidth"] },
+    { "name": "Dust", "about": "How much dust the blow throws up.", "most": 3, "changes": ["dust.count"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.opacity": 1, "dust.size": ["pop", 0.2, 0.4] }
+  },
+  "parts": [
+    { "id": "ring", "kind": "bend", "form": "ring", "strength": ["pulse", 0.36], "size": ["swell", 8], "seconds": 0.75, "ringWidth": 0.4 },
+    { "id": "blow", "kind": "feel", "shake": 0.12, "seconds": 0.35 },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "dust",
+      "count": 14, "life": [0.4, 0.8], "size": ["swell", 0.4, 0.8], "opacity": ["fade", 0.45],
+      "spread": 0.2, "sidewaysSpeed": [1.5, 5], "upwardSpeed": [0, 1], "slowing": 4
+    }
+  ]
+}

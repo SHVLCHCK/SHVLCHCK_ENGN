@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Rendering;
@@ -222,6 +222,20 @@ public sealed class Camera
         ThrowIfEmpty(screen);
         float height = new CameraPose(this, screen).ViewHeight;
         return new Vector2(height * screen.AspectRatio, height);
+    }
+
+    /// <summary>Finds how far away a point of the world is, straight along the view and not along a slanted line.</summary>
+    /// <remarks>It is the distance that a <see cref="BackgroundBlur"/> needs, such as that of the player.</remarks>
+    /// <param name="position">The point in the world.</param>
+    /// <param name="screen">The size of the picture, such as <see cref="Frame.ScreenSize"/>.</param>
+    /// <returns>
+    /// The distance in units of the world. It is below 0 behind a perspective camera. A flat one measures from its target.
+    /// </returns>
+    public float GetDistance(Vector3 position, ScreenSize screen)
+    {
+        ThrowIfEmpty(screen);
+        CameraPose pose = new(this, screen);
+        return Vector3.Dot(position - (pose.Eye ?? pose.Target), pose.Forward);
     }
 
     /// <summary>Gives a place on the picture from -1 to 1, with Y pointing up.</summary>

@@ -19,7 +19,7 @@ internal static class EffectText
     private const string IdName = "id";
 
     /// <summary>The families whose values are in one group instead of in parts.</summary>
-    private static readonly string[] SingleGroups = ["mood", "sky"];
+    public static IReadOnlyList<string> SingleGroups { get; } = ["mood", "sky", "brightLight", "blur"];
 
     /// <summary>Gives the effect as it is drawn in a style, with all of its controls used.</summary>
     /// <param name="contents">A file without mistakes.</param>

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Focus that moves",
+  "about": "First only what is near is sharp, then the world behind it becomes clear, and back again.",
+  "theme": "screenAndSceneChanges",
+  "group": "Background blur",
+  "tags": ["reveal", "story", "camera", "lens", "cutscene"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Blur", "about": "How soft the background is at first.", "changes": ["blur.strength"] },
+    { "name": "Time", "about": "How long the focus takes to move.", "most": 4, "changes": ["blur.moveSeconds"] },
+    { "name": "Sharp in the end", "about": "How far away things are sharp after it moved.", "changes": ["blur.movesTo"] }
+  ],
+  "blur": { "sharpUntil": 3.4, "strength": 0.55, "movesTo": 40, "moveSeconds": 1.6 }
+}

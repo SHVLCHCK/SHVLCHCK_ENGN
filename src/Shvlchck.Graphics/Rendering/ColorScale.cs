@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -13,6 +13,12 @@ internal static class ColorScale
     public static Vector3 ToLinear(Color color)
     {
         return new Vector3(ToLinear(color.Red), ToLinear(color.Green), ToLinear(color.Blue));
+    }
+
+    /// <summary>Gives a color on the linear scale, with the same alpha.</summary>
+    public static Color ToLight(Color color)
+    {
+        return new Color(ToLinear(color.Red), ToLinear(color.Green), ToLinear(color.Blue), color.Alpha);
     }
 
     private static float ToLinear(float value)

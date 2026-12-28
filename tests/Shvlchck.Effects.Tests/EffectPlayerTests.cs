@@ -13,6 +13,8 @@ public sealed class EffectPlayerTests
 
     private const string Lamp = """{ "id": "lamp", "kind": "lamp", "color": "hot", "strength": 1, "reach": 3, "flicker": 0.5 }""";
 
+    private const string Bend = """{ "id": "air", "kind": "bend", "form": "heat", "strength": 0.2, "size": 3 }""";
+
     private readonly GraphicsDevice graphics = GraphicsDevice.CreateWithoutCard();
 
     [Fact]
@@ -215,7 +217,7 @@ public sealed class EffectPlayerTests
     [InlineData(ArtStyleName.PixelArt)]
     public void PlayingMakesNoGarbage(ArtStyleName style)
     {
-        Effect effect = EffectSamples.Read($"{EffectSamples.Sparks}, {EffectSamples.Smoke}, {Lamp}", style: ArtStyle.Get(style));
+        Effect effect = EffectSamples.Read($"{EffectSamples.Sparks}, {EffectSamples.Smoke}, {Lamp}, {Bend}", style: ArtStyle.Get(style));
         EffectPlayer player = new(graphics, ParticleView.Flat);
         Frame frame = new(graphics);
         WorldEffects world = new();

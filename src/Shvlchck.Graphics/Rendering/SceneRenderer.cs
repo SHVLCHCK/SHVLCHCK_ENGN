@@ -1,6 +1,5 @@
-// 261227_code
-// 261227_documentation
-using System.Numerics;
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -15,7 +14,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private readonly SpriteBuffer worldSprites;
     private readonly SpriteBuffer screenSprites;
     private readonly Canvas worldCanvas;
-    private readonly ScenePipelines worldPipelines;
+    private readonly WorldRenderer worldRenderer;
 
     /// <summary>The same ones as for the world, unless that one smooths its edges.</summary>
     private readonly Canvas screenCanvas;
@@ -23,10 +22,9 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
     private readonly DrawPlan worldPlan = new();
     private readonly DrawPlan screenPlan = new();
-    private LightRenderer? lightRenderer;
-    private SkyRenderer? skyRenderer;
-    private HazeRenderer? hazeRenderer;
     private EffectsRenderer? effectsRenderer;
+    private EffectsRenderer? brightEffectsRenderer;
+    private DistanceRenderer? distanceRenderer;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -39,36 +37,37 @@ internal sealed unsafe class SceneRenderer : IDisposable
         worldSprites = new SpriteBuffer(device);
         screenSprites = new SpriteBuffer(device);
         worldCanvas = new Canvas(device, targetFormat, sampleCount);
-        worldPipelines = new ScenePipelines(device, targetFormat, sampleCount, hasHaze: false);
+        worldRenderer = new WorldRenderer(device, targetFormat, sampleCount);
 
         // Texts and menus are flat pictures without edges to smooth. They are drawn after the samples of the world are mixed, so
         // they look exactly the same with and without smoothing, and see-through ones cover the finished picture.
         bool isScreenLikeWorld = sampleCount == SdlGpuSampleCount.One;
         screenCanvas = isScreenLikeWorld ? worldCanvas : new Canvas(device, targetFormat, SdlGpuSampleCount.One);
         screenPipelines = isScreenLikeWorld
-            ? worldPipelines
+            ? worldRenderer.PlainPipelines
             : new ScenePipelines(device, targetFormat, SdlGpuSampleCount.One, hasHaze: false);
     }
 
     /// <summary>Adds the commands that draw the frame. The caller submits them.</summary>
     public void Draw(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target, ScreenSize targetSize, Frame frame)
     {
-        worldPlan.Build(frame.DrawList, frame.CameraPose, frame.EffectsPose?.LastLayer);
+        EffectsPose? effects = FindEffects(frame);
+        worldPlan.Build(frame.DrawList, frame.CameraPose, effects?.LastLayer, ChooseGlowSearch(frame));
         screenPlan.Build(frame.ScreenDrawList, frame.ScreenPose);
         worldSprites.Upload(commandBuffer, frame.DrawList, worldPlan.SpriteOrder, frame.CameraPose.Grid);
         screenSprites.Upload(commandBuffer, frame.ScreenDrawList, screenPlan.SpriteOrder, grid: null);
 
         Scene world = new(frame.DrawList, worldPlan, worldSprites);
-        LightRenderer? worldLight = PrepareLight(commandBuffer, frame, world);
+        LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, world);
 
-        if (frame.EffectsPose is EffectsPose effects)
+        if (effects is EffectsPose usedEffects)
         {
-            DrawWorldWithEffects(commandBuffer, target, targetSize, frame, effects, world, worldLight);
+            DrawWorldWithEffects(commandBuffer, target, targetSize, frame, usedEffects, world, light);
         }
         else
         {
             worldCanvas.Prepare(target, targetSize);
-            DrawWorld(commandBuffer, worldCanvas, targetSize, frame, world, worldLight);
+            worldRenderer.Draw(commandBuffer, worldCanvas, targetSize, frame, world, light, bends: null);
         }
 
         if (!screenPlan.Batches.IsEmpty)
@@ -79,10 +78,9 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
     public void Dispose()
     {
+        distanceRenderer?.Dispose();
+        brightEffectsRenderer?.Dispose();
         effectsRenderer?.Dispose();
-        lightRenderer?.Dispose();
-        skyRenderer?.Dispose();
-        hazeRenderer?.Dispose();
 
         if (screenCanvas != worldCanvas)
         {
@@ -90,31 +88,27 @@ internal sealed unsafe class SceneRenderer : IDisposable
             screenCanvas.Dispose();
         }
 
-        worldPipelines.Dispose();
+        worldRenderer.Dispose();
         worldCanvas.Dispose();
         screenSprites.Dispose();
         worldSprites.Dispose();
     }
 
-    private static void PushCamera(SdlGpuCommandBuffer* commandBuffer, in CameraPose pose, ScreenSize targetSize)
+    /// <summary>Gives the effects of the frame. Some things need the world on a picture of its own even when a game has set none.</summary>
+    private static EffectsPose? FindEffects(Frame frame)
     {
-        DrawCommands.PushScene(commandBuffer, SceneUniforms.ForCamera(pose, targetSize.AspectRatio));
+        bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || !frame.DrawList.Bends.IsEmpty;
+        return frame.EffectsPose ?? (needsOwnPicture ? EffectsPose.Neutral : null);
     }
 
-    /// <summary>Draws the sky and the world without the layers above the effects, if there are any.</summary>
-    private void DrawWorld(
-        SdlGpuCommandBuffer* commandBuffer,
-        Canvas canvas,
-        ScreenSize targetSize,
-        Frame frame,
-        in Scene world,
-        LightRenderer? worldLight)
+    private static GlowSearch ChooseGlowSearch(Frame frame)
     {
-        DrawPart part = worldPlan.MainPart;
-        SdlGpuRenderPass* renderPass = canvas.BeginFirstPass(
-            commandBuffer, frame.BackgroundColor, isLast: part.DepthClearCount == 0);
-        DrawSky(commandBuffer, renderPass, frame, targetSize);
-        DrawWorldPart(commandBuffer, renderPass, canvas, targetSize, frame, world, part, worldLight);
+        if (frame.BrightLightPose is not null)
+        {
+            return GlowSearch.SpritesAndMeshes;
+        }
+
+        return frame.EffectsPose is null ? GlowSearch.None : GlowSearch.Sprites;
     }
 
     /// <summary>Draws the world on a picture of its own, puts that on the target with its effects, and draws the other layers there.</summary>
@@ -125,96 +119,98 @@ internal sealed unsafe class SceneRenderer : IDisposable
         Frame frame,
         in EffectsPose effects,
         in Scene world,
-        LightRenderer? worldLight)
+        LightRenderer? light)
     {
-        effectsRenderer ??= new EffectsRenderer(device, targetFormat, sampleCount);
-        effectsRenderer.Prepare(targetSize);
-        DrawWorld(commandBuffer, effectsRenderer.WorldCanvas, targetSize, frame, world, worldLight);
+        EffectsRenderer renderer = GetEffectsRenderer(frame);
+        renderer.Prepare(commandBuffer, world, targetSize);
+        SdlGpuTexture* distances = DrawDistances(commandBuffer, targetSize, frame, world);
+        BendSurroundings surroundings = new(
+            frame.CameraPose, targetSize, distances == null ? renderer.Nothing : distances, hasDistances: distances != null);
+
+        DrawWorld(commandBuffer, renderer, frame, world, light, surroundings);
 
         // The camera and the haze are still in the places where the shaders look for them.
-        EffectsPictures pictures = effectsRenderer.DrawPictures(commandBuffer, world, frame, targetSize, HasHaze(frame));
+        EffectsPictures pictures = renderer.DrawPictures(commandBuffer, world, frame, effects, surroundings);
 
-        // Without such layers no edges are left to smooth. Then the canvas for the screen saves the memory and the time for samples.
-        DrawPart part = worldPlan.PartAboveEffects;
-        Canvas canvas = part.BatchCount > 0 ? worldCanvas : screenCanvas;
+        if (frame.VisibleBlur is BackgroundBlurPose blur)
+        {
+            renderer.BlurBackground(commandBuffer, blur, distances, targetSize, ref pictures);
+        }
+
+        EffectsUniforms uniforms = EffectsUniforms.From(effects);
+
+        if (frame.BrightLightPose is BrightLightPose bright)
+        {
+            uniforms = EffectsUniforms.From(effects, bright, targetSize);
+            renderer.DrawBrightPictures(commandBuffer, effects, bright, targetSize, ref pictures);
+        }
+
+        // Without layers above the effects no edges are left to smooth. Then the canvas for the screen saves the memory and the time for
+        // samples.
+        Canvas canvas = worldPlan.PartAboveEffects.BatchCount > 0 ? worldCanvas : screenCanvas;
         canvas.Prepare(target, targetSize);
         SdlGpuRenderPass* renderPass = canvas.BeginFirstPass(
-            commandBuffer, Color.Black, isLast: part.DepthClearCount == 0);
-        effectsRenderer.DrawResult(commandBuffer, renderPass, canvas, effects, pictures);
-        DrawWorldPart(commandBuffer, renderPass, canvas, targetSize, frame, world, part, worldLight);
+            commandBuffer, Color.Black, worldRenderer.FindPassEndAboveEffects(frame, world, light));
+        renderer.DrawResult(commandBuffer, renderPass, canvas, uniforms, pictures);
+        worldRenderer.DrawAboveEffects(commandBuffer, renderPass, canvas, targetSize, frame, world, light);
     }
 
-    /// <summary>Draws a part of the world and ends the pass.</summary>
-    private void DrawWorldPart(
+    /// <summary>Draws how far away solid things are. Returns null when nothing on the frame needs that.</summary>
+    private SdlGpuTexture* DrawDistances(
+        SdlGpuCommandBuffer* commandBuffer, ScreenSize size, Frame frame, in Scene world)
+    {
+        // In a flat view, the draw layers say what is behind something that bends the picture.
+        bool hasBendsInSpace = frame.CameraPose.Eye is not null && !world.List.Bends.IsEmpty;
+
+        if (frame.VisibleBlur is null && !hasBendsInSpace)
+        {
+            return null;
+        }
+
+        distanceRenderer ??= new DistanceRenderer(device);
+        WorldRenderer.PushCamera(commandBuffer, frame.CameraPose, size);
+        return distanceRenderer.Draw(commandBuffer, world, frame.CameraPose, size);
+    }
+
+    private void DrawWorld(
         SdlGpuCommandBuffer* commandBuffer,
-        SdlGpuRenderPass* renderPass,
-        Canvas canvas,
-        ScreenSize targetSize,
+        EffectsRenderer renderer,
         Frame frame,
         in Scene world,
-        in DrawPart part,
-        LightRenderer? worldLight)
+        LightRenderer? light,
+        in BendSurroundings surroundings)
     {
-        // These come after the sky and after the effects, because their shaders keep other numbers in the same places.
-        PushCamera(commandBuffer, frame.CameraPose, targetSize);
-        worldLight?.Push(commandBuffer);
-        HazeRenderer? worldHaze = PrepareHaze(commandBuffer, frame);
-        BatchDrawer.Draw(
-            commandBuffer, renderPass, canvas, world, part, new ColorPainter(worldPipelines, worldLight, worldHaze));
+        BendRenderer? bends = renderer.PrepareBends(world, surroundings);
+
+        if (frame.BrightLightPose is null)
+        {
+            worldRenderer.Draw(commandBuffer, renderer.WorldCanvas, surroundings.Size, frame, world, light, bends);
+        }
+        else
+        {
+            worldRenderer.DrawBright(
+                commandBuffer, renderer.WorldCanvas, surroundings.Size, frame, world, renderer.Glows, light, bends);
+        }
+    }
+
+    private EffectsRenderer GetEffectsRenderer(Frame frame)
+    {
+        return frame.BrightLightPose is null
+            ? effectsRenderer ??= new EffectsRenderer(device, targetFormat, sampleCount, isBright: false)
+            : brightEffectsRenderer ??= new EffectsRenderer(device, targetFormat, sampleCount, isBright: true);
     }
 
     private void DrawScreen(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target, ScreenSize targetSize, Frame frame)
     {
         DrawPart part = screenPlan.MainPart;
+        ColorPainter painter = new(screenPipelines, Light: null, Haze: null, Bends: null);
         screenCanvas.Prepare(target, targetSize);
-        PushCamera(commandBuffer, frame.ScreenPose, targetSize);
+        WorldRenderer.PushCamera(commandBuffer, frame.ScreenPose, targetSize);
 
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
-        SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(commandBuffer, isLast: part.DepthClearCount == 0);
+        SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
+            commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
         Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites);
-        BatchDrawer.Draw(
-            commandBuffer, renderPass, screenCanvas, screen, part, new ColorPainter(screenPipelines, Light: null, Haze: null));
-    }
-
-    /// <summary>Draws the shadows. Returns null when the frame has no light.</summary>
-    private LightRenderer? PrepareLight(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world)
-    {
-        if (frame.LightPose is not LightPose light)
-        {
-            return null;
-        }
-
-        lightRenderer ??= new LightRenderer(device, targetFormat, sampleCount);
-        lightRenderer.Prepare(commandBuffer, light, frame.CameraPose, world);
-        return lightRenderer;
-    }
-
-    private void DrawSky(
-        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, Frame frame, ScreenSize targetSize)
-    {
-        if (frame.SkyPose is SkyPose sky)
-        {
-            skyRenderer ??= new SkyRenderer(device, targetFormat, sampleCount);
-            skyRenderer.Draw(commandBuffer, renderPass, sky, frame.CameraPose, targetSize.AspectRatio);
-        }
-    }
-
-    /// <summary>A flat view has no distances, so it has no haze.</summary>
-    private static bool HasHaze(Frame frame)
-    {
-        return frame.HazePose is not null && frame.CameraPose.Eye is not null;
-    }
-
-    /// <summary>Gives the haze to the shaders. Returns null when the frame has none, or when a flat view has no distances.</summary>
-    private HazeRenderer? PrepareHaze(SdlGpuCommandBuffer* commandBuffer, Frame frame)
-    {
-        if (frame.HazePose is not HazePose haze || frame.CameraPose.Eye is not Vector3 eye)
-        {
-            return null;
-        }
-
-        hazeRenderer ??= new HazeRenderer(device, targetFormat, sampleCount);
-        HazeRenderer.Push(commandBuffer, haze, eye, frame.SkyPose?.HorizonColor ?? frame.BackgroundColor);
-        return hazeRenderer;
+        BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

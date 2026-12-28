@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>Finds the mistakes in what a game wants to draw, so that <see cref="Frame"/> can stop them where they are made.</summary>
@@ -20,6 +20,8 @@ internal static class DrawableCheck
         NumberCheck.ThrowIfNotFinite(mesh.Position, nameof(mesh.Position));
         NumberCheck.ThrowIfNotFinite(mesh.Scale, nameof(mesh.Scale));
         NumberCheck.ThrowIfNotRotation(mesh.Rotation, nameof(mesh.Rotation));
+
+        BrightLight.ThrowIfNotBrightness(mesh.OwnLight, nameof(mesh.OwnLight));
 
         if (mesh.Scale.X < 0f || mesh.Scale.Y < 0f || mesh.Scale.Z < 0f)
         {

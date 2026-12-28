@@ -24,6 +24,10 @@ cbuffer Lighting : register(b0, space3)
 #include "Haze.hlsli"
 #endif
 
+#ifdef HAS_BRIGHT_LIGHT
+#include "BrightMeshCorner.hlsli"
+#define LitCorner BrightMeshCorner
+#else
 struct LitCorner
 {
     // With smooth edges, the middle of a pixel can be outside the triangle. A centroid is always inside, so that the edge
@@ -33,6 +37,7 @@ struct LitCorner
     centroid float3 Normal : TEXCOORD2;
     centroid float3 WorldPosition : TEXCOORD3;
 };
+#endif
 
 // Shadows start to fade at this part of their distance.
 static const float FadeStart = 0.9;
@@ -78,6 +83,13 @@ float4 main(LitCorner input) : SV_Target0
 
     // The color must not be scaled by its alpha while the light changes it. The small number prevents a division by 0.
     float3 surface = ToLinear(color.rgb / max(color.a, 0.0001));
+
+#ifdef HAS_BRIGHT_LIGHT
+    // Nothing is cut off at white here. The last pass does that.
+    float3 brightColor = surface * (light + input.OwnLight.x) * color.a;
+    float hazeShare = FindHazeShare(input.WorldPosition) * input.OwnLight.y;
+    return float4(lerp(brightColor, HazeColor * color.a, hazeShare), color.a);
+#else
     float4 litColor = float4(FromLinear(saturate(surface * light)) * color.a, color.a);
 
 #ifdef HAS_HAZE
@@ -85,4 +97,5 @@ float4 main(LitCorner input) : SV_Target0
 #endif
 
     return litColor;
+#endif
 }

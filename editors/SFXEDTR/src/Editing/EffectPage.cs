@@ -16,6 +16,9 @@ internal sealed class EffectPage
 {
     private const int MostNameCharacters = 60;
     private const float VersionLineHeight = 26f;
+    private const float BackdropChoiceWidth = 190f;
+    private const float StyleChoiceWidth = 120f;
+    private const float RedrawChoiceWidth = 135f;
 
     /// <summary>A window that is being resized would need a new picture in every step.</summary>
     private const int StepsUntilNewPicture = 10;
@@ -27,6 +30,7 @@ internal sealed class EffectPage
     private readonly GraphicsDevice graphics;
     private readonly SoundMixer mixer;
     private readonly EffectControls controls = new();
+    private readonly string[] redrawNames;
     private readonly Dictionary<string, EffectDocument> documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Sound> sounds = new(StringComparer.Ordinal);
     private readonly Action<Frame> drawStage;
@@ -38,6 +42,7 @@ internal sealed class EffectPage
     private string[] backdropNames = [];
     private int backdrop;
     private int style;
+    private int redraw;
     private bool isPaused;
     private bool isSlow;
     private bool isNaming;
@@ -63,6 +68,12 @@ internal sealed class EffectPage
         mixer = devices.Mixer;
         Copies = new GameCopies(library);
         drawStage = stage.Draw;
+        redrawNames =
+        [
+            "As the style",
+            .. file.PicturesPerSecond.Select(pictures => string.Create(CultureInfo.InvariantCulture, $"{pictures} a second")),
+            "Smooth",
+        ];
     }
 
     public EffectStage Stage { get; }
@@ -72,6 +83,14 @@ internal sealed class EffectPage
     public EffectDocument? Document => document;
 
     public ArtStyleName Style => (ArtStyleName)style;
+
+    /// <summary>How the effect is drawn: its style, with another number of pictures when somebody chose one. No file has that number.</summary>
+    public ArtStyle Look => redraw switch
+    {
+        0 => ArtStyle.Get(Style),
+        _ when redraw == redrawNames.Length - 1 => ArtStyle.Get(Style) with { PicturesPerSecond = null },
+        _ => ArtStyle.Get(Style) with { PicturesPerSecond = file.PicturesPerSecond[redraw - 1] },
+    };
 
     /// <summary>Whether something would be lost when the program closes.</summary>
     public bool HasUnsavedChanges => unsavedCount > 0;
@@ -185,6 +204,7 @@ internal sealed class EffectPage
 
         state.Add("file", effect.Name);
         state.Add("style", Style);
+        state.Add("redraw", redrawNames[redraw]);
         state.Add("backdrop", backdropNames[backdrop]);
         state.Add("isPaused", isPaused);
         state.Add("isSlow", isSlow);
@@ -205,6 +225,10 @@ internal sealed class EffectPage
             BackdropKind.Dark => "Plain dark",
             BackdropKind.Bright => "Plain bright",
             BackdropKind.Place => "Garden in pixel art",
+            BackdropKind.Workshop => "Dark workshop",
+            BackdropKind.LowSun => "Low sun",
+            BackdropKind.ToyWorld => "Toy world",
+            BackdropKind.CloseUp => "Close up",
             _ => "3D floor",
         };
     }
@@ -419,8 +443,7 @@ internal sealed class EffectPage
 
     private void ShowLook(ToolScreen screen)
     {
-        const float ChoiceWidth = 270f;
-        screen.SetNextWidth(ChoiceWidth);
+        screen.SetNextWidth(BackdropChoiceWidth);
 
         if (screen.Choice("Backdrop", backdropNames, ref backdrop))
         {
@@ -428,7 +451,7 @@ internal sealed class EffectPage
         }
 
         screen.SameLine();
-        screen.SetNextWidth(ChoiceWidth);
+        screen.SetNextWidth(StyleChoiceWidth);
 
         if (screen.Choice("Style", StyleNames, ref style))
         {
@@ -436,6 +459,15 @@ internal sealed class EffectPage
         }
 
         screen.Hint("How a game with this art style draws the effect.");
+        screen.SameLine();
+        screen.SetNextWidth(RedrawChoiceWidth);
+
+        if (screen.Choice("Redraw", redrawNames, ref redraw))
+        {
+            ShowOnStage(isNew: true);
+        }
+
+        screen.Hint("How often the effect is drawn anew in one second, as if somebody had painted each picture. It changes only this view. A game says the same in an art style of its own.");
         screen.SameLine();
         EditorMemory memory = library.Memory;
         bool isCalm = memory.IsCalm;
@@ -516,7 +548,7 @@ internal sealed class EffectPage
     {
         shownText = document!.ShownText;
         EffectFile adjusted = EffectDocument.Adjust(shownText, Style);
-        ArtStyle look = ArtStyle.Get(Style);
+        ArtStyle look = Look;
 
         if (isNew)
         {

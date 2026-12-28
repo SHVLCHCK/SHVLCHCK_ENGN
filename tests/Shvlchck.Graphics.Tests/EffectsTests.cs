@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -31,7 +31,7 @@ public sealed class EffectsTests
         ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(
             () => new WorldEffects { DarkCorners = share });
         Assert.StartsWith("DarkCorners must be a number from 0 to 1.", error.Message);
-        Assert.Throws<ArgumentOutOfRangeException>(() => DrawSprite(new Glow(share)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new BackgroundBlur { Strength = share });
         Assert.Throws<ArgumentOutOfRangeException>(() => DrawSprite(new Glow(1f, share)));
         Assert.Throws<ArgumentOutOfRangeException>(() => new LampFlicker(share, 1f));
     }

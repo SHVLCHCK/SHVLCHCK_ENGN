@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -11,7 +11,8 @@ namespace Shvlchck.Graphics;
 /// </summary>
 /// <remarks>
 /// A surface that gets a full light of 1 from the two together shows exactly the color of its texture. Strengths are added up
-/// the way real light is, so the result looks right to the eye. More than 1 makes the surface brighter than its texture, but never brighter than white.
+/// the way real light is, so the result looks right to the eye. More than 1 makes the surface brighter than its texture. Only a
+/// picture with <see cref="Frame.UseBrightLight"/> can show more than white.
 /// <br/>
 /// A new light comes from the upper left behind the viewer, and is a good start for most games.
 /// </remarks>
