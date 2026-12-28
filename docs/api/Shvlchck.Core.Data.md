@@ -1,0 +1,225 @@
+❰ [Back to repository main page](../../README.md)
+
+<div align="center">
+
+  <img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
+
+  <h1>Shvlchck.Core data</h1>
+
+</div>
+
+These [Core](Shvlchck.Core.md) types read game data, describe its format and store player files.
+
+| Type | What it does |
+| --- | --- |
+| [GameData](#gamedata) | Reads validated game data from a folder or a pack. |
+| [DataFormat](#dataformat) | Defines a versioned JSON file and its C# type. |
+| [DataValueAttribute](#datavalueattribute) | Defines validation metadata for a data property. |
+| [GameFile](#gamefile) | Defines the game identity, window and simulation rate. |
+| [WindowSize](#windowsize) | Defines the configured size of the game window. |
+| [PixelArtSettings](#pixelartsettings) | Defines the scale of pixel artwork. |
+| [PlayerFiles](#playerfiles) | Stores validated saves and settings outside game data. |
+| [SafePlayerFiles](#safeplayerfiles) | Reports player-file read and write failures without interrupting a game. |
+| [PlayerFileProblem](#playerfileproblem) | Names the types of player-file problems. |
+| [JsonPlaceFinder](#jsonplacefinder) | Finds a precise location for a JSON data error. |
+| [FilePlace](#fileplace) | Gives a diagnostic line and column. |
+| [DataColorConverter](#datacolorconverter) | Reads and writes colors in hex notation. |
+| [DataAmountConverter](#dataamountconverter) | Reads and writes amount values in compact notation. |
+| [DataEnumConverter](#dataenumconverter) | Reads enum names in the engine’s JSON naming style. |
+
+## GameData
+
+[Source](../../src/Shvlchck.Core/GameData.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Get it from the active game’s startup data or open it yourself. Dispose instances you open after use. Packs stay open for that lifetime. A folder instance indexes its files at opening. Reopen it to notice newly added files.
+
+| Member | Meaning |
+| --- | --- |
+| `IReadOnlyList<string> FileNames { get; }` | Available data paths, in ordinal order. |
+| `string? Folder { get; }` | Full folder path for folder data, or null for a pack. |
+| `static GameData Open(Assembly program)` | Opens an embedded pack or the folder specified by the assembly’s data metadata. Null assembly throws `ArgumentNullException`. Missing data or damaged packs can throw `ShvlchckException`. |
+| `static GameData OpenFolder(string folder)` | Opens an existing data folder. |
+| `static GameData OpenPack(string path)` | Opens a pack at the given path. |
+| `GameFile ReadGameFile()` | Reads and validates `game.json`. |
+| `InputFile? ReadInputFile()` | Reads and validates `input.json`, or returns null if absent. |
+| `T Read<T>(string name, DataFormat<T> format)` | Reads JSON, validates it using the format and returns the deserialized class. |
+| `byte[] ReadBytes(string name)` | Reads all bytes from the exact relative data path. |
+| `void Dispose()` | Releases an open pack. Stop using the instance after disposing it. |
+
+Null paths, read names or format arguments throw `ArgumentNullException`. Opening with a blank path throws `ArgumentException`. Missing files or folders, malformed data or invalid packs can throw `ShvlchckException`. File access errors from the underlying file system can also propagate.
+
+```csharp
+GameFile settings = data.ReadGameFile();
+InputFile? bindings = data.ReadInputFile();
+```
+
+## DataFormat
+
+[Source](../../src/Shvlchck.Core/DataFormat.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Construct `DataFormat<T>(string name, int version, string description, JsonTypeInfo<T> typeInfo)` with a short format name, positive file version, nonblank description and metadata for a class type. The metadata can come from a generated serializer context. Add `DataValueAttribute` to persisted properties. The format stores its version separately from the record. Null arguments throw `ArgumentNullException`. Blank names or descriptions throw `ArgumentException`. Version below 1 throws `ArgumentOutOfRangeException`.
+
+`string SchemaFileName { get; }` is the format name plus `.schema.json`. `string CreateSchema()` generates the JSON schema text. Unsupported or undocumented properties can throw `NotSupportedException`. Validation shape construction also runs when the format is first used to read a file.
+
+```csharp
+string schema = GameFile.Format.CreateSchema();
+```
+
+## DataValueAttribute
+
+[Source](../../src/Shvlchck.Core/DataValueAttribute.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Apply `DataValueAttribute(string description)` to a property used by `DataFormat<T>`. An attribute attaches metadata to a declaration. The constructor stores the text in `string Description { get; }`.
+
+| Property | Meaning |
+| --- | --- |
+| `double Minimum { get; set; }`, `double Maximum { get; set; }` | Inclusive numeric limits. Default `double.NaN` means no limit on that side. |
+| `string? Pattern { get; set; }` | Regular expression for allowed text. Defaults to null. |
+| `string? PatternMeaning { get; set; }` | Short human-readable description of the pattern. Defaults to null. |
+| `string? FileExtension { get; set; }` | Expected ending of a referenced game data file, such as `.png`. Defaults to null. |
+| `bool CanUseCurve { get; set; }` | Allows a named curve in an amount. Defaults to false. |
+| `bool IsSpoken { get; set; }` | Marks text that a scene or other data can speak. Defaults to false. |
+| `bool IsVoiceName { get; set; }` | Marks a voice name. Defaults to false. |
+
+```csharp
+[DataValue("The starting score.", Minimum = 0)]
+public int StartingScore { get; init; }
+```
+
+## GameFile
+
+[Source](../../src/Shvlchck.Core/GameFile.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Read it with `GameData.ReadGameFile` or `static DataFormat<GameFile> Format { get; }`. `const string FileName = "game.json"` is its file name. See the [game schema](../../schemas/game.schema.json). Required properties have no defaults. Optional ones default to null.
+
+| Init-only property | Meaning |
+| --- | --- |
+| `required string Id` | The short name that tells this game apart from the publisher's other games. |
+| `required string Title` | The name that players see. |
+| `required string Publisher` | The name of the person or company that makes the game. |
+| `required string Version` | The game's own version, such as 0.1.0. |
+| `string? Icon` | The name of the picture that players see on the exported game, or null when it has none. |
+| `required WindowSize Window` | The size of the window when the game starts. |
+| `bool? WindowGrowsWithDisplay` | Whether the window opens larger when the system shows everything larger, or null when the file does not say so. |
+| `required int StepsPerSecond` | How many simulation steps make one second of game time. Range 1 to 1000. |
+| `bool? SmoothEdges` | Whether the edges of 3D shapes are smooth, or null when the file does not say so. They are not smooth then. |
+| `PixelArtSettings? PixelArt` | How the game is drawn as pixel art, or null when the file does not say so. It is drawn as usual then. |
+
+## WindowSize
+
+[Source](../../src/Shvlchck.Core/WindowSize.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Read it from `GameFile.Window` or initialize both required properties. Dimensions are in pixels.
+
+| Init-only property | Meaning |
+| --- | --- |
+| `required int Width` | The width in pixels. Range 1 to 16384. |
+| `required int Height` | The height in pixels. Range 1 to 16384. |
+
+## PixelArtSettings
+
+[Source](../../src/Shvlchck.Core/PixelArtSettings.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Read it from `GameFile.PixelArt` or initialize the required pixels-per-unit property.
+
+| Init-only property | Meaning |
+| --- | --- |
+| `required int PixelsPerUnit` | How many pixels of the game's pictures make one unit of the world. Range 1 to 1024. |
+
+## PlayerFiles
+
+[Source](../../src/Shvlchck.Core/PlayerFiles.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Get it at game startup, or create an isolated store with `static PlayerFiles InMemory()`. Use `static PlayerFiles InFolder(string folder)` to select a folder. All named files are relative to the store. The root folder is created as needed on write.
+
+| Member | Meaning |
+| --- | --- |
+| `string Folder { get; }` | The backing folder, or an empty string for in-memory files. |
+| `T? Read<T>(string name, DataFormat<T> format)` | Reads and validates a file, or returns null if it is missing. Requires `T : class`. |
+| `void Write<T>(string name, T contents, DataFormat<T> format)` | Validates and writes a record. A valid disk file is replaced after the new bytes are ready. An invalid old file is saved beside it with `.unreadable` and a number if needed. Requires `T : class`. |
+
+Null names, format or contents throw `ArgumentNullException`. A blank folder path throws `ArgumentException`, with `ArgumentNullException` for null. File names that violate data naming rules, invalid records and wrapped file-access failures throw `ShvlchckException`.
+
+```csharp
+PlayerFiles files = PlayerFiles.InMemory();
+GameFile? stored = files.Read("example.json", GameFile.Format);
+```
+
+## SafePlayerFiles
+
+[Source](../../src/Shvlchck.Core/SafePlayerFiles.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Construct `SafePlayerFiles(PlayerFiles files, TextWriter? warnings = null)`. Null files throw `ArgumentNullException`. Warnings default to standard error. `PlayerFileProblem Problem { get; }` reports the latest failure seen by this wrapper, initially `None`. A successful operation does not reset it.
+
+`T? Read<T>(string name, DataFormat<T> format)` returns a checked record or null for a missing file or a caught engine read failure. `bool Write<T>(string name, T contents, DataFormat<T> format)` returns true on success or false for a caught engine write failure. Both require `T : class`. They report `ShvlchckException` to the warning writer. Other exceptions, including null argument errors, propagate.
+
+```csharp
+SafePlayerFiles safe = new(files);
+GameFile? stored = safe.Read("example.json", GameFile.Format);
+```
+
+## PlayerFileProblem
+
+[Source](../../src/Shvlchck.Core/SafePlayerFiles.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Read it from `SafePlayerFiles.Problem`.
+
+| Value | Meaning |
+| --- | --- |
+| `None = 0` | Nothing went wrong. |
+| `Unreadable = 1` |  A file is damaged or from another version. The game goes on as if there was none. The file is kept under another name when a new one is written.  |
+| `NotSaved = 2` | A file could not be written, such as when the disk is full. What it should keep is gone after a restart. |
+
+## JsonPlaceFinder
+
+[Source](../../src/Shvlchck.Core/JsonPlaceFinder.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Use it on the original UTF-8 bytes after game data has checked the file. Values returned are one-based file positions. JSON object paths separate names with dots and use brackets for zero-based array indices.
+
+| Method | Meaning |
+| --- | --- |
+| `static FilePlace FindValue(ReadOnlySpan<byte> file, string path)` | Returns the first character of a value. |
+| `static FilePlace FindName(ReadOnlySpan<byte> file, string groupPath, string name)` | Returns the first character of a property name in the given group, after the opening quote. |
+| `static FilePlace FindCharacter(ReadOnlySpan<byte> file, string listPath, int item, int character)` | Locates a character in a string within a list. Item and character count from zero. The character after the last is the closing quote. |
+
+Missing named path components and missing indexed values can throw `ArgumentException`. Invalid JSON or a value of the wrong shape can fail in the JSON reader. Supply paths and indexes that exist.
+
+```csharp
+FilePlace place = JsonPlaceFinder.FindValue(data.ReadBytes("game.json"), "window.width");
+```
+
+## FilePlace
+
+[Source](../../src/Shvlchck.Core/FilePlace.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Get it from `JsonPlaceFinder` or construct `FilePlace(int Line, int Column)`. Both init-only values use one-based coordinates. They deconstruct in order. `override string ToString()` formats the place as `line 27, column 9` for those values. The default record has both numbers zero.
+
+## DataColorConverter
+
+[Source](../../src/Shvlchck.Core/DataColorConverter.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+`Color` uses this converter automatically in JSON. The converter also has a public parameterless constructor.
+
+`override Color Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)` reads the value at the current token. Accepts a JSON string with `#` and six RGB or eight RGBA hexadecimal digits. Six digits use alpha 1. Returns color channels divided by 255. An invalid value shape throws `JsonException`. Pass the value type for `typeToConvert`. The method ignores serializer options.
+
+`override void Write(Utf8JsonWriter writer, Color value, JsonSerializerOptions options)` writes the given value. Rounds channels to bytes after clamping to 0 through 1. Writes lowercase hex and omits alpha when the rounded byte is 255. A null writer throws `ArgumentNullException`. The method ignores serializer options.
+
+## DataAmountConverter
+
+[Source](../../src/Shvlchck.Core/DataAmountConverter.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+`Amount` uses this converter automatically in JSON. The converter also has a public parameterless constructor.
+
+`override Amount Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)` reads the value at the current token. Accepts a number, a curve name, a numeric range, or an array with an optional curve name followed by one or two numbers. A curve name alone uses both endpoints 1. An invalid value shape throws `JsonException`. Pass the value type for `typeToConvert`. The method ignores serializer options.
+
+`override void Write(Utf8JsonWriter writer, Amount value, JsonSerializerOptions options)` writes the given value. Writes a number for a fixed amount, a name for a unit curve, or a list containing only the needed values. Nonfinite numbers can throw `ArgumentException` from the writer. A null writer throws `ArgumentNullException`. The method ignores serializer options.
+
+## DataEnumConverter
+
+[Source](../../src/Shvlchck.Core/DataEnumConverter.cs) · [AI guide](../man/AI-Guide.md#data-files)
+
+Use `DataEnumConverter<TEnum>()` as a converter for `TEnum : struct, Enum`. It configures the standard JSON string enum converter to write camel-case names and reject numeric enum values. The read and write operations are inherited. Supply names of declared enum members to data files.
+
+***
+
+❰ [Back to the API reference](README.md)

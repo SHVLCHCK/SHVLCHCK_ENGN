@@ -19,7 +19,7 @@ The table links to the library's source until its reference page is ready. The p
 | [Shvlchck.Cars](Shvlchck.Cars.md) | Simulates how a car drives. |
 | [Shvlchck.ChaseCameras](Shvlchck.ChaseCameras.md) | Keeps a camera behind a moving target. |
 | [Shvlchck.Conversations](Shvlchck.Conversations.md) | Runs conversations with choices and conditions. |
-| [Shvlchck.Core](../../src/Shvlchck.Core/) | Provides shared types for game data, input and player files. |
+| [Shvlchck.Core](Shvlchck.Core.md) | Provides shared types for game data, input and player files. |
 | [Shvlchck.Dragging](Shvlchck.Dragging.md) | Tracks picking up, carrying and dropping things. |
 | [Shvlchck.Effects](../../src/Shvlchck.Effects/) | Loads and plays timed special effects. |
 | [Shvlchck.Engine](Shvlchck.Engine.md) | Runs a game and gives it access to its devices. |
@@ -28,7 +28,7 @@ The table links to the library's source until its reference page is ready. The p
 | [Shvlchck.Grids](Shvlchck.Grids.md) | Finds reach and sight on a grid and helps point at tiles. |
 | [Shvlchck.Menus](Shvlchck.Menus.md) | Builds menus, settings pages and scrolling lists. |
 | [Shvlchck.Music](Shvlchck.Music.md) | Plays songs from Soundtrack Editor projects. |
-| [Shvlchck.Panels](../../src/Shvlchck.Panels/) | Provides controls such as buttons, sliders and text fields. |
+| [Shvlchck.Panels](Shvlchck.Panels.md) | Provides controls such as buttons, sliders and text fields. |
 | [Shvlchck.Particles](../../src/Shvlchck.Particles/) | Creates and updates particles for visual effects. |
 | [Shvlchck.Physics](Shvlchck.Physics.md) | Simulates moving bodies and collisions in 3D. |
 | [Shvlchck.Platform](../../src/Shvlchck.Platform/) | Provides windows, device input and sound output. |
