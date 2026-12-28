@@ -16,6 +16,7 @@ public sealed class SaidPagePainter : IDisposable
     private readonly ConversationStyle box;
     private readonly IReadOnlyDictionary<string, SceneCastMember> cast;
     private readonly Font font;
+    private readonly PlainTexts texts;
     private readonly PlainBoxes boxes;
     private readonly ScrollingListPainter list;
 
@@ -37,6 +38,7 @@ public sealed class SaidPagePainter : IDisposable
         this.box = box;
         this.cast = cast;
         this.font = font;
+        texts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
         list = new ScrollingListPainter(style.List, font, graphics);
     }
@@ -59,8 +61,8 @@ public sealed class SaidPagePainter : IDisposable
         Vector2 screen = new(frame.ScreenSize.Width, frame.ScreenSize.Height);
         boxes.DrawPixels(frame, screen / 2f, screen, style.Shade);
         float middle = style.X + (style.Width / 2f);
-        Write(frame, fit, style.Heading, style.HeadingText, style.HeadingText.Color, new Vector2(middle, style.HeadingTop), TextAlignment.Center);
-        Write(frame, fit, style.Help, style.HelpText, style.HelpText.Color, new Vector2(middle, style.HelpTop), TextAlignment.Center);
+        texts.Draw(frame, fit, style.Heading, style.HeadingText, style.HeadingText.Color, new Vector2(middle, style.HeadingTop), TextAlignment.Center);
+        texts.Draw(frame, fit, style.Help, style.HelpText, style.HelpText.Color, new Vector2(middle, style.HelpTop), TextAlignment.Center);
 
         // Each line has a name and several rows of words, so the list only draws what is behind them.
         list.Draw(frame, page.List, fit, new Vector2(style.X, style.ListTop), style.Width, _ => string.Empty);
@@ -76,26 +78,14 @@ public sealed class SaidPagePainter : IDisposable
     {
         if (said.Line?.Who is string who && cast.TryGetValue(who, out SceneCastMember? member))
         {
-            Write(frame, fit, member.Name, style.Words, member.NameColor ?? style.Words.Color, place);
+            texts.Draw(frame, fit, member.Name, style.Words, member.NameColor ?? style.Words.Color, place);
         }
 
         Color color = said.Line is null ? style.AnswerColor : style.Words.Color;
 
         foreach ((int index, string line) in box.SplitIntoLines(font, said.Text).Index())
         {
-            Write(frame, fit, line, style.Words, color, place + new Vector2(0f, (index + 1) * style.Words.LineHeight));
+            texts.Draw(frame, fit, line, style.Words, color, place + new Vector2(0f, (index + 1) * style.Words.LineHeight));
         }
-    }
-
-    private void Write(
-        Frame frame, in DesignFit fit, string content, TextStyle look, Color color, Vector2 place, TextAlignment alignment = TextAlignment.Left)
-    {
-        frame.DrawOnScreen(new Text(font, content)
-        {
-            Position = new Vector3(fit.ToScreen(place), 0f),
-            LineHeight = look.LineHeight * fit.Scale,
-            Color = color,
-            Alignment = alignment,
-        });
     }
 }

@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -15,7 +15,7 @@ public sealed class ConversationPainter : IDisposable
     private const int RowsOfSign = 4;
 
     private readonly ConversationStyle style;
-    private readonly Font font;
+    private readonly PlainTexts texts;
     private readonly PlainBoxes boxes;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
@@ -28,7 +28,7 @@ public sealed class ConversationPainter : IDisposable
         ArgumentNullException.ThrowIfNull(font);
         ArgumentNullException.ThrowIfNull(graphics);
         this.style = style;
-        this.font = font;
+        texts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
     }
 
@@ -54,13 +54,13 @@ public sealed class ConversationPainter : IDisposable
 
         if (box.Who is string who)
         {
-            Write(frame, fit, who, style.Name, nameColor ?? style.Name.Color, textLeft, top);
+            texts.Draw(frame, fit, who, style.Name, nameColor ?? style.Name.Color, new Vector2(textLeft, top));
         }
 
         for (int place = 0; place < style.VisibleLines; place++)
         {
             float lineTop = top + style.Name.LineHeight + (place * style.Text.LineHeight);
-            Write(frame, fit, box.Text.GetVisibleLine(place), style.Text, style.Text.Color, textLeft, lineTop);
+            texts.Draw(frame, fit, box.Text.GetVisibleLine(place), style.Text, style.Text.Color, new Vector2(textLeft, lineTop));
         }
 
         if (box.Choices.Count > 0)
@@ -90,7 +90,7 @@ public sealed class ConversationPainter : IDisposable
 
             float top = row.Center.Y - (choices.Text.LineHeight / 2f);
             Color color = isSelected ? choices.SelectedColor : choices.Text.Color;
-            Write(frame, fit, box.Choices[index].Text, choices.Text, color, row.Left + style.Margin, top);
+            texts.Draw(frame, fit, box.Choices[index].Text, choices.Text, color, new Vector2(row.Left + style.Margin, top));
         }
     }
 
@@ -105,15 +105,5 @@ public sealed class ConversationPainter : IDisposable
             float width = style.GoOnSign.Width * (RowsOfSign - row) / RowsOfSign;
             boxes.Draw(frame, fit, new MenuBox(middle - (width / 2f), top + (row * rowHeight), width, rowHeight), style.GoOnSign.Color);
         }
-    }
-
-    private void Write(Frame frame, in DesignFit fit, string content, TextStyle textStyle, Color color, float left, float top)
-    {
-        frame.DrawOnScreen(new Text(font, content)
-        {
-            Position = new Vector3(fit.ToScreen(new Vector2(left, top)), 0f),
-            LineHeight = textStyle.LineHeight * fit.Scale,
-            Color = color,
-        });
     }
 }
