@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Hot air",
+  "about": "The picture swims, as above a fire.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "air", "kind": "bend", "form": "heat", "strength": 0.15, "size": 2.4, "heightForWidth": 1.3, "waveLength": 0.5 }
+  ]
+}

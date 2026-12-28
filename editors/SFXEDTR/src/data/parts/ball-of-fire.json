@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ball of fire",
+  "about": "Fire bursts out and cools down to smoke.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "smoke": "#4a423e", "flame": "#ff6414", "hot": "#ffd880" },
+  "parts": [
+    {
+      "id": "fireball", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": "burn", "count": 20,
+      "life": [0.7, 1.3], "size": ["swell", 1, 1.8], "outwardSpeed": [1.5, 5], "slowing": 4, "rising": [0.3, 0.9], "shine": 2, "halo": 0.3,
+      "ragged": 0.7
+    }
+  ]
+}

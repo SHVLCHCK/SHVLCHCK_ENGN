@@ -101,6 +101,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 81 | [Lamps in a world with depth](man/AI-Guide.md#lamps-in-a-world-with-depth), to all sides or as a cone |
 | 82 | [Fire, smoke, explosions and fireworks](../editors/SFXEDTR/docs/manual.md#fire-smoke-and-blasts), in 2D and 3D, and SFXEDTR as a download |
 | 82b | [A shelf of cartridges](../editors/Shelf/docs/manual.md) that starts SFXEDTR or makes a new game, and [a page about AI agents](man/New-Game-Prompt.md) for beginners |
+| 83 | [Building effects from parts](../editors/SFXEDTR/docs/manual.md#make-a-new-effect) in SFXEDTR, and nine variations of any effect |
 
 All of it was made and tried on Windows.
 
@@ -108,9 +109,11 @@ SFXEDTR has begun. After it come two games: FixinRunPong, and then Not Sett in S
 
 ## Now: SFXEDTR
 
-SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. Later you can also build one from parts. It takes the place of the planned "Demo Scenes".
+SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. You can also build one from parts. It takes the place of the planned "Demo Scenes".
 
 Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 49 effects, such as fire, explosions, fireworks, hits, lamps and moods. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
+
+The second round has begun: an effect can now be built from nothing, out of parts that are ready.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rising embers",
+  "about": "Glowing specks rise and wander, on and on.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "ember": "#ffa040", "ash": "#7a2410" },
+  "parts": [
+    {
+      "id": "embers", "kind": "particles", "picture": "disk", "color": "ember", "endColor": "ash", "perSecond": 14, "life": [1.4, 2.8],
+      "size": ["shrink", 0.04, 0.08], "spread": 0.6, "sidewaysSpeed": [0.05, 0.4], "rising": [0.7, 1.8], "bendDegrees": [-150, 150],
+      "followsWind": 0.8, "shine": 4, "halo": 0.6
+    }
+  ]
+}

@@ -52,6 +52,10 @@ public abstract record EffectPart
     [DataValue("What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps and bends are low, particles, pieces and ribbons are medium, and shapes are high.")]
     public PartImportance? Importance { get; init; }
 
+    /// <summary>Gets whether it is switched off, or null for no.</summary>
+    [DataValue("Whether it is switched off. Then nothing of it is seen, heard or felt, and nothing bursts out of it. Parts that wait for it still begin at the same moment.")]
+    public bool? IsOff { get; init; }
+
     /// <summary>How important this kind is when its file says nothing.</summary>
     internal virtual PartImportance UsualImportance => PartImportance.Medium;
 

@@ -5163,7 +5163,7 @@ Step 81 gave worlds with depth lamps on 2026-12-28, as version 26.12.8.3. [Lamps
 | The part `lamp` in 3D, with cones, and `isLit` for particles | `Shvlchck.Effects` |
 | Three recipes: street lamp, flickering torch and stage lights | `editors/SFXEDTR/src/data/effects/light-and-moods` |
 | Two backdrops made by code: a street at night with a wet road, and a small stage with three colored lights | `editors/SFXEDTR/src/Stage` |
-| Two handles in the view that move and raise a lamp | `LampGrip` in SFXEDTR |
+| Two handles in the view that move and raise a lamp | `LampGrip` in SFXEDTR, since step 83 `PlaceGrip` |
 
 **How lamps work**
 
@@ -5288,6 +5288,54 @@ Step 82b put the cartridges on a shelf on 2026-12-28, as version 26.12.8.5.
 - A game that was made earlier cannot be opened or played from the shelf, only the one made last.
 - `SHVLCHCK.command` started the shelf on a real Mac on 2026-12-28. Nobody has made a game with it there yet.
 - The idea of a game is one line of text in the field. More can be added after pasting.
+
+### What step 83 settled
+
+Step 83 made it possible to build an effect from nothing on 2026-12-28, as version 26.12.8.6.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| `isOff` for every part of an effect | `Shvlchck.Effects`, and the schema |
+| Everything that can be done with a part, as changes of the text of a file | `PartEdits`, `PartSet`, `PartValues`, `EffectHeader` and `EffectEdits` in `Shvlchck.Effects/Files` |
+| The page **Parts**, and **Set up this page** for simple controls and names | `editors/SFXEDTR/src/Editing` |
+| 34 parts that look good already | `editors/SFXEDTR/src/data/parts`, one small effect in each file |
+| New effects, and the copy of what is not saved | `editors/SFXEDTR/src/Library` |
+| Nine variations | `editors/SFXEDTR/src/Variations` |
+| A path, and a second point | `EffectPath` and `EffectStage` in `editors/SFXEDTR/src/Stage` |
+
+**Decisions**
+
+- **A part that is off is off in the game too,** because it is in the file. Showing a part alone, what variations leave alone, the path and the second point are only in the editor.
+- **All pages change the same text.** So switching between them cannot lose anything, and one undo covers everything.
+- **What refers to a part goes along.** A new name also changes controls, styles and parts that wait. When a part is deleted, what waited for it begins at the same moment as before.
+- **A ready part is a whole small effect.** It brings its colors and what belongs to it, such as the tail of a rocket. A new effect can be exactly this file.
+- **A new effect is no file until somebody saves it.** An effect without parts cannot be saved, because `check` would refuse it.
+- **Variations multiply.** Each number is multiplied by chance, and stays within its limits. The result is checked with the same code as a file, and a result with a mistake is thrown away and made again with half as much change. Names, controls, sounds and forms never change.
+- **The copy for bad moments** is `unsaved.json` in the player's folder. It is written two seconds after the last change, and emptied when everything is saved or thrown away.
+
+**What was in the way,** found by building "Big blast", "Frost breath", "Level up" and "Broken window" as a user would. All of it is corrected:
+
+- Typing the smaller number of a range above the larger one closed the range. Now the larger one goes along.
+- Opening a number while another one above it was open stopped the program.
+- A large new effect did not fit into the view, because only a file could say how high it is. The page for setting up now has it.
+- A copy of an effect could not be saved before something was changed in it.
+- A new effect with hot air stood in front of a plain wall, where nobody sees it. The backdrop now follows the parts.
+- Some names were those of the file, such as "Light2" and "File".
+
+**What it cannot do**
+
+- Curves are chosen from a list. Drawing them comes in step 98.
+- Skies, moods, bright light and blur have no parts. They begin as a copy of one that exists.
+- "Frost breath", "Level up" and "Broken window" are only in the tests, and not in the library.
+- The download is still version 26.12.8.4.
+
+**For the later steps**
+
+- **A new kind of part** needs a line in `PartKind`, which says what its most important numbers are, and at least one file in `data/parts`. Tests fail without them.
+- **Swings and beams of steps 84 and 85** can use the second point: `EffectStage.HasSecondPoint` says when it is shown, which is only for a path so far.
+- **`look` of step 84** needs something to change in the view, which the place of an effect does not have yet.
 
 ### After SFXEDTR
 
@@ -5467,8 +5515,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [81. Light the lamps](#step-81-light-the-lamps) | Done | A street at night, with lamps that can be dragged | Opus 5.6 | high | WickedEngine, raylib |
 | [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Done, csb tweaks | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
 | [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Done | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
-| [83. Build with parts](#step-83-build-with-parts) | Next | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
-| [84. Strike](#step-84-strike) | Waiting | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
+| [83. Build with parts](#step-83-build-with-parts) | Done | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
+| [84. Strike](#step-84-strike) | Next | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
 | [84b. Feel the hits](#step-84b-feel-the-hits) | Waiting | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
 | [85. Cast the magic](#step-85-cast-the-magic) | Waiting | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
 | [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Waiting | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
@@ -7566,6 +7614,8 @@ Done when csb can start the shelf with a double-click, open SFXEDTR, and make an
 ### SFXEDTR, round 2: Hits, magic and rewards
 
 ### Step 83: Build with parts
+
+**Result:** done on 2026-12-28 as version 26.12.8.6. "Big blast" was rebuilt from nothing with only the mouse and the keyboard, and is the same as the original in every number. [What step 83 settled](#what-step-83-settled) has the decisions and what was in the way. csb has not tried it yet.
 
 **Model:** `claude-opus-5-6`, because it decides how people will build every effect from now on · **Effort:** high, because it has to stay simple while it can change everything
 

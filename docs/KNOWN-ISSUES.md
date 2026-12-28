@@ -253,8 +253,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [Heat haze and shock waves](man/AI-Guide.md#blur-the-background-and-bend-the-picture) can hardly be seen in front of something plain, such as a clear sky. Above a fire at night, lit windows behind it show the heat well.
 - Moods, skies, bright light and background blur are not changed by the art styles.
 - SFXEDTR cannot say how long the graphics card needs for an effect, because the graphics library has no clock for it. It shows how many particles there are and how much they paint.
-- An effect is built from existing parts by changing its file. The editor changes numbers and colors, but cannot add or remove a part yet.
-- SFXEDTR was tried only on Windows.
+- In SFXEDTR, a curve is chosen from a list. Drawing one by hand, and a line of time for all parts, come at the end of its plan. Skies, moods, bright light and blur have no parts, and begin as a copy of one that exists.
+- [The download](../editors/SFXEDTR/release/SFXEDTR.zip) of SFXEDTR is version 26.12.8.4, which cannot build effects from parts yet.
+- Building with parts was tried only on Windows.
 
 ## Physics
 

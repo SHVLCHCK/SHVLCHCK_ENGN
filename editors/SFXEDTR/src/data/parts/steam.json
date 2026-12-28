@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Steam",
+  "about": "A jet of white steam shoots up, on and on.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "steam": "#e6eef2" },
+  "parts": [
+    {
+      "id": "steam", "kind": "puffs", "color": "steam", "perSecond": 28, "life": [0.6, 1.3], "size": ["swell", 0.45, 1.1],
+      "opacity": ["fade", 0.45], "spread": 0.04, "sidewaysSpeed": [0, 0.5], "upwardSpeed": [3.5, 6], "slowing": 2.6, "rising": [0.3, 0.7],
+      "followsWind": 1, "turnDegrees": [-60, 60], "ragged": 0.8
+    }
+  ]
+}

@@ -40,7 +40,7 @@ internal sealed class EffectState
     public bool IsShown(int slotIndex, int partIndex)
     {
         PlayingSlot slot = Slots[slotIndex];
-        return slot.Progress[partIndex].HasBegun && slot.Seconds < slot.GetEnd(partIndex, SecondsToGoOut);
+        return slot.Progress[partIndex].HasBegun && !slot.Effect!.Parts[partIndex].IsOff && slot.Seconds < slot.GetEnd(partIndex, SecondsToGoOut);
     }
 
     /// <summary>Gives the beginning of a part at the place of its effect.</summary>

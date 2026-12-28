@@ -2,17 +2,33 @@
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
+using Shvlchck.Engine;
 using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
-/// <summary>The controls of one effect: a few simple ones, and a second page with every number.</summary>
-internal sealed class EffectControls
+/// <summary>The three ways to change an effect. All of them change the same text, so nothing is lost between them.</summary>
+internal enum EditingWay
+{
+    Simple,
+    Parts,
+    Variations,
+}
+
+/// <summary>The controls of one effect: a few simple ones, the numbers of its parts, and variations that the program makes.</summary>
+internal sealed class EffectControls(EffectLibrary library, Variations variations)
 {
     private const float LeastMultiplier = 0.1f;
     private const float UsualMostMultiplier = 3f;
 
-    private static readonly string[] PageNames = ["Simple", "Every number"];
+    private static readonly string[] PageNames = ["Simple", "Parts", "Variations"];
+    private static readonly string[] PageNamesWithoutParts = ["Simple", "Every number", "Variations"];
+
+    private readonly NumberEditor numberEditor = new();
+    private readonly PartsList partsList = new(library);
+    private readonly ControlSetup setup = new();
+    private PartDetails? details;
+    private bool isSettingUp;
 
     private int page;
     private string shownText = "";
@@ -21,35 +37,105 @@ internal sealed class EffectControls
     private ColorRow[] colors = [];
     private NumberRow[] numbers = [];
 
+    public EditingWay Way => (EditingWay)page;
+
+    /// <summary>Whether the list of parts is shown, which takes the place of the versions.</summary>
+    public bool ShowsParts => Way == EditingWay.Parts && file?.Parts is not null;
+
+    /// <summary>Whether somebody drags a number. All of it is one change.</summary>
+    public bool IsDragging => numberEditor.IsDragging;
+
+    /// <summary>Goes to another page, such as to the parts of a new effect.</summary>
+    public void GoTo(EditingWay way)
+    {
+        page = (int)way;
+    }
+
+    /// <summary>Describes the list of parts, in an area of its own.</summary>
+    public void ShowPartsList(ToolScreen screen, EffectDocument document)
+    {
+        partsList.Show(screen, document);
+    }
+
     /// <summary>Describes the controls and changes the text when somebody uses one.</summary>
     /// <param name="screen">The screen.</param>
+    /// <param name="input">What the player does.</param>
     /// <param name="document">The effect.</param>
     /// <param name="style">The style in which it is seen. A number that is changed in another style than its own counts only there.</param>
-    public void Show(ToolScreen screen, EffectDocument document, ArtStyleName style)
+    public void Show(ToolScreen screen, InputState input, EffectDocument document, ArtStyleName style)
     {
         Read(document.ShownText, style);
-        screen.Tabs("control pages", PageNames, ref page);
+        screen.Heading(file!.Name);
+        screen.Note(file.About);
+        screen.Tabs("control pages", file.Parts is null ? PageNamesWithoutParts : PageNames, ref page);
         screen.BeginDisabled(document.ShowsSaved);
 
-        if (page == 0)
+        if (Way != EditingWay.Simple && style != file.Style)
         {
-            ShowMultipliers(screen, document);
-            ShowOwnControls(screen, document);
-            ShowColors(screen, document);
+            screen.Note("You see another style than the one that the effect was made for. Numbers that you change here count only in this style.");
         }
-        else
+
+        switch (Way)
         {
-            ShowNumbers(screen, document, style);
+            case EditingWay.Simple:
+                ShowSimple(screen, document);
+                break;
+
+            case EditingWay.Variations:
+                variations.ShowChoices(screen, document, style);
+                break;
+
+            default:
+                ShowDetails(screen, input, document, style);
+                break;
         }
 
         screen.EndDisabled();
     }
 
-    /// <summary>Makes a name for people out of one of a file, such as "Sideways speed" out of sidewaysSpeed.</summary>
-    public static string MakeReadable(string name)
+    private void ShowSimple(ToolScreen screen, EffectDocument document)
     {
-        string spaced = string.Concat(name.Select(letter => char.IsUpper(letter) ? $" {char.ToLowerInvariant(letter)}" : letter.ToString()));
-        return char.ToUpperInvariant(spaced[0]) + spaced[1..].Replace('-', ' ');
+        if (isSettingUp)
+        {
+            setup.Show(screen, document);
+        }
+        else
+        {
+            ShowMultipliers(screen, document);
+            ShowOwnControls(screen, document);
+            ShowColors(screen, document);
+        }
+
+        if (file!.Parts is { Count: > 0 })
+        {
+            screen.Separator();
+            screen.ToggleButton("Set up this page", ref isSettingUp);
+            screen.Hint("Here you decide which simple controls there are, what they change, what the colors are called, and how high the effect is.");
+        }
+        else
+        {
+            isSettingUp = false;
+        }
+    }
+
+    private void ShowDetails(ToolScreen screen, InputState input, EffectDocument document, ArtStyleName style)
+    {
+        if (!ShowsParts)
+        {
+            ShowNumbers(screen, input, document, style);
+            return;
+        }
+
+        details ??= new PartDetails(library, numberEditor);
+
+        if (partsList.FindChosen(document) is string id)
+        {
+            details.Show(screen, input, document, style, id);
+        }
+        else
+        {
+            screen.Note("Add a part on the left. Its numbers are then here.");
+        }
     }
 
     private void Read(string text, ArtStyleName style)
@@ -62,8 +148,8 @@ internal sealed class EffectControls
         shownText = text;
         shownStyle = style;
         file = EffectDocument.Read(text);
-        colors = [.. file.Colors.Select(color => new ColorRow(color.Key, MakeReadable(color.Key), color.Value))];
-        numbers = [.. EffectNumber.List(text, style).Select(number => new NumberRow(number))];
+        colors = [.. file.Colors.Select(color => new ColorRow(color.Key, ValueNames.MakeReadable(color.Key), color.Value))];
+        numbers = file.Parts is null ? [.. EffectNumber.List(text, style).Select(number => new NumberRow(number, file, canRemove: false))] : [];
     }
 
     private void ShowMultipliers(ToolScreen screen, EffectDocument document)
@@ -146,80 +232,15 @@ internal sealed class EffectControls
         }
     }
 
-    private void ShowNumbers(ToolScreen screen, EffectDocument document, ArtStyleName style)
+    /// <summary>Shows every number of an effect without parts, such as a mood.</summary>
+    private void ShowNumbers(ToolScreen screen, InputState input, EffectDocument document, ArtStyleName style)
     {
-        if (style != file!.Style)
+        foreach (NumberRow row in numbers)
         {
-            screen.Note("You see another style than the one that the effect was made for. What you change here counts only in this style.");
+            numberEditor.Show(screen, input, document, style, row);
         }
-
-        string id = "";
-
-        for (int index = 0; index < numbers.Length; index++)
-        {
-            NumberRow row = numbers[index];
-
-            if (row.Number.Id != id)
-            {
-                id = row.Number.Id;
-                screen.Heading(row.PartName);
-            }
-
-            screen.BeginNames(index);
-            ShowNumber(screen, document, style, row);
-            screen.EndNames();
-        }
-    }
-
-    private void ShowNumber(ToolScreen screen, EffectDocument document, ArtStyleName style, NumberRow row)
-    {
-        EffectNumber number = row.Number;
-        float from = number.Amount.From;
-        float to = number.Amount.To;
-        bool isChanged = screen.NumberField(row.ShownName, ref from, number.Least, number.Most);
-        screen.Hint(row.About);
-
-        if (number.Amount.IsRange)
-        {
-            isChanged |= screen.NumberField(row.UpToName, ref to, number.Least, number.Most);
-            screen.Hint("Each time, a number between the two is chosen by chance.");
-
-            // The first number is never the larger one.
-            to = MathF.Max(from, to);
-        }
-        else
-        {
-            to = from;
-        }
-
-        if (!isChanged)
-        {
-            return;
-        }
-
-        Amount amount = new(from, to, number.Amount.Curve);
-        string text = document.History.Current;
-        document.History.Change(
-            $"{row.PartName}: {row.ShownName}",
-            style == file!.Style
-                ? EffectEdits.SetAmount(text, number.Group, number.Name, amount)
-                : EffectEdits.SetForStyle(text, style, number.Place, amount));
     }
 
     /// <summary>A color with the texts that are shown, which are made only when the file changes.</summary>
     private sealed record ColorRow(string Name, string ShownName, Color Color);
-
-    /// <summary>A number with the texts that are shown.</summary>
-    private sealed record NumberRow(EffectNumber Number)
-    {
-        public string PartName { get; } = MakeReadable(Number.Id);
-
-        public string ShownName { get; } = MakeReadable(Number.Name);
-
-        /// <summary>The name of a curve would be too long beside the field.</summary>
-        public string About { get; } =
-            Number.Amount.Curve is string curve ? $"{Number.About} It changes over time, along the curve \"{curve}\"." : Number.About;
-
-        public string UpToName { get; } = $"{MakeReadable(Number.Name)}, up to";
-    }
 }

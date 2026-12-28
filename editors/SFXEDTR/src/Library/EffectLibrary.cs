@@ -19,7 +19,7 @@ internal sealed class EffectLibrary
     private const string MistakeInFile = "SHV3001";
 
     /// <summary>The code for a file name that is not allowed.</summary>
-    private const string NameNotAllowed = "SHV3003";
+    public const string NameNotAllowed = "SHV3003";
 
     private readonly GameStart start;
 
@@ -40,6 +40,7 @@ internal sealed class EffectLibrary
         CanWrite = start.PlayerFiles.Folder.Length > 0;
         folder = CanWrite ? (start.IsExported ? null : start.Data.Folder) ?? start.PlayerFiles.Folder : null;
         Memory = ReadMemory();
+        ReadyParts = SFXEDTR.ReadyParts.Read(data);
         Reload();
     }
 
@@ -50,6 +51,12 @@ internal sealed class EffectLibrary
 
     public IReadOnlyList<GameEffects> Games { get; private set; } = [];
 
+    /// <summary>What a part can begin with.</summary>
+    public IReadOnlyList<ReadyMadePart> ReadyParts { get; }
+
+    /// <summary>The sounds that an effect can use.</summary>
+    public IReadOnlyList<string> SoundNames { get; private set; } = [];
+
     public EditorMemory Memory { get; private set; }
 
     /// <summary>Whether files outside may change.</summary>
@@ -59,6 +66,7 @@ internal sealed class EffectLibrary
     public void Reload()
     {
         files = FindFiles();
+        SoundNames = [.. files.Keys.Where(name => name.EndsWith(".wav", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
         EffectShelf shelf = EffectShelf.Read(files.Keys, Read);
         Effects = shelf.Effects;
         Problems = shelf.DescribeProblems();
@@ -119,6 +127,24 @@ internal sealed class EffectLibrary
     /// <exception cref="ShvlchckException">Thrown when the name cannot be used or the file cannot be written.</exception>
     public string SaveAsNew(ShelfEffect original, string text, string newName)
     {
+        string name = CreateName(original.File.Theme, newName);
+        Save(name, EffectEdits.SetName(text, newName.Trim()));
+        RememberOwn(name);
+        return name;
+    }
+
+    /// <summary>Remembers that this person made an effect.</summary>
+    public void RememberOwn(string name)
+    {
+        Remember(Memory with { Own = [.. Memory.Own, name] });
+    }
+
+    /// <summary>Makes the name of the file for a new effect.</summary>
+    /// <param name="theme">Its theme, which says in which folder it is.</param>
+    /// <param name="newName">The name that people read.</param>
+    /// <exception cref="ShvlchckException">Thrown when no file can have the name, or another effect has it.</exception>
+    public string CreateName(EffectTheme theme, string newName)
+    {
         string fileName = EffectEdits.CreateFileName(newName);
 
         if (fileName.Length == 0)
@@ -133,10 +159,7 @@ internal sealed class EffectLibrary
                 NameNotAllowed, $"There is already an effect with this name, in \"{existing.File.Group}\". Choose another name.");
         }
 
-        string name = $"{EffectShelf.Folder}{EffectNames.GetFolder(original.File.Theme)}/{fileName}";
-        Save(name, EffectEdits.SetName(text, newName.Trim()));
-        Remember(Memory with { Own = [.. Memory.Own, name] });
-        return name;
+        return $"{EffectShelf.Folder}{EffectNames.GetFolder(theme)}/{fileName}";
     }
 
     /// <summary>Remembers a game outside the engine's folder.</summary>

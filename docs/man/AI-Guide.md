@@ -906,7 +906,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
 - **Connect `IsCalm` to a setting** that players can find.
-- **To change an effect,** use SFXEDTR, or change the numbers in your copy. `check` finds mistakes. The library never changes your copy.
+- **To change an effect or build one from parts,** use SFXEDTR, or change your copy. `"isOff": true` leaves a part out. `check` finds mistakes. The library never changes your copy.
 - **Is the effect not there?** Then it belongs into the library too, as [the rules for a new game](../../.github/agents/SHVLCHCK-NewGame.agent.md#special-effects) say.
 
 ### How often an effect moves

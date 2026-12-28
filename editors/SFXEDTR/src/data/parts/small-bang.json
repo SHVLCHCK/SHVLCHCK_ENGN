@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Small bang",
+  "about": "A short pop.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "smallBang", "kind": "sound", "file": "sounds/small-pop.wav", "volume": 0.8, "pitch": [0.95, 1.05] }
+  ]
+}

@@ -16,21 +16,24 @@ internal sealed class EffectPage
 {
     private const int MostNameCharacters = 60;
     private const float VersionLineHeight = 26f;
-    private const float BackdropChoiceWidth = 190f;
+    private const float BackdropChoiceWidth = 170f;
     private const float StyleChoiceWidth = 120f;
-    private const float RedrawChoiceWidth = 135f;
+    private const float RedrawChoiceWidth = 120f;
+    private const float PathChoiceWidth = 135f;
 
     /// <summary>A window that is being resized would need a new picture in every step.</summary>
     private const int StepsUntilNewPicture = 10;
 
+    private static readonly string[] PathNames = ["Stands still", "There and back", "In an arc", "Around"];
     private static readonly string[] StyleNames = [.. Enum.GetValues<ArtStyleName>().Select(EffectNames.Describe)];
 
     private readonly EffectLibrary library;
     private readonly EditorFile file;
     private readonly GraphicsDevice graphics;
     private readonly SoundMixer mixer;
-    private readonly EffectControls controls = new();
-    private readonly LampGrip lampGrip = new();
+    private readonly EffectControls controls;
+    private readonly Variations variations;
+    private readonly PlaceGrip placeGrip = new();
     private readonly string[] redrawNames;
     private readonly Dictionary<string, EffectDocument> documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Sound> sounds = new(StringComparer.Ordinal);
@@ -50,25 +53,31 @@ internal sealed class EffectPage
     private string newName = "";
     private string savingNote = "";
     private string historyNote = "";
+    private string mistakeNote = "";
+    private string checkedText = "";
+    private string? shownAlone;
     private string costNote = "";
     private (string? Undo, bool IsUnsaved, bool ShowsSaved) shownHistory;
     private (int Things, int Painted, int Chance) shownCost;
     private string shownText = "";
     private int unsavedCount;
+    private string notedText = "";
     private DrawnPicture? view;
     private SpriteSheet? viewSheet;
     private (int Width, int Height) wantedSize;
     private int stepsWithSameSize;
 
-    public EffectPage(EffectLibrary library, EditorFile file, EffectStage stage, GameDevices devices)
+    public EffectPage(EffectLibrary library, EditorFile file, Backdrops backdrops, GameDevices devices)
     {
         this.library = library;
         this.file = file;
-        Stage = stage;
         graphics = devices.Graphics;
         mixer = devices.Mixer;
+        Stage = new EffectStage(backdrops, graphics);
+        variations = new Variations(library, backdrops, graphics);
+        controls = new EffectControls(library, variations);
         Copies = new GameCopies(library);
-        drawStage = stage.Draw;
+        drawStage = Stage.Draw;
         redrawNames =
         [
             "As the style",
@@ -86,6 +95,14 @@ internal sealed class EffectPage
 
     public EffectDocument? Document => document;
 
+    public EffectControls Controls => controls;
+
+    public Variations Variations => variations;
+
+    private bool ShowsVariations => controls.Way == EditingWay.Variations && variations.Texts.Count > 0;
+
+    private float Speed => isPaused ? 0f : isSlow ? file.SlowMotionSpeed : 1f;
+
     public ArtStyleName Style => (ArtStyleName)style;
 
     /// <summary>How the effect is drawn: its style, with another number of pictures when somebody chose one. No file has that number.</summary>
@@ -99,10 +116,73 @@ internal sealed class EffectPage
     /// <summary>Whether something would be lost when the program closes.</summary>
     public bool HasUnsavedChanges => unsavedCount > 0;
 
+    /// <summary>The effects with changes that are not saved, to find the way back to them.</summary>
+    public IReadOnlyList<ShelfEffect> Unsaved { get; private set; } = [];
+
+    /// <summary>Whether a text changed since the last step. The editor sets it back.</summary>
+    public bool WasChanged { get; set; }
+
     /// <summary>Lists the effects with changes that are not saved.</summary>
     public IEnumerable<string> UnsavedNames => documents.Values
         .Where(opened => opened.History.HasUnsavedChanges)
         .Select(opened => EffectDocument.Read(opened.History.Current).Name);
+
+    /// <summary>Opens an effect that no file has yet.</summary>
+    public void OpenNew(NewEffect made)
+    {
+        documents[made.Effect.Name] = new EffectDocument(made.Effect, isNew: true);
+        Open(made.Effect);
+
+        if (made.Text != document!.History.Current)
+        {
+            document.History.Change("Begin with a part", made.Text);
+            document.History.Settle();
+        }
+
+        controls.GoTo(EditingWay.Parts);
+        ShowOnStage(isNew: true);
+        NameVersions();
+    }
+
+    /// <summary>Whether an effect is open that has a file name but no file yet.</summary>
+    public bool IsBegun(string name)
+    {
+        return documents.TryGetValue(name, out EffectDocument? opened) && opened.IsNew;
+    }
+
+    /// <summary>Gives the texts of everything that is not saved.</summary>
+    public IReadOnlyList<UnsavedEffect> CopyUnsaved()
+    {
+        return
+        [
+            .. documents.Values.Where(opened => opened.History.HasUnsavedChanges || opened.IsNew)
+                .Select(opened => new UnsavedEffect { Name = opened.Name, Text = opened.History.Current }),
+        ];
+    }
+
+    /// <summary>Opens effects with the changes that a copy has. Undoing leads to what is in the file.</summary>
+    public void BringBack(IReadOnlyList<UnsavedEffect> copies)
+    {
+        foreach (UnsavedEffect copy in copies)
+        {
+            try
+            {
+                EffectFile read = EffectDocument.Read(copy.Text);
+                ShelfEffect? saved = library.Find(copy.Name);
+                ShelfEffect found = saved ?? NewEffectForm.CreateEmpty(copy.Name, read);
+                documents[copy.Name] = new EffectDocument(found, isNew: saved is null);
+                documents[copy.Name].History.Change("What was not saved", copy.Text);
+                documents[copy.Name].History.Settle();
+                Open(found);
+            }
+            catch (ShvlchckException exception)
+            {
+                Console.Error.WriteLine($"Warning: {exception.Message}");
+            }
+        }
+
+        NameVersions();
+    }
 
     /// <summary>Opens an effect. Changes to others are kept until the program closes.</summary>
     public void Open(ShelfEffect opened)
@@ -117,9 +197,8 @@ internal sealed class EffectPage
 
         document.ShowsSaved = false;
         style = (int)opened.File.Style;
-        backdrops = [.. EffectStage.FindBackdrops(opened.File)];
-        backdropNames = [.. backdrops.Select(Describe)];
-        backdrop = 0;
+        backdrops = [];
+        FindBackdrops(EffectDocument.Read(document.History.Current));
         isPaused = false;
         isNaming = false;
         savingNote = "";
@@ -162,11 +241,22 @@ internal sealed class EffectPage
             return;
         }
 
-        ShowVersions(screen, window);
+        if (controls.ShowsParts)
+        {
+            screen.BeginArea("parts", AreaSide.Left, file.LibraryWidth, file.LeastAreaWidth);
+            controls.ShowPartsList(screen, document);
+            screen.EndArea();
+        }
+        else
+        {
+            ShowVersions(screen, window);
+        }
+
         ShowControls(screen, input);
         ShowPlaying(screen, input);
         ShowView(screen, input);
         KeepHistory(screen);
+        FindMistake(screen);
     }
 
     /// <summary>Lets the effect go on.</summary>
@@ -177,24 +267,36 @@ internal sealed class EffectPage
             return;
         }
 
-        if (!ReferenceEquals(document.ShownText, shownText))
+        if (ShowsVariations)
+        {
+            variations.Step(Speed, library.Memory.IsCalm, Stage.IsRepeated);
+            PlaySounds(variations.Hovered);
+            return;
+        }
+
+        if (!ReferenceEquals(document.ShownText, shownText) || document.ShownAlone != shownAlone)
         {
             ShowOnStage(isNew: false);
         }
 
         Stage.IsCalm = library.Memory.IsCalm;
-        Stage.Step(isPaused ? 0f : isSlow ? file.SlowMotionSpeed : 1f);
-
-        if (!isPaused && library.Memory.HasSound)
-        {
-            PlaySounds();
-        }
+        Stage.Step(Speed);
+        PlaySounds(Stage);
     }
 
     /// <summary>Draws the effect. Call it before the controls are drawn.</summary>
     public void Draw(float blend)
     {
-        if (effect is not null)
+        if (effect is null)
+        {
+            return;
+        }
+
+        if (ShowsVariations)
+        {
+            variations.Draw(isPaused ? 1f : blend);
+        }
+        else
         {
             view?.Draw(drawStage, isPaused ? 1f : blend);
         }
@@ -214,11 +316,15 @@ internal sealed class EffectPage
         state.Add("isPaused", isPaused);
         state.Add("isSlow", isSlow);
         state.Add("chance", Stage.Chance);
+        state.Add("moves", Stage.Path);
         state.Add("things", Stage.ThingCount);
+        state.Add("way", controls.Way);
+        state.Add("part", document.ChosenPart);
         state.Add("showsSaved", document.ShowsSaved);
         state.Add("hasUnsavedChanges", document.History.HasUnsavedChanges);
         state.Add("undo", document.History.UndoName);
         state.Add("saving", savingNote);
+        state.Add("mistake", mistakeNote);
         state.Add("copying", Copies.LastNote);
         state.Add("cost", costNote);
     }
@@ -246,6 +352,8 @@ internal sealed class EffectPage
         versions =
         [
             .. library.Effects.Where(other => other.File.Theme == effect!.File.Theme && other.File.Group == effect.File.Group)
+                .Concat(documents.Values.Where(opened => opened.IsNew).Select(opened => opened.Effect)
+                    .Where(other => other.File.Theme == effect!.File.Theme && other.File.Group == effect.File.Group))
                 .OrderBy(other => other.File.Name, StringComparer.CurrentCultureIgnoreCase),
         ];
         NameVersions();
@@ -255,6 +363,7 @@ internal sealed class EffectPage
     {
         versionNames = [.. versions.Select(version => IsUnsaved(version) ? $"{version.File.Name} (changed)" : version.File.Name)];
         unsavedCount = documents.Values.Count(opened => opened.History.HasUnsavedChanges);
+        Unsaved = [.. documents.Values.Where(opened => opened.IsNew || opened.History.HasUnsavedChanges).Select(opened => opened.Effect)];
     }
 
     private bool IsUnsaved(ShelfEffect version)
@@ -280,7 +389,7 @@ internal sealed class EffectPage
             library.ToggleFavorite(effect.Name);
         }
 
-        Copies.Show(screen, window, effect, isSaved: !document!.History.HasUnsavedChanges);
+        Copies.Show(screen, window, effect, isSaved: !document!.History.HasUnsavedChanges && !document.IsNew);
         screen.EndArea();
     }
 
@@ -291,9 +400,7 @@ internal sealed class EffectPage
         ShowSaving(screen, input);
         screen.EndArea();
         screen.BeginArea("values", AreaSide.Rest);
-        screen.Heading(effect!.File.Name);
-        screen.Note(effect.File.About);
-        controls.Show(screen, document!, Style);
+        controls.Show(screen, input, document!, Style);
         screen.EndArea();
         screen.EndArea();
     }
@@ -309,13 +416,13 @@ internal sealed class EffectPage
         bool isRedo = screen.Button("Redo");
         screen.EndDisabled();
         screen.SameLine();
-        screen.BeginDisabled(!history.HasUnsavedChanges);
+        screen.BeginDisabled(!history.HasUnsavedChanges || document.IsNew);
         bool showsSaved = document.ShowsSaved;
         screen.ToggleButton("See saved (F2)", ref showsSaved);
         screen.Hint("Jumps between the saved version and yours. Nothing is lost.");
         screen.EndDisabled();
 
-        if (input.WasPressed("compare") && history.HasUnsavedChanges)
+        if (input.WasPressed("compare") && history.HasUnsavedChanges && !document.IsNew)
         {
             showsSaved = !document.ShowsSaved;
         }
@@ -327,10 +434,13 @@ internal sealed class EffectPage
             UseUndoKeys(screen, history, isUndo, isRedo);
         }
 
-        screen.Note(historyNote);
-        screen.BeginDisabled(!history.HasUnsavedChanges || document.ShowsSaved);
+        screen.Note(mistakeNote.Length > 0 ? mistakeNote : historyNote);
 
-        if (screen.Button("Save") | (screen.WasShortcutPressed('s') && history.HasUnsavedChanges && !document.ShowsSaved))
+        // A copy that nobody changed yet is worth a file too.
+        bool canSave = (history.HasUnsavedChanges || document.IsNew) && !document.ShowsSaved;
+        screen.BeginDisabled(!canSave);
+
+        if (screen.Button("Save") | (screen.WasShortcutPressed('s') && canSave))
         {
             Save();
         }
@@ -377,7 +487,18 @@ internal sealed class EffectPage
     {
         try
         {
-            string place = library.Save(document!.Name, document.History.Current);
+            bool isNew = document!.IsNew;
+
+            // Somebody else could have written a file with this name since the effect was begun.
+            string place = isNew && library.Find(document.Name) is not null
+                ? throw new ShvlchckException(EffectLibrary.NameNotAllowed, "Another effect has this name now. Save it as a new one.")
+                : library.Save(document.Name, document.History.Current);
+
+            if (isNew)
+            {
+                library.RememberOwn(document.Name);
+            }
+
             document.MarkSaved();
             savingNote = library.CanWrite ? $"Saved in {place}." : "Saved until the editor closes.";
             WasSaved = true;
@@ -396,6 +517,12 @@ internal sealed class EffectPage
 
             // The changes are in the new file now. The old one is as it was saved.
             document.History.Restart(document.SavedText);
+
+            if (document.IsNew)
+            {
+                documents.Remove(document.Name);
+            }
+
             Open(library.Find(name)!);
             newName = "";
             savingNote = $"Saved as a new effect in {name}.";
@@ -418,6 +545,7 @@ internal sealed class EffectPage
         if (screen.Button("Play (F3)") | input.WasPressed("playAgain"))
         {
             Stage.Restart();
+            variations.Restart();
             isPaused = false;
         }
 
@@ -477,6 +605,8 @@ internal sealed class EffectPage
 
         screen.Hint("How often the effect is drawn anew in one second, as if somebody had painted each picture. It changes only this view. A game says the same in an art style of its own.");
         screen.SameLine();
+        ShowPath(screen);
+        screen.SameLine();
         EditorMemory memory = library.Memory;
         bool isCalm = memory.IsCalm;
         bool hasSound = memory.HasSound;
@@ -495,8 +625,29 @@ internal sealed class EffectPage
         }
     }
 
+    private void ShowPath(ToolScreen screen)
+    {
+        int path = (int)Stage.Path;
+        screen.BeginDisabled(!Stage.CanMove);
+        screen.SetNextWidth(PathChoiceWidth);
+
+        if (screen.Choice("Moves", PathNames, ref path))
+        {
+            Stage.Path = (EffectPathKind)path;
+        }
+
+        screen.Hint("Moves the effect as a game does with something that flies. Drag the second point in the view to say how far. It changes only this view.");
+        screen.EndDisabled();
+    }
+
     private void ShowView(ToolScreen screen, InputState input)
     {
+        if (ShowsVariations)
+        {
+            ShowVariations(screen);
+            return;
+        }
+
         ScreenArea area = screen.BeginArea("view", AreaSide.Rest, options: AreaOptions.SeeThrough | AreaOptions.NoPadding);
         ViewArea = area;
         KeepView((int)area.Width, (int)area.Height);
@@ -506,7 +657,7 @@ internal sealed class EffectPage
             screen.PaintSprite(new Sprite(viewSheet) { Position = new Vector3(area.Center, 0f), Size = new Vector2(area.Width, area.Height) });
         }
 
-        lampGrip.Show(screen, input, Stage, area);
+        placeGrip.Show(screen, input, Stage, area);
 
         if (Stage.CanPlay)
         {
@@ -517,6 +668,19 @@ internal sealed class EffectPage
             Color shade = screen.Style.Colors.Shade;
             screen.PaintBox(new ScreenArea(place.X - (distance / 2f), place.Y - (distance / 4f), size.X + distance, size.Y + (distance / 2f)), shade, hasRoundCorners: true);
             screen.PaintText(costNote, place);
+        }
+
+        screen.EndArea();
+    }
+
+    private void ShowVariations(ToolScreen screen)
+    {
+        screen.BeginArea("variations", AreaSide.Rest);
+
+        if (variations.ShowGrid(screen, Stage, Look, document!.History.Current) is string chosen)
+        {
+            document.History.Settle();
+            document.History.Change("A variation", chosen);
         }
 
         screen.EndArea();
@@ -555,10 +719,35 @@ internal sealed class EffectPage
         }
     }
 
+    /// <summary>
+    /// Finds the backdrops on which the effect can be seen. A new part can change them: nobody sees a plain wall bend. The one that is
+    /// chosen stays as long as it fits.
+    /// </summary>
+    /// <returns>Whether another one is chosen now.</returns>
+    private bool FindBackdrops(EffectFile shown)
+    {
+        IReadOnlyList<BackdropKind> found = EffectStage.FindBackdrops(shown);
+
+        if (backdrops.SequenceEqual(found))
+        {
+            return false;
+        }
+
+        BackdropKind? before = backdrops.Length > 0 ? backdrops[backdrop] : null;
+        backdrops = [.. found];
+        backdropNames = [.. backdrops.Select(Describe)];
+        int same = before is BackdropKind kind ? Array.IndexOf(backdrops, kind) : -1;
+        backdrop = Math.Max(0, same);
+        return same < 0;
+    }
+
     private void ShowOnStage(bool isNew)
     {
         shownText = document!.ShownText;
+        shownAlone = document.ShownAlone;
         EffectFile adjusted = EffectDocument.Adjust(shownText, Style);
+        isNew |= FindBackdrops(adjusted);
+        adjusted = shownAlone is null ? adjusted : EffectDocument.ShowOnly(adjusted, shownAlone);
         ArtStyle look = Look;
 
         if (isNew)
@@ -571,9 +760,14 @@ internal sealed class EffectPage
         }
     }
 
-    private void PlaySounds()
+    private void PlaySounds(EffectStage? heard)
     {
-        foreach (ref readonly EffectWish wish in Stage.Wishes)
+        if (heard is null || isPaused || !library.Memory.HasSound)
+        {
+            return;
+        }
+
+        foreach (ref readonly EffectWish wish in heard.Wishes)
         {
             if (wish is { Kind: EffectWishKind.Sound, File: string name })
             {
@@ -588,16 +782,36 @@ internal sealed class EffectPage
         }
     }
 
+    /// <summary>Says at once what would keep the effect from being saved, and not only when somebody wants to save it.</summary>
+    private void FindMistake(ToolScreen screen)
+    {
+        string text = document!.History.Current;
+
+        if (screen.IsChanging || controls.IsDragging || ReferenceEquals(text, checkedText))
+        {
+            return;
+        }
+
+        checkedText = text;
+        mistakeNote = library.FindMistake(document.Name, text) is string mistake ? $"It cannot be saved like this. {mistake}" : "";
+    }
+
     /// <summary>Everything that belongs to one drag or one word counts as one change.</summary>
     private void KeepHistory(ToolScreen screen)
     {
-        if (!screen.IsChanging)
+        if (!screen.IsChanging && !controls.IsDragging)
         {
             document!.History.Settle();
         }
 
+        if (!ReferenceEquals(document!.History.Current, notedText))
+        {
+            notedText = document.History.Current;
+            WasChanged = true;
+        }
+
         (string? Undo, bool IsUnsaved, bool ShowsSaved) state =
-            (document!.History.UndoName, document.History.HasUnsavedChanges, document.ShowsSaved);
+            (document.History.UndoName, document.History.HasUnsavedChanges, document.ShowsSaved);
 
         // The texts are made only when they are new ones.
         if (state == shownHistory && historyNote.Length > 0)
@@ -609,7 +823,7 @@ internal sealed class EffectPage
         historyNote = state switch
         {
             { ShowsSaved: true } => "You see the saved version. F2 brings back yours.",
-            { IsUnsaved: false } => "Everything is saved.",
+            { IsUnsaved: false } => document.IsNew ? "It has no file yet." : "Everything is saved.",
             { Undo: string undo } => $"Last change: {undo}. Not saved yet.",
             _ => "Not saved yet.",
         };

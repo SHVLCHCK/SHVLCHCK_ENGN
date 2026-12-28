@@ -59,6 +59,12 @@ internal static class EffectTimes
         };
     }
 
+    /// <summary>Whether somebody switched a part off.</summary>
+    public static bool IsOff(EffectPart part)
+    {
+        return part.IsOff ?? false;
+    }
+
     /// <summary>Whether another part bursts into this one, which then does not begin by itself.</summary>
     public static bool IsBurstTarget(IReadOnlyList<EffectPart> parts, string id)
     {
@@ -82,7 +88,7 @@ internal static class EffectTimes
     public static float FindLatestEnd(IReadOnlyList<EffectPart> parts)
     {
         float[] begins = FindBegins(parts, GetLength, GetLength, start => start.To, moments => moments.Max());
-        return parts.Select((part, index) => begins[index] + GetLength(part) + GetLengthOfRibbon(parts, part)).Max();
+        return parts.Select((part, index) => begins[index] + (IsOff(part) ? 0f : GetLength(part) + GetLengthOfRibbon(parts, part))).Max();
     }
 
     /// <summary>Counts the most flashes in any one second: the flashes of the picture, and lamps that are bright for a moment.</summary>
@@ -98,7 +104,7 @@ internal static class EffectTimes
 
         for (int index = 0; index < parts.Count; index++)
         {
-            if (float.IsFinite(begins[index]) && !IsBurstTarget(parts, parts[index].Id))
+            if (float.IsFinite(begins[index]) && !IsOff(parts[index]) && !IsBurstTarget(parts, parts[index].Id))
             {
                 moments.AddRange(FindFlashes(parts[index], findCurve).Select(moment => (begins[index] + moment) / (file.Speed ?? 1f)));
             }
@@ -144,7 +150,7 @@ internal static class EffectTimes
 
     private static float GetLengthOfRibbon(IReadOnlyList<EffectPart> parts, EffectPart part)
     {
-        return parts.OfType<RibbonPart>().Where(ribbon => ribbon.Behind == part.Id).Select(ribbon => ribbon.Life).DefaultIfEmpty(0f).Max();
+        return parts.OfType<RibbonPart>().Where(ribbon => ribbon.Behind == part.Id && !IsOff(ribbon)).Select(ribbon => ribbon.Life).DefaultIfEmpty(0f).Max();
     }
 
     /// <summary>Gives when each part begins. The functions decide whether that is the earliest or the latest moment.</summary>

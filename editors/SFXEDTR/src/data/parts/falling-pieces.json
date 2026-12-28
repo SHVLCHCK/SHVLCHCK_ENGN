@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Falling pieces",
+  "about": "Broken pieces are thrown up, fall and lie still.",
+  "theme": "natureAndGround",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "stone": "#8a7c6c", "dark": "#5c5248" },
+  "parts": [
+    {
+      "id": "stones", "kind": "pieces", "form": "stone", "color": "stone", "otherColor": "dark", "count": [12, 16], "life": [1.6, 2.6],
+      "size": ["hold", 0.1, 0.28], "spread": 0.3, "sidewaysSpeed": [0.8, 3], "upwardSpeed": [3, 7], "gravity": 12, "groundBelow": 0.6,
+      "bounce": 0.35, "turnDegrees": [-420, 420]
+    }
+  ]
+}

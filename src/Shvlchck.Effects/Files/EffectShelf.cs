@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using System.Text;
 using Shvlchck.Core.Data;
 
 namespace Shvlchck.Effects;
@@ -62,6 +63,12 @@ internal sealed record EffectShelf(IReadOnlyList<ShelfEffect> Effects, IReadOnly
     {
         IReadOnlyList<DataProblem> problems = EffectChecker.Check(contents, name, new DataFileIndex(fileNames));
         return problems.Count == 0 ? null : problems[0].Message;
+    }
+
+    /// <summary>Whether an effect has no mistakes, without looking for the files that it names.</summary>
+    public static bool IsRight(string text)
+    {
+        return EffectChecker.Check(Encoding.UTF8.GetBytes(text), Folder, otherFiles: null).Count == 0;
     }
 
     /// <summary>Gives a line of text for each mistake, with its file.</summary>

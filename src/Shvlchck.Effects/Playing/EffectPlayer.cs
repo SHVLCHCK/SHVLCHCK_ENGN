@@ -279,6 +279,12 @@ public sealed class EffectPlayer
         foreach (int target in thing.Part.BurstInto!)
         {
             ReadyPart part = slot.Effect!.Parts[target];
+
+            if (part.IsOff)
+            {
+                continue;
+            }
+
             RandomNumbers random = slot.Progress[target].MoreRandom;
             EffectMoment moment = new() { Slot = thing.Slot, Part = target, Place = place, Begin = slot.Seconds + part.Start.Choose(random) };
             PlayingSlot.ChooseNumbers(part, random, out moment.Number, out moment.OtherNumber, out moment.Turned, out moment.TurnSpeed);
@@ -409,6 +415,11 @@ public sealed class EffectPlayer
 
         bool isNew = !progress.HasBegun;
         progress.HasBegun = true;
+
+        if (part.IsOff)
+        {
+            return false;
+        }
 
         if (part.Flying is ReadyFlying flying)
         {

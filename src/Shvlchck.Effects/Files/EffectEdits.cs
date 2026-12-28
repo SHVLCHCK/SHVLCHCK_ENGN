@@ -22,6 +22,11 @@ internal static class EffectEdits
         return Encoding.UTF8.GetString(DataFileChecker.SkipByteOrderMark(contents));
     }
 
+    public static byte[] ToContents(string text)
+    {
+        return Encoding.UTF8.GetBytes(text);
+    }
+
     public static string SetSchema(string text, string way)
     {
         return JsonTextPatch.Set(text, [DataFileShape.SchemaProperty], JsonTextPatch.Quote(way), before: DataFileShape.VersionProperty);
@@ -30,6 +35,35 @@ internal static class EffectEdits
     public static string SetName(string text, string name)
     {
         return JsonTextPatch.Set(text, ["name"], JsonTextPatch.Quote(name));
+    }
+
+    /// <summary>Sets the sentence that says what it is.</summary>
+    public static string SetAbout(string text, string about)
+    {
+        return JsonTextPatch.Set(text, ["about"], JsonTextPatch.Quote(about));
+    }
+
+    /// <summary>Sets where a game puts it. Anywhere in the air is what counts without it, so then it is not written.</summary>
+    public static string SetSpot(string text, EffectSpot spot)
+    {
+        if (spot == EffectSpot.Air)
+        {
+            return JsonTextPatch.Find(text, "spot") is null ? text : JsonTextPatch.Remove(text, "spot");
+        }
+
+        return JsonTextPatch.Set(
+            text, ["spot"], JsonSerializer.Serialize(spot, EffectsJson.Default.EffectSpot), before: JsonTextPatch.Find(text, "height") is null ? "colors" : "height");
+    }
+
+    /// <summary>Sets how high all of it is, or takes that away.</summary>
+    public static string SetHeight(string text, float? height)
+    {
+        if (height is float value)
+        {
+            return JsonTextPatch.Set(text, ["height"], Write(value), before: "colors");
+        }
+
+        return JsonTextPatch.Find(text, "height") is null ? text : JsonTextPatch.Remove(text, "height");
     }
 
     /// <summary>Sets the size, speed or strength of the whole effect. 1 is what counts without it, so then it is not written.</summary>
@@ -65,6 +99,13 @@ internal static class EffectEdits
     public static string SetAmount(string text, IReadOnlyList<string> group, string name, Amount amount)
     {
         return JsonTextPatch.Set(text, [.. group, name], Write(amount));
+    }
+
+    /// <summary>Sets many numbers at once, which is much faster than one after the other.</summary>
+    public static string SetAmounts(string text, IEnumerable<(EffectNumber Number, Amount Amount)> amounts)
+    {
+        return JsonTextPatch.SetAll(text, amounts.ToDictionary(
+            change => $"{string.Join('/', change.Number.Group)}/{change.Number.Name}", change => Write(change.Amount)));
     }
 
     /// <summary>Sets a value that counts only in one art style.</summary>
@@ -112,7 +153,8 @@ internal static class EffectEdits
         return tidied.Length == 0 ? "" : $"{tidied}.json";
     }
 
-    private static string Write(Amount amount)
+    /// <summary>Writes an amount as short as possible.</summary>
+    public static string Write(Amount amount)
     {
         return (amount.Curve, amount.IsRange, amount.From) switch
         {
@@ -124,7 +166,7 @@ internal static class EffectEdits
         };
     }
 
-    private static string Write(float value)
+    public static string Write(float value)
     {
         return Math.Round((double)value, MostDigits).ToString(CultureInfo.InvariantCulture);
     }

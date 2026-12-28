@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Flash",
+  "about": "A star of light, there and gone.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#ffe6a8", "white": "#ffffff" },
+  "parts": [
+    {
+      "id": "flash", "kind": "shape", "form": "star", "rays": 6, "color": "light", "hotColor": "white", "size": ["pop", 3],
+      "opacity": "lateFade", "seconds": 0.16, "turnedDegrees": [0, 360], "shine": 4, "halo": 0.7
+    }
+  ]
+}

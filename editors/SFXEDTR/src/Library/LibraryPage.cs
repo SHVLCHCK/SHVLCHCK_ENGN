@@ -36,6 +36,10 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
     private string countText = "";
     private string problemText = "";
     private bool isFound;
+    private readonly NewEffectForm form = new(library);
+    private bool isMaking;
+    private IReadOnlyList<ShelfEffect> unsaved = [];
+    private string[] unsavedNames = [];
 
     public LibraryFilter Filter { get; private set; } = new();
 
@@ -50,8 +54,10 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
     }
 
     /// <summary>Describes the page.</summary>
-    /// <returns>The effect that was opened in this step, or null.</returns>
-    public ShelfEffect? Show(ToolScreen screen)
+    /// <param name="screen">The screen.</param>
+    /// <param name="page">The page for one effect, which knows what is not saved.</param>
+    /// <returns>Whether an effect was opened in this step.</returns>
+    public bool Show(ToolScreen screen, EffectPage page)
     {
         if (!isFound)
         {
@@ -59,7 +65,37 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
             FindCards();
         }
 
-        ShowFilters(screen);
+        ShelfEffect? opened = ShowFilters(screen, page.Unsaved);
+
+        if (isMaking)
+        {
+            Hovered = null;
+            screen.BeginArea("new effect", AreaSide.Rest);
+            NewEffect? made = form.Show(screen, page.IsBegun, out bool wasCancelled);
+            screen.EndArea();
+            isMaking = made is null && !wasCancelled;
+
+            if (made is not null)
+            {
+                page.OpenNew(made);
+                return true;
+            }
+        }
+        else
+        {
+            opened = ShowFoundCards(screen) ?? opened;
+        }
+
+        if (opened is not null)
+        {
+            page.Open(opened);
+        }
+
+        return opened is not null;
+    }
+
+    private ShelfEffect? ShowFoundCards(ToolScreen screen)
+    {
         screen.BeginArea("cards", AreaSide.Rest);
 
         if (screen.SearchField("search", ref words, "Search, such as boom or night"))
@@ -88,9 +124,39 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
         }
     }
 
-    private void ShowFilters(ToolScreen screen)
+    /// <summary>Lists what is not saved, because an effect without a file has no card yet.</summary>
+    private ShelfEffect? ShowUnsaved(ToolScreen screen, IReadOnlyList<ShelfEffect> found)
+    {
+        if (!ReferenceEquals(found, unsaved))
+        {
+            unsaved = found;
+            unsavedNames = [.. found.Select(effect => $"{effect.File.Name}##{effect.Name}")];
+        }
+
+        if (unsaved.Count == 0)
+        {
+            return null;
+        }
+
+        ShelfEffect? opened = null;
+        screen.Heading("Not saved yet");
+
+        for (int index = 0; index < unsaved.Count; index++)
+        {
+            opened = screen.Button(unsavedNames[index]) ? unsaved[index] : opened;
+        }
+
+        return opened;
+    }
+
+    /// <summary>Describes the left side.</summary>
+    /// <returns>An effect that somebody wants to go on with, or null.</returns>
+    private ShelfEffect? ShowFilters(ToolScreen screen, IReadOnlyList<ShelfEffect> unsaved)
     {
         screen.BeginArea("library", AreaSide.Left, file.LibraryWidth, file.LeastAreaWidth);
+        screen.ToggleButton("New effect", ref isMaking);
+        screen.Hint("Begins an effect of your own, with nothing, with a part that is ready, or with a copy.");
+        ShelfEffect? opened = ShowUnsaved(screen, unsaved);
         screen.Heading("Themes");
         bool isChanged = screen.List("themes", themeNames, ref theme, (themeNames.Length * ThemeLineHeight) + CardPadding);
         screen.Heading("Show only");
@@ -115,7 +181,10 @@ internal sealed class LibraryPage(EffectLibrary library, CardPictures pictures, 
         if (isChanged)
         {
             FindCards();
+            isMaking = false;
         }
+
+        return opened;
     }
 
     private ShelfEffect? ShowCards(ToolScreen screen)

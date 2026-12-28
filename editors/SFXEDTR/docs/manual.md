@@ -4,7 +4,7 @@
 
 </div>
 
-SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game.
+SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
 The library has 49 effects so far: fire, smoke, explosions and fireworks, hits that shake the view, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves. Hits with weapons, magic, water, weather and more come with the next steps.
 
@@ -14,6 +14,8 @@ The library has 49 effects so far: fire, smoke, explosions and fireworks, hits t
 2. Start `SFXEDTR.exe`. Nothing has to be installed.
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
+
+The download is version 26.12.8.4. It can change effects, but not yet [make new ones](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these.
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -45,21 +47,80 @@ The page **Effect** shows it large in the middle, with its controls on the right
 | Size, Speed, Strength | Change the whole effect. 1 is as it was made |
 | Colors | Each color has a name. A change is seen everywhere that color is used |
 | This effect | Up to four controls that fit this effect, such as Dust or Flicker |
-| Every number | A second page beside **Simple**, with all values of each part. Rest on one to read what it does |
+| Set up this page | Makes and changes the controls and the names of the colors. See [below](#make-your-own-simple-controls) |
+
+Beside **Simple** are two more pages: **[Parts](#build-with-parts)** has everything the effect is made of, and **[Variations](#nine-variations)** shows nine others like it. You can switch at any time. Nothing gets lost.
 
 Below the effect you can play it again, pause it, let it repeat and see it in slow motion. A number for chance decides how the pieces fly, and the same number always looks the same. **New chance** takes another one, as a game does each time.
 
 There you also choose how you see it. This changes nothing in the file:
 
-- **Style** shows the effect as a realistic, a cartoon or a pixel art game draws it. When you see another style than the one it was made for, what you change under **Every number** counts only in that style.
+- **Style** shows the effect as a realistic, a cartoon or a pixel art game draws it. When you see another style than the one it was made for, the numbers that you change under **Parts** count only in that style.
 - **Redraw** shows it with more or fewer pictures in one second. Pixel art has 12 and cartoons 15, as if somebody had drawn each one. **Smooth** moves in every picture. A game can choose its own number, as [the guide](../../../docs/man/AI-Guide.md#how-often-an-effect-moves) shows.
 - **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth: a floor, a dark workshop, a meadow with a low sun, a toy world, a figure seen from near by, a street at night, a small stage with three colored lights, and a clearing in the woods at night. A chimney has its house below it, and a torch its post. Each effect offers only those on which one can see it, so hot air has no plain wall. In the street and on the stage, the lamps of an effect light everything around them.
+- **Moves** lets the effect go there and back, in an arc or around, as a thing that flies. A blue handle in the view sets the second point.
 - **Calm** shows what players see who turned on calm effects: less shaking and flashing, and no flicker.
 - **Sound** turns the sounds of the effects on or off.
 
 The line at the bottom of the picture says how many particles there are at most, and how much of the view they paint. An effect that paints the view many times over can make a game slow.
 
 **See saved** jumps between the saved version and yours. **Undo** takes back every change, one after the other, also after saving.
+
+## Make a new effect
+
+The shortest way to a simple effect:
+
+1. In the library, press **New effect** and give it a name.
+2. Leave **Begin with** at **A part that is ready**, choose a kind and a part, such as **Smoke and fire** and **Ball of fire**, and press **Make it**. It plays at once.
+3. Press **Add a part** on the left and add **Sparks**. Do it again for a sound or light.
+4. Choose a part in the list and change its numbers on the right. Dragging the name of a number is the fastest way.
+5. Press **Save**.
+
+An effect can also begin with nothing, or with a copy of any effect of the library. Nothing is written into a file until you save it. Until then, the effect is in the library under **Not saved yet**. An effect without parts cannot be saved.
+
+## Build with parts
+
+The page **Parts** shows what an effect is made of. The list on the left has all parts in the order in which they start, with the second at which each one begins. The numbers on the right belong to the chosen part.
+
+<img src="../img/Parts.png" alt="The parts of a big blast, and the numbers of its fireball" width="720">
+
+| Button | What it does |
+|---|---|
+| Copy part, Delete | Doubles or removes the chosen part. A deleted part also leaves the simple controls, and what followed it stays where it was in time |
+| Up, Down | Change the order of parts that start at the same moment. The later one is drawn on top |
+| Off | Leaves the part out, also in a game, until you turn it on again |
+| Show alone | Shows only this part, with what it needs. This is not saved |
+| Add a part | Offers parts that look good already, in nine kinds, and every part of the other effects |
+
+- **The numbers that matter most come first.** **Show everything** has the rest. Rest the mouse on a name to read what it does.
+- **Drag a name to the side** to change its number, or type into the field.
+- **Click a name** to open it. A number can be always the same, or by chance between two. It can also change over time, with a curve to choose from. The small picture beside the name shows this.
+- **Begins** lets a part start with the effect, or after another part begins or ends. When you make the flash longer, the smoke then waits for it.
+- **Colors have names.** Everything with the same name changes together. **A new color** gives a part its own.
+
+## Make your own simple controls
+
+Press **Set up this page** on the page **Simple**. An effect has up to four controls of its own.
+
+1. Under **New control for**, choose a number. Then give the control a name and a sentence.
+2. Under **Also changes**, choose more numbers that it changes.
+3. Set how far it goes. 1 is always the effect as its parts say, and 2 is twice as much.
+
+You can do the same from the other side: open a number under **Parts** and choose its control. The names of the colors, what the effect is, how high it is and where a game puts it are on the same page.
+
+## Nine variations
+
+The page **Variations** changes some numbers by chance and shows nine results at once.
+
+<img src="../img/Variations.png" alt="Nine variations of a big blast" width="720">
+
+- **Click one** to go on with it. The next nine come from there. **Undo** brings back what you had.
+- **Nine others** makes new ones, and **The nine before** goes back.
+- **How much** decides whether they are nearly the same or very different.
+- **Numbers, Times and Colors** can each be left alone.
+- **Leave as it is** keeps a whole part or a color. To keep a single number, open it under **Parts**.
+
+Names and what a control does never change.
 
 ## Fire, smoke and blasts
 
@@ -76,15 +137,16 @@ The line at the bottom of the picture says how many particles there are at most,
 - **Nothing flashes more than three times in one second,** also in the finale. **Calm** makes the flashes softer.
 - **When too much happens at once,** a game leaves out smoke and lamps first, so that every hit is still seen.
 
-## Move a lamp
+## Move an effect or a lamp
 
-The effects of **Lamps in 3D** shine on what is around them. Rest the mouse on the view, and two handles appear:
+Rest the mouse on the view, and handles appear:
 
-- **Drag the lamp** to move it over the ground.
-- **Drag the small handle above it** to raise or lower it.
-- **A double click** on the lamp puts it back.
+- **Drag the white one** to move the effect or its lamp over the ground.
+- **Drag the small handle above it** to raise or lower it, when the world has depth.
+- **Drag the blue one** to move the second point. It is there when **Moves** below the view is not **Stands still**.
+- **A double click** puts a handle back.
 
-Without a mouse, go to the lamp with the Tab key. The arrow keys move it, Page Up and Page Down raise and lower it, and Home puts it back. The place is only for trying and is not saved: in a game, the code decides where an effect starts.
+Without a mouse, go to the handles with the Tab key. The arrow keys move one, Page Up and Page Down raise and lower it, Home puts it back, and Enter goes to the other one. The place is only for trying and is not saved: in a game, the code decides where an effect starts.
 
 | Effect | What to try |
 |---|---|
@@ -115,6 +177,7 @@ The first six need a game with depth. Hot air and shock waves work in flat games
 - **Save** keeps your changes. The downloaded program writes them into `%APPDATA%\Shovelchick\sfxedtr\effects`, and you see your version from then on. To get the first one back, delete your file there. Started from the repository, it writes into the library itself, in `editors/SFXEDTR/src/data/effects`, and Git keeps the older versions.
 - **Save as a new one** asks for a name and leaves the first one as it was.
 - Nothing is saved by itself. When you close the window with changes, the editor asks first.
+- **When the program stops unexpectedly,** for example because the power goes out, it offers your unsaved changes at the next start. It keeps a copy of them two seconds after each change.
 
 ## Copy it into a game
 

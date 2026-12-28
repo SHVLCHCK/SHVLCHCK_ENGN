@@ -76,14 +76,16 @@ internal static class EffectText
 
     private static (JsonObject? Part, DataShape? Shape) FindPart(JsonObject file, string id)
     {
-        if (file[PartsName] is not JsonArray parts
-            || parts.FirstOrDefault(part => part?[IdName]?.GetValue<string>() == id) is not JsonObject found
-            || FindShape(EffectFile.Format.Shape.Contents, PartsName) is not ListShape { Item: KindsShape kinds })
-        {
-            return (null, null);
-        }
+        return file[PartsName] is JsonArray parts && parts.FirstOrDefault(part => part?[IdName]?.GetValue<string>() == id) is JsonObject found
+            ? (found, FindPartShape(found[EffectPart.KindName]!.GetValue<string>()))
+            : (null, null);
+    }
 
-        return (found, kinds.Kinds[found[EffectPart.KindName]!.GetValue<string>()]);
+    /// <summary>Gives everything that a kind of part can have.</summary>
+    public static GroupShape FindPartShape(string kind)
+    {
+        ListShape list = (ListShape)FindShape(EffectFile.Format.Shape.Contents, PartsName)!;
+        return ((KindsShape)list.Item).Kinds[kind];
     }
 
     private static DataShape? FindShape(GroupShape group, string name)

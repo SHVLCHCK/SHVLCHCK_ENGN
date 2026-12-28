@@ -66,6 +66,68 @@ internal static class JsonTextPatch
         return text.Remove(place.NameStart, end - place.NameStart);
     }
 
+    /// <summary>Adds something at the end of a list.</summary>
+    /// <param name="text">The whole file.</param>
+    /// <param name="list">Where the list is.</param>
+    /// <param name="value">What to add, written as JSON.</param>
+    /// <param name="emptyGap">What goes in front of the first thing of an empty list, such as a line break with its indent.</param>
+    /// <returns>The new text.</returns>
+    /// <exception cref="ArgumentException">The list is not there.</exception>
+    public static string AddToList(string text, ReadOnlySpan<string> list, string value, string emptyGap = "")
+    {
+        ValuePlace place = Locate(text, list)
+            ?? throw new ArgumentException($"There is no list '{string.Join('.', list.ToArray())}'.", nameof(list));
+        bool isEmpty = text[SkipSpace(text, place.Start + 1)] == ']';
+
+        // The file keeps its own kind of line breaks.
+        if (text.Contains("\r\n", StringComparison.Ordinal))
+        {
+            value = value.Replace("\n", "\r\n", StringComparison.Ordinal);
+            emptyGap = emptyGap.Replace("\n", "\r\n", StringComparison.Ordinal);
+        }
+
+        // The bracket behind the only thing stands one step to the left of it.
+        return isEmpty
+            ? $"{text[..(place.Start + 1)]}{emptyGap}{value}{RemoveOneIndent(emptyGap)}{text[(place.End - 1)..]}"
+            : AddLast(text, place, value);
+    }
+
+    /// <summary>Lets two values change places, such as two things of a list. Everything around them stays.</summary>
+    public static string Swap(string text, ReadOnlySpan<string> path, ReadOnlySpan<string> otherPath)
+    {
+        if (Locate(text, path) is not ValuePlace place || Locate(text, otherPath) is not ValuePlace other || place == other)
+        {
+            return text;
+        }
+
+        (ValuePlace first, ValuePlace second) = place.Start < other.Start ? (place, other) : (other, place);
+        string between = text[first.End..second.Start];
+        return $"{text[..first.Start]}{text[second.Start..second.End]}{between}{text[first.Start..first.End]}{text[second.End..]}";
+    }
+
+    /// <summary>Gives a value another name. Nothing happens when it is not there.</summary>
+    public static string Rename(string text, ReadOnlySpan<string> path, string newName)
+    {
+        return Locate(text, path) is ValuePlace place
+            ? string.Concat(text.AsSpan(0, place.NameStart), Quote(newName), text.AsSpan(FindNameEnd(text, place.NameStart)))
+            : text;
+    }
+
+    /// <summary>Replaces many values at once, which is much faster than one after the other.</summary>
+    /// <param name="text">The whole file.</param>
+    /// <param name="values">The new values, written as JSON, with the steps of their paths joined by <c>/</c>. All of them must be there.</param>
+    public static string SetAll(string text, IReadOnlyDictionary<string, string> values)
+    {
+        byte[] json = Encoding.UTF8.GetBytes(text);
+        Utf8JsonReader reader = new(json);
+        StringBuilder result = new(text.Length);
+        int copied = 0;
+        reader.Read();
+        CopyWithValues(ref reader, "", json, values, result, ref copied);
+        result.Append(Encoding.UTF8.GetString(json, copied, json.Length - copied));
+        return result.ToString();
+    }
+
     /// <summary>Writes a text the way JSON needs it, with its quotes.</summary>
     public static string Quote(string text)
     {
@@ -93,6 +155,58 @@ internal static class JsonTextPatch
         string gap = text[(group.Start + 1)..first];
         int lastEnd = FindGapStart(text, closing);
         return text.Insert(lastEnd, $",{(gap.Length == 0 ? " " : gap)}{added}");
+    }
+
+    private static void CopyWithValues(
+        ref Utf8JsonReader reader, string path, byte[] json, IReadOnlyDictionary<string, string> values, StringBuilder result, ref int copied)
+    {
+        if (values.TryGetValue(path, out string? value))
+        {
+            int start = (int)reader.TokenStartIndex;
+            reader.Skip();
+            result.Append(Encoding.UTF8.GetString(json, copied, start - copied)).Append(value);
+            copied = (int)reader.BytesConsumed;
+        }
+        else if (reader.TokenType == JsonTokenType.StartObject)
+        {
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                string name = reader.GetString()!;
+                reader.Read();
+                CopyWithValues(ref reader, Join(path, name), json, values, result, ref copied);
+            }
+        }
+        else if (reader.TokenType == JsonTokenType.StartArray)
+        {
+            for (int index = 0; reader.Read() && reader.TokenType != JsonTokenType.EndArray; index++)
+            {
+                CopyWithValues(ref reader, Join(path, $"[{index}]"), json, values, result, ref copied);
+            }
+        }
+    }
+
+    private static string Join(string path, string step)
+    {
+        return path.Length == 0 ? step : $"{path}/{step}";
+    }
+
+    private static string RemoveOneIndent(string gap)
+    {
+        const string Indent = "  ";
+        return gap.EndsWith(Indent, StringComparison.Ordinal) ? gap[..^Indent.Length] : gap;
+    }
+
+    /// <summary>Gives where a name in quotes ends. A quote with a backslash belongs to the name.</summary>
+    private static int FindNameEnd(string text, int start)
+    {
+        int end = start + 1;
+
+        while (text[end] != '"')
+        {
+            end += text[end] == '\\' ? 2 : 1;
+        }
+
+        return end + 1;
     }
 
     private static int SkipSpace(string text, int start)

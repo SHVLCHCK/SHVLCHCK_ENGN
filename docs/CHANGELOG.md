@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.5.
+This covers versions 26.12.0.1 to 26.12.8.6.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.6 | SFXEDTR can build an effect from nothing. There are 34 parts that look good already, such as sparks, fire, falling pieces and a rocket, and each can be changed, copied, switched off, shown alone and made to wait for another. You can make your own simple controls, see nine variations of an effect at once, and let it fly along a path. Undo covers all of it, and what was not saved comes back after the program stopped unexpectedly. In the file of an effect, a part can now be switched off |
 | 26.12.8.5 | A shelf of cartridges: double-click `SHVLCHCK.cmd`, or `SHVLCHCK.command` on a Mac, to start SFXEDTR or to make a new game, without typing a command. The page about making a game with an AI agent is written for people who have never used one, and the shelf fills in its prompt, with a box for as many details of the game as you like. Editors have a new field for text of several lines |
 | 26.12.8.4 | Fire, smoke, explosions and fireworks, in 2D and 3D and in all three art styles. SFXEDTR has 18 new effects, from a candle to a burning house and from a small pop to the finale of a firework, and is now a program to download. Effects can have soft clouds that glow from within, bands behind what moves, solid pieces that fly and bounce, and painted glows, rings and stars. Things can burst into others, circle, and follow the wind of a game. When too much happens at once, smoke is left out first, so that every hit is seen. A game that uses none of this looks as before |
 | 26.12.8.3 | Games with depth can have lamps: a street lamp with a cone of light, a torch that flickers, or colored lights on a stage. Up to 32 of them light shapes, people and dust around them, together with the sun and its shadows. SFXEDTR has 3 new effects for it, a street at night and a small stage, and a lamp can be moved with the mouse. In pixel art, its shock wave bends people less. A game without such lamps looks as before |

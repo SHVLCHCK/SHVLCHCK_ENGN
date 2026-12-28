@@ -19,6 +19,9 @@ internal enum EditorPage
 /// <summary>An editor for special effects: a library with cards, a page for changing one effect, and one for trying out every control.</summary>
 internal sealed class EffectsEditor : Game
 {
+    /// <summary>How long after the last change a copy of everything that is not saved is written.</summary>
+    private const int SecondsUntilCopy = 2;
+
     private static readonly string[] PageNames = ["Library", "Effect", "Try the controls"];
 
     private readonly GameData data;
@@ -31,6 +34,7 @@ internal sealed class EffectsEditor : Game
     private Loaded? loaded;
     private int page;
     private int zoom;
+    private readonly SafetyCopy safety;
     private bool isAskingToClose;
     private string closingText = "";
 
@@ -43,6 +47,7 @@ internal sealed class EffectsEditor : Game
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         Library = new EffectLibrary(start);
         controlsPage = new ControlsPage();
+        safety = new SafetyCopy(start.PlayerFiles, SecondsUntilCopy * stepsPerSecond);
         zoomNames = [.. file.Zooms.Select(percent => $"{percent} %")];
         zoom = Math.Max(0, file.Zooms.ToList().IndexOf(100));
     }
@@ -77,7 +82,7 @@ internal sealed class EffectsEditor : Game
             backdrops,
             pictures,
             new LibraryPage(Library, pictures, file),
-            new EffectPage(Library, file, new EffectStage(backdrops, graphics), devices));
+            new EffectPage(Library, file, backdrops, devices));
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -94,8 +99,10 @@ internal sealed class EffectsEditor : Game
         screen.Begin(time, input);
         ShowTopBar(parts.Window, screen);
         ShowPage(parts, input);
+        AskAboutTheLastTime(parts);
         AskBeforeClosing(parts, input);
         screen.End();
+        KeepSafe(parts);
         StepEffects(parts);
 
         parts.Window.Typing = screen.Typing;
@@ -149,9 +156,9 @@ internal sealed class EffectsEditor : Game
         switch (Page)
         {
             case EditorPage.Library:
-                if (parts.LibraryPage.Show(parts.Screen) is ShelfEffect opened)
+                if (parts.LibraryPage.Show(parts.Screen, parts.EffectPage))
                 {
-                    Open(opened);
+                    page = (int)EditorPage.Effect;
                 }
 
                 break;
@@ -236,8 +243,57 @@ internal sealed class EffectsEditor : Game
 
         if (answer == 0)
         {
+            safety.Clear();
             parts.Window.Close();
         }
+    }
+
+    /// <summary>Offers what was not saved when the program stopped unexpectedly.</summary>
+    private void AskAboutTheLastTime(Loaded parts)
+    {
+        if (safety.Found.Count == 0 || isAskingToClose)
+        {
+            return;
+        }
+
+        int? answer = parts.Screen.Question(
+            "last time",
+            "Go on where you stopped?",
+            "The program stopped before everything was saved. A copy of your changes is still there. When you throw it away, it is gone.",
+            ["Bring it back", "Throw it away", "Ask me the next time"]);
+
+        if (answer is null)
+        {
+            return;
+        }
+
+        switch (answer)
+        {
+            case 0:
+                parts.EffectPage.BringBack(safety.TakeFound());
+                page = parts.EffectPage.Document is null ? page : (int)EditorPage.Effect;
+                break;
+
+            case 1:
+                safety.TakeFound();
+                safety.Clear();
+                break;
+
+            default:
+                safety.Leave();
+                break;
+        }
+    }
+
+    private void KeepSafe(Loaded parts)
+    {
+        if (parts.EffectPage.WasChanged)
+        {
+            parts.EffectPage.WasChanged = false;
+            safety.NoteChange();
+        }
+
+        safety.Step(parts.EffectPage.HasUnsavedChanges, parts.EffectPage.CopyUnsaved);
     }
 
     private Loaded GetLoaded()

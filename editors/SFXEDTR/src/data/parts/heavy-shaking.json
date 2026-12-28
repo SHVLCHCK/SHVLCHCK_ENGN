@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Heavy shaking",
+  "about": "The view shakes hard and for longer.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "shaking", "kind": "feel", "shake": 0.45, "seconds": 0.9 }
+  ]
+}

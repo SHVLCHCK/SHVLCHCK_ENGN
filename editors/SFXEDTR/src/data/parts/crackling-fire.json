@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Crackling fire",
+  "about": "A fire crackles, on and on.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    {
+      "id": "cracklingFire", "kind": "sound", "file": "sounds/fire-crackle.wav", "repeatAfter": [2.1, 2.5], "volume": 0.8,
+      "pitch": [0.95, 1.05]
+    }
+  ]
+}

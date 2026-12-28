@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Fire",
+  "about": "Flames burn, on and on.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "smoke": "#6a5a50", "flame": "#ff5a14", "hot": "#ffc860" },
+  "parts": [
+    {
+      "id": "flames", "kind": "puffs", "color": "smoke", "glowColor": "flame", "hotColor": "hot", "heat": ["hold", 0.8], "perSecond": 24,
+      "life": [0.45, 0.9], "size": ["shrink", 0.55, 0.9], "spread": 0.25, "rising": [1.6, 2.7], "bendDegrees": [-60, 60], "followsWind": 0.3,
+      "movesAlong": true, "shine": 1.6, "halo": 0.3, "ragged": 0.8, "heightForWidth": 1.5
+    }
+  ]
+}

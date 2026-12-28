@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Magic",
+  "about": "A bright chord.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "magic", "kind": "sound", "file": "sounds/magic-burst.wav", "volume": 0.8, "pitch": [0.95, 1.05] }
+  ]
+}

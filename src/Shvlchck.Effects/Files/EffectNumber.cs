@@ -14,11 +14,24 @@ namespace Shvlchck.Effects;
 /// <param name="Name">The name of the value in the file.</param>
 /// <param name="About">What it does.</param>
 /// <param name="Amount">What it is now. A plain number has no range and no curve.</param>
-/// <param name="Least">The smallest number that is allowed.</param>
-/// <param name="Most">The largest number that is allowed.</param>
+/// <param name="Shape">What it can be.</param>
 internal sealed record EffectNumber(
-    IReadOnlyList<string> Group, string Id, string Name, string About, Amount Amount, float Least, float Most)
+    IReadOnlyList<string> Group, string Id, string Name, string About, Amount Amount, DataShape Shape)
 {
+    /// <summary>Gets the smallest number that is allowed.</summary>
+    public float Least => (float)Limits.SmallestAllowed;
+
+    /// <summary>Gets the largest number that is allowed.</summary>
+    public float Most => (float)Limits.LargestAllowed;
+
+    public bool IsWhole => Limits.IsWhole;
+
+    /// <summary>Gets whether chance can choose it between two numbers.</summary>
+    public bool CanBeRange => Shape is AmountShape;
+
+    /// <summary>Gets whether it can change over time.</summary>
+    public bool CanUseCurve => Shape is AmountShape { CanUseCurve: true };
+
     public string Place => $"{Id}.{Name}";
 
     /// <summary>Lists every number that a file has in its parts or its other family, in the order of the file.</summary>
@@ -33,7 +46,7 @@ internal sealed record EffectNumber(
         {
             foreach ((string name, JsonNode? value) in values)
             {
-                if (EffectText.FindPlace(file, $"{id}.{name}") is { Limits: NumberShape limits } place && value is not null)
+                if (EffectText.FindPlace(file, $"{id}.{name}") is { Limits: not null } place && value is not null)
                 {
                     numbers.Add(new EffectNumber(
                         group,
@@ -41,14 +54,15 @@ internal sealed record EffectNumber(
                         name,
                         place.About,
                         value.Deserialize(EffectsJson.Default.Amount),
-                        (float)limits.SmallestAllowed,
-                        (float)limits.LargestAllowed));
+                        place.Property.Shape));
                 }
             }
         }
 
         return numbers;
     }
+
+    private NumberShape Limits => Shape as NumberShape ?? ((AmountShape)Shape).Number;
 
     private static IEnumerable<(IReadOnlyList<string> Group, string Id, JsonObject Values)> FindGroups(JsonObject file)
     {

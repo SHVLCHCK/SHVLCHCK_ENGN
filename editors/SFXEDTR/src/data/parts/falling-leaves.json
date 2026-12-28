@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Falling leaves",
+  "about": "Leaves float down and turn, on and on.",
+  "theme": "natureAndGround",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "red": "#c8502a", "yellow": "#e2a83c" },
+  "parts": [
+    {
+      "id": "leaves", "kind": "particles", "picture": "leaf", "color": "red", "otherColor": "yellow", "perSecond": 4, "life": [3, 5],
+      "size": [0.24, 0.4], "opacity": "comeAndGo", "spread": 3, "spreadUp": [1.5, 2.6], "sidewaysSpeed": [0.1, 0.5], "rising": [-1.1, -0.7],
+      "wind": [0.1, 0.5], "bendDegrees": [-70, 70], "turnDegrees": [-150, 150]
+    }
+  ]
+}

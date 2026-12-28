@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Flash of light",
+  "about": "A bright moment lights up everything around.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "light": "#ffc070" },
+  "parts": [
+    { "id": "light", "kind": "lamp", "color": "light", "strength": ["flare", 5], "reach": 8, "seconds": 0.7 }
+  ]
+}

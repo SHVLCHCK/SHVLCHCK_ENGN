@@ -11,6 +11,7 @@ internal sealed class ReadyPart
     public ReadyPart(EffectPart part, IReadOnlyList<EffectPart> parts, EffectFile file)
     {
         Part = part;
+        IsOff = EffectTimes.IsOff(part);
         Importance = part.Importance ?? part.UsualImportance;
         Start = Prepare(part.Start, 0f, file);
         Awaited = FindIndex(parts, part.StartWith ?? part.StartAfter);
@@ -33,10 +34,13 @@ internal sealed class ReadyPart
 
     public EffectPart Part { get; }
 
+    /// <summary>Whether nothing of it is seen, heard or felt. Its time goes on, because others can wait for it.</summary>
+    public bool IsOff { get; }
+
     public PartImportance Importance { get; }
 
     /// <summary>The same, and low for what nobody sees.</summary>
-    public PartImportance ImportanceToTheEye => Part is FeelPart or SoundPart ? PartImportance.Low : Importance;
+    public PartImportance ImportanceToTheEye => IsOff || Part is FeelPart or SoundPart ? PartImportance.Low : Importance;
 
     public ReadyAmount Start { get; }
 
@@ -177,7 +181,7 @@ internal sealed class ReadyFlying(FlyingPart part, IReadOnlyList<EffectPart> par
 
     /// <summary>The band behind each thing, or null.</summary>
     public ReadyRibbon? Ribbon { get; } =
-        parts.OfType<RibbonPart>().FirstOrDefault(ribbon => ribbon.Behind == part.Id) is RibbonPart ribbon ? new ReadyRibbon(ribbon, file) : null;
+        parts.OfType<RibbonPart>().FirstOrDefault(ribbon => ribbon.Behind == part.Id && !EffectTimes.IsOff(ribbon)) is RibbonPart ribbon ? new ReadyRibbon(ribbon, file) : null;
 
     public bool MovesAlong { get; } = part.MovesAlong ?? false;
 

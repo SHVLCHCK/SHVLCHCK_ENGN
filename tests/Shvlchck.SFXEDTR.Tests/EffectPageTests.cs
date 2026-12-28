@@ -166,14 +166,14 @@ public sealed class EffectPageTests : IDisposable
     {
         OpenStreetLamp();
         Vector2 before = FindLamp();
-        Vector2 ground = Page.Stage.FindLampInView(View, isOnGround: true)!.Value;
+        Vector2 ground = Page.Stage.FindInView(StagePoint.Place, View, isOnGround: true)!.Value;
         Vector2 handle = before - new Vector2(0f, 46f);
 
         Drag(handle, handle + new Vector2(0f, 60f));
 
         Assert.Equal(before.X, FindLamp().X, 1f);
         Assert.Equal(before.Y + 60f, FindLamp().Y, 8f);
-        Assert.Equal(ground, Page.Stage.FindLampInView(View, isOnGround: true));
+        Assert.Equal(ground, Page.Stage.FindInView(StagePoint.Place, View, isOnGround: true));
     }
 
     [Fact]
@@ -218,12 +218,13 @@ public sealed class EffectPageTests : IDisposable
     }
 
     [Fact]
-    public void AnEffectWithoutALampHasNoHandles()
+    public void AMoodIsEverywhereAndHasNoHandles()
     {
-        Open("effects/fire-and-blasts/shock-wave.json");
+        Open("effects/light-and-moods/blue-night.json");
 
-        Assert.False(Page.Stage.CanMoveLamp);
+        Assert.False(Page.Stage.CanMove);
         Assert.False(editor.Game.Screen.GiveKeyboardTo("lamp"));
+        Assert.False(editor.Game.Screen.GiveKeyboardTo("place"));
     }
 
     [Fact]
@@ -472,7 +473,10 @@ public sealed class EffectPageTests : IDisposable
         string before = Document.History.Current;
         GiveKeyboardTo("control pages");
         editor.Play("press key right\nwait 1 step");
-        GiveKeyboardTo("Reach");
+        string lamp = EffectDocument.Read(before).Parts!.First(part => part is LampPart).Id;
+        Document.ChosenPart = lamp;
+        editor.Play("wait 1 step");
+        GiveKeyboardTo("##reach from");
         editor.Play("press key a with control\ntype \"2\"\npress key enter\nwait 1 step");
 
         Assert.NotEqual(before, Document.History.Current);
@@ -537,7 +541,7 @@ public sealed class EffectPageTests : IDisposable
     /// <summary>Gives where the lamp is in the view, in pixels.</summary>
     private Vector2 FindLamp()
     {
-        return Page.Stage.FindLampInView(View)!.Value;
+        return Page.Stage.FindInView(StagePoint.Place, View)!.Value;
     }
 
     /// <summary>Drags from one place in the view to another one.</summary>

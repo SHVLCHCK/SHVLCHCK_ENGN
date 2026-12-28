@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ring of air",
+  "about": "The picture bends in a ring that runs outward.",
+  "theme": "fireAndBlasts",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "parts": [
+    { "id": "wave", "kind": "bend", "form": "ring", "strength": ["pulse", 0.3], "size": ["swell", 6], "seconds": 0.6, "ringWidth": 0.4 }
+  ]
+}

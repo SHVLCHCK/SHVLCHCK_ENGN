@@ -1,0 +1,87 @@
+// 261228_code
+// 261228_documentation
+using System.Collections.Concurrent;
+using System.Text.RegularExpressions;
+
+namespace Shvlchck.Editors.SFXEDTR;
+
+/// <summary>What people read instead of the names of a file.</summary>
+internal static partial class ValueNames
+{
+    /// <summary>Names that are too long beside a number, or that only somebody understands who knows the file.</summary>
+    private static readonly Dictionary<string, string> Short = new(StringComparer.Ordinal)
+    {
+        ["count"] = "How many",
+        ["life"] = "Time of each",
+        ["seconds"] = "Goes on for",
+        ["start"] = "Wait",
+        ["outwardSpeed"] = "Fly apart",
+        ["sidewaysSpeed"] = "Sideways",
+        ["upwardSpeed"] = "Upward",
+        ["forwardSpeed"] = "Forward",
+        ["slowing"] = "Slow down",
+        ["bendDegrees"] = "Winding way",
+        ["circleDegrees"] = "Circling",
+        ["turnDegrees"] = "Turning",
+        ["turnedDegrees"] = "Turned at first",
+        ["changesPerSecond"] = "Flicker speed",
+        ["heightForWidth"] = "Height",
+        ["coneDegrees"] = "Cone",
+        ["coneSoftness"] = "Cone edge",
+        ["raisedDegrees"] = "Raised",
+        ["aimDegrees"] = "Aim",
+        ["heat"] = "Fire",
+        ["wear"] = "Worn off",
+        ["ragged"] = "Ragged edge",
+        ["softness"] = "Soft in 3D",
+        ["isLit"] = "Takes light",
+        ["liesOnGround"] = "Lies flat",
+        ["repeatAfter"] = "Again after",
+        ["glowColor"] = "Fire color",
+        ["hotColor"] = "Bright color",
+        ["burstAfter"] = "Bursts after",
+        ["shake"] = "Shaking",
+        ["file"] = "Sound",
+    };
+
+    /// <summary>The names so far, because they are shown in every step.</summary>
+    private static readonly ConcurrentDictionary<string, string> Described = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, string> ColorFields = new(StringComparer.Ordinal);
+
+    public static string Describe(string name)
+    {
+        return Described.GetOrAdd(name, static name => Short.GetValueOrDefault(name) ?? MakeReadable(name));
+    }
+
+    /// <summary>Gives the name of the field for a color, which stands beside the choice of its name.</summary>
+    public static string GetColorField(string name)
+    {
+        return ColorFields.GetOrAdd(name, static name => $"##{name} color");
+    }
+
+    /// <summary>Puts the names that people read into a sentence from the file format, where names stand between single quotes.</summary>
+    public static string Explain(string about)
+    {
+        return NameInQuotes().Replace(about, found => $"\"{Describe(found.Groups[1].Value)}\"");
+    }
+
+    /// <summary>Gives the name of a number with its part, such as "Smoke: size".</summary>
+    /// <param name="place">The place in the file, such as smoke.size.</param>
+    public static string DescribePlace(string place)
+    {
+        string[] steps = place.Split('.');
+        string value = Describe(steps[1]);
+        return $"{MakeReadable(steps[0])}: {char.ToLowerInvariant(value[0])}{value[1..]}";
+    }
+
+    /// <summary>Makes a name for people out of one of a file, such as "Big smoke 2" out of bigSmoke2.</summary>
+    public static string MakeReadable(string name)
+    {
+        string spaced = string.Concat(name.Select((letter, index) =>
+            char.IsUpper(letter) || (char.IsDigit(letter) && index > 0 && char.IsLetter(name[index - 1])) ? $" {char.ToLowerInvariant(letter)}" : letter.ToString()));
+        return char.ToUpperInvariant(spaced[0]) + spaced[1..].Replace('-', ' ');
+    }
+
+    [GeneratedRegex("'([a-zA-Z0-9]+)'")]
+    private static partial Regex NameInQuotes();
+}

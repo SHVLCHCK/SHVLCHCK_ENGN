@@ -107,6 +107,23 @@ public sealed record EffectFile
     /// <summary>Gets how the background blurs, or null.</summary>
     [DataValue("How everything far away blurs in a world with depth.")]
     public BlurValues? Blur { get; init; }
+
+    /// <summary>Gives every place that uses a color, as a path in the file, with the name of the color.</summary>
+    internal IEnumerable<(string Path, string Color)> FindColorNames()
+    {
+        IEnumerable<(string Path, string? Color)> names = (Parts ?? [])
+            .SelectMany((part, index) => part.GetColorNames().Select(name => ($"parts[{index}].{name.ValueName}", name.Color)))
+            .Concat((Mood?.GetColorNames() ?? []).Select(name => ($"mood.{name.ValueName}", name.Color)))
+            .Concat((Sky?.GetColorNames() ?? []).Select(name => ($"sky.{name.ValueName}", name.Color)));
+
+        foreach ((string path, string? color) in names)
+        {
+            if (color is not null)
+            {
+                yield return (path, color);
+            }
+        }
+    }
 }
 
 /// <summary>Where a game puts an effect.</summary>

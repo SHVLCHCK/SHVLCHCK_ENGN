@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Splinters of glass",
+  "about": "Thin shards fly apart and glint.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "glass": "#cdeef8", "blue": "#8cc8e0" },
+  "parts": [
+    {
+      "id": "glass", "kind": "pieces", "form": "shard", "color": "glass", "otherColor": "blue", "count": 22, "life": [0.6, 1.2],
+      "size": ["hold", 0.1, 0.26], "outwardSpeed": [2, 5.5], "slowing": 1.2, "gravity": 9, "turnDegrees": [-600, 600], "shine": 0.5
+    }
+  ]
+}

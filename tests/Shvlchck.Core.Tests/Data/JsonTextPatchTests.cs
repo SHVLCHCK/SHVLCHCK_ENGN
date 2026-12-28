@@ -74,6 +74,47 @@ public sealed class JsonTextPatchTests
     }
 
     [Fact]
+    public void SomethingIsAddedToAList()
+    {
+        Assert.Contains("""[1,  2, 3]""", JsonTextPatch.AddToList(Text, ["parts", "[0]", "count"], "3"));
+        Assert.Equal("{ \"a\": [\n    1\n  ] }", JsonTextPatch.AddToList("{ \"a\": [ ] }", ["a"], "1", "\n    "));
+        Assert.Equal("{\r\n\"a\": [\r\n    1\r\n  ] }", JsonTextPatch.AddToList("{\r\n\"a\": [] }", ["a"], "1", "\n    "));
+        Assert.Throws<ArgumentException>(() => JsonTextPatch.AddToList(Text, ["nothing"], "1"));
+    }
+
+    [Fact]
+    public void TwoValuesChangePlaces()
+    {
+        Assert.Contains("""[2,  1]""", JsonTextPatch.Swap(Text, ["parts", "[0]", "count", "[0]"], ["parts", "[0]", "count", "[1]"]));
+        Assert.Contains("""[2,  1]""", JsonTextPatch.Swap(Text, ["parts", "[0]", "count", "[1]"], ["parts", "[0]", "count", "[0]"]));
+        Assert.Equal(Text, JsonTextPatch.Swap(Text, ["size"], ["size"]));
+        Assert.Equal(Text, JsonTextPatch.Swap(Text, ["size"], ["missing"]));
+    }
+
+    [Fact]
+    public void ANameIsReplacedAloneAndWithItsQuotes()
+    {
+        Assert.Equal("""{ "new": 1, "b": "a" }""", JsonTextPatch.Rename("""{ "a": 1, "b": "a" }""", ["a"], "new"));
+        Assert.Equal("""{ "new": 1 }""", JsonTextPatch.Rename("""{ "a\"b": 1 }""", ["a\"b"], "new"));
+    }
+
+    [Fact]
+    public void ManyValuesAreReplacedAtOnce()
+    {
+        Dictionary<string, string> values = new() { ["size"] = "7", ["parts/[0]/count/[1]"] = "\"ü\"", ["parts/[0]/id"] = "[]" };
+
+        string expected = Text;
+
+        foreach ((string path, string value) in values)
+        {
+            expected = JsonTextPatch.Set(expected, path.Split('/'), value);
+        }
+
+        Assert.Equal(expected, JsonTextPatch.SetAll(Text, values));
+        Assert.Equal(Text, JsonTextPatch.SetAll(Text, new Dictionary<string, string>()));
+    }
+
+    [Fact]
     public void ATextKeepsItsLetters()
     {
         Assert.Equal("\"csb's \\\"blast\\\" ü\"", JsonTextPatch.Quote("csb's \"blast\" ü"));

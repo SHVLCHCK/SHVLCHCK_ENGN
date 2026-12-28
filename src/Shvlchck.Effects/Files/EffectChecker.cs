@@ -17,7 +17,8 @@ internal sealed class EffectChecker
     /// <summary>So many parts can wait at once, because a playing effect has a fixed number of places for them.</summary>
     public const int MostParts = 32;
 
-    private const int MostControls = 4;
+    /// <summary>All controls must be seen at once.</summary>
+    public const int MostControls = 4;
 
     private readonly byte[] contents;
     private readonly string displayName;
@@ -82,6 +83,11 @@ internal sealed class EffectChecker
             AddProblem("parts", $"'parts' has {file.Parts.Count} parts. It must have 1 to {MostParts}.");
         }
 
+        if (file.Parts is { Count: > 0 } parts && parts.All(EffectTimes.IsOff))
+        {
+            AddProblem("parts", "All parts are switched off, so the effect does nothing. Remove 'isOff' from one of them.");
+        }
+
         if (file.Views.Count == 0)
         {
             AddProblem("views", "'views' is empty. Write \"2d\", \"3d\" or both.");
@@ -111,7 +117,7 @@ internal sealed class EffectChecker
     {
         HashSet<string> used = [];
 
-        foreach ((string path, string color) in FindColorNames())
+        foreach ((string path, string color) in file.FindColorNames())
         {
             used.Add(color);
 
@@ -124,22 +130,6 @@ internal sealed class EffectChecker
         foreach (string color in file.Colors.Keys.Where(color => !used.Contains(color)))
         {
             AddProblem($"colors.{color}", $"Nothing uses the color \"{color}\", so changing it would change nothing. Remove it, or use it.");
-        }
-    }
-
-    private IEnumerable<(string Path, string Color)> FindColorNames()
-    {
-        IEnumerable<(string Path, string? Color)> names = Parts
-            .SelectMany((part, index) => part.GetColorNames().Select(name => ($"parts[{index}].{name.ValueName}", name.Color)))
-            .Concat((file.Mood?.GetColorNames() ?? []).Select(name => ($"mood.{name.ValueName}", name.Color)))
-            .Concat((file.Sky?.GetColorNames() ?? []).Select(name => ($"sky.{name.ValueName}", name.Color)));
-
-        foreach ((string path, string? color) in names)
-        {
-            if (color is not null)
-            {
-                yield return (path, color);
-            }
         }
     }
 

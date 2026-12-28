@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Drifting specks",
+  "about": "Dust that hangs in the light.",
+  "theme": "lightAndMoods",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "dust": "#fff1d0" },
+  "parts": [
+    {
+      "id": "specks", "kind": "particles", "picture": "glow", "color": "dust", "perSecond": 8, "life": [3, 5], "size": [0.07, 0.16],
+      "opacity": ["comeAndGo", 0.4, 0.9], "spread": 3, "spreadUp": [-1.6, 1.6], "sidewaysSpeed": [0.02, 0.16], "rising": [-0.08, 0.1],
+      "bendDegrees": [-25, 25], "shine": 0.5
+    }
+  ]
+}

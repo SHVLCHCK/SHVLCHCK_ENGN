@@ -61,4 +61,5 @@ internal sealed record EditorFile
 [JsonSerializable(typeof(BackdropsFile))]
 [JsonSerializable(typeof(EditorFile))]
 [JsonSerializable(typeof(EditorMemory))]
+[JsonSerializable(typeof(UnsavedWork))]
 internal sealed partial class EditorJson : JsonSerializerContext;
