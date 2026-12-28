@@ -50,7 +50,7 @@ The user's usage is limited, so a round is what fits in one sitting.
 
 ## What must stay the same
 
-- **Nothing changes for a player.** All tests pass, and pictures and recorded runs are the same before and after. Do not change a test or a saved picture to make a change pass. A test of something that was removed or renamed changes with it.
+- **Nothing changes for a player.** The tests that [Which tests to run](../../AGENTS.md#which-tests-to-run) asks for pass, and pictures and recorded runs are the same before and after. Do not change a test or a saved picture to make a change pass. A test of something that was removed or renamed changes with it.
 - **Public engine names** that games or the AI guide use change only with a good reason, and then everywhere in the same commit: code, games, templates, tests, examples and documents.
 - **Finished games stay as history.** Touch one only where it carries a copy of something that the engine now has, or where a changed engine name makes you. A round does not make downloads again.
 - The [code rules](../../AGENTS.md#code-rules), the [date lines](../../AGENTS.md#date-lines-in-c-files) and [Record the work](../../AGENTS.md#record-the-work) apply.

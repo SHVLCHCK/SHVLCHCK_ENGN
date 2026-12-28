@@ -60,10 +60,10 @@ Choose a version that runs on your computer, such as a desktop app. One that wor
 The [shelf](../../editors/Shelf/docs/manual.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt. These steps are also shown in it.
 
 1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
-2. Install the .NET 11 SDK, if you do not have it, and double-click **SHVLCHCK.cmd** in the engine's folder. The shelf opens.
+2. Install the .NET 11 SDK, if you do not have it, and double-click **SHVLCHCK.cmd** (on a Mac, **SHVLCHCK.command**) in the engine's folder. The shelf opens.
 3. Choose the **Starter** cartridge, give your game a name, and choose **Make the game**. You get a small game that already works.
 4. Install an AI agent, and open the folder of your new game in it.
-5. On the shelf, open **Make it with an AI agent**, write your idea and your name, and choose **Copy the prompt**.
+5. On the shelf, open **Make it with an AI agent**, write your idea, any details and your name, and choose **Copy the prompt**.
 6. Paste the prompt into the agent, and let it work. It asks when it may do something.
 7. Play your game: choose **Play it** on the shelf, or ask the agent to start it.
 8. Say what should be different, one thing at a time, and play again.
@@ -72,7 +72,7 @@ Windows may warn you about SHVLCHCK.cmd, because it came from the internet. If y
 
 ## Without the shelf
 
-Get the engine and the .NET 11 SDK as in steps 1 and 2, and install an AI agent. Make an empty folder for your game, outside the engine's folder, and open it in the agent. Give the agent access to the engine's folder too. Then copy [the prompt](#the-prompt), fill in the five lines at the top and paste it. The agent makes the game itself.
+Get the engine and the .NET 11 SDK as in steps 1 and 2, and install an AI agent. Make an empty folder for your game, outside the engine's folder, and open it in the agent. Give the agent access to the engine's folder too. Then copy [the prompt](#the-prompt), fill in the lines at the top and paste it. The agent makes the game itself.
 
 Getting the engine with [Git](https://git-scm.com) works as well, and makes it easy to get new versions later:
 
@@ -82,18 +82,20 @@ git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN
 
 ### On a Mac
 
-Nobody has tried the shelf or a game made this way on a Mac, so expect problems. Where this page says to double-click SHVLCHCK.cmd, double-click **SHVLCHCK.command** instead. A Terminal window opens. Leave it open while you use the shelf.
+The shelf was started on a real Mac with **SHVLCHCK.command** on 2026-12-28. Nobody has made a game this way on a Mac yet, so expect problems. A Terminal window opens with the shelf. Leave it open while you use the shelf.
 
 You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**.
 
 ## The prompt
 
-The shelf fills this in for you. By hand, fill in the five lines at the top, from **THE GAME** to **Folder for the game**, and leave the rest as it is, because the AI agent takes the name and the folder from there.
+The shelf fills this in for you. By hand, fill in the lines at the top, from **THE GAME** to **Folder for the game**, and leave the rest as it is, because the AI agent takes the name and the folder from there.
 
 ```text
 Make a game with the SHVLCHCK game engine.
 
 THE GAME: <what the player does, how you win or lose, 2D or 3D, how it should look and feel, and the controls>
+
+DETAILS: <anything more about the game, in as many lines as you like, or delete this line>
 
 Name: <GameName> (starts with a capital letter, only letters and digits, does not end in "Game")
 Made by: <the name that players see as the maker>

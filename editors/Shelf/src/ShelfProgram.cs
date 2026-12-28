@@ -36,6 +36,7 @@ internal sealed class ShelfProgram : Game
     private string guideProblem = "";
     private IReadOnlyList<string> stepTexts = [];
     private string idea = "";
+    private string gameDetails = "";
     private string makerName = "";
     private string gameName = "";
     private string parentFolder;
@@ -465,6 +466,9 @@ internal sealed class ShelfProgram : Game
         Screen.Heading("Your game");
         bool isChanged = Screen.TextField("The idea", ref idea, "Catch falling stars with a basket", mostCharacters: 600);
         Screen.Hint("What the player does, how you win or lose, how it looks, and the keys. A few sentences are enough.");
+        isChanged |= Screen.TextArea(
+            "The details, if you like", ref gameDetails, "Such as what happens in a round, how it gets harder and which keys it uses.");
+        Screen.Hint("As much as you like, in as many lines as you like. Pasted text works too.");
         isChanged |= Screen.TextField("Made by", ref makerName, "Your name", mostCharacters: 60);
         Screen.Hint("The name that players see as the maker.");
 
@@ -525,7 +529,7 @@ internal sealed class ShelfProgram : Game
 
     private void CopyPrompt()
     {
-        string prompt = guide!.Fill(idea, makerName, gameName, services.EngineFolder, GameFolder);
+        string prompt = guide!.Fill(idea, makerName, gameName, services.EngineFolder, GameFolder, gameDetails);
         window!.CopyText(prompt);
         agentMessage = "Copied. Paste it into your AI agent, in the game's folder.";
     }

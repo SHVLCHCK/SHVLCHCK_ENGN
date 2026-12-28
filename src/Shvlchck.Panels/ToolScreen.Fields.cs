@@ -352,8 +352,11 @@ public sealed partial class ToolScreen
         /// <summary>The number that <see cref="Draft"/> was made from.</summary>
         public float? DraftOf { get; set; }
 
-        /// <summary>How many pixels of a long text are hidden on the left.</summary>
+        /// <summary>How many pixels of a long text are hidden on the left, or above in a text of several lines.</summary>
         public float Scroll { get; set; }
+
+        /// <summary>The lines of a text of several lines, or null for a field of one line.</summary>
+        public TextLines? Lines { get; set; }
 
         /// <summary>The cursor can always be seen right after something was done.</summary>
         public long LastActionStep { get; set; }

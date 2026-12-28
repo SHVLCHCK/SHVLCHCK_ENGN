@@ -31,6 +31,9 @@ internal sealed class TextEditor
     /// <summary>Gets the most characters that the text can have.</summary>
     public int MostCharacters { get; set; } = int.MaxValue;
 
+    /// <summary>Gets or sets whether the text can have several lines. Otherwise line breaks become spaces.</summary>
+    public bool HasLines { get; set; }
+
     public bool HasMarked => Cursor != MarkEnd;
 
     public int MarkedStart => Math.Min(Cursor, MarkEnd);
@@ -95,6 +98,12 @@ internal sealed class TextEditor
         isTypingWord = false;
     }
 
+    /// <summary>Puts a new line at the cursor, as the Enter key does in a text of several lines.</summary>
+    public void InsertLineBreak()
+    {
+        Insert("\n", isTyped: false);
+    }
+
     /// <summary>Does what a keystroke says.</summary>
     /// <param name="keystroke">The keystroke.</param>
     /// <param name="copied">The text that has to go to the clipboard, or null.</param>
@@ -137,18 +146,18 @@ internal sealed class TextEditor
             || char.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark;
     }
 
-    /// <summary>A field has one line, so line breaks become spaces. Other signs that nobody can see are left out.</summary>
-    private static string Clean(string text)
+    /// <summary>In a field of one line, line breaks become spaces. Other signs that nobody can see are left out.</summary>
+    private string Clean(string text)
     {
         StringBuilder clean = new(text.Length);
 
-        foreach (Rune character in text.ReplaceLineEndings(" ").EnumerateRunes())
+        foreach (Rune character in text.ReplaceLineEndings(HasLines ? "\n" : " ").EnumerateRunes())
         {
             if (character.Value == '\t')
             {
                 clean.Append(' ');
             }
-            else if (!Rune.IsControl(character))
+            else if (!Rune.IsControl(character) || (HasLines && character.Value == '\n'))
             {
                 clean.Append(character);
             }

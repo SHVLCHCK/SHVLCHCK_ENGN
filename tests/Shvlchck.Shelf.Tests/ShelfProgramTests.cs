@@ -130,6 +130,23 @@ public sealed class ShelfProgramTests : IDisposable
     }
 
     [Fact]
+    public void TheDetailsGoIntoThePromptAndStayWhenThePageIsLeft()
+    {
+        Press("Make it with an AI agent");
+        Type("The idea", "Catch stars");
+        Type("The details, if you like", "Ten stars");
+        shelf.Play("press key enter\ntype \"Three lives\"\nwait 1 step");
+        Type("Made by", "Zoe");
+        Type("Name", "StarCatch");
+        Press("Back to the shelf");
+        Press("Make it with an AI agent");
+
+        Press("Copy the prompt");
+
+        Assert.Contains("DETAILS:\nTen stars\nThree lives\n", shelf.CopiedText);
+    }
+
+    [Fact]
     public void ThePromptCannotBeCopiedWithoutAnIdea()
     {
         Press("Make it with an AI agent");

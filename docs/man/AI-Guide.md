@@ -1662,6 +1662,7 @@ screen.Hint("How large the title is printed.");
 | `Button`, `ToggleButton`, `CheckBox`, `Tabs` | Things to press |
 | `Slider`, `NumberField` | Numbers. A slider has a field beside it for typing the number |
 | `TextField`, `SearchField` | One line of text |
+| `TextArea` | Several lines of text. Long lines break between words, Enter begins a new line, and it scrolls |
 | `List`, `Choice` | One of several lines, always shown or after a click |
 | `ColorField` | A color, with a square, sliders and a typed value |
 | `Question` | Asks something above everything else. Call it in every step until it gives an answer |
@@ -1673,7 +1674,7 @@ screen.Hint("How large the title is printed.");
 - The name of a control also tells it apart from the others in its area. Write `Delete##smoke` when the same word comes twice. Only what is before `##` is shown.
 - Everything works with the keyboard alone: Tab goes on, the arrow keys move, Enter and the space bar press.
 - Do not make new texts or lists in every step. Make them when something changes, and a screen that nobody touches makes no garbage.
-- `editors/SFXEDTR/src/ControlsPage.cs` uses every control once.
+- `editors/SFXEDTR/src/ControlsPage.cs` uses every control once, apart from `TextArea`, which `editors/Shelf/src/ShelfProgram.cs` uses.
 
 ### Undo a change
 

@@ -52,6 +52,28 @@ public sealed partial class AgentGuideTests
         Assert.Contains("-- new StarCatch \"D:\\my games\\StarCatch\"", prompt);
     }
 
+    [Fact]
+    public void TheDetailsAreInThePromptWithTheirLines()
+    {
+        AgentGuide guide = AgentGuide.Read(Document);
+
+        string prompt = guide.Fill("Catch stars", "Zoë", "StarCatch", "engine", "game", "Ten stars a round.\r\n\r\nName: not this\r\n");
+
+        Assert.Contains("THE GAME: Catch stars\n\nDETAILS:\nTen stars a round.\n\nName: not this\n\nName: StarCatch\n", prompt);
+    }
+
+    [Fact]
+    public void WithoutDetailsNothingIsLeftOfTheirLine()
+    {
+        AgentGuide guide = AgentGuide.Read(Document);
+        Assert.Contains("\nDETAILS: <", guide.Prompt);
+
+        string prompt = guide.Fill("Catch stars", "Zoë", "StarCatch", "engine", "game", "  ");
+
+        Assert.Contains("THE GAME: Catch stars\n\nName: StarCatch\n", prompt);
+        Assert.DoesNotContain("DETAILS", prompt);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("  ")]

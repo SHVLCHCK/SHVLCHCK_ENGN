@@ -5281,10 +5281,12 @@ Step 82b put the cartridges on a shelf on 2026-12-28, as version 26.12.8.5.
 - **The page about AI agents** reads the numbered list under "From nothing to a game" and the first block of text under "The prompt" of [New-Game-Prompt.md](../man/New-Game-Prompt.md). Tests fail when either is missing.
 - **The shelf has no console window and no download.** `SHVLCHCK.cmd` builds and starts it, and `SHVLCHCK.command` does the same on a Mac.
 
+- **The details of a game have a field of their own.** `ToolScreen.TextArea` was added to `Shvlchck.Panels` for it, for text of several lines. In the prompt the details follow the idea, and their line is left out when there are none.
+
 **What it cannot do**
 
 - A game that was made earlier cannot be opened or played from the shelf, only the one made last.
-- Nobody has tried the shelf or `SHVLCHCK.command` on a Mac.
+- `SHVLCHCK.command` started the shelf on a real Mac on 2026-12-28. Nobody has made a game with it there yet.
 - The idea of a game is one line of text in the field. More can be added after pasting.
 
 ### After SFXEDTR
@@ -5364,9 +5366,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 
 1. Read `AGENTS.md`, this document and the specialist files that `AGENTS.md` lists for the task. `.github/development/` is off-limits.
 2. Do only the step you were given. If it turns out to be too big, finish a part that runs, then say what is left.
-3. Stage the files you changed, and only those. Never push. Commit only with permission: on 2026-12-27 csb gave it for one commit after each step, once all tests pass. Another thread may be working in the same folder, so leave its changes alone.
+3. Stage the files you changed, and only those. Never push. Commit only with permission: on 2026-12-27 csb gave it for one commit after each step, once the tests that [Which tests to run](../../AGENTS.md#which-tests-to-run) asks for pass. Another thread may be working in the same folder, so leave its changes alone.
 4. Study the projects in `docs/dev/Reference-Catalog.md` for ideas, but write our own code. Record each inspiration in `docs/dev/Inspiration.md`.
-5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run all the tests, then run the program. Test without a window where possible. csb uses the PC during tests, so tell them first when a check needs the screen, mouse or keyboard. If something could not be checked, say so. A sound, or how a game feels, needs csb.
+5. Check your work: follow the "Code rules" in `AGENTS.md`, including tests for all the code you add or change. Build without warnings, run the tests that [Which tests to run](../../AGENTS.md#which-tests-to-run) asks for, then run the program. Test without a window where possible. csb uses the PC during tests, so tell them first when a check needs the screen, mouse or keyboard. If something could not be checked, say so. A sound, or how a game feels, needs csb.
 6. Re-read the current file in `docs/dev/makingof/` just before adding your work to it.
 7. Update this document: set the step's status, and correct any part of the design that turned out differently. When the step changes what `README.md`, `docs/man/README.md`, `docs/ROADMAP.md` or `docs/KNOWN-ISSUES.md` say, bring them up to date too. If a later step or its prompt has to change, change it here and include the new text in your final report, because the project's memory holds a copy of the steps.
 8. Test thoroughly whatever concerns the engine as a whole, or other games and kinds of games. A single game gets tests for its rules, such as that nobody knows what is hidden, that every game ends and that the same number gives the same game, and one quick look at whether it can be played. Do not balance it with large simulations, and do not try numbers until a target is met. csb decided this on 2026-12-27, because these games are a way to bring features into the engine. Heavy balancing is for a game that is meant for the public, and csb says when that is so.
@@ -7525,7 +7527,7 @@ These are the last effects of round 1. csb will tweak these effects with you in 
 
 ### Step 82b: Put the cartridges on a shelf
 
-**Result:** done on 2026-12-28 as version 26.12.8.5. [What step 82b settled](#what-step-82b-settled) has the decisions. csb has not tried it yet, and nobody has tried it on a Mac.
+**Result:** done on 2026-12-28 as version 26.12.8.5. [What step 82b settled](#what-step-82b-settled) has the decisions. csb started it on a Mac, and asked for a box for the details of a game, which its page about AI agents now has.
 
 **Model:** `claude-sonnet-5-6`, because the controls, the `new` command and the prompt exist by then · **Effort:** medium, because it starts other programs, and has to be clear for people who have never used a terminal
 

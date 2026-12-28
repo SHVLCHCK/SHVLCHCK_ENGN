@@ -47,7 +47,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## The shelf
 
 - [The shelf](../editors/Shelf/docs/manual.md) is new and has not been tried by a person yet.
-- It is for the source of the engine, and has no download. Nobody has tried it or `SHVLCHCK.command` on a Mac.
+- It is for the source of the engine, and has no download. On a Mac it was started on 2026-12-28, and nobody has made a game with it there yet.
 - It can only play the game that it made last.
 
 ## Making and testing games

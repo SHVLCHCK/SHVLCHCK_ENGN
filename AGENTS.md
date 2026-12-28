@@ -2,7 +2,7 @@
   .NET / C# Agent Instructions
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261226
+  Last updated: 261228
 -->
 
 # .NET / C# Agent Instructions
@@ -158,6 +158,14 @@ dotnet test <solution-or-test-project>
 Replace placeholders with actual paths. Restore may require network access; do not install global tools, change feeds, or download dependencies outside authorized policy. Legacy .NET Framework may require Windows, Visual Studio/MSBuild, reference assemblies, NuGet restore or a framework-specific test runner. Do not claim a successful build when the environment cannot perform it.
 
 Establish a baseline when practical; inspect the final diff, run the narrowest relevant checks, then broader checks proportional to risk. Record commands, outcomes and pre-existing failures. Never weaken tests, suppress diagnostics or bypass security merely to obtain a passing result. Avoid production services, destructive commands and real customer data unless separately authorized. Do not install tools without authorization. Where a check cannot run, use appropriate manual inspection and disclose its limits. Undo only your own out-of-scope changes without disturbing user work.
+
+### Which tests to run
+
+This replaces any wider wording about "the tests" elsewhere. In a version number, `x` stands for any number.
+
+- **While working, and before committing or handing over a change,** run the tests of what was built or changed, and of what uses it. Say which ran. Do not run all tests for a small change.
+- **Before a new `x.x.x.1` version is committed,** run all tests if that version changed something that the games use, such as drawing, sound or saving. A version that only touches an editor, the shelf or documents runs its own tests.
+- **Before every `x.x.1.x` version,** which goes to main, always run all tests.
 
 ## Completion report
 

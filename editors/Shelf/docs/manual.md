@@ -64,11 +64,11 @@ If the game does not run, it stays in its folder, and **Copy the details** gives
 
 ## Make it with an AI agent
 
-An AI agent is a program that can change files and run commands on your computer. [This page](../../../docs/man/New-Game-Prompt.md) explains it, and the shelf shows its steps. Write your idea and your name, then choose **Copy the prompt** and paste it into the agent. The name and both folders are filled in.
+An AI agent is a program that can change files and run commands on your computer. [This page](../../../docs/man/New-Game-Prompt.md) explains it, and the shelf shows its steps. Write your idea and your name, then choose **Copy the prompt**. **The details** is a larger box, which you can leave empty. Write or paste as much about your game there as you like. Enter begins a new line, and paste it into the agent. The name and both folders are filled in.
 
 <div align="center">
 
-  <img src="../img/AgentPage.png" alt="The page about AI agents, with the fields for the idea and who made it" width="720">
+  <img src="../img/AgentPage.png" alt="The page about AI agents, with the fields for the idea, the details and who made it" width="720">
 
 </div>
 
@@ -82,7 +82,7 @@ An AI agent is a program that can change files and run commands on your computer
 
 Double-click **SHVLCHCK.command** in the engine's folder. It does what SHVLCHCK.cmd does on Windows, in a Terminal window. Leave that window open while you use the shelf, because closing it closes the shelf.
 
-You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**. **Nobody has tried the shelf on a Mac yet.**
+You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**. The shelf was started on a real Mac on 2026-12-28.
 
 ***
 

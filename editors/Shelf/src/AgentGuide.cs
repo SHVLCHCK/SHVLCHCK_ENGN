@@ -16,6 +16,9 @@ internal sealed partial class AgentGuide
 
     public const string PromptHeading = "## The prompt";
 
+    /// <summary>How the line of the prompt begins that has more about the game, and that is left out when there is nothing more.</summary>
+    private const string DetailsStart = "DETAILS:";
+
     public const string RelativePath = "docs/man/New-Game-Prompt.md";
 
     private AgentGuide(IReadOnlyList<string> steps, string prompt)
@@ -50,9 +53,11 @@ internal sealed partial class AgentGuide
     /// <param name="name">The name of the game.</param>
     /// <param name="engineFolder">The folder of the engine.</param>
     /// <param name="gameFolder">The folder of the game.</param>
-    /// <exception cref="ArgumentException">One of them is empty.</exception>
-    public string Fill(string idea, string maker, string name, string engineFolder, string gameFolder)
+    /// <param name="details">More about the game, in as many lines as it needs, or an empty text.</param>
+    /// <exception cref="ArgumentException">One of them is empty, apart from the details.</exception>
+    public string Fill(string idea, string maker, string name, string engineFolder, string gameFolder, string details = "")
     {
+        ArgumentNullException.ThrowIfNull(details);
         ArgumentException.ThrowIfNullOrWhiteSpace(idea);
         ArgumentException.ThrowIfNullOrWhiteSpace(maker);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -69,9 +74,33 @@ internal sealed partial class AgentGuide
         };
 
         StringBuilder filled = new();
+        bool isLeftOut = false;
 
         foreach (string line in Prompt.Split('\n'))
         {
+            // The empty line after a part that is left out goes with it.
+            if (isLeftOut && line.Length == 0)
+            {
+                isLeftOut = false;
+                continue;
+            }
+
+            isLeftOut = false;
+
+            if (line.StartsWith(DetailsStart, StringComparison.Ordinal))
+            {
+                if (details.Trim().Length == 0)
+                {
+                    isLeftOut = true;
+                }
+                else
+                {
+                    filled.Append(DetailsStart).Append('\n').Append(details.ReplaceLineEndings("\n").Trim()).Append('\n');
+                }
+
+                continue;
+            }
+
             string? start = lines.Keys.FirstOrDefault(key => line.StartsWith(key, StringComparison.Ordinal));
             string result = start is not null
                 ? $"{start} {lines[start]}"

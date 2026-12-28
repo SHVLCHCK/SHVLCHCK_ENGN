@@ -6,7 +6,7 @@ description: Guides changes to the tile map library, such as its map format, how
   SHVLCHCK Tile Maps Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261226
+  Last updated: 261228
 -->
 
 # SHVLCHCK Tile Maps Agent
@@ -60,6 +60,6 @@ Keep these true. Each one has tests.
 1. Name the game that needs the change, and check that the game cannot do it with what is there.
 2. Keep a copy of `artifacts/recorded-runs` from before the change.
 3. Write the tests first, with the smallest map that shows the behavior.
-4. Run the tests of this library, then those of the games that use it, then all.
+4. Run the tests of this library, then those of the games that use it. [Which tests to run](../../AGENTS.md#which-tests-to-run) says when all of them run.
 5. Bring the guide with its tested examples, the manual and [the known issues](../../docs/KNOWN-ISSUES.md#drawing) up to date. Record ideas from other projects in `docs/dev/Inspiration.md`.
 6. Report what changed for games, and what only the user can judge.
