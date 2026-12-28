@@ -7,7 +7,7 @@
     "at-the-bottom": {
       "lines": [
         {
-          "before": [{ "changePlace": "bottom" }, { "wait": 0.8 }, { "enter": "heroine" }, { "enter": "smith" }, { "wait": 0.4 }],
+          "before": [{ "playStinger": "areaEntered" }, { "changePlace": "bottom" }, { "wait": 0.8 }, { "enter": "heroine" }, { "enter": "smith" }, { "wait": 0.4 }],
           "says": "The bottom. Somebody rolled a stone in here that is larger than the smithy door."
         },
         {
@@ -281,7 +281,7 @@
           "before": [
             { "who": "heroine", "feels": "thoughtful" },
             { "changePlace": "bottom with a gap" },
-            { "playSound": "hum" },
+            { "playSound": "stone-falls" },
             { "wait": 1 }
           ],
           "who": "heroine",

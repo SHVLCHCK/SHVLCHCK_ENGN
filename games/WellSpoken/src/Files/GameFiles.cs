@@ -50,7 +50,7 @@ internal sealed record GameFiles(
         ReadingFile reading = data.Read(ReadingFile.FileName, ReadingFile.Format);
 
         GameFiles files = new(
-            Story.Read(data, cast, reading.Box, StoryRule.All),
+            Story.Read(data, cast, [reading.Box, reading.LargeBox], StoryRule.All),
             cast,
             ReadFigures(data, cast),
             data.Read(FacesFile.FileName, FacesFile.Format),

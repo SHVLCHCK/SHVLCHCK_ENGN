@@ -83,7 +83,8 @@
             { "playSound": "dig" },
             { "wait": 0.6 },
             { "changePlace": "bottom with a little water" },
-            { "playSound": "hum" },
+            { "playStinger": "questComplete" },
+            { "playSound": "water-back" },
             { "wait": 1.2 }
           ],
           "says": "On the fifth day the wall is wet. On the sixth there is water, as thin as a thread of wool, and it does not stop."

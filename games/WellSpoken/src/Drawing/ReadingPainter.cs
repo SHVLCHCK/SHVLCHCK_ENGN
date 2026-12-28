@@ -37,7 +37,8 @@ internal sealed class ReadingPainter
     /// <param name="frame">The picture.</param>
     /// <param name="reader">What is read.</param>
     /// <param name="pointed">What the button below the mouse does, or null.</param>
-    public void DrawWords(Frame frame, SceneReader reader, ReadingCommand? pointed)
+    /// <param name="usesGamepad">Whether the player plays with a gamepad, so that the help names its button.</param>
+    public void DrawWords(Frame frame, SceneReader reader, ReadingCommand? pointed, bool usesGamepad)
     {
         if (reader.IsBoxVisible)
         {
@@ -47,7 +48,7 @@ internal sealed class ReadingPainter
 
         if (reader.Opening is JarOpening opening)
         {
-            DrawHelp(frame, files.Jars.Opening, files.Cast.People[opening.Jar].Jar!.Closing ?? files.Jars.Opening.UsualClosing);
+            DrawHelp(frame, files.Jars.Opening, files.Cast.People[opening.Jar].Jar!.Closing ?? files.Jars.Opening.UsualClosing, usesGamepad);
         }
 
         foreach ((int index, ReadingButton button) in style.Buttons.Items.Index())
@@ -61,6 +62,26 @@ internal sealed class ReadingPainter
             bool isOn = (button.Command == ReadingCommand.Skip && reader.IsSkipping)
                 || (button.Command == ReadingCommand.ReadBySelf && reader.IsReadingBySelf);
             DrawButton(frame, index, button, isUseful, isOn, isUseful && pointed == button.Command);
+        }
+    }
+
+    /// <summary>Draws a sentence as it would look in the box, such as below the choices for words.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="words">The sentence.</param>
+    /// <param name="top">Where the top of its panel is, in the unit of the box's design size.</param>
+    public void DrawExample(Frame frame, string words, float top)
+    {
+        ConversationStyle box = style.Box;
+        DesignFit fit = CreateFit(frame);
+        IReadOnlyList<string> lines = box.SplitIntoLines(font, words);
+        float left = (box.DesignWidth - box.Width) / 2f;
+        float height = (lines.Count * box.Text.LineHeight) + (2f * box.Margin);
+        shapes.DrawBox(frame, fit, new MenuBox(left, top, box.Width, height), box.Panel);
+
+        foreach ((int index, string line) in lines.Index())
+        {
+            Vector2 place = new(left + box.Margin, top + box.Margin + (index * box.Text.LineHeight));
+            Write(frame, fit, line, box.Text, box.Text.Color, place);
         }
     }
 
@@ -113,16 +134,17 @@ internal sealed class ReadingPainter
     }
 
     /// <summary>Says how to open a jar, where the box with the words usually is.</summary>
-    private void DrawHelp(Frame frame, JarOpeningStyle opening, string closing)
+    private void DrawHelp(Frame frame, JarOpeningStyle opening, string closing, bool usesGamepad)
     {
         HelpStyle look = opening.HelpText;
         DesignFit fit = CreateFit(frame);
-        string help = opening.Help.Replace("{closing}", closing, StringComparison.Ordinal);
-        float width = new Text(font, help) { LineHeight = look.LineHeight }.Measure().X + (2f * look.Margin);
+        float lineHeight = look.LineHeight * style.TextScale;
+        string help = (usesGamepad ? opening.GamepadHelp : opening.Help).Replace("{closing}", closing, StringComparison.Ordinal);
+        float width = new Text(font, help) { LineHeight = lineHeight }.Measure().X + (2f * look.Margin);
         float left = (style.Box.DesignWidth - width) / 2f;
-        shapes.DrawBox(frame, fit, new MenuBox(left, look.Top, width, look.LineHeight + (2f * look.Margin)), look.Panel);
+        shapes.DrawBox(frame, fit, new MenuBox(left, look.Top, width, lineHeight + (2f * look.Margin)), look.Panel);
         Vector2 place = new(style.Box.DesignWidth / 2f, look.Top + look.Margin);
-        Write(frame, fit, help, new TextStyle { LineHeight = look.LineHeight, Color = look.Color }, look.Color, place, TextAlignment.Center);
+        Write(frame, fit, help, new TextStyle { LineHeight = lineHeight, Color = look.Color }, look.Color, place, TextAlignment.Center);
     }
 
     private DesignFit CreateFit(Frame frame)

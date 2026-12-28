@@ -309,8 +309,8 @@ public sealed class SceneReaderTests
     {
         using GameData data = GameData.OpenFolder(TestFiles.GameFolder);
 
-        // Whoever develops the game has a keyboard, and nobody else needs the last two.
-        string[] others = ["menu-click", "read-data-again", "show-people"];
+        // Whoever develops the game has a keyboard. The two "used" actions tell the two kinds of devices apart.
+        string[] others = ["menu-click", "read-data-again", "show-people", "used-keyboard", "used-gamepad"];
 
         Assert.All(data.ReadInputFile()!.Actions.Where(action => !others.Contains(action.Key)), action =>
         {

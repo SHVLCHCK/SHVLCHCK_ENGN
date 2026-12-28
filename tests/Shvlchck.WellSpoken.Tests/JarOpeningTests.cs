@@ -138,7 +138,8 @@ public sealed class JarOpeningTests
         Assert.Null(reader.Opening);
         Assert.True(reader.Stage.IsOpen(Jar));
         Assert.Contains(game.PlayedSounds, sound => sound.File.Contains("jar-cracks", StringComparison.Ordinal));
-        game.Play("wait 120 steps");
+        // The tune of the seal has its time before the jar speaks.
+        game.Play("wait 240 steps");
         Assert.True(reader.IsBoxVisible);
     }
 

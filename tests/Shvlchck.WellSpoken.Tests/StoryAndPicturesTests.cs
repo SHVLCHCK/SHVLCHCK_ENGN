@@ -60,7 +60,7 @@ public sealed class StoryAndPicturesTests
         ChangeNumbers(Path.Combine(folder.Path, "faces.json"), number => number * 0.9);
         using GameData data = GameData.OpenFolder(folder.Path);
         using HeadlessGame<WellSpokenGame> usual = GameSteps.StartReading();
-        using HeadlessGame<WellSpokenGame> changed = HeadlessGame.Start(start => new WellSpokenGame(start), data: data);
+        using HeadlessGame<WellSpokenGame> changed = GameSteps.Start(data: data);
         changed.Play("press menu-select");
         const string Buttons = "wait 4 steps\npress go-on";
 

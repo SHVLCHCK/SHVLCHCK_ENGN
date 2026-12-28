@@ -51,6 +51,9 @@ internal sealed record JarOpeningStyle
     [DataValue("The words that say how it works. In place of {closing} comes what is pulled off that jar, from cast.json.")]
     public required string Help { get; init; }
 
+    [DataValue("The same words for somebody who plays with a gamepad.")]
+    public required string GamepadHelp { get; init; }
+
     [DataValue("What is pulled off a jar when cast.json does not say anything else.")]
     public required string UsualClosing { get; init; }
 

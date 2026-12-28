@@ -129,6 +129,26 @@
                       "playSound": {
                         "description": "The sound that is heard, by the name in sounds.json.",
                         "type": "string"
+                      },
+                      "playStinger": {
+                        "description": "A short tune of the song, such as when the water comes back.",
+                        "enum": [
+                          "victory",
+                          "levelUp",
+                          "gameOver",
+                          "itemGet",
+                          "questComplete",
+                          "danger",
+                          "bossAppears",
+                          "discovery",
+                          "checkpoint",
+                          "playerDeath",
+                          "lowTime",
+                          "puzzleSolved",
+                          "areaEntered",
+                          "failure",
+                          "reinforcements"
+                        ]
                       }
                     },
                     "required": [],

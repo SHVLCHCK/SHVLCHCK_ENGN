@@ -22,6 +22,7 @@
     },
     "usualClosing": "the wax",
     "help": "Pull off {closing} with the mouse, or hold Space",
+    "gamepadHelp": "Hold A to pull off {closing}",
     "helpText": { "top": 560, "lineHeight": 36, "margin": 14, "color": "#ffffff", "panel": "#14100ef0" }
   },
   "voiceLight": {

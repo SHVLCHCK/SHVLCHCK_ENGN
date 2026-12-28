@@ -13,6 +13,7 @@
       "lines": [
         {
           "before": [
+            { "playStinger": "areaEntered" },
             { "changePlace": "shaft long after" },
             { "wait": 1 },
             { "playSound": "dig" },
@@ -34,7 +35,8 @@
           "before": [
             { "playSound": "jar-cracks" },
             { "open": "heroine in a jar" },
-            { "wait": 0.9 }
+            { "playStinger": "discovery" },
+            { "wait": 3.2 }
           ],
           "says": "The wax cracks, and somebody in the jar takes a breath."
         }
@@ -113,7 +115,7 @@
     "at-the-well": {
       "lines": [
         {
-          "before": [{ "changePlace": "well" }, { "wait": 0.8 }],
+          "before": [{ "playStinger": "areaEntered" }, { "changePlace": "well" }, { "wait": 0.8 }],
           "says": "Spring. The snow is gone, and the village well gives mud."
         },
         {
@@ -166,7 +168,7 @@
     "down": {
       "lines": [
         {
-          "before": [{ "leave": "smith" }, { "changePlace": "shaft" }, { "wait": 0.8 }],
+          "before": [{ "leave": "smith" }, { "changePlace": "shaft" }, { "playSound": "rope" }, { "wait": 0.8 }],
           "says": "Below the last rung, the light is the size of a coin."
         },
         {
@@ -262,7 +264,8 @@
             { "who": "smith", "feels": "surprised" },
             { "playSound": "jar-cracks" },
             { "open": "well digger" },
-            { "wait": 0.9 }
+            { "playStinger": "discovery" },
+            { "wait": 3.2 }
           ],
           "says": "The jar hits the stone. The wax cracks, and somebody in it takes a breath."
         },

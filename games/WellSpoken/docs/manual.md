@@ -2,7 +2,7 @@
 
 A visual novel: you read a story, hear its people, and decide what the heroine says and does. Winter is over, the well of the village gives only mud, and there is something in its wall.
 
-The game is not finished. The whole story is there, about half an hour for one time through. All people, places and jars are drawn. The song is borrowed from another program, and most sounds are missing.
+The whole story is there, about half an hour for one time through, with its people, places and jars, its own song and its sounds. There is no download yet.
 
 ## The story
 
@@ -25,12 +25,13 @@ There are three endings, and none of them is a punishment. No single answer deci
 | Move in a menu or a list | Up and down arrow keys, or W and S | Point at it | Left stick or direction buttons |
 | Do what the line of the menu says | Enter or Space | Click | Bottom button |
 | Change a volume | Left and right arrow keys, or A and D | Drag the bar | Left stick or direction buttons |
+| Leave a menu | Escape or Backspace | **Back** | Right button |
 
 The game also pauses when you switch to another window.
 
 ## Reading
 
-- **Words follow the voice.** Each word appears when it is spoken. The villagers murmur, and the voices in the jars say real words. With the volume of the voices at 0, the words appear at an even speed.
+- **Words follow the voice.** Each word appears when it is spoken. The villagers murmur, and the voices in the jars say real words. With the volume of the voices at 0, or with the kind of voices set to none, the words appear at an even speed.
 - **One button is enough.** The first press shows the whole line and lets the voice fade. The next one goes on. While you only watch, it ends the waiting.
 - **Skipping stops by itself** at the first line you have not read yet, at a choice, and when you press the button. The game remembers what you have read, also when you begin a new story.
 - **Reading by itself** waits until the voice is silent, and stops at choices.
@@ -40,13 +41,32 @@ The game also pauses when you switch to another window.
 
 Most jars are opened by hand. The story waits for you, and nobody can do it wrong: wax that is let go on the jar sits there again. While the story goes on by itself, the jar opens by itself after a moment, and skipping does not stop at it. A jar speaks only once. Then it breaks, and its light is gone.
 
+## Settings
+
+At the first start, the game asks once for the settings of voices and words, and plays an example when you ask for it. All settings are also in **Settings** on the title screen and in the pause:
+
+| Setting | What it changes |
+|---|---|
+| Kinds of voices | Words and murmurs, only murmurs, or none |
+| Voices, Music, Sounds | How loud each of them is |
+| Words without a voice | How fast words appear when nobody speaks: slow, normal, fast or at once |
+| Size of the words | Normal or large |
+| Calm movements | The view does not sway, travel or shake, lamps do not flicker, and less flies through the air |
+| Full screen | The window fills the screen |
+
 ## Saving
 
-The game saves at every line. **Go on reading** on the title screen continues at exactly the line where you stopped, with everybody in their place. There is one saved story, and **New story** takes its place. The jar that you closed at the end of a story is kept, also when you begin a new one, until you finish another.
+The game saves at every line. **Go on reading** on the title screen continues the story that you read last, at exactly the line where you stopped. There are three saved stories, and **Saved stories** lists them. A new story takes an empty place. When none is empty, you choose which one it replaces. The jar that you closed at the end of a story is kept for the next one, until you finish another.
+
+**Chapters** begins a chapter again that you have reached, with everything that you had decided on the way to it. **Endings** shows the endings that you have found, and nothing about the others.
 
 After an ending, you can go back to the last choice, begin again, or return to the title screen.
 
 When a newer version of the game has changed a scene, the story goes on at the last part of your way that still exists.
+
+## Music and sounds
+
+The song follows where the story is: the menus, the village, the well, the badger. While a jar speaks, it almost stops, and it stays low for a moment afterwards. It also gets quieter for every voice. A short tune is heard at a new chapter, at a broken seal, at the badger and at the water. Rain, fire, wind and dripping water go on quietly at the places that have them.
 
 ## Start the game
 
@@ -71,9 +91,10 @@ The story is in `src/data`, and changing it needs no code:
 | `places.json` | [The places](#change-a-place): their light, their things, their weather and their echoes |
 | `jars.json` | How a jar is opened, how it glows with its voice, and how it breaks |
 | `stage.json` | Where people stand, how dark those are who listen, and how the view moves |
-| `sounds.json` | The sounds, the echoes and the song |
+| `sounds.json` | The sounds, the echoes, the song, which state of it is for what, and how much quieter it gets for a voice |
+| `songs/`, `sounds/` | The song, made with the Soundtrack Editor, and the sounds. The `sounds` command makes them from the descriptions in `src/sounds` |
 | `reading.json` | How the text looks, and how fast the story goes on |
-| `menus.json` | The menus, and an end screen for each ending |
+| `menus.json` | The menus, an end screen for each ending, the names of the chapters and the example of the first start |
 | `voices/` | The voices from the voice editor, the sounds of words, and the feelings |
 
 A line says who speaks, and what:
@@ -87,7 +108,7 @@ A line says who speaks, and what:
 }
 ```
 
-`before` lists what happens on the stage first. There are nine directions:
+`before` lists what happens on the stage first. There are ten directions:
 
 | Direction | What it does |
 |---|---|
@@ -100,6 +121,7 @@ A line says who speaks, and what:
 | `{ "seal": "heroine in a jar" }` | An open jar is closed again, and does not break when it leaves |
 | `{ "wait": 0.5 }` | Nothing happens for this many seconds, and the box with the words is away |
 | `{ "playSound": "dig" }` | A sound is heard |
+| `{ "playStinger": "discovery" }` | A short tune of the song is heard |
 
 `feeling` changes the voice and the face, and `feels` only the face. Use `feels` for the badger and for everybody who listens. `voices/feelings.json` has the feelings of the voices: afraid, angry, happy, proud, sad, tired and whisper. `faces.json` has these and also amused, stern, surprised, thoughtful and touched. A line that is read with different people around can name feelings for all of them, and whoever is not there is left out.
 
@@ -127,6 +149,7 @@ There are four painted pictures: `village`, `well`, `room` and `den`. A place in
 }
 ```
 
+- `music`, `sound` and `steps` say what is heard there: the state of the song, a sound that goes on, and the steps of whoever comes in.
 - `light` names one of the `lights` in the same file. Between two places with the same picture only the light and the things change. Another picture comes out of the dark.
 - `up` says how high the view is in the tall picture of the well. With `upAtFirst`, it begins somewhere else and moves there.
 - `air` names what flies through the air, such as snow. `isOutside` keeps it behind the window.

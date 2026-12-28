@@ -43,6 +43,11 @@ public sealed class StoryCheckTests
     [InlineData("faces.json", "\"badger\": {", "\"bear\": {", "There is no person 'bear'")]
     [InlineData("cast.json", "\"jar\": { \"opensByItself\": true }", "\"jar\": { \"opensByItself\": true }, \"person\": "
         + "{ \"figure\": \"figures/smith.json\", \"room\": 200, \"depth\": 1 }", "either 'person' or 'jar'")]
+    [InlineData("places.json", "\"sound\": \"rain\"", "\"sound\": \"hail\"", "There is no sound")]
+    [InlineData("places.json", "\"steps\": \"step-grass\"", "\"steps\": \"step-sand\"", "There is no sound")]
+    [InlineData("sounds.json", "\"waxOff\": \"wax-off\"", "\"waxOff\": \"wax-gone\"", "There is no sound")]
+    [InlineData("menus.json", "\"scene\": \"story/the-stone.json\"", "\"scene\": \"cast.json\"", "no scene in story.json")]
+    [InlineData("menus.json", "\"voice\": \"well digger\"", "\"voice\": \"tailor\"", "tailor")]
     public void AMistakeIsReportedWithItsPlace(string file, string oldText, string newText, string expected)
     {
         using TemporaryGameFolder folder = new();
@@ -62,6 +67,20 @@ public sealed class StoryCheckTests
         Assert.Equal("WELLSPOKEN1", exception.Code);
         Assert.Contains(expected, exception.Message);
         Assert.Matches($"{file}: line \\d+", exception.Message);
+    }
+
+    [Fact]
+    public void ATextThatDoesNotFitWithLargeWordsStopsTheGame()
+    {
+        using TemporaryGameFolder folder = new();
+
+        // Only the words of the large size get bigger.
+        folder.Replace("reading.json", "\"text\": { \"lineHeight\": 48", "\"text\": { \"lineHeight\": 160");
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => TestFiles.Read(folder.Path));
+
+        // The line of help at a jar is the first text that no longer fits.
+        Assert.Contains("jars.json", exception.Message);
     }
 
     [Fact]

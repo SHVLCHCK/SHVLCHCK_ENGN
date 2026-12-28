@@ -201,12 +201,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Well, Spoken
 
-- [The visual novel](../games/WellSpoken/docs/manual.md) has its whole story and all its pictures, but its song is borrowed, and rain, water and fire make no sound yet.
-- Nobody has read the story with its voices yet. Whether the words come at a good speed, and how the voices and sounds fit together, a person has to judge. A gamepad was only tried in tests.
+- [The visual novel](../games/WellSpoken/docs/manual.md) has no download yet.
+- Nobody has listened to it yet. Whether the words come at a good speed, and whether voices, music and sounds leave room for each other, a person has to judge. A gamepad was only tried in tests.
 - Hands are drawn simply, and the toes of the badger look like beads. The floor and the wall of the badger's den are hard to tell apart.
 - In a window that is much higher than it is wide, the room and the den have only one dark color above their pictures.
-- Calm movements work, but no menu has them yet. Only the page for developing the game switches them on.
-- There is one saved story. **New story** takes its place without asking.
+- A list of saved stories names each by the title of its scene, without the time it was saved.
 
 ## Menus
 

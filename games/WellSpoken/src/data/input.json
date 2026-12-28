@@ -17,6 +17,8 @@
     "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
     "menu-back": ["mouseRight", "keyEscape", "keyBackspace", "gamepadEast"],
     "menu-click": ["mouseLeft"],
+    "used-keyboard": ["keyEnter", "keypadEnter", "keySpace", "keyUp", "keyDown", "keyLeft", "keyRight", "keyW", "keyA", "keyS", "keyD", "keyB", "keyH", "keyK", "keyR", "keyEscape", "keyP", "keyBackspace", "mouseLeft", "mouseRight"],
+    "used-gamepad": ["gamepadSouth", "gamepadEast", "gamepadWest", "gamepadNorth", "gamepadStart", "gamepadUp", "gamepadDown", "gamepadLeft", "gamepadRight", "gamepadLeftStickUp", "gamepadLeftStickDown", "gamepadLeftStickLeft", "gamepadLeftStickRight", "gamepadLeftShoulder", "gamepadRightShoulder"],
     "read-data-again": ["keyF5"],
     "show-people": ["keyF6"]
   }

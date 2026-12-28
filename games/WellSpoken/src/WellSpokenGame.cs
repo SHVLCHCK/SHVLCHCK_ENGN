@@ -13,7 +13,6 @@ using Shvlchck.Games.WellSpoken.Showing;
 using Shvlchck.Games.WellSpoken.Telling;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
-using Shvlchck.Music;
 
 namespace Shvlchck.Games.WellSpoken;
 
@@ -35,11 +34,18 @@ internal sealed class WellSpokenGame : Game
     private readonly bool isExported;
     private readonly int stepsPerSecond;
     private readonly SafePlayerFiles playerFiles;
+    private readonly RandomNumbers random;
+    private readonly Preferences preferences;
+    private readonly Chapters chapters;
+    private readonly FoundEndings endings;
     private readonly StoryBook book;
     private readonly ReadLines readLines;
     private readonly LastJar lastJar;
 
     // Whoever develops the game can read these again while it runs.
+    private GameFiles loadedFiles;
+
+    /// <summary>The files with words of the size and speed that the player chose.</summary>
     private GameFiles files;
     private ReadingButtonRow buttons;
     private StageShow show;
@@ -52,25 +58,42 @@ internal sealed class WellSpokenGame : Game
     private Devices? devices;
     private ReadingCommand? pointedButton;
 
+    /// <summary>Where the story is saved.</summary>
+    private int slot;
+
+    /// <summary>Whether the player last did something with a gamepad.</summary>
+    private bool usesGamepad;
+
     public WellSpokenGame(GameStart start)
     {
         data = start.Data;
         isExported = start.IsExported;
-        files = GameFiles.Read(data);
+        loadedFiles = GameFiles.Read(data);
+        random = start.Random;
         stepsPerSecond = data.ReadGameFile().StepsPerSecond;
-        measuringFont = Font.Load(data, files.Reading.Box.Font, graphics: null);
 
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         book = new StoryBook(start.PlayerFiles);
         readLines = new ReadLines(playerFiles);
         lastJar = new LastJar(playerFiles);
+        preferences = new Preferences(playerFiles);
+        chapters = new Chapters(playerFiles);
+        endings = new FoundEndings(playerFiles);
+        files = Restyle(loadedFiles);
+        measuringFont = Font.Load(data, files.Reading.Box.Font, graphics: null);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
-        Flow = new GameFlow(files.Menus, settings, () => book.HasStory);
+        Flow = new GameFlow(files.Menus, settings, preferences, book, chapters, endings);
         buttons = new ReadingButtonRow(files.Reading);
-        show = new StageShow(files, stepsPerSecond);
+        show = new StageShow(files, stepsPerSecond) { IsCalm = preferences.Current.IsCalm };
         ShowTitlePlace();
     }
+
+    /// <summary>What goes on in the background, once the game is loaded.</summary>
+    public MusicDirector? Music => devices?.Music;
+
+    /// <summary>Whether the last thing the player did was with a gamepad.</summary>
+    public bool UsesGamepad => usesGamepad;
 
     /// <summary>The page with all people and feelings, while it is open. Only the one who develops the game can open it.</summary>
     public PeoplePage? People { get; private set; }
@@ -95,11 +118,10 @@ internal sealed class WellSpokenGame : Game
     {
         GraphicsDevice graphics = gameDevices.Graphics;
         MenuPainter menuPainter = new(files.Menus.Style, Font.Load(data, files.Menus.Style.Font, graphics), graphics);
-        devices = CreateDevices(gameDevices, files, buttons, menuPainter, new PlainShapes(graphics));
+        MusicDirector music = new(data, files, gameDevices.Mixer, random);
+        devices = CreateDevices(gameDevices, files, buttons, menuPainter, new PlainShapes(graphics), music);
         ApplyVolumes(devices);
         gameDevices.Window.IsFullScreen = Settings.IsFullScreen;
-        SongPlayer song = new(Song.Load(data, files.Sounds.Song), files.Sounds.SongState);
-        gameDevices.Mixer.PlayMusic(song, fadeSeconds: files.Sounds.SecondsOfMusicFade);
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -113,20 +135,35 @@ internal sealed class WellSpokenGame : Game
         bool wasFullScreen = Settings.IsFullScreen;
         MenuInput menuInput = MenuInput.Read(input);
         pointedButton = buttons.Find(menuInput.Pointer, menuInput.ScreenSize);
+        FollowDevice(input);
         GameScreen screenBefore = Flow.Screen;
+        PreferencesFile preferencesBefore = preferences.Current;
         bool goesOn = Flow.Step(menuInput);
         ApplyVolumes(loaded);
+
+        if (preferences.Current != preferencesBefore)
+        {
+            loaded = ApplyPreferences(loaded);
+        }
+
+        HearMenu(loaded);
 
         if (goesOn)
         {
             StepStory(loaded, input, menuInput);
         }
-        else if (screenBefore != Flow.Screen)
+        else if (screenBefore != Flow.Screen || Flow.StoryRequest is not null)
         {
-            FollowFlow(loaded);
+            FollowFlow(loaded, screenBefore);
         }
 
-        ApplyRequests(loaded.Engine.Window, wasFullScreen);
+        ApplyRequests(loaded, wasFullScreen);
+        loaded.Music.Step(
+            Reader?.Stage ?? TitleStage(),
+            Flow.Screen is not (GameScreen.Reading or GameScreen.Said),
+            loaded.Speaker.IsSpeaking,
+            Reader?.Stingers,
+            stepsPerSecond);
     }
 
     protected override void Draw(Frame frame)
@@ -155,7 +192,13 @@ internal sealed class WellSpokenGame : Game
         }
         else if (Reader is not null)
         {
-            loaded.ReadingPainter.DrawWords(frame, Reader, pointedButton);
+            loaded.ReadingPainter.DrawWords(frame, Reader, pointedButton, usesGamepad);
+        }
+
+        if (Flow.Screen == GameScreen.FirstStart)
+        {
+            VoiceExample example = files.Menus.Example;
+            loaded.ReadingPainter.DrawExample(frame, example.Says, example.Top);
         }
 
         if (dataMistake is not null)
@@ -184,6 +227,13 @@ internal sealed class WellSpokenGame : Game
 
         state.Add("playerFileProblem", Problem);
         Settings.ReportState(state.AddGroup("settings"));
+        PreferencesFile chosen = preferences.Current;
+        state.Add("voices", chosen.Voices);
+        state.Add("textSpeed", chosen.Speed);
+        state.Add("textSize", chosen.Size);
+        state.Add("isCalm", chosen.IsCalm);
+        state.Add("song", Music?.State);
+        state.Add("ambient", Music?.Ambient);
     }
 
     private void ReportStory(GameState state, SceneReader reader)
@@ -237,17 +287,20 @@ internal sealed class WellSpokenGame : Game
     {
         try
         {
-            GameFiles newFiles = GameFiles.Read(data);
+            GameFiles newLoadedFiles = GameFiles.Read(data);
+            GameFiles newFiles = Restyle(newLoadedFiles);
             ReadingButtonRow newButtons = new(newFiles.Reading);
             StoryProgress? progress = Reader is null ? null : StoryProgress.Continue(newFiles.Story, Reader.Progress.Position);
-            Devices newDevices = CreateDevices(loaded.Engine, newFiles, newButtons, loaded.MenuPainter, loaded.Shapes);
+            Devices newDevices = CreateDevices(loaded.Engine, newFiles, newButtons, loaded.MenuPainter, loaded.Shapes, loaded.Music);
+            newDevices.Music.Use(newFiles);
             loaded.Speaker.Stop();
             loaded.StagePainter.Dispose();
+            loadedFiles = newLoadedFiles;
             files = newFiles;
             buttons = newButtons;
             devices = newDevices;
             measuringFont = Font.Load(data, files.Reading.Box.Font, graphics: null);
-            show = new StageShow(files, stepsPerSecond);
+            show = new StageShow(files, stepsPerSecond) { IsCalm = preferences.Current.IsCalm };
             People = People is null ? null : new PeoplePage(files, newDevices.Speaker, stepsPerSecond);
             dataMistake = null;
             ContinueAfterReading(newDevices, progress);
@@ -272,12 +325,14 @@ internal sealed class WellSpokenGame : Game
     }
 
     private Devices CreateDevices(
-        GameDevices engine, GameFiles from, ReadingButtonRow buttonRow, MenuPainter menuPainter, PlainShapes shapes)
+        GameDevices engine, GameFiles from, ReadingButtonRow buttonRow, MenuPainter menuPainter, PlainShapes shapes, MusicDirector music)
     {
         Font font = Font.Load(data, from.Reading.Box.Font, engine.Graphics);
         return new Devices(
             engine,
-            new LineSpeaker(data, from, engine.Mixer),
+            new LineSpeaker(data, from, engine.Mixer) { Mode = preferences.Current.Voices },
+            music,
+            font,
             menuPainter,
             shapes,
             new StagePainter(data, from, shapes, engine.Graphics),
@@ -286,10 +341,10 @@ internal sealed class WellSpokenGame : Game
     }
 
     /// <summary>Does what opening or leaving a menu means for the story.</summary>
-    private void FollowFlow(Devices loaded)
+    private void FollowFlow(Devices loaded, GameScreen screenBefore)
     {
-        // Whatever was said again on the page ends with it.
-        if (Said is not null)
+        // Whatever was said again on the page, or as an example, ends with it.
+        if (Said is not null || screenBefore == GameScreen.FirstStart)
         {
             Said = null;
             loaded.Speaker.Stop();
@@ -297,15 +352,22 @@ internal sealed class WellSpokenGame : Game
 
         switch (Flow.StoryRequest)
         {
-            case MenuAction.NewStory:
+            case { Kind: StoryRequestKind.Begin } request:
+                slot = request.Slot;
                 Open(loaded, StoryProgress.Begin(files.Story, lastJar.Facts), isNew: true);
                 break;
 
-            case MenuAction.ContinueStory when book.Load() is StoryPosition position:
+            case { Kind: StoryRequestKind.Continue } request when book.Load(request.Slot) is StoryPosition position:
+                slot = request.Slot;
                 Open(loaded, StoryProgress.Continue(files.Story, position), isNew: false);
                 break;
 
-            case MenuAction.GoBack:
+            case { Kind: StoryRequestKind.BeginChapter } request when chapters.Find(request.Chapter!) is StoryPosition way:
+                slot = request.Slot;
+                Open(loaded, StoryProgress.Continue(files.Story, way), isNew: true);
+                break;
+
+            case { Kind: StoryRequestKind.GoBack }:
                 StepReader(loaded, new ReadingInput(default, ReadingCommand.GoBack));
                 break;
 
@@ -321,9 +383,14 @@ internal sealed class WellSpokenGame : Game
         }
     }
 
+    private Stage TitleStage()
+    {
+        return Stage.Empty.After(new StageDirection { ChangePlace = files.Stage.TitlePlace }, files.Cast);
+    }
+
     private void ShowTitlePlace()
     {
-        show.Jump(Stage.Empty.After(new StageDirection { ChangePlace = files.Stage.TitlePlace }, files.Cast), default);
+        show.Jump(TitleStage(), default);
     }
 
     private void Open(Devices loaded, StoryProgress progress, bool isNew)
@@ -331,6 +398,50 @@ internal sealed class WellSpokenGame : Game
         Reader = new SceneReader(files, measuringFont, loaded.Speaker, readLines, progress, isNew, stepsPerSecond);
         show.Jump(Reader.Stage, FindSpeech(loaded, Reader), Reader.Progress.Facts);
         Save(Reader);
+    }
+
+    /// <summary>Uses the size and speed of the words that the player chose.</summary>
+    private GameFiles Restyle(GameFiles source)
+    {
+        PreferencesFile chosen = preferences.Current;
+        return source with { Reading = source.Reading.For(chosen.Size, chosen.Speed) };
+    }
+
+    private Devices ApplyPreferences(Devices loaded)
+    {
+        files = Restyle(loadedFiles);
+        show.IsCalm = preferences.Current.IsCalm;
+        loaded.Speaker.Mode = preferences.Current.Voices;
+        Reader?.Restyle(files);
+        ReadingPainter painter = new(files, loaded.Font, loaded.Shapes, buttons, loaded.Engine.Graphics);
+        devices = loaded with { ReadingPainter = painter };
+        return devices;
+    }
+
+    /// <summary>A soft sound when the player moves in a menu or chooses something.</summary>
+    private void HearMenu(Devices loaded)
+    {
+        if (Flow.HasChosen)
+        {
+            loaded.Speaker.PlaySound(files.Sounds.Cues.MenuSelect, place: null);
+        }
+        else if (Flow.HasMenuMoved)
+        {
+            loaded.Speaker.PlaySound(files.Sounds.Cues.MenuMove, place: null);
+        }
+    }
+
+    /// <summary>Remembers whether the player uses a gamepad, so that the words on the screen name its buttons.</summary>
+    private void FollowDevice(InputState input)
+    {
+        if (input.WasPressed("used-gamepad"))
+        {
+            usesGamepad = true;
+        }
+        else if (input.WasPressed("used-keyboard") || input.HasMouseMoved)
+        {
+            usesGamepad = false;
+        }
     }
 
     private void StepStory(Devices loaded, InputState input, in MenuInput menuInput)
@@ -392,6 +503,7 @@ internal sealed class WellSpokenGame : Game
         if (reader.Progress.Ending is string ending)
         {
             lastJar.Keep(reader.Progress.Facts);
+            endings.Add(ending);
             Flow.End(ending);
         }
     }
@@ -404,7 +516,8 @@ internal sealed class WellSpokenGame : Game
 
     private void Save(SceneReader reader)
     {
-        book.Save(reader.Progress.Position, reader.Progress.Scene.File.Title);
+        book.Save(slot, reader.Progress.Position, reader.Progress.Scene.File.Title);
+        chapters.Remember(reader.Progress.Position, [.. files.Menus.Chapters.Items.Select(chapter => chapter.Scene)]);
         readLines.Save();
     }
 
@@ -439,8 +552,16 @@ internal sealed class WellSpokenGame : Game
         loaded.Engine.Mixer.VoicesVolume = Settings.VoicesLoudness;
     }
 
-    private void ApplyRequests(GameWindow window, bool wasFullScreen)
+    private void ApplyRequests(Devices loaded, bool wasFullScreen)
     {
+        GameWindow window = loaded.Engine.Window;
+
+        if (Flow.IsExampleRequested)
+        {
+            VoiceExample example = files.Menus.Example;
+            loaded.Speaker.SayExample(example.Voice, example.Says, example.Echo);
+        }
+
         // The window changes only when the player switches it, because it may refuse.
         if (Settings.IsFullScreen != wasFullScreen)
         {
@@ -468,6 +589,8 @@ internal sealed class WellSpokenGame : Game
     private sealed record Devices(
         GameDevices Engine,
         LineSpeaker Speaker,
+        MusicDirector Music,
+        Font Font,
         MenuPainter MenuPainter,
         PlainShapes Shapes,
         StagePainter StagePainter,

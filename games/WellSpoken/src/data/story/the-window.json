@@ -12,6 +12,7 @@
       "lines": [
         {
           "before": [
+            { "playStinger": "areaEntered" },
             { "changePlace": "well" },
             { "wait": 0.8 },
             { "enter": "heroine" },
@@ -51,6 +52,7 @@
       "lines": [
         {
           "before": [
+            { "playStinger": "areaEntered" },
             { "changePlace": "well" },
             { "wait": 0.8 },
             { "enter": "heroine" },
@@ -91,7 +93,7 @@
     "crooked-lid": {
       "lines": [
         {
-          "before": [{ "changePlace": "well" }, { "wait": 0.8 }, { "enter": "heroine" }, { "enter": "child" }, { "wait": 0.3 }],
+          "before": [{ "playStinger": "areaEntered" }, { "changePlace": "well" }, { "wait": 0.8 }, { "enter": "heroine" }, { "enter": "child" }, { "wait": 0.3 }],
           "says": "The next morning. The child sits by the well with a pot, and whispers into it."
         },
         {
@@ -172,6 +174,7 @@
           "before": [
             { "leave": "smith" },
             { "changePlace": "oldest shaft" },
+            { "playSound": "rope" },
             { "wait": 0.8 },
             { "enter": "smith" },
             { "playSound": "dig" },
@@ -218,17 +221,13 @@
         {
           "before": [
             { "who": "heroine", "feels": "surprised" },
-            { "playSound": "knock" },
-            { "wait": 0.35 },
-            { "playSound": "knock" },
-            { "wait": 0.35 },
-            { "playSound": "knock" },
+            { "playSound": "paws" },
             { "wait": 0.8 }
           ],
           "says": "Three knocks, low on the window."
         },
         {
-          "before": [{ "enter": "badger" }, { "wait": 0.5 }],
+          "before": [{ "playStinger": "bossAppears" }, { "enter": "badger" }, { "wait": 0.5 }],
           "who": "badger",
           "says": "Do not get up. I am only looking at the weather."
         },
@@ -450,11 +449,11 @@
         {
           "before": [
             { "open": "badger of long ago" },
-            { "playSound": "jar-cracks" },
+            { "playStinger": "discovery" },
             { "who": "badger", "feels": "surprised" },
             { "who": "child", "feels": "afraid" },
             { "who": "baker", "feels": "afraid" },
-            { "wait": 0.9 }
+            { "wait": 3.2 }
           ],
           "says": "The wax tears. The voice is so low that the spoons ring in the drawer."
         },

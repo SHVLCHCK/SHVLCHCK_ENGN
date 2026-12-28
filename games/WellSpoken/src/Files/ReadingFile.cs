@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Conversations;
 using Shvlchck.Core;
@@ -18,6 +18,41 @@ internal sealed record ReadingFile
     [DataValue("The box with the words. The speed in it is for texts without a voice.")]
     public required ConversationStyle Box { get; init; }
 
+    [DataValue("The box when the player chose large words.")]
+    public required ConversationStyle LargeBox { get; init; }
+
+    [DataValue("The page with everything that was said, when the player chose large words.")]
+    public required SaidPageStyle LargeSaidPage { get; init; }
+
+    /// <summary>How much larger the words are than the usual ones. It is 1 for the usual ones.</summary>
+    [JsonIgnore]
+    public float TextScale { get; private init; } = 1f;
+
+    /// <summary>Gives the looks for the size and speed that the player chose.</summary>
+    public ReadingFile For(TextSize size, TextSpeed speed)
+    {
+        bool isLarge = size == TextSize.Large;
+        ConversationStyle box = isLarge ? LargeBox : Box;
+        float letters = speed switch
+        {
+            TextSpeed.Slow => box.Typing.LettersPerSecond * 0.6f,
+            TextSpeed.Fast => box.Typing.LettersPerSecond * 2f,
+            TextSpeed.AtOnce => MostLettersPerSecond,
+            _ => box.Typing.LettersPerSecond,
+        };
+        TypingSpeed typing = box.Typing with
+        {
+            LettersPerSecond = letters,
+            SecondsAfterSentence = speed == TextSpeed.AtOnce ? 0f : box.Typing.SecondsAfterSentence,
+        };
+        return this with
+        {
+            Box = box with { Typing = typing },
+            SaidPage = isLarge ? LargeSaidPage : SaidPage,
+            TextScale = box.Text.LineHeight / Box.Text.LineHeight,
+        };
+    }
+
     [DataValue("How the story goes on by itself.")]
     public required SelfReadingStyle SelfReading { get; init; }
 
@@ -29,6 +64,8 @@ internal sealed record ReadingFile
 
     [DataValue("The page with everything that was said so far.")]
     public required SaidPageStyle SaidPage { get; init; }
+
+    private const float MostLettersPerSecond = 10000f;
 }
 
 /// <summary>How long a finished line stays when the story goes on by itself.</summary>

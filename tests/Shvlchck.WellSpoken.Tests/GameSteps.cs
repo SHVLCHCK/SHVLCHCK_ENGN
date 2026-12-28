@@ -3,6 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
+using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Reading;
 
 namespace Shvlchck.WellSpoken.Tests;
@@ -10,10 +11,24 @@ namespace Shvlchck.WellSpoken.Tests;
 /// <summary>Plays the real game with its real data, without a window, in steps that a reader would take.</summary>
 internal static class GameSteps
 {
-    public static HeadlessGame<WellSpokenGame> Start(PlayerFiles? playerFiles = null, bool canTakeScreenshots = false)
+    /// <summary>Starts the game of a player who has seen the screen of the first start.</summary>
+    public static HeadlessGame<WellSpokenGame> Start(
+        PlayerFiles? playerFiles = null, bool canTakeScreenshots = false, GameData? data = null, bool isExported = false)
     {
+        PlayerFiles files = playerFiles ?? PlayerFiles.InMemory();
+        SafePlayerFiles safeFiles = new(files, TextWriter.Null);
+
+        if (safeFiles.Read(PreferencesFile.FileName, PreferencesFile.Format) is null && safeFiles.Problem == PlayerFileProblem.None)
+        {
+            safeFiles.Write(PreferencesFile.FileName, PreferencesFile.AtFirst, PreferencesFile.Format);
+        }
+
         return HeadlessGame.Start(
-            start => new WellSpokenGame(start), playerFiles: playerFiles, canTakeScreenshots: canTakeScreenshots);
+            start => new WellSpokenGame(start),
+            playerFiles: files,
+            canTakeScreenshots: canTakeScreenshots,
+            data: data,
+            isExported: isExported);
     }
 
     /// <summary>Starts the game and begins a new story. With a saved one, the first line of the menu goes on with it.</summary>

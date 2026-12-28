@@ -91,7 +91,7 @@ public sealed class PeoplePageTests
     [Fact]
     public void AnExportedGameHasNeitherThePageNorReadsItsDataAgain()
     {
-        using HeadlessGame<WellSpokenGame> game = HeadlessGame.Start(start => new WellSpokenGame(start), isExported: true);
+        using HeadlessGame<WellSpokenGame> game = GameSteps.Start(isExported: true);
 
         game.Play("press show-people\npress read-data-again\nwait 1 step");
 
@@ -103,7 +103,7 @@ public sealed class PeoplePageTests
     {
         using TemporaryGameFolder folder = new();
         using GameData data = GameData.OpenFolder(folder.Path);
-        using HeadlessGame<WellSpokenGame> game = HeadlessGame.Start(start => new WellSpokenGame(start), data: data);
+        using HeadlessGame<WellSpokenGame> game = GameSteps.Start(data: data);
         game.Play("press menu-select");
         game.ReadLine();
         string place = game.GetPlace();
@@ -122,7 +122,7 @@ public sealed class PeoplePageTests
     {
         using TemporaryGameFolder folder = new();
         using GameData data = GameData.OpenFolder(folder.Path);
-        using HeadlessGame<WellSpokenGame> game = HeadlessGame.Start(start => new WellSpokenGame(start), data: data);
+        using HeadlessGame<WellSpokenGame> game = GameSteps.Start(data: data);
         game.Play("press menu-select");
         string place = game.GetPlace();
         folder.Replace("movement.json", "\"blinking\"", "\"blinkin\"");

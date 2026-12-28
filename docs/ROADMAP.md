@@ -93,6 +93,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 73 | The [whole story of "Well, Spoken"](../games/WellSpoken/docs/manual.md#the-story), still with plain figures: five chapters, three endings, and a jar that the next story begins with |
 | 74 | The [people of "Well, Spoken"](../games/WellSpoken/docs/manual.md#look-at-the-people-and-places) as large pixel art. They breathe, look at each other, show feelings and move their mouths with the voices |
 | 75 | The [places and jars of "Well, Spoken"](../games/WellSpoken/docs/manual.md#change-a-place), with light, weather and things that change with the story. Jars are opened by hand |
+| 76 | The [menus, sounds and music of "Well, Spoken"](../games/WellSpoken/docs/manual.md#settings), with three saved stories, chapters and its own song |
 
 All of it was made and tried on Windows.
 
@@ -104,7 +105,6 @@ The order of the next games is settled: "Well, Spoken", and then Demo Scenes.
 
 | Step | What it will give |
 |---|---|
-| 76 | Menus, sounds and music |
 | 77 | A download, and parts for any game that tells a story |
 
 [The engine design](dev/Engine-Design.md#the-visual-novel) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.

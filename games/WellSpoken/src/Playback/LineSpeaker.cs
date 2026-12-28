@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
@@ -27,6 +27,13 @@ internal sealed class LineSpeaker
             sound => sound.Key, sound => (Sound.Load(data, sound.Value.File), sound.Value.Volume), StringComparer.Ordinal);
     }
 
+    /// <summary>What the player hears when somebody speaks, from the next line on.</summary>
+    public VoiceMode Mode
+    {
+        get => speech.Mode;
+        set => speech.Mode = value;
+    }
+
     public bool IsSpeaking => speech.IsSpeaking;
 
     /// <summary>How many characters of the line have begun, for showing its words together with the voice.</summary>
@@ -46,18 +53,32 @@ internal sealed class LineSpeaker
     {
         speech.Stop(files.Sounds.SecondsOfVoiceFade);
 
-        if ((line.Voice ?? line.Who) is not string voice || mixer.VoicesVolume == 0f)
+        if ((line.Voice ?? line.Who) is not string voice || !IsHeard)
         {
             return false;
         }
 
-        // Murmuring has no words that the music could cover.
         speech.Say(
             voice,
             line.Says,
             line.Feeling is string feeling ? files.Feelings.Feelings[feeling] : null,
             echo: FindEcho(line.Who, place),
-            musicDip: files.Bank.SaysWords(voice) ? files.Sounds.MusicDip : null);
+            musicDip: FindDip(line.Who, voice));
+        return true;
+    }
+
+    /// <summary>Says a sentence outside of the story, such as the example of the first screen.</summary>
+    /// <returns>True when a voice begins.</returns>
+    public bool SayExample(string voice, string words, string echo)
+    {
+        speech.Stop(files.Sounds.SecondsOfVoiceFade);
+
+        if (!IsHeard)
+        {
+            return false;
+        }
+
+        speech.Say(voice, words, echo: echoes[echo], musicDip: files.Sounds.JarDip);
         return true;
     }
 
@@ -74,6 +95,21 @@ internal sealed class LineSpeaker
     {
         (Sound sound, float volume) = sounds[name];
         mixer.PlayEffect(sound, volume, echo: FindEcho(who: null, place));
+    }
+
+    /// <summary>With the volume at 0 or everybody silent, nobody speaks and the words have their own speed.</summary>
+    private bool IsHeard => mixer.VoicesVolume > 0f && speech.Mode != VoiceMode.Silent;
+
+    /// <summary>The music almost stops for a jar, gets quiet for words, and a little quieter for murmuring.</summary>
+    private MusicDip FindDip(string? who, string voice)
+    {
+        if (who is not null && files.Cast.People[who].Jar is not null)
+        {
+            return files.Sounds.JarDip;
+        }
+
+        bool saysWords = files.Bank.SaysWords(voice) && speech.Mode != VoiceMode.OnlyMurmurs;
+        return saysWords ? files.Sounds.WordsDip : files.Sounds.MurmurDip;
     }
 
     /// <summary>A jar has its echo with it wherever it is. Everybody else sounds like the place.</summary>

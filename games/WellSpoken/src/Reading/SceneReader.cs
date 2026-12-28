@@ -6,6 +6,7 @@ using Shvlchck.Games.WellSpoken.Playback;
 using Shvlchck.Games.WellSpoken.Saving;
 using Shvlchck.Games.WellSpoken.Telling;
 using Shvlchck.Graphics;
+using Shvlchck.Music;
 
 namespace Shvlchck.Games.WellSpoken.Reading;
 
@@ -18,7 +19,7 @@ internal sealed class SceneReader
 {
     private static readonly ConversationInput GoOnButton = new(IsGoOnPressed: true);
 
-    private readonly GameFiles files;
+    private GameFiles files;
     private readonly Font font;
     private readonly LineSpeaker speaker;
     private readonly ReadLines readLines;
@@ -28,6 +29,13 @@ internal sealed class SceneReader
     private readonly Queue<StageDirection> directions = new();
 
     private Conversation boxedConversation;
+
+    /// <summary>For how many steps no more wax is heard.</summary>
+    private int stepsUntilWaxIsHeard;
+    private float waxLoose;
+
+    /// <summary>Whether somebody came in already, so that steps are heard only once at a time.</summary>
+    private bool hasStepped;
 
     /// <summary>How many steps nothing happens because a direction says so.</summary>
     private int stepsToWait;
@@ -85,6 +93,9 @@ internal sealed class SceneReader
 
     /// <summary>The jar that the player opens now, or null. The story waits for it.</summary>
     public JarOpening? Opening { get; private set; }
+
+    /// <summary>The tunes that scenes asked for, which the music has not played yet.</summary>
+    public Queue<SongStinger> Stingers { get; } = new();
 
     /// <summary>The box is away while a direction lets the player only watch.</summary>
     public bool IsBoxVisible => !isPerforming && Progress.Ending is null;
@@ -146,6 +157,15 @@ internal sealed class SceneReader
         {
             StepWords(input);
         }
+    }
+
+    /// <summary>Uses files with words of another size or speed. The line that shows stays whole.</summary>
+    public void Restyle(GameFiles restyled)
+    {
+        files = restyled;
+        boxedConversation = Progress.Conversation;
+        Box = CreateBox();
+        FinishLine();
     }
 
     /// <summary>Shows the whole line and lets the voice fade, such as before a menu opens.</summary>
@@ -302,22 +322,20 @@ internal sealed class SceneReader
     {
         stepsToWait = isHurried ? 0 : Math.Max(0, stepsToWait - 1);
 
+        hasStepped = false;
+
         while (stepsToWait == 0 && directions.TryDequeue(out StageDirection? direction))
         {
             if (IsOpenedByHand(direction, out StagePerson jar))
             {
                 openingDirection = direction;
                 Opening = new JarOpening(files, jar.Name, jar.Spot, stepsPerSecond);
+                waxLoose = 0f;
                 return;
             }
 
             Stage = Stage.After(direction, files.Cast);
-
-            if (direction.PlaySound is string sound)
-            {
-                speaker.PlaySound(sound, Stage.Place);
-            }
-
+            Hear(direction);
             stepsToWait = isHurried ? 0 : CountSteps(direction.Wait ?? 0f);
         }
 
@@ -340,12 +358,59 @@ internal sealed class SceneReader
     /// <summary>Waits until the jar is open. Then the other directions happen.</summary>
     private void StepOpening(JarOpening opening, in ReadingInput input)
     {
-        if (opening.Step(input, IsReadingBySelf))
+        bool isOpen = opening.Step(input, IsReadingBySelf);
+        HearWax(opening);
+
+        if (isOpen)
         {
+            speaker.PlaySound(files.Sounds.Cues.WaxOff, Stage.Place);
             Stage = Stage.After(openingDirection!, files.Cast);
             Opening = null;
             Perform(isHurried: false);
         }
+    }
+
+    /// <summary>Plays what a direction makes heard.</summary>
+    private void Hear(StageDirection direction)
+    {
+        if (direction.PlaySound is string sound)
+        {
+            speaker.PlaySound(sound, Stage.Place);
+        }
+
+        if (direction.PlayStinger is SongStinger stinger)
+        {
+            Stingers.Enqueue(stinger);
+        }
+
+        if (direction.Enter is not string enters)
+        {
+            return;
+        }
+
+        if (files.Cast.People[enters].Jar is not null)
+        {
+            speaker.PlaySound(files.Sounds.Cues.JarArrives, Stage.Place);
+        }
+        else if (!hasStepped && Stage.Place is string place && files.Places.Places[place].Steps is string steps)
+        {
+            hasStepped = true;
+            speaker.PlaySound(steps, place);
+        }
+    }
+
+    /// <summary>The wax creaks while it gets loose.</summary>
+    private void HearWax(JarOpening opening)
+    {
+        stepsUntilWaxIsHeard = Math.Max(0, stepsUntilWaxIsHeard - 1);
+
+        if (opening.Movement.Loose > waxLoose && stepsUntilWaxIsHeard == 0)
+        {
+            speaker.PlaySound(files.Sounds.Cues.WaxLoose, Stage.Place);
+            stepsUntilWaxIsHeard = CountSteps(0.3f);
+        }
+
+        waxLoose = opening.Movement.Loose;
     }
 
     /// <summary>Says whether the player has to open the jar of a direction. A jar that is not there cannot be opened by hand.</summary>

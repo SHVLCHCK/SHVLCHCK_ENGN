@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Graphics;
@@ -31,7 +32,9 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
             .Concat(Describe(FacesFile.FileName, FindMistakesInFaces()))
             .Concat(Describe(PlacesFile.FileName, FindMistakesInPlaces(facts)))
             .Concat(Describe(StageFile.FileName, [("titlePlace", FindUnknown(files.Stage.TitlePlace, files.Places.Places.Keys, "place"))]))
-            .Concat(Describe(MenusFile.FileName, FindMistakesInEndings()))
+            .Concat(Describe(MenusFile.FileName, FindMistakesInEndings().Concat(FindMistakesInMenus())))
+            .Concat(Describe(SoundsFile.FileName, FindMistakesInSounds()))
+            .Concat(Describe(JarsFile.FileName, FindMistakesInHelp()))
             .Concat(files.Story.Scenes.Values.SelectMany(
                 scene => Describe(scene.FileName, FindMistakesInWays(scene, facts).Concat(FindMistakesInLines(scene.File)))));
     }
@@ -98,6 +101,9 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
             yield return ($"{path}.echo", FindUnknown(place.Echo, files.Sounds.Echoes.Keys, "echo"));
             yield return ($"{path}.picture", FindUnknown(place.Picture, files.Scenery.Pictures.Keys, "painted place"));
             yield return ($"{path}.light", FindUnknown(place.Light, files.Places.Lights.Keys, "light"));
+
+            yield return ($"{path}.sound", FindUnknown(place.Sound, files.Sounds.Sounds.Keys, "sound"));
+            yield return ($"{path}.steps", FindUnknown(place.Steps, files.Sounds.Sounds.Keys, "sound"));
 
             foreach (string air in place.Air ?? [])
             {
@@ -213,16 +219,74 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
 
     private string? FindTooLong(string says)
     {
-        int lines = files.Reading.Box.SplitIntoLines(font, says).Count;
-        int most = Math.Min(files.Reading.Box.VisibleLines, files.Reading.SaidPage.TextLines);
-        return lines <= most ? null : $"The text needs {lines} lines, but only {most} fit into the box. Make it shorter, or make two lines out of it.";
+        return FindTooLong(says, files.Reading.Box, files.Reading.SaidPage, "")
+            ?? FindTooLong(says, files.Reading.LargeBox, files.Reading.LargeSaidPage, " with large words");
+    }
+
+    private string? FindTooLong(string says, ConversationStyle box, SaidPageStyle page, string size)
+    {
+        int lines = box.SplitIntoLines(font, says).Count;
+        int most = Math.Min(box.VisibleLines, page.TextLines);
+        return lines <= most
+            ? null
+            : $"The text needs {lines} lines{size}, but only {most} fit into the box. Make it shorter, or make two lines out of it.";
+    }
+
+    private IEnumerable<(string Path, string? Problem)> FindMistakesInMenus()
+    {
+        foreach ((int index, ChapterName chapter) in files.Menus.Chapters.Items.Index())
+        {
+            yield return ($"chapters.items[{index}].scene", FindUnknown(chapter.Scene, files.Story.Scenes.Keys, "scene in story.json with the name"));
+        }
+
+        yield return ("example.voice", FindUnknown(files.Menus.Example.Voice, files.Bank.VoiceNames, "voice"));
+        yield return ("example.echo", FindUnknown(files.Menus.Example.Echo, files.Sounds.Echoes.Keys, "echo"));
+    }
+
+    private IEnumerable<(string Path, string? Problem)> FindMistakesInSounds()
+    {
+        SoundCues cues = files.Sounds.Cues;
+
+        foreach ((string key, string name) in new[] { ("jarArrives", cues.JarArrives), ("waxLoose", cues.WaxLoose), ("waxOff", cues.WaxOff), ("menuMove", cues.MenuMove), ("menuSelect", cues.MenuSelect) })
+        {
+            yield return ($"cues.{key}", FindUnknown(name, files.Sounds.Sounds.Keys, "sound"));
+        }
+
+        yield return ("cues.badger", FindUnknown(cues.Badger, files.Cast.People.Keys, "person"));
+    }
+
+    /// <summary>The help for opening a jar has to fit across the picture, in both sizes and for both ways to play.</summary>
+    private IEnumerable<(string Path, string? Problem)> FindMistakesInHelp()
+    {
+        JarOpeningStyle opening = files.Jars.Opening;
+        float designWidth = files.Reading.Box.DesignWidth;
+        float largest = files.Reading.For(TextSize.Large, TextSpeed.Normal).TextScale;
+        IEnumerable<string> closings = files.Cast.People.Values
+            .Where(member => member.Jar is not null)
+            .Select(member => member.Jar!.Closing ?? opening.UsualClosing)
+            .Distinct(StringComparer.Ordinal);
+
+        foreach ((string key, string help) in new[] { ("opening.help", opening.Help), ("opening.gamepadHelp", opening.GamepadHelp) })
+        {
+            foreach (string closing in closings)
+            {
+                string words = help.Replace("{closing}", closing, StringComparison.Ordinal);
+                Text text = new(font, words) { LineHeight = opening.HelpText.LineHeight * largest };
+
+                if (text.Measure().X + (2f * opening.HelpText.Margin) > designWidth)
+                {
+                    yield return (key, $"'{words}' is too wide for the picture with large words. Make it shorter.");
+                }
+            }
+        }
     }
 
     private IEnumerable<(string Key, string? Problem)> FindMistakes(StageDirection direction)
     {
         if (direction.CountVerbs() != 1)
         {
-            yield return ("", "A direction needs exactly one of 'enter', 'leave', 'lookAt', 'feels', 'changePlace', 'open', 'seal', 'wait' and 'playSound'. "
+            yield return ("", "A direction needs exactly one of 'enter', 'leave', 'lookAt', 'feels', 'changePlace', 'open', 'seal', 'wait', 'playSound' and "
+                + "'playStinger'. "
                 + "Make one direction for each thing that happens.");
         }
 

@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Particles;
 
@@ -37,6 +38,15 @@ internal sealed record PlacesFile
     }
 }
 
+/// <summary>Which music a place has, unless somebody there brings their own.</summary>
+[JsonConverter(typeof(DataEnumConverter<PlaceMusic>))]
+internal enum PlaceMusic
+{
+    Village,
+    Well,
+    Badger,
+}
+
 /// <summary>A place at one time of the day and of the story. Several of them can share a painted picture.</summary>
 internal sealed record StoryPlace
 {
@@ -45,6 +55,15 @@ internal sealed record StoryPlace
 
     [DataValue("The light, by its name above.")]
     public required string Light { get; init; }
+
+    [DataValue("Which music belongs here: the village, the inside of the well, or the badger's.")]
+    public required PlaceMusic Music { get; init; }
+
+    [DataValue("A quiet sound that goes on here, by its name in sounds.json, such as rain. Without it there is none.")]
+    public string? Sound { get; init; }
+
+    [DataValue("The sound of somebody's steps who comes in, by its name in sounds.json. Without it they make none.")]
+    public string? Steps { get; init; }
 
     [DataValue("The echo of everybody who speaks here, by its name in sounds.json. Without it there is none.")]
     public string? Echo { get; init; }

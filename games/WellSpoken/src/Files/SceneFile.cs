@@ -2,6 +2,7 @@
 // 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
+using Shvlchck.Music;
 
 namespace Shvlchck.Games.WellSpoken.Files;
 
@@ -128,8 +129,8 @@ internal sealed record SceneLine
 
 /// <summary>
 /// Something that happens on the stage between two lines. It has exactly one of <see cref="Enter"/>, <see cref="Leave"/>,
-/// <see cref="LookAt"/>, <see cref="Feels"/>, <see cref="ChangePlace"/>, <see cref="Open"/>, <see cref="Seal"/>, <see cref="Wait"/> and
-/// <see cref="PlaySound"/>.
+/// <see cref="LookAt"/>, <see cref="Feels"/>, <see cref="ChangePlace"/>, <see cref="Open"/>, <see cref="Seal"/>, <see cref="Wait"/>,
+/// <see cref="PlaySound"/> and <see cref="PlayStinger"/>.
 /// </summary>
 internal sealed record StageDirection
 {
@@ -170,9 +171,12 @@ internal sealed record StageDirection
     [DataValue("The sound that is heard, by the name in sounds.json.")]
     public string? PlaySound { get; init; }
 
+    [DataValue("A short tune of the song, such as when the water comes back.")]
+    public SongStinger? PlayStinger { get; init; }
+
     /// <summary>Counts how many things happen, which must be one.</summary>
     public int CountVerbs()
     {
-        return new object?[] { Enter, Leave, LookAt, Feels, ChangePlace, Open, Seal, Wait, PlaySound }.Count(verb => verb is not null);
+        return new object?[] { Enter, Leave, LookAt, Feels, ChangePlace, Open, Seal, Wait, PlaySound, PlayStinger }.Count(verb => verb is not null);
     }
 }

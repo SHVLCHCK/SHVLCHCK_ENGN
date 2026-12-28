@@ -7,7 +7,7 @@
     "supper": {
       "lines": [
         {
-          "before": [{ "changePlace": "room" }, { "wait": 0.8 }],
+          "before": [{ "playStinger": "areaEntered" }, { "changePlace": "room" }, { "wait": 0.8 }],
           "says": "Evening. Grandmother's room, and a pot of soup."
         },
         {
@@ -204,7 +204,7 @@
     "second-jar": {
       "lines": [
         {
-          "before": [{ "changePlace": "deeper shaft" }, { "wait": 0.8 }],
+          "before": [{ "changePlace": "deeper shaft" }, { "playSound": "rope" }, { "wait": 0.8 }],
           "says": "By noon she is two arms deeper."
         },
         {
@@ -330,9 +330,9 @@
         {
           "before": [
             { "open": "first beekeeper" },
-            { "playSound": "jar-cracks" },
+            { "playStinger": "discovery" },
             { "who": "heroine", "feels": "surprised" },
-            { "wait": 0.9 }
+            { "wait": 3.2 }
           ],
           "says": "The wax breaks like thin ice."
         },

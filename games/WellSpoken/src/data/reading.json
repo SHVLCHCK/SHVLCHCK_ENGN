@@ -73,5 +73,58 @@
       "barColor": "#ffffff20",
       "barThumbColor": "#ffd257"
     }
+  },
+  "largeBox": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "width": 1180,
+    "spaceBelow": 60,
+    "margin": 20,
+    "visibleLines": 3,
+    "panel": "#14100ef0",
+    "name": { "lineHeight": 48, "color": "#ffd257" },
+    "text": { "lineHeight": 48, "color": "#ffffff" },
+    "choices": {
+      "width": 840,
+      "spaceBelow": 12,
+      "rowHeight": 56,
+      "text": { "lineHeight": 45, "color": "#e6dccf" },
+      "selectedColor": "#ffffff",
+      "selectedRowColor": "#8a5a34cc"
+    },
+    "goOnSign": { "width": 24, "color": "#ffd257", "secondsOfBlink": 0.4 },
+    "typing": {
+      "lettersPerSecond": 32,
+      "secondsAfterSentence": 0.25,
+      "secondsPerScrolledLine": 0.08,
+      "secondsBeforeChoosing": 0.25
+    }
+  },
+  "largeSaidPage": {
+    "heading": "Said so far",
+    "help": "Up and Down to move, Enter to hear a line again, Escape or H to go back",
+    "shade": "#0f0c0af4",
+    "x": 80,
+    "headingTop": 20,
+    "helpTop": 668,
+    "listTop": 90,
+    "width": 1120,
+    "textLines": 3,
+    "headingText": { "lineHeight": 54, "color": "#ffffff" },
+    "helpText": { "lineHeight": 26, "color": "#a89c8e" },
+    "words": { "lineHeight": 40, "color": "#e6dccf" },
+    "answerColor": "#ffd257",
+    "list": {
+      "visibleLines": 3,
+      "rowHeight": 174,
+      "rowMargin": 14,
+      "text": { "lineHeight": 32, "color": "#e6dccf" },
+      "selectedColor": "#ffffff",
+      "selectedRowColor": "#8a5a3460",
+      "barWidth": 12,
+      "barColor": "#ffffff20",
+      "barThumbColor": "#ffd257"
+    }
   }
 }

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Globalization;
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Telling;
@@ -8,12 +8,14 @@ using Shvlchck.SavedGames;
 namespace Shvlchck.Games.WellSpoken.Saving;
 
 /// <summary>
-/// Keeps where the player is in the story, in the only place for a saved game. It keeps the way there and nothing that follows from it, so an
-/// older saved game still fits when a scene has changed.
+/// Keeps where the player is in up to three stories. It keeps the way there and nothing that follows from it, so an older saved game still
+/// fits when a scene has changed.
 /// </summary>
 internal sealed class StoryBook
 {
-    private const int Slot = 0;
+    /// <summary>How many stories can be saved.</summary>
+    public const int Count = 3;
+
     private const string LineNumber = "line";
     private const char Separator = '|';
     private const string VisitMark = "visit";
@@ -24,18 +26,31 @@ internal sealed class StoryBook
 
     public StoryBook(PlayerFiles files, TextWriter? warnings = null)
     {
-        slots = new SaveSlots(files, count: 1, warnings);
+        slots = new SaveSlots(files, Count, warnings);
     }
 
     /// <summary>Whether there is a story to go on with.</summary>
-    public bool HasStory => Load() is not null;
+    public bool HasStory => Newest is not null;
+
+    /// <summary>The slot that was saved last and can be read, or null.</summary>
+    public int? Newest => slots.Newest is int slot && Load(slot) is not null ? slot : null;
+
+    /// <summary>The first slot with nothing in it, or null when all are used.</summary>
+    public int? FirstEmpty => slots.FirstEmpty;
 
     public PlayerFileProblem Problem => slots.Problem;
 
+    /// <summary>Gives the title of the scene where the story of a slot is, or null when the slot has no story.</summary>
+    public string? GetTitle(int slot)
+    {
+        return slots.GetGame(slot)?.Title;
+    }
+
     /// <summary>Keeps a position in place of the one before.</summary>
+    /// <param name="slot">Which of the three stories, from 0.</param>
     /// <param name="position">Where the story is.</param>
     /// <param name="title">The title of the scene.</param>
-    public void Save(StoryPosition position, string title)
+    public void Save(int slot, StoryPosition position, string title)
     {
         GameMemory memory = new();
         memory.SetNumber(LineNumber, position.Line);
@@ -51,13 +66,13 @@ internal sealed class StoryBook
         }
 
         StoryVisit last = position.Visits[^1];
-        slots.Save(Slot, memory, new SavedPlace(title, last.Scene, X: 0f, Y: 0f, last.Part));
+        slots.Save(slot, memory, new SavedPlace(title, last.Scene, X: 0f, Y: 0f, last.Part));
     }
 
-    /// <summary>Gives the kept position, or null without one.</summary>
-    public StoryPosition? Load()
+    /// <summary>Gives the kept position of a slot, or null without one.</summary>
+    public StoryPosition? Load(int slot)
     {
-        if (slots.GetGame(Slot) is not SavedGame saved)
+        if (slots.GetGame(slot) is not SavedGame saved)
         {
             return null;
         }

@@ -4393,6 +4393,22 @@ Step 75 painted the places and opened the jars on 2026-12-28, as version 26.12.7
 
 **What looks poor:** the floor and the wall of the den are hard to tell apart, the light of the lantern in the well is faint, the wax flies off a little stiffly, and a high window shows one plain color above the room and the den.
 
+### What step 76 settled
+
+Step 76 added menus, sounds and music on 2026-12-28, as version 26.12.7.5. **csb has not heard the game yet.**
+
+- **The engine stayed as it is.** `Shvlchck.Menus` was enough: a line with an action can show its choice as a value, and the game builds its menu again after each change.
+- **Large words are a second box in `reading.json`** (`largeBox`, `largeSaidPage`), and `ReadingFile.For` puts it in place of the normal one. Every text is checked with both boxes.
+- **Three places for stories.** The first one keeps the file name of the one saved story of before. A chapter that is begun again takes a place like a new story.
+- **A chapter keeps its own way.** The first time a chapter is reached, the way up to its first line is kept, so it begins with what was decided then.
+- **The screen of the first start comes until it is left with Done,** because only then is `preferences.json` written.
+- **A gamepad is noticed by two actions** in `input.json`, `used-gamepad` and `used-keyboard`, and the line of help at a jar names its buttons.
+- **Scenes ask for tunes** with the new direction `playStinger`. The broken seal is a tune and a wait of about three seconds in the scene, and the voice comes after it.
+- **The state of the song follows the place and who is there,** and not who says a line. A jar that is open, and 1.5 seconds after it, is the state `jar`.
+- **Voices lower the music** by three amounts: most for a jar, less for words, least for murmuring. A place's quiet sound is half as loud while somebody speaks.
+
+**What only a person can judge:** whether voices, music and sounds leave room for each other. The numbers are in `sounds.json`.
+
 ***
 
 ## Demo Scenes
@@ -6737,6 +6753,8 @@ An automatic player goes from the title to each of the three endings. At a jar (
 Done when csb can start, play, quit, continue and finish on Windows. In your report, tell csb what to listen for, above all whether the voices, the music and the sounds leave room for each other.
 ```
 
+**Result:** done on 2026-12-28 as version 26.12.7.5. [What step 76 settled](#what-step-76-settled) has how menus, saving, music and sounds work. csb has not heard the game yet.
+
 ### Step 77: Move shared code into the engine and release
 
 **Model:** `claude-opus-5-6`, because public names stay for every later game, and people on a stage should fit games that are nothing like this one · **Effort:** high, because it touches the engine, the game and the guide at once
@@ -6744,9 +6762,9 @@ Done when csb can start, play, quit, continue and finish on Windows. In your rep
 ```text
 Do step 77 of the SHVLCHCK game engine: move what other games can use into the engine, and release the visual novel.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 46 settled", "What step 72 settled", "What step 73 settled", "What step 74 settled", "What step 75 settled", "Exporting a game" and "Rules for every step". The finished game is games/WellSpoken.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 46 settled", "What step 72 settled", "What step 73 settled", "What step 74 settled", "What step 75 settled", "What step 76 settled", "Exporting a game" and "Rules for every step". The finished game is games/WellSpoken.
 
-csb agreed that later games will use these, so they move now: scenes with stage directions, reading on by itself, skipping, looking back and going back to the last choice, large figures with feelings, blinking and mouths, and the reader that tries every way through a story. The story, the jars, the endings and the pictures stay in the game. In games/WellSpoken/src these are SceneFile, Stage, StoryRule, StoryProgress, StoryCheck, StoryExplorer, SceneReader, SaidPage, ReadLines, StoryBook and StageShow, for the large figures FigureFile, FacesFile, MovementFile, FigurePicture, PersonMovement, PictureChoice, FaceBook, StandingRoom, Blinking and Swinging, and StoryWays in the tests, which counts words, minutes and choices. Places that are a painted picture with a light, things and weather came in step 75 (PlacesFile, PlaceShow, PlacePainter), after csb agreed to the list. Any game with a stage could use them, but they lean on the art of this one: move them only if the tiny second example needs them, and otherwise leave them in the game and say why. The directions open and seal, JarOpening, ShownJar and JarPainter stay in the game, so the engine's directions must let a game add its own, which Stage, the reader for tests, skipping and going back know. The rules in StoryRule.All, JarForLater, LastJar and the end screens stay in the game, but that a story can start with facts that are already there belongs to the engine. "What step 72 settled" says why the scene format is not in Shvlchck.Conversations; look at that again with a whole story written. Put them where a game carries only what it uses, and keep dependencies one way. Voices must also work without scenes, and scenes without voices. A large figure must also work without a scene, and its file must not need the art program of this game: say in the guide what a figure file needs, so that a game can draw its pictures in any way. Try both on a tiny second example in the tests, such as two people who talk in a game seen from above.
+csb agreed that later games will use these, so they move now: scenes with stage directions, reading on by itself, skipping, looking back and going back to the last choice, large figures with feelings, blinking and mouths, and the reader that tries every way through a story. The story, the jars, the endings and the pictures stay in the game. So do the menus, the preferences with their first start, and MusicDirector. StoryBook now holds three stories, and Chapters in src/Saving keeps the way to each chapter: it belongs with the reader if StoryBook moves. ReadingFile.For swaps in the boxes of the large text, and the reader takes a new style while it reads (SceneReader.Restyle), which the engine's reader must allow too. The direction playStinger names a tune of a song, so the engine's scenes must not need Shvlchck.Music for it: leave it to the game, like open and seal. In games/WellSpoken/src these are SceneFile, Stage, StoryRule, StoryProgress, StoryCheck, StoryExplorer, SceneReader, SaidPage, ReadLines, StoryBook and StageShow, for the large figures FigureFile, FacesFile, MovementFile, FigurePicture, PersonMovement, PictureChoice, FaceBook, StandingRoom, Blinking and Swinging, and StoryWays in the tests, which counts words, minutes and choices. Places that are a painted picture with a light, things and weather came in step 75 (PlacesFile, PlaceShow, PlacePainter), after csb agreed to the list. Any game with a stage could use them, but they lean on the art of this one: move them only if the tiny second example needs them, and otherwise leave them in the game and say why. The directions open and seal, JarOpening, ShownJar and JarPainter stay in the game, so the engine's directions must let a game add its own, which Stage, the reader for tests, skipping and going back know. The rules in StoryRule.All, JarForLater, LastJar and the end screens stay in the game, but that a story can start with facts that are already there belongs to the engine. "What step 72 settled" says why the scene format is not in Shvlchck.Conversations; look at that again with a whole story written. Put them where a game carries only what it uses, and keep dependencies one way. Voices must also work without scenes, and scenes without voices. A large figure must also work without a scene, and its file must not need the art program of this game: say in the guide what a figure file needs, so that a game can draw its pictures in any way. Try both on a tiny second example in the tests, such as two people who talk in a game seen from above.
 
 Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there: a scene, and a person with two feelings. The one for a voice exists since step 71. Look at how Deep Sett, Turned Earth and Call a Spade could get murmuring voices, and write down what it would take, but do not change them.
 

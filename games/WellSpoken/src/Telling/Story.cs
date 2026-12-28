@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
@@ -42,7 +42,7 @@ internal sealed class Story
 
     /// <summary>Reads the scenes and finds the mistakes that the engine finds in conversations.</summary>
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
-    public static Story Read(GameData data, CastFile cast, ConversationStyle style, IReadOnlyList<StoryRule> rules)
+    public static Story Read(GameData data, CastFile cast, IReadOnlyList<ConversationStyle> styles, IReadOnlyList<StoryRule> rules)
     {
         StoryFile file = data.Read(StoryFile.FileName, StoryFile.Format);
 
@@ -56,11 +56,15 @@ internal sealed class Story
 
         // A scene can ask for facts that only a rule sets, or that come from the jar of the story before.
         IEnumerable<string> spoken = scenes.Values.SelectMany(scene => scene.File.Parts.Values).SelectMany(part => part.Sets ?? []);
-        ConversationFile.ThrowIfWrong(
-            data,
-            scenes.ToDictionary(scene => scene.Key, scene => scene.Value.Conversation, StringComparer.Ordinal),
-            style,
-            rules.Select(rule => rule.Sets).Concat(JarForLater.GetFoundFacts(spoken)).Distinct(StringComparer.Ordinal));
+        string[] facts = [.. rules.Select(rule => rule.Sets).Concat(JarForLater.GetFoundFacts(spoken)).Distinct(StringComparer.Ordinal)];
+
+        // The choices have to fit with words of every size.
+        foreach (ConversationStyle style in styles)
+        {
+            ConversationFile.ThrowIfWrong(
+                data, scenes.ToDictionary(scene => scene.Key, scene => scene.Value.Conversation, StringComparer.Ordinal), style, facts);
+        }
+
         return new Story(file.Scenes[0], scenes, cast, rules);
     }
 

@@ -264,11 +264,25 @@
                 "enum": [
                   "newStory",
                   "continueStory",
+                  "savedStories",
+                  "chapters",
+                  "endings",
+                  "settings",
                   "goOn",
                   "goBack",
+                  "back",
                   "title",
                   "licenses",
-                  "quit"
+                  "quit",
+                  "changeVoices",
+                  "changeSpeed",
+                  "changeSize",
+                  "changeCalm",
+                  "hearExample",
+                  "done",
+                  "slot",
+                  "chapter",
+                  "nothing"
                 ]
               },
               "setting": {
@@ -346,11 +360,636 @@
                 "enum": [
                   "newStory",
                   "continueStory",
+                  "savedStories",
+                  "chapters",
+                  "endings",
+                  "settings",
                   "goOn",
                   "goBack",
+                  "back",
                   "title",
                   "licenses",
-                  "quit"
+                  "quit",
+                  "changeVoices",
+                  "changeSpeed",
+                  "changeSize",
+                  "changeCalm",
+                  "hearExample",
+                  "done",
+                  "slot",
+                  "chapter",
+                  "nothing"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "settings": {
+      "description": "The settings.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "newStory",
+                  "continueStory",
+                  "savedStories",
+                  "chapters",
+                  "endings",
+                  "settings",
+                  "goOn",
+                  "goBack",
+                  "back",
+                  "title",
+                  "licenses",
+                  "quit",
+                  "changeVoices",
+                  "changeSpeed",
+                  "changeSize",
+                  "changeCalm",
+                  "hearExample",
+                  "done",
+                  "slot",
+                  "chapter",
+                  "nothing"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "firstStart": {
+      "description": "The screen at the very first start, which shows the choices for voices and words once, with an example.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "newStory",
+                  "continueStory",
+                  "savedStories",
+                  "chapters",
+                  "endings",
+                  "settings",
+                  "goOn",
+                  "goBack",
+                  "back",
+                  "title",
+                  "licenses",
+                  "quit",
+                  "changeVoices",
+                  "changeSpeed",
+                  "changeSize",
+                  "changeCalm",
+                  "hearExample",
+                  "done",
+                  "slot",
+                  "chapter",
+                  "nothing"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "description": "What is said when the player asks to hear the example on the first screen.",
+      "type": "object",
+      "properties": {
+        "voice": {
+          "description": "Which voice says it, by its name in voices/voices.json.",
+          "type": "string",
+          "x-voice": true
+        },
+        "says": {
+          "description": "The words.",
+          "type": "string",
+          "pattern": "\\S",
+          "patternErrorMessage": "text that is not blank",
+          "x-spoken": true
+        },
+        "echo": {
+          "description": "The echo, by its name in sounds.json.",
+          "type": "string"
+        },
+        "top": {
+          "description": "Where the top of the words is on the screen, in the unit of reading.json.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "voice",
+        "says",
+        "echo",
+        "top"
+      ],
+      "additionalProperties": false
+    },
+    "stories": {
+      "description": "The list of saved stories. The lines of the stories come before the lines in this file.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "newStory",
+                  "continueStory",
+                  "savedStories",
+                  "chapters",
+                  "endings",
+                  "settings",
+                  "goOn",
+                  "goBack",
+                  "back",
+                  "title",
+                  "licenses",
+                  "quit",
+                  "changeVoices",
+                  "changeSpeed",
+                  "changeSize",
+                  "changeCalm",
+                  "hearExample",
+                  "done",
+                  "slot",
+                  "chapter",
+                  "nothing"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "giveUp": {
+      "description": "The list when all places are used and a new story needs one. The lines of the stories come before the lines in this file.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "newStory",
+                  "continueStory",
+                  "savedStories",
+                  "chapters",
+                  "endings",
+                  "settings",
+                  "goOn",
+                  "goBack",
+                  "back",
+                  "title",
+                  "licenses",
+                  "quit",
+                  "changeVoices",
+                  "changeSpeed",
+                  "changeSize",
+                  "changeCalm",
+                  "hearExample",
+                  "done",
+                  "slot",
+                  "chapter",
+                  "nothing"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "chapterList": {
+      "description": "The list of chapters. The lines of the chapters come before the lines in this file.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "newStory",
+                  "continueStory",
+                  "savedStories",
+                  "chapters",
+                  "endings",
+                  "settings",
+                  "goOn",
+                  "goBack",
+                  "back",
+                  "title",
+                  "licenses",
+                  "quit",
+                  "changeVoices",
+                  "changeSpeed",
+                  "changeSize",
+                  "changeCalm",
+                  "hearExample",
+                  "done",
+                  "slot",
+                  "chapter",
+                  "nothing"
+                ]
+              },
+              "setting": {
+                "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                "enum": [
+                  "musicVolume",
+                  "effectsVolume",
+                  "fullScreen",
+                  "voicesVolume"
+                ]
+              },
+              "value": {
+                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "itemsTop": {
+          "description": "Where the top of the first line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "noteTop",
+        "items",
+        "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "endingList": {
+      "description": "The list of endings. The lines of the endings come before the lines in this file.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "note": {
+          "description": "The text below the heading. Without it there is none.",
+          "type": "string"
+        },
+        "noteTop": {
+          "description": "Where the top of the text below the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "description": "The lines that can be chosen, from top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "description": "The text.",
+                "type": "string"
+              },
+              "action": {
+                "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                "enum": [
+                  "newStory",
+                  "continueStory",
+                  "savedStories",
+                  "chapters",
+                  "endings",
+                  "settings",
+                  "goOn",
+                  "goBack",
+                  "back",
+                  "title",
+                  "licenses",
+                  "quit",
+                  "changeVoices",
+                  "changeSpeed",
+                  "changeSize",
+                  "changeCalm",
+                  "hearExample",
+                  "done",
+                  "slot",
+                  "chapter",
+                  "nothing"
                 ]
               },
               "setting": {
@@ -430,11 +1069,25 @@
                   "enum": [
                     "newStory",
                     "continueStory",
+                    "savedStories",
+                    "chapters",
+                    "endings",
+                    "settings",
                     "goOn",
                     "goBack",
+                    "back",
                     "title",
                     "licenses",
-                    "quit"
+                    "quit",
+                    "changeVoices",
+                    "changeSpeed",
+                    "changeSize",
+                    "changeCalm",
+                    "hearExample",
+                    "done",
+                    "slot",
+                    "chapter",
+                    "nothing"
                   ]
                 },
                 "setting": {
@@ -473,6 +1126,103 @@
         ],
         "additionalProperties": false
       }
+    },
+    "chapters": {
+      "description": "The chapters, which the player can begin again once they were reached.",
+      "type": "object",
+      "properties": {
+        "items": {
+          "description": "The chapters in their order.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scene": {
+                "description": "The file of the scene that begins it.",
+                "type": "string",
+                "x-dataFile": ".json"
+              },
+              "name": {
+                "description": "Its name, which must not give away how the story ends.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "scene",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "empty": {
+          "description": "What stands in the list for a story that has no chapter yet in a place, and for a place without a story.",
+          "type": "string"
+        },
+        "notFound": {
+          "description": "What stands in the list of endings for one that was not found yet.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "items",
+        "empty",
+        "notFound"
+      ],
+      "additionalProperties": false
+    },
+    "names": {
+      "description": "The names of the choices in the settings.",
+      "type": "object",
+      "properties": {
+        "wordsAndMurmurs": {
+          "description": "Some people say words and others murmur.",
+          "type": "string"
+        },
+        "onlyMurmurs": {
+          "description": "Everybody murmurs.",
+          "type": "string"
+        },
+        "silent": {
+          "description": "Nobody is heard.",
+          "type": "string"
+        },
+        "slow": {
+          "description": "Silent words appear slowly.",
+          "type": "string"
+        },
+        "normal": {
+          "description": "Silent words appear at the usual speed.",
+          "type": "string"
+        },
+        "fast": {
+          "description": "Silent words appear quickly.",
+          "type": "string"
+        },
+        "atOnce": {
+          "description": "A silent line is there at once.",
+          "type": "string"
+        },
+        "small": {
+          "description": "Words of the usual size.",
+          "type": "string"
+        },
+        "large": {
+          "description": "Large words.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "wordsAndMurmurs",
+        "onlyMurmurs",
+        "silent",
+        "slow",
+        "normal",
+        "fast",
+        "atOnce",
+        "small",
+        "large"
+      ],
+      "additionalProperties": false
     },
     "playerFiles": {
       "description": "What the menus say when the player's files are damaged or cannot be saved.",
@@ -531,7 +1281,16 @@
     "style",
     "title",
     "paused",
+    "settings",
+    "firstStart",
+    "example",
+    "stories",
+    "giveUp",
+    "chapterList",
+    "endingList",
     "ended",
+    "chapters",
+    "names",
     "playerFiles"
   ],
   "additionalProperties": false

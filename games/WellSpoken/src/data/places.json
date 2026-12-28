@@ -150,10 +150,10 @@
     }
   },
   "places": {
-    "well": { "picture": "village", "light": "spring morning", "air": ["pollen"] },
+    "well": { "picture": "village", "light": "spring morning", "music": "village", "steps": "step-grass", "air": ["pollen"] },
     "well in the evening": {
       "picture": "village",
-      "light": "evening",
+      "light": "evening", "music": "village", "steps": "step-grass",
       "things": [
         {
           "thing": "lit window left",
@@ -172,7 +172,7 @@
     },
     "well at night": {
       "picture": "village",
-      "light": "night",
+      "light": "night", "music": "village", "steps": "step-grass",
       "things": [
         { "thing": "moon", "shine": 1, "halo": 0.35 },
         { "thing": "stars", "shine": 0.9 },
@@ -194,19 +194,19 @@
     },
     "well with a little water": {
       "picture": "village",
-      "light": "spring morning",
+      "light": "spring morning", "music": "village", "steps": "step-grass",
       "things": [{ "thing": "a little water", "shine": 0.2 }],
       "air": ["pollen"]
     },
     "full well": {
       "picture": "village",
-      "light": "spring morning",
+      "light": "spring morning", "music": "village", "steps": "step-grass",
       "things": [{ "thing": "much water", "shine": 0.3 }],
       "air": ["pollen"]
     },
     "full well at night": {
       "picture": "village",
-      "light": "night",
+      "light": "night", "music": "village", "steps": "step-grass",
       "things": [
         { "thing": "moon", "shine": 1, "halo": 0.35 },
         { "thing": "stars", "shine": 0.9 },
@@ -229,14 +229,14 @@
     },
     "well at last": {
       "picture": "village",
-      "light": "spring morning",
+      "light": "spring morning", "music": "village", "steps": "step-grass",
       "things": [{ "thing": "a little water", "shine": 0.2 }],
       "air": ["pollen"],
       "instead": [{ "needs": ["the-badger-knows"], "place": "full well" }]
     },
     "well at last in the evening": {
       "picture": "village",
-      "light": "evening",
+      "light": "evening", "music": "village", "steps": "step-grass",
       "things": [
         {
           "thing": "lit window left",
@@ -257,7 +257,7 @@
     },
     "full well in the evening": {
       "picture": "village",
-      "light": "evening",
+      "light": "evening", "music": "village", "steps": "step-grass",
       "things": [
         {
           "thing": "lit window left",
@@ -277,7 +277,7 @@
     },
     "shaft": {
       "picture": "well",
-      "light": "day in the well",
+      "light": "day in the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 1040,
       "upAtFirst": 1240,
@@ -296,7 +296,7 @@
     },
     "shaft found": {
       "picture": "well",
-      "light": "day in the well",
+      "light": "day in the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 1040,
       "upAtFirst": 1240,
@@ -314,7 +314,7 @@
     },
     "deeper shaft": {
       "picture": "well",
-      "light": "deep in the well",
+      "light": "deep in the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 800,
       "upAtFirst": 1040,
@@ -333,7 +333,7 @@
     },
     "deeper shaft found": {
       "picture": "well",
-      "light": "deep in the well",
+      "light": "deep in the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 800,
       "upAtFirst": 1040,
@@ -351,7 +351,7 @@
     },
     "old shaft": {
       "picture": "well",
-      "light": "deep in the well",
+      "light": "deep in the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 560,
       "upAtFirst": 800,
@@ -370,7 +370,7 @@
     },
     "old shaft found": {
       "picture": "well",
-      "light": "deep in the well",
+      "light": "deep in the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 560,
       "upAtFirst": 800,
@@ -388,7 +388,7 @@
     },
     "oldest shaft": {
       "picture": "well",
-      "light": "deeper in the well",
+      "light": "deeper in the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 300,
       "upAtFirst": 560,
@@ -407,7 +407,7 @@
     },
     "oldest shaft found": {
       "picture": "well",
-      "light": "deeper in the well",
+      "light": "deeper in the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 300,
       "upAtFirst": 560,
@@ -425,7 +425,7 @@
     },
     "shaft long after": {
       "picture": "well",
-      "light": "long after",
+      "light": "long after", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 1240,
       "upAtFirst": 1100,
@@ -444,7 +444,7 @@
     },
     "shaft long after found": {
       "picture": "well",
-      "light": "long after",
+      "light": "long after", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 1240,
       "upAtFirst": 1100,
@@ -462,7 +462,7 @@
     },
     "shaft for her jar": {
       "picture": "well",
-      "light": "near the rim",
+      "light": "near the rim", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 1240,
       "upAtFirst": 1040,
@@ -481,7 +481,7 @@
     },
     "shaft for her jar above the water": {
       "picture": "well",
-      "light": "near the rim",
+      "light": "near the rim", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 1240,
       "upAtFirst": 1240,
@@ -500,7 +500,7 @@
     },
     "shaft with her jar": {
       "picture": "well",
-      "light": "near the rim in winter",
+      "light": "near the rim in winter", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 1240,
       "upAtFirst": 1040,
@@ -520,7 +520,7 @@
     },
     "shaft with her jar above the water": {
       "picture": "well",
-      "light": "near the rim in winter",
+      "light": "near the rim in winter", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 1240,
       "upAtFirst": 1240,
@@ -540,7 +540,7 @@
     },
     "bottom": {
       "picture": "well",
-      "light": "bottom of the well",
+      "light": "bottom of the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 0,
       "upAtFirst": 260,
@@ -558,7 +558,7 @@
     },
     "bottom after the stone": {
       "picture": "well",
-      "light": "bottom of the well",
+      "light": "bottom of the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 0,
       "upAtFirst": 260,
@@ -595,7 +595,7 @@
     },
     "bottom with a gap": {
       "picture": "well",
-      "light": "bottom of the well",
+      "light": "bottom of the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 0,
       "upAtFirst": 260,
@@ -614,7 +614,7 @@
     },
     "bottom with a little water": {
       "picture": "well",
-      "light": "bottom of the well",
+      "light": "bottom of the well", "music": "well", "sound": "drops", "steps": "step-mud",
       "echo": "well",
       "up": 0,
       "upAtFirst": 260,
@@ -634,7 +634,7 @@
     },
     "room": {
       "picture": "room",
-      "light": "evening inside",
+      "light": "evening inside", "music": "village", "sound": "fire", "steps": "step-stone",
       "things": [
         { "thing": "moon in the window", "shine": 1, "halo": 0.3 },
         {
@@ -654,7 +654,7 @@
     },
     "room at night": {
       "picture": "room",
-      "light": "night inside",
+      "light": "night inside", "music": "village", "sound": "rain", "steps": "step-stone",
       "things": [
         {
           "thing": "fire",
@@ -673,7 +673,7 @@
     },
     "room at night with honey": {
       "picture": "room",
-      "light": "night inside",
+      "light": "night inside", "music": "village", "sound": "rain", "steps": "step-stone",
       "things": [
         {
           "thing": "fire",
@@ -693,7 +693,7 @@
     },
     "room in the snow": {
       "picture": "room",
-      "light": "snow inside",
+      "light": "snow inside", "music": "village", "sound": "fire", "steps": "step-stone",
       "things": [
         { "thing": "snow on the hills", "shine": 0.2 },
         { "thing": "snow on the sill" },
@@ -714,7 +714,7 @@
     },
     "den": {
       "picture": "den",
-      "light": "candle in the den",
+      "light": "candle in the den", "music": "badger", "steps": "step-mud",
       "echo": "den",
       "things": [
         {
@@ -735,7 +735,7 @@
     },
     "den with two halves": {
       "picture": "den",
-      "light": "candle in the den",
+      "light": "candle in the den", "music": "badger", "steps": "step-mud",
       "echo": "den",
       "things": [
         {
@@ -756,7 +756,7 @@
     },
     "den in the snow": {
       "picture": "den",
-      "light": "snow in the den",
+      "light": "snow in the den", "music": "badger", "sound": "wind", "steps": "step-mud",
       "echo": "den",
       "things": [
         { "thing": "snow behind the door", "shine": 0.2 },
@@ -778,7 +778,7 @@
     },
     "empty den in the snow": {
       "picture": "den",
-      "light": "empty den",
+      "light": "empty den", "music": "badger", "sound": "wind", "steps": "step-mud",
       "echo": "den",
       "things": [
         { "thing": "snow behind the door", "shine": 0.2 },

@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.WellSpoken.Files;
@@ -185,7 +185,8 @@ public sealed class StoryProgressTests
         StoryBook book = new(PlayerFiles.InMemory());
 
         Assert.False(book.HasStory);
-        Assert.Null(book.Load());
+        Assert.Null(book.Newest);
+        Assert.Null(book.Load(0));
     }
 
     [Fact]
@@ -241,8 +242,8 @@ public sealed class StoryProgressTests
     private static StoryPosition SaveAndLoad(StoryPosition position)
     {
         PlayerFiles files = PlayerFiles.InMemory();
-        new StoryBook(files).Save(position, "Test");
-        return new StoryBook(files).Load()!;
+        new StoryBook(files).Save(0, position, "Test");
+        return new StoryBook(files).Load(0)!;
     }
 
     private static int CountAnswers(StoryProgress story)

@@ -318,6 +318,22 @@
             "description": "The light, by its name above.",
             "type": "string"
           },
+          "music": {
+            "description": "Which music belongs here: the village, the inside of the well, or the badger's.",
+            "enum": [
+              "village",
+              "well",
+              "badger"
+            ]
+          },
+          "sound": {
+            "description": "A quiet sound that goes on here, by its name in sounds.json, such as rain. Without it there is none.",
+            "type": "string"
+          },
+          "steps": {
+            "description": "The sound of somebody's steps who comes in, by its name in sounds.json. Without it they make none.",
+            "type": "string"
+          },
           "echo": {
             "description": "The echo of everybody who speaks here, by its name in sounds.json. Without it there is none.",
             "type": "string"
@@ -691,7 +707,8 @@
         },
         "required": [
           "picture",
-          "light"
+          "light",
+          "music"
         ],
         "additionalProperties": false
       }
