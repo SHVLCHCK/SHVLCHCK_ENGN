@@ -1,22 +1,6 @@
 # SHVLSHCK_ENGN: Development notes
 
-## Features/functionality games:
-
-
-
-
-
-
-
-
-https://github.com/open-era/OpenVFX
-
-
-
-
-
-
-
+## Prototypes
 
 These games are still small, are built on the original games, and add new stuff (effects, etc.).
 
@@ -24,10 +8,6 @@ These games are still small, are built on the original games, and add new stuff 
 - Super Pong
 - Super Marble Run
 - Super Deep Sett
-
-
-
-
 
 - Atherfall III
 - Footballs 2
