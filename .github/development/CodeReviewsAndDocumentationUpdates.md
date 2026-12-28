@@ -30,6 +30,12 @@ Nothing to do here.
 
 1. Copy `SHVLCHCK_ENGN/*` to `SHVLCHCK_ENGN_review/*`
 
+Windows:
+
+```text
+git clone --no-local D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN D:\Repositories\.trash\SHVLCHCK\SHVLCHCK_ENGN_review
+```
+
 2. Give Claude and ChatCGPT access to `SHVLCHCK_ENGN_review/*`
 
 3. Give ChatGPT this prompt
@@ -53,6 +59,12 @@ Work through it in parts if it is too much at once. Say clearly at the end what 
 ***ChatGPT is in charge of this***
 
 7. Copy `SHVLCHCK_ENGN/*` to `SHVLCHCK_ENGN_review/*`
+
+Windows:
+
+```text
+git clone --no-local D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN D:\Repositories\.trash\SHVLCHCK\SHVLCHCK_ENGN_review
+```
 
 8. Give ChatGPT this prompt
 
