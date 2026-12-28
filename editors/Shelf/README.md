@@ -1,0 +1,12 @@
+<div align="center">
+
+  <img src="img/Shelf.png" alt="The shelf with the cartridges SFXEDTR and Starter" width="720">
+
+</div>
+
+A shelf of cartridges that starts an editor or makes a new game, without typing a command.
+
+Double-click **SHVLCHCK.cmd** in the engine's folder. The [manual](docs/manual.md) explains the rest.
+
+- [Manual](docs/manual.md)
+- [Source code](src)

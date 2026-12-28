@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.4.
+This covers versions 26.12.0.1 to 26.12.8.5.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.5 | A shelf of cartridges: double-click `SHVLCHCK.cmd` to start SFXEDTR or to make a new game, without typing a command. The page about making a game with an AI agent is written for people who have never used one, and the shelf fills in its prompt |
 | 26.12.8.4 | Fire, smoke, explosions and fireworks, in 2D and 3D and in all three art styles. SFXEDTR has 18 new effects, from a candle to a burning house and from a small pop to the finale of a firework, and is now a program to download. Effects can have soft clouds that glow from within, bands behind what moves, solid pieces that fly and bounce, and painted glows, rings and stars. Things can burst into others, circle, and follow the wind of a game. When too much happens at once, smoke is left out first, so that every hit is seen. A game that uses none of this looks as before |
 | 26.12.8.3 | Games with depth can have lamps: a street lamp with a cone of light, a torch that flickers, or colored lights on a stage. Up to 32 of them light shapes, people and dust around them, together with the sun and its shadows. SFXEDTR has 3 new effects for it, a street at night and a small stage, and a lamp can be moved with the mouse. In pixel art, its shock wave bends people less. A game without such lamps looks as before |
 | 26.12.8.2 | In any game, light can now be brighter than white: the sun dazzles, metal glows from red to white, and eyes get used to the dark. The background can be blurred, and hot air or a shock wave can bend the picture, in 2D and 3D and also in pixel art. SFXEDTR has 8 new effects for it, new backdrops, and a setting for how often an effect is redrawn. A game that uses none of this looks as before |

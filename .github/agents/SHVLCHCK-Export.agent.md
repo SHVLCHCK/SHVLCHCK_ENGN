@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 Own how a game becomes something a player can start: building, packing data, naming, signing and checking the result. The [Game Data agent](SHVLCHCK-GameData.agent.md) owns the data itself.
 
-**The build approach below is proven on Windows, but not on a Mac.** Breakout went through the whole workflow on Windows, except on a computer without developer tools. On a Mac, only GitHub has built and signed a sample, and started it for 5 seconds. No person has started a game there. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
+**The build approach below is proven on Windows, but not on a Mac.** Breakout went through the whole workflow on Windows, except on a computer without developer tools. On a Mac, GitHub has built and signed a sample, and started it for 5 seconds. On 2026-12-28 a person exported and started the editor SFXEDTR on their own Mac, and it looked and sounded good. No game has been started there. Update the table under "Still unproven" as each part is tested, and do not describe a part as working before then.
 
 ## What the player gets
 

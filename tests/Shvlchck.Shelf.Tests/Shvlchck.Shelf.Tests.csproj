@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <ProjectReference Include="../../editors/Shelf/src/Shelf.csproj" />
+    <!-- Built, but not referenced: the tests run the new command as a program, the way the shelf does. -->
+    <ProjectReference Include="../../tools/Shvlchck.Cli/Shvlchck.Cli.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

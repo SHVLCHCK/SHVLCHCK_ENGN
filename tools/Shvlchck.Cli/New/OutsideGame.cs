@@ -25,9 +25,6 @@ internal static partial class OutsideGame
     /// <summary>Files of the engine that every game needs just as they are.</summary>
     private static readonly string[] SharedFiles = [".editorconfig", "global.json"];
 
-    /// <summary>A new Git repository without any files is empty enough.</summary>
-    private const string GitFolderName = ".git";
-
     private const string DocumentsAddress = "https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/docs/";
 
     /// <param name="engineFolder">The engine's repository.</param>
@@ -36,7 +33,7 @@ internal static partial class OutsideGame
     /// <exception cref="NewGameException">The folder cannot be used. The message says why, and nothing was made.</exception>
     public static void Create(string engineFolder, string gameFolder, GameName name)
     {
-        ThrowIfUnusable(engineFolder, gameFolder, name);
+        NewGameFolder.ThrowIfUnusable(engineFolder, gameFolder, name);
 
         string sourceFolder = Path.Combine(engineFolder, StarterCopy.StarterFolderBesideNewGames);
         StarterCopy.CopyGame(engineFolder, gameFolder, name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
@@ -47,32 +44,6 @@ internal static partial class OutsideGame
         CopyFiles(Directory.GetFiles(Path.Combine(engineFolder, "schemas"), "*.json"), Path.Combine(gameFolder, SchemasFolder));
         CopyFiles(SharedFiles.Select(file => Path.Combine(engineFolder, file)), gameFolder);
         File.WriteAllText(Path.Combine(gameFolder, Workplace.EngineFolderFileName), engineFolder + Environment.NewLine);
-    }
-
-    private static void ThrowIfUnusable(string engineFolder, string gameFolder, GameName name)
-    {
-        string wayFromEngine = Path.GetRelativePath(engineFolder, gameFolder);
-        bool isInEngine = !Path.IsPathRooted(wayFromEngine) && wayFromEngine.Split(Path.DirectorySeparatorChar)[0] != "..";
-
-        if (isInEngine)
-        {
-            throw new NewGameException(
-                $"'{gameFolder}' is in the engine's folder. Choose a folder somewhere else, or leave the folder out to make the game "
-                    + $"in games/{name.Code}.");
-        }
-
-        if (File.Exists(gameFolder))
-        {
-            throw new NewGameException($"'{gameFolder}' is a file. Choose another name for the folder.");
-        }
-
-        if (Directory.Exists(gameFolder)
-            && Directory.EnumerateFileSystemEntries(gameFolder).Any(path => Path.GetFileName(path) != GitFolderName))
-        {
-            throw new NewGameException(
-                $"The folder '{gameFolder}' is not empty, and nothing in it was changed. Choose an empty folder, or one that does "
-                    + "not exist yet.");
-        }
     }
 
     /// <summary>Changes the paths in a file of Starter to those of a game in a folder of its own.</summary>

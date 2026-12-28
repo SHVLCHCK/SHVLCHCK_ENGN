@@ -10,6 +10,8 @@
 
 SHVLCHCK comes with one tool that you type commands into. It sets up the repository, makes new games, checks and tries them, and packages them for players. This page lists every command with an example.
 
+Not keen on typing? [The shelf](../../editors/Shelf/docs/manual.md), started with `SHVLCHCK.cmd`, makes new games with the same `new` command and starts the editors.
+
 | CONTENTS |
 |---|
 | [How to use it](#how-to-use-it) |

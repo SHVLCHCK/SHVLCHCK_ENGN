@@ -13,6 +13,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | CONTENTS |
 |---|
 | [Platforms](#platforms) |
+| [The shelf](#the-shelf) |
 | [Making and testing games](#making-and-testing-games) |
 | [Drawing](#drawing) |
 | [Games seen from above](#games-seen-from-above) |
@@ -37,11 +38,17 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Platforms
 
-- **macOS is not supported yet.** No exported game has been started on a real Mac. GitHub's Mac has built and signed the Window sample and run it for a few seconds. The shaders for Macs have never been seen to draw anything.
+- **macOS is not supported yet.** On 2026-12-28 the editor SFXEDTR was exported and started on a real Mac, where it looked and sounded good. No game has been started on a real Mac. GitHub's Mac has also built and signed the Window sample and run it for a few seconds.
 - Windows is tested on one computer with an NVIDIA graphics card. It has not been tried on a computer without developer tools.
 - Linux, phones, consoles and browsers do not work.
 - A game is not promised to give identical results on Windows and on a Mac.
 - Nothing is built or tested on a Mac automatically, so a Mac problem shows only when someone builds there.
+
+## The shelf
+
+- [The shelf](../editors/Shelf/docs/manual.md) is new and has not been tried by a person yet.
+- It is for the source of the engine, and has no download. Nobody has tried it on a Mac, which has no file to double-click.
+- It can only play the game that it made last.
 
 ## Making and testing games
 
@@ -58,12 +65,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - 3D shapes have one light from a direction, and lamps. Only the light from a direction throws shadows. See-through models throw no shadow.
 - [Lamps](man/AI-Guide.md#lamps-in-a-world-with-depth) throw no shadows. In a world with depth, their light goes through walls and below things, so it can appear on the other side of a wall, and things that stand on the ground can seem to float a little. In a flat world, walls do not stop it either, and it does not light one side of a sprite more than the other.
 - A world with depth shows 32 lamps at once. The others go out softly.
-- Night, lamps, also those in a world with depth, glow, [bright light, background blur and bends](man/AI-Guide.md#light-that-is-brighter-than-white) have been tried on one computer with an NVIDIA card, and never on a Mac or a weak graphics card.
+- Night, lamps, also those in a world with depth, glow, [bright light, background blur and bends](man/AI-Guide.md#light-that-is-brighter-than-white) have been tried on one computer with an NVIDIA card, and have not been checked on a Mac or a weak graphics card.
 - With bright light, light and see-through colors of a file [look a little different](man/AI-Guide.md#light-that-is-brighter-than-white). Smooth edges still show small steps beside something very bright.
 - Background blur does not blur what is closer than the sharp part, and see-through things are as blurred as what is behind them. Bends on the same layer do not bend each other.
 - Something that glows does not light what is around it. Put a lamp at the same place.
 - Shadows reach only so far around the place that the camera looks at. Behind that, they fade out.
-- The light and shadows have never been drawn on a Mac.
+- The light and shadows have not been checked on a Mac.
 - Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
 - Two see-through things that pass through each other are drawn one after the other, so the overlap can look wrong.
 - Text has no kerning, outlines or several colors in one text. Languages that join letters or are written from right to left do not work.

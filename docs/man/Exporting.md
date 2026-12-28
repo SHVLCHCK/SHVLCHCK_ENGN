@@ -10,7 +10,7 @@
 
 Exporting turns a game into one file that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it.
 
-**Windows is tested. The Mac export is written, but nobody has started an exported game on a real Mac yet.**
+**Windows is tested. On a Mac, only the editor SFXEDTR has been exported and started, on 2026-12-28. No game has been started on a real Mac yet.**
 
 | CONTENTS |
 |---|

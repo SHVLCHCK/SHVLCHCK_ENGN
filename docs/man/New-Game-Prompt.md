@@ -4,40 +4,96 @@
 
   <img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
 
-  <h1>Let an AI model make a game</h1>
+  <h1>Let an AI agent make a game</h1>
 
 </div>
 
-This page has a prompt that you can give to any AI model. It makes a game with SHVLCHCK in a folder of its own, anywhere on your computer, and never changes the engine.
+You tell an AI agent what game you want, and it makes it with SHVLCHCK, in a folder of its own on your computer. You do not have to write code, and you do not need to have used an AI agent before.
 
 | CONTENTS |
 |---|
+| [What an AI agent is](#what-an-ai-agent-is) |
+| [Programs that can do it](#programs-that-can-do-it) |
 | [What you need](#what-you-need) |
+| [From nothing to a game](#from-nothing-to-a-game) |
+| [Without the shelf](#without-the-shelf) |
 | [The prompt](#the-prompt) |
+| [What it asks for on the way](#what-it-asks-for-on-the-way) |
+| [How to go on](#how-to-go-on) |
+| [Keep a version that works](#keep-a-version-that-works) |
+| [When it is stuck, or says it is done although it is not](#when-it-is-stuck-or-says-it-is-done-although-it-is-not) |
 | [When the engine lacks something](#when-the-engine-lacks-something) |
 | [An example](#an-example) |
 | [What you get](#what-you-get) |
-| [What the AI model cannot do](#what-the-ai-model-cannot-do) |
+| [What the AI agent cannot do](#what-the-ai-agent-cannot-do) |
 
 ***
 
+## What an AI agent is
+
+A chat in a browser only talks: it can write code, but you have to copy it into files and run it yourself. An **AI agent** is a program on your computer that can also read and change files in the folders you give it, and run commands. So it writes the game, builds it, looks at the result and corrects its own mistakes, and asks you when it may do something.
+
+## Programs that can do it
+
+These are some, listed by name. We recommend none of them. Most cost money, at least when you use them a lot, and what is free changes often, so look at their own pages.
+
+| Program | Where to start |
+|---|---|
+| Antigravity, by Google | [antigravity.google/download](https://antigravity.google/download/) |
+| Claude Code, by Anthropic | [The desktop app](https://code.claude.com/docs/en/desktop-quickstart) |
+| Codex, by OpenAI | [openai.com/codex](https://openai.com/codex/) |
+| Cursor, which now also calls itself Grok Build | [cursor.com/download](https://cursor.com/download) |
+| GitHub Copilot in Visual Studio Code | [Copilot in VS Code](https://code.visualstudio.com/docs/copilot/overview) |
+
+Choose a version that runs on your computer, such as a desktop app. One that works only in the browser or on a server cannot reach your folders.
+
 ## What you need
 
-- 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12.
-- The [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
-- **The engine.** Get it with [Git](https://git-scm.com), in a folder of your choice:
+- 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12. [A Mac](#on-a-mac) may work too.
+- The [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0). The SDK is what builds programs. The "runtime" alone is not enough.
+- An internet connection, at least the first time.
+- One of the AI agents above.
+- Only to make a file for other players: Visual Studio with **Desktop development with C++**. [Exporting a game](Exporting.md#what-you-need) has the details.
 
-  ```sh
-  git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN
-  ```
+## From nothing to a game
 
-  Without Git, choose **Code** and then **Download ZIP** on [the page of the engine](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), and unpack it.
-- **An AI model in a program that can work on your computer:** it must be able to read and write files and run commands. Give it access to two folders, the one with the engine and the one for the game. A chat in a browser cannot do this.
-- Only to make a file for players: Visual Studio with **Desktop development with C++**. [Exporting a game](Exporting.md#what-you-need) has the details.
+The [shelf](../../editors/Shelf/docs/manual.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt. These steps are also shown in it.
+
+1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
+2. Install the .NET 11 SDK, if you do not have it, and double-click **SHVLCHCK.cmd** in the engine's folder. The shelf opens.
+3. Choose the **Starter** cartridge, give your game a name, and choose **Make the game**. You get a small game that already works.
+4. Install an AI agent, and open the folder of your new game in it.
+5. On the shelf, open **Make it with an AI agent**, write your idea and your name, and choose **Copy the prompt**.
+6. Paste the prompt into the agent, and let it work. It asks when it may do something.
+7. Play your game: choose **Play it** on the shelf, or ask the agent to start it.
+8. Say what should be different, one thing at a time, and play again.
+
+Windows may warn you about SHVLCHCK.cmd, because it came from the internet. If you got it from the page above, choose **More info** and then **Run anyway**.
+
+## Without the shelf
+
+Get the engine and the .NET 11 SDK as in steps 1 and 2, and install an AI agent. Make an empty folder for your game, outside the engine's folder, and open it in the agent. Give the agent access to the engine's folder too. Then copy [the prompt](#the-prompt), fill in the five lines at the top and paste it. The agent makes the game itself.
+
+Getting the engine with [Git](https://git-scm.com) works as well, and makes it easy to get new versions later:
+
+```sh
+git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN
+```
+
+### On a Mac
+
+Nobody has tried the shelf or a game made this way on a Mac, so expect problems. There is no file to double-click. Open the Terminal in the engine's folder, and run these two commands:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- setup
+dotnet run --project editors/Shelf/src
+```
+
+You need the .NET 11 SDK for Mac, and macOS with Apple Silicon.
 
 ## The prompt
 
-Copy this and fill in the five lines at the top, from **THE GAME** to **Folder for the game**. Leave the rest as it is, because the AI model takes the name and the folder from there. The folder for the game must be new or empty, and outside the engine's folder.
+The shelf fills this in for you. By hand, fill in the five lines at the top, from **THE GAME** to **Folder for the game**, and leave the rest as it is, because the AI agent takes the name and the folder from there.
 
 ```text
 Make a game with the SHVLCHCK game engine.
@@ -47,10 +103,10 @@ THE GAME: <what the player does, how you win or lose, 2D or 3D, how it should lo
 Name: <GameName> (starts with a capital letter, only letters and digits, does not end in "Game")
 Made by: <the name that players see as the maker>
 Folder of the engine: <the folder that has the file Shvlchck.slnx>
-Folder for the game: <a new folder outside the engine's folder>
+Folder for the game: <a folder outside the engine's folder, new or with this game in it>
 
 SETUP:
-1. In the engine's folder, run this once. It makes a small game that already works:
+1. If the folder for the game has no game in it yet, run this once in the engine's folder. If the game is already there, do not run it:
    dotnet run --project tools/Shvlchck.Cli -- new <GameName> "<folder for the game>"
 2. From then on, run all commands in the game's folder.
 3. Read the game's AGENTS.md, and all of docs/man/AI-Guide.md and docs/man/Engine-Systems.md in the engine's folder, before writing code. Do not guess names from other engines.
@@ -90,12 +146,59 @@ WHEN YOU ARE DONE:
 
 To get a file for other people too, add this line at the end: `Then export the game, and say where the file is.`
 
+## What it asks for on the way
+
+Agents ask before they do something that could matter. Read what it wants to do. If you do not understand it, ask it to say it in simple words first.
+
+**Usually fine to allow:**
+
+- Reading files in the game's folder and in the engine's folder.
+- Changing and adding files in the game's folder.
+- Running `dotnet` commands, which build, test and play the game.
+- Downloading what .NET needs for the first build.
+
+**Say no:**
+
+- **Any change in the engine's folder.** The engine is shared by all your games. If the agent says it is needed, ask it to do the game without it.
+- Deleting or changing files outside the game's folder.
+- Installing other programs or libraries that you did not ask for.
+- Sending your files anywhere, such as uploading or publishing.
+- Turning off protections of your computer, or asking for your passwords.
+
+Some programs can be set to do everything without asking. Leave that off at first.
+
+## How to go on
+
+Ask for one thing at a time, and play after each. Say what you do, what you see, and what you want instead.
+
+Good requests:
+
+- "The basket is too slow when I hold the arrow key. Make it about twice as fast."
+- "When a star lands in the basket, make a short, high sound and show a small spark where it was caught."
+- "Add a second kind of star that falls faster and counts three points. It should be gold, and rare."
+- "After the game ends, show my best score of all time under this one, and keep it after I close the game."
+
+Too vague: **"Make it more fun."** The agent cannot play your game, so it has to guess what you mean. Say what felt boring instead, such as "after a minute nothing changes any more, so make the stars fall faster over time."
+
+## Keep a version that works
+
+Before you ask for something big, keep a copy of the game as it is now. Close the game, copy the whole folder of your game, and give the copy a name such as `StarCatch before the second level`. If the next change goes wrong, go back to the copy, or ask the agent to compare the two. If you know Git, a commit does the same.
+
+## When it is stuck, or says it is done although it is not
+
+- **It says it works, but it does not.** Tell it exactly what you did, what you saw and what you expected. "I pressed the space bar on the title screen and nothing happened" helps much more than "it is broken".
+- **There is an error message.** Copy the whole message and paste it. Do not describe it.
+- **It tries the same thing again and again.** Ask it to stop, explain what it has tried and what it is unsure about, and suggest a simpler way.
+- **It goes in circles or forgets what you said.** Start a new conversation in the same folder. The game has an `AGENTS.md` that tells it how things work.
+- **Things got worse.** Go back to the copy that [worked](#keep-a-version-that-works).
+- **It wants to change the engine.** Say no, and ask it to say what is missing.
+
 ## When the engine lacks something
 
-The AI model compares your game with [what the engine has](Engine-Systems.md) before it writes code. If your game needs something that is missing, such as fights or an inventory, it stops and tells you. You can then:
+The AI agent compares your game with [what the engine has](Engine-Systems.md) before it writes code. If your game needs something that is missing, such as fights or an inventory, it stops and tells you. You can then:
 
-- **Choose the version without it** that the AI model suggests.
-- **Ask us for it.** The AI model fills in [a short text](Engine-Systems.md#ask-for-a-missing-system) that you can send us as [an issue on GitHub](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/issues).
+- **Choose the version without it** that the AI agent suggests.
+- **Ask us for it.** The AI agent fills in [a short text](Engine-Systems.md#ask-for-a-missing-system) that you can send us as [an issue on GitHub](https://github.com/SHVLCHCK/SHVLCHCK_ENGN/issues).
 
 It should not build the missing system inside your game. If it does so anyway, stop it. At the end it lists every system that it wrote itself, and there should be none.
 
@@ -109,7 +212,7 @@ THE GAME: You steer a basket along the bottom of the screen and catch falling st
 Name: StarCatch
 Made by: Robin's Games
 Folder of the engine: C:\Games\SHVLCHCK_ENGN
-Folder for the game: C:\Games\Star Catch
+Folder for the game: C:\Games\StarCatch
 ```
 
 ## What you get
@@ -139,7 +242,7 @@ dotnet run --project engine -- export .
 
 The first one plays the game. [The command line tool](Command-Line.md) explains the others. Building the game needs the engine's folder, but the zip for players does not.
 
-## What the AI model cannot do
+## What the AI agent cannot do
 
 - **Without the internet**, it cannot get the engine, and the first build of a game cannot download SDL3 and the packages that .NET needs for tests and exports. Once a game was built, tested and exported on your computer, all of this also works offline.
 - **Without access to the engine's folder**, it can neither read the guide nor build anything. It should stop and ask you for access. If it starts to write code from memory instead, stop it, because the names will be wrong.

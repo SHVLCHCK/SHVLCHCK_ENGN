@@ -4,7 +4,7 @@
   <br>
   <br>
 
-[![Release 26.12.8.4](https://img.shields.io/badge/Release-26.12.8.4-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 26.12.8.5](https://img.shields.io/badge/Release-26.12.8.5-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
@@ -16,7 +16,14 @@ There are three ways to create a new game:
 
 ## 1. Use the GUI
 
-TBD
+The shelf is a small program with cartridges. It makes a new game for you and checks that it runs, so you do not type any commands.
+
+1. Get the engine: choose **Code** and then **Download ZIP** above, and unpack it.
+2. Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), if you do not have it.
+3. Double-click **SHVLCHCK.cmd** in the engine's folder.
+4. Choose the **Starter** cartridge.
+
+The [manual of the shelf](editors/Shelf/docs/manual.md) has pictures and the details. You need a 64-bit Windows computer with Direct3D 12 graphics, and an internet connection the first time.
 
 ## 2. Use the CLI
 
@@ -60,13 +67,14 @@ You now have a small game that already works, with a title screen, a ball that y
 
 ## 3. Use an AI model
 
-If you have access to an AI model (Claude, ChatGPT, etc.) that can read and write files and run commands on your computer, just give it [this prompt](docs/man/New-Game-Prompt.md), and describe the game that you want.
+An AI agent is a program that can read and change files and run commands on your computer. [This page](docs/man/New-Game-Prompt.md) explains how to let one make your game, even if you have never used one. The shelf fills in the prompt for you.
 
 ## Learn more
 
 - [More about SHVLCHCK](OVERVIEW.md): what the engine can do, its sample games, and how to work on the engine itself
 - [Game demos](games/README.md), some of which you can download and play
 - [SFXEDTR](editors/SFXEDTR/README.md), an editor with a library of special effects for games
+- [The shelf](editors/Shelf/README.md), which starts the editors and makes new games
 - [Troubleshooting](docs/TROUBLESHOOTING.md) if something does not work
 
 Copyright © 2026 [Shovelchick Software](https://github.com/Shovelchick). Distributed under the [Apache License, Version 2.0](LICENSE). See [Notices](docs/NOTICES.md) for third-party credits.

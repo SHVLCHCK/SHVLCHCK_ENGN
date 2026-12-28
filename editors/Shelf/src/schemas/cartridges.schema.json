@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cartridges",
+  "description": "The cartridges of the shelf.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "cartridges": {
+      "description": "The cartridges, from left to right.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The name under the cartridge.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          },
+          "sentence": {
+            "description": "One sentence about what it does.",
+            "type": "string",
+            "pattern": "\\S",
+            "patternErrorMessage": "text that is not blank"
+          },
+          "picture": {
+            "description": "The name of its picture, which the build copies from the img folder of the program, such as SFXEDTR-Cartridge.png.",
+            "type": "string"
+          },
+          "does": {
+            "description": "Whether it starts a program or makes a new game.",
+            "enum": [
+              "startProgram",
+              "newGame"
+            ]
+          },
+          "program": {
+            "description": "For startProgram, the folder of the program's project from the engine's folder, such as editors/SFXEDTR/src.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "sentence",
+          "picture",
+          "does"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "cartridges"
+  ],
+  "additionalProperties": false
+}

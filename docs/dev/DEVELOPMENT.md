@@ -70,7 +70,7 @@ Build everything and run all the tests. They open no windows, and the ones that 
 dotnet test
 ```
 
-Everything here has been tried by a person only on Windows. For macOS on Apple Silicon, GitHub's Mac has built and signed the Window sample and run it for 5 seconds, but nobody has started a program on a real Mac yet.
+Everything here has been tried by a person only on Windows. For macOS on Apple Silicon, GitHub's Mac has built and signed the Window sample and run it for 5 seconds, and on 2026-12-28 the editor SFXEDTR was exported and started on a real Mac, where it looked and sounded good.
 
 ## Game data
 
@@ -378,6 +378,10 @@ dotnet test --project tests/Shvlchck.Graphics.Tests
 ```
 
 The look is compared with saved pictures at 100, 150 and 200 percent. When you change it on purpose, look at the new pictures `actual-*.png` beside the test program, and then copy them to `tests/Shvlchck.Panels.Tests/Pictures` without `actual-`. To see the real program, run `dotnet run --project editors/SFXEDTR/src` and open "Try the controls".
+
+## Change the shelf
+
+The shelf in `editors/Shelf` is started with `SHVLCHCK.cmd`, or with `dotnet run --project editors/Shelf/src`. Its tests are in `tests/Shvlchck.Shelf.Tests`, and one of them makes a real game, so they take about a minute. It reads [New-Game-Prompt.md](../man/New-Game-Prompt.md) while it runs: keep the headings "From nothing to a game" and "The prompt", and write each step on one line.
 
 ## Change scenes and large figures
 

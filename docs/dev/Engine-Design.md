@@ -5271,6 +5271,22 @@ The finale costs the most on the processor, because each of its many bands is bu
 - **Step 85:** magic mostly needs new patterns, and a lightning bolt can be a band with corners.
 - **Step 97:** the 14 sounds are simple ones. Their descriptions are in `editors/SFXEDTR/src/sounds`.
 
+### What step 82b settled
+
+Step 82b put the cartridges on a shelf on 2026-12-28, as version 26.12.8.5.
+
+- **`editors/Shelf`** shows the cartridges of `data/cartridges.json`: a name, a sentence, a picture and either `startProgram` with a project folder or `newGame`. A new editor is one more entry. The build copies its `img/<Name>-Cartridge.png`.
+- **A program is built and then started** with `dotnet build` and `dotnet run --no-build`, so that saving goes into the repository. While it is being built or runs, a click does nothing more. When it fails, the output is kept for copying.
+- **A new game is made by running the `new` command**, not by copying its code, and then 60 steps are played without a window. The rules for names and folders are shared as source, from `GameName.cs` and `NewGameFolder.cs`.
+- **The page about AI agents** reads the numbered list under "From nothing to a game" and the first block of text under "The prompt" of [New-Game-Prompt.md](../man/New-Game-Prompt.md). Tests fail when either is missing.
+- **The shelf has no console window and no download.** `SHVLCHCK.cmd` builds and starts it.
+
+**What it cannot do**
+
+- A game that was made earlier cannot be opened or played from the shelf, only the one made last.
+- There is no file to double-click on a Mac, and nobody has tried the shelf there.
+- The idea of a game is one line of text in the field. More can be added after pasting.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5448,8 +5464,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [80. Let light be brighter than white](#step-80-let-light-be-brighter-than-white) | Done | Sun glare, glowing metal, background blur, heat and shock waves | Opus 5.6 | high | WickedEngine, three.js, Nez |
 | [81. Light the lamps](#step-81-light-the-lamps) | Done | A street at night, with lamps that can be dragged | Opus 5.6 | high | WickedEngine, raylib |
 | [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Done, csb tweaks | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
-| [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Next | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
-| [83. Build with parts](#step-83-build-with-parts) | Waiting | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
+| [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Done | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
+| [83. Build with parts](#step-83-build-with-parts) | Next | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
 | [84. Strike](#step-84-strike) | Waiting | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
 | [84b. Feel the hits](#step-84b-feel-the-hits) | Waiting | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
 | [85. Cast the magic](#step-85-cast-the-magic) | Waiting | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
@@ -7471,7 +7487,7 @@ Done when csb can move a lamp through the street on Windows. In your report, sho
 
 ### Step 82: Light the fire and the fireworks
 
-**Result:** done on 2026-12-28 as version 26.12.8.4. All 18 recipes play in SFXEDTR, which is now a download for Windows. csb saw the campfire and the big blast early and liked them. The rest waits for csb to try and tweak it, in the thread of this step. [What step 82 settled](#what-step-82-settled) has the decisions and the cost. Nobody has listened to the sounds, and nobody has tried it on a Mac.
+**Result:** done on 2026-12-28 as version 26.12.8.4. All 18 recipes play in SFXEDTR, which is now a download for Windows. csb saw the campfire and the big blast early and liked them. The rest waits for csb to try and tweak it, in the thread of this step. [What step 82 settled](#what-step-82-settled) has the decisions and the cost. Nobody had listened to the sounds by then. Later that day csb exported SFXEDTR on their Mac, where it looked and sounded good.
 
 **Model:** `claude-opus-5-6`, because one description has to work for 2D and 3D and for three art styles · **Effort:** high, because nearly every game will use these parts
 
@@ -7508,6 +7524,8 @@ These are the last effects of round 1. csb will tweak these effects with you in 
 ```
 
 ### Step 82b: Put the cartridges on a shelf
+
+**Result:** done on 2026-12-28 as version 26.12.8.5. [What step 82b settled](#what-step-82b-settled) has the decisions. csb has not tried it yet, and nobody has tried it on a Mac.
 
 **Model:** `claude-sonnet-5-6`, because the controls, the `new` command and the prompt exist by then · **Effort:** medium, because it starts other programs, and has to be clear for people who have never used a terminal
 

@@ -8,7 +8,7 @@
 
 </div>
 
-This manual is for people who make games with SHVLCHCK. It starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI model make a whole game, give it [this prompt](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
+This manual is for people who make games with SHVLCHCK. If you would rather not type commands, start [the shelf](../../editors/Shelf/docs/manual.md) with `SHVLCHCK.cmd`. This manual starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI agent make a whole game, follow [this page](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
 
 | CONTENTS |
 |---|
@@ -38,7 +38,7 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 
 ## What you need
 
-- 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12. There is code for Macs, but [nobody has tried it on a real one](../KNOWN-ISSUES.md#platforms).
+- 64-bit Windows 10 or newer, with a graphics card that supports Direct3D 12. There is code for Macs, but [little of it has been tried on a real one](../KNOWN-ISSUES.md#platforms).
 - The [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 - This repository, cloned or downloaded. It is the engine's folder, the one with `Shvlchck.slnx`.
 
