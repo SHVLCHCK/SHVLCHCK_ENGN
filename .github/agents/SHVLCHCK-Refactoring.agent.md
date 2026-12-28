@@ -6,7 +6,7 @@ description: The rules for a refactoring round, one chunk of the repository at a
   SHVLCHCK Refactoring Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261227
+  Last updated: 261228
 -->
 
 # SHVLCHCK Refactoring Agent
@@ -66,7 +66,7 @@ Every project belongs to exactly one chunk. A library or tool brings its test pr
 | Chunk | Code | Tests |
 |---|---|---|
 | **1. Drawing** | `src/Shvlchck.Graphics`, `src/Shvlchck.Animation`, `src/Shvlchck.Figures`, `src/Shvlchck.Particles` | `tests/Shvlchck.Graphics.Tests`, `tests/Shvlchck.Animation.Tests`, `tests/Shvlchck.Figures.Tests`, `tests/Shvlchck.Particles.Tests` |
-| **2. Foundation** | `src/Shvlchck.Core`, `src/Shvlchck.Platform`, `src/Shvlchck.Engine`, `src/Shvlchck.Menus`, `src/Shvlchck.Dragging`, `src/Shvlchck.Conversations`, `src/Shvlchck.Scenes`, `src/Shvlchck.SavedGames` | `tests/Shvlchck.Core.Tests`, `tests/Shvlchck.Platform.Tests`, `tests/Shvlchck.Engine.Tests`, `tests/Shvlchck.Menus.Tests`, `tests/Shvlchck.Dragging.Tests`, `tests/Shvlchck.Conversations.Tests`, `tests/Shvlchck.Scenes.Tests`, `tests/Shvlchck.SavedGames.Tests` |
+| **2. Foundation** | `src/Shvlchck.Core`, `src/Shvlchck.Platform`, `src/Shvlchck.Engine`, `src/Shvlchck.Menus`, `src/Shvlchck.Dragging`, `src/Shvlchck.Conversations`, `src/Shvlchck.Scenes`, `src/Shvlchck.SavedGames`, and `src/Shared`, which several libraries compile into themselves | `tests/Shvlchck.Core.Tests`, `tests/Shvlchck.Platform.Tests`, `tests/Shvlchck.Engine.Tests`, `tests/Shvlchck.Menus.Tests`, `tests/Shvlchck.Dragging.Tests`, `tests/Shvlchck.Conversations.Tests`, `tests/Shvlchck.Scenes.Tests`, `tests/Shvlchck.SavedGames.Tests` |
 | **3. 2D worlds and pixel art** | `src/Shvlchck.TileMaps`, `src/Shvlchck.TopDown`, `src/Shvlchck.Travel`, `src/Shvlchck.Grids`, `src/Shvlchck.TurnPlanning`, `tools/Shvlchck.PixelArt`, `tools/Shvlchck.Measuring` | `tests/Shvlchck.TileMaps.Tests`, `tests/Shvlchck.TopDown.Tests`, `tests/Shvlchck.Travel.Tests`, `tests/Shvlchck.Grids.Tests`, `tests/Shvlchck.TurnPlanning.Tests`, `tests/Shvlchck.Measuring.Tests`. PixelArt has no test project: the art tests of the games check it |
 | **4. 3D worlds** | `src/Shvlchck.Physics`, `src/Shvlchck.Cars`, `src/Shvlchck.Roads`, `src/Shvlchck.ChaseCameras` | `tests/Shvlchck.Physics.Tests`, `tests/Shvlchck.Cars.Tests`, `tests/Shvlchck.Roads.Tests`, `tests/Shvlchck.ChaseCameras.Tests` |
 | **5. Sound and command line** | `src/Shvlchck.Audio`, `src/Shvlchck.Music`, `src/Shvlchck.Voices`, `tools/Shvlchck.Cli`, `tools/Shvlchck.SongReferences`, `tools/Shvlchck.VoiceReferences` | `tests/Shvlchck.Audio.Tests`, `tests/Shvlchck.Music.Tests`, `tests/Shvlchck.Voices.Tests`, `tests/Shvlchck.Cli.Tests` |
@@ -80,8 +80,8 @@ Chunk 6 is by far the most code, but most of it is finished games. Do not read t
 
 | Chunk | Last done | Version | Left over |
 |---|---|---|---|
-| 1. Drawing | 2026-12-27 | 26.12.5.14 | Glow with smooth edges: the world and the glow each keep a depth with four samples, and sharing one could save about 59 MB at 2560 by 1440 for each picture in progress. `ScenePipelines` and `GlowPipelines` have the same three properties and `Dispose`. `Particles/NumberCheck` repeats five methods of the one in Graphics, and seven more libraries have their own, so decide once for all, best with chunk 2. |
-| 2. Foundation | never | | |
+| 1. Drawing | 2026-12-27 | 26.12.5.14 | Glow with smooth edges: the world and the glow each keep a depth with four samples, and sharing one could save about 59 MB at 2560 by 1440 for each picture in progress. `ScenePipelines` and `GlowPipelines` have the same three properties and `Dispose`. A `Font` cannot be freed, so reading the data again leaves the old one in memory. That happens only during development, and needs a new public method and a change in every game. |
+| 2. Foundation | 2026-12-28 | 26.12.7.8 | `ValueFinder` and `JsonPlaceFinder` both follow a path through a JSON file, but one stops at the nearest place and gives a line, and the other gives an error and a column. Checking all data of Well, Spoken takes about 50 ms at its start, and remembering more patterns would save 5 to 7. `SceneReader` has 424 lines, but all of them share its state. |
 | 3. 2D worlds and pixel art | never | | |
 | 4. 3D worlds | never | | |
 | 5. Sound and command line | never | | |
