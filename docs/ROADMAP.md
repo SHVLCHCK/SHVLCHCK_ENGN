@@ -98,56 +98,53 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 
 All of it was made and tried on Windows.
 
-Demo Scenes comes next. No game after it is planned yet.
+SFXEDTR comes next, and after it a game named FixinRunPong.
 
-## Next: Demo Scenes
+## Next: SFXEDTR
 
-Demo Scenes is one program with three rooms, for 2D, 3D and sound. It shows the effects of the engine and their recipes. An effect is something the engine can do, such as rain. A recipe is a set of values for it, such as a drizzle or hard rain.
+SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. Later you can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-| Step | What it will give |
-|---|---|
-| 78 | The program with its three rooms, and every effect that the engine has by then |
-| 79 | Light brighter than white, and background blur |
-| 80 | A lake that mirrors its shore |
-| 81 | Rivers, and the sea with things that float |
-| 82 | Metal, glass and polished wood, and lamps in 3D |
-| 83 | Sun, clouds, fog and sunbeams |
-| 84 | Wind, and grass that bends in it |
-| 85 | Rain and snow in 3D |
-| 86 | Fire, smoke, explosions, light trails and fireworks |
-| 87 | Water, weather and lightning in 2D |
-| 88 | Things that shatter and dissolve, and effects for the whole picture |
-| 89 | Sounds of weather, water, fire and steps, all made by ourselves |
-| 90 | Rooms, walls and distance for sounds |
-| 91 | Mixed scenes, a tour, a command that copies recipes into a game, and a download |
+It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 
-[The engine design](dev/Engine-Design.md#demo-scenes) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
+| Round | Steps | What it will give |
+|---|---|---|
+| 1 | 78 to 82b | The editor with its library, light brighter than white, lamps in 3D, fire, smoke, explosions and fireworks. And a menu with cartridges that starts the editor or makes a new game |
+| 2 | 83 to 87 | Building effects from parts, hits, magic, things that break and dissolve, changes of scene, and rewards |
+| 3 | 88 to 90 | Lakes, rivers and the sea, metal, glass, polished wood and lava |
+| 4 | 91 to 95 | Sky, wind, rain and snow, footprints, fog that parts, and water in 2D |
+| 5 | 96 and 97 | Sounds of weather, water, fire and steps, all made by ourselves, and rooms for them |
+| 6 | 98 and 99 | A timeline, scenes with several effects, and the finished editor |
 
-Four rules say how it grows together with the games:
+[The engine design](dev/Engine-Design.md#sfxedtr) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
-1. **A game needs a new effect,** such as rain. The effect is added to the engine, the game uses it from there, and Demo Scenes is updated to use it too.
-2. **A game needs a new recipe,** such as a drizzle. The recipe is added to the game, and Demo Scenes is updated to include it.
+An effect is something the engine can do, such as rain. A recipe is a file with values for it, such as a drizzle or hard rain. Four rules say how SFXEDTR grows together with the games:
+
+1. **A game needs a new effect,** such as rain. The effect is added to the engine, the game uses it from there, and SFXEDTR is updated to use it too.
+2. **A game needs a new recipe,** such as a drizzle. The recipe is added to the game, and SFXEDTR is updated to include it.
 3. **A game needs an effect that exists.** It uses the one in the engine.
-4. **A game needs a recipe that exists.** It copies the recipe from Demo Scenes.
+4. **A game needs a recipe that exists.** It copies the recipe from SFXEDTR.
+
+## After that: FixinRunPong
+
+New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover. It can use many effects of SFXEDTR, such as fireworks when all blocks are broken. The three originals stay as they are. It starts when the whole editor is finished, and has no plan yet.
 
 ## Ideas we are still thinking about
 
 Nothing here is decided.
 
-- **FixinRunPong:** new versions of Breakout, Marble Run and Paddle Duel in one program. The three originals stay as they are.
 - **A sequel to Roadworks.** Two things could come with it:
-  - Cars that look realistic. They would be made up and not real brands, and use the materials and reflections from Demo Scenes.
+  - Cars that look realistic. They would be made up and not real brands, and use the materials and reflections from SFXEDTR.
   - Loading 3D models into the engine, which it cannot do today. Then the shape of a car can come from a model file. Later 3D games could use that too.
 
 ## To revisit
 
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
-- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine first needs what such a program uses, such as typed text, scrolling, general buttons, tabs and file dialogs.
+- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. Step 78 gives the engine most of what such a program uses, such as typed text, scrolling, general buttons, tabs and file dialogs.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. It could be a reason for a sequel to Roadworks, perhaps with split screen. We would take the ideas, not the code.
 
 ## Not planned for now
 
-- An editor.
+- An editor for whole games. SFXEDTR edits effects only.
 - Linux, phones, consoles and browsers.
 - Networking.
 - C# mods for exported games.

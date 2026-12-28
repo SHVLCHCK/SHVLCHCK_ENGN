@@ -21,6 +21,21 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 |---|---|---|---|---|
 | ldtk | 2D level editing and JSON export for tile layers, entities, custom fields, and separate level files | `docs/JSON_DOC.md`, `src/electron.renderer/` | Haxe | MIT |
 
+## Effect
+
+These projects change often. [The engine design](Engine-Design.md#looking-at-the-projects-again) has the version of each that we looked at, and how to look again. Some of them contain files with instructions for AI models. Those are not for us.
+
+| Project | Useful for | Look in | Language | Licence |
+|---|---|---|---|---|
+| OpenVFX | More than 7,000 live effects: parts that start a moment apart, shared controls with limits, variants, art styles, calm versions, a limit for flashes | `effects/` (start with `effects/explosion/blast.ts`), `kinds/` | TypeScript | zlib |
+| TsubuNova | A complete effects editor in the browser: simple and full view, library, variations, timeline, effects as small JSON files | `docs/guide.md`, `docs/authoring.md`, `web/`, `CHANGELOG.md` | JavaScript, C++ | MIT (sound recordings CC0, see `web/SOUND-CREDITS.md`) |
+| 00GameDevs-VFX-Library | Large stylized 3D effects: fog that parts when walked through, weapon trails, a black and white moment for hits, warning areas | `effects/`, `runtime/`, `docs/` | JavaScript, GLSL | MIT without the website and brand (see `NOTICE.md`) |
+| pixelfx | Pixel art effects: timing of hits with freeze and shake, a separate layer for light, palettes | `src/fx/`, `docs/AUTHORING.md` | JavaScript | MIT (parts from other MIT projects; the gallery's font is not covered, see `NOTICE.md`) |
+| nixie-fx | Particle modules in the style of Unity, JSON that no engine is tied to, values as a number, range or curve | `src/engine/`, `src/runtime/`. Its editor is not included | TypeScript | MIT |
+| IG-VFX-Unity-Mobile-Toolkit | Cheap shaders for phones: dissolving, bending, shine, slime from two soft pictures ("Fusion") | `Assets/Assets/Content/ToolKit/Shaders/` | Unity shaders, C# | MIT |
+| UnityVisualizations | Small shader experiments: shield that ripples where it is hit, things that only a lamp shows, night vision, snow on top | `ShieldShader/`, `RevealingShader/`, `NightVision/`, `SnowTopped/` | Unity shaders, C# | Apache-2.0 |
+| godot-visual-effects | Simple particle and camera effects for learning | `particles/`, `camera-effects/` | Godot, C# | **NONE** (no licence file. The README says MIT for the code, but five camera shaders come from public websites) |
+
 ## Engine
 
 | Project | Useful for | Look in | Language | Licence |
@@ -37,14 +52,14 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | o3de | Very large 3D engine built from optional modules ("Gems") over a core library: event bus, jobs, serialization, render hardware layer | `Code/Framework/AzCore/AzCore/` (`EBus/`, `Task/`, `Serialization/`), `Gems/` (`Atom/`, `PhysX/`) | C++ | Apache-2.0 or MIT, your choice; third-party parts differ |
 | Babylon.js | Web 3D rendering, post-processing, and glTF loading | `packages/dev/core/src/Rendering/`, `packages/dev/postProcesses/`, `packages/dev/loaders/src/glTF/` | TypeScript | Apache-2.0 (see `NOTICE.md`) |
 | boardgame.io | Turn-based game state, moves, phases, and multiplayer state synchronization | `src/core/`, `src/master/`, `src/plugins/`, `examples/` | TypeScript, JavaScript | MIT |
-| DOOM-3-BFG | A shipped 3D game engine: a job system, save games, recorded demos, particles and effects described in text files, stencil shadows | `neo/framework/`, `neo/renderer/`, `neo/idlib/` | C++ | GPL-3.0 with additional terms (see `COPYING.txt` and `README.txt`). No game data |
+| DOOM-3-BFG | A shipped 3D game engine: a job system, save games, recorded demos, stencil shadows. For effects: an effect as a list of parts with their own delays, curves with names, particles in text files, rings on water, and sound that comes through doorways | `neo/framework/` (effects: `DeclFX.*`, `DeclParticle.*`, `DeclTable.*`), `neo/renderer/` (water: `Model_liquid.cpp`), `neo/sound/snd_world.cpp`, `neo/idlib/` | C++ | GPL-3.0 with additional terms (see `COPYING.txt` and `README.txt`). No game data |
 | DGEngine | Diablo-style game data and resource parsing, with a reusable engine core | `DGEngine.core/src/`, `src/Parser/`, `src/Resources/` | C++ | zlib without Diablo format support, GPL-3.0 with it (see `LICENSE.txt`) |
 | Fyrox | A Rust engine with separate packages for scene graphs, animation, UI, and resources | `ARCHITECTURE.md`, `fyrox-impl/src/scene/`, `fyrox-graph/`, `fyrox-animation/`, `fyrox-resource/` | Rust | MIT |
 | GDevelop | Visual events, reusable game behaviours, and a runtime that executes editor-authored games | `Core/`, `GDJS/Runtime/`, `Extensions/`, `newIDE/` | C++, JavaScript, TypeScript | MIT for the core, runtime, editor, and extensions (see `LICENSE.md`) |
 | horizon | Voxel world storage and multiplayer architecture in a Rust rewrite of Minecraft | `crates/horizon-chunk-store/`, `crates/horizon-client-render/`, `crates/horizon-server/` | Rust | LGPL-3.0-or-later for original work. Earlier contributions remain available under MIT (see `THIRD_PARTY_NOTICES.md`) |
 | openage | RTS pathfinding, event-driven simulation, and conversion of original game data | `libopenage/pathfinding/`, `libopenage/event/`, `libopenage/gamestate/`, `openage/convert/` | C++, Python | GPL-3.0-or-later by default (see `copying.md` for exceptions). Original game assets are separate |
 | OpenDiablo2 | Isometric maps, inventory and item data, and action RPG screen organization in a Go reimplementation | `d2core/d2map/`, `d2core/d2inventory/`, `d2core/d2item/`, `d2game/d2gamescreen/` | Go | GPL-3.0 (see `LICENSE`) |
-| Quake-III-Arena | A classic 3D engine: bots that find their way through areas, recorded demos, level compiler with curved surfaces | `code/botlib/`, `code/game/`, `code/qcommon/`, `q3map/` | C | GPL-2.0 or later (see `COPYING.txt`; some files have other terms, named in `README.txt`). No game data |
+| Quake-III-Arena | A classic 3D engine: bots that find their way through areas, recorded demos, level compiler with curved surfaces. For effects: simple pictures that scroll, turn, stretch and pulse with a few waves, a sky with moving clouds, marks on walls that fade, and flares around bright lights | `code/botlib/`, `code/game/`, `code/qcommon/`, `q3map/`, `code/renderer/` (effects: `tr_shade_calc.c`, `tr_sky.c`, `tr_marks.c`, `tr_flares.c`), `code/cgame/cg_marks.c` | C | GPL-2.0 or later (see `COPYING.txt`; some files have other terms, named in `README.txt`). No game data |
 | raylib | Small, code-first game library with examples for graphics, input, audio, and windowing | `src/rcore.c`, `examples/core/`, `examples/shapes/`, `examples/audio/` | C | zlib |
 | RPGCreator | In-development MonoGame RPG toolkit with an editor, entity components, and separate player and plugin projects | `RPGCreator.Core/ECS/`, `RPGCreator.UI/`, `RPGCreator.Player/`, `RPGCreator.SDK/` | C# | Apache-2.0 (see `NOTICE.md`) |
 | scummvm | Point-and-click adventure engines with shared graphics and platform services. Runs on original game data | `engines/scumm/`, `graphics/`, `backends/` | C++ | GPL-3.0-or-later for core code (see `COPYING` and `LICENSES/`) |
@@ -154,6 +169,9 @@ Our own rule comes first: take ideas, never code, from every project here, and r
 | Text | FontStashSharp, Apos.Shapes |
 | UI | Gum, Apos.Gui, NanoUI, Myra, MLEM.Ui |
 | Cameras, tilemaps, particles | Monogame-Extended, Nez |
+| Special effects | OpenVFX, 00GameDevs-VFX-Library, TsubuNova, pixelfx (pixel art), Quake-III-Arena (`code/renderer/`) |
+| Effect editors and files that describe effects | TsubuNova, nixie-fx, DOOM-3-BFG (`neo/framework/`) |
+| Rings on water, sound through doorways | DOOM-3-BFG |
 | Shaders | Apos.Shapes, YotsubaShader |
 | SDL3 GPU API | SDL_gpu_examples |
 | 3D rendering | sbox-public (`Borealis`), stride, godot, three.js, Babylon.js, WickedEngine |
