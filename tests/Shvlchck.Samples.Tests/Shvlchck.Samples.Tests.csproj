@@ -13,10 +13,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../games/ManySprites/src/ManySprites.csproj" />
-    <ProjectReference Include="../../games/MixedScene/src/MixedScene.csproj" />
-    <ProjectReference Include="../../games/Voices/src/Voices.csproj" />
-    <ProjectReference Include="../../games/Window/src/Window.csproj" />
+    <ProjectReference Include="../../games/prototypes/ManySprites/src/ManySprites.csproj" />
+    <ProjectReference Include="../../games/prototypes/MixedScene/src/MixedScene.csproj" />
+    <ProjectReference Include="../../games/prototypes/Voices/src/Voices.csproj" />
+    <ProjectReference Include="../../games/prototypes/Window/src/Window.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
     <ProjectReference Include="../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />

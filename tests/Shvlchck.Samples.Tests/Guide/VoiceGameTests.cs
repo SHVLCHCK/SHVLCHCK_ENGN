@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Tests.Shared;
@@ -7,10 +7,10 @@ using Shvlchck.Voices;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
-/// <summary>Plays the example with a voice, without a window and with the voices of games/Voices.</summary>
+/// <summary>Plays the example with a voice, without a window and with the voices of games/prototypes/Voices.</summary>
 public sealed class VoiceGameTests : IDisposable
 {
-    private readonly GameData data = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/Voices/src/data"));
+    private readonly GameData data = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "games/prototypes/Voices/src/data"));
 
     public void Dispose()
     {

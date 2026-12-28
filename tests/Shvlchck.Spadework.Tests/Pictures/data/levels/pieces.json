@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../../games/Spadework/src/schemas/level.schema.json",
+  "$schema": "../../../../../games/prototypes/Spadework/src/schemas/level.schema.json",
   "formatVersion": 1,
   "name": "Pieces",
   "map": {

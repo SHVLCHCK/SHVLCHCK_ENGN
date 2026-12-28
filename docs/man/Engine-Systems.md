@@ -102,7 +102,7 @@ The engine has none of these. A game that needs one stops here. This list has th
 | Finding a way in a level seen from the side | Platformer AI | `Shvlchck.TileMaps` | Things that turn around at an edge |
 | Several players | Networks, online play, split screen, two gamepads | `Shvlchck.Platform` | Players who take turns |
 
-Some of our games in `games/` have such systems of their own, because [the engine grows through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them.
+Some of our games in `games/prototypes/` have such systems of their own, because [the engine grows through them](#the-engines-own-games). They are not part of the engine, so do not use or copy them.
 
 ### Music and scores until then
 
@@ -132,7 +132,7 @@ Engine version: <the version on the badge in the engine's README.md>
 
 ## A game that begins as a copy
 
-The rule is the same for a game that somebody starts by copying one from `games/`. A copy may keep what the copied game has, and you may change its rules, data, levels, texts and pictures. Do not add a system that the engine does not have, do not bring one over from another game, and do not grow one that came with the copy. In the list at the end, name the systems that came with the copy.
+The rule is the same for a game that somebody starts by copying one from `games/`. A prototype that is copied to `games/<Name>` ends up one folder less deep, so every path in it that leads out of the game's folder needs one `../` less. A copy may keep what the copied game has, and you may change its rules, data, levels, texts and pictures. Do not add a system that the engine does not have, do not bring one over from another game, and do not grow one that came with the copy. In the list at the end, name the systems that came with the copy.
 
 ## The engine's own games
 

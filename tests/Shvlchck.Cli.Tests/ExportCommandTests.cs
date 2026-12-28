@@ -261,7 +261,7 @@ public sealed class ExportCommandTests : IDisposable
         int exitCode = await ExportAsync(ExportPlatform.Windows, folder.PathTo("programs"));
 
         Assert.Equal(ExitCode.Failed, exitCode);
-        Assert.Contains("games/Window", errors.ToString());
+        Assert.Contains("games/prototypes/Window", errors.ToString());
     }
 
     [Fact]

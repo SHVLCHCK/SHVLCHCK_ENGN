@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Globalization;
 using System.Text;
@@ -18,7 +18,7 @@ internal static class AnimationText
         FrameSize frame = sheet.Frame;
         StringBuilder text = new();
         text.Append("{\n");
-        text.Append("  \"$schema\": \"../../../../../schemas/animations.schema.json\",\n");
+        text.Append("  \"$schema\": \"../../../../../../schemas/animations.schema.json\",\n");
         text.Append("  \"formatVersion\": 1,\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"picture\": \"art/{pictureName}.png\",\n");
         text.Append(CultureInfo.InvariantCulture, $"  \"pixelsPerUnit\": {PixelsPerTile},\n");

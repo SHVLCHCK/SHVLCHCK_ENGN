@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Setup;
 
@@ -7,7 +7,7 @@ namespace Shvlchck.Cli.New;
 
 /// <summary>Makes a new game in a folder of its own, which uses the engine without ever changing it.</summary>
 /// <remarks>
-/// The game's files come from games/Starter, like those of a game in the repository. The files around them come from
+/// The game's files come from games/prototypes/Starter, like those of a game in the repository. The files around them come from
 /// New/OutsideGame. build/Shvlchck.OutsideGame.targets says how such a game is built.
 /// </remarks>
 internal static partial class OutsideGame
@@ -38,11 +38,10 @@ internal static partial class OutsideGame
     {
         ThrowIfUnusable(engineFolder, gameFolder, name);
 
-        string sourceFolder = Path.Combine(engineFolder, StarterCopy.StarterFolder);
-        string testsFolder = Path.Combine(engineFolder, StarterCopy.StarterTestsFolder);
+        string sourceFolder = Path.Combine(engineFolder, StarterCopy.StarterFolderBesideNewGames);
         StarterCopy.CopyGame(engineFolder, gameFolder, name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
-        StarterCopy.CopyFolder(
-            testsFolder, Path.Combine(gameFolder, "tests"), name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
+        StarterCopy.CopyTests(
+            engineFolder, Path.Combine(gameFolder, "tests"), name, (path, text) => Adapt(path, text, engineFolder, sourceFolder));
 
         CopyTemplates(Path.Combine(engineFolder, TemplatesFolder), gameFolder, name);
         CopyFiles(Directory.GetFiles(Path.Combine(engineFolder, "schemas"), "*.json"), Path.Combine(gameFolder, SchemasFolder));
@@ -86,7 +85,7 @@ internal static partial class OutsideGame
             _ => text
                 .Replace("in the folder of the repository", "in the folder of the game")
                 .Replace("](../../../docs/", $"]({DocumentsAddress}")
-                .Replace($"{StarterCopy.StarterFolder}/", ""),
+                .Replace($"{StarterCopy.StarterFolderBesideNewGames}/", ""),
         };
     }
 
@@ -94,7 +93,7 @@ internal static partial class OutsideGame
     private static string AdaptProject(string text)
     {
         return EngineReferences().Replace(text, "")
-            .Replace($"../../{StarterCopy.StarterFolder}/", "../")
+            .Replace($"../../{StarterCopy.StarterFolderBesideNewGames}/", "../")
             .Replace("\"../Shared/", "\"$(RepositoryRoot)tests/Shared/");
     }
 

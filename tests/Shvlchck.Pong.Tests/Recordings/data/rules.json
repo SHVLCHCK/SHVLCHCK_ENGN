@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../games/Pong/src/schemas/rules.schema.json",
+  "$schema": "../../../../games/prototypes/Pong/src/schemas/rules.schema.json",
   "formatVersion": 1,
   "winningScore": 7,
   "fieldWidth": 16,

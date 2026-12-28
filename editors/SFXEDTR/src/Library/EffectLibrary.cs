@@ -218,7 +218,7 @@ internal sealed class EffectLibrary
     private IReadOnlyList<GameEffects> FindGames()
     {
         IEnumerable<string> inRepository = start.Data.Folder is string dataFolder && FindGamesFolder(dataFolder) is string gamesFolder
-            ? Directory.EnumerateDirectories(gamesFolder)
+            ? GameFolders(gamesFolder)
             : [];
         return
         [
@@ -227,6 +227,14 @@ internal sealed class EffectLibrary
                 .OfType<GameEffects>()
                 .OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase),
         ];
+    }
+
+    /// <summary>Gets the folders that can be games: those in games, and those in games/prototypes, where our own are.</summary>
+    private static IEnumerable<string> GameFolders(string gamesFolder)
+    {
+        string prototypes = Path.Combine(gamesFolder, "prototypes");
+        IEnumerable<string> folders = Directory.EnumerateDirectories(gamesFolder);
+        return Directory.Exists(prototypes) ? folders.Concat(Directory.EnumerateDirectories(prototypes)) : folders;
     }
 
     /// <summary>Finds the games next to the editors, when the editor runs from the repository.</summary>

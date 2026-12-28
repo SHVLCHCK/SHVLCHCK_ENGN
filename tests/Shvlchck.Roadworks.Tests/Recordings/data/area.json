@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../games/Roadworks/src/schemas/area.schema.json",
+  "$schema": "../../../../games/prototypes/Roadworks/src/schemas/area.schema.json",
   "formatVersion": 1,
   "fields": 150,
   "fieldSize": 2,

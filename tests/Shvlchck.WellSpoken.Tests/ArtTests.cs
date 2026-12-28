@@ -13,7 +13,7 @@ namespace Shvlchck.WellSpoken.Tests;
 public sealed class ArtTests
 {
     private const string HowToDrawThem =
-        "Run this from the repository folder:\ndotnet run --project games/WellSpoken/art -- games/WellSpoken/src/data";
+        "Run this from the repository folder:\ndotnet run --project games/prototypes/WellSpoken/art -- games/prototypes/WellSpoken/src/data";
 
     /// <summary>Many graphics cards take no picture that is wider or higher.</summary>
     private const int LargestSide = 8192;

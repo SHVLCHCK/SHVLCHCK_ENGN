@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Cli.Sounds;
 using Shvlchck.Tests.Shared;
@@ -93,8 +93,8 @@ public sealed class SoundsCommandTests : IDisposable
 
     /// <summary>A sound that was changed by hand, or whose description changed later, would be lost the next time.</summary>
     [Theory]
-    [InlineData("games/MarbleRun")]
-    [InlineData("games/Spadework")]
+    [InlineData("games/prototypes/MarbleRun")]
+    [InlineData("games/prototypes/Spadework")]
     public void TheSoundsOfTheGamesMatchTheirDescriptions(string program)
     {
         IReadOnlyList<MadeSound> sounds = GameSounds.Make(Path.Combine(SavedSchema.FindRepository(), program));

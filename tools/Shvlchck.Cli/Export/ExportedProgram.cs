@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Text.Json;
 using Shvlchck.Cli.External;
@@ -40,7 +40,8 @@ internal sealed record ExportedProgram(string ProjectPath, string Name, string D
             ? projects[0]
             : throw new ExportException(
                 $"Expected '{fullPath}' to be a .csproj file, or a folder with exactly one in it or in its "
-                    + $"{SourceFolderName} folder, but found {projects.Length}. Name the program's folder, such as games/Window, or . when you are in it.");
+                    + $"{SourceFolderName} folder, but found {projects.Length}. Name the program's folder, such as "
+                    + "games/prototypes/Window, or . when you are in it.");
     }
 
     private static string[] FindProjectsIn(string folder)

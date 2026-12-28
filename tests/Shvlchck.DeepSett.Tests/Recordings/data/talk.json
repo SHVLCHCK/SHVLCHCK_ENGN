@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../games/DeepSett/src/schemas/talk.schema.json",
+  "$schema": "../../../../games/prototypes/DeepSett/src/schemas/talk.schema.json",
   "formatVersion": 1,
   "startsWithinTiles": 0.6,
   "conversations": {

@@ -71,13 +71,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
-- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/DeepSett/docs/manual.md).
+- [The parts for 2D levels](man/AI-Guide.md#2d-levels) have been used in one finished game, which is seen from the side. Levels that are seen from above are used in [Deep Sett](../games/prototypes/DeepSett/docs/manual.md).
 - Boxes in a tile map do not notice each other. A box that is wider than one tile works, but it rests on the highest ground below it, so on a slope its middle hangs in the air. A map has one layer, no walls between two tiles and no ceilings with a slope.
 - All frames of an animation sheet have the same size and are in one picture. Backgrounds repeat only to the sides, and `LevelCamera` looks ahead only to the sides.
 
 ## Games seen from above
 
-- [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/DeepSett/docs/manual.md).
+- [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/prototypes/DeepSett/docs/manual.md).
 - People who walk do not notice each other. There is no jumping over a gap, and no floor above another one.
 - Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
 - A conversation has no faces or colors within a text, and cannot show a number such as a price. It has at most three choices.
@@ -104,7 +104,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Feelings change only pitch, speed, breath and loudness, so real sadness or anger cannot be heard.
 - Real words are only for English. A word that no list knows is spoken by spelling rules, which are often wrong. `check` lists such words.
 - The times of words and the mouth follow the sound that was just handed to the computer. With wireless headphones, the voice is heard later than the text appears.
-- Nobody has listened to [the voices of the next game](../games/Voices/docs/manual.md) yet. Their numbers were chosen by an AI model that cannot hear.
+- Nobody has listened to [the voices of the next game](../games/prototypes/Voices/docs/manual.md) yet. Their numbers were chosen by an AI model that cannot hear.
 - That voices are the same as in the voice editor was checked only on Windows.
 
 ## Input
@@ -119,25 +119,25 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Data and player files
 
-- [Deep Sett](../games/DeepSett/docs/manual.md#saved-games) stands still for about 0.2 seconds when the hero enters another area, and up to 0.5 the first time, because it reads all its files again. The picture is covered meanwhile.
+- [Deep Sett](../games/prototypes/DeepSett/docs/manual.md#saved-games) stands still for about 0.2 seconds when the hero enters another area, and up to 0.5 the first time, because it reads all its files again. The picture is covered meanwhile.
 - While the hero of Deep Sett talks, the box covers the lower part of the picture. Somebody who stands near the lower edge of an area can be behind it. The conversations and the inventory can be used with the keyboard and a gamepad, but not with the mouse.
-- [Deep Sett](../games/DeepSett/docs/manual.md#items-and-quests) saves only on entering an area, at a campfire and when the badger gives up, so somebody who quits right after finding something has to find it again. Its gates are one tile wide and cannot be turned.
-- [The fight against the giant honey badger](../games/DeepSett/docs/manual.md#the-giant-honey-badger) in Deep Sett stops at the edge of its chamber, so she is safe in the passage at its entrance, also when a blow knocked her there. Its pictures are so many that going to its den takes about 0.6 seconds and needs about 210 MB of the graphics card's memory. When it stands high above her in the picture, its back is cut off at the upper edge, but its warning sign always shows. Whether the fight is fair and fun was tested only by an automatic player.
-- How long [Deep Sett](../games/DeepSett/docs/manual.md) takes and whether its hints are enough were not tried by a person. An automatic player that knows where everything is finishes it in about 5 minutes. 
-- [The sounds](../games/DeepSett/docs/manual.md#sounds-and-effects) of Deep Sett are simple ones made from descriptions, and nobody has listened to them in the game yet. Villagers, the fire and water are silent, and what happens far away is as loud as what happens beside her.
-- Nobody has listened to [the songs](../games/DeepSett/docs/manual.md#music) of Deep Sett yet, neither alone nor in the game. For two seconds after a change of place, two songs with different speeds are heard together. A song that goes on after a while can still have the drums of a fight for up to one bar. An item, a hit and resting have a sound and a short tune at once.
+- [Deep Sett](../games/prototypes/DeepSett/docs/manual.md#items-and-quests) saves only on entering an area, at a campfire and when the badger gives up, so somebody who quits right after finding something has to find it again. Its gates are one tile wide and cannot be turned.
+- [The fight against the giant honey badger](../games/prototypes/DeepSett/docs/manual.md#the-giant-honey-badger) in Deep Sett stops at the edge of its chamber, so she is safe in the passage at its entrance, also when a blow knocked her there. Its pictures are so many that going to its den takes about 0.6 seconds and needs about 210 MB of the graphics card's memory. When it stands high above her in the picture, its back is cut off at the upper edge, but its warning sign always shows. Whether the fight is fair and fun was tested only by an automatic player.
+- How long [Deep Sett](../games/prototypes/DeepSett/docs/manual.md) takes and whether its hints are enough were not tried by a person. An automatic player that knows where everything is finishes it in about 5 minutes. 
+- [The sounds](../games/prototypes/DeepSett/docs/manual.md#sounds-and-effects) of Deep Sett are simple ones made from descriptions, and nobody has listened to them in the game yet. Villagers, the fire and water are silent, and what happens far away is as loud as what happens beside her.
+- Nobody has listened to [the songs](../games/prototypes/DeepSett/docs/manual.md#music) of Deep Sett yet, neither alone nor in the game. For two seconds after a change of place, two songs with different speeds are heard together. A song that goes on after a while can still have the drums of a fight for up to one bar. An item, a hit and resting have a sound and a short tune at once.
 - A game cannot list or delete the player's files, or read a very large file in parts.
 
 ## Roadworks
 
-- Nobody has listened to the song of [Roadworks](../games/Roadworks/docs/manual.md) in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
+- Nobody has listened to the song of [Roadworks](../games/prototypes/Roadworks/docs/manual.md) in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
 - Its models have plain colors and no fine pattern, because the engine had no smaller copies of textures for far things when it was made, and a fine pattern would have flickered. Gravel, grass and the squares of the town look flat up close.
 - Trees and the windmill stand still, and wheels leave no marks on the road.
 - Every car has the same shape, and all three computer drivers wear the same clothes.
 - Small things beside the road, such as posts, signs, cones, lamps and bushes, can be driven through.
 - Nobody has raced in it yet. The computer drivers finish every race in the tests, which does not show whether they are fun, too easy or too hard.
 - The computer drivers make no mistakes by themselves. They do not block, and do not make room for a faster car behind them.
-- [Its sounds](../games/Roadworks/docs/manual.md#sounds) were made from descriptions by an AI model that cannot hear, and nobody has listened to them yet. The engine is made of plain tones, so it can sound more like an organ than like a car.
+- [Its sounds](../games/prototypes/Roadworks/docs/manual.md#sounds) were made from descriptions by an AI model that cannot hear, and nobody has listened to them yet. The engine is made of plain tones, so it can sound more like an organ than like a car.
 - The three other cars share one engine sound at different pitches, and only the player's car can be heard sliding and hitting something.
 - Best race times are kept for each number of laps. The track list shows only those for the number that `race.json` has now.
 - Its roads have no bridges and no crossings, and their corners do not lean.
@@ -146,7 +146,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Cars and roads
 
-- [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in one game, [Roadworks](../games/Roadworks/docs/manual.md). Nobody has said yet how its car feels to drive.
+- [The parts for cars and roads](man/AI-Guide.md#cars-and-roads) have been used in one game, [Roadworks](../games/prototypes/Roadworks/docs/manual.md). Nobody has said yet how its car feels to drive.
 - A car has four wheels, and its front wheels steer. There is no handbrake, no damage and no way to change gears by hand.
 - Wheels stand only on ground that never moves, and not on platforms or other cars.
 - A road always goes around once. It has no crossings, bridges, forks or loose ends, and its corners do not lean.
@@ -154,7 +154,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Turned Earth
 
-- [Turned Earth](../games/TurnedEarth/docs/manual.md) has only three battles.
+- [Turned Earth](../games/prototypes/TurnedEarth/docs/manual.md) has only three battles.
 - The lanterns shine through walls. The light of the three battles was judged only on saved pictures so far.
 - Nobody has judged its music in the game yet. It changes at the next bar, so up to 2.6 seconds after what caused it.
 - Nobody has listened to its sounds or read its conversations in the game yet. They were written and made without hearing them.
@@ -178,7 +178,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Games with turns
 
-- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/TurnedEarth/docs/manual.md), and the computer opponent also in [Call a Spade](../games/CallASpade/docs/manual.md).
+- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/prototypes/TurnedEarth/docs/manual.md), and the computer opponent also in [Call a Spade](../games/prototypes/CallASpade/docs/manual.md).
 - Tiles are squares. There are no hexagons, no slanting steps and no floors above each other.
 - Nobody can see farther than 12 tiles.
 - The view over a map cannot zoom or turn.
@@ -187,7 +187,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Call a Spade
 
-- Nobody has played [Call a Spade](../games/CallASpade/docs/manual.md) from start to end by hand. An automatic player has. Its sounds and music have not been heard by anybody yet, and nothing of it was tried on a Mac or with a gamepad.
+- Nobody has played [Call a Spade](../games/prototypes/CallASpade/docs/manual.md) from start to end by hand. An automatic player has. Its sounds and music have not been heard by anybody yet, and nothing of it was tried on a Mac or with a gamepad.
 - In very high windows, most of the picture is table and ceiling. The room and the opponents were looked at in windows from 720 by 1000 to 1720 by 720.
 - Its five opponents have not been balanced. In one quick look of 30 games each against the computer without a character, they won between 9 (grandmother) and 17 (the smith). Nobody has played against them by hand.
 - Whether the computer is fun to play against and seems fair has only been looked at with 500 games in which it played against itself. Nobody has played against it by hand yet.
@@ -198,7 +198,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Drag and drop
 
-- [Drag and drop](man/AI-Guide.md#drag-things-to-places) has been used in one game, [Call a Spade](../games/CallASpade/docs/manual.md), and in a small example with an inventory.
+- [Drag and drop](man/AI-Guide.md#drag-things-to-places) has been used in one game, [Call a Spade](../games/prototypes/CallASpade/docs/manual.md), and in a small example with an inventory.
 - One thing is carried at a time, and it goes to places from a list. Putting something down anywhere needs [a few lines of your own](man/AI-Guide.md#carry-something-with-the-mouse).
 - Keys and a gamepad go through things and places in one row, to the next and to the one before. In a field of squares they cannot go up or down.
 - A list does not scroll by itself while something is carried over its edge.
@@ -206,7 +206,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Well, Spoken
 
-- [The visual novel](../games/WellSpoken/docs/manual.md) was read from start to end only by an automatic player. Whether its story, its people and its places please, a person has to say, and nothing of it was tried on a Mac.
+- [The visual novel](../games/prototypes/WellSpoken/docs/manual.md) was read from start to end only by an automatic player. Whether its story, its people and its places please, a person has to say, and nothing of it was tried on a Mac.
 - Nobody has listened to it yet. Whether the words come at a good speed, and whether voices, music and sounds leave room for each other, a person has to judge. A gamepad was only tried in tests.
 - Hands are drawn simply, and the toes of the badger look like beads. The floor and the wall of the badger's den are hard to tell apart.
 - In a window that is much higher than it is wide, the room and the den have only one dark color above their pictures.
@@ -214,7 +214,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Scenes and large figures
 
-- [Scenes and large figures](man/AI-Guide.md#stories-with-scenes-and-large-figures) have been used in one game, [Well, Spoken](../games/WellSpoken/docs/manual.md), and in a small example seen from above.
+- [Scenes and large figures](man/AI-Guide.md#stories-with-scenes-and-large-figures) have been used in one game, [Well, Spoken](../games/prototypes/WellSpoken/docs/manual.md), and in a small example seen from above.
 - A scene is told line by line. Two people cannot speak at once, a choice has at most three answers and no time limit, and a story is in one language.
 - The game cannot set a fact in the middle of a scene. Facts come from the scenes, from rules, or from before the story began.
 - The stage has five spots, and nobody walks from one to another.

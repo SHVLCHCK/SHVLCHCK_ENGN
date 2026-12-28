@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Jukebox;
@@ -29,7 +29,7 @@ public sealed class IconTests
                 {
                     Assert.Fail(
                         $"The icon does not match its code at {x}, {y}. Run this from the repository folder:\n"
-                            + "dotnet run --project games/Jukebox/art -- games/Jukebox/src/data/art");
+                            + "dotnet run --project games/prototypes/Jukebox/art -- games/prototypes/Jukebox/src/data/art");
                 }
             }
         }

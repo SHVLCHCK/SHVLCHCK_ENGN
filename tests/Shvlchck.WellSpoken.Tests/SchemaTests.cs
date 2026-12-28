@@ -7,7 +7,7 @@ namespace Shvlchck.WellSpoken.Tests;
 
 public sealed class SchemaTests
 {
-    private const string Folder = "games/WellSpoken/src/schemas/";
+    private const string Folder = "games/prototypes/WellSpoken/src/schemas/";
 
     /// <summary>When a record in the folder Files changes, this fails and says how to save its schema again.</summary>
     [Fact]

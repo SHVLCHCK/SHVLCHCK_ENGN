@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Engine;
 using Shvlchck.Games.Jukebox;
@@ -89,10 +89,10 @@ public sealed class JukeboxGameTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (MusicFile.Format.CreateSchema(), "games/Jukebox/src/schemas/music.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/Jukebox/src/schemas/look.schema.json"),
-            (ButtonsFile.Format.CreateSchema(), "games/Jukebox/src/schemas/buttons.schema.json"),
-            (MenusFile.Format.CreateSchema(), "games/Jukebox/src/schemas/menus.schema.json"));
+            (MusicFile.Format.CreateSchema(), "games/prototypes/Jukebox/src/schemas/music.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/prototypes/Jukebox/src/schemas/look.schema.json"),
+            (ButtonsFile.Format.CreateSchema(), "games/prototypes/Jukebox/src/schemas/buttons.schema.json"),
+            (MenusFile.Format.CreateSchema(), "games/prototypes/Jukebox/src/schemas/menus.schema.json"));
     }
 
     private static HeadlessGame<JukeboxGame> Start()

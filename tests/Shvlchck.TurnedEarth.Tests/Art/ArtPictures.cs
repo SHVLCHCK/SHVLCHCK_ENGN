@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth;
@@ -14,7 +14,7 @@ namespace Shvlchck.TurnedEarth.Tests.Art;
 /// <summary>What the art program draws from the text files, once for all tests, and how to compare it with the saved files.</summary>
 internal static class ArtPictures
 {
-    private const string Command = "dotnet run -c Release --project games/TurnedEarth/art -- games/TurnedEarth";
+    private const string Command = "dotnet run -c Release --project games/prototypes/TurnedEarth/art -- games/prototypes/TurnedEarth";
 
     /// <summary>Another processor can round a place a tiny bit differently, and a pixel at an edge then changes.</summary>
     private const double SmallShareOfPixels = 0.0005;
@@ -30,7 +30,7 @@ internal static class ArtPictures
     /// <summary>The heroine is a person from key poses, and everybody else is made of simple parts.</summary>
     public static IReadOnlyDictionary<string, MotionSheet> Hero => DrawnHero.Value;
 
-    public static string GameFolder { get; } = Path.Combine(SavedSchema.FindRepository(), "games", "TurnedEarth");
+    public static string GameFolder { get; } = Path.Combine(SavedSchema.FindRepository(), "games", "prototypes", "TurnedEarth");
 
     /// <summary>A picture that somebody changed by hand would be lost the next time.</summary>
     public static void AssertIsSaved(Image drawn, string fileName)

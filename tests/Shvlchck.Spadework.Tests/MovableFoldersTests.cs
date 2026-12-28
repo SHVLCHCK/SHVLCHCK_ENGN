@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Games.Spadework;
@@ -20,7 +20,7 @@ public sealed class MovableFoldersTests
             .Where(type => type.Namespace == RootNamespace || type.Namespace?.StartsWith(RootNamespace + '.') == true)
             .Where(type => type.Namespace != $"{RootNamespace}.{folder}")
             .Select(type => type.Name)];
-        string path = Path.Combine(SavedSchema.FindRepository(), "games", "Spadework", "src", folder);
+        string path = Path.Combine(SavedSchema.FindRepository(), "games", "prototypes", "Spadework", "src", folder);
 
         foreach (string file in Directory.EnumerateFiles(path, "*.cs"))
         {

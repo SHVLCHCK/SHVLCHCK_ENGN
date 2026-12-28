@@ -1,7 +1,0 @@
-{
-  "$schema": "../../../../schemas/settings.schema.json",
-  "formatVersion": 1,
-  "musicVolume": 100,
-  "effectsVolume": 100,
-  "isFullScreen": false
-}

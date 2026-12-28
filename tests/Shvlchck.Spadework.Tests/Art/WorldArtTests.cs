@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Spadework;
@@ -17,7 +17,7 @@ namespace Shvlchck.Spadework.Tests.Art;
 /// <summary>The pictures of the world come from text files, so a change by hand would be lost the next time.</summary>
 public sealed class WorldArtTests
 {
-    private const string Command = "dotnet run --project games/Spadework/art -- games/Spadework";
+    private const string Command = "dotnet run --project games/prototypes/Spadework/art -- games/prototypes/Spadework";
     private const int PatternSize = TilesArtFile.PatternSize;
 
     /// <summary>Another processor can round a place a tiny bit differently, and a pixel at an edge then changes.</summary>
@@ -188,10 +188,10 @@ public sealed class WorldArtTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (WorldColorsFile.Format.CreateSchema(), "games/Spadework/art/schemas/world-colors.schema.json"),
-            (TilesArtFile.Format.CreateSchema(), "games/Spadework/art/schemas/tiles.schema.json"),
-            (DecorationsFile.Format.CreateSchema(), "games/Spadework/art/schemas/decorations.schema.json"),
-            (BackgroundFile.Format.CreateSchema(), "games/Spadework/art/schemas/background.schema.json"));
+            (WorldColorsFile.Format.CreateSchema(), "games/prototypes/Spadework/art/schemas/world-colors.schema.json"),
+            (TilesArtFile.Format.CreateSchema(), "games/prototypes/Spadework/art/schemas/tiles.schema.json"),
+            (DecorationsFile.Format.CreateSchema(), "games/prototypes/Spadework/art/schemas/decorations.schema.json"),
+            (BackgroundFile.Format.CreateSchema(), "games/prototypes/Spadework/art/schemas/background.schema.json"));
     }
 
     private static int CountDifferences(int count, Func<int, Color> getFirst, Func<int, Color> getSecond)
@@ -253,6 +253,6 @@ public sealed class WorldArtTests
 
     private static string FindGameFolder()
     {
-        return Path.Combine(SavedSchema.FindRepository(), "games", "Spadework");
+        return Path.Combine(SavedSchema.FindRepository(), "games", "prototypes", "Spadework");
     }
 }

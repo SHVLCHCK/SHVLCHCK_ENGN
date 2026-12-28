@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Globalization;
 using System.Text.Json.Nodes;
@@ -28,7 +28,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
             ".editorconfig",
             "global.json",
             "schemas",
-            "games/Starter",
+            "games/prototypes/Starter",
             "tests/Shvlchck.Starter.Tests",
             "tools/Shvlchck.Cli/New/OutsideGame");
     }

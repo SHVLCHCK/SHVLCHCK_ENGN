@@ -43,15 +43,15 @@ dotnet run --project engine -- export .
 For a game in the engine's `games/` folder, run this in the engine's folder:
 
 ```sh
-dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
+dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 ```
 
 The command first checks the game's data, and any problem stops it. It then packs the data, compiles the game and puts the data inside. The first export also downloads and builds SDL3, which can take a few minutes.
 
 | System | Result |
 |---|---|
-| Windows | `games/Breakout/release/Breakout.zip`, with `Fixin'.exe` inside |
-| macOS | `games/Breakout/release/Breakout-macOS.zip`, with `Fixin'.app` inside |
+| Windows | `games/prototypes/Breakout/release/Breakout.zip`, with `Fixin'.exe` inside |
+| macOS | `games/prototypes/Breakout/release/Breakout-macOS.zip`, with `Fixin'.app` inside |
 
 A game with a folder of its own has its zip in `release/` there. Its export never writes into the engine's folder: it uses the SDL3 that the engine has already built, or builds one in the game's `artifacts/`.
 

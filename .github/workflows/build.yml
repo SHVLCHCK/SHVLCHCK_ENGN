@@ -44,14 +44,14 @@ jobs:
       - name: Export Breakout
         id: export
         if: ${{ !cancelled() }}
-        run: dotnet run --project tools/Shvlchck.Cli -- export games/Breakout
+        run: dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 
       # The repository already has a zip with this name, so after a failed export the old one would be kept by mistake.
       - name: Keep the exported game
         if: ${{ !cancelled() && steps.export.outcome == 'success' }}
         uses: actions/upload-artifact@v7
         with:
-          path: games/Breakout/release/Breakout.zip
+          path: games/prototypes/Breakout/release/Breakout.zip
           archive: false
           if-no-files-found: error
 
@@ -61,7 +61,7 @@ jobs:
         continue-on-error: true
         run: |
           $folder = "$env:RUNNER_TEMP/player"
-          Expand-Archive games/Breakout/release/Breakout.zip $folder
+          Expand-Archive games/prototypes/Breakout/release/Breakout.zip $folder
           $game = Start-Process "$folder/Breakout.exe" -WorkingDirectory $folder -PassThru -RedirectStandardError start-errors.txt
           $hasStopped = $game.WaitForExit(5000)
           if (-not $hasStopped) { $game.Kill(); $game.WaitForExit() }

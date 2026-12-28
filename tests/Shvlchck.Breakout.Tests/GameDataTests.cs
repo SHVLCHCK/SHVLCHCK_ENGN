@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.Breakout;
@@ -22,13 +22,13 @@ public sealed class GameDataTests : IDisposable
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (RulesFile.Format.CreateSchema(), "games/Breakout/src/schemas/rules.schema.json"),
-            (FieldFile.Format.CreateSchema(), "games/Breakout/src/schemas/field.schema.json"),
-            (BricksFile.Format.CreateSchema(), "games/Breakout/src/schemas/bricks.schema.json"),
-            (LevelFile.Format.CreateSchema(), "games/Breakout/src/schemas/level.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/Breakout/src/schemas/look.schema.json"),
-            (MenusFile.Format.CreateSchema(), "games/Breakout/src/schemas/menus.schema.json"),
-            (SoundsFile.Format.CreateSchema(), "games/Breakout/src/schemas/sounds.schema.json"));
+            (RulesFile.Format.CreateSchema(), "games/prototypes/Breakout/src/schemas/rules.schema.json"),
+            (FieldFile.Format.CreateSchema(), "games/prototypes/Breakout/src/schemas/field.schema.json"),
+            (BricksFile.Format.CreateSchema(), "games/prototypes/Breakout/src/schemas/bricks.schema.json"),
+            (LevelFile.Format.CreateSchema(), "games/prototypes/Breakout/src/schemas/level.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/prototypes/Breakout/src/schemas/look.schema.json"),
+            (MenusFile.Format.CreateSchema(), "games/prototypes/Breakout/src/schemas/menus.schema.json"),
+            (SoundsFile.Format.CreateSchema(), "games/prototypes/Breakout/src/schemas/sounds.schema.json"));
     }
 
     [Fact]

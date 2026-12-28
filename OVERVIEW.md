@@ -20,13 +20,13 @@ Clone or download the repository and open a terminal in the directory containing
 
 ```powershell
 dotnet run --project tools/Shvlchck.Cli -- setup
-dotnet run --project games/Breakout/src
+dotnet run --project games/prototypes/Breakout/src
 ```
 
-For a small rendering example, [MixedScene](games/MixedScene/src) draws sprites and a rotating 3D crate in the same scene.
+For a small rendering example, [MixedScene](games/prototypes/MixedScene/src) draws sprites and a rotating 3D crate in the same scene.
 
 ```powershell
-dotnet run --project games/MixedScene/src
+dotnet run --project games/prototypes/MixedScene/src
 ```
 
 ## Make your own game
@@ -41,7 +41,7 @@ dotnet run --project src
 
 To let an AI model make the whole game, give it [this prompt](docs/man/New-Game-Prompt.md).
 
-[Starter’s entry point](games/Starter/src/Program.cs) shows how a game hands control to the engine. The game supplies its own resource loading, rules, drawing, and state reports.
+[Starter’s entry point](games/prototypes/Starter/src/Program.cs) shows how a game hands control to the engine. The game supplies its own resource loading, rules, drawing, and state reports.
 
 ```csharp
 using Shvlchck.Engine;
@@ -98,7 +98,7 @@ dotnet test
 | --- | --- |
 | [src/](src/) | Engine runtime, including its platform, graphics, audio, and optional libraries |
 | [tools/](tools/) | Command-line tools for working with the engine and its games |
-| [games/](games/) | Games, prototypes, and samples |
+| [games/](games/) | Games. Ours, the prototypes, are in [games/prototypes/](games/prototypes/) |
 | [editors/](editors/) | Programs for making things that games use, such as [SFXEDTR](editors/SFXEDTR/docs/manual.md) with its library of special effects |
 | [tests/](tests/) | Engine, CLI, and game tests |
 | [schemas/](schemas/) | Shared JSON schemas |

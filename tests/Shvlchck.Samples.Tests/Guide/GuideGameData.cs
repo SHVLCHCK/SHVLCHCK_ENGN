@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
@@ -14,7 +14,7 @@ internal sealed class GuideGameData : IDisposable
     public GuideGameData(string exampleFolder)
     {
         string repository = SavedSchema.FindRepository();
-        CopyFiles(Path.Combine(repository, "games/Starter/src/data"));
+        CopyFiles(Path.Combine(repository, "games/prototypes/Starter/src/data"));
         CopyFiles(Path.Combine(repository, "tests/Shvlchck.Samples.Tests/Guide", exampleFolder));
         Data = GameData.OpenFolder(folder.FullName);
     }

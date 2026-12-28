@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -18,12 +18,12 @@ namespace Shvlchck.Spadework.Tests.Art;
 /// <summary>The pictures of the creatures and of everything else in a level come from text files too.</summary>
 public sealed class FigureArtTests
 {
-    private const string Command = "dotnet run --project games/Spadework/art -- games/Spadework";
+    private const string Command = "dotnet run --project games/prototypes/Spadework/art -- games/prototypes/Spadework";
 
     /// <summary>Another processor can round a place a tiny bit differently, and a pixel at an edge then changes.</summary>
     private const double SmallShareOfPixels = 0.0005;
 
-    private static readonly string GameFolder = Path.Combine(SavedSchema.FindRepository(), "games", "Spadework");
+    private static readonly string GameFolder = Path.Combine(SavedSchema.FindRepository(), "games", "prototypes", "Spadework");
     private static readonly string FigureFolder = Path.Combine(GameFolder, "art", "pieces");
     private static readonly Lazy<IReadOnlyDictionary<string, FigureSheet>> Sheets = new(DrawSheets);
 

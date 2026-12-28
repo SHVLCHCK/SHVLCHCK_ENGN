@@ -348,6 +348,17 @@ public sealed class EffectPageTests : IDisposable
     }
 
     [Fact]
+    public void ThePrototypesAreOfferedBesideTheOtherGames()
+    {
+        games.AddPrototype("Second");
+        editor.Dispose();
+
+        editor = Start();
+
+        Assert.Equal(["First", "Second"], editor.Game.Library.Games.Select(game => game.Title));
+    }
+
+    [Fact]
     public void AnotherFolderIsRemembered()
     {
         string outside = games.AddGameOutside("Far");

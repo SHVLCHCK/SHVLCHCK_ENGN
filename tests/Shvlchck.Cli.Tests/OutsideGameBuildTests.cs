@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Diagnostics;
 using Shvlchck.Cli.New;
@@ -33,7 +33,7 @@ public sealed class OutsideGameBuildTests : IDisposable
             "build",
             "schemas",
             "src",
-            "games/Starter",
+            "games/prototypes/Starter",
             "tests/Directory.Build.props",
             "tests/Shared",
             "tests/Shvlchck.Starter.Tests",

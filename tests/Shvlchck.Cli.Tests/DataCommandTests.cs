@@ -68,15 +68,15 @@ public sealed class DataCommandTests : IDisposable
     }
 
     [Theory]
-    [InlineData("games/Window")]
-    [InlineData("games/ManySprites")]
-    [InlineData("games/MixedScene")]
-    [InlineData("games/Starter")]
-    [InlineData("games/Breakout")]
-    [InlineData("games/Pong")]
-    [InlineData("games/MarbleRun")]
-    [InlineData("games/Jukebox")]
-    [InlineData("games/Voices")]
+    [InlineData("games/prototypes/Window")]
+    [InlineData("games/prototypes/ManySprites")]
+    [InlineData("games/prototypes/MixedScene")]
+    [InlineData("games/prototypes/Starter")]
+    [InlineData("games/prototypes/Breakout")]
+    [InlineData("games/prototypes/Pong")]
+    [InlineData("games/prototypes/MarbleRun")]
+    [InlineData("games/prototypes/Jukebox")]
+    [InlineData("games/prototypes/Voices")]
     [InlineData("editors/SFXEDTR")]
     public void TheDataOfEverySampleAndGameIsGood(string program)
     {
@@ -325,7 +325,7 @@ public sealed class DataCommandTests : IDisposable
     public void AFolderWithoutAProjectIsExplained()
     {
         Assert.Equal(ExitCode.Failed, Check(folder.PathTo("programs")));
-        Assert.Contains("games/Window", errors.ToString());
+        Assert.Contains("games/prototypes/Window", errors.ToString());
     }
 
     [Fact]

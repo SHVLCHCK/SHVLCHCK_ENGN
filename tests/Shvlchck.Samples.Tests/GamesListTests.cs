@@ -21,7 +21,7 @@ public sealed partial class GamesListTests
         string folder = Path.Combine(Repository, programs);
         string list = File.ReadAllText(Path.Combine(folder, "README.md"));
 
-        Assert.All(Directory.GetDirectories(folder).Select(program => Path.GetFileName(program)), name =>
+        Assert.All(FindPrograms(folder), name =>
         {
             Assert.True(
                 File.Exists(Path.Combine(folder, name, "docs", "manual.md")),
@@ -29,7 +29,7 @@ public sealed partial class GamesListTests
             Assert.True(
                 list.Contains($"({name}/docs/manual.md)", StringComparison.Ordinal),
                 $"{programs}/{name} is not in {programs}/README.md. Add a row with what it is, and links to {name}/docs/manual.md, "
-                    + $"{name}/src and, after the first export, {name}/release/{name}.zip.");
+                    + $"{name}/src and, after the first export, {name}/release/{Path.GetFileName(name)}.zip.");
         });
     }
 
@@ -42,7 +42,7 @@ public sealed partial class GamesListTests
         string[] documents =
         [
             Path.Combine(folder, "README.md"),
-            .. Directory.GetDirectories(folder).Select(program => Path.Combine(program, "docs", "manual.md")),
+            .. FindPrograms(folder).Select(program => Path.Combine(folder, program, "docs", "manual.md")),
         ];
 
         Assert.All(documents.Where(File.Exists), document =>
@@ -53,6 +53,17 @@ public sealed partial class GamesListTests
                     Path.Exists(Path.Combine(Path.GetDirectoryName(document)!, path)),
                     $"{document} has a link to '{path}', which does not exist.");
             }));
+    }
+
+    /// <summary>
+    /// Gets the way to every program from the folder of its list. Our own games are one folder deeper than other programs, in
+    /// games/prototypes.
+    /// </summary>
+    private static IEnumerable<string> FindPrograms(string folder)
+    {
+        return Directory.GetDirectories(folder)
+            .SelectMany(program => Path.GetFileName(program) == "prototypes" ? Directory.GetDirectories(program) : [program])
+            .Select(program => Path.GetRelativePath(folder, program).Replace('\\', '/'));
     }
 
     /// <summary>The links to files of the repository, without the part of the page after a #.</summary>

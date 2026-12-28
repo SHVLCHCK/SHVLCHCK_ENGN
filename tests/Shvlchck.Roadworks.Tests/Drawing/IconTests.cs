@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -10,7 +10,7 @@ namespace Shvlchck.Roadworks.Tests.Drawing;
 
 /// <summary>
 /// Draws the icon from the shapes of the game. After a change to the buggy, look at the new picture that the failing test names, and
-/// copy it to <c>games/Roadworks/src/data/art/icon.png</c>.
+/// copy it to <c>games/prototypes/Roadworks/src/data/art/icon.png</c>.
 /// </summary>
 [Collection(SavedPicture.CollectionName)]
 public sealed class IconTests

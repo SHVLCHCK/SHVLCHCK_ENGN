@@ -72,6 +72,7 @@ bld/
 
 ## Exported games that visitors can download
 !games/*/release/
+!games/prototypes/*/release/
 
 ## NuGet Packages
 *.nupkg

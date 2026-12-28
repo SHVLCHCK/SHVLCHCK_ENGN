@@ -21,7 +21,7 @@ Did the ball reach the wall, or does it just look close? You can answer that fro
 
 ## Take four pictures
 
-Open a terminal in the game's own folder, the one with `engine-folder.txt`. Save these three lines as `play.txt` there. They use the names in [the starting game's input file](../../games/Starter/src/data/input.json).
+Open a terminal in the game's own folder, the one with `engine-folder.txt`. Save these three lines as `play.txt` there. They use the names in [the starting game's input file](../../games/prototypes/Starter/src/data/input.json).
 
 ```text
 press menu-select
@@ -48,7 +48,7 @@ A press takes two steps, one with the button down and one with it released. The 
 | `step-47.png` | The ball has gone left | `position.x` is about −5.25 and `position.y` is 0 |
 | `step-77.png` | The ball has gone straight up | X stays near −5.25, Y is about 3.5 and `bumps` is 1 |
 
-The [field](../../games/Starter/src/data/rules.json) is eight units high. The ball is one unit across. Its center stops half a unit short of the top, at Y = 3.5. At seven units a second and [60 steps a second](../../games/Starter/src/data/game.json), the last 30 steps take it just that far.
+The [field](../../games/prototypes/Starter/src/data/rules.json) is eight units high. The ball is one unit across. Its center stops half a unit short of the top, at Y = 3.5. At seven units a second and [60 steps a second](../../games/prototypes/Starter/src/data/game.json), the last 30 steps take it just that far.
 
 ## Try a bigger ball
 
@@ -65,8 +65,8 @@ Compare the two last pictures. The new ball stops at Y = 3. The player keeps pre
 
 - **Still on the title?** Check the first line of the script against `src/data/input.json`. The menu listens for `menu-select`. The movement actions steer the ball once play begins.
 - **A different last step?** Check the two hold lengths. If you supplied a step count too, [run](Command-Line.md#run) can stop early or wait after the script ends.
-- **A different position?** Check the size, speed and field in `src/data/rules.json`. [Match.cs](../../games/Starter/src/Match.cs) shows how the game stops the ball at the edge.
-- **A value is missing?** Each game chooses what to put in [its report](AI-Guide.md#report-the-state). Compare [StarterGame.cs](../../games/Starter/src/StarterGame.cs) with [the tests for the starting game](../../tests/Shvlchck.Starter.Tests/StarterGameTests.cs).
+- **A different position?** Check the size, speed and field in `src/data/rules.json`. [Match.cs](../../games/prototypes/Starter/src/Match.cs) shows how the game stops the ball at the edge.
+- **A value is missing?** Each game chooses what to put in [its report](AI-Guide.md#report-the-state). Compare [StarterGame.cs](../../games/prototypes/Starter/src/StarterGame.cs) with [the tests for the starting game](../../tests/Shvlchck.Starter.Tests/StarterGameTests.cs).
 
 ***
 

@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Games.TurnedEarth;
@@ -19,7 +19,7 @@ public sealed class IconTests
 
         Assert.True(
             difference is null,
-            $"{difference} Run this from the repository folder:\ndotnet run --project games/TurnedEarth/art -- games/TurnedEarth");
+            $"{difference} Run this from the repository folder:\ndotnet run --project games/prototypes/TurnedEarth/art -- games/prototypes/TurnedEarth");
     }
 
     [Fact]

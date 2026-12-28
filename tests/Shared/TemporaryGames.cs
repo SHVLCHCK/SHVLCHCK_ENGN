@@ -22,6 +22,13 @@ internal sealed class TemporaryGames : IDisposable
         return AddGame(Path.Combine(Folder, "games", name), name, hasLibrary);
     }
 
+    /// <summary>Makes a game among the engine's own, which are in games/prototypes.</summary>
+    /// <returns>Its folder.</returns>
+    public string AddPrototype(string name)
+    {
+        return AddGame(Path.Combine(Folder, "games", "prototypes", name), name, hasLibrary: true);
+    }
+
     /// <summary>Makes a game outside the engine's folder, with the schemas that its engine brings along.</summary>
     /// <returns>Its folder.</returns>
     public string AddGameOutside(string name)

@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -261,9 +261,9 @@ public sealed class StarterGameTests
     public void TheSavedSchemasAreCurrent()
     {
         SavedSchema.AssertAreCurrent(
-            (RulesFile.Format.CreateSchema(), "games/Starter/src/schemas/rules.schema.json"),
-            (LookFile.Format.CreateSchema(), "games/Starter/src/schemas/look.schema.json"),
-            (MenusFile.Format.CreateSchema(), "games/Starter/src/schemas/menus.schema.json"));
+            (RulesFile.Format.CreateSchema(), "games/prototypes/Starter/src/schemas/rules.schema.json"),
+            (LookFile.Format.CreateSchema(), "games/prototypes/Starter/src/schemas/look.schema.json"),
+            (MenusFile.Format.CreateSchema(), "games/prototypes/Starter/src/schemas/menus.schema.json"));
     }
 
     private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)

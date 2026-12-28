@@ -26,7 +26,7 @@ Own what lives outside the engine and how it is laid out, described, checked and
 
 ## Files and folders
 
-- Keep each game's data in one root folder, `games/<Name>/src/data/`, grouped by kind, such as `levels/`, `items/` and `art/`. Do not mix it with the C# files or build output next to it.
+- Keep each game's data in one root folder, `src/data/` in the game's folder, grouped by kind, such as `levels/`, `items/` and `art/`. Do not mix it with the C# files or build output next to it.
 - Use lowercase names with hyphens and forward slashes, and match case exactly. A path that works on Windows can fail on a system that is strict about case.
 - Prefer several small files with one subject each over one large file.
 - Refer to things by a stable text ID, not by position or display name. Refer to files by path relative to the data root.

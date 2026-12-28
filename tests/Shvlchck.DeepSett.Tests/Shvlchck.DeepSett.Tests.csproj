@@ -4,25 +4,25 @@
     <!-- The recorded walk and fight, and copies of everything that decides how they go, from the day when they were made. -->
     <None Include="Recordings/**" CopyToOutputDirectory="PreserveNewest" />
     <!-- These files do not change what happens. They belong to the real game, which cannot start without them. -->
-    <None Include="../../games/DeepSett/src/data/game.json;../../games/DeepSett/src/data/input.json;../../games/DeepSett/src/data/look.json;../../games/DeepSett/src/data/camera.json;../../games/DeepSett/src/data/hero.json;../../games/DeepSett/src/data/menus.json;../../games/DeepSett/src/data/settings.json;../../games/DeepSett/src/data/travel.json;../../games/DeepSett/src/data/finding.json;../../games/DeepSett/src/data/inventory.json;../../games/DeepSett/src/data/badger.json;../../games/DeepSett/src/data/effects.json;../../games/DeepSett/src/data/music.json"
+    <None Include="../../games/prototypes/DeepSett/src/data/game.json;../../games/prototypes/DeepSett/src/data/input.json;../../games/prototypes/DeepSett/src/data/look.json;../../games/prototypes/DeepSett/src/data/camera.json;../../games/prototypes/DeepSett/src/data/hero.json;../../games/prototypes/DeepSett/src/data/menus.json;../../games/prototypes/DeepSett/src/data/settings.json;../../games/prototypes/DeepSett/src/data/travel.json;../../games/prototypes/DeepSett/src/data/finding.json;../../games/prototypes/DeepSett/src/data/inventory.json;../../games/prototypes/DeepSett/src/data/badger.json;../../games/prototypes/DeepSett/src/data/effects.json;../../games/prototypes/DeepSett/src/data/music.json"
           Link="Recordings/data/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/DeepSett/src/data/animations/*"
+    <None Include="../../games/prototypes/DeepSett/src/data/animations/*"
           Link="Recordings/data/animations/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/DeepSett/src/data/art/*"
+    <None Include="../../games/prototypes/DeepSett/src/data/art/*"
           Link="Recordings/data/art/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/DeepSett/src/data/world/*"
+    <None Include="../../games/prototypes/DeepSett/src/data/world/*"
           Link="Recordings/data/world/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/DeepSett/src/data/sounds/*"
+    <None Include="../../games/prototypes/DeepSett/src/data/sounds/*"
           Link="Recordings/data/sounds/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/DeepSett/src/data/songs/*"
+    <None Include="../../games/prototypes/DeepSett/src/data/songs/*"
           Link="Recordings/data/songs/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../../games/DeepSett/src/data/fonts/*"
+    <None Include="../../games/prototypes/DeepSett/src/data/fonts/*"
           Link="Recordings/data/fonts/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
@@ -35,8 +35,8 @@
     <Compile Include="../Shared/TemporaryFolderOfPlayer.cs" Link="TemporaryFolderOfPlayer.cs" />
     <Compile Include="../Shared/TestWalk.cs" Link="TestWalk.cs" />
     <Compile Include="../Shvlchck.Cli.Tests/TemporaryFolder.cs" Link="TemporaryFolder.cs" />
-    <ProjectReference Include="../../games/DeepSett/art/DeepSett.Art.csproj" />
-    <ProjectReference Include="../../games/DeepSett/src/DeepSett.csproj" />
+    <ProjectReference Include="../../games/prototypes/DeepSett/art/DeepSett.Art.csproj" />
+    <ProjectReference Include="../../games/prototypes/DeepSett/src/DeepSett.csproj" />
   </ItemGroup>
 
 </Project>

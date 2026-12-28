@@ -1,5 +1,5 @@
 {
-  "$schema": "../../../../games/MarbleRun/src/schemas/course.schema.json",
+  "$schema": "../../../../games/prototypes/MarbleRun/src/schemas/course.schema.json",
   "formatVersion": 2,
   "name": "Test Course",
   "seconds": 3600,

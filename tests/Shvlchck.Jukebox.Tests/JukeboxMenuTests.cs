@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Cli.Tests;
@@ -13,7 +13,7 @@ namespace Shvlchck.Jukebox.Tests;
 /// <summary>Uses the menus of the real jukebox, without a window.</summary>
 public sealed class JukeboxMenuTests
 {
-    private const string DataFolder = "games/Jukebox/src/data";
+    private const string DataFolder = "games/prototypes/Jukebox/src/data";
 
     [Fact]
     public void TheMenuOpensWithItsKeyAndWithItsButton()

@@ -27,7 +27,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 A game is in one of two places, and works the same in both:
 
 - **In a folder of its own**, anywhere on the computer. Choose this unless you were asked to add a game to the engine's repository. The folder has an `AGENTS.md` and a file `engine-folder.txt` with the path of the engine. Never change anything in the engine's folder. If you cannot read it, or the engine lacks something, say so.
-- **In the engine's repository**, in `games/<Name>`, like the games that come with the engine. The rule about missing systems is the same there. Only [the games with which the engine grows](Engine-Systems.md#the-engines-own-games) are an exception.
+- **In the engine's repository**, in `games/<Name>`, beside the folder `games/prototypes` with the games that come with the engine. The rule about missing systems is the same there. Only [the games with which the engine grows](Engine-Systems.md#the-engines-own-games) are an exception.
 
 This makes a game in a folder of its own. Run it in the engine's folder, and everything else in the game's folder. The folder must be new or empty:
 
@@ -49,7 +49,7 @@ This guide shows the paths and commands of a game in the repository. For a game 
 | `"$schema": "../../../../schemas/input.schema.json"` in `data/` | `"$schema": "../../engine/schemas/input.schema.json"` |
 | A line in `games/README.md` | Nothing |
 
-All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/Breakout`, are in the engine's folder. Read them there.
+All other paths, such as `src/Shvlchck.Engine`, `schemas/` and `games/prototypes/Breakout`, are in the engine's folder. Read them there.
 
 ## Commands
 
@@ -152,7 +152,7 @@ Keep everything that is needed to work on the game in `src/`. Change the manual 
 
 `Program.cs` only starts the game. Do not open windows or read arguments yourself:
 
-<!-- from games/Starter/src/Program.cs -->
+<!-- from games/prototypes/Starter/src/Program.cs -->
 ```csharp
 return GameRunner.Run(args, start => new StarterGame(start));
 ```
@@ -222,12 +222,12 @@ In a real game the speed and the colors belong in a data file. `GameStart` gives
 
 Pictures are PNG files. Draw several parts of one picture instead of loading many pictures. A white or gray part can have any color with `Tint`:
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 Texture picture = graphics.CreateTexture(Image.Load(data, look.Picture));
 ```
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 frame.Draw(new Sprite(parts)
 {
@@ -677,7 +677,7 @@ frame.Draw(new Bend(BendShape.Heat, new Vector2(2.4f, 2f))
 
 `Shvlchck.Particles` lets many little pictures fly: dust, sparks, smoke, leaves or fireflies. It works in 2D and 3D, and needs a line in the `.csproj` file:
 
-<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+<!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
 ```
@@ -742,12 +742,12 @@ frame.ShakeView(shake.GetOffset(frame.Blend));
 maker.Cloud.Draw(frame, white!, frame.Blend, layer: 1);
 ```
 
-- **Put bursts and streams into a data file.** `ParticleBurst` and `ParticleStream` describe themselves for the schema. `games/TurnedEarth/src/data/effects.json` is an example.
+- **Put bursts and streams into a data file.** `ParticleBurst` and `ParticleStream` describe themselves for the schema. `games/prototypes/TurnedEarth/src/data/effects.json` is an example.
 - **`ParticleView`** is `Flat` for a game seen from the side, `FromAbove` for one seen from above, where a particle has a place on the ground and a height, and `Space` for 3D. `ParticleCloud.GetPlace` makes a place from the ground and a height.
 - **They have random numbers of their own,** so a recorded game plays the same with and without them. Never let a rule depend on them.
 - **`ShakeView` comes after `UseCamera`.** It moves only the picture. The camera stays, so the mouse still finds the right place, and `DrawOnScreen` stands still. The strength is in units of the world.
 - **Let players turn shaking off,** as `IsCalm` does here.
-- To sort particles with people and trees, do not call `Draw` of the cloud. Take each one with `CreateSprite`, as `games/TurnedEarth/src/Drawing/BattlePicture.cs` does.
+- To sort particles with people and trees, do not call `Draw` of the cloud. Take each one with `CreateSprite`, as `games/prototypes/TurnedEarth/src/Drawing/BattlePicture.cs` does.
 
 ### Play an effect from the library
 
@@ -765,7 +765,7 @@ A game in the engine's repository needs two lines in its `.csproj` file:
 <ProjectReference Include="../../src/Shvlchck.Effects/Shvlchck.Effects.csproj" />
 ```
 
-<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+<!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Particles/Shvlchck.Particles.csproj" />
 ```
@@ -972,7 +972,7 @@ Drawing something that was freed is an `ObjectDisposedException`, and so is free
 
 The code asks for actions, never for keys. `data/input.json` connects the two:
 
-<!-- from games/Starter/src/data/input.json -->
+<!-- from games/prototypes/Starter/src/data/input.json -->
 ```json
 {
   "$schema": "../../../../schemas/input.schema.json",
@@ -1000,7 +1000,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - `input.IsDown("jump")` is true in every step while it is held.
 - `input.WasReleased("jump")` is true only in the first step after it. Use it for [putting down what the mouse carries](#carry-something-with-the-mouse).
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
-- A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/MarbleRun/src/data/input.json) does both.
+- A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/prototypes/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
 - For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
@@ -1093,7 +1093,7 @@ internal sealed class CarryGame : Game
 
 `Shvlchck.Dragging` lets the player move things to places that accept them: cards into holes, things into the squares of an inventory, or pieces on a board. It needs a line in the `.csproj` file of the game:
 
-<!-- from games/CallASpade/src/CallASpade.csproj -->
+<!-- from games/prototypes/CallASpade/src/CallASpade.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
 ```
@@ -1222,7 +1222,7 @@ private Vector2 FindItem(int square)
 - `GrabbedAt` is where the mouse was when it picked the thing up, in pixels. The distance from there to the middle of the thing keeps it from jumping to the mouse.
 - To stop dragging, such as while the computer plays, make `Things` empty. What is carried then goes back by itself.
 - Leave `IsGrabPressed` false while the mouse is over a button of your own.
-- In a 3D game, only `FindThing` and `FindPlace` differ. `games/CallASpade/src/CardDragTable.cs` answers them for cards on a table.
+- In a 3D game, only `FindThing` and `FindPlace` differ. `games/prototypes/CallASpade/src/CardDragTable.cs` answers them for cards on a table.
 
 What it cannot do:
 
@@ -1251,7 +1251,7 @@ foreach (DroppedFile file in input.DroppedFiles)
 }
 ```
 
-Players drag anything, so always catch `ShvlchckException` and tell them. `Song.Load` takes a project of the Soundtrack Editor with any file name. Its error codes say why one cannot be played, and [Troubleshooting](../TROUBLESHOOTING.md) lists them. For other kinds of files, `file.ReadBytes()` gives the contents, up to 64 MB. `Name` and `Path` can have characters that the font does not have. `src/DrawableText.cs` in `games/Jukebox` changes them so that they can be drawn.
+Players drag anything, so always catch `ShvlchckException` and tell them. `Song.Load` takes a project of the Soundtrack Editor with any file name. Its error codes say why one cannot be played, and [Troubleshooting](../TROUBLESHOOTING.md) lists them. For other kinds of files, `file.ReadBytes()` gives the contents, up to 64 MB. `Name` and `Path` can have characters that the font does not have. `src/DrawableText.cs` in `games/prototypes/Jukebox` changes them so that they can be drawn.
 
 The file is read when you ask, so one that is dragged again is read again. Keep the `DroppedFile` if you want to read it later. A recording holds only the path.
 
@@ -1259,7 +1259,7 @@ The file is read when you ask, so one that is dragged again is read again. Keep 
 
 The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad, and settings for two volumes and full screen. A new game already uses it, in `GameFlow.cs` and `data/menus.json`. To change a text, place, size or color of a menu, change `menus.json`. A new line or screen also needs an action or a value in `GameScreen`. For a game without it, add the second of these lines to its `.csproj` file:
 
-<!-- from games/MarbleRun/src/MarbleRun.csproj -->
+<!-- from games/prototypes/MarbleRun/src/MarbleRun.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
@@ -1711,12 +1711,12 @@ Three parts help a game with levels that are larger than the window. Use only wh
 | `Shvlchck.Animation` | Plays animations from a picture with many frames | The second one |
 | `LevelCamera` and `ScrollingBackground` in `Shvlchck.Graphics` | A view that follows a character, and pictures behind the level that scroll more slowly | None, every game has them |
 
-<!-- from games/Spadework/src/Spadework.csproj -->
+<!-- from games/prototypes/Spadework/src/Spadework.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
 ```
 
-<!-- from games/Spadework/src/Spadework.csproj -->
+<!-- from games/prototypes/Spadework/src/Spadework.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Animation/Shvlchck.Animation.csproj" />
 ```
@@ -1833,7 +1833,7 @@ return new PixelRegion(x, y, QuarterPixels, QuarterPixels);
 
 - It looks at the tiles anew each time, so ground that changes while the game runs has the right edges at once.
 - A ground goes on below walls and past the edge of the map. `FindCaseOfWall` does the same for the upper side of walls.
-- It draws nothing. `GroundPainter` in `games/DeepSett/src/Drawing` and in `games/TurnedEarth/src/Drawing` show how to.
+- It draws nothing. `GroundPainter` in `games/prototypes/DeepSett/src/Drawing` and in `games/prototypes/TurnedEarth/src/Drawing` show how to.
 
 ### A character that walks on it
 
@@ -1860,7 +1860,7 @@ if (!isFree)
 - `TryDropThroughLedge` falls through a ledge. `HasGroundAhead` tells an enemy when to turn around. `MoveUp` can slip past a corner that the head only just hits.
 - `MovingLedge` is a platform. Give its boxes the list of them, and in each step move the platforms first, then call `RideMovingLedge` for a box that stands, and `LiftOntoMovingLedge` after the box has moved and did not rise.
 - After `SetShape` a box can be inside new ground. Then `IsFree` is false and it cannot move. Use `TileBox.Fits` before you close a door.
-- `games/Spadework/src/Platforming` shows what makes jumps feel good, such as jumping a moment too late. Read it for ideas, and write the few lines that your game needs.
+- `games/prototypes/Spadework/src/Platforming` shows what makes jumps feel good, such as jumping a moment too late. Read it for ideas, and write the few lines that your game needs.
 
 Slopes and ledges are for the view from the side. For a map that is seen from above, there is a [`Walker`](#walk-in-every-direction).
 
@@ -1928,9 +1928,9 @@ frame.Draw(picture!.CreateSprite(player.GetCellBetweenSteps(frame.Blend), feet, 
 - `originX` and `originY` are the point between the feet, in pixels from the top left of a frame. `CreateSprite` puts this point at the place that you give it.
 - `framesPerSecond` plays by time. `framesPerUnit` plays by the distance that you pass to `Step`, so that feet do not slide over the ground.
 - `player.Moments` has the names of the moments that this step reached. Play the sound of a step there. `HasEnded` says that an animation without `repeats` is over, and `next` in the file names one that follows by itself.
-- Seen from above, a character has the same movement from several sides, such as `walk-down` and `walk-right`. When it turns while it walks, call `player.ContinueAs("walk-right")` instead of `Play`. It then goes on in the same place of its step, and the feet do not slide. Both animations need the same timing and number of frames. `src/Animating` in `games/DeepSett` chooses between 16 sides.
-- `sheet.Picture` is the picture with all frames, for a game that needs a copy in another color. `games/DeepSett` makes a white one for the flash of a hit, in `src/Drawing/FigurePicture.cs`.
-- To judge animations, a person needs to see each one slowly. `AnimationViewer` shows one after the other at any speed or frame by frame. The game reads the keys, calls its `Step` once in every step, and draws the cell of its `Player`. Both `games/Spadework` and `games/DeepSett` have such a screen, for development only.
+- Seen from above, a character has the same movement from several sides, such as `walk-down` and `walk-right`. When it turns while it walks, call `player.ContinueAs("walk-right")` instead of `Play`. It then goes on in the same place of its step, and the feet do not slide. Both animations need the same timing and number of frames. `src/Animating` in `games/prototypes/DeepSett` chooses between 16 sides.
+- `sheet.Picture` is the picture with all frames, for a game that needs a copy in another color. `games/prototypes/DeepSett` makes a white one for the flash of a hit, in `src/Drawing/FigurePicture.cs`.
+- To judge animations, a person needs to see each one slowly. `AnimationViewer` shows one after the other at any speed or frame by frame. The game reads the keys, calls its `Step` once in every step, and draws the cell of its `Player`. Both `games/prototypes/Spadework` and `games/prototypes/DeepSett` have such a screen, for development only.
 - The file can have `"$schema"` with the path to `schemas/animations.schema.json`, which explains every value. The **check** command then checks the file too.
 
 ### A camera for a level
@@ -2001,12 +2001,12 @@ Four parts help a game in which somebody walks around, talks to people and goes 
 
 Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchck.TileMaps`, and a menu needs `Shvlchck.Menus`:
 
-<!-- from games/DeepSett/src/DeepSett.csproj -->
+<!-- from games/prototypes/DeepSett/src/DeepSett.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
 ```
 
-<!-- from games/DeepSett/src/DeepSett.csproj -->
+<!-- from games/prototypes/DeepSett/src/DeepSett.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
@@ -2014,7 +2014,7 @@ Each needs a line in the `.csproj` file. Besides them, a tile map needs `Shvlchc
 <ProjectReference Include="../../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />
 ```
 
-The next examples are parts of one small game. Its code is in the files that begin with `Village` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `village-game` there. `games/DeepSett` is a large one.
+The next examples are parts of one small game. Its code is in the files that begin with `Village` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `village-game` there. `games/prototypes/DeepSett` is a large one.
 
 ### Walk in every direction
 
@@ -2246,7 +2246,7 @@ talkPainter!.Draw(frame, talk);
 
 When facts decide how a talk goes on, and not the player, a part has `ways` instead of `goTo` or `choices`. The first one whose facts are right counts, and the last one asks for nothing:
 
-<!-- from games/WellSpoken/src/data/story/first-jar.json -->
+<!-- from games/prototypes/WellSpoken/src/data/story/first-jar.json -->
 ```json
 "ways": [
   { "needs": ["boasted"], "goTo": "smith-after-boast" },
@@ -2320,12 +2320,12 @@ Two parts help a game in which everybody stands on tiles or takes turns, such as
 
 The first two each need a line in the `.csproj` file of the game:
 
-<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+<!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Grids/Shvlchck.Grids.csproj" />
 ```
 
-<!-- from games/TurnedEarth/src/TurnedEarth.csproj -->
+<!-- from games/prototypes/TurnedEarth/src/TurnedEarth.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj" />
 ```
@@ -2585,11 +2585,11 @@ public int ChooseBox(bool[] ownKeys, int otherKeyCount)
 - When something hidden comes to light in the middle of a turn, such as a new card on the table, forget the rest of the plan and begin again with new guesses.
 - **Take the random numbers for the guesses from another seed than the one that shuffled the cards.** Otherwise a guess can be the real thing.
 - `Outcomes` of a plan has the answer and the score in each guess. `Answer` and `Situation` are those of the first one, and `Score` is the average.
-- Test that it cannot cheat: change only what is hidden, and check that it still makes the same plan. `games/CallASpade` does this in `ComputerPlayerTests`.
+- Test that it cannot cheat: change only what is hidden, and check that it still makes the same plan. `games/prototypes/CallASpade` does this in `ComputerPlayerTests`.
 
 ### Measure whether a game is fair
 
-A few games by hand do not show whether the first player has an advantage, or whether a new number helps. Let the computer play against itself. Make a small console program beside the game that refers to `tools/Shvlchck.Measuring`. `games/TurnedEarth/balance` is a large one. The game itself never refers to it.
+A few games by hand do not show whether the first player has an advantage, or whether a new number helps. Let the computer play against itself. Make a small console program beside the game that refers to `tools/Shvlchck.Measuring`. `games/prototypes/TurnedEarth/balance` is a large one. The game itself never refers to it.
 
 The program needs one method that plays a whole game without a window. It gets what is compared and the number of the game, and everything in it must follow from the two, so that any game can be played again:
 
@@ -2653,11 +2653,11 @@ The report is a table in Markdown. It says for each question what came out, betw
 
 ## Stories with scenes and large figures
 
-A **scene** is a talk in which something also happens: people come in and leave, look at each other, feel something, and the picture waits a moment. The player can go back to the last choice, let it go on by itself, and skip what was read before. A **large figure** is a person in big pixel art, made of parts, who blinks, breathes, turns to whoever speaks and moves the mouth. Both come from the visual novel in `games/WellSpoken`, but they fit any game in which people talk.
+A **scene** is a talk in which something also happens: people come in and leave, look at each other, feel something, and the picture waits a moment. The player can go back to the last choice, let it go on by itself, and skip what was read before. A **large figure** is a person in big pixel art, made of parts, who blinks, breathes, turns to whoever speaks and moves the mouth. Both come from the visual novel in `games/prototypes/WellSpoken`, but they fit any game in which people talk.
 
 They are two libraries, and neither needs the other. Take only what your game uses:
 
-<!-- from games/WellSpoken/src/WellSpoken.csproj -->
+<!-- from games/prototypes/WellSpoken/src/WellSpoken.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
@@ -2725,8 +2725,8 @@ if (scene.Progress.Ending is not null)
 Draw `reader.Box` with a `ConversationPainter` while `IsBoxVisible` is true. `reader.Stage` says who is there, where, and what they look at and feel.
 
 - **A direction of your own** is a record that inherits `StageDirection`, as `MarketDirection` in `MarketFiles.cs` shows. What the story has to remember of it is a *mark* on somebody: `stage.Mark("girl", "bucket")`. Going back, skipping, saved games and the test below then know it.
-- **Sounds, and things to do in the middle of a scene**, are the work of an `IDirectionHandler`, which goes into `Directions` of the settings. `games/WellSpoken/src/Playback/SceneDirections.cs` plays sounds and lets the player open a jar by hand.
-- **Voices** need an `ILineSpeaker` in `Speaker`, a small class around your [`SpeechPlayer`](#speak-with-a-voice). `games/WellSpoken/src/Playback/LineSpeaker.cs` is one.
+- **Sounds, and things to do in the middle of a scene**, are the work of an `IDirectionHandler`, which goes into `Directions` of the settings. `games/prototypes/WellSpoken/src/Playback/SceneDirections.cs` plays sounds and lets the player open a jar by hand.
+- **Voices** need an `ILineSpeaker` in `Speaker`, a small class around your [`SpeechPlayer`](#speak-with-a-voice). `games/prototypes/WellSpoken/src/Playback/LineSpeaker.cs` is one.
 - **Saving**: `reader.Progress.Position` is the whole story in a few numbers. `StoryBook` saves it in slots, `StoryProgress.Continue` goes on with it, `ReadLines` remembers what can be skipped, and `Chapters` remembers the way to each chapter. Save whenever `reader.IsTimeToSave` is true: then whatever has not happened yet, such as a task for the player, still happens after loading.
 - **Everything said so far** is `reader.Progress.ListSaid()`. A `SaidPage` lets the player move in it, and a `SaidPagePainter` draws it.
 - A `StoryRule` sets a fact when several others are right, for what a file cannot say, such as "two of these three".
@@ -2817,7 +2817,7 @@ A figure is one picture with all parts, and a `FigureFile` that says what is whe
 
 The library `Shvlchck.Physics` moves balls and bodies. Balls roll, slide, bounce, spin and push each other on a ground of any shape. [Bodies](#a-body-and-a-look-along-a-line) are things that turn and are pushed at several points. [Cars](#cars-and-roads) are made with them. There are no people that walk and no 2D physics. A new game does not have the library. Add this line to the `.csproj` file of your game, and `using Shvlchck.Physics;` to the code:
 
-<!-- from games/MarbleRun/src/MarbleRun.csproj -->
+<!-- from games/prototypes/MarbleRun/src/MarbleRun.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
 ```
@@ -2974,7 +2974,7 @@ frame.Draw(new MeshInstance(ball!, stripes!)
 
 ### A body and a look along a line
 
-A `Body` does nothing by itself but fall, turn and slide along the ground. Everything else comes from your game. This crate floats, because each corner looks down for the ground and pushes the crate away from it. The car of `games/Roadworks` stands on its wheels in the same way.
+A `Body` does nothing by itself but fall, turn and slide along the ground. Everything else comes from your game. This crate floats, because each corner looks down for the ground and pushes the crate away from it. The car of `games/prototypes/Roadworks` stands on its wheels in the same way.
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/HoverWorld.cs -->
 ```csharp
@@ -3119,19 +3119,19 @@ Three parts help a game in which somebody drives. They do not know each other, s
 
 Each needs a line in the `.csproj` file, and so does the physics:
 
-<!-- from games/Roadworks/src/Roadworks.csproj -->
+<!-- from games/prototypes/Roadworks/src/Roadworks.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Cars/Shvlchck.Cars.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.ChaseCameras/Shvlchck.ChaseCameras.csproj" />
 ```
 
-<!-- from games/Roadworks/src/Roadworks.csproj -->
+<!-- from games/prototypes/Roadworks/src/Roadworks.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
 <ProjectReference Include="../../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
 ```
 
-The next examples are parts of one small game with a road that goes around, a car of boxes and laps. Its code is in the files that begin with `Drive` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `drive-game` there. `games/Roadworks` is a large one.
+The next examples are parts of one small game with a road that goes around, a car of boxes and laps. Its code is in the files that begin with `Drive` in `tests/Shvlchck.Samples.Tests/Guide`, and its data in the folder `drive-game` there. `games/prototypes/Roadworks` is a large one.
 
 ### A road from a few points
 
@@ -3495,7 +3495,7 @@ public void Offer(int points)
 
 Sounds are WAV files. Load them with `Sound.Load(data, "sounds/hit.wav")` in `Load`, keep `devices.Mixer`, and play them in `Update`:
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 if (Flow.HasBumped)
 {
@@ -3550,7 +3550,7 @@ Assert.Contains(
 
 A project file of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) can play as it is. The engine makes the sound from its notes, exactly as the editor does. Only games that ask for the library `Shvlchck.Music` have it, so add it to the project of the game:
 
-<!-- from games/Jukebox/src/Jukebox.csproj -->
+<!-- from games/prototypes/Jukebox/src/Jukebox.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
 ```
@@ -3642,12 +3642,12 @@ You cannot record voices, but the engine can make them while the game runs. A vo
 
 Only games that ask for the library `Shvlchck.Voices` have it:
 
-<!-- from games/Voices/src/Voices.csproj -->
+<!-- from games/prototypes/Voices/src/Voices.csproj -->
 ```xml
 <ProjectReference Include="../../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
 ```
 
-The voices are in `data/voices/voices.json`, which the [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR) exports. The file must have this name. Copy the one of `games/Voices` for a start: it has six voices that murmur (`"engine": "babble"`) and six that say words (`"formant"`), and its numbers can also be changed by hand. Two more files are yours: `words.json` with pronunciations, and `feelings.json`. Load them all in `Load`, with `using Shvlchck.Voices;` at the top of the file:
+The voices are in `data/voices/voices.json`, which the [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR) exports. The file must have this name. Copy the one of `games/prototypes/Voices` for a start: it has six voices that murmur (`"engine": "babble"`) and six that say words (`"formant"`), and its numbers can also be changed by hand. Two more files are yours: `words.json` with pronunciations, and `feelings.json`. Load them all in `Load`, with `using Shvlchck.Voices;` at the top of the file:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
 ```csharp
@@ -3702,25 +3702,25 @@ English spelling says little about how a word sounds. A voice knows only 27 very
 
 **check** finds words that no list knows, when it can see which texts are spoken. Mark them in your record. The name of the voice can be beside the text, or in a group around it:
 
-<!-- from games/Voices/src/CastFile.cs -->
+<!-- from games/prototypes/Voices/src/CastFile.cs -->
 ```csharp
 [DataValue("The name of the voice in voices.json.", IsVoiceName = true)]
 public required string Voice { get; init; }
 ```
 
-<!-- from games/Voices/src/CastFile.cs -->
+<!-- from games/prototypes/Voices/src/CastFile.cs -->
 ```csharp
 [DataValue("What they say. There is room for 6 lines.", IsSpoken = true)]
 public required IReadOnlyList<string> Lines { get; init; }
 ```
 
-A person has to judge how a voice sounds. Say in your report which file has the numbers. `games/Voices` is a program for listening, which reads the files again with F5.
+A person has to judge how a voice sounds. Say in your report which file has the numbers. `games/prototypes/Voices` is a program for listening, which reads the files again with F5.
 
 ### Make sounds
 
 You cannot record sounds, but you can describe simple ones. Put a JSON file for each in `src/sounds` of the game, beside `data` and not in it, so that it is not exported. This one is a bumper, whose pitch goes up:
 
-<!-- from games/MarbleRun/src/sounds/bumper.json -->
+<!-- from games/prototypes/MarbleRun/src/sounds/bumper.json -->
 ```json
 {
   "$schema": "../../../../schemas/sound.schema.json",
@@ -3740,15 +3740,15 @@ Then run this, which writes `src/data/sounds/bumper.wav`:
 dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch
 ```
 
-A sound is one or more `tones` at the same time. Each has a `kind`, which is `sine`, `triangle`, `square` or `noise`, and either a `pitch` in Hertz, which can move to an `endPitch`, or `notes` such as `"E5 A5 C#6"` with `secondsPerNote`. `schemas/sound.schema.json` explains every value. The same description always makes the same file. `games/MarbleRun/src/sounds` has 14 examples, among them a short tune. Say in your report that a person has to listen to the sounds, and which file to change when one is wrong.
+A sound is one or more `tones` at the same time. Each has a `kind`, which is `sine`, `triangle`, `square` or `noise`, and either a `pitch` in Hertz, which can move to an `endPitch`, or `notes` such as `"E5 A5 C#6"` with `secondsPerNote`. `schemas/sound.schema.json` explains every value. The same description always makes the same file. `games/prototypes/MarbleRun/src/sounds` has 14 examples, among them a short tune. Say in your report that a person has to listen to the sounds, and which file to change when one is wrong.
 
-The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/MarbleRun/art` does. `games/Spadework/art` draws a person who moves, from key poses in text files, small creatures made of parts, and tiles, plants and backgrounds that repeat without a seam. `games/DeepSett/art` draws the same person with round parts, seen from 16 sides, for a game seen from above, and also animals, villagers, houses, trees, and ground with edges that fit in every shape. `games/TurnedEarth/art` draws people, animals and places from its own text files with the same program, which shows how a new game can use it: its `Program.cs` only calls `GameArt.Save`. What they share is in `tools/Shvlchck.PixelArt`. [An animation](#an-animation) says how to play pictures with many frames.
+The engine does not make pictures. The new game brings one. Draw others with a program of your own and keep it in the repository, as `games/prototypes/MarbleRun/art` does. `games/prototypes/Spadework/art` draws a person who moves, from key poses in text files, small creatures made of parts, and tiles, plants and backgrounds that repeat without a seam. `games/prototypes/DeepSett/art` draws the same person with round parts, seen from 16 sides, for a game seen from above, and also animals, villagers, houses, trees, and ground with edges that fit in every shape. `games/prototypes/TurnedEarth/art` draws people, animals and places from its own text files with the same program, which shows how a new game can use it: its `Program.cs` only calls `GameArt.Save`. What they share is in `tools/Shvlchck.PixelArt`. [An animation](#an-animation) says how to play pictures with many frames.
 
 ## Report the state
 
 Override `ReportState` and add what someone who cannot see the picture needs: the screen, the score, and where things are. It is what **run** prints, and it must not change the game:
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 protected override void ReportState(GameState state)
 {
@@ -3771,7 +3771,7 @@ The file gets its name, publisher, version and icon from `game.json`. A new game
 
 An exported game must let the player read the licenses of the software inside it. A new game does this with the line "Licenses" on its title screen, and a key works too. Keep `devices.Window` in `Load`, and call `ShowLicenses` in `Update`:
 
-<!-- from games/Starter/src/StarterGame.cs -->
+<!-- from games/prototypes/Starter/src/StarterGame.cs -->
 ```csharp
 if (Flow.AreLicensesRequested)
 {
@@ -3872,24 +3872,24 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Vehicles that are not [cars](#cars-and-roads).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
-- Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/Jukebox` draws buttons of its own.
+- Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.
 - Vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
 ## Larger examples
 
-These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
+These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of `games/prototypes/DeepSett`, because [the engine grows through these games](Engine-Systems.md#the-engines-own-games). Do not copy or rebuild those systems in your game.
 
-- `games/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
-- `games/MixedScene` mixes sprites with a 3D model.
-- `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
-- `games/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
-- `games/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
-- `games/CallASpade` is a complete card game on a 3D table with pixel art cards. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Opponent` is a computer player that [guesses hidden cards](#guess-what-is-hidden) on three levels, and `src/WatchedTurn.cs` plays its turn so slowly that a person can follow it. `Shvlchck.Dragging` and `SmoothedPose` were made for it, and `src/CardDragTable.cs` says [what can be dragged where](#drag-things-to-places). `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. `src/Saving` keeps an interrupted game without writing down a single card: the number of the shuffling and the played commands give the same game again. `src/Lessons.cs` teaches rules one sentence at a time, when each is first needed. `src/Showing` deals, turns over and drops cards while the rules are already a step ahead. `GuestMovement` there shows feelings without telling a secret: it gets only what everybody sees, and each feeling has a way in, a loop and a way out. `src/Drawing/RoomPicture.cs` puts flat pixel art behind a 3D table so that each of its pixels has the same size in the window.
-- `games/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
-- `games/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
-- `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
-- `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
-- `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
+- `games/prototypes/Breakout` holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
+- `games/prototypes/MixedScene` mixes sprites with a 3D model.
+- `games/prototypes/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
+- `games/prototypes/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
+- `games/prototypes/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
+- `games/prototypes/CallASpade` is a complete card game on a 3D table with pixel art cards. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Opponent` is a computer player that [guesses hidden cards](#guess-what-is-hidden) on three levels, and `src/WatchedTurn.cs` plays its turn so slowly that a person can follow it. `Shvlchck.Dragging` and `SmoothedPose` were made for it, and `src/CardDragTable.cs` says [what can be dragged where](#drag-things-to-places). `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. `src/Saving` keeps an interrupted game without writing down a single card: the number of the shuffling and the played commands give the same game again. `src/Lessons.cs` teaches rules one sentence at a time, when each is first needed. `src/Showing` deals, turns over and drops cards while the rules are already a step ahead. `GuestMovement` there shows feelings without telling a secret: it gets only what everybody sees, and each feeling has a way in, a loop and a way out. `src/Drawing/RoomPicture.cs` puts flat pixel art behind a 3D table so that each of its pixels has the same size in the window.
+- `games/prototypes/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
+- `games/prototypes/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
+- `games/prototypes/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
+- `games/prototypes/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
+- `games/prototypes/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.
 - `docs/TROUBLESHOOTING.md` explains every error code, such as `SHV3001`.
 - Every public type and method has a comment in `src/`. Read it when you are not sure what a method does. A build also puts the comments in XML files next to the program, such as `games/StarCatch/src/bin/Debug/net11.0/Shvlchck.Engine.xml`.
