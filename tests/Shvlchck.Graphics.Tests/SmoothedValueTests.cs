@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 
 namespace Shvlchck.Graphics.Tests;
 
@@ -75,5 +75,53 @@ public sealed class SmoothedValueTests
         value.StepTo(2f);
 
         Assert.Equal(2f, value.Value);
+    }
+
+    [Fact]
+    public void ItCanHurryOnTheWayWithoutLosingItsSpeed()
+    {
+        SmoothedValue value = new(secondsBehind: 0.4f, stepsPerSecond: 60);
+        Step(value, goal: 5f, count: 20);
+        float speed = value.Speed;
+
+        value.SecondsBehind = 0.05f;
+        Assert.Equal(speed, value.Speed);
+        Step(value, goal: 5f, count: 20);
+
+        Assert.InRange(value.Value, 4.99f, 5f);
+    }
+
+    [Fact]
+    public void TheSpeedSaysHowFastItMoves()
+    {
+        SmoothedValue value = new(secondsBehind: 0.1f, stepsPerSecond: 60);
+
+        for (int step = 1; step <= 120; step++)
+        {
+            value.StepTo(3f * step / 60f);
+        }
+
+        // The goal moves in steps, so the speed is a little lower just before the next one.
+        Assert.InRange(value.Speed, 2.9f, 3f);
+    }
+
+    [Fact]
+    public void WrongNumbersAreRefused()
+    {
+        SmoothedValue value = new(secondsBehind: 0.1f, stepsPerSecond: 60);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SmoothedValue(-0.1f, 60));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SmoothedValue(0.1f, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => value.SecondsBehind = float.NaN);
+        Assert.Throws<ArgumentException>(() => value.StepTo(float.NaN));
+        Assert.Throws<ArgumentException>(() => value.JumpTo(float.PositiveInfinity));
+    }
+
+    private static void Step(SmoothedValue value, float goal, int count)
+    {
+        for (int step = 0; step < count; step++)
+        {
+            value.StepTo(goal);
+        }
     }
 }

@@ -28,8 +28,8 @@ internal sealed record SavedDuel(
     IReadOnlyList<Lesson> SeenLessons);
 
 /// <summary>
-/// What the game remembers between two starts: who was beaten, the games that were won and lost, and a game that is not over. A damaged
-/// file or a file that does not fit any more never stops the game.
+/// What the game remembers between two starts: who was beaten, the games that were won and lost, a game that is not over, and whether
+/// movements are calm. A damaged file or a file that does not fit any more never stops the game.
 /// </summary>
 internal sealed class EveningBook
 {
@@ -50,6 +50,9 @@ internal sealed class EveningBook
 
     /// <summary>True once a game with the prepared cards is over.</summary>
     public bool IsLessonDone { get; private set; }
+
+    /// <summary>True when the player chose short and calm movements.</summary>
+    public bool IsCalm { get; private set; }
 
     /// <summary>The game that is not over, or null.</summary>
     public SavedDuel? Running { get; private set; }
@@ -72,6 +75,13 @@ internal sealed class EveningBook
     public int CountBeaten(IReadOnlyList<Guest> guests)
     {
         return guests.Count(IsBeaten);
+    }
+
+    /// <summary>Remembers whether movements are short and calm.</summary>
+    public void ChooseCalm(bool isCalm)
+    {
+        IsCalm = isCalm;
+        Write();
     }
 
     /// <summary>Keeps a game that is not over, in place of the one before.</summary>
@@ -175,6 +185,7 @@ internal sealed class EveningBook
         Won = memory.GetNumber("won") ?? 0;
         Lost = memory.GetNumber("lost") ?? 0;
         IsLessonDone = memory.HasFact("lesson-done");
+        IsCalm = memory.HasFact("calm");
         beaten.UnionWith(memory.Facts.Where(fact => fact.StartsWith("beaten-", StringComparison.Ordinal)).Select(fact => fact[7..]));
         Running = memory.HasFact("running") ? ReadRunning(memory) : null;
     }
@@ -223,6 +234,11 @@ internal sealed class EveningBook
         if (IsLessonDone)
         {
             memory.AddFact("lesson-done");
+        }
+
+        if (IsCalm)
+        {
+            memory.AddFact("calm");
         }
 
         foreach (string guest in beaten)

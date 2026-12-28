@@ -132,6 +132,9 @@ internal sealed record CardPictures
     [DataValue("The height of one card in pixels.", Minimum = 1, Maximum = 4096)]
     public required int Height { get; init; }
 
+    [DataValue("How often the width and height of a card are halved, for smaller copies of the picture. They keep a small or tilted card calm.", Minimum = 0, Maximum = 8)]
+    public required int SmallerCopies { get; init; }
+
     [DataValue("The 1 of the shovel. The higher numbers follow to the right.")]
     public required PictureCell Shovel { get; init; }
 
@@ -174,6 +177,9 @@ internal sealed record SignPictures
 
     [DataValue("The width and height of one sign in pixels.", Minimum = 1, Maximum = 4096)]
     public required int Size { get; init; }
+
+    [DataValue("How often the width and height of a sign are halved, for smaller copies of the picture. They keep a small sign calm.", Minimum = 0, Maximum = 8)]
+    public required int SmallerCopies { get; init; }
 
     [DataValue("How wide a number is, compared with its height. The rest of its picture is empty.", Minimum = 0.1, Maximum = 1)]
     public required float NumberWidth { get; init; }

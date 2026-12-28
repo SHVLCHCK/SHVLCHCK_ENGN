@@ -13,6 +13,7 @@ namespace Shvlchck.Games.CallASpade.Files;
 [JsonSerializable(typeof(LessonFile))]
 [JsonSerializable(typeof(LookFile))]
 [JsonSerializable(typeof(MenusFile))]
+[JsonSerializable(typeof(MotionFile))]
 [JsonSerializable(typeof(PlanningFile))]
 [JsonSerializable(typeof(TableFile))]
 [JsonSerializable(typeof(TreasuresFile))]

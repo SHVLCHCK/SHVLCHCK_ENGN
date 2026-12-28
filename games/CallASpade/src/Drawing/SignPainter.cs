@@ -3,12 +3,13 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CallASpade.Drawing;
 
-/// <summary>Draws numbers and signs that lie flat on the table or on a card.</summary>
+/// <summary>Draws numbers and signs that lie on the table or on a card.</summary>
 internal sealed class SignPainter : IDisposable
 {
     private const int MostDigits = 10;
@@ -39,12 +40,13 @@ internal sealed class SignPainter : IDisposable
 
     /// <summary>Draws a number.</summary>
     /// <param name="frame">The picture.</param>
-    /// <param name="center">Its middle.</param>
+    /// <param name="surface">What it lies on.</param>
+    /// <param name="center">Its middle, from the middle of the surface.</param>
     /// <param name="height">Its height.</param>
     /// <param name="color">Its color.</param>
     /// <param name="number">The number, 0 or higher.</param>
     /// <param name="total">A second number that follows after a line, such as 9 in 4/9, or null.</param>
-    public void DrawNumber(Frame frame, Vector3 center, float height, Color color, int number, int? total = null)
+    public void DrawNumber(Frame frame, in Pose surface, Vector3 center, float height, Color color, int number, int? total = null)
     {
         Span<int> signs = stackalloc int[MostDigits];
         int count = 0;
@@ -62,12 +64,12 @@ internal sealed class SignPainter : IDisposable
         {
             float right = (index - ((count - 1) / 2f)) * step;
             Mesh mesh = signs[index] == digits.Length ? slash : digits[signs[index]];
-            Draw(frame, mesh, center + new Vector3(right, 0f, 0f), height, color);
+            Draw(frame, mesh, surface, center + new Vector3(right, 0f, 0f), height, color);
         }
     }
 
     /// <summary>Draws a tool. For no tool, it draws nothing.</summary>
-    public void DrawTool(Frame frame, Vector3 center, float size, Tool tool)
+    public void DrawTool(Frame frame, in Pose surface, Vector3 center, float size, Tool tool)
     {
         Mesh? mesh = tool switch
         {
@@ -79,14 +81,14 @@ internal sealed class SignPainter : IDisposable
 
         if (mesh is not null)
         {
-            Draw(frame, mesh, center, size, Color.White);
+            Draw(frame, mesh, surface, center, size, Color.White);
         }
     }
 
     /// <summary>Draws the bees that close a hole.</summary>
-    public void DrawBees(Frame frame, Vector3 center, float size)
+    public void DrawBees(Frame frame, in Pose surface, Vector3 center, float size)
     {
-        Draw(frame, bees, center, size, Color.White);
+        Draw(frame, bees, surface, center, size, Color.White);
     }
 
     public void Dispose()
@@ -123,12 +125,13 @@ internal sealed class SignPainter : IDisposable
         return graphics.CreateMesh(builder.Build());
     }
 
-    private void Draw(Frame frame, Mesh mesh, Vector3 center, float size, Color color)
+    private void Draw(Frame frame, Mesh mesh, in Pose surface, Vector3 center, float size, Color color)
     {
         frame.Draw(new MeshInstance(mesh, texture)
         {
-            Position = center,
-            Scale = new Vector3(size),
+            Position = surface.FindPlace(center),
+            Rotation = surface.Rotation,
+            Scale = new Vector3(size * surface.Scale),
             Tint = color,
             IsLit = false,
         });

@@ -53,4 +53,17 @@ public sealed class GameFilesTests
         Assert.Equal(DataMistake.ErrorCode, exception.Code);
         Assert.Contains(expectedText, exception.Message);
     }
+
+    [Theory]
+    [InlineData("\"calmShare\": 0.4", "\"calmShare\": 4", "calmShare")]
+    [InlineData("\"flySeconds\": 0.1", "\"flySeconds\": -1", "flySeconds")]
+    public void AMovementThatMakesNoSenseIsExplained(string oldText, string newText, string expectedText)
+    {
+        using TemporaryGameFolder folder = new();
+        folder.Replace("motion.json", oldText, newText);
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => GameFiles.Read(folder.Data));
+
+        Assert.Contains(expectedText, exception.Message);
+    }
 }

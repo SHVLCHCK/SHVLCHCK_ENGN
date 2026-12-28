@@ -3,6 +3,7 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Graphics;
 
@@ -35,19 +36,19 @@ internal sealed class TableLayout
     /// <param name="index">The place of the card, from the left.</param>
     /// <param name="count">How many cards are in the hand.</param>
     /// <param name="lift">How far the card comes up toward the eye.</param>
-    public CardPose GetHandPose(Side side, int index, int count, float lift = 0f)
+    public Pose GetHandPose(Side side, int index, int count, float lift = 0f)
     {
         HandRow row = side == Side.Near ? table.NearHand : table.FarHand;
         Quaternion rotation = Tilt(row.Tilt);
         Vector3 place = new(row.X + ((index - ((count - 1) / 2f)) * row.Spacing), row.Y, row.Z);
-        return new CardPose(place + Vector3.Transform(new Vector3(0f, lift, -lift), rotation), rotation, row.Scale);
+        return new Pose(place + Vector3.Transform(new Vector3(0f, lift, -lift), rotation), rotation, row.Scale);
     }
 
     /// <summary>Finds the place of a treasure card behind its hole.</summary>
-    public CardPose GetTreasurePose(int hole)
+    public Pose GetTreasurePose(int hole)
     {
         Vector3 center = GetHoleCenter(hole);
-        return new CardPose(
+        return new Pose(
             new Vector3(center.X, table.Card.Thickness * table.Holes.TreasureScale / 2f, table.Holes.TreasureZ),
             Quaternion.Identity,
             table.Holes.TreasureScale);
@@ -57,6 +58,14 @@ internal sealed class TableLayout
     public Vector3 GetDeckPlace()
     {
         return new Vector3(table.Deck.X, 0f, table.Deck.Z);
+    }
+
+    /// <summary>Finds the place of a card that lies on top of a pile, with its front up.</summary>
+    /// <param name="pile">The middle of the pile, at the height of the table.</param>
+    /// <param name="height">The height of the pile.</param>
+    public static Pose GetPoseOnPile(Vector3 pile, float height)
+    {
+        return new Pose(pile with { Y = height }, Quaternion.Identity, Scale: 1f);
     }
 
     /// <summary>Finds the middle of the pile of played cards, at the height of the table.</summary>
@@ -79,7 +88,7 @@ internal sealed class TableLayout
     }
 
     /// <summary>Finds the place of a card that waits above a hole.</summary>
-    public CardPose GetPoseAboveHole(int hole)
+    public Pose GetPoseAboveHole(int hole)
     {
         return Carry(GetHoleCenter(hole) with { Y = dragging.CarryHeight });
     }
@@ -88,7 +97,7 @@ internal sealed class TableLayout
     /// <param name="center">Where the middle of the card should be in the picture, in pixels.</param>
     /// <param name="screen">The size of the picture.</param>
     /// <returns>The place, or null when the mouse is above the horizon.</returns>
-    public CardPose? FindCarriedPose(Vector2 center, ScreenSize screen)
+    public Pose? FindCarriedPose(Vector2 center, ScreenSize screen)
     {
         return Camera.ScreenToGround(center, screen, dragging.CarryHeight) is Vector3 place ? Carry(place) : null;
     }
@@ -143,12 +152,12 @@ internal sealed class TableLayout
         return Quaternion.CreateFromAxisAngle(Vector3.UnitX, float.DegreesToRadians(degrees));
     }
 
-    private CardPose Carry(Vector3 position)
+    private Pose Carry(Vector3 position)
     {
-        return new CardPose(position, Tilt(dragging.CarryTilt), Scale: 1f);
+        return new Pose(position, Tilt(dragging.CarryTilt), Scale: 1f);
     }
 
-    private bool IsOnCard(Vector2 mouse, ScreenSize screen, in CardPose pose)
+    private bool IsOnCard(Vector2 mouse, ScreenSize screen, in Pose pose)
     {
         Vector2 half = new(table.Card.Width / 2f, table.Card.Height / 2f);
         ReadOnlySpan<Vector2> corners = [new(-half.X, -half.Y), new(half.X, -half.Y), new(half.X, half.Y), new(-half.X, half.Y)];

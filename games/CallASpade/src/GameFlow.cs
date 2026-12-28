@@ -72,6 +72,9 @@ internal sealed class GameFlow
     /// <summary>How well the computer plays. The player changes it in the pause menu.</summary>
     public ComputerLevel Level { get; set; }
 
+    /// <summary>True when the player wants short and calm movements, without shaking and flashes.</summary>
+    public bool IsCalm => book.IsCalm;
+
     /// <summary>The game that is on the table. The pause menu and the result are about it.</summary>
     public MatchSetup Match { get; set; }
 
@@ -270,6 +273,12 @@ internal sealed class GameFlow
                 Level = Level == ComputerLevel.Hard ? ComputerLevel.Easy : Level + 1;
                 break;
 
+            case MenuAction.ToggleCalm:
+                book.ChooseCalm(!book.IsCalm);
+                Menu = CreateMenu();
+                Menu!.Select(line);
+                break;
+
             case MenuAction.Back:
                 _ = GoBack();
                 break;
@@ -369,7 +378,17 @@ internal sealed class GameFlow
             _ => null,
         };
 
-        return screen is null ? null : CreateMenu(screen, menus);
+        return screen is null ? null : CreateMenu(ShowIfCalm(screen), menus);
+    }
+
+    /// <summary>Writes behind the line for calm movements whether they are on.</summary>
+    private MenuScreen<MenuAction> ShowIfCalm(MenuScreen<MenuAction> screen)
+    {
+        string value = IsCalm ? menus.Style.On : menus.Style.Off;
+        return screen with
+        {
+            Items = [.. screen.Items.Select(item => item.Action == MenuAction.ToggleCalm ? item with { Value = value } : item)],
+        };
     }
 
     private List<MenuItem<MenuAction>> ListTitleLines()

@@ -7,6 +7,7 @@ using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Saving;
+using Shvlchck.Games.CallASpade.Showing;
 using Shvlchck.Games.CallASpade.Texts;
 using Shvlchck.Graphics;
 using Shvlchck.Menus;
@@ -25,6 +26,7 @@ internal sealed class CallASpadeGame : Game
     private readonly GameData data;
     private readonly RandomNumbers random;
     private readonly bool isExported;
+    private readonly int stepsPerSecond;
     private readonly SafePlayerFiles playerFiles;
     private readonly EveningBook book;
     private bool isPlayingBothSides;
@@ -37,6 +39,7 @@ internal sealed class CallASpadeGame : Game
         data = start.Data;
         random = start.Random;
         isExported = start.IsExported;
+        stepsPerSecond = data.ReadGameFile().StepsPerSecond;
         files = GameFiles.Read(data);
 
         // A damaged file or a full disk must not keep the player from playing.
@@ -45,6 +48,7 @@ internal sealed class CallASpadeGame : Game
         book = new EveningBook(start.PlayerFiles);
         Flow = new GameFlow(files.Menus, files.Guests, settings, files.Planning.Level, book);
         Desk = LayTableBehindTheMenu();
+        Movement = CreateMovement(isDealt: false);
     }
 
     /// <summary>The menus and the way into them.</summary>
@@ -52,6 +56,9 @@ internal sealed class CallASpadeGame : Game
 
     /// <summary>The duel and what the player needs to play it.</summary>
     public DuelDesk Desk { get; private set; }
+
+    /// <summary>Where everything on the table is on its way. It only follows the duel.</summary>
+    public TableMovement Movement { get; private set; }
 
     /// <summary>What the development key has to say, or null.</summary>
     public Notice? Notice { get; private set; }
@@ -79,6 +86,7 @@ internal sealed class CallASpadeGame : Game
 
         if (goesOn)
         {
+            FinishMovementForPlayer(input);
             StepDuel(input, time.StepSeconds);
         }
         else
@@ -102,6 +110,8 @@ internal sealed class CallASpadeGame : Game
         }
 
         ApplyRequests(GetDevices().Window, wasFullScreen);
+        Movement.IsCalm = Flow.IsCalm;
+        Movement.Step(Desk, time.StepSeconds);
         Notice = Notice?.Step(time.StepSeconds);
     }
 
@@ -109,7 +119,7 @@ internal sealed class CallASpadeGame : Game
     {
         Painters loaded = GetPainters();
         frame.Clear(files.Look.Background);
-        loaded.Table.Draw(frame, Desk, frame.Blend);
+        loaded.Table.Draw(frame, Desk, Movement, frame.Blend);
 
         if (Flow.Menu is Menu<MenuAction> menu)
         {
@@ -134,6 +144,8 @@ internal sealed class CallASpadeGame : Game
         state.Add("note", Flow.GetNote());
         DuelReport.Add(state.AddGroup("duel"), Desk, files.Guests[Desk.Match.Cards]);
         AddEvening(state.AddGroup("evening"));
+        state.Add("isMoving", Movement.IsMoving);
+        state.Add("isCalm", Flow.IsCalm);
         state.Add("notice", Notice?.Text);
         state.Add("playerFileProblem", Problem);
         Settings.ReportState(state.AddGroup("settings"));
@@ -152,16 +164,22 @@ internal sealed class CallASpadeGame : Game
         Duel duel = DuelDesk.Deal(files, match, seed, match.IsLesson ? Side.Near : beginner);
         string first = match.IsLesson ? files.Lesson.Prepared : files.Hud.Texts.Begin;
         OpponentChoice opponent = new(!isPlayingBothSides, Flow.Level, computerSeed);
-        PutOnTable(new DuelDesk(files, match, duel, opponent, [first]));
+        PutOnTable(new DuelDesk(files, match, duel, opponent, [first]), isDealt: true);
         Keep();
     }
 
-    private void PutOnTable(DuelDesk desk)
+    private void PutOnTable(DuelDesk desk, bool isDealt)
     {
         desk.ArePlansShown = Desk?.ArePlansShown ?? false;
         Desk = desk;
+        Movement = CreateMovement(isDealt);
         Flow.Match = desk.Match;
         Flow.ShowDuel();
+    }
+
+    private TableMovement CreateMovement(bool isDealt)
+    {
+        return new TableMovement(files, stepsPerSecond, Desk, isDealt) { IsCalm = Flow.IsCalm };
     }
 
     /// <summary>A duel lies behind the first menu: the interrupted one, or one that waits to be dealt anew.</summary>
@@ -227,7 +245,7 @@ internal sealed class CallASpadeGame : Game
         if (Restore(saved) is DuelDesk restored)
         {
             isPlayingBothSides = false;
-            PutOnTable(restored);
+            PutOnTable(restored, isDealt: false);
         }
         else
         {
@@ -304,6 +322,15 @@ internal sealed class CallASpadeGame : Game
         }
     }
 
+    /// <summary>Nobody waits for a movement: whoever does something new finds everything in its place.</summary>
+    private void FinishMovementForPlayer(InputState input)
+    {
+        if (input.WasPressed("grab") || input.WasPressed("choose") || input.WasPressed("next") || input.WasPressed("previous"))
+        {
+            Movement.Finish(Desk);
+        }
+    }
+
     private void StepDuel(InputState input, float seconds)
     {
         Desk.Step(input, seconds);
@@ -376,6 +403,7 @@ internal sealed class CallASpadeGame : Game
             files = newFiles;
             Duel before = Desk.Duel;
             Desk = Desk.ContinueWith(files);
+            Movement = CreateMovement(isDealt: false);
             Flow.Match = Desk.Match;
             bool goesOn = Desk.Duel.IsSameAs(before);
             Notice = new Notice(

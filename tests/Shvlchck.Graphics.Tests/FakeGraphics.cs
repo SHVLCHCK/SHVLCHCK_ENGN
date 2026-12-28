@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -10,7 +10,7 @@ internal static unsafe class FakeGraphics
 {
     public static Texture CreateTexture(int width = 64, int height = 64, bool isSeeThrough = false)
     {
-        return new Texture(null!, null, width, height, TextureFilter.Smooth, isSeeThrough);
+        return new Texture(null!, null, width, height, TextureFilter.Smooth, smallerCopies: 0, isSeeThrough);
     }
 
     public static SpriteSheet CreateSheet(int width = 64, int height = 64)

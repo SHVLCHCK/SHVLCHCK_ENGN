@@ -3,7 +3,9 @@
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Rules;
+using Shvlchck.Games.CallASpade.Showing;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Games.CallASpade.Drawing;
@@ -16,9 +18,9 @@ internal sealed class TablePicture : IDisposable
 
     private readonly TableFile table;
     private readonly LookFile look;
-    private readonly DraggingFile dragging;
     private readonly Light light;
     private readonly Texture white;
+    private readonly SpriteSheet whiteSheet;
     private readonly Texture cardTexture;
     private readonly CardMeshes cards;
     private readonly SignPainter signs;
@@ -35,17 +37,18 @@ internal sealed class TablePicture : IDisposable
     {
         table = files.Table;
         look = files.Look;
-        dragging = files.Dragging;
         light = CreateLight(look.Light);
 
         Image whitePixel = new(1, 1);
         whitePixel.SetPixel(0, 0, Color.White);
         white = graphics.CreateTexture(whitePixel);
-        cardTexture = graphics.CreateTexture(cardPicture);
+        whiteSheet = new SpriteSheet(white, pixelsPerUnit: 1f);
+        cardTexture = graphics.CreateTexture(cardPicture, smallerCopies: look.Cards.SmallerCopies);
         cards = new CardMeshes(graphics, files.Setups, table.Card, look, new ScreenSize(cardPicture.Width, cardPicture.Height));
-        signs = new SignPainter(graphics, look.Signs, graphics.CreateTexture(signPicture));
+        signs = new SignPainter(
+            graphics, look.Signs, graphics.CreateTexture(signPicture, smallerCopies: look.Signs.SmallerCopies));
 
-        TableLayout layout = new(table, dragging);
+        TableLayout layout = new(table, files.Dragging);
         tableMesh = graphics.CreateMesh(TableMeshes.CreateTable(table, look, layout));
         holeBottom = graphics.CreateMesh(TableMeshes.CreateHoleBottom(table.Holes.Radius, look.HoleBottom));
         nearHoney = CreateHoney(graphics, table.NearHoney);
@@ -55,30 +58,37 @@ internal sealed class TablePicture : IDisposable
     /// <summary>Draws a duel.</summary>
     /// <param name="frame">The picture.</param>
     /// <param name="desk">The duel and what the player does with it.</param>
+    /// <param name="movement">Where everything is on its way.</param>
     /// <param name="blend">How far the picture is between the last two steps.</param>
-    public void Draw(Frame frame, DuelDesk desk, float blend)
+    public void Draw(Frame frame, DuelDesk desk, TableMovement movement, float blend)
     {
-        TableLayout layout = desk.Layout;
-        frame.UseCamera(layout.Camera);
+        frame.UseCamera(desk.Layout.Camera);
+        frame.ShakeView(movement.GetShake(blend));
         frame.UseLight(light);
         frame.Draw(new MeshInstance(tableMesh, white));
 
         for (int hole = 0; hole < Duel.HoleCount; hole++)
         {
-            DrawHole(frame, desk, hole);
+            DrawHole(frame, desk.Layout.GetHoleCenter(hole), movement.GetHole(hole), blend);
         }
 
-        DrawPiles(frame, desk);
-        DrawHand(frame, desk, Side.Near);
-        DrawHand(frame, desk, Side.Far);
-        DrawHoney(frame, layout, Side.Near, desk.Duel.GetHoney(Side.Near), nearHoney);
-        DrawHoney(frame, layout, Side.Far, desk.Duel.GetHoney(Side.Far), farHoney);
+        DrawPiles(frame, desk, movement);
+        DrawHand(frame, desk, movement.GetHand(Side.Near), blend);
+        DrawHand(frame, desk, movement.GetHand(Side.Far), blend);
+        DrawHoney(frame, movement.GetHoney(Side.Near), nearHoney, blend);
+        DrawHoney(frame, movement.GetHoney(Side.Far), farHoney, blend);
 
-        if (desk is { CarriedCard: int carried, CarriedPose: CardPose pose })
+        foreach (FallingCard card in movement.Falling)
         {
-            CardPose between = desk.PreviousCarriedPose is CardPose before ? CardPose.Blend(before, pose, blend) : pose;
-            DrawCard(frame, cards.Get(desk.Duel.Setup.Cards[carried]), between, Color.White);
+            DrawCard(frame, desk, card.Card, Color.White, blend);
         }
+
+        if (movement.Shown is MovingCard shown)
+        {
+            DrawCard(frame, desk, shown, Color.White, blend);
+        }
+
+        movement.Bits.Draw(frame, whiteSheet, blend);
     }
 
     public void Dispose()
@@ -112,55 +122,62 @@ internal sealed class TablePicture : IDisposable
         return graphics.CreateMesh(TableMeshes.CreateHoneyPiece(place.Radius, place.Thickness, look.Honey));
     }
 
-    private void DrawHole(Frame frame, DuelDesk desk, int number)
+    private void DrawHole(Frame frame, Vector3 center, HoleMovement movement, float blend)
     {
-        Hole hole = desk.Duel.GetHole(number);
-        Vector3 center = desk.Layout.GetHoleCenter(number);
+        frame.Draw(new MeshInstance(holeBottom, white) { Position = center with { Y = -movement.GetDepthBetween(blend) } });
 
-        // The bottom lies a little below the last ring, so that a hole at 0 still looks like the beginning of one.
-        float depth = MathF.Min(hole.Dug + 0.5f, table.Holes.DeepestSeen) * table.Holes.DepthOfOne;
-        frame.Draw(new MeshInstance(holeBottom, white) { Position = center with { Y = -depth } });
+        if (movement.LeavingHole is Hole left)
+        {
+            DrawTreasure(frame, movement.Leaving.GetBetween(blend), left);
+        }
 
-        if (!hole.HasTreasure)
+        if (!movement.IsTreasureSeen)
         {
             return;
         }
 
-        DrawTreasure(frame, desk.Layout.GetTreasurePose(number), hole);
-        DrawHoleNumbers(frame, center, hole);
+        DrawTreasure(frame, movement.Treasure.GetBetween(blend), movement.Seen);
+        DrawHoleNumbers(frame, center, movement.Seen);
 
-        if (!desk.Duel.IsOpen(number))
+        if (!movement.IsOpen)
         {
-            signs.DrawBees(frame, center with { Y = SignLift }, look.Numbers.BeesSize);
+            signs.DrawBees(frame, LieFlat(center), new Vector3(0f, SignLift, 0f), look.Numbers.BeesSize);
         }
     }
 
-    private void DrawTreasure(Frame frame, in CardPose pose, in Hole hole)
+    private void DrawTreasure(Frame frame, in Pose pose, in Hole hole)
     {
         NumberPlaces numbers = look.Numbers;
         DrawCard(frame, cards.Treasure, pose, Color.White);
-        Vector3 top = pose.Position + new Vector3(0f, (table.Card.Thickness * pose.Scale / 2f) + SignLift, 0f);
-        signs.DrawNumber(frame, top + new Vector3(0f, 0f, numbers.DepthZ), numbers.DepthSize, look.TreasureNumbers, hole.Depth);
-        signs.DrawNumber(frame, top + new Vector3(numbers.WorthX, 0f, numbers.WorthZ), numbers.WorthSize, look.TreasureNumbers, hole.Worth);
+
+        // The places of the numbers are meant for a treasure that lies behind its hole, where it is smaller than other cards.
+        float usualScale = table.Holes.TreasureScale;
+        Pose surface = pose with { Scale = pose.Scale / usualScale };
+        float top = (table.Card.Thickness * usualScale / 2f) + SignLift;
+        signs.DrawNumber(frame, surface, new Vector3(0f, top, numbers.DepthZ), numbers.DepthSize, look.TreasureNumbers, hole.Depth);
+        signs.DrawNumber(
+            frame, surface, new Vector3(numbers.WorthX, top, numbers.WorthZ), numbers.WorthSize, look.TreasureNumbers, hole.Worth);
     }
 
     private void DrawHoleNumbers(Frame frame, Vector3 center, in Hole hole)
     {
         NumberPlaces numbers = look.Numbers;
-        Vector3 place = center with { Y = SignLift, Z = table.Holes.NumbersZ };
+        Pose surface = LieFlat(center);
+        Vector3 place = new(0f, SignLift, table.Holes.NumbersZ);
         float shift = hole.LastTool == Tool.None ? 0f : numbers.HoleShift;
-        signs.DrawTool(frame, place - new Vector3(numbers.ToolLeft, 0f, 0f), numbers.ToolSize, hole.LastTool);
-        signs.DrawNumber(frame, place + new Vector3(shift, 0f, 0f), numbers.HoleSize, look.HoleNumbers, hole.Dug, hole.Depth);
+        signs.DrawTool(frame, surface, place with { X = -numbers.ToolLeft }, numbers.ToolSize, hole.LastTool);
+        signs.DrawNumber(frame, surface, place with { X = shift }, numbers.HoleSize, look.HoleNumbers, hole.Dug, hole.Depth);
     }
 
-    private void DrawPiles(Frame frame, DuelDesk desk)
+    private void DrawPiles(Frame frame, DuelDesk desk, TableMovement movement)
     {
         Duel duel = desk.Duel;
-        DrawPile(frame, cards.Hidden, desk.Layout.GetDeckPlace(), duel.DeckCount);
+        int played = duel.PlayedCount - movement.Falling.Count;
+        DrawPile(frame, cards.Hidden, desk.Layout.GetDeckPlace(), movement.CountDeck(desk));
 
-        if (duel.PlayedCount > 0)
+        if (played > 0)
         {
-            DrawPile(frame, cards.Get(duel.Setup.Cards[duel.GetPlayed()[^1]]), desk.Layout.GetPlayedPlace(), duel.PlayedCount);
+            DrawPile(frame, cards.Get(duel.Setup.Cards[duel.GetPlayed()[played - 1]]), desk.Layout.GetPlayedPlace(), played);
         }
     }
 
@@ -179,39 +196,38 @@ internal sealed class TablePicture : IDisposable
         }
     }
 
-    private void DrawHand(Frame frame, DuelDesk desk, Side side)
+    private void DrawHand(Frame frame, DuelDesk desk, HandMovement hand, float blend)
     {
-        ReadOnlySpan<byte> open = desk.GetOpenHand(side);
-        int count = desk.CountCardsInHand(side);
-        Color tint = side == desk.Duel.Turn ? Color.White : look.WaitingHand;
+        Color light = Color.Blend(look.WaitingHand, Color.White, hand.Light);
 
-        for (int index = 0; index < count; index++)
+        foreach (MovingCard card in hand.Cards)
         {
-            if (open.IsEmpty)
+            // A card that waits is still a part of the pile.
+            if (!card.Pose.IsWaiting)
             {
-                DrawCard(frame, cards.Hidden, desk.Layout.GetHandPose(side, index, count), tint);
-                continue;
-            }
-
-            int card = open[index];
-
-            if (card != desk.CarriedCard)
-            {
-                float lift = card == desk.Drag.Pointed ? dragging.PointedLift : 0f;
-                DrawCard(frame, cards.Get(desk.Duel.Setup.Cards[card]), desk.Layout.GetHandPose(side, index, count, lift), tint);
+                DrawCard(frame, desk, card, light, blend);
             }
         }
     }
 
-    private void DrawHoney(Frame frame, TableLayout layout, Side side, int count, Mesh piece)
+    private void DrawHoney(Frame frame, HoneyMovement honey, Mesh mesh, float blend)
     {
-        for (int index = 0; index < count; index++)
+        foreach (SmoothedPose piece in honey.Pieces)
         {
-            frame.Draw(new MeshInstance(piece, white) { Position = layout.GetHoneyPlace(side, index) });
+            if (!piece.IsWaiting)
+            {
+                frame.Draw(new MeshInstance(mesh, white) { Position = piece.GetBetween(blend).Position });
+            }
         }
     }
 
-    private void DrawCard(Frame frame, Mesh mesh, in CardPose pose, Color tint)
+    private void DrawCard(Frame frame, DuelDesk desk, MovingCard card, Color tint, float blend)
+    {
+        Mesh mesh = card.Card is int number ? cards.Get(desk.Duel.Setup.Cards[number]) : cards.Hidden;
+        DrawCard(frame, mesh, card.Pose.GetBetween(blend), tint);
+    }
+
+    private void DrawCard(Frame frame, Mesh mesh, in Pose pose, Color tint)
     {
         frame.Draw(new MeshInstance(mesh, cardTexture)
         {
@@ -220,5 +236,10 @@ internal sealed class TablePicture : IDisposable
             Scale = new Vector3(pose.Scale),
             Tint = tint,
         });
+    }
+
+    private static Pose LieFlat(Vector3 place)
+    {
+        return new Pose(place, Quaternion.Identity, Scale: 1f);
     }
 }

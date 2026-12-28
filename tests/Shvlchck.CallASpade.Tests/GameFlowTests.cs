@@ -197,4 +197,25 @@ public sealed class GameFlowTests
             ComputerLevel.Normal,
             book ?? new EveningBook(PlayerFiles.InMemory()));
     }
+
+    [Fact]
+    public void TheChoiceOfCalmMovementsStaysForTheNextStart()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+        GameFlow first = Create(TestFiles.Game.Menus, book: new EveningBook(files));
+        first.Step(Down);
+        first.Step(Down);
+        Assert.Equal(("Calm movements", "Off"), (first.Menu?.SelectedItem.Text, first.Menu?.SelectedItem.Value));
+
+        first.Step(Select);
+
+        Assert.Equal(("Calm movements", "On"), (first.Menu?.SelectedItem.Text, first.Menu?.SelectedItem.Value));
+        GameFlow second = Create(TestFiles.Game.Menus, book: new EveningBook(files));
+        Assert.True(second.IsCalm);
+
+        second.Step(Down);
+        second.Step(Down);
+        second.Step(Select);
+        Assert.False(new EveningBook(files).IsCalm);
+    }
 }

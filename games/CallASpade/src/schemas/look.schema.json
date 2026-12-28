@@ -262,6 +262,12 @@
           "minimum": 1,
           "maximum": 4096
         },
+        "smallerCopies": {
+          "description": "How often the width and height of a card are halved, for smaller copies of the picture. They keep a small or tilted card calm.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
         "shovel": {
           "description": "The 1 of the shovel. The higher numbers follow to the right.",
           "type": "object",
@@ -520,6 +526,7 @@
         "picture",
         "width",
         "height",
+        "smallerCopies",
         "shovel",
         "pick",
         "hoe",
@@ -548,6 +555,12 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 4096
+        },
+        "smallerCopies": {
+          "description": "How often the width and height of a sign are halved, for smaller copies of the picture. They keep a small sign calm.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
         },
         "numberWidth": {
           "description": "How wide a number is, compared with its height. The rest of its picture is empty.",
@@ -697,6 +710,7 @@
       "required": [
         "picture",
         "size",
+        "smallerCopies",
         "numberWidth",
         "zero",
         "slash",

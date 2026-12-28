@@ -12,7 +12,8 @@ namespace Shvlchck.Games.CallASpade.Art;
 /// <param name="top">Where the rectangle begins.</param>
 /// <param name="width">How many pixels wide it is.</param>
 /// <param name="height">How many pixels high it is.</param>
-internal sealed class Canvas(Image image, int left, int top, int width, int height)
+/// <param name="scale">How many pixels one unit of the shapes has. Single pixels do not follow it.</param>
+internal sealed class Canvas(Image image, int left, int top, int width, int height, float scale = 1f)
 {
     /// <summary>Draws a shape. An edge is as smooth as the part of each pixel that is inside.</summary>
     public void Fill(Shape shape, Color color)
@@ -21,7 +22,7 @@ internal sealed class Canvas(Image image, int left, int top, int width, int heig
         {
             for (int x = 0; x < width; x++)
             {
-                float cover = Math.Clamp(0.5f - shape(new Vector2(x + 0.5f, y + 0.5f)), 0f, 1f) * color.Alpha;
+                float cover = Math.Clamp(0.5f - (shape(new Vector2(x + 0.5f, y + 0.5f) / scale) * scale), 0f, 1f) * color.Alpha;
 
                 if (cover > 0f)
                 {

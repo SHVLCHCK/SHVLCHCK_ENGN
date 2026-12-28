@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Dragging;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
 using Shvlchck.Games.CallASpade.Texts;
@@ -16,6 +17,11 @@ namespace Shvlchck.Games.CallASpade;
 /// <param name="Hole">The hole.</param>
 /// <param name="Digs">The number that is chosen now.</param>
 internal readonly record struct DepthQuestion(int Card, int Hole, int Digs);
+
+/// <summary>A card that was played.</summary>
+/// <param name="Outcome">What it has done.</param>
+/// <param name="Hole">The hole into which it falls. A card that does the same everywhere has one too.</param>
+internal readonly record struct PlayedCard(PlayOutcome Outcome, int Hole);
 
 /// <summary>
 /// A duel with everything that the player needs to play it: cards that can be carried, what each will do, and what has happened. This is
@@ -148,6 +154,9 @@ internal sealed class DuelDesk
     /// <summary>What the card would do if it was let go now, or null.</summary>
     public PlayOutcome? Preview { get; private set; }
 
+    /// <summary>The last card that was played, or null before the first one. The picture shows from it how the card falls.</summary>
+    public PlayedCard? LastPlayed { get; private set; }
+
     /// <summary>What has happened last, in words.</summary>
     public string News => string.Join('\n', news);
 
@@ -157,11 +166,8 @@ internal sealed class DuelDesk
     /// <summary>True when the button for the menu was clicked in this step.</summary>
     public bool IsMenuRequested { get; private set; }
 
-    /// <summary>Where the carried card is, or null.</summary>
-    public CardPose? CarriedPose { get; private set; }
-
-    /// <summary>Where the carried card was one step before, for drawing between two steps, or null.</summary>
-    public CardPose? PreviousCarriedPose { get; private set; }
+    /// <summary>Where the carried card belongs, or null. The picture lets it go there softly.</summary>
+    public Pose? CarriedPose { get; private set; }
 
     /// <summary>The number of the card above the table: one that the player carries, one that waits for its number, or one of the computer.</summary>
     public int? CarriedCard => computersTurn.Shown?.Card ?? PlayersCard;
@@ -285,7 +291,6 @@ internal sealed class DuelDesk
         if (IsComputersTurn)
         {
             // Its card stays where it is until the game goes on.
-            PreviousCarriedPose = CarriedPose;
             return;
         }
 
@@ -380,6 +385,7 @@ internal sealed class DuelDesk
         bool wasComputersTurn = IsComputersTurn;
         PlayOutcome outcome = DuelRules.Foresee(Duel, command);
         string played = Texts.DescribePlayed(Duel, outcome);
+        LastPlayed = new PlayedCard(outcome, FindHoleFor(command));
         DuelRules.Play(Duel, command);
         history.Add(command);
 
@@ -463,7 +469,6 @@ internal sealed class DuelDesk
         Question = null;
         Preview = null;
         CarriedPose = null;
-        PreviousCarriedPose = null;
     }
 
     /// <summary>A card that does the same everywhere is shown above the first open hole.</summary>
@@ -501,11 +506,10 @@ internal sealed class DuelDesk
 
     private void MoveCarriedCard(in DragInput input)
     {
-        PreviousCarriedPose = CarriedPose;
         CarriedPose = CarriedCard is int card ? FindCarriedPose(card, input) : null;
     }
 
-    private CardPose FindCarriedPose(int card, in DragInput input)
+    private Pose FindCarriedPose(int card, in DragInput input)
     {
         if (Drag.FollowsMouse && input.Mouse is Vector2 mouse)
         {
@@ -518,7 +522,7 @@ internal sealed class DuelDesk
         return isAboveHole && TargetHole is int hole ? Layout.GetPoseAboveHole(hole) : GetPoseInHand(card, dragging.ChosenLift);
     }
 
-    private CardPose GetPoseInHand(int card, float lift)
+    private Pose GetPoseInHand(int card, float lift)
     {
         ReadOnlySpan<byte> hand = Duel.GetHand(Duel.Turn);
         return Layout.GetHandPose(Duel.Turn, hand.IndexOf((byte)card), hand.Length, lift);

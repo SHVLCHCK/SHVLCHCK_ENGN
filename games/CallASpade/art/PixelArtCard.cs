@@ -5,13 +5,13 @@ using Shvlchck.Core;
 namespace Shvlchck.Games.CallASpade.Art;
 
 /// <summary>
-/// Draws the 4 of the shovel as pixel art: a shovel in the earth of a snowy field on a winter evening. It has half as many pixels as the
-/// other cards, and each is drawn as a square of 2 by 2, so that its edges stay sharp.
+/// Draws the 4 of the shovel as pixel art: a shovel in the earth of a snowy field on a winter evening. It is 56 by 77
+/// pixels large, and each is drawn as a square of 4 by 4, so that its edges stay sharp.
 /// </summary>
 internal static class PixelArtCard
 {
     public const int Number = 4;
-    private const int PixelSize = 2;
+    private const int PixelSize = 4;
     private const int Width = CardArt.Width / PixelSize;
     private const int Height = CardArt.Height / PixelSize;
 
@@ -47,7 +47,6 @@ internal static class PixelArtCard
     /// <summary>The number, one square for each sign.</summary>
     private static readonly string[] NumberSquares =
     [
-        ".....####",
         "....#####",
         "...######",
         "..###.###",
@@ -56,7 +55,6 @@ internal static class PixelArtCard
         "###...###",
         "#########",
         "#########",
-        "......###",
         "......###",
         "......###",
     ];
@@ -102,7 +100,7 @@ internal static class PixelArtCard
             }
         }
 
-        DrawSigns(canvas, Shovel, left: 24, top: 44, squareSize: 1, Colors);
+        DrawSigns(canvas, Shovel, left: 20, top: 37, squareSize: 1, Colors);
         DrawEarthInFront(canvas);
         DrawNumber(canvas);
     }
@@ -118,8 +116,8 @@ internal static class PixelArtCard
 
     private static Color ChooseLandscape(int x, int y)
     {
-        int farHill = 47 + (int)MathF.Round(3f * MathF.Sin((x + 6) * 0.13f));
-        int field = 55 + (int)MathF.Round(2f * MathF.Sin((x + 30) * 0.09f));
+        int farHill = 41 + (int)MathF.Round(3f * MathF.Sin((x + 6) * 0.13f));
+        int field = 48 + (int)MathF.Round(2f * MathF.Sin((x + 30) * 0.09f));
 
         if (y < farHill)
         {
@@ -139,14 +137,14 @@ internal static class PixelArtCard
     /// <summary>The sky goes from night to evening in few colors. A pattern of pixels mixes two of them.</summary>
     private static Color ChooseSky(int x, int y)
     {
-        bool isStar = y < 40 && (x * 31 + y * 17) % 211 == 0;
+        bool isStar = y < 35 && (x * 31 + y * 17) % 211 == 0;
 
         if (isStar)
         {
             return Snow;
         }
 
-        float place = (y - 4) / 46f * (SkyColors.Length - 1);
+        float place = (y - 4) / 40f * (SkyColors.Length - 1);
         int index = Math.Clamp((int)place, 0, SkyColors.Length - 2);
         float share = place - index;
         float limit = ((x % 2 * 2) + (y % 2 * (x % 2 == 0 ? 3 : -1)) + 0.5f) / 4f;
@@ -156,12 +154,12 @@ internal static class PixelArtCard
     /// <summary>The heap of earth around the blade.</summary>
     private static void DrawEarthInFront(Canvas canvas)
     {
-        for (int x = 10; x < Width - 10; x++)
+        for (int x = 9; x < Width - 9; x++)
         {
-            float fromMiddle = (x - 31.5f) / 21f;
-            int top = 67 + (int)MathF.Round((fromMiddle * fromMiddle * 13f) + (x % 5 == 0 ? 1f : 0f));
+            float fromMiddle = (x - 27.5f) / 18.5f;
+            int top = 60 + (int)MathF.Round((fromMiddle * fromMiddle * 13f) + (x % 5 == 0 ? 1f : 0f));
 
-            for (int y = top; y < 82; y++)
+            for (int y = top; y < 72; y++)
             {
                 SetPixel(canvas, x, y, ChooseEarth(x, y, top));
             }
@@ -172,7 +170,7 @@ internal static class PixelArtCard
     {
         int grain = ((x * 7) + (y * 13)) % 17;
         return y == top ? EarthLight
-            : y == 81 || grain == 0 ? EarthDark
+            : y == 71 || grain == 0 ? EarthDark
             : grain is 5 or 6 && y < top + 7 ? EarthLight
             : Earth;
     }
@@ -180,7 +178,7 @@ internal static class PixelArtCard
     /// <summary>The number has a light body and a dark line around it, so that it can be read on every sky.</summary>
     private static void DrawNumber(Canvas canvas)
     {
-        const int left = 18;
+        const int left = 14;
         const int top = 6;
         Dictionary<char, Color> dark = new() { ['#'] = Ink };
         Dictionary<char, Color> light = new() { ['#'] = Paper };

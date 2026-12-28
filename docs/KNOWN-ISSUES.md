@@ -59,7 +59,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
 - Two see-through things that pass through each other are drawn one after the other, so the overlap can look wrong.
 - Text has no kerning, outlines or several colors in one text. Languages that join letters or are written from right to left do not work.
-- Smaller copies of textures for faraway things are missing.
+- [Smaller copies of textures](man/AI-Guide.md#draw) for faraway things are made only when a game asks for them, and only Call a Spade does so far. They have been tried only on an NVIDIA card. Pixelated textures with copies are not sharpened on surfaces that are seen at a slant.
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
@@ -113,7 +113,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Roadworks
 
 - Nobody has listened to the song of [Roadworks](../games/Roadworks/docs/manual.md) in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
-- Its models have plain colors and no fine pattern, because the engine has no smaller copies of textures for far things, and a fine pattern would flicker. Gravel, grass and the squares of the town look flat up close.
+- Its models have plain colors and no fine pattern, because the engine had no smaller copies of textures for far things when it was made, and a fine pattern would have flickered. Gravel, grass and the squares of the town look flat up close.
 - Trees and the windmill stand still, and wheels leave no marks on the road.
 - Every car has the same shape, and all three computer drivers wear the same clothes.
 - Small things beside the road, such as posts, signs, cones, lamps and bushes, can be driven through.
@@ -176,9 +176,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - After its spectacles, the computer uses what it saw only until its turn is over. In its next turn it guesses your whole hand again, also the cards that it has seen.
 - Nobody has said yet whether dragging feels good.
 - Leaving the window with a card was tested only with a pretend mouse. A test shows that Windows keeps the mouse for the game while its button is held, but nobody has tried it with a real one.
-- Cards jump to their new place. They do not glide, turn over or fall yet.
+- Whether its movements feel good, too slow or too strong is only a guess so far. They were looked at in single pictures.
 - One card, the 4 of the shovel, is pixel art to try it out. In a window of 640 by 360 pixels, the pattern in its sky shimmers a little when the card moves, because the engine has no smaller copies of pictures. At 1280 by 720 and larger it stays calm.
-- A game is not saved. Closing the window ends it.
 
 ## Menus
 

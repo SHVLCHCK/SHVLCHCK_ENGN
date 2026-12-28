@@ -129,6 +129,7 @@ Pick the part you want to try. The middle column shows how to build it. The last
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/Jukebox/docs/manual.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/Spadework/docs/manual.md#change-a-level) |
 | Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/DeepSett/docs/manual.md#change-what-somebody-says) |
+| Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/CallASpade/docs/manual.md#movement), not finished |
 | Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/Roadworks/docs/manual.md#laps) |
 | Show where a villager can go | [Find everything within reach](AI-Guide.md#find-everything-within-reach) | [Turned Earth](../../games/TurnedEarth/docs/manual.md#your-first-move-in-the-orchard) |
 

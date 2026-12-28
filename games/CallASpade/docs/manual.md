@@ -1,6 +1,6 @@
 # Call a Spade
 
-A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. So far the cards are plain, and there is no story and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
+A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. So far the pictures on the cards are plain, and there is no story and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
 
 ## Start the game
 
@@ -25,7 +25,16 @@ The game is made for dragging with the mouse. Clicking, the keyboard and a gamep
 
 A card also goes back when the mouse leaves the window, when the game pauses, and when you switch to another window.
 
-The pause menu can begin again, show the cards that are still out, change [the level of the computer](#the-computer), lead to the main menu, switch to full screen and show the licenses. You begin each new opponent. When you play the same game again, the other one begins.
+The pause menu can begin again, show the cards that are still out, change [the level of the computer](#the-computer), make [the movements](#movement) calm, lead to the main menu, switch to full screen and show the licenses. You begin each new opponent. When you play the same game again, the other one begins.
+
+## Movement
+
+Cards are dealt, follow your hand, tilt, turn over and fall into their holes. Earth flies when somebody digs, a hole that caves in shakes the table, and a treasure goes to whoever gets it.
+
+- **You never have to wait.** As soon as you pick up a card or press a key, everything that still moves is in its place.
+- **A hole changes when the card hits it.** The rules know the result before, so the text at the lower right can be a moment earlier.
+- **Calm movements,** in the main menu and the pause menu, makes everything shorter. Then nothing hops, tilts, shakes or flies apart. The game remembers the choice.
+- The card of the computer always comes from the middle of its hand. So you cannot see how long it has had it.
 
 ## The evening
 
@@ -48,7 +57,7 @@ The level says how well an opponent thinks, not what they care about. On easy, n
 
 ## What is kept
 
-The game saves by itself: who you have beaten, the games you won and lost, and a game that is not over. You can quit at any time, and **Continue** in the main menu goes on where you were. The saved game holds the numbers from which the cards were shuffled and what was played, so it shows nobody's hand by accident. If the game's files were changed in between, the same opponent deals anew.
+The game saves by itself: who you have beaten, the games you won and lost, a game that is not over, and whether movements are calm. You can quit at any time, and **Continue** in the main menu goes on where you were. The saved game holds the numbers from which the cards were shuffled and what was played, so it shows nobody's hand by accident. If the game's files were changed in between, the same opponent deals anew.
 
 ## Cards that are still out
 
@@ -111,6 +120,7 @@ All numbers, texts and colors are in `games/CallASpade/src/data`. Change a file,
 | `guests.json` | The opponents in the order of the evening, their cards and what each cares about |
 | `lesson.json` | The prepared cards of the first game and the sentences that teach the rules |
 | `dragging.json` | How far the mouse can move in a click, and how high and how tilted a card is carried |
+| `motion.json` | How fast and how strongly everything moves, the earth that flies, the shaking, and how short calm movements are |
 | `table.json` | Where everything lies on the table, and the camera |
 | `look.json` | Colors, light, and where each card is in the picture `art/cards.png` |
 | `hud.json` | Texts, panels and buttons |
@@ -141,4 +151,4 @@ The cards are drawn by a program. Change it in `games/CallASpade/art`, and then 
 dotnet run --project games/CallASpade/art -- games/CallASpade/src/data/art
 ```
 
-The 4 of the shovel is already pixel art, to see how it looks on the tilted table. All other cards are plain for now.
+The 4 of the shovel is already pixel art, to see how it looks on the tilted table. It is 56 by 77 pixels large, so that each of its pixels is about 2, 3 or 4 pixels wide in windows of 1280 by 720, 1920 by 1080 and 2560 by 1440. All other cards are plain for now.

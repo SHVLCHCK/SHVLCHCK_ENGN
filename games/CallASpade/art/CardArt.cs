@@ -11,12 +11,20 @@ namespace Shvlchck.Games.CallASpade.Art;
 /// </summary>
 internal static class CardArt
 {
-    public const int Width = 128;
-    public const int Height = 176;
+    /// <summary>
+    /// The width of a card in pixels. Each of its 56 pixels of art is 4 by 4 here, because a card in the hand is about 113 pixels wide in a
+    /// window of 1280 by 720, 170 at 1920 by 1080 and 226 at 2560 by 1440. A pixel of the art is then 2, 3 or 4 pixels of the window.
+    /// </summary>
+    public const int Width = 224;
+    public const int Height = 308;
+
+    /// <summary>The plain cards are described in smaller units, 128 for the width.</summary>
+    private const int PlainWidth = 128;
+    private const int PlainHeight = 176;
     private const int Columns = 8;
     private const int Rows = 4;
     private const int HighestNumber = 6;
-    private const float Middle = Width / 2f;
+    private const float Middle = PlainWidth / 2f;
 
     public static Image Draw()
     {
@@ -46,13 +54,13 @@ internal static class CardArt
 
     private static Canvas CreateCanvas(Image image, int column, int row)
     {
-        return new Canvas(image, column * Width, row * Height, Width, Height);
+        return new Canvas(image, column * Width, row * Height, Width, Height, (float)Width / PlainWidth);
     }
 
     private static void DrawPaper(Canvas canvas, Color frame)
     {
-        canvas.Fill(Shapes.Box(-1f, -1f, Width + 2f, Height + 2f), Palette.Paper);
-        canvas.Fill(Shapes.Outline(Shapes.Box(8f, 8f, Width - 16f, Height - 16f, 8f), 4f), frame);
+        canvas.Fill(Shapes.Box(-1f, -1f, PlainWidth + 2f, PlainHeight + 2f), Palette.Paper);
+        canvas.Fill(Shapes.Outline(Shapes.Box(8f, 8f, PlainWidth - 16f, PlainHeight - 16f, 8f), 4f), frame);
     }
 
     private static void DrawDigging(Canvas canvas, int number, Color color, Icon tool)
@@ -66,23 +74,23 @@ internal static class CardArt
     private static void DrawSpecial(Canvas canvas, Icon icon)
     {
         DrawPaper(canvas, Palette.Special);
-        canvas.Fill(Shapes.Box(8f, 8f, Width - 16f, 18f, 6f), Palette.Special);
-        canvas.Fill(Shapes.Box(8f, Height - 26f, Width - 16f, 18f, 6f), Palette.Special);
-        icon.Draw(canvas, Middle, Height / 2f, 92f);
+        canvas.Fill(Shapes.Box(8f, 8f, PlainWidth - 16f, 18f, 6f), Palette.Special);
+        canvas.Fill(Shapes.Box(8f, PlainHeight - 26f, PlainWidth - 16f, 18f, 6f), Palette.Special);
+        icon.Draw(canvas, Middle, PlainHeight / 2f, 92f);
     }
 
     /// <summary>The game puts the depth in the middle and the honey beside the drop, because both can change.</summary>
     private static void DrawTreasure(Canvas canvas)
     {
-        canvas.Fill(Shapes.Box(-1f, -1f, Width + 2f, Height + 2f), Palette.PaperShade);
-        canvas.Fill(Shapes.Outline(Shapes.Box(7f, 7f, Width - 14f, Height - 14f, 8f), 5f), Palette.HoneyShade);
+        canvas.Fill(Shapes.Box(-1f, -1f, PlainWidth + 2f, PlainHeight + 2f), Palette.PaperShade);
+        canvas.Fill(Shapes.Outline(Shapes.Box(7f, 7f, PlainWidth - 14f, PlainHeight - 14f, 8f), 5f), Palette.HoneyShade);
         Icon.HoneyDrop.Draw(canvas, 44f, 140f, 40f);
     }
 
     private static void DrawBack(Canvas canvas)
     {
         DrawPaper(canvas, Palette.Back);
-        canvas.Fill(Shapes.Box(14f, 14f, Width - 28f, Height - 28f, 5f), Palette.Back);
+        canvas.Fill(Shapes.Box(14f, 14f, PlainWidth - 28f, PlainHeight - 28f, 5f), Palette.Back);
 
         for (int row = 0; row < 7; row++)
         {
@@ -90,7 +98,7 @@ internal static class CardArt
             {
                 float x = Middle + ((column - 2) * 20f) + (row % 2 == 0 ? 0f : 10f);
 
-                if (x < Width - 20f)
+                if (x < PlainWidth - 20f)
                 {
                     canvas.Fill(Shapes.Ellipse(x, 88f + ((row - 3) * 20f), 4f, 6f), Palette.BackLight);
                 }

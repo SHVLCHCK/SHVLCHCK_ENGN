@@ -19,6 +19,7 @@ internal sealed record GameFiles(
     HudFile Hud,
     MenusFile Menus,
     PlanningFile Planning,
+    MotionFile Motion,
     LessonFile Lesson,
     IReadOnlyDictionary<(int Guest, int Lender), DuelSetup> LentSetups)
 {
@@ -70,7 +71,6 @@ internal sealed record GameFiles(
 
         return new GameFiles(
             setups,
-
             guests,
             data.Read(DraggingFile.FileName, DraggingFile.Format),
             data.Read(TableFile.FileName, TableFile.Format),
@@ -78,6 +78,7 @@ internal sealed record GameFiles(
             data.Read(HudFile.FileName, HudFile.Format),
             data.Read(MenusFile.FileName, MenusFile.Format),
             data.Read(PlanningFile.FileName, PlanningFile.Format),
+            data.Read(MotionFile.FileName, MotionFile.Format),
             lesson,
             lentSetups);
     }

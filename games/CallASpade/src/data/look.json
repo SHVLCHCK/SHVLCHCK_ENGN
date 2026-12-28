@@ -27,8 +27,9 @@
   },
   "cards": {
     "picture": "art/cards.png",
-    "width": 128,
-    "height": 176,
+    "width": 224,
+    "height": 308,
+    "smallerCopies": 3,
     "shovel": { "column": 0, "row": 0 },
     "pick": { "column": 0, "row": 1 },
     "hoe": { "column": 0, "row": 2 },
@@ -44,6 +45,7 @@
   "signs": {
     "picture": "art/signs.png",
     "size": 96,
+    "smallerCopies": 2,
     "numberWidth": 0.62,
     "zero": { "column": 0, "row": 0 },
     "slash": { "column": 0, "row": 1 },

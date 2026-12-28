@@ -4,6 +4,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Drawing;
 using Shvlchck.Games.CallASpade.Files;
+using Shvlchck.Games.CallASpade.Moving;
 using Shvlchck.Games.CallASpade.Rules;
 
 namespace Shvlchck.CallASpade.Tests.Drawing;
@@ -69,7 +70,7 @@ public sealed class TableLayoutTests
         ScreenSize screen = new(1280, 720);
         Vector2 center = new(400f, 300f);
 
-        CardPose? pose = layout.FindCarriedPose(center, screen);
+        Pose? pose = layout.FindCarriedPose(center, screen);
 
         Assert.NotNull(pose);
         Assert.Equal(TestFiles.Game.Dragging.CarryHeight, pose.Value.Position.Y, precision: 3);

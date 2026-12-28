@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Graphics.Sdl3;
 
@@ -22,7 +22,7 @@ internal static unsafe class DrawCommands
         SdlGpuTextureSamplerBinding binding = new()
         {
             Texture = texture.Handle,
-            Sampler = texture.Device.GetSampler(texture.Filter),
+            Sampler = texture.Device.GetSampler(texture.Filter, texture.SmallerCopies > 0),
         };
 
         SdlGpu.BindFragmentSamplers(renderPass, firstSlot: 0, in binding, bindingCount: 1);

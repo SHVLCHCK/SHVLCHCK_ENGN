@@ -27,6 +27,7 @@
     "itemsTop": 260,
     "items": [
       { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Calm movements", "action": "toggleCalm" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
@@ -42,14 +43,15 @@
     "heading": "Paused",
     "headingTop": 40,
     "note": "{opponent} plays: {level}",
-    "noteTop": 150,
-    "itemsTop": 210,
+    "noteTop": 145,
+    "itemsTop": 194,
     "items": [
       { "text": "Continue", "action": "continue" },
       { "text": "Begin again", "action": "playAgain" },
       { "text": "Cards still out", "action": "lookAtCards" },
       { "text": "Change how the computer plays", "action": "changeLevel" },
       { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Calm movements", "action": "toggleCalm" },
       { "text": "Main menu", "action": "mainMenu" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }

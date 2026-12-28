@@ -17,7 +17,7 @@ public sealed class MeshTests
     [Fact]
     public void ACardHasItsOwnPictureInFrontAndTheBackBehind()
     {
-        ScreenSize picture = new(1024, 704);
+        ScreenSize picture = new(1792, 1232);
         PictureCell front = CardMeshes.GetCell(Look.Cards, new Card(CardKind.Digging, 3, Tool.Pick));
         Assert.Equal(new PictureCell { Column = 2, Row = 1 }, front);
 
@@ -30,7 +30,7 @@ public sealed class MeshTests
     [Fact]
     public void TheBackIsNotMirrored()
     {
-        MeshData card = CardMeshes.Create(Table.Card, Look, Look.Cards.Heap, new ScreenSize(1024, 704));
+        MeshData card = CardMeshes.Create(Table.Card, Look, Look.Cards.Heap, new ScreenSize(1792, 1232));
         MeshVertex[] back = [.. card.Vertices.ToArray().Where(vertex => vertex.Normal == -Vector3.UnitY)];
 
         // Turned over from left to right, what was at the left comes to the right.
@@ -44,7 +44,7 @@ public sealed class MeshTests
         TableLayout layout = new(Table, TestFiles.Game.Dragging);
         MeshData[] shapes =
         [
-            CardMeshes.Create(Table.Card, Look, Look.Cards.Heap, new ScreenSize(1024, 704)),
+            CardMeshes.Create(Table.Card, Look, Look.Cards.Heap, new ScreenSize(1792, 1232)),
             TableMeshes.CreateTable(Table, Look, layout),
             TableMeshes.CreateHoleBottom(Table.Holes.Radius, Look.HoleBottom),
             TableMeshes.CreateHoneyPiece(0.2f, 0.1f, Look.Honey),

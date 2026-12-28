@@ -38,6 +38,9 @@ internal enum MenuAction
     /// <summary>Goes on to the next level of the computer.</summary>
     ChangeLevel,
 
+    /// <summary>Makes all movements short and calm, or lively again.</summary>
+    ToggleCalm,
+
     /// <summary>Goes back to the menu before.</summary>
     Back,
 
