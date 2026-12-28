@@ -25,7 +25,7 @@ The table links to the library's source until its reference page is ready. The p
 | [Shvlchck.Engine](../../src/Shvlchck.Engine/) | Runs a game and gives it access to its devices. |
 | [Shvlchck.Figures](../../src/Shvlchck.Figures/) | Draws and animates figures with expressions. |
 | [Shvlchck.Graphics](../../src/Shvlchck.Graphics/) | Draws sprites, text and 3D objects. |
-| [Shvlchck.Grids](../../src/Shvlchck.Grids/) | Finds reach and sight on a grid and helps point at tiles. |
+| [Shvlchck.Grids](Shvlchck.Grids.md) | Finds reach and sight on a grid and helps point at tiles. |
 | [Shvlchck.Menus](../../src/Shvlchck.Menus/) | Builds menus, settings pages and scrolling lists. |
 | [Shvlchck.Music](../../src/Shvlchck.Music/) | Plays songs from Soundtrack Editor projects. |
 | [Shvlchck.Panels](../../src/Shvlchck.Panels/) | Provides controls such as buttons, sliders and text fields. |
@@ -35,10 +35,10 @@ The table links to the library's source until its reference page is ready. The p
 | [Shvlchck.Roads](Shvlchck.Roads.md) | Builds roads and nearby ground from points. |
 | [Shvlchck.SavedGames](Shvlchck.SavedGames.md) | Saves and restores game state. |
 | [Shvlchck.Scenes](../../src/Shvlchck.Scenes/) | Reads and runs story scenes with choices. |
-| [Shvlchck.TileMaps](../../src/Shvlchck.TileMaps/) | Builds 2D levels from tiles and checks movement against them. |
+| [Shvlchck.TileMaps](Shvlchck.TileMaps.md) | Builds 2D levels from tiles and checks movement against them. |
 | [Shvlchck.TopDown](Shvlchck.TopDown.md) | Moves characters and finds paths in games seen from above. |
 | [Shvlchck.Travel](Shvlchck.Travel.md) | Moves the player between areas. |
-| [Shvlchck.TurnPlanning](../../src/Shvlchck.TurnPlanning/) | Helps a computer opponent choose moves in a turn-based game. |
+| [Shvlchck.TurnPlanning](Shvlchck.TurnPlanning.md) | Helps a computer opponent choose moves in a turn-based game. |
 | [Shvlchck.Voices](../../src/Shvlchck.Voices/) | Makes speech and provides timing for words and mouths. |
 
 ***
