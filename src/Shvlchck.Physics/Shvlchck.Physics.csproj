@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <Compile Include="../Shared/NumberCheck.cs" Link="NumberCheck.cs" />
     <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Physics.Tests" />
     <!-- The marble game's recorded runs are kept with every digit, and games see only rounded numbers. -->

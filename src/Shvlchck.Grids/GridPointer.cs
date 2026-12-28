@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 
@@ -60,7 +60,7 @@ public sealed class GridPointer
     /// <param name="seconds">How long the step is, such as <c>time.StepSeconds</c>.</param>
     public void Step(in GridPointerInput input, float seconds)
     {
-        NumberCheck.ThrowIfNotTime(seconds, nameof(seconds));
+        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
         (int Right, int Up) direction = (Math.Sign(input.StepsRight), Math.Sign(input.StepsUp));
 
         if (direction != (0, 0))

@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 
@@ -49,7 +49,7 @@ public sealed class Ball
     public Vector3 Velocity
     {
         get => ExactVelocity.ToVector3();
-        set => ExactVelocity = NumberCheck.ToExact(value, nameof(Velocity));
+        set => ExactVelocity = ExactInput.ToExact(value, nameof(Velocity));
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public sealed class Ball
     public Vector3 Spin
     {
         get => ExactSpin.ToVector3();
-        set => ExactSpin = NumberCheck.ToExact(value, nameof(Spin));
+        set => ExactSpin = ExactInput.ToExact(value, nameof(Spin));
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public sealed class Ball
     public Vector3 Push
     {
         get => ExactPush.ToVector3();
-        set => ExactPush = NumberCheck.ToExact(value, nameof(Push));
+        set => ExactPush = ExactInput.ToExact(value, nameof(Push));
     }
 
     /// <summary>Gets every push that surfaces and other balls gave the ball in the last step, in order.</summary>
@@ -100,7 +100,7 @@ public sealed class Ball
     /// <param name="position">Where the center is. Leave some space to every surface.</param>
     public void PlaceAt(Vector3 position)
     {
-        ExactPosition = NumberCheck.ToExact(position, nameof(position));
+        ExactPosition = ExactInput.ToExact(position, nameof(position));
         ExactVelocity = PreciseVector.Zero;
         ExactSpin = PreciseVector.Zero;
         ExactRotation = PreciseRotation.None;

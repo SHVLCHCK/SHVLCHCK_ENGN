@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 
@@ -18,8 +18,8 @@ public sealed class Area
     /// <param name="oppositeCorner">The corner that is farthest from the first one.</param>
     public Area(Vector3 corner, Vector3 oppositeCorner)
     {
-        PreciseVector first = NumberCheck.ToExact(corner, nameof(corner));
-        PreciseVector second = NumberCheck.ToExact(oppositeCorner, nameof(oppositeCorner));
+        PreciseVector first = ExactInput.ToExact(corner, nameof(corner));
+        PreciseVector second = ExactInput.ToExact(oppositeCorner, nameof(oppositeCorner));
         bounds = new Bounds(PreciseVector.Minimum(first, second), PreciseVector.Maximum(first, second));
     }
 

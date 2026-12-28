@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 
@@ -59,7 +59,7 @@ public sealed class PhysicsWorld
         get;
         set
         {
-            NumberCheck.ThrowIfNotShare(value, nameof(BallBounciness));
+            NumberCheck.ThrowIfNotPart(value, nameof(BallBounciness));
             field = value;
         }
     }
@@ -81,7 +81,7 @@ public sealed class PhysicsWorld
         get;
         set
         {
-            NumberCheck.ThrowIfNotShare(value, nameof(BodyBounciness));
+            NumberCheck.ThrowIfNotPart(value, nameof(BodyBounciness));
             field = value;
         }
     }
@@ -166,8 +166,8 @@ public sealed class PhysicsWorld
     /// <returns>The nearest place on a surface, or null when there is none that near.</returns>
     public LineHit? LookAlong(Vector3 start, Vector3 direction, float distance)
     {
-        PreciseVector exactStart = NumberCheck.ToExact(start, nameof(start));
-        PreciseVector exactDirection = NumberCheck.ToExactDirection(direction, nameof(direction));
+        PreciseVector exactStart = ExactInput.ToExact(start, nameof(start));
+        PreciseVector exactDirection = ExactInput.ToExactDirection(direction, nameof(direction));
         NumberCheck.ThrowIfNotAboveZero(distance, nameof(distance));
         LineHit? nearest = null;
 

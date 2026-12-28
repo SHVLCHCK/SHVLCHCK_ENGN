@@ -1,10 +1,11 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 
-namespace Shvlchck.Graphics;
+namespace Shvlchck;
 
-/// <summary>Stops numbers that would make things vanish without an explanation.</summary>
+/// <summary>Finds numbers that make no sense where they come in, before they do damage that nobody can explain.</summary>
+/// <remarks>Every library that needs it compiles this file into itself, so none has to depend on another one for it.</remarks>
 internal static class NumberCheck
 {
     public static void ThrowIfNotAboveZero(float value, string name)
@@ -15,11 +16,15 @@ internal static class NumberCheck
         }
     }
 
-    public static void ThrowIfBelowZero(float value, string name)
+    /// <param name="value">The number.</param>
+    /// <param name="name">Its name.</param>
+    /// <param name="advice">A sentence that says what to do instead, or null when there is nothing to add.</param>
+    public static void ThrowIfBelowZero(float value, string name, string? advice = null)
     {
         if (!float.IsFinite(value) || value < 0f)
         {
-            throw new ArgumentOutOfRangeException(name, value, $"{name} must be an ordinary number of at least 0.");
+            string end = advice is null ? "" : $" {advice}";
+            throw new ArgumentOutOfRangeException(name, value, $"{name} must be an ordinary number of at least 0.{end}");
         }
     }
 
@@ -33,6 +38,16 @@ internal static class NumberCheck
         }
     }
 
+    public static void ThrowIfOutside(float value, float least, float most, string name)
+    {
+        // This is false also for something that is not a number.
+        if (!(value >= least && value <= most))
+        {
+            throw new ArgumentException(
+                FormattableString.Invariant($"{name} is {value}, but it must be from {least} to {most}."), name);
+        }
+    }
+
     public static void ThrowIfNotFinite(float value, string name)
     {
         if (!float.IsFinite(value))
@@ -43,15 +58,15 @@ internal static class NumberCheck
 
     public static void ThrowIfNotFinite(Vector2 value, string name)
     {
-        if (!Vector2.AllWhereAllBitsSet(Vector2.IsFinite(value)))
+        if (!(float.IsFinite(value.X) && float.IsFinite(value.Y)))
         {
-            throw new ArgumentException($"{name} is {value}, but every part must be an ordinary number.", name);
+            throw new ArgumentException($"{name} is {value}, but both parts must be ordinary numbers.", name);
         }
     }
 
     public static void ThrowIfNotFinite(Vector3 value, string name)
     {
-        if (!Vector3.AllWhereAllBitsSet(Vector3.IsFinite(value)))
+        if (!(float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z)))
         {
             throw new ArgumentException($"{name} is {value}, but every part must be an ordinary number.", name);
         }
