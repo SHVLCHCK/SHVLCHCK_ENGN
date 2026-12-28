@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "go-on": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth"],
+    "choice-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "choice-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "go-back": ["keyB", "gamepadLeftShoulder"],
+    "show-said": ["keyH", "gamepadWest"],
+    "skip": ["keyK", "gamepadRightShoulder"],
+    "read-by-self": ["keyR", "gamepadNorth"],
+    "pause": ["keyEscape", "keyP", "gamepadStart"],
+    "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
+    "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],
+    "menu-left": ["keyLeft", "keyA", "gamepadLeft", "gamepadLeftStickLeft"],
+    "menu-right": ["keyRight", "keyD", "gamepadRight", "gamepadLeftStickRight"],
+    "menu-select": ["keyEnter", "keypadEnter", "keySpace", "gamepadSouth", "gamepadStart"],
+    "menu-back": ["mouseRight", "keyEscape", "keyBackspace", "gamepadEast"],
+    "menu-click": ["mouseLeft"]
+  }
+}

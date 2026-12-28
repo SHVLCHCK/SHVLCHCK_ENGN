@@ -57,6 +57,20 @@ public sealed class ConversationBoxTests
     }
 
     [Fact]
+    public void AGameCanFindOutHowManyLinesATextHasInTheBox()
+    {
+        string says = string.Join(' ', Enumerable.Repeat("honey", 60));
+        ConversationBox box = Open(Create("hello", ("hello", Say("end", says))));
+
+        IReadOnlyList<string> lines = Style.SplitIntoLines(TestConversations.Font, says);
+
+        Assert.True(lines.Count > Style.VisibleLines);
+        Assert.Equal(says, string.Join(' ', lines));
+        box.Step(GoOn);
+        Assert.Equal(lines[0], box.Text.GetVisibleLine(0));
+    }
+
+    [Fact]
     public void ChoicesShowOnlyAfterTheWholeText()
     {
         ConversationBox box = Open(Question);
@@ -178,6 +192,52 @@ public sealed class ConversationBoxTests
         Assert.Equal((1, 3), (box.SelectedChoice, box.Choices.Count));
     }
 
+    [Fact]
+    public void TheWordsAppearTogetherWithAVoice()
+    {
+        ConversationBox box = Open(Create("hello", ("hello", Say("end", "Good morning!", "Goodbye."))));
+
+        Wait(box, seconds: 5f, charactersSpoken: "Good".Length);
+        Assert.Equal("Good", box.Text.GetVisibleLine(0));
+        Assert.False(box.IsWaitingForButton);
+
+        box.Step(Nothing, "Good morning!".Length);
+        Assert.True(box.HasNewWords);
+        Assert.True(box.IsWaitingForButton);
+    }
+
+    /// <summary>The spaces where the lines were wrapped count for the voice, but show nowhere.</summary>
+    [Fact]
+    public void EveryWordOfALongLineAppearsWhenItIsSaid()
+    {
+        string words = string.Join(' ', Enumerable.Range(1000, 100));
+        ConversationBox box = Open(Create("long", ("long", Say("end", words))));
+
+        for (int end = 4; end <= words.Length; end += 5)
+        {
+            Wait(box, seconds: 0.2f, end);
+            string shown = Enumerable.Range(0, Style.VisibleLines).Select(box.Text.GetVisibleLine).Last(line => line.Length > 0);
+            Assert.EndsWith(words[(end - 4)..end], shown, StringComparison.Ordinal);
+            Assert.Equal(end == words.Length, box.IsWaitingForButton);
+        }
+    }
+
+    /// <summary>The game stops the voice then, which counts as if everything was said. The rest must not rush by.</summary>
+    [Fact]
+    public void AfterTheButtonTheRestOfALongLineWaitsForThePlayer()
+    {
+        string words = string.Join(' ', Enumerable.Range(1000, 100));
+        ConversationBox box = Open(Create("long", ("long", Say("end", words))));
+        Wait(box, seconds: 0.2f, charactersSpoken: 9);
+
+        box.Step(GoOn, charactersSpoken: 9);
+        Wait(box, seconds: 5f, words.Length);
+
+        Assert.StartsWith("1000 1001", box.Text.GetVisibleLine(0), StringComparison.Ordinal);
+        Assert.False(box.Text.IsComplete);
+        Assert.True(box.IsWaitingForButton);
+    }
+
     private static readonly ScreenSize Screen = new(1280, 720);
 
     private static Vector2 PlaceOfChoice(int index)
@@ -200,11 +260,11 @@ public sealed class ConversationBoxTests
         return new ConversationBox(Begin(file), Style, Font, StepsPerSecond);
     }
 
-    private static void Wait(ConversationBox box, float seconds)
+    private static void Wait(ConversationBox box, float seconds, int? charactersSpoken = null)
     {
         for (int step = 0; step < seconds * StepsPerSecond; step++)
         {
-            box.Step(Nothing);
+            box.Step(Nothing, charactersSpoken);
         }
     }
 }

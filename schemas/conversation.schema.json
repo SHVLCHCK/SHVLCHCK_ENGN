@@ -88,7 +88,7 @@
             }
           },
           "choices": {
-            "description": "What the player can answer after the last line: up to three choices. At least one has no 'needs' and no 'unless'. A part has either this or 'goTo'.",
+            "description": "What the player can answer after the last line: up to three choices. At least one has no 'needs' and no 'unless'. A part has exactly one of 'choices', 'goTo' and 'ways'.",
             "type": "array",
             "items": {
               "type": "object",
@@ -130,8 +130,43 @@
             }
           },
           "goTo": {
-            "description": "The name of the part that follows without a choice, or 'end' to stop talking. A part has either this or 'choices'.",
+            "description": "The name of the part that follows without a choice, or 'end' to stop talking. A part has exactly one of 'choices', 'goTo' and 'ways'.",
             "type": "string"
+          },
+          "ways": {
+            "description": "Where the conversation goes on when facts decide it and not the player. The first one whose facts are right counts. The last one has no 'needs' and no 'unless'. A part has exactly one of 'choices', 'goTo' and 'ways'.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "needs": {
+                  "description": "The facts that must all be set for this way to be open.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as met-the-baker"
+                  }
+                },
+                "unless": {
+                  "description": "The facts that close this way. It is open while none of them is set.",
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "patternErrorMessage": "lowercase letters and digits, with hyphens between words, such as met-the-baker"
+                  }
+                },
+                "goTo": {
+                  "description": "The name of the part that comes next, or 'end' to stop talking.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "goTo"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [

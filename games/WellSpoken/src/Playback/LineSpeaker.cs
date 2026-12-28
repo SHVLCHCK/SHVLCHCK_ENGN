@@ -1,0 +1,87 @@
+// 261227_code
+// 261227_documentation
+using Shvlchck.Audio;
+using Shvlchck.Core;
+using Shvlchck.Games.WellSpoken.Files;
+using Shvlchck.Voices;
+
+namespace Shvlchck.Games.WellSpoken.Playback;
+
+/// <summary>Lets people say their lines, with the right voice, feeling and echo, and plays the sounds of the stage.</summary>
+internal sealed class LineSpeaker
+{
+    private readonly GameFiles files;
+    private readonly SoundMixer mixer;
+    private readonly SpeechPlayer speech;
+    private readonly Dictionary<string, SoundEcho> echoes;
+    private readonly Dictionary<string, (Sound Sound, float Volume)> sounds;
+
+    /// <exception cref="ShvlchckException">Thrown when a sound is missing or damaged.</exception>
+    public LineSpeaker(GameData data, GameFiles files, SoundMixer mixer)
+    {
+        this.files = files;
+        this.mixer = mixer;
+        speech = new SpeechPlayer(mixer, files.Bank);
+        echoes = files.Sounds.Echoes.ToDictionary(echo => echo.Key, echo => new SoundEcho(echo.Value), StringComparer.Ordinal);
+        sounds = files.Sounds.Sounds.ToDictionary(
+            sound => sound.Key, sound => (Sound.Load(data, sound.Value.File), sound.Value.Volume), StringComparer.Ordinal);
+    }
+
+    public bool IsSpeaking => speech.IsSpeaking;
+
+    /// <summary>How many characters of the line have begun, for showing its words together with the voice.</summary>
+    public int CharactersBegun => speech.CharactersBegun;
+
+    /// <summary>How open the mouth of the speaker is, from 0 to 1.</summary>
+    public float MouthOpenness => speech.MouthOpenness;
+
+    /// <summary>
+    /// Says a line in place of the one before. A line without a voice stays silent, and so does everybody while the player has switched the
+    /// voices off. Then the words show with their own speed.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <param name="place">Where it is said, for its echo.</param>
+    /// <returns>True when a voice begins.</returns>
+    public bool Say(SceneLine line, string? place)
+    {
+        speech.Stop(files.Sounds.SecondsOfVoiceFade);
+
+        if ((line.Voice ?? line.Who) is not string voice || mixer.VoicesVolume == 0f)
+        {
+            return false;
+        }
+
+        // Murmuring has no words that the music could cover.
+        speech.Say(
+            voice,
+            line.Says,
+            line.Feeling is string feeling ? files.Feelings.Feelings[feeling] : null,
+            echo: FindEcho(line.Who, place),
+            musicDip: files.Bank.SaysWords(voice) ? files.Sounds.MusicDip : null);
+        return true;
+    }
+
+    /// <summary>Fades the voice out.</summary>
+    public void Stop()
+    {
+        speech.Stop(files.Sounds.SecondsOfVoiceFade);
+    }
+
+    /// <summary>Plays a sound of the stage.</summary>
+    /// <param name="name">Its name in <c>sounds.json</c>.</param>
+    /// <param name="place">Where it is heard, for its echo.</param>
+    public void PlaySound(string name, string? place)
+    {
+        (Sound sound, float volume) = sounds[name];
+        mixer.PlayEffect(sound, volume, echo: FindEcho(who: null, place));
+    }
+
+    /// <summary>A jar has its echo with it wherever it is. Everybody else sounds like the place.</summary>
+    private SoundEcho? FindEcho(string? who, string? place)
+    {
+        string? name = who is not null && files.Cast.People[who].Echo is string own ? own
+            : place is not null ? files.Places.Places[place].Echo
+            : null;
+        return name is null ? null : echoes[name];
+    }
+}

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Shvlchck.Games.WellSpoken</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Menus/Shvlchck.Menus.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Conversations/Shvlchck.Conversations.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Music/Shvlchck.Music.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
+    <InternalsVisibleTo Include="Shvlchck.WellSpoken.Tests" />
+  </ItemGroup>
+
+</Project>

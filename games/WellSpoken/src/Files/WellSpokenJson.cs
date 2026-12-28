@@ -1,0 +1,18 @@
+// 261227_code
+// 261227_documentation
+using System.Text.Json.Serialization;
+
+namespace Shvlchck.Games.WellSpoken.Files;
+
+/// <summary>The code that .NET generates for reading and writing the files of the game.</summary>
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(SceneFile))]
+[JsonSerializable(typeof(StoryFile))]
+[JsonSerializable(typeof(CastFile))]
+[JsonSerializable(typeof(PlacesFile))]
+[JsonSerializable(typeof(StageFile))]
+[JsonSerializable(typeof(SoundsFile))]
+[JsonSerializable(typeof(ReadingFile))]
+[JsonSerializable(typeof(MenusFile))]
+[JsonSerializable(typeof(ReadLinesFile))]
+internal sealed partial class WellSpokenJson : JsonSerializerContext;

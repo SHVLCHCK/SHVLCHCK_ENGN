@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <!-- The data of the real game, for tests that change a file and read it again. -->
+    <None Include="../../games/WellSpoken/src/data/**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../games/WellSpoken/src/WellSpoken.csproj" />
+  </ItemGroup>
+
+</Project>

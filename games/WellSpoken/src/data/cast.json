@@ -1,0 +1,25 @@
+{
+  "$schema": "../schemas/cast.schema.json",
+  "formatVersion": 1,
+  "people": {
+    "heroine": {
+      "name": "Heroine",
+      "nameColor": "#f0b06a",
+      "stands": "left",
+      "figure": { "shape": "person", "color": "#e8a25a", "width": 240, "height": 530 }
+    },
+    "smith": {
+      "name": "Smith",
+      "nameColor": "#d3a585",
+      "stands": "right",
+      "figure": { "shape": "person", "color": "#b98a6a", "width": 310, "height": 610 }
+    },
+    "well digger": {
+      "name": "The jar",
+      "nameColor": "#e39a6e",
+      "echo": "jar",
+      "stands": "middle",
+      "figure": { "shape": "jar", "color": "#c77b4e", "width": 200, "height": 450 }
+    }
+  }
+}

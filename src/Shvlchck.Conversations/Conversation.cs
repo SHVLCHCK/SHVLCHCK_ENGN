@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Conversations;
 
 /// <summary>
@@ -14,6 +14,7 @@ public sealed class Conversation
 
     /// <summary>The part that is being said, or null after the end.</summary>
     private ConversationPart? part;
+    private string partName = ConversationFile.End;
     private int lineIndex;
 
     /// <summary>Begins the conversation, as the facts say.</summary>
@@ -21,6 +22,33 @@ public sealed class Conversation
     /// <param name="hasFact">Says whether a fact is set, such as <c>memory.HasFact</c> of a game that saves its facts.</param>
     /// <param name="addFact">Sets a fact, such as <c>memory.AddFact</c>. It is called again for a fact that is set already.</param>
     public Conversation(ConversationFile file, Func<string, bool> hasFact, Action<string> addFact)
+        : this(hasFact, addFact, file)
+    {
+        GoTo(FindOpenWay(file.Beginnings).GoTo);
+    }
+
+    /// <summary>Goes on with a conversation in the middle, such as in a saved game.</summary>
+    /// <param name="file">What can be said, from <see cref="ConversationFile.LoadAll"/>, which finds its mistakes.</param>
+    /// <param name="hasFact">Says whether a fact is set.</param>
+    /// <param name="addFact">Sets a fact. It is called for the facts of the part, also when they are set already.</param>
+    /// <param name="place">The line, from <see cref="Place"/>. A newer version of the game may not have it any more.</param>
+    /// <exception cref="ArgumentException">Thrown when the conversation has no such line.</exception>
+    public Conversation(ConversationFile file, Func<string, bool> hasFact, Action<string> addFact, ConversationPlace place)
+        : this(hasFact, addFact, file)
+    {
+        if (!file.Parts.TryGetValue(place.Part, out ConversationPart? found) || place.Line < 0 || place.Line >= found.Lines.Count)
+        {
+            throw new ArgumentException(
+                $"The conversation has no line {place.Line} in a part '{place.Part}'. Look into its Parts first, and count from 0.",
+                nameof(place));
+        }
+
+        GoTo(place.Part);
+        lineIndex = place.Line;
+        FindChoices(found);
+    }
+
+    private Conversation(Func<string, bool> hasFact, Action<string> addFact, ConversationFile file)
     {
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(hasFact);
@@ -28,7 +56,6 @@ public sealed class Conversation
         this.file = file;
         this.hasFact = hasFact;
         this.addFact = addFact;
-        Follow(file.Beginnings.First(beginning => beginning.IsOpen(hasFact)));
     }
 
     /// <summary>Gets whether the conversation has ended.</summary>
@@ -36,6 +63,15 @@ public sealed class Conversation
 
     /// <summary>Gets the line that is said now, or null after the end.</summary>
     public ConversationLine? Line => part?.Lines[lineIndex];
+
+    /// <summary>Gets where that line is, or null after the end.</summary>
+    public ConversationPlace? Place => part is null ? null : new ConversationPlace(partName, lineIndex);
+
+    /// <summary>Gets how many lines have begun so far. It tells a new line from the old one, also when the same one is said again.</summary>
+    public int LinesBegun { get; private set; }
+
+    /// <summary>Gets the answer that led to this part, or to the end. It is null when the conversation came here without one.</summary>
+    public ConversationChoice? Answer { get; private set; }
 
     /// <summary>Gets what can be answered to this line. It is empty when it goes on without an answer.</summary>
     public IReadOnlyList<ConversationChoice> Choices { get; private set; } = [];
@@ -51,11 +87,13 @@ public sealed class Conversation
         if (lineIndex + 1 < part.Lines.Count)
         {
             lineIndex++;
+            LinesBegun++;
             FindChoices(part);
         }
         else
         {
-            GoTo(part.GoTo ?? ConversationFile.End);
+            Answer = null;
+            GoTo(part.GoTo ?? (part.Ways is null ? ConversationFile.End : FindOpenWay(part.Ways).GoTo));
         }
     }
 
@@ -69,22 +107,26 @@ public sealed class Conversation
             throw new ArgumentOutOfRangeException(nameof(choice), choice, $"There are {Choices.Count} choices now, and the first one is 0.");
         }
 
-        Follow(Choices[choice]);
+        Answer = Choices[choice];
+        GoTo(Answer.GoTo);
     }
 
-    private void Follow(ConversationWay way)
+    private ConversationWay FindOpenWay(IReadOnlyList<ConversationWay> ways)
     {
-        GoTo(way.GoTo);
+        return ways.First(way => way.IsOpen(hasFact));
     }
 
     private void GoTo(string name)
     {
         lineIndex = 0;
+        partName = name;
         part = name == ConversationFile.End ? null : file.Parts[name];
         Choices = [];
 
         if (part is not null)
         {
+            LinesBegun++;
+
             foreach (string fact in part.Sets ?? [])
             {
                 addFact(fact);

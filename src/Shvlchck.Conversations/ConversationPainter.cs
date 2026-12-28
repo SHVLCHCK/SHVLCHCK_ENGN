@@ -41,7 +41,8 @@ public sealed class ConversationPainter : IDisposable
     /// <summary>Draws a conversation on top of everything that was drawn before.</summary>
     /// <param name="frame">The picture to draw on.</param>
     /// <param name="box">The conversation.</param>
-    public void Draw(Frame frame, ConversationBox box)
+    /// <param name="nameColor">The color of the name of who speaks, or null for the one in the style.</param>
+    public void Draw(Frame frame, ConversationBox box, Color? nameColor = null)
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(box);
@@ -53,7 +54,7 @@ public sealed class ConversationPainter : IDisposable
 
         if (box.Who is string who)
         {
-            Write(frame, fit, who, style.Name, style.Name.Color, textLeft, top);
+            Write(frame, fit, who, style.Name, nameColor ?? style.Name.Color, textLeft, top);
         }
 
         for (int place = 0; place < style.VisibleLines; place++)

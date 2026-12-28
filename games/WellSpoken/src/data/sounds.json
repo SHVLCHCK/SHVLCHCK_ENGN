@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/sounds.schema.json",
+  "formatVersion": 1,
+  "sounds": {
+    "hammer": { "file": "sounds/hammer.wav", "volume": 0.5 },
+    "dig": { "file": "sounds/dig.wav", "volume": 0.7 },
+    "knock": { "file": "sounds/knock.wav", "volume": 0.8 },
+    "jar-cracks": { "file": "sounds/jar-cracks.wav", "volume": 0.9 },
+    "jar-breaks": { "file": "sounds/jar-breaks.wav", "volume": 0.9 },
+    "hum": { "file": "sounds/hum.wav", "volume": 0.5 }
+  },
+  "echoes": {
+    "jar": { "size": 0.35, "strength": 0.45, "seconds": 0.35 },
+    "well": { "size": 3, "strength": 0.4, "seconds": 1.2 },
+    "den": { "size": 9, "strength": 0.45, "seconds": 1.8 }
+  },
+  "song": "songs/village.song",
+  "songState": "exploration",
+  "secondsOfMusicFade": 2,
+  "musicDip": { "volume": 0.35, "secondsDown": 0.25, "secondsHeld": 0.8, "secondsUp": 1.2 },
+  "secondsOfVoiceFade": 0.15
+}

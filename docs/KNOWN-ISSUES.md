@@ -26,6 +26,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Games with turns](#games-with-turns) |
 | [Call a Spade](#call-a-spade) |
 | [Drag and drop](#drag-and-drop) |
+| [Well, Spoken](#well-spoken) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -74,7 +75,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/DeepSett/docs/manual.md).
 - People who walk do not notice each other. There is no jumping over a gap, and no floor above another one.
 - Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
-- A conversation has no faces, voices or colors within a text, and cannot show a number such as a price. It has at most three choices, and the mouse cannot choose one.
+- A conversation has no faces or colors within a text, and cannot show a number such as a price. It has at most three choices.
 - A saved game holds facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
 
 ## Sound
@@ -197,6 +198,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Keys and a gamepad go through things and places in one row, to the next and to the one before. In a field of squares they cannot go up or down.
 - A list does not scroll by itself while something is carried over its edge.
 - [Things that move softly](man/AI-Guide.md#a-value-that-follows-a-goal) have no fixed end time and one size for all directions, and they hop only upward.
+
+## Well, Spoken
+
+- [The visual novel](../games/WellSpoken/docs/manual.md) has one scene of about two minutes. Its people and places are plain shapes, and its song is borrowed.
+- Nobody has read the scene with its voices yet. Whether the words come at a good speed, and how the voices and sounds fit together, a person has to judge. A gamepad was only tried in tests.
+- There is one saved story. **New story** takes its place without asking.
 
 ## Menus
 

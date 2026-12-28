@@ -1,0 +1,71 @@
+{
+  "$schema": "../schemas/menus.schema.json",
+  "formatVersion": 1,
+  "style": {
+    "font": "fonts/plain.json",
+    "designWidth": 1280,
+    "designHeight": 720,
+    "shade": "#14100eb0",
+    "heading": { "lineHeight": 110, "color": "#ffffff" },
+    "note": { "lineHeight": 36, "color": "#e6dccf" },
+    "item": { "lineHeight": 42, "color": "#e6dccf" },
+    "selectedColor": "#ffffff",
+    "selectedRowColor": "#8a5a34cc",
+    "rowWidth": 680,
+    "rowHeight": 56,
+    "rowMargin": 24,
+    "slider": { "width": 240, "height": 16, "rightSpace": 100, "emptyColor": "#ffffff30", "fullColor": "#ffd257" },
+    "volumeStep": 10,
+    "on": "On",
+    "off": "Off"
+  },
+  "title": {
+    "heading": "Well, Spoken",
+    "headingTop": 50,
+    "note": "A village, a dry well, and voices in jars",
+    "noteTop": 165,
+    "itemsTop": 220,
+    "items": [
+      { "text": "Go on reading", "action": "continueStory" },
+      { "text": "New story", "action": "newStory" },
+      { "text": "Voices", "setting": "voicesVolume" },
+      { "text": "Music", "setting": "musicVolume" },
+      { "text": "Sounds", "setting": "effectsVolume" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Licenses", "action": "licenses" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
+  "paused": {
+    "heading": "Paused",
+    "headingTop": 90,
+    "noteTop": 210,
+    "itemsTop": 260,
+    "items": [
+      { "text": "Go on", "action": "goOn" },
+      { "text": "Voices", "setting": "voicesVolume" },
+      { "text": "Music", "setting": "musicVolume" },
+      { "text": "Sounds", "setting": "effectsVolume" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "ended": {
+    "heading": "To be continued",
+    "headingTop": 110,
+    "note": "The wall hums. That is all of the story so far.",
+    "noteTop": 240,
+    "itemsTop": 330,
+    "items": [
+      { "text": "Back to the last choice", "action": "goBack" },
+      { "text": "Read from the start", "action": "newStory" },
+      { "text": "Title screen", "action": "title" }
+    ]
+  },
+  "playerFiles": {
+    "unreadable": "Your saved story or settings are damaged, so new ones were started.",
+    "notSaved": "Your story or settings could not be saved.",
+    "top": 684,
+    "style": { "lineHeight": 30, "color": "#ffb3a3" }
+  }
+}

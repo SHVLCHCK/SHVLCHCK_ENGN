@@ -3972,7 +3972,7 @@ At the bottom lies a stone that holds back the water, and only the badger is str
 
 | Part | Plan |
 |---|---|
-| Length | About 30 minutes for one time through. Reading everything takes two or three |
+| Length | About 30 minutes for one time through, or 40 when every voice may finish. Reading everything takes two or three hours |
 | Text | About 4,500 words for one time through, about 7,500 in all |
 | Chapters | Five |
 | Choices | Eight to ten. Three of them are who hears a jar, and those weigh most for the ending |
@@ -3982,7 +3982,7 @@ At the bottom lies a stone that holds back the water, and only the badger is str
 | Controls | One button is enough. Mouse, keyboard and gamepad |
 | Kept for the player | The place in the story, all choices, which lines were read, which endings were found, settings |
 
-The 30 minutes are a guess: about 200 words a minute, and pauses.
+The 30 minutes are a guess: about 200 words a minute, and pauses. With voices, the first scene goes at about [115 words a minute](#what-step-72-settled).
 
 #### The five chapters
 
@@ -4079,16 +4079,18 @@ csb has samples and a list of what would help the editor most. Both are in the p
 
 | File | What it says |
 |---|---|
+| `story.json` | The list of all scenes. The first one is the beginning |
 | `story/` | One file for each scene: who says what, with which feeling, who comes and goes, choices, and where it goes on |
 | `voices/voices.json` | The voices in the format of csb's voice editor. Step 71 starts it, csb can change it in the editor, and the engine reads the export without a change |
 | `voices/words.json` | Pronunciations that the game needs, in the same form, so that an export never removes them |
 | `voices/feelings.json` | How each feeling changes a voice |
-| `cast.json` | For each person the pictures, the voice, the color of the name and where they stand |
+| `cast.json` | For each person the pictures, the color of the name, the echo and where they stand. The name of the person is that of the voice |
 | `places.json` | Layers, lamps, moods and sounds of each place |
-| `reading.json` | How fast words appear, how long the automatic reading waits, how the text box looks |
-| `menus.json`, `music.json`, `sounds` | As in the other games |
+| `stage.json` | Where people stand, and how fast they move |
+| `reading.json` | How fast words appear, how long the automatic reading waits, how the text box, the buttons and the page with everything said look |
+| `menus.json`, `sounds.json`, `sounds/` | As in the other games. `sounds.json` also has the echoes, the song and how much quieter it gets for a voice |
 
-**A scene is a conversation of Deep Sett with more in it.** The engine's conversations already have parts, choices, facts and a check for dead ends. New are a feeling and a voice for each line, and a short list of stage directions: enter, leave, look at, change place, wait, play a sound. There is no small programming language in it. What cannot be said that way is C#, as csb decided for all games.
+**A scene is a conversation of Deep Sett with more in it.** The engine's conversations already have parts, choices, facts and a check for dead ends. New are a feeling and a voice for each line, and a short list of stage directions: enter, leave, look at, change place, wait, play a sound. They are in [a file format of the game](#what-step-72-settled), from which it makes conversations of the engine. There is no small programming language in it. What cannot be said that way is C#, as csb decided for all games.
 
 ### What the engine gains from the visual novel
 
@@ -4198,6 +4200,50 @@ Step 71 gave the engine voices on 2026-12-27. [Speak with a voice](../man/AI-Gui
 Real words come at 90 to 130 words a minute, which is slow, because slow is easier to understand. The plan's 30 minutes were counted with 200 words a minute for reading. The voices are about equally loud.
 
 **What the voice editor could take over from the engine,** if csb wants: the time of each word, the openness of the mouth, feelings as a file, a second list of words that an export does not change, a warning for words that are only guessed and for digits, which a voice leaves out, and the curved apostrophe ’, which it could treat like the straight one.
+
+### What step 72 settled
+
+Step 72 set the stage on 2026-12-27, as version 26.12.7.1. [Well, Spoken](../../games/WellSpoken/docs/manual.md) has one scene, "Mud", in which the heroine and the smith find the first jar. Plain shapes stand for people and places. **csb has not read it with its voices yet,** and nobody has heard it.
+
+**The format of a scene is a file of the game, and the engine's conversations do the talking.** Two ways were compared:
+
+| | More fields in the engine's conversations | A scene format of the game that uses them |
+|---|---|---|
+| Old conversations | Stay valid, because all fields would be optional | Are not touched at all |
+| Mistakes that `check` can find | Fewer. The engine cannot know a game's people, places and sounds, and games without a stage would be offered fields that do nothing | More. Each direction is a checked value, and a text is marked as spoken, so words without a pronunciation are found |
+| Code that is written twice | None | A record for a line and a part, and about 30 lines that make a conversation of the engine from a scene |
+| When step 77 moves it into the engine | Every field would be public from the start | The format has been used for a whole story by then |
+
+The second one was chosen, because a mark for spoken texts would have changed what `check` says about older games, and because directions have a meaning only where there is a stage.
+
+**In the engine, `Shvlchck.Conversations` got what any game can use:**
+
+- **`ways`:** facts decide where a part leads, and not the player. All of them must lead to an end.
+- **Words that follow a voice:** `ConversationBox.Step` takes how many characters were spoken. Without the number, everything types as before.
+- **`ConversationPlace`:** a conversation says where it is and can begin there.
+- **`ConversationFile.ThrowIfWrong`** checks conversations that a game made from files of its own. **`SplitIntoLines`** says how many lines a text needs, and a name can have a color of its own.
+
+**In the game:**
+
+| Part | What it does |
+|---|---|
+| `SceneFile` | Parts with lines. A line has `who`, `feeling`, `voice`, `says` and `before`, a list of directions. A scene ends with `next`, which names scenes and the facts they need, or with `ending` |
+| `StoryRule.All` | The only place for C# that sets a fact from other facts, such as "at least three heard it". It is empty until step 73 |
+| `StoryProgress` | Where the story is. It keeps only the way: which parts, which answers and which line. Facts, people on the stage and everything said are worked out from it by going the way again |
+| `StoryBook`, `ReadLines` | The saved story, in one slot of `Shvlchck.SavedGames`, and which lines were read, in a file of its own |
+| `StoryCheck` | Finds mistakes that `check` cannot, with file and line, when the game starts |
+| `StoryExplorer` | Tries every way, for tests. It also names the choices that lead to a mistake |
+| `SceneReader` | Tells the story in its time, with the voice, reading on by itself and skipping |
+| `StageShow`, `StagePainter` | Who is seen where, and the plain shapes. Step 74 and 75 replace the shapes |
+
+- **Going back, skipping and saving cannot disagree,** because each of them only changes the way and works out the rest again. Tests do all four at every line, with both answers, and get the same end.
+- **Saved games did not have to be extended.** Each part of the way is a fact in the `GameMemory`, and the line is a number. When a scene has changed, the way is followed as far as it still exists, and the story continues there.
+- **There are six directions,** and nothing in a file calculates. After `changePlace`, everybody who is on the stage comes along. `lookAt` counts only until the next line, and otherwise everybody looks at whoever speaks.
+- **Two ways are the same situation** when they are at the same part, with the same people on the stage and the same facts that something later still asks for. So the time grows with the length of the story and not with the number of ways: a made-up story of 8,000 words is tried within a second or two.
+- **The first press finishes a line, and its voice fades. The second goes on.** Opening the pause or the page with everything said also finishes the line. With the volume of the voices at 0, words appear at the fixed speed.
+- **Skipping stops** at the first line that was not read yet, at a choice and at a press. Lines stay read when a new story begins.
+- **Everybody's name in `cast.json` is also that of their voice,** and `voice` in a line chooses another one.
+- **It is slower than the plan counted.** One way through the scene has about 255 words and takes 2 minutes and 15 seconds when it goes on by itself, which is about 115 words a minute with all pauses. The 4,500 words of the plan would be about 40 minutes for somebody who lets every voice finish. Who presses the button is faster.
 
 ***
 
@@ -4645,8 +4691,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [69. Add the story, menus, sounds and music](#step-69-add-the-story-menus-sounds-and-music) | Done | A complete game | Sonnet 5.6 | medium | |
 | [70. Move shared code into the engine and release](#step-70-move-shared-code-into-the-engine-and-release) | Done | A download, and parts for any game that drags things | Opus 5.6 | high | godot |
 | [71. Give the engine voices](#step-71-give-the-engine-voices) | Done | A small program in which the whole cast speaks. csb judges the voices | Opus 5.6 | high | csb's voice editor, Duack, NAudio |
-| [72. Set the stage](#step-72-set-the-stage) | Next | One scene with plain figures, voices, choices and looking back | Opus 5.6 | high | YarnSpinner, Dungine |
-| [73. Write the story](#step-73-write-the-story) | Waiting | The whole story from beginning to end, still plain | Opus 5.6 | medium | |
+| [72. Set the stage](#step-72-set-the-stage) | Done | One scene with plain figures, voices, choices and looking back | Opus 5.6 | high | YarnSpinner, Dungine |
+| [73. Write the story](#step-73-write-the-story) | Next | The whole story from beginning to end, still plain | Opus 5.6 | medium | |
 | [74. Bring the people to life](#step-74-bring-the-people-to-life) | Waiting | Seven large, moving people with feelings and mouths | Opus 5.6 | high | godot |
 | [75. Paint the places and open the jars](#step-75-paint-the-places-and-open-the-jars) | Waiting | The finished look | Opus 5.6 | medium | |
 | [76. Add menus, sounds and music](#step-76-add-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
@@ -6413,6 +6459,8 @@ Done when csb can listen on Windows. In your report, give the command and say wh
 
 **Model:** `claude-opus-5-6`, because the format of a scene and the way of reading are used by all later steps and later games · **Effort:** high, because going back, skipping and saving in the middle of a scene easily disagree with each other
 
+**Result:** done on 2026-12-27 as version 26.12.7.1. `dotnet run --project games/WellSpoken/src` opens the game with one scene of about two minutes. [What step 72 settled](#what-step-72-settled) has the format of a scene and the reasons. Nobody has heard it yet, and it was not tried on a Mac or with a real gamepad.
+
 ```text
 Do step 72 of the SHVLCHCK game engine: start the visual novel with one scene that can be played.
 
@@ -6446,11 +6494,17 @@ Do step 73 of the SHVLCHCK game engine: the whole story of the visual novel, wit
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The five chapters" and "Three endings", "What step 72 settled" and "Rules for every step". The game is games/WellSpoken. Read all conversations of games/DeepSett, games/TurnedEarth and games/CallASpade first, for what happened, how each person talks, and how the badger was left. Correct the plan where the story does not fit to them.
 
-Write the five chapters, about 4,500 words for one time through and about 7,500 in all. Every jar speaks once. For the second, third and fourth, the player chooses who stands beside her, and everybody who heard it knows it from then on and talks differently. Everybody else has only her word, and may doubt it. Show within the next few minutes that a choice mattered. The three endings follow from who knows what, by rules that are easy to say, in C# and in one place. At the end, the player puts together her own message for the last jar from three choices, and her voice speaks it. A new game after an ending begins with that jar.
+Write the five chapters, about 4,500 words for one time through and about 7,500 in all. Every jar speaks once. For the second, third and fourth, the player chooses who stands beside her, and everybody who heard it knows it from then on and talks differently. Everybody else has only her word, and may doubt it. Show within the next few minutes that a choice mattered. The three endings follow from who knows what, by rules that are easy to say, in C# and in one place.
+
+How a story is written since step 72: "Write a scene" in games/WellSpoken/docs/manual.md shows it. Each scene is a file in data/story that story.json lists, with parts, lines, directions, choices and ways that facts decide, and it ends with "next" or "ending". StoryRule.All is the one place for rules in C#; name in Reads every fact that a rule asks for. Who heard a jar is a fact such as smith-heard-the-well-digger. New people go into cast.json under the name of their voice, and new places as plain boxes into places.json. The first scene, story/first-jar.json, may be changed; tests use some of its lines. StoryCheck and StoryExplorer find mistakes when the game starts and in the tests. Each choice of a way is kept in the saved game, so names of parts should not change after the release.
+
+A story knows nothing of the one before it, except which lines were read. So the jar at the beginning of a new game needs a small file of the player of its own, as ReadLines has one, whose facts are there from the start of a story. StoryProgress works out all facts from the way, so give it these facts too, and keep them in the saved story, so that a later ending does not change a story that is already going on. Tests try beginnings with and without them.
+
+The ended screen in menus.json says "To be continued". Give each ending words of its own. At the end, the player puts together her own message for the last jar from three choices, and her voice speaks it. A new game after an ending begins with that jar.
 
 How it is written: short lines that fit into the box, ordinary words, warm and a little dry. People do not explain what both already know. No line says a feeling that a face can show. Each person can be recognized without the name. The badger is proud, easily offended and funny without knowing it, and never becomes cute. Jars talk like somebody who has only one jar and has to choose the words. A choice comes about every three minutes and never has a trick answer.
 
-Every word that is spoken aloud needs a pronunciation, or the check warns. There is no large word list: the engine knows 27 very short words, and voices/words.json has the words of the lines in games/Voices. Write the rest by hand into it, in the form of the editor. "Speak with a voice" in the guide lists the sounds. A voice says no digits, so write numbers as words. The check shows no warning. Choose words for the jars and the badger that the voices say well, and try difficult lines in games/Voices (cast.json there, then F5). Real words come at only 90 to 130 a minute, so count the minutes with VoiceBank.MeasureSeconds.
+Every word that is spoken aloud needs a pronunciation, or the check warns. There is no large word list: the engine knows 27 very short words, and voices/words.json has the words of the lines in games/Voices. Write the rest by hand into it, in the form of the editor. "Speak with a voice" in the guide lists the sounds. A voice says no digits, so write numbers as words. The check shows no warning. Choose words for the jars and the badger that the voices say well, and try difficult lines in games/Voices (cast.json there, then F5). Real words come at only 90 to 130 a minute. The first scene goes at about 115 words a minute with its pauses, so 4,500 words take about 40 minutes for somebody who lets every voice finish. Count the minutes of each way with VoiceBank.MeasureSeconds and the directions, and rather write less than hurry the voices.
 
 The reader for tests goes through every way. Put a table into the design document: how many words and minutes each way has, and which choices lead to which ending. No ending may need a guide to be found, and none may be the result of one single choice.
 
@@ -6464,7 +6518,7 @@ Done when csb can play the whole story on Windows with plain figures. Put the wh
 ```text
 Do step 74 of the SHVLCHCK game engine: the large people of the visual novel.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "Pixel art", "What step 26 settled", "What step 68 settled", "What step 73 settled" and "Rules for every step". The game is games/WellSpoken. tools/Shvlchck.PixelArt draws small, whole figures. games/CallASpade/art/Guests draws the baker, the beekeeper, the smith, grandmother and the badger from the chest up, from faces that are numbers and can be mixed (Expression.Blend). For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\animation, for blending from one movement into another).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "Pixel art", "What step 26 settled", "What step 68 settled", "What step 72 settled", "What step 73 settled" and "Rules for every step". The game is games/WellSpoken. tools/Shvlchck.PixelArt draws small, whole figures. games/CallASpade/art/Guests draws the baker, the beekeeper, the smith, grandmother and the badger from the chest up, from faces that are numbers and can be mixed (Expression.Blend). For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\animation, for blending from one movement into another).
 
 What exists from the card game and after it: FigurePainter and SoftShape draw round parts in five tones with a line around them, Expression is a face as numbers that can be mixed, Moods has the usual faces, and GuestMovement shows a feeling as a way in, a loop and the way in backward, so no face jumps. Pose, SmoothedPose, SmoothedTurn and SmoothedValue in Shvlchck.Graphics let things follow a goal that changes. Use these and do not build them again. What is different here: the sheets of Call a Spade hold whole faces, but a mouth that follows a voice (SpeechPlayer.MouthOpenness, from 0 for closed to 1), and eyes that blink at any time, have to be pictures of their own over the head, or the sheets grow with every combination. If the art programs of both games share the painter, move it to tools/ and keep every picture of Call a Spade the same to the last byte. Do not turn or scale pixel art: of a Pose, use the place.
 
@@ -6473,6 +6527,8 @@ Draw the heroine, grandmother, the smith, the beekeeper, the baker, the child an
 Everybody breathes, blinks at uneven times, looks at whoever speaks, and shifts their weight now and then. Each has the feelings that the story uses, and goes from one to another through pictures in between, never with a jump, also when the next change comes too early. Hair, clothes, ears and fur follow a moment later. Mouths follow the voice, with at least four shapes, and close in pauses. MouthOpenness does this for words, for murmuring and when voices are off. People walk in and out and make room for each other. Round what SmoothedValue and SmoothedPose say to whole pixels. Whoever listens is a little darker than whoever speaks.
 
 Everything is made of parts that move by whole pixels, so that the pixel art stays sharp. How much and how fast is in data files, and a key reads them again. Keep every picture sheet below 8192 pixels on each side (the badger of Deep Sett is already close to that), and write down how much graphics memory they take. The setting for calm movements also applies here.
+
+What exists in games/WellSpoken/src since step 72: Telling/Stage says who is there, where they stand and at whom they look. Showing/StageShow follows it softly and has for each person the place, how present and how bright they are, where they look, a blink and how open the mouth is. Drawing/StagePainter draws them as plain shapes from "figure" in cast.json. Keep Stage, extend StageShow, and replace the shapes. A feeling belongs to a line (SceneLine.Feeling) and changes only the voice so far. Jars stay plain shapes until step 75. Everybody has to look right at once after loading, going back and skipping: StageShow.Jump does that.
 
 A development page shows every person with every feeling and lets them change at any moment. Tests check that no change skips a picture, that mouths are closed when nobody speaks, that nothing about the story depends on the pictures, that drawing makes no garbage, and that no picture of another game changes.
 
@@ -6486,7 +6542,9 @@ Done when the whole story can be played with the real people on Windows. In your
 ```text
 Do step 75 of the SHVLCHCK game engine: the places of the visual novel, and opening the jars.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "What step 60b settled", "What step 60c settled", "What step 70 settled", "What step 74 settled" and "Rules for every step". The game is games/WellSpoken.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "What step 60b settled", "What step 60c settled", "What step 70 settled", "What step 72 settled", "What step 74 settled" and "Rules for every step". The game is games/WellSpoken.
+
+Since step 72, a place is a list of plain boxes in places.json with an echo, and changePlace in a scene shows it. The jar is a person in cast.json with the shape "jar", which enters and leaves like everybody else. Opening a jar by hand is a new thing in a scene: add a seventh direction for it, so that the reader for tests, skipping, going back and saving know it, and let it count as done when a line is continued or skipped.
 
 Draw four places in pixel art, each with several layers that move against each other a little: the village square with the well, the inside of the well, grandmother's room, and the badger's den. The village and the den belong to those of Deep Sett, and the room to that of Call a Spade. The well is one tall picture. Each chapter goes deeper, with older stones, roots, the places of the jars, and claw marks that somebody notices only in chapter 4. The view travels down at the start of each chapter.
 
@@ -6506,15 +6564,17 @@ Done when the whole story looks finished on Windows. In your report, show each p
 ```text
 Do step 76 of the SHVLCHCK game engine: menus, sounds and music for the visual novel.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "Menus", "Sound and text", "What step 45 settled", "What step 71 settled", "What step 75 settled" and "Rules for every step". The game is games/WellSpoken.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "Menus", "Sound and text", "What step 45 settled", "What step 71 settled", "What step 72 settled", "What step 75 settled" and "Rules for every step". The game is games/WellSpoken.
 
-Build with Shvlchck.Menus: a title with the well (Shvlchck.Menus already takes the mouse and has sliders), new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. The first start shows the settings for voices and text once, with an example that can be heard. The engine's menus change only the three volumes and full screen by themselves. The one for voices is voicesVolume in menus.json and settings.json, and the kind of voices is SpeechPlayer.Mode, which the game keeps itself. Call a Spade has a settings page with two choices of its own, calm movements and lines during a game: see GameFlow.cs, EveningBook.cs and menus.json there. Look at that first, and extend the engine only if it is not enough.
+Build with Shvlchck.Menus: a title with the well (Shvlchck.Menus already takes the mouse and has sliders), new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. What step 72 already has: a title, a pause and an ended screen in menus.json and GameFlow.cs, the three volumes, a page with everything said, and buttons below the text. There is one saved story in StoryBook, which saves at every line, and "New story" replaces it without asking. With three saved stories, a new one takes an empty place, and only when none is empty the player is asked which one to give up. With the volume of the voices at 0, nobody speaks and the words appear at the speed in reading.json. The check that every text fits (StoryCheck) has to be done for both text sizes.
+
+The first start shows the settings for voices and text once, with an example that can be heard. The engine's menus change only the three volumes and full screen by themselves. The one for voices is voicesVolume in menus.json and settings.json, and the kind of voices is SpeechPlayer.Mode, which the game keeps itself. Call a Spade has a settings page with two choices of its own, calm movements and lines during a game: see GameFlow.cs, EveningBook.cs and menus.json there. Look at that first, and extend the engine only if it is not enough.
 
 Make sounds with the "sounds" command: steps on grass, stone and mud, the rope, the shovel, drops, wax that breaks, clay, the fire, wind, paws at the window, water that comes back. Each place has a quiet sound that goes on. Nothing covers a voice.
 
 Claude writes the song of this game in a thread of its own before this step. Play it, with a state for each part that the plan names and stingers for a broken seal and the water. While a jar speaks, the music almost stops: give SpeechPlayer.Say a MusicDip with a small volume. A data file says which state is which. If the repository has no such song yet, use a copy of one that the repository already has, and say so.
 
-An automatic player goes from the title to each of the three endings. Tests show which states, stingers and sounds a recorded story asks for, and that large text fits everywhere.
+An automatic player goes from the title to each of the three endings. Tests show which states, stingers and sounds a recorded story asks for, and that large text fits everywhere. sounds.json names one state of the song so far (songState).
 
 Done when csb can start, play, quit, continue and finish on Windows. In your report, tell csb what to listen for, above all whether the voices, the music and the sounds leave room for each other.
 ```
@@ -6526,9 +6586,9 @@ Done when csb can start, play, quit, continue and finish on Windows. In your rep
 ```text
 Do step 77 of the SHVLCHCK game engine: move what other games can use into the engine, and release the visual novel.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 46 settled", "Exporting a game" and "Rules for every step". The finished game is games/WellSpoken.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 46 settled", "What step 72 settled", "Exporting a game" and "Rules for every step". The finished game is games/WellSpoken.
 
-csb agreed that later games will use these, so they move now: scenes with stage directions, reading on by itself, skipping, looking back and going back to the last choice, large figures with feelings, blinking and mouths, and the reader that tries every way through a story. The story, the jars, the endings and the pictures stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Voices must also work without scenes, and scenes without voices. Try both on a tiny second example in the tests, such as two people who talk in a game seen from above.
+csb agreed that later games will use these, so they move now: scenes with stage directions, reading on by itself, skipping, looking back and going back to the last choice, large figures with feelings, blinking and mouths, and the reader that tries every way through a story. The story, the jars, the endings and the pictures stay in the game. In games/WellSpoken/src these are SceneFile, Stage, StoryRule, StoryProgress, StoryCheck, StoryExplorer, SceneReader, SaidPage, ReadLines, StoryBook and StageShow. "What step 72 settled" says why the scene format is not in Shvlchck.Conversations; look at that again with a whole story written. Put them where a game carries only what it uses, and keep dependencies one way. Voices must also work without scenes, and scenes without voices. Try both on a tiny second example in the tests, such as two people who talk in a game seen from above.
 
 Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there: a scene, and a person with two feelings. The one for a voice exists since step 71. Look at how Deep Sett, Turned Earth and Call a Spade could get murmuring voices, and write down what it would take, but do not change them.
 

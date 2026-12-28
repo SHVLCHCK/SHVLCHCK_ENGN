@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -64,12 +64,39 @@ public sealed record ConversationFile
         Dictionary<string, ConversationFile> conversations = fileNames.Distinct(StringComparer.Ordinal)
             .ToDictionary(fileName => fileName, fileName => data.Read(fileName, Format), StringComparer.Ordinal);
 
+        ThrowIfWrong(data, conversations, style, otherFacts);
+        return conversations;
+    }
+
+    /// <summary>
+    /// Checks conversations that the game made from files of its own, the way <see cref="LoadAll"/> does it. So a game can write more
+    /// for each line than a conversation knows, such as who comes in.
+    /// </summary>
+    /// <param name="data">The game's data.</param>
+    /// <param name="conversations">
+    /// The conversations, by the names of their files. For the place of a mistake, the file must have the same lists and names as the
+    /// conversation, such as <c>parts.hello.lines</c>. It can have others beside them.
+    /// </param>
+    /// <param name="style">How the box looks, which decides what fits into it.</param>
+    /// <param name="otherFacts">The facts that the code of the game sets, or null for none.</param>
+    /// <exception cref="ShvlchckException">Thrown when there is a mistake. The message lists all of them.</exception>
+    public static void ThrowIfWrong(
+        GameData data,
+        IReadOnlyDictionary<string, ConversationFile> conversations,
+        ConversationStyle style,
+        IEnumerable<string>? otherFacts = null)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(conversations);
+        ArgumentNullException.ThrowIfNull(style);
+
         // This font only measures, and does not need the graphics card.
         Font font = Font.Load(data, style.Font, graphics: null);
         IReadOnlyList<string> mistakes = new ConversationCheck(data, font, style).FindMistakes(conversations, otherFacts ?? []);
 
-        return mistakes.Count == 0
-            ? conversations
-            : throw new ShvlchckException(ConversationErrorCodes.WrongConversation, string.Join(Environment.NewLine, mistakes));
+        if (mistakes.Count > 0)
+        {
+            throw new ShvlchckException(ConversationErrorCodes.WrongConversation, string.Join(Environment.NewLine, mistakes));
+        }
     }
 }

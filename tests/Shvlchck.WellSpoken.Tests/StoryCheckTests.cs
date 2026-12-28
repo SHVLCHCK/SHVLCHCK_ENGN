@@ -1,0 +1,64 @@
+// 261227_code
+// 261227_documentation
+using Shvlchck.Core;
+
+namespace Shvlchck.WellSpoken.Tests;
+
+/// <summary>Tests that a mistake in a file stops the game at its start, and that the message says where it is.</summary>
+public sealed class StoryCheckTests
+{
+    private const string Scene = "story/first-jar.json";
+
+    [Theory]
+    [InlineData(Scene, "\"who\": \"smith\", \"says\": \"It jumped.\"", "\"who\": \"smiht\", \"says\": \"It jumped.\"", "There is no person 'smiht'")]
+    [InlineData(Scene, "\"feeling\": \"afraid\"", "\"feeling\": \"scared\"", "There is no feeling 'scared'")]
+    [InlineData(Scene, "\"feeling\": \"afraid\"", "\"voice\": \"nobody\"", "There is no voice 'nobody'")]
+    [InlineData(Scene, "\"changePlace\": \"shaft\"", "\"changePlace\": \"moon\"", "There is no place 'moon'")]
+    [InlineData(Scene, "\"playSound\": \"knock\"", "\"playSound\": \"bang\"", "There is no sound 'bang'")]
+    [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"leave\": \"smith\", \"wait\": 1 }", "exactly one of")]
+    [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"leave\": \"smith\", \"at\": \"left\" }", "needs 'enter'")]
+    [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"lookAt\": \"smith\" }", "need each other")]
+    [InlineData(Scene, "\"who\": \"heroine\", \"lookAt\": \"well digger\"", "\"who\": \"heroine\", \"lookAt\": \"heroine\"", "look at themselves")]
+    [InlineData(Scene, "\"ending\": \"first-scene\"", "\"next\": []", "always goes on")]
+    [InlineData(Scene, "\"ending\": \"first-scene\"", "\"next\": [{ \"scene\": \"story/first-jar.json\" }]", "cannot lead to itself")]
+    [InlineData(Scene, "\"ending\": \"first-scene\"", "\"title\": \"Mud\"", "either 'next' or 'ending'")]
+    [InlineData(Scene, "\"ending\": \"first-scene\"", "\"next\": [{ \"scene\": \"cast.json\" }, { \"scene\": \"stage.json\", \"needs\": [\"x\"] }]", "sets the fact 'x'")]
+    [InlineData(Scene, "It jumped, and then it talked.", "It jumped, and then it talked. It jumped, and then it talked. It jumped, and then it "
+        + "talked. It jumped, and then it talked. It jumped, and then it talked. It jumped, and then it talked.", "but only 3 fit into the box")]
+    [InlineData("cast.json", "\"echo\": \"jar\"", "\"echo\": \"cave\"", "There is no echo 'cave'")]
+    [InlineData("cast.json", "\"smith\": {", "\"tailor\": {", "There is no voice 'tailor'")]
+    [InlineData("places.json", "\"echo\": \"well\"", "\"echo\": \"cave\"", "There is no echo 'cave'")]
+    [InlineData("stage.json", "\"titlePlace\": \"well\"", "\"titlePlace\": \"moon\"", "There is no place 'moon'")]
+    public void AMistakeIsReportedWithItsPlace(string file, string oldText, string newText, string expected)
+    {
+        using TemporaryGameFolder folder = new();
+
+        if (newText == "\"title\": \"Mud\"")
+        {
+            // Without an ending the scene has neither of both.
+            folder.Replace(file, ",\n  " + oldText, "");
+        }
+        else
+        {
+            folder.Replace(file, oldText, newText);
+        }
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => TestFiles.Read(folder.Path));
+
+        Assert.Equal("WELLSPOKEN1", exception.Code);
+        Assert.Contains(expected, exception.Message);
+        Assert.Matches($"{file}: line \\d+", exception.Message);
+    }
+
+    [Fact]
+    public void TheEngineFindsDeadEndsInAScene()
+    {
+        using TemporaryGameFolder folder = new();
+        folder.Replace(Scene, "\"goTo\": \"good-wax\"", "\"goTo\": \"gone\"");
+
+        ShvlchckException exception = Assert.Throws<ShvlchckException>(() => TestFiles.Read(folder.Path));
+
+        Assert.Equal("SHV11001", exception.Code);
+        Assert.Contains("gone", exception.Message);
+    }
+}

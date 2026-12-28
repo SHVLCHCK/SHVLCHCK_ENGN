@@ -130,6 +130,7 @@ Pick the part you want to try. The middle column shows how to build it. The last
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/Jukebox/docs/manual.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/Spadework/docs/manual.md#change-a-level) |
 | Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/DeepSett/docs/manual.md#change-what-somebody-says) |
+| Tell a story with voices | [Talk to people](AI-Guide.md#talk-to-people) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/WellSpoken/docs/manual.md#write-a-scene) |
 | Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/CallASpade/docs/manual.md#movement) |
 | Let the player drag things to places | [Drag things to places](AI-Guide.md#drag-things-to-places) | [Call a Spade](../../games/CallASpade/docs/manual.md#controls) |
 | Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/Roadworks/docs/manual.md#laps) |
@@ -180,7 +181,7 @@ Four more libraries are for games such as Deep Sett, and none of them needs anot
 - **Walking,** `Shvlchck.TopDown`: somebody walks in every direction, slides along walls and helps itself around corners. Others find their way around walls to a goal.
 - **Areas,** `Shvlchck.Travel`: an exit leads to a place in another area, with a short fade. Exits that lead nowhere are found before the game starts.
 - **Saved games,** `Shvlchck.SavedGames`: slots that keep where the player was, and what the game wants to remember.
-- **Conversations,** `Shvlchck.Conversations`: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file.
+- **Conversations,** `Shvlchck.Conversations`: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file. The words can appear together with [a voice](#voices).
 
 Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
 

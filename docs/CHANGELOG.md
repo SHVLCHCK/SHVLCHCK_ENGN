@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.7.0.
+This covers versions 26.12.0.1 to 26.12.7.1.
 
 | Version | What it brought |
 |---|---|
+| 26.12.7.1 | "Well, Spoken" begins, a visual novel, not yet released: one scene of about two minutes with voices, two choices and plain shapes in place of the art. It can go on by itself, skip what was read, go back to the last choice and show everything said so far, and it saves at every line. In any game, the words of a conversation can now follow a voice, a conversation can continue in the middle, and facts can decide how it goes on |
 | 26.12.7.0 | Games can have voices that are made while they run, from the file of our voice editor: murmuring or real words, with feelings, the time of each word and a mouth that moves. Any sound can now have an echo, be stopped early and be made from samples, music gets quieter while a voice speaks, and there is a volume for voices. A new test program, Voices, lets the cast of the next game speak |
 | 26.12.6.6 | Call a Spade is finished and can be downloaded for Windows, with an icon. Any game can now let players drag things to places with the mouse, clicks, keys or a gamepad, and let things move, turn and grow softly toward a goal that may change on the way |
 | 26.12.6.5 | Call a Spade, not yet released, has its story, sounds and music: conversations before and after the games of the evening and a closing scene, short remarks from the opponents, a song that follows the game, pages with the rules and settings, and a way to give up a game |
