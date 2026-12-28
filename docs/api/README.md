@@ -22,19 +22,19 @@ The table links to the library's source until its reference page is ready. The p
 | [Shvlchck.Core](../../src/Shvlchck.Core/) | Provides shared types for game data, input and player files. |
 | [Shvlchck.Dragging](Shvlchck.Dragging.md) | Tracks picking up, carrying and dropping things. |
 | [Shvlchck.Effects](../../src/Shvlchck.Effects/) | Loads and plays timed special effects. |
-| [Shvlchck.Engine](../../src/Shvlchck.Engine/) | Runs a game and gives it access to its devices. |
+| [Shvlchck.Engine](Shvlchck.Engine.md) | Runs a game and gives it access to its devices. |
 | [Shvlchck.Figures](Shvlchck.Figures.md) | Draws and animates figures with expressions. |
 | [Shvlchck.Graphics](../../src/Shvlchck.Graphics/) | Draws sprites, text and 3D objects. |
 | [Shvlchck.Grids](Shvlchck.Grids.md) | Finds reach and sight on a grid and helps point at tiles. |
-| [Shvlchck.Menus](../../src/Shvlchck.Menus/) | Builds menus, settings pages and scrolling lists. |
+| [Shvlchck.Menus](Shvlchck.Menus.md) | Builds menus, settings pages and scrolling lists. |
 | [Shvlchck.Music](Shvlchck.Music.md) | Plays songs from Soundtrack Editor projects. |
 | [Shvlchck.Panels](../../src/Shvlchck.Panels/) | Provides controls such as buttons, sliders and text fields. |
 | [Shvlchck.Particles](../../src/Shvlchck.Particles/) | Creates and updates particles for visual effects. |
-| [Shvlchck.Physics](../../src/Shvlchck.Physics/) | Simulates moving bodies and collisions in 3D. |
+| [Shvlchck.Physics](Shvlchck.Physics.md) | Simulates moving bodies and collisions in 3D. |
 | [Shvlchck.Platform](../../src/Shvlchck.Platform/) | Provides windows, device input and sound output. |
 | [Shvlchck.Roads](Shvlchck.Roads.md) | Builds roads and nearby ground from points. |
 | [Shvlchck.SavedGames](Shvlchck.SavedGames.md) | Saves and restores game state. |
-| [Shvlchck.Scenes](../../src/Shvlchck.Scenes/) | Reads and runs story scenes with choices. |
+| [Shvlchck.Scenes](Shvlchck.Scenes.md) | Reads and runs story scenes with choices. |
 | [Shvlchck.TileMaps](Shvlchck.TileMaps.md) | Builds 2D levels from tiles and checks movement against them. |
 | [Shvlchck.TopDown](Shvlchck.TopDown.md) | Moves characters and finds paths in games seen from above. |
 | [Shvlchck.Travel](Shvlchck.Travel.md) | Moves the player between areas. |

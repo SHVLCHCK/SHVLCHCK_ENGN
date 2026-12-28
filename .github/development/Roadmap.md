@@ -11,6 +11,13 @@
     - `docs/`
         - `manual.md` <-- the game manual
 
+- Record engine version in games
+
+
+
+
+
+
 
 | System | Built in | My advice |
 |---|---|---|
