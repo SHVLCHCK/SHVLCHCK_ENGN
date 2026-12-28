@@ -104,7 +104,7 @@ Read this master file first, then the relevant specialist before acting. Special
 | Planning or starting a new game that adds features to the engine: what must happen first, for every model | [SHVLCHCK-NewGame.agent.md](.github/agents/SHVLCHCK-NewGame.agent.md) |
 | AI-first support: what documentation, examples, error messages and self-checks must exist | [SHVLCHCK-AIFirst.agent.md](.github/agents/SHVLCHCK-AIFirst.agent.md) |
 | Exporting games: single-file builds, data packs, signing, Windows and Apple Silicon | [SHVLCHCK-Export.agent.md](.github/agents/SHVLCHCK-Export.agent.md) |
-| Documentation-only work next to the engine's steps, now done by ChatGPT. Work on the engine, its documents included, does not follow this one | [SHVLCHCK-Documentation.agent.md](.github/agents/SHVLCHCK-Documentation.agent.md) |
+| Documentation-only work next to the engine's steps, and the API reference in `docs/api/`, now done by ChatGPT. Work on the engine, its documents included, does not follow this one | [SHVLCHCK-Documentation.agent.md](.github/agents/SHVLCHCK-Documentation.agent.md) |
 | Code reviews by another model such as ChatGPT, which reports and changes nothing. Work on the engine does not follow this one | [SHVLCHCK-CodeReview.agent.md](.github/agents/SHVLCHCK-CodeReview.agent.md) |
 | Write tests, diagnose failures, debug | [Dotnet-CSharp-TestsAndDebugging.agent.md](.github/agents/Dotnet-CSharp-TestsAndDebugging.agent.md) |
 | Whitespace, formatting and style-only work | [Dotnet-CSharp-CodeFormatting.agent.md](.github/agents/Dotnet-CSharp-CodeFormatting.agent.md) |

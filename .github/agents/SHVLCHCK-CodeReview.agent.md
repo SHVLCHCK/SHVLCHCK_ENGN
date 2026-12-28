@@ -6,7 +6,7 @@ description: Rules for an outside assistant such as ChatGPT that reviews code an
   SHVLCHCK Code Review Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261227
+  Last updated: 261228
 -->
 
 # SHVLCHCK Code Review Agent
@@ -45,6 +45,10 @@ Most important first:
 5. Important behavior of the engine that no test covers.
 
 Leave out style, formatting, taste in names, game balance and ideas for new features.
+
+### Comments that no longer match
+
+In the review before a release, also look for `///` comments that no longer match the code. Cover what changed in `src/` since the last release, which is what `main` holds. Report each one as a finding.
 
 ## Check each finding
 

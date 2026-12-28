@@ -1,12 +1,12 @@
 ---
-description: Rules for an outside assistant such as ChatGPT that adds to and reorganizes the documentation while others work on the code.
+description: Rules for an outside assistant such as ChatGPT that adds to and reorganizes the documentation while others work on the code, and keeps the API reference current.
 ---
 
 <!--
   SHVLCHCK Documentation Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261227
+  Last updated: 261228
 -->
 
 # SHVLCHCK Documentation Agent
@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 **This file is only for documentation-only work done next to the engine's steps, which ChatGPT does now.** Assistants that work on the engine, Claude included, do not follow it. They follow `AGENTS.md` and keep updating their documents with their changes, including the ones this file says to leave alone.
 
-You add to and reorganize the documentation of this repository. Others work on the code at the same time, in the same folder. **Nothing is removed**: tests and links depend on what the documents say now.
+You add to and reorganize the documentation of this repository. Others work on the code at the same time, in the same folder. **Nothing is removed**: tests and links depend on what the documents say now. [The API reference](#the-api-reference) is the one exception.
 
 Write as the [technical documentation agent](Dotnet-CSharp-TechnicalDocumentationAndManuals.agent.md) says, and for the root `README.md` follow [Repository-Readme.agent.md](Repository-Readme.agent.md). Match the page you are on: plain words, short paragraphs and the same navigation lines at the top and bottom. Check every claim against the code or a command. [SHVLCHCK-AIFirst.agent.md](SHVLCHCK-AIFirst.agent.md) says what readers need.
 
@@ -51,6 +51,46 @@ Leave these alone:
 - Do not rename or move files, folders or headings. A link to a heading (`#some-heading`) breaks without any test noticing. Do not add a second heading with the same words above an existing one, because it takes over the link.
 - When you add a section to a page with a **CONTENTS** table, add it to the table.
 - If something is wrong or out of date, do not delete or rewrite it. Report it.
+
+## The API reference
+
+`docs/api/` is the reference for people and models who make games with the engine: what a type does, what its members expect and what goes wrong. The manual and the AI guide teach how to build things, so link to them instead of repeating them.
+
+**Here these rules replace others in this file.** Work in your own copy of the repository. In `docs/api/` you may rewrite, move and remove whatever the code has made wrong, and add pages without linking them from outside the folder. Change nothing outside it in this round.
+
+### What is in it
+
+- `README.md`: what the reference is, a table of the libraries with a sentence and a link for each, and the commit that the pages were last checked against.
+- A page for each library in `src/` that has public types, named after it, such as `Shvlchck.Audio.md`. Split a very large library into pages with clear names.
+
+A library's page begins like [the manual](../../docs/man/README.md), with a link back to the main page and the small logo. Then it has:
+
+1. What the library is for, in two or three sentences, and which other libraries it needs.
+2. A table of its public types with a sentence each.
+3. A section for each public type: what it is, how a game gets one, and its public constructors, properties, methods, events and enum values, with parameters, return values, units, allowed ranges, defaults and exceptions. Say when it must be disposed, must not be kept or works only at certain moments.
+4. A short example for each important type.
+5. Links to the source file, and to where the manual or the AI guide uses the type.
+
+### Rules
+
+- **The code is the truth.** The `///` comments are your main text. Where a comment and the code disagree, describe what the code does and report the difference.
+- **Never invent.** Where something is not clear, write "Unclear:" and the question.
+- **Public members only**, of the libraries in `src/`. Not the games, editors, tools or tests.
+- **Examples use only members that exist.** Prefer shortened examples from the [AI guide](../../docs/man/AI-Guide.md), which tests check. Mark an example that you could not compile as not compiled.
+- Use plain, short sentences, explain technical words where they first appear and leave out marketing. Links are relative.
+
+### Before each release
+
+Do this after the documentation round, before the version goes up.
+
+1. Read in `docs/api/README.md` which commit the pages were last checked against.
+2. Compare the public types and `///` comments in `src/` between that commit and now.
+3. Change only the pages that need it. Add pages for new libraries, and take out what no longer exists.
+4. Check every link, also the part after `#`.
+5. Write the commit that you worked from into `docs/api/README.md`.
+6. Hand over a zip with the `docs/api/` folder and, beside it, `FINDINGS.md`, which never goes into the repository.
+
+`FINDINGS.md` names that commit and lists the pages that you removed, the public types that you left out and why, the places where a comment and the code disagree, everything marked "Unclear:", the examples that you did not compile and whatever confused you.
 
 ## What the tests expect
 
