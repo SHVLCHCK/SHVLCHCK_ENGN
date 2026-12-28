@@ -1,9 +1,10 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Shvlchck.Core.Data;
 
 namespace Shvlchck.Core;
 
@@ -27,7 +28,7 @@ public static partial class JsonPlaceFinder
     /// <returns>The place of the character.</returns>
     public static FilePlace FindCharacter(ReadOnlySpan<byte> file, string listPath, int item, int character)
     {
-        ReadOnlySpan<byte> json = SkipByteOrderMark(file);
+        ReadOnlySpan<byte> json = DataFileChecker.SkipByteOrderMark(file);
         Utf8JsonReader reader = MoveToValue(json, listPath);
 
         for (int index = 0; index <= item; index++)
@@ -47,7 +48,7 @@ public static partial class JsonPlaceFinder
     /// <returns>The place of the name's first character.</returns>
     public static FilePlace FindName(ReadOnlySpan<byte> file, string groupPath, string name)
     {
-        ReadOnlySpan<byte> json = SkipByteOrderMark(file);
+        ReadOnlySpan<byte> json = DataFileChecker.SkipByteOrderMark(file);
         Utf8JsonReader reader = MoveToValue(json, groupPath);
         MoveToName(ref reader, name);
         FilePlace openingQuote = GetPlace(json, (int)reader.TokenStartIndex);
@@ -63,7 +64,7 @@ public static partial class JsonPlaceFinder
     /// <returns>The place of its first character.</returns>
     public static FilePlace FindValue(ReadOnlySpan<byte> file, string path)
     {
-        ReadOnlySpan<byte> json = SkipByteOrderMark(file);
+        ReadOnlySpan<byte> json = DataFileChecker.SkipByteOrderMark(file);
         return GetPlace(json, (int)MoveToValue(json, path).TokenStartIndex);
     }
 
@@ -150,11 +151,5 @@ public static partial class JsonPlaceFinder
         ReadOnlySpan<byte> before = json[..offset];
         int lineStart = before.LastIndexOf((byte)'\n') + 1;
         return new FilePlace(before.Count((byte)'\n') + 1, Encoding.UTF8.GetCharCount(before[lineStart..]) + 1);
-    }
-
-    /// <summary>Some editors put these three invisible bytes at the beginning of a file.</summary>
-    private static ReadOnlySpan<byte> SkipByteOrderMark(ReadOnlySpan<byte> file)
-    {
-        return file.StartsWith(Encoding.UTF8.Preamble) ? file[Encoding.UTF8.Preamble.Length..] : file;
     }
 }

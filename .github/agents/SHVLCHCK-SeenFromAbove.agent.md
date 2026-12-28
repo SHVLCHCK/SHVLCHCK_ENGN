@@ -34,7 +34,9 @@ Each of these has tests.
 - **Walking and finding a way make no garbage** after they were created.
 - **Every saved game that a released version wrote still loads.** The file of the first version in `GameMemoryTests` must never change. A change to the format needs a new version, and a way to read the old one.
 - **A damaged file or a full disk never stops a game.** The slot says that it is unreadable, and the file is kept.
-- **A conversation that passes the check can always be finished.** A new kind of way or condition needs its part in `ConversationWaysCheck`.
+- **A conversation that passes the check can always be finished.** A new kind of way or condition needs its part in `ConversationWaysCheck`. Between `ways` the player cannot choose, so all of them have to lead to an end.
+- **A conversation knows no voices.** The game hands `ConversationBox.Step` how many characters were spoken. Without that number, every game types its text as before.
+- **`ConversationPlace` can be in saved games.** The names of parts and the counting of lines from 0 must not change.
 - **The schema in `schemas/conversation.schema.json` comes from the C# records.** A test says how to save it again.
 - **Every mistake in a file has its file, line and column,** and all of them come at once.
 

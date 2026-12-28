@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Text;
 using System.Text.Json.Serialization;
 using Shvlchck.Core.Data;
@@ -45,6 +45,23 @@ public sealed partial class OtherProgramTests
         Assert.Contains(expected, error.Message);
     }
 
+    [Fact]
+    public void ProgramsThatAddValuesCanDoSo()
+    {
+        DataFormat<Drawing> growing = CreateGrowingFormat();
+
+        Assert.Equal(4, Read(Good.Replace("\"size\": 4", "\"size\": 4, \"weather\": { \"rain\": 1 }"), growing).Size);
+        Assert.Contains("\"weather\"", Assert.Throws<ShvlchckException>(() => Read(Good.Replace("title", "weather"))).Message);
+    }
+
+    [Fact]
+    public void AMisspelledNameIsStillFoundInAFileThatCanHaveMore()
+    {
+        ShvlchckException error = Assert.Throws<ShvlchckException>(() => Read(Good.Replace("\"size\"", "\"sise\""), CreateGrowingFormat()));
+
+        Assert.Contains("Did you mean \"size\"?", error.Message);
+    }
+
     [Theory]
     [InlineData("name", 4)]
     [InlineData("bricks[1].hits", 13)]
@@ -58,9 +75,17 @@ public sealed partial class OtherProgramTests
         Assert.Equal(expectedLine, ValueFinder.FindLine([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(LevelFile.Good)], path));
     }
 
-    private static Drawing Read(string json)
+    private static DataFormat<Drawing> CreateGrowingFormat()
     {
-        return Format.Read(Encoding.UTF8.GetBytes(json), "drawing.json", new DataFileIndex([]), "SHV3001");
+        return new("drawing", version: 3, "A drawing.", DrawingJson.Default.Drawing)
+        {
+            Origin = new DataFileOrigin("edition", "Save it again.", "Update the engine.") { IsOtherProgram = true, AllowsUnknownValues = true },
+        };
+    }
+
+    private static Drawing Read(string json, DataFormat<Drawing>? format = null)
+    {
+        return (format ?? Format).Read(Encoding.UTF8.GetBytes(json), "drawing.json", new DataFileIndex([]), "SHV3001");
     }
 
     internal sealed record Drawing(

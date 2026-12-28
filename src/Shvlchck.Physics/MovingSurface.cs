@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 
@@ -48,7 +48,7 @@ public sealed class MovingSurface
     public Vector3 NextPosition
     {
         get => target.ToVector3();
-        set => target = NumberCheck.ToExact(value, nameof(NextPosition));
+        set => target = ExactInput.ToExact(value, nameof(NextPosition));
     }
 
     /// <summary>Gets where the surface moves, and how far in one second. It is 0 while the surface waits for a ball.</summary>
@@ -74,7 +74,7 @@ public sealed class MovingSurface
     /// <param name="position">Where the middle of its shape is.</param>
     public void PlaceAt(Vector3 position)
     {
-        target = NumberCheck.ToExact(position, nameof(position));
+        target = ExactInput.ToExact(position, nameof(position));
         ExactPosition = target;
         ExactVelocity = PreciseVector.Zero;
         plannedVelocity = PreciseVector.Zero;

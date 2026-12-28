@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Core.Data;
 
 /// <summary>Which program makes the files of one kind, and how they say what version they have.</summary>
@@ -19,4 +19,10 @@ internal sealed record DataFileOrigin(string VersionProperty, string AdviceForOl
     /// null for a value that may be left out, and can leave out values for which the C# type has a default.
     /// </summary>
     public bool IsOtherProgram { get; init; }
+
+    /// <summary>
+    /// Whether a value that the engine does not know is no mistake, because the other program may add more without a new version. A name
+    /// that looks like a needed value that is missing is still one.
+    /// </summary>
+    public bool AllowsUnknownValues { get; init; }
 }

@@ -1,7 +1,8 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Cli.Export;
 using Shvlchck.Core;
+using Shvlchck.Core.Data;
 
 namespace Shvlchck.Cli.Data;
 
@@ -22,6 +23,7 @@ internal sealed class CheckCommand(TextWriter output, TextWriter errors)
             }
 
             output.WriteLine($"No problems found in {dataFolder}. Files checked: {report.FileCount}");
+            WriteWarnings(report);
             return ExitCode.Success;
         }
         catch (Exception exception) when (exception
@@ -29,6 +31,14 @@ internal sealed class CheckCommand(TextWriter output, TextWriter errors)
         {
             errors.WriteLine($"Check failed. {exception.Message}");
             return ExitCode.Failed;
+        }
+    }
+
+    private void WriteWarnings(DataFolderReport report)
+    {
+        foreach (DataProblem warning in report.Warnings)
+        {
+            output.WriteLine($"Warning: {warning}");
         }
     }
 }

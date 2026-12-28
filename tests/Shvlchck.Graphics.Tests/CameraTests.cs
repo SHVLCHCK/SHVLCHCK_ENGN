@@ -96,6 +96,40 @@ public sealed class CameraTests
         Assert.Equal(z, found.Z);
     }
 
+    [Theory]
+    [InlineData(CameraView.Flat, 0f)]
+    [InlineData(CameraView.Flat, 1.25f)]
+    [InlineData(CameraView.Perspective, 0f)]
+    [InlineData(CameraView.Perspective, 1.25f)]
+    public void AScreenPositionLeadsBackToTheSamePointOfTheGround(CameraView view, float height)
+    {
+        Camera camera = CreateTiltedCamera(view);
+        Vector3 point = new(1.5f, height, -2.5f);
+
+        Vector2 screenPosition = camera.WorldToScreen(point, Screen)!.Value;
+        Vector3 found = camera.ScreenToGround(screenPosition, Screen, height)!.Value;
+
+        Assert.InRange(Vector3.Distance(point, found), 0f, 0.001f);
+        Assert.Equal(height, found.Y);
+    }
+
+    [Fact]
+    public void ThereIsNoGroundAboveTheHorizon()
+    {
+        Camera level = new() { View = CameraView.Perspective };
+        Vector2 above = new(Screen.Width / 2f, 0f);
+        Vector2 below = new(Screen.Width / 2f, Screen.Height);
+
+        Assert.Null(level.ScreenToGround(above, Screen, height: -1f));
+        Assert.NotNull(level.ScreenToGround(below, Screen, height: -1f));
+    }
+
+    [Fact]
+    public void AFlatCameraThatLooksStraightAheadSeesNoGround()
+    {
+        Assert.Null(new Camera().ScreenToGround(new Vector2(100f, 100f), Screen));
+    }
+
     [Fact]
     public void PointsBehindAPerspectiveCameraAreNotOnTheScreen()
     {
@@ -122,6 +156,7 @@ public sealed class CameraTests
 
         Assert.Throws<ArgumentException>(() => camera.WorldToScreen(Vector3.Zero, new ScreenSize(0, 100)));
         Assert.Throws<ArgumentException>(() => camera.ScreenToWorld(Vector2.Zero, default));
+        Assert.Throws<ArgumentException>(() => camera.ScreenToGround(Vector2.Zero, default));
     }
 
     [Theory]

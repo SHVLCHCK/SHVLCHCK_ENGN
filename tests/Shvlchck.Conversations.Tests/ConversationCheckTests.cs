@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -69,11 +69,54 @@ public sealed class ConversationCheckTests : IDisposable
     [Theory]
     [InlineData("\"sets\": [\"chose-the-first\"],", "\"sets\": [\"chose-the-first\"], \"choices\": [{ \"text\": \"Bye\", \"goTo\": \"end\" }],")]
     [InlineData("says\": \"You chose the first one.\" }],\n      \"goTo\": \"end\"", "says\": \"You chose the first one.\" }]")]
+    [InlineData("\"sets\": [\"chose-the-first\"],", "\"sets\": [\"chose-the-first\"], \"ways\": [{ \"goTo\": \"end\" }],")]
     public void APartHasEitherChoicesOrAWay(string right, string wrong)
     {
         Change(right, wrong);
 
-        Assert.Contains("needs either 'choices' or 'goTo', and not both", Assert.Single(FindMistakes()), StringComparison.Ordinal);
+        Assert.Contains("needs exactly one of 'choices', 'goTo' and 'ways'", Assert.Single(FindMistakes()), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("[]", "line 22, column", "has no way in 'ways'")]
+    [InlineData("[{ \"needs\": [\"met-somebody\"], \"goTo\": \"met\" }]", "line 22, column 16", "The last way must have no 'needs'")]
+    [InlineData("[{ \"goTo\": \"met\" }, { \"goTo\": \"end\" }]", "line 22, column 16", "This way has no 'needs' and no 'unless', so the ones below it")]
+    [InlineData("[{ \"needs\": [\"met-nobody\"], \"goTo\": \"met\" }, { \"goTo\": \"end\" }]", "line 22, column 28", "Nothing ever sets the fact 'met-nobody'")]
+    [InlineData("[{ \"needs\": [\"met-somebody\"], \"goTo\": \"mat\" }, { \"goTo\": \"end\" }]", "line 22, column 53", "This leads to the part 'mat'")]
+    [InlineData("[{ \"needs\": [\"met-somebody\"], \"goTo\": \"first\" }, { \"goTo\": \"end\" }]", "line 19, column", "might never end")]
+    public void AMistakeInTheWaysIsFoundWithItsPlace(string ways, string place, string expected)
+    {
+        ChangeWayOfFirstPart($"\"ways\": {ways}");
+
+        string mistake = Assert.Single(FindMistakes());
+
+        Assert.StartsWith($"{FileName}, {place}", mistake, StringComparison.Ordinal);
+        Assert.Contains(expected, mistake, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FactsCanDecideWhereAPartGoesOn()
+    {
+        ChangeWayOfFirstPart("\"ways\": [{ \"needs\": [\"met-somebody\"], \"goTo\": \"met\" }, { \"goTo\": \"end\" }]");
+
+        Assert.Empty(FindMistakes());
+    }
+
+    /// <summary>A game with files of its own gets the same check, with the places in its own files.</summary>
+    [Fact]
+    public void ConversationsThatAGameMadeItselfAreCheckedToo()
+    {
+        using GameData data = GameData.OpenFolder(folder.FullPath);
+        ConversationFile right = data.Read(FileName, ConversationFile.Format);
+        ConversationFile wrong = right with { Beginnings = [new ConversationWay { GoTo = "helo" }] };
+        Dictionary<string, ConversationFile> conversations = new() { [FileName] = right };
+        ConversationFile.ThrowIfWrong(data, conversations, TestConversations.Style, ["met-somebody"]);
+
+        conversations[FileName] = wrong;
+        ShvlchckException error = Assert.Throws<ShvlchckException>(
+            () => ConversationFile.ThrowIfWrong(data, conversations, TestConversations.Style, ["met-somebody"]));
+
+        Assert.Contains($"{FileName}, line 5, column 15", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -143,6 +186,11 @@ public sealed class ConversationCheckTests : IDisposable
     public void TheSavedSchemaIsCurrent()
     {
         SavedSchema.AssertAreCurrent((ConversationFile.Format.CreateSchema(), "schemas/conversation.schema.json"));
+    }
+
+    private void ChangeWayOfFirstPart(string way)
+    {
+        Change("You chose the first one.\" }],\n      \"goTo\": \"end\"", $"You chose the first one.\" }}],\n      {way}");
     }
 
     /// <summary>Replaces a text in the long conversation. It must be there exactly once. Lines end with \n, also in a CRLF checkout.</summary>

@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "title": "The bucket",
+  "beginnings": [
+    { "needs": ["has-bucket"], "goTo": "again" },
+    { "goTo": "hello" }
+  ],
+  "parts": {
+    "hello": {
+      "lines": [
+        {
+          "before": [{ "enter": "girl" }, { "enter": "smith" }, { "bucketTo": "smith" }, { "wait": 0.6 }],
+          "who": "smith",
+          "feeling": "glad",
+          "says": "It is a good bucket. I made it twice."
+        },
+        { "before": [{ "who": "smith", "feels": "sad" }], "who": "girl", "says": "Why twice?" }
+      ],
+      "choices": [
+        { "text": "Take it", "goTo": "take" },
+        { "text": "Leave it", "goTo": "end" }
+      ]
+    },
+    "take": {
+      "sets": ["has-bucket"],
+      "lines": [{ "before": [{ "bucketTo": "girl" }], "who": "girl", "feeling": "glad", "says": "I will find out." }],
+      "goTo": "end"
+    },
+    "again": {
+      "lines": [
+        {
+          "before": [{ "enter": "girl" }, { "bucketTo": "girl" }, { "enter": "smith" }],
+          "who": "smith",
+          "feeling": "sad",
+          "says": "Has it already lost its bottom?"
+        }
+      ],
+      "goTo": "end"
+    }
+  },
+  "ending": "over"
+}

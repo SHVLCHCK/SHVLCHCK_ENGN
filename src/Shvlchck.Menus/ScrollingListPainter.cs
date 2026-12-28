@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -14,7 +14,7 @@ namespace Shvlchck.Menus;
 public sealed class ScrollingListPainter : IDisposable
 {
     private readonly ScrollingListStyle style;
-    private readonly Font font;
+    private readonly PlainTexts texts;
     private readonly PlainBoxes boxes;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
@@ -27,7 +27,7 @@ public sealed class ScrollingListPainter : IDisposable
         ArgumentNullException.ThrowIfNull(font);
         ArgumentNullException.ThrowIfNull(graphics);
         this.style = style;
-        this.font = font;
+        texts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
     }
 
@@ -83,19 +83,20 @@ public sealed class ScrollingListPainter : IDisposable
     {
         float height = style.RowHeight * scale;
         float margin = style.RowMargin * scale;
+        float lineHeight = style.Text.LineHeight * scale;
 
         if (isSelected)
         {
             Fill(frame, corner.X, corner.Y, width, height, style.SelectedRowColor);
         }
 
-        float textTop = corner.Y + ((height - (style.Text.LineHeight * scale)) / 2f);
+        float textTop = corner.Y + ((height - lineHeight) / 2f);
         Color color = isSelected ? style.SelectedColor : style.Text.Color;
-        Write(frame, name, color, new Vector2(corner.X + margin, textTop), TextAlignment.Left, scale);
+        texts.DrawPixels(frame, name, lineHeight, color, new Vector2(corner.X + margin, textTop), TextAlignment.Left);
 
         if (value is not null)
         {
-            Write(frame, value, color, new Vector2(corner.X + width - margin, textTop), TextAlignment.Right, scale);
+            texts.DrawPixels(frame, value, lineHeight, color, new Vector2(corner.X + width - margin, textTop), TextAlignment.Right);
         }
     }
 
@@ -109,17 +110,6 @@ public sealed class ScrollingListPainter : IDisposable
         Fill(frame, left, top, width, height, style.BarColor);
         float unit = height / list.Count;
         Fill(frame, left, top + (list.FirstVisible * unit), width, list.ShownCount * unit, style.BarThumbColor);
-    }
-
-    private void Write(Frame frame, string content, Color color, Vector2 top, TextAlignment alignment, float scale)
-    {
-        frame.DrawOnScreen(new Text(font, content)
-        {
-            Position = new Vector3(top, 0f),
-            LineHeight = style.Text.LineHeight * scale,
-            Color = color,
-            Alignment = alignment,
-        });
     }
 
     private void Fill(Frame frame, float left, float top, float width, float height, Color color)

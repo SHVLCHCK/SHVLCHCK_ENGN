@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 
@@ -36,6 +36,35 @@ public sealed class InputStateTests
 
         Advance(jump: 1f);
         Assert.True(input.WasPressed("jump"));
+    }
+
+    [Fact]
+    public void LettingGoIsTrueInOneStep()
+    {
+        Assert.False(input.WasReleased("jump"));
+
+        Advance(jump: 1f);
+        Assert.False(input.WasReleased("jump"));
+
+        Advance(jump: 0f);
+        Assert.True(input.WasReleased("jump"));
+
+        Advance(jump: 0f);
+        Assert.False(input.WasReleased("jump"));
+    }
+
+    [Fact]
+    public void AStickThatComesBackBelowHalfwayWasLetGo()
+    {
+        Advance(jump: 1f);
+        Advance(jump: 0.5f);
+        Assert.False(input.WasReleased("jump"));
+
+        Advance(jump: 0.49f);
+        Assert.True(input.WasReleased("jump"));
+
+        Advance(jump: 0f);
+        Assert.False(input.WasReleased("jump"));
     }
 
     [Fact]

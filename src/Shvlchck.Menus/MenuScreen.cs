@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -17,6 +17,9 @@ public enum MenuSetting
 
     /// <summary>Whether the game covers the whole screen.</summary>
     FullScreen,
+
+    /// <summary>The volume of the voices, with a bar. Only a game with voices needs it.</summary>
+    VoicesVolume,
 }
 
 /// <summary>A line of a menu, for data files. It has either an action or a setting.</summary>

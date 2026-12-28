@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using static Shvlchck.Conversations.Tests.TestConversations;
 
 namespace Shvlchck.Conversations.Tests;
@@ -86,5 +86,84 @@ public sealed class ConversationTests
 
         talk.GoOn();
         Assert.Equal(["Only after meeting", "Always"], talk.Choices.Select(choice => choice.Text));
+    }
+
+    [Theory]
+    [InlineData("Nothing known.")]
+    [InlineData("It knows.", "a")]
+    public void TheFactsCanDecideWhereItGoesOn(string expected, params string[] facts)
+    {
+        ConversationPart start = new()
+        {
+            Lines = [new ConversationLine { Says = "Hello." }],
+            Ways = [new ConversationWay { Needs = ["a"], GoTo = "knows" }, new ConversationWay { GoTo = "nothing" }],
+        };
+        Conversation talk = Begin(
+            Create("start", ("start", start), ("knows", Say("end", "It knows.")), ("nothing", Say("end", "Nothing known."))), [.. facts]);
+
+        talk.GoOn();
+
+        Assert.Equal(expected, talk.Line!.Says);
+    }
+
+    /// <summary>A saved game keeps the place and the facts, and goes on as if nobody had stopped.</summary>
+    [Fact]
+    public void ItGoesOnFromEveryPlace()
+    {
+        ConversationFile file = Create(
+            "hello",
+            ("hello", Say("question", "One.", "Two.") with { Sets = ["met"] }),
+            ("question", Ask("So?", Answer("Yes", "yes", needs: ["met"]), Answer("No", "end"))),
+            ("yes", Say("end", "Good.")));
+        HashSet<string> facts = [];
+        Conversation talk = Begin(file, facts);
+
+        while (!talk.IsOver)
+        {
+            HashSet<string> savedFacts = [.. facts];
+            Conversation continued = new(file, savedFacts.Contains, fact => savedFacts.Add(fact), talk.Place!.Value);
+            Assert.Equal((talk.Line, talk.Place), (continued.Line, continued.Place));
+            Assert.Equal(talk.Choices, continued.Choices);
+            GoOnOrChooseTheFirst(talk);
+        }
+
+        Assert.Null(talk.Place);
+    }
+
+    [Theory]
+    [InlineData("nowhere", 0)]
+    [InlineData("hello", 1)]
+    [InlineData("hello", -1)]
+    public void APlaceThatDoesNotExistIsRefused(string part, int line)
+    {
+        ConversationFile file = Create("hello", ("hello", Say("end", "One.")));
+
+        Assert.Throws<ArgumentException>(() => new Conversation(file, _ => false, _ => { }, new ConversationPlace(part, line)));
+    }
+
+    /// <summary>The same line of the same part is a new one when an answer led back to it.</summary>
+    [Fact]
+    public void ALineThatIsSaidAgainCountsAgainAndItsAnswerIsKnown()
+    {
+        Conversation talk = Begin(Create("question", ("question", Ask("So?", Answer("Again", "question"), Answer("Bye", "end")))));
+        Assert.Equal((1, null), (talk.LinesBegun, talk.Answer));
+
+        talk.Choose(0);
+        Assert.Equal((2, "Again"), (talk.LinesBegun, talk.Answer?.Text));
+
+        talk.Choose(1);
+        Assert.Equal((2, "Bye"), (talk.LinesBegun, talk.Answer?.Text));
+    }
+
+    private static void GoOnOrChooseTheFirst(Conversation talk)
+    {
+        if (talk.Choices.Count > 0)
+        {
+            talk.Choose(0);
+        }
+        else
+        {
+            talk.GoOn();
+        }
     }
 }

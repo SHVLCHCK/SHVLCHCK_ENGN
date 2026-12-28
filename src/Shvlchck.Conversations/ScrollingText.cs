@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Conversations;
 
 /// <summary>
@@ -19,6 +19,9 @@ public sealed class ScrollingText
     /// <summary>The next letter to appear: its line and its place there. All letters before it are visible or scrolled away.</summary>
     private int nextLine;
     private int nextLetter;
+
+    /// <summary>The characters of all letters that have appeared. A few letters, such as emojis, have two.</summary>
+    private int charactersShown;
 
     /// <summary>The line that will be at the top when the text has scrolled.</summary>
     private int wantedFirstLine;
@@ -76,7 +79,7 @@ public sealed class ScrollingText
             : string.Empty;
     }
 
-    /// <summary>Goes on by one step.</summary>
+    /// <summary>Goes on by one step, at the speed of the text.</summary>
     public void Step()
     {
         if (IsComplete || IsWaiting)
@@ -96,6 +99,35 @@ public sealed class ScrollingText
             else
             {
                 secondsUntilNext += ShowNextLetter();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Goes on by one step, as far as a voice is. When the space is full, the lines move up by themselves, because the voice goes on too.
+    /// </summary>
+    /// <param name="characters">
+    /// How many characters show, counted over all lines. Letters that have appeared stay, also when this is less than before.
+    /// </param>
+    public void StepTo(int characters)
+    {
+        secondsUntilNext = MathF.Max(0f, secondsUntilNext - stepSeconds);
+
+        while (charactersShown < characters && !IsComplete)
+        {
+            if (nextLine < FirstLine + visibleLines)
+            {
+                ShowNextLetter();
+            }
+            else if (secondsUntilNext <= 0f)
+            {
+                FirstLine++;
+                wantedFirstLine = Math.Max(wantedFirstLine, FirstLine);
+                secondsUntilNext = speed.SecondsPerScrolledLine;
+            }
+            else
+            {
+                return;
             }
         }
     }
@@ -129,7 +161,9 @@ public sealed class ScrollingText
         char letter = line[nextLetter];
 
         // Some characters, such as emojis, are made of two that must never be apart.
-        nextLetter += char.IsHighSurrogate(letter) && nextLetter + 1 < line.Length ? 2 : 1;
+        int characters = char.IsHighSurrogate(letter) && nextLetter + 1 < line.Length ? 2 : 1;
+        nextLetter += characters;
+        charactersShown += characters;
         LettersShown++;
         bool isEndOfWord = nextLetter == line.Length || line[nextLetter] == ' ';
         SkipEmptyLines();

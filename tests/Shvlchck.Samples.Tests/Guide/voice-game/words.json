@@ -1,0 +1,9 @@
+{
+  "$schema": "../../../../../schemas/pronunciations.schema.json",
+  "formatVersion": 1,
+  "pronunciations": {
+    "badger": "B AE1 D ZH ER0",
+    "claws": "K L AA1 Z",
+    "mine": "M AA1 IY N"
+  }
+}

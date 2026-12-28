@@ -1,0 +1,24 @@
+{
+  "$schema": "../schemas/music.schema.json",
+  "formatVersion": 1,
+  "song": "songs/call-a-spade.song",
+  "volume": 0.8,
+  "fadeSeconds": 2,
+  "slyGuest": "The badger",
+  "states": {
+    "menus": "menus",
+    "villagers": "villagers",
+    "lastCards": "last cards",
+    "badger": "badger",
+    "badgerLastCards": "badger last cards"
+  },
+  "stingers": {
+    "treasure": "itemGet",
+    "caveIn": "failure",
+    "otherTreasure": "discovery",
+    "won": "victory",
+    "lost": "gameOver",
+    "knock": "bossAppears",
+    "lastCard": "lowTime"
+  }
+}

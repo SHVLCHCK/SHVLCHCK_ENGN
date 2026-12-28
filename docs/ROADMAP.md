@@ -81,91 +81,70 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 61 | The [story, menus, saving](../games/TurnedEarth/docs/manual.md#the-story-the-menus-and-saving) and sounds of the strategy game |
 | 62 | [Music](../games/TurnedEarth/docs/manual.md#the-music) for the strategy game that follows the battle |
 | 63 | [Turned Earth](../games/TurnedEarth/docs/manual.md) as a download, and [parts for games with turns](man/README.md#games-with-turns) that any game can use: ways and sight on a grid, a view over a map, a computer opponent, and a tool that measures games |
+| 64 | The rules of the card game and [cards that can be dragged](../games/CallASpade/docs/manual.md) over a 3D table, on which one person plays both sides |
+| 65 | [A computer opponent that guesses what is hidden](man/AI-Guide.md#guess-what-is-hidden) for any game with turns, and [three levels](../games/CallASpade/docs/manual.md#the-computer) of it in the card game |
+| 66 | [An evening of five games](../games/CallASpade/docs/manual.md#the-evening) in the card game, with opponents who play in their own ways, and progress that saves itself |
+| 67 | [Cards that move](../games/CallASpade/docs/manual.md#movement) like things on a table, [smaller copies of pictures](man/AI-Guide.md#draw) for what is far away, and [a value that follows a goal](man/AI-Guide.md#a-value-that-follows-a-goal), for any game |
+| 68 | The [look of the card game](../games/CallASpade/docs/manual.md#the-evening): pixel art cards, a room on a winter evening, and five opponents whose faces react to what happens on the table |
+| 69 | The [story](../games/CallASpade/docs/manual.md#the-story), menus, [sounds and music](../games/CallASpade/docs/manual.md#sounds-and-music) of the card game |
+| 70 | [Call a Spade](../games/CallASpade/docs/manual.md) as a download, and two parts that any game can use: [drag and drop](man/AI-Guide.md#drag-things-to-places), and [things that follow a goal softly](man/AI-Guide.md#a-value-that-follows-a-goal) with their place, turn and size |
+| 71 | [Voices](man/AI-Guide.md#speak-with-a-voice) that are made while a game runs, for any game, and [a small program](../games/Voices/docs/manual.md) in which the cast of the next game speaks. Echoes, sounds that can be stopped early, and music that gets quieter for a voice |
+| 72 | The [first scene of "Well, Spoken"](../games/WellSpoken/docs/manual.md) with plain figures. Words appear with the voice, and a player can go back, skip, look at everything said and continue at every line |
+| 73 | The [whole story of "Well, Spoken"](../games/WellSpoken/docs/manual.md#the-story), still with plain figures: five chapters, three endings, and a jar that the next story begins with |
+| 74 | The [people of "Well, Spoken"](../games/WellSpoken/docs/manual.md#look-at-the-people-and-places) as large pixel art. They breathe, look at each other, show feelings and move their mouths with the voices |
+| 75 | The [places and jars of "Well, Spoken"](../games/WellSpoken/docs/manual.md#change-a-place), with light, weather and things that change with the story. Jars are opened by hand |
+| 76 | The [menus, sounds and music of "Well, Spoken"](../games/WellSpoken/docs/manual.md#settings), with three saved stories, chapters and its own song |
+| 77 | ["Well, Spoken"](../games/WellSpoken/docs/manual.md) as a download, and two parts that any game can use: [scenes](man/AI-Guide.md#a-scene) and [large people with feelings](man/AI-Guide.md#a-person-with-two-feelings) |
 
 All of it was made and tried on Windows.
 
-The order of the next games is settled: Call a Spade, "Well, Spoken", and then Demo Scenes.
+SFXEDTR comes next, and after it a game named FixinRunPong.
 
-## Next: a card game
+## Next: SFXEDTR
 
-Call a Spade is a short duel with rules of our own and one small deck that both sides share, with pixel art cards on a 3D table. The heroine plays against four villagers and at last against the badger.
+SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. Later you can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-| Step | What it will give |
-|---|---|
-| 64 | The rules, and cards that can be dragged |
-| 65 | A computer opponent that guesses hidden cards |
-| 66 | Five opponents with cards of their own |
-| 67 | Cards that lift, tilt and turn over |
-| 68 | The table and the guests in pixel art |
-| 69 | The story, menus, sounds and music |
-| 70 | A download, and drag and drop for any game |
+It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 
-[The engine design](dev/Engine-Design.md#the-card-game) has the plan.
+| Round | Steps | What it will give |
+|---|---|---|
+| 1 | 78 to 82b | The editor with its library, light brighter than white, lamps in 3D, fire, smoke, explosions and fireworks. And a menu with cartridges that starts the editor or makes a new game |
+| 2 | 83 to 87 | Building effects from parts, hits, magic, things that break and dissolve, changes of scene, and rewards |
+| 3 | 88 to 90 | Lakes, rivers and the sea, metal, glass, polished wood and lava |
+| 4 | 91 to 95 | Sky, wind, rain and snow, footprints, fog that parts, and water in 2D |
+| 5 | 96 and 97 | Sounds of weather, water, fire and steps, all made by ourselves, and rooms for them |
+| 6 | 98 and 99 | A timeline, scenes with several effects, and the finished editor |
 
-## Later: a visual novel
+[The engine design](dev/Engine-Design.md#sfxedtr) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
-"Well, Spoken" is a short story with large, moving people in pixel art. The heroine finds old clay jars in the village well, and each one speaks only once. The player chooses who hears it. The voices come from a voice editor of our own.
+An effect is something the engine can do, such as rain. A recipe is a file with values for it, such as a drizzle or hard rain. Four rules say how SFXEDTR grows together with the games:
 
-| Step | What it will give |
-|---|---|
-| 71 | Voices in the engine that are made while a game runs |
-| 72 | A stage for scenes, with choices, looking back and saving at every line |
-| 73 | The whole story, with three endings |
-| 74 | People who breathe, look at each other and show feelings |
-| 75 | The places, and jars that are opened by hand |
-| 76 | Menus, sounds and music |
-| 77 | A download, and parts for any game that tells a story |
-
-[The engine design](dev/Engine-Design.md#the-visual-novel) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
-
-## After the games: Demo Scenes
-
-Demo Scenes is one program with three rooms, for 2D, 3D and sound. It shows the effects of the engine and their recipes. An effect is something the engine can do, such as rain. A recipe is a set of values for it, such as a drizzle or hard rain.
-
-| Step | What it will give |
-|---|---|
-| 78 | The program with its three rooms, and every effect that the engine has by then |
-| 79 | Light brighter than white, and background blur |
-| 80 | A lake that mirrors its shore |
-| 81 | Rivers, and the sea with things that float |
-| 82 | Metal, glass and polished wood, and lamps in 3D |
-| 83 | Sun, clouds, fog and sunbeams |
-| 84 | Wind, and grass that bends in it |
-| 85 | Rain and snow in 3D |
-| 86 | Fire, smoke, explosions, light trails and fireworks |
-| 87 | Water, weather and lightning in 2D |
-| 88 | Things that shatter and dissolve, and effects for the whole picture |
-| 89 | Sounds of weather, water, fire and steps, all made by ourselves |
-| 90 | Rooms, walls and distance for sounds |
-| 91 | Mixed scenes, a tour, a command that copies recipes into a game, and a download |
-
-[The engine design](dev/Engine-Design.md#demo-scenes) has the plan.
-
-Four rules say how it grows together with the games:
-
-1. **A game needs a new effect,** such as rain. The effect is added to the engine, the game uses it from there, and Demo Scenes is updated to use it too.
-2. **A game needs a new recipe,** such as a drizzle. The recipe is added to the game, and Demo Scenes is updated to include it.
+1. **A game needs a new effect,** such as rain. The effect is added to the engine, the game uses it from there, and SFXEDTR is updated to use it too.
+2. **A game needs a new recipe,** such as a drizzle. The recipe is added to the game, and SFXEDTR is updated to include it.
 3. **A game needs an effect that exists.** It uses the one in the engine.
-4. **A game needs a recipe that exists.** It copies the recipe from Demo Scenes.
+4. **A game needs a recipe that exists.** It copies the recipe from SFXEDTR.
+
+## After that: FixinRunPong
+
+New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover. It can use many effects of SFXEDTR, such as fireworks when all blocks are broken. The three originals stay as they are. It starts when the whole editor is finished, and has no plan yet.
 
 ## Ideas we are still thinking about
 
 Nothing here is decided.
 
-- **FixinRunPong:** new versions of Breakout, Marble Run and Paddle Duel in one program. The three originals stay as they are.
 - **A sequel to Roadworks.** Two things could come with it:
-  - Cars that look realistic. They would be made up and not real brands, and use the materials and reflections from Demo Scenes.
+  - Cars that look realistic. They would be made up and not real brands, and use the materials and reflections from SFXEDTR.
   - Loading 3D models into the engine, which it cannot do today. Then the shape of a car can come from a model file. Later 3D games could use that too.
 
 ## To revisit
 
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
-- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine first needs what such a program uses, such as typed text, scrolling, general buttons, tabs and file dialogs.
+- **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. Step 78 gives the engine most of what such a program uses, such as typed text, scrolling, general buttons, tabs and file dialogs.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. It could be a reason for a sequel to Roadworks, perhaps with split screen. We would take the ideas, not the code.
 
 ## Not planned for now
 
-- An editor.
+- An editor for whole games. SFXEDTR edits effects only.
 - Linux, phones, consoles and browsers.
 - Networking.
 - C# mods for exported games.

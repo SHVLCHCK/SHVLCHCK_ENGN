@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -11,7 +11,7 @@ namespace Shvlchck.Menus;
 public sealed class MenuPainter : IDisposable
 {
     private readonly MenuStyle style;
-    private readonly Font font;
+    private readonly PlainTexts plainTexts;
     private readonly PlainBoxes boxes;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
@@ -24,7 +24,7 @@ public sealed class MenuPainter : IDisposable
         ArgumentNullException.ThrowIfNull(font);
         ArgumentNullException.ThrowIfNull(graphics);
         this.style = style;
-        this.font = font;
+        plainTexts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
     }
 
@@ -91,13 +91,7 @@ public sealed class MenuPainter : IDisposable
         ArgumentNullException.ThrowIfNull(textStyle);
         DesignFit fit = DesignFit.Create(style.DesignWidth, style.DesignHeight, frame.ScreenSize);
 
-        frame.DrawOnScreen(new Text(font, content)
-        {
-            Position = new Vector3(fit.ToScreen(new Vector2(x, top)), 0f),
-            LineHeight = textStyle.LineHeight * fit.Scale,
-            Color = textStyle.Color,
-            Alignment = alignment,
-        });
+        plainTexts.Draw(frame, fit, content, textStyle, textStyle.Color, new Vector2(x, top), alignment);
     }
 
     private void DrawItem<TAction>(Frame frame, Menu<TAction> menu, int index)
@@ -146,7 +140,12 @@ public sealed class MenuPainter : IDisposable
 
     private static int GetVolume(MenuSetting? setting, PlayerSettings settings)
     {
-        return setting == MenuSetting.MusicVolume ? settings.MusicVolume : settings.EffectsVolume;
+        return setting switch
+        {
+            MenuSetting.MusicVolume => settings.MusicVolume,
+            MenuSetting.VoicesVolume => settings.ShownVoicesVolume,
+            _ => settings.EffectsVolume,
+        };
     }
 
     private void DrawSlider(Frame frame, MenuBox slider, float fullPart)

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics;
@@ -12,13 +12,20 @@ namespace Shvlchck.Graphics;
 public sealed unsafe class Texture : IDisposable
 {
     internal Texture(
-        GraphicsDevice device, SdlGpuTexture* handle, int width, int height, TextureFilter filter, bool isSeeThrough)
+        GraphicsDevice device,
+        SdlGpuTexture* handle,
+        int width,
+        int height,
+        TextureFilter filter,
+        int smallerCopies,
+        bool isSeeThrough)
     {
         Device = device;
         Handle = handle;
         Width = width;
         Height = height;
         Filter = filter;
+        SmallerCopies = smallerCopies;
         IsSeeThrough = isSeeThrough;
     }
 
@@ -30,6 +37,9 @@ public sealed unsafe class Texture : IDisposable
 
     /// <summary>Gets how the texture looks when it is drawn larger, smaller or turned.</summary>
     public TextureFilter Filter { get; }
+
+    /// <summary>Gets how many smaller copies the texture has for things that are farther away. It is 0 unless the game asked for some.</summary>
+    public int SmallerCopies { get; }
 
     /// <summary>The graphics device that made the texture, which is the only one that can draw it.</summary>
     internal GraphicsDevice Device { get; }

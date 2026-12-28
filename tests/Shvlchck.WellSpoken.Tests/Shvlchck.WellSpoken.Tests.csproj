@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="../Shared/GarbageCheck.cs" Link="GarbageCheck.cs" />
+    <Compile Include="../Shared/PictureComparison.cs" Link="PictureComparison.cs" />
+    <Compile Include="../Shared/SavedSchema.cs" Link="SavedSchema.cs" />
+    <!-- The data of the real game, for tests that change a file and read it again. -->
+    <None Include="../../games/WellSpoken/src/data/**" LinkBase="GameData" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../../games/WellSpoken/art/WellSpoken.Art.csproj" />
+    <ProjectReference Include="../../games/WellSpoken/src/WellSpoken.csproj" />
+  </ItemGroup>
+
+</Project>

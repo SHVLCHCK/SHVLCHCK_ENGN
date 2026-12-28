@@ -24,8 +24,11 @@ This manual is for people who make games with SHVLCHCK. It starts with a first g
 | [Physics](#physics) |
 | [Cars and roads](#cars-and-roads) |
 | [Games with turns](#games-with-turns) |
+| [Drag and drop](#drag-and-drop) |
+| [Stories and large figures](#stories-and-large-figures) |
 | [Menus](#menus) |
 | [Sound](#sound) |
+| [Voices](#voices) |
 | [Text](#text) |
 | [Data](#data) |
 | [Exporting](#exporting) |
@@ -129,6 +132,10 @@ Pick the part you want to try. The middle column shows how to build it. The last
 | Let a player open a file | [Files dragged onto the window](AI-Guide.md#files-that-the-player-drags-onto-the-window) | [Jukebox](../../games/Jukebox/docs/manual.md#play-your-own-songs) |
 | Make a level out of text | [A level from text](AI-Guide.md#a-level-from-text) | [Spadework](../../games/Spadework/docs/manual.md#change-a-level) |
 | Remember a conversation | [Talk to people](AI-Guide.md#talk-to-people) and [save the game](AI-Guide.md#save-the-game) | [Deep Sett](../../games/DeepSett/docs/manual.md#change-what-somebody-says) |
+| Tell a story with voices | [Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) and [speak with a voice](AI-Guide.md#speak-with-a-voice) | [Well, Spoken](../../games/WellSpoken/docs/manual.md#write-a-scene) |
+| Show people who blink and have feelings | [A person with two feelings](AI-Guide.md#a-person-with-two-feelings) | [Well, Spoken](../../games/WellSpoken/docs/manual.md#look-at-the-people-and-places) |
+| Let something move softly | [A value that follows a goal](AI-Guide.md#a-value-that-follows-a-goal) | [Call a Spade](../../games/CallASpade/docs/manual.md#movement) |
+| Let the player drag things to places | [Drag things to places](AI-Guide.md#drag-things-to-places) | [Call a Spade](../../games/CallASpade/docs/manual.md#controls) |
 | Count laps | [Find a place on the road](AI-Guide.md#where-on-the-road-something-is) | [Roadworks](../../games/Roadworks/docs/manual.md#laps) |
 | Show where a villager can go | [Find everything within reach](AI-Guide.md#find-everything-within-reach) | [Turned Earth](../../games/TurnedEarth/docs/manual.md#your-first-move-in-the-orchard) |
 
@@ -153,6 +160,16 @@ Because `Update` runs at a fixed rate and `Draw` follows the screen, draw moving
 
 ## Drawing
 
+For a card that follows a hand, see [MovingCard.cs](../../games/CallASpade/src/Showing/MovingCard.cs). The parts for this kind of animation live in `Shvlchck.Graphics`. Give them the game's steps per second. `SecondsBehind` describes the delay behind a steadily moving goal. It does not set a time of arrival.
+
+| What moves | What to use |
+|---|---|
+| One number | [SmoothedValue](AI-Guide.md#a-value-that-follows-a-goal), or `BlendedValue` to call `StepTo` each update and `Get(frame.Blend)` when drawing |
+| A rotation | `SmoothedTurn` takes the shorter way to the new rotation |
+| Position, rotation and scale together | Give `SmoothedPose.StepTo` a `Pose` each update and draw at `GetBetween(frame.Blend)`. A positive `hop` adds an arc above the ground |
+
+Use `JumpTo` after a sudden change of place. When a texture looks restless in the distance, try the `smallerCopies` argument of `GraphicsDevice.CreateTexture`. Each copy halves the dimensions down to a minimum of one pixel. `Texture.SmallerCopies` tells you how many you got.
+
 Pictures are PNG files. Several parts can share one picture, and a white or gray part takes any color with `Tint`. The world is measured in units, with Y pointing **up** and 0,0 in the middle. The screen is measured in pixels, from the top left, with Y pointing down.
 
 One camera shows the world flat or in perspective. Sprites and 3D shapes can be in the same scene. A light from one direction makes 3D shapes throw shadows, and sprites can stand upright among them. A camera can follow something smoothly, such as the player. A game can turn on [smooth edges](AI-Guide.md#smooth-edges) for its 3D shapes, or [pixel art](AI-Guide.md#pixel-art), which stays crisp in a window of any size. A flat world can be dark, with [lamps and things that glow](AI-Guide.md#night-lamps-and-glow). Dust, sparks and smoke can fly, and [the view can shake](AI-Guide.md#particles-and-shaking) for a moment. The particles are in a library of their own, `Shvlchck.Particles`, so a game without them does not carry it.
@@ -172,12 +189,16 @@ The game decides how things fall and jump. Tile maps and animations are in libra
 
 ### Games seen from above
 
+For [a conversation](AI-Guide.md#talk-to-people), use `ways` to take the first open route automatically and `choices` to ask the player. `Answer` gives the choice that led here, if any. Watch `LinesBegun` to start a voice even when a line repeats. Pass `CharactersBegun` to `ConversationBox.Step` after the input while following speech. Stop the voice if the player finishes the line early.
+
+Save `Conversation.Place` with the game's facts to resume in the middle. It is null after the end. Check that the part and its line, counted from zero, still exist before passing the place to the constructor. Adding the part's facts again must be safe.
+
 Four more libraries are for games such as Deep Sett, and none of them needs another:
 
 - **Walking,** `Shvlchck.TopDown`: somebody walks in every direction, slides along walls and helps itself around corners. Others find their way around walls to a goal.
 - **Areas,** `Shvlchck.Travel`: an exit leads to a place in another area, with a short fade. Exits that lead nowhere are found before the game starts.
 - **Saved games,** `Shvlchck.SavedGames`: slots that keep where the player was, and what the game wants to remember.
-- **Conversations,** `Shvlchck.Conversations`: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file.
+- **Conversations,** `Shvlchck.Conversations`: people talk in a box at the lower edge, with choices, and remember what was said. Each conversation is a data file. The words can appear together with [a voice](#voices).
 
 Saved games and conversations fit other kinds of games too. [Games seen from above](AI-Guide.md#games-seen-from-above) builds a small village with all four.
 
@@ -223,18 +244,41 @@ Three more libraries are for games such as Roadworks, and none of them needs ano
 
 ### Games with turns
 
+For hidden cards, give `TurnPlanner.BeginWithGuesses` several possible hands consistent with what the computer knows. It plans its own moves in the first situation and compares the average results of replies across guesses. The guesses share one limit. If a card becomes known mid-turn, plan again. [A computer opponent](AI-Guide.md#a-computer-opponent) shows how to check what the computer can see.
+
 Two libraries are for games in which everybody stands on tiles or takes turns. Neither needs the other:
 
 - **Grids,** `Shvlchck.Grids`: every tile that somebody can reach when ground takes a different number of steps, what can be seen from a tile, a tile that the player chooses with the mouse, the keys or a gamepad, and a view that moves over a large map.
-- **A computer opponent,** `Shvlchck.TurnPlanning`: it plans whole turns and thinks about the answer of the other side. It works for any game with two sides that take turns, also without a grid.
+- **A computer opponent,** `Shvlchck.TurnPlanning`: it plans whole turns and thinks about the answer of the other side. When something is hidden, such as the cards in a hand, it can try its turn in several guesses. It works for any game with two sides that take turns, also without a grid.
 
 A tool, `tools/Shvlchck.Measuring`, lets the computer play a game many times and says how sure the result is, such as whether the first player has an advantage. No game carries it.
 
-[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples, and [Turned Earth](../../games/TurnedEarth/docs/manual.md) is a whole strategy game.
+[Games with turns on a grid](AI-Guide.md#games-with-turns-on-a-grid) shows all three with small examples. [Turned Earth](../../games/TurnedEarth/docs/manual.md) is a whole strategy game, and the computer in [Call a Spade](../../games/CallASpade/docs/manual.md) guesses hidden cards.
+
+### Drag and drop
+
+[Move things with a mouse, keys or a gamepad](Dragging.md) explains where to test a drop, how to show a refusal and when to change the game.
+
+`Shvlchck.Dragging` lets the player move things to places that accept them, such as cards on a table or things in the squares of an inventory. The player can drag with the mouse, click the thing and then its place, or use keys or a gamepad. The library knows nothing about your game: it asks what can be picked up, what is below the mouse and what a place accepts, and it says where something was dropped. Only games that name it in their project carry it.
+
+[Drag things to places](AI-Guide.md#drag-things-to-places) shows an inventory with five squares, and [Call a Spade](../../games/CallASpade/docs/manual.md) drags cards into holes on a 3D table.
+
+### Stories and large figures
+
+[Tell a story with choices](Scenes.md) follows one decision through a second visit. [Draw a large figure](Figures.md) shows how to prepare the parts and put a moving face on the speaker.
+
+Two libraries help a game that tells a story. Neither needs the other, neither needs voices, and only games that name them in their project carry them:
+
+- **Scenes,** `Shvlchck.Scenes`: a story in data files. Between the lines, people come in, leave, look at each other and feel something, and your game can add things of its own that happen. Players can go back to the last choice, skip what they read before, let the story go on by itself and look at everything said. A test can try every way through a story and finds whatever leads nowhere.
+- **Large figures,** `Shvlchck.Figures`: people in large pixel art made of parts, who breathe, blink, turn to whoever speaks, show feelings, walk in and out and move their mouths. Data files say how a feeling looks. The pictures can be drawn in any way.
+
+[Stories with scenes and large figures](AI-Guide.md#stories-with-scenes-and-large-figures) shows both in a small game seen from above, and [Well, Spoken](../../games/WellSpoken/docs/manual.md) is a whole visual novel.
 
 ## Menus
 
-The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, the volume of the sounds, or full screen. The menu changes and saves settings by itself.
+For a separate voice slider, use `MenuSetting.VoicesVolume` and apply `PlayerSettings.VoicesLoudness` to `SoundMixer.VoicesVolume`. [Well, Spoken](../../games/WellSpoken/src/data/settings.json) starts at 80. `SettingsKeeper` fills in a missing voice volume from the new player settings when loading an older save.
+
+The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, or full screen. The menu changes and saves settings by itself.
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
@@ -242,11 +286,23 @@ The same library has a list that scrolls, for things such as an inventory. [A li
 
 ## Sound
 
-Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. One piece can fade into the next. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. Effects and music each have a volume for the player's settings. On a computer without sound the game goes on in silence.
+Keep the `PlayingSound` returned by `PlayEffect` or `PlayVoice` if you want to stop one sound early. During a fade `IsPlaying` stays true. After the sound ends `SecondsPlayed` is null. [The sound example](AI-Guide.md#stop-a-sound-let-it-echo-or-make-it-in-code) makes an effect with `Sound.FromSamples` and shares a `SoundEcho` between the effect and a voice. Give the voice a `MusicDip` to lower the music while it speaks. The mixer allows eight echoes at once and eight simultaneous voices. A ninth voice replaces the oldest.
+
+Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`. An effect can have a volume, a place from left to right and a pitch, and one piece of music can repeat. When its file has loop points, which many music programs can write, an intro plays only once. One piece can fade into the next. A sound can also go on until the game stops it, and change while it plays, such as an engine that gets faster. An effect can also be stopped early, and any sound can echo, as in a cave. Effects, music and voices each have a volume for the player's settings. On a computer without sound the game goes on in silence.
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 
 A song that was made with the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) can play straight from its project file, without a WAV file, also when the player drags it onto the window. It sounds as in the editor, and the game can follow its bars, beats and layers. It can also change the song while it plays, such as for a fight or low health, and play short tunes over it. [Play a song of the Soundtrack Editor](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows how, and the [jukebox](../../games/Jukebox/docs/manual.md) is an example.
+
+### Voices
+
+[Give somebody a voice](Voices.md) takes you from the editor's file to a talking face and shows how to fix a name that sounds wrong.
+
+`Shvlchck.Voices` lets people in a game speak without a single recording. The voices come from our [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR), which saves them in a file, and the engine makes the sound while the game runs. A voice either murmurs, with a short sound for each letter, or says real words. It sounds like a talking computer of the 1980s, so show the text too.
+
+The game knows when each word begins and how open the mouth is, so text and faces can follow the voice. A data file says how feelings change a voice. Only games that name the library in their project carry it.
+
+[Speak with a voice](AI-Guide.md#speak-with-a-voice) has an example, and the test program [Voices](../../games/Voices/docs/manual.md) lets you listen to twelve voices and change them.
 
 ## Text
 
@@ -255,6 +311,8 @@ A font is a PNG with white characters and a JSON file that says where each chara
 Text can be drawn in the world or on the screen, wrapped, aligned and measured. A character that the font does not have is an error, so check with `font.CanDraw` before you show text that a player typed or that was translated. [Draw](AI-Guide.md#draw) has an example.
 
 ## Data
+
+If several libraries report a bad number, check the value where you calculate it. [NumberCheck.cs](../../src/Shared/NumberCheck.cs) contains the common checks for finite numbers, ranges, directions and rotations. Libraries such as [Graphics](../../src/Shvlchck.Graphics/Shvlchck.Graphics.csproj) and [Physics](../../src/Shvlchck.Physics/Shvlchck.Physics.csproj) compile the file into their own projects. Your game needs no reference to `Shared`.
 
 Everything a person may want to change goes in `data/`: sizes, speeds, timings, colors and words. The code reads it through a C# record, which also says what is allowed. The engine makes a JSON schema from the record, so editors can help while you type.
 

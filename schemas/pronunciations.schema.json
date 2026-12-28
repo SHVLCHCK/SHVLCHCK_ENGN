@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pronunciations",
+  "description": "How the voices of a game say words.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "pronunciations": {
+      "description": "The words with their sounds, such as \"zombie\": \"Z AA1 M B IY0\".",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^ *(?:(?:AA|AE|AH|EH|IH|IY|OW|UH|UW|ER|M|NG|N|L|R|W|Y|V|ZH|Z|DH|F|SH|S|TH|H|P|B|T|D|K|G)[0-9]?)(?: +(?:(?:AA|AE|AH|EH|IH|IY|OW|UH|UW|ER|M|NG|N|L|R|W|Y|V|ZH|Z|DH|F|SH|S|TH|H|P|B|T|D|K|G)[0-9]?))* *$",
+        "patternErrorMessage": "sounds with spaces between them, such as Z AA1 M B IY0. The vowels are AA AE AH EH IH IY OW UH UW ER, and the others are M N NG L R W Y V Z ZH DH F S SH TH H P B T D K G. 1 after a vowel is strong, 0 is weak"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "pronunciations"
+  ],
+  "additionalProperties": false
+}

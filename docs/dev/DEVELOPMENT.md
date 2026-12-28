@@ -198,9 +198,16 @@ The people, raiders and places of Turned Earth are drawn in the same way, from i
 dotnet run --project games/TurnedEarth/art -- games/TurnedEarth
 ```
 
+The guests, cards and room of Call a Spade and the people, places and jars of Well, Spoken are drawn by two more programs. They take the data folder of the game:
+
+```sh
+dotnet run --project games/CallASpade/art -- games/CallASpade/src/data
+dotnet run --project games/WellSpoken/art -- games/WellSpoken/src/data
+```
+
 The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
 
-All three programs use `tools/Shvlchck.PixelArt`, and most of the last two is there. After a change there, run all three and look at `git status`: a picture that changed is listed, and so are the files with the animations.
+All five programs use `tools/Shvlchck.PixelArt`. Most of those of Deep Sett and Turned Earth is there, and its folder `Portraits` has the painter for Call a Spade and Well, Spoken. After a change there, run all five and look at `git status`: a picture that changed is listed, and so are the files with the animations.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 
@@ -254,6 +261,18 @@ dotnet test --project tests/Shvlchck.Music.Tests
 ```
 
 When the editor's sound or file format changes on purpose, make those files again with a copy of its repository. `tools/Shvlchck.SongReferences/Program.cs` has the command.
+
+## Change how voices sound
+
+`src/Shvlchck.Voices` must give the same samples as the voice editor, so the same rule holds for it. [What step 71 settled](Engine-Design.md#what-step-71-settled) has the reasons, and [its rules](../../.github/agents/SHVLCHCK-Voices.agent.md) say what a change must keep. Its tests compare 160 lines with checksums that the editor's own code made:
+
+```sh
+dotnet test --project tests/Shvlchck.Voices.Tests
+```
+
+When the editor's sound or file format changes on purpose, make the checksums again with a copy of its repository. `tools/Shvlchck.VoiceReferences/Program.cs` has the command.
+
+The mixer is shared by all games. After a change to `src/Shvlchck.Audio`, compare what it gives for recorded runs of several games from before and after, sample for sample.
 
 ## Change the tile maps and animations
 
@@ -324,6 +343,30 @@ The battles of Turned Earth show whether a change alters how the opponent plays.
 ```sh
 dotnet run --project games/TurnedEarth/balance -- --battles 6 --output artifacts/balance-before
 ```
+
+## Change drag and drop and the soft movements
+
+Drag and drop (`src/Shvlchck.Dragging`) is a library that only games which name it in their project carry. The soft movements (`SmoothedValue`, `SmoothedTurn` and `SmoothedPose`) are in `src/Shvlchck.Graphics`. [Drag things to places](../man/AI-Guide.md#drag-things-to-places) and [A value that follows a goal](../man/AI-Guide.md#a-value-that-follows-a-goal) in the guide show how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Dragging.agent.md) say what a change must keep. Their own tests need no game:
+
+```sh
+dotnet test --project tests/Shvlchck.Dragging.Tests
+dotnet test --project tests/Shvlchck.Graphics.Tests
+```
+
+`SmoothedValue` also moves the camera of a 2D level (`LevelCamera`), which Spadework and Deep Sett use. After a change to it, compare the pictures of these games and their recorded runs in `artifacts/recorded-runs` from before and after, as for the physics. The cards of Call a Spade have no recorded run. Its tests play whole games with the mouse, and single cards with clicks and keys.
+
+## Change scenes and large figures
+
+Scenes (`src/Shvlchck.Scenes`) and large figures (`src/Shvlchck.Figures`) are libraries that only games which name them in their project carry. [Stories with scenes and large figures](../man/AI-Guide.md#stories-with-scenes-and-large-figures) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-Scenes.agent.md) say what a change must keep. These tests cover both, with a whole story and the small example:
+
+```sh
+dotnet test --project tests/Shvlchck.Scenes.Tests
+dotnet test --project tests/Shvlchck.Figures.Tests
+dotnet test --project tests/Shvlchck.WellSpoken.Tests
+dotnet test --project tests/Shvlchck.Samples.Tests
+```
+
+A change that should change nothing for players also needs a comparison of Well, Spoken from before and after: all ways through the story with `StoryWays`, and a whole story played step by step without a window, with the picture numbers, places and sounds of each step written into a file.
 
 ## Change a shader
 

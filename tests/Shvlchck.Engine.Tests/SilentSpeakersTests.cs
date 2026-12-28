@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Audio;
 using Shvlchck.Audio.Tests;
 using Shvlchck.Core;
@@ -7,7 +7,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Engine.Tests;
 
-/// <summary>Checks that music that is made while it plays also goes on when nothing can be heard.</summary>
+/// <summary>Checks that all sound also goes on, and ends at the same time, when nothing can be heard.</summary>
 public sealed class SilentSpeakersTests : IDisposable
 {
     private readonly TestGameData files = new();
@@ -36,6 +36,29 @@ public sealed class SilentSpeakersTests : IDisposable
         }
 
         Assert.Equal(3 * SoundMixer.SamplesPerSecond, music.Played);
+    }
+
+    [Fact]
+    public void EffectsAndVoicesTakeAsLongAsTheyWouldWithSpeakers()
+    {
+        const int StepsPerSecond = 60;
+        SoundMixer mixer = new();
+        SilentSpeakers speakers = new(mixer, StepsPerSecond);
+        PlayingSound effect = mixer.PlayEffect(Sound.FromSamples("effect", new float[1000], samplesPerSecond: 1000));
+        PlayingSound voice = mixer.PlayVoice(new CountingSound(new float[22_050], samplesPerSecond: 22_050));
+
+        for (int step = 1; step < StepsPerSecond; step++)
+        {
+            speakers.PlayStep();
+            Assert.Equal((float)step / StepsPerSecond, effect.SecondsPlayed!.Value, tolerance: 0.0001f);
+            Assert.Equal((float)step / StepsPerSecond, voice.SecondsPlayed!.Value, tolerance: 0.0001f);
+        }
+
+        speakers.PlayStep();
+        speakers.PlayStep();
+
+        Assert.False(effect.IsPlaying);
+        Assert.False(voice.IsPlaying);
     }
 
     [Fact]

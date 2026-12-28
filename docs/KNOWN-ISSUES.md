@@ -17,12 +17,17 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 | [Drawing](#drawing) |
 | [Games seen from above](#games-seen-from-above) |
 | [Sound](#sound) |
+| [Voices](#voices) |
 | [Input](#input) |
 | [Data and player files](#data-and-player-files) |
 | [Roadworks](#roadworks) |
 | [Cars and roads](#cars-and-roads) |
 | [Turned Earth](#turned-earth) |
 | [Games with turns](#games-with-turns) |
+| [Call a Spade](#call-a-spade) |
+| [Drag and drop](#drag-and-drop) |
+| [Well, Spoken](#well-spoken) |
+| [Scenes and large figures](#scenes-and-large-figures) |
 | [Menus](#menus) |
 | [Physics](#physics) |
 | [Exported games](#exported-games) |
@@ -58,7 +63,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Upright and camera-facing sprites that are very close to each other can be drawn in the wrong order.
 - Two see-through things that pass through each other are drawn one after the other, so the overlap can look wrong.
 - Text has no kerning, outlines or several colors in one text. Languages that join letters or are written from right to left do not work.
-- Smaller copies of textures for faraway things are missing.
+- [Smaller copies of textures](man/AI-Guide.md#draw) for faraway things are made only when a game asks for them, and only Call a Spade does so far. They have been tried only on an NVIDIA card. Pixelated textures with copies are not sharpened on surfaces that are seen at a slant.
 - Smooth edges are only for 3D shapes, and a game has to [turn them on](man/AI-Guide.md#smooth-edges). The outlines inside the pictures of sprites and the edges of shadows are not smoothed. They have been tried only on an NVIDIA card.
 - [Pixel art](man/AI-Guide.md#pixel-art) is enlarged only by whole numbers, so windows of different sizes show different amounts of the world. Sprites that are turned, or enlarged by other numbers, do not have pixels of one size.
 - Pictures can differ slightly between graphics cards.
@@ -71,13 +76,14 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [The parts for games seen from above](man/AI-Guide.md#games-seen-from-above) have been used in one game, [Deep Sett](../games/DeepSett/docs/manual.md).
 - People who walk do not notice each other. There is no jumping over a gap, and no floor above another one.
 - Finding a way knows only walls and one goal. It works for boxes that are smaller than a tile.
-- A conversation has no faces, voices or colors within a text, and cannot show a number such as a price. It has at most three choices, and the mouse cannot choose one.
+- A conversation has no faces or colors within a text, and cannot show a number such as a price. It has at most three choices.
 - A saved game holds facts, whole numbers and tiles, but no texts. A slot can be saved again, but not emptied.
 
 ## Sound
 
 - Only uncompressed WAV files work, not MP3 or OGG.
-- A sound effect that does not repeat cannot be stopped early. Music fades into other music, but it cannot fade into silence.
+- Music fades into other music, but it cannot fade into silence.
+- An echo is a simple one, made for jars, rooms and caves. Only eight different places can echo at the same time.
 - Music and loops follow only the first loop in a WAV file. A loop that is also played backward is an error.
 - A change of a song waits for the next beat or bar, as in the Soundtrack Editor. A game cannot make it happen at once or wait for a phrase of four bars. The editor's own buttons for sections wait for such a phrase.
 - A game stands still for a moment while it reads a song that was dragged onto the window. This was at most a few hundredths of a second for our songs, and longer for the first one. The music goes on.
@@ -88,6 +94,15 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The sounds of Marble Run were made from descriptions by an AI model that cannot hear. A person has to judge them.
 - A sound with high tones gets false ones when it is played at a higher pitch. Sounds that change their pitch a lot should have few tones above about 2,000 vibrations in a second.
 
+## Voices
+
+- [Voices](man/AI-Guide.md#speak-with-a-voice) sound like a talking computer of the 1980s. Without the text beside it, only part of what they say can be understood.
+- Feelings change only pitch, speed, breath and loudness, so real sadness or anger cannot be heard.
+- Real words are only for English. A word that no list knows is spoken by spelling rules, which are often wrong. `check` lists such words.
+- The times of words and the mouth follow the sound that was just handed to the computer. With wireless headphones, the voice is heard later than the text appears.
+- Nobody has listened to [the voices of the next game](../games/Voices/docs/manual.md) yet. Their numbers were chosen by an AI model that cannot hear.
+- That voices are the same as in the voice editor was checked only on Windows.
+
 ## Input
 
 - There is no mouse wheel, typing of text, vibration, hiding or holding the mouse pointer, or changing of keys inside a game.
@@ -95,7 +110,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.
 - All gamepads control the same player.
-- The engine only tells a game that its window lost focus, and the game has to pause itself. Fixin', Paddle Duel, Marble Run, Spadework, Deep Sett, Turned Earth and the Starter game do, and so do games made with `new`.
+- The engine only tells a game that its window lost focus, and the game has to pause itself. Fixin', Paddle Duel, Marble Run, Spadework, Deep Sett, Turned Earth, Call a Spade and the Starter game do, and so do games made with `new`.
 - On Windows, some old or uncommon gamepads are not found, because the engine leaves out DirectInput, a part of Windows that can hang. Xbox gamepads and those that act like one, PlayStation and Nintendo Switch gamepads and some others are looked for in other ways. [Troubleshooting](TROUBLESHOOTING.md#a-gamepad-does-not-work) says how a player can turn DirectInput on.
 
 ## Data and player files
@@ -112,7 +127,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Roadworks
 
 - Nobody has listened to the song of [Roadworks](../games/Roadworks/docs/manual.md) in the game, so it is not known whether the engines are easy to hear over it. The song has no fade when its volume changes between the menus and a drive.
-- Its models have plain colors and no fine pattern, because the engine has no smaller copies of textures for far things, and a fine pattern would flicker. Gravel, grass and the squares of the town look flat up close.
+- Its models have plain colors and no fine pattern, because the engine had no smaller copies of textures for far things when it was made, and a fine pattern would have flickered. Gravel, grass and the squares of the town look flat up close.
 - Trees and the windmill stand still, and wheels leave no marks on the road.
 - Every car has the same shape, and all three computer drivers wear the same clothes.
 - Small things beside the road, such as posts, signs, cones, lamps and bushes, can be driven through.
@@ -159,17 +174,52 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Games with turns
 
-- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/TurnedEarth/docs/manual.md).
+- [The parts for games with turns](man/AI-Guide.md#games-with-turns-on-a-grid) have been used in one game, [Turned Earth](../games/TurnedEarth/docs/manual.md), and the computer opponent also in [Call a Spade](../games/CallASpade/docs/manual.md).
 - Tiles are squares. There are no hexagons, no slanting steps and no floors above each other.
 - Nobody can see farther than 12 tiles.
 - The view over a map cannot zoom or turn.
-- The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. It cannot guess what is hidden or count on chance.
+- The computer opponent is for two sides. It thinks one turn and one answer ahead, so it would be weak in chess. A game can let it try several guesses of what is hidden, but it plans its own turn as if the first guess were true, and draws no conclusions from what the other side did. It cannot count on chance.
 - The tool that measures games cannot be used by a game with [a folder of its own](man/README.md#where-a-game-can-be).
+
+## Call a Spade
+
+- Nobody has played [Call a Spade](../games/CallASpade/docs/manual.md) from start to end by hand. An automatic player has. Its sounds and music have not been heard by anybody yet, and nothing of it was tried on a Mac or with a gamepad.
+- In very high windows, most of the picture is table and ceiling. The room and the opponents were looked at in windows from 720 by 1000 to 1720 by 720.
+- Its five opponents have not been balanced. In one quick look of 30 games each against the computer without a character, they won between 9 (grandmother) and 17 (the smith). Nobody has played against them by hand.
+- Whether the computer is fun to play against and seems fair has only been looked at with 500 games in which it played against itself. Nobody has played against it by hand yet.
+- After its spectacles, the computer uses what it saw only until its turn is over. In its next turn it guesses your whole hand again, also the cards that it has seen.
+- Nobody has said yet whether dragging feels good.
+- Leaving the window with a card was tested only with a pretend mouse. A test shows that Windows keeps the mouse for the game while its button is held, but nobody has tried it with a real one.
+- Whether its movements feel good, too slow or too strong is only a guess so far. They were looked at in single pictures.
+
+## Drag and drop
+
+- [Drag and drop](man/AI-Guide.md#drag-things-to-places) has been used in one game, [Call a Spade](../games/CallASpade/docs/manual.md), and in a small example with an inventory.
+- One thing is carried at a time, and it goes to places from a list. Putting something down anywhere needs [a few lines of your own](man/AI-Guide.md#carry-something-with-the-mouse).
+- Keys and a gamepad go through things and places in one row, to the next and to the one before. In a field of squares they cannot go up or down.
+- A list does not scroll by itself while something is carried over its edge.
+- [Things that move softly](man/AI-Guide.md#a-value-that-follows-a-goal) have no fixed end time and one size for all directions, and they hop only upward.
+
+## Well, Spoken
+
+- [The visual novel](../games/WellSpoken/docs/manual.md) was read from start to end only by an automatic player. Whether its story, its people and its places please, a person has to say, and nothing of it was tried on a Mac.
+- Nobody has listened to it yet. Whether the words come at a good speed, and whether voices, music and sounds leave room for each other, a person has to judge. A gamepad was only tried in tests.
+- Hands are drawn simply, and the toes of the badger look like beads. The floor and the wall of the badger's den are hard to tell apart.
+- In a window that is much higher than it is wide, the room and the den have only one dark color above their pictures.
+- A list of saved stories names each by the title of its scene, without the time it was saved.
+
+## Scenes and large figures
+
+- [Scenes and large figures](man/AI-Guide.md#stories-with-scenes-and-large-figures) have been used in one game, [Well, Spoken](../games/WellSpoken/docs/manual.md), and in a small example seen from above.
+- A scene is told line by line. Two people cannot speak at once, a choice has at most three answers and no time limit, and a story is in one language.
+- The game cannot set a fact in the middle of a scene. Facts come from the scenes, from rules, or from before the story began.
+- The stage has five spots, and nobody walks from one to another.
+- A large figure is seen from the front, stands at the lower edge and cannot walk with legs. Its pictures have to be drawn in parts, and the engine has no program for that.
 
 ## Menus
 
 - A menu is one list of lines. There are no columns, pages or text fields. A long list needs [a list that scrolls](man/AI-Guide.md#a-list-that-scrolls).
-- The only settings that a menu changes by itself are the two volumes and full screen.
+- The only settings that a menu changes by itself are the three volumes and full screen.
 - When a game is paused, moving things can tremble slightly on a fast screen. Fixin' does this. Marble Run does not.
 
 ## Physics

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../Shvlchck.Audio/Shvlchck.Audio.csproj" />
+    <ProjectReference Include="../Shvlchck.Core/Shvlchck.Core.csproj" />
+    <!-- The check command finds mistakes in voices and lists the words that only spelling rules know. -->
+    <InternalsVisibleTo Include="Shvlchck.Cli" />
+    <InternalsVisibleTo Include="Shvlchck.Cli.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Voices.Tests" />
+  </ItemGroup>
+
+</Project>

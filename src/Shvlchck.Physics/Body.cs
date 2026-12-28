@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 
@@ -83,7 +83,7 @@ public sealed class Body
     public Vector3 Velocity
     {
         get => ExactVelocity.ToVector3();
-        set => ExactVelocity = NumberCheck.ToExact(value, nameof(Velocity));
+        set => ExactVelocity = ExactInput.ToExact(value, nameof(Velocity));
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public sealed class Body
     public Vector3 Spin
     {
         get => ExactSpin.ToVector3();
-        set => ExactSpin = NumberCheck.ToExact(value, nameof(Spin));
+        set => ExactSpin = ExactInput.ToExact(value, nameof(Spin));
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public sealed class Body
     public void PlaceAt(Vector3 position, Quaternion rotation)
     {
         ExactRotation = PreciseRotation.From(rotation, nameof(rotation));
-        ExactPosition = NumberCheck.ToExact(position, nameof(position));
+        ExactPosition = ExactInput.ToExact(position, nameof(position));
         ExactVelocity = PreciseVector.Zero;
         ExactSpin = PreciseVector.Zero;
         BeginStep();
@@ -171,7 +171,7 @@ public sealed class Body
     /// <param name="direction">Where it would go. Its length does not matter, but it must not be 0.</param>
     public float GetMassAt(Vector3 place, Vector3 direction)
     {
-        return (float)GetMassAt(PreciseVector.From(place) - ExactPosition, NumberCheck.ToExactDirection(direction, nameof(direction)));
+        return (float)GetMassAt(PreciseVector.From(place) - ExactPosition, ExactInput.ToExactDirection(direction, nameof(direction)));
     }
 
     /// <summary>Shoves the body at a place, which changes <see cref="Velocity"/> and <see cref="Spin"/> at once.</summary>
@@ -183,7 +183,7 @@ public sealed class Body
     /// <param name="place">Where, in the world. It can also be outside the body.</param>
     public void Shove(Vector3 shove, Vector3 place)
     {
-        Shove(NumberCheck.ToExact(shove, nameof(shove)), NumberCheck.ToExact(place, nameof(place)) - ExactPosition);
+        Shove(ExactInput.ToExact(shove, nameof(shove)), ExactInput.ToExact(place, nameof(place)) - ExactPosition);
     }
 
     /// <param name="lever">The place, seen from the middle, in the directions of the world.</param>

@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -155,7 +155,7 @@ public sealed class Menu<TAction>
 
     internal static bool IsVolume(MenuSetting? setting)
     {
-        return setting is MenuSetting.MusicVolume or MenuSetting.EffectsVolume;
+        return setting is MenuSetting.MusicVolume or MenuSetting.EffectsVolume or MenuSetting.VoicesVolume;
     }
 
     private static string? FindMistake(MenuScreen<TAction> screen, SettingsKeeper? settings)
@@ -216,6 +216,7 @@ public sealed class Menu<TAction>
         {
             MenuSetting.MusicVolume => current with { MusicVolume = ChangeVolume(current.MusicVolume, change, draggedTo) },
             MenuSetting.EffectsVolume => current with { EffectsVolume = ChangeVolume(current.EffectsVolume, change, draggedTo) },
+            MenuSetting.VoicesVolume => current with { VoicesVolume = ChangeVolume(current.ShownVoicesVolume, change, draggedTo) },
             _ => current with { IsFullScreen = Switch(current.IsFullScreen, change, isChosen) },
         };
     }

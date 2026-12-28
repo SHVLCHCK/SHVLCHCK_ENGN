@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -9,6 +9,7 @@ using Shvlchck.Games.Spadework.Art.Puppets;
 using Shvlchck.Graphics;
 using Shvlchck.PixelArt;
 using Shvlchck.Tests.Shared;
+using Pose = Shvlchck.Games.Spadework.Art.Puppets.Pose;
 
 namespace Shvlchck.Spadework.Tests.Art;
 

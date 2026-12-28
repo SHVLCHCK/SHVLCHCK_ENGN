@@ -554,7 +554,8 @@
                     "enum": [
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "voicesVolume"
                     ]
                   },
                   "value": {
@@ -641,7 +642,8 @@
                     "enum": [
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "voicesVolume"
                     ]
                   },
                   "value": {
@@ -728,7 +730,8 @@
                     "enum": [
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "voicesVolume"
                     ]
                   },
                   "value": {
@@ -815,7 +818,8 @@
                     "enum": [
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "voicesVolume"
                     ]
                   },
                   "value": {
@@ -902,7 +906,8 @@
                     "enum": [
                       "musicVolume",
                       "effectsVolume",
-                      "fullScreen"
+                      "fullScreen",
+                      "voicesVolume"
                     ]
                   },
                   "value": {

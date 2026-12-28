@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Text.Json;
 
@@ -49,12 +49,24 @@ internal static class SchemaReader
         {
             case "string":
                 ThrowIfUnknownKeywords(
-                    schema, "description", "type", "pattern", "patternErrorMessage", "format", SchemaWriter.FileKeyword);
+                    schema,
+                    "description",
+                    "type",
+                    "pattern",
+                    "patternErrorMessage",
+                    "format",
+                    SchemaWriter.FileKeyword,
+                    SchemaWriter.SpokenKeyword,
+                    SchemaWriter.VoiceKeyword);
                 return new TextShape(
                     FindText(schema, "pattern"),
                     FindText(schema, "patternErrorMessage"),
                     FindText(schema, SchemaWriter.FileKeyword),
-                    FindText(schema, "format"));
+                    FindText(schema, "format"))
+                {
+                    IsSpoken = HasMark(schema, SchemaWriter.SpokenKeyword),
+                    IsVoiceName = HasMark(schema, SchemaWriter.VoiceKeyword),
+                };
 
             case "integer" or "number":
                 ThrowIfUnknownKeywords(schema, "description", "type", "minimum", "maximum");
@@ -108,6 +120,11 @@ internal static class SchemaReader
     private static string? FindText(JsonElement schema, string keyword)
     {
         return schema.TryGetProperty(keyword, out JsonElement text) ? text.GetString() : null;
+    }
+
+    private static bool HasMark(JsonElement schema, string keyword)
+    {
+        return schema.TryGetProperty(keyword, out JsonElement mark) && mark.GetBoolean();
     }
 
     private static double? FindNumber(JsonElement schema, string keyword)

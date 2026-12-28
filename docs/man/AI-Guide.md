@@ -14,7 +14,7 @@ SHVLCHCK is a set of C# libraries (.NET 11) for 2D and 3D games on Windows and m
 |---|---|
 | Start a project | [Where the game is](#where-the-game-is) · [Commands](#commands) · [The files of a game](#the-files-of-a-game) |
 | Make one change and check it | [Work in small steps](#work-in-small-steps) · [Play without a window](#play-without-a-window) · [Read the results](Reading-a-Run.md) · [Test](#test) |
-| Put something on screen | [Draw](#draw) · [Input](#input) · [Menus](#menus) · [Sound](#sound) |
+| Put something on screen | [Draw](#draw) · [Soft movement](#a-value-that-follows-a-goal) · [Input](#input) · [Drag and drop](#drag-things-to-places) · [Menus](#menus) · [Sound](#sound) |
 | Choose the parts of a game | [2D levels](#2d-levels) · [Games seen from above](#games-seen-from-above) · [Turns](#games-with-turns-on-a-grid) · [Physics](#physics) · [Cars and roads](#cars-and-roads) |
 | Keep a game repeatable | [Data files](#data-files) · [Player files](#what-is-kept-for-the-player) · [Random numbers](#random-numbers) · [Report the state](#report-the-state) |
 | Find a problem | [Common mistakes](#common-mistakes) · [Limits](#what-the-engine-does-not-have) · [Larger examples](#larger-examples) |
@@ -240,6 +240,14 @@ frame.Draw(new Sprite(parts)
 - Without `Size`, the pixels and the sheet's `pixelsPerUnit` decide the size.
 - Of two sprites with the same Z, the one that is drawn later covers the other. A higher `Layer` always covers a lower one.
 - For pixel art, use `CreateTexture(image, TextureFilter.Pixelated)` and turn on [pixel art](#pixel-art).
+- A picture that is drawn smaller than it is, or at a slant in 3D, flickers when it moves. Give it smaller copies, each half as large as the one before. The graphics card then takes the ones that fit:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LiftGame.cs -->
+```csharp
+pattern = devices.Graphics.CreateTexture(picture, smallerCopies: 4);
+```
+
+  Use as many as it takes until the last copy is about as small as the thing on the screen. On a sheet with many parts, the parts should have edges of the same color, because very small copies mix the edges of neighbors.
 
 This game shows a camera, the mouse, and text in the world and on the screen:
 
@@ -363,6 +371,61 @@ frame.UseCamera(camera.GetCamera(frame.Blend));
 ```
 
 `JumpTo` looks at another place right away, such as after a fall.
+
+### A value that follows a goal
+
+`SmoothedValue` is one number that goes to a goal softly, for a door, a card, a color or a bar. The goal may be another one in every step. The number then turns around without a jerk, because it keeps its speed:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LiftGame.cs -->
+```csharp
+private readonly SmoothedValue height = new(secondsBehind: 0.15f, stepsPerSecond: 60);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LiftGame.cs -->
+```csharp
+previousHeight = height.Value;
+height.StepTo(isLifted ? LiftedHeight : 0f);
+```
+
+- `BlendedValue` is the same number, but remembers the step before by itself: `value.Get(frame.Blend)` is what to draw. Use it for several values that only the picture needs.
+- Give it the steps per second of your `game.json`, and call `StepTo` once in each `Update`. It almost reaches a goal that stands still after three times `secondsBehind`, and never goes past it when it starts from rest.
+- `JumpTo` puts it somewhere at once. `SecondsBehind` can change on the way. `Speed` says how fast it moves, for example to tilt a thing that is carried.
+- **Let movement only follow the rules.** Decide in the rules at once what happens, and let the picture come after. Then nobody has to wait for a movement, and a test without a window gets the same game.
+
+`SmoothedPose` does the same for a whole thing. A `Pose` is its place, its turn and its size. This coin jumps to the other side of a table, turns over on the way, and can be called back while it flies:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CoinGame.cs -->
+```csharp
+private static readonly Pose Left = new(new Vector3(-4f, 0f, 0f), Quaternion.Identity, Scale: 1f);
+private static readonly Pose Right = new Pose(new Vector3(4f, 0f, 0f), Quaternion.Identity, Scale: 1.5f).TurnOver();
+
+private readonly SmoothedPose coin = new(Left, secondsBehind: 0.15f, stepsPerSecond: 60);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CoinGame.cs -->
+```csharp
+coin.StepTo(isRight ? Right : Left, hop: 0.4f);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CoinGame.cs -->
+```csharp
+Pose pose = coin.GetBetween(frame.Blend);
+frame.UseCamera(camera);
+frame.Draw(new MeshInstance(box!, color!)
+{
+    Position = pose.Position,
+    Rotation = pose.Rotation,
+    Scale = new Vector3(pose.Scale),
+});
+```
+
+- `hop` lifts it on its way, as a share of the distance that is left. Up is always Y, so a hop suits things on a table and not on a flat map.
+- `GetBetween(frame.Blend)` is where it is between two steps. You need no previous place of your own.
+- `Wait` lets it stand still for some seconds, so that several things can start one after the other. `JumpTo` ends every movement at once, such as when the player does not want to wait.
+- `IsAtGoal` says when it has arrived. `IsNear` asks the same for a place and a distance of your own.
+- `TurnOver` is the same thing with its other side up, `FindPlace` finds a place on a thing that is turned, and `LeanBack` tilts a thing against its movement, such as a card that is carried.
+- `SmoothedTurn` is only the turn, for a hand on a clock or a head that looks around. It always goes the shorter way, so it never turns around fully.
+- They have no fixed end time, no curve that you choose, and one size for all directions.
 
 ### Light and shadows
 
@@ -679,10 +742,236 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 
 - `input.WasPressed("jump")` is true only in the first step of a press of an action named `jump`. Use it for jumping and shooting.
 - `input.IsDown("jump")` is true in every step while it is held.
+- `input.WasReleased("jump")` is true only in the first step after it. Use it for [putting down what the mouse carries](#carry-something-with-the-mouse).
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+
+### Carry something with the mouse
+
+This game has a box on a level table, seen from above at a slant. The player picks it up, carries it and puts it down. Anywhere beside the table, it goes back:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/CarryGame.cs -->
+```csharp
+internal sealed class CarryGame : Game
+{
+    private const float BoxSize = 1f;
+    private const float HalfTable = 4f;
+
+    private readonly Camera camera = new()
+    {
+        View = CameraView.Perspective,
+        Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitX, float.DegreesToRadians(-60f)),
+        ViewHeight = 10f,
+    };
+
+    private Mesh? box;
+    private Texture? color;
+    private Vector3 place;
+    private Vector3 oldPlace;
+    private bool isCarried;
+
+    protected override void Load(GameDevices devices)
+    {
+        box = devices.Graphics.CreateMesh(MeshData.CreateBox(new Vector3(BoxSize)));
+
+        Image pixel = new(1, 1);
+        pixel.SetPixel(0, 0, new Color(1f, 0.8f, 0.35f));
+        color = devices.Graphics.CreateTexture(pixel);
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        Vector3? pointed = input.MousePosition is Vector2 mouse ? camera.ScreenToGround(mouse, input.ScreenSize) : null;
+
+        if (input.WasPressed("menu-click") && pointed is Vector3 start && Vector3.Distance(start, place) < BoxSize)
+        {
+            isCarried = true;
+            oldPlace = place;
+        }
+
+        if (!isCarried)
+        {
+            return;
+        }
+
+        place = pointed ?? place;
+        bool isOnTable = MathF.Max(MathF.Abs(place.X), MathF.Abs(place.Z)) <= HalfTable;
+
+        // Losing the focus lets go of the button too, so ask for it first.
+        if (input.WasFocusLost || (input.WasReleased("menu-click") && !isOnTable))
+        {
+            place = oldPlace;
+            isCarried = false;
+        }
+        else if (input.WasReleased("menu-click"))
+        {
+            isCarried = false;
+        }
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.UseCamera(camera);
+        frame.Draw(new MeshInstance(box!, color!) { Position = place });
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        state.Add("place", new Vector2(place.X, place.Z));
+        state.Add("isCarried", isCarried);
+    }
+}
+```
+
+- `camera.ScreenToGround` finds the point below the mouse on level ground, where Y points up. Its last value is the height of the ground. For something that is carried above the table, use its own height, so that it stays below the mouse. `ScreenToWorld` is for flat games, in which everything has one Z.
+- While a mouse button is held, `input.MousePosition` goes on outside the window, with numbers below 0 or beyond `input.ScreenSize`. So something can be let go there, and the game has to say what happens then.
+- Pausing the game should bring back what is carried, as losing the focus does. Otherwise it is put down by letting go in the menu.
+- The size of the window can change, also between a recording and its playback. Always use `input.MousePosition` together with `input.ScreenSize`, and never compare it with fixed pixels.
+- Not everybody can drag. When things go to fixed places, such as squares, use [the finished part](#drag-things-to-places) instead. It also takes clicks, keys and a gamepad.
+
+### Drag things to places
+
+`Shvlchck.Dragging` lets the player move things to places that accept them: cards into holes, things into the squares of an inventory, or pieces on a board. It needs a line in the `.csproj` file of the game:
+
+<!-- from games/CallASpade/src/CallASpade.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Dragging/Shvlchck.Dragging.csproj" />
+```
+
+The player can do the same in three ways: hold the button and let go, click the thing and then its place, or use keys or a gamepad. Your game answers four questions with `IDragGame`: what can be picked up, which places there are, what is below the mouse, and whether a place accepts a thing. This is a row of five squares, and only food fits into the last one:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/Inventory.cs -->
+```csharp
+internal sealed class Inventory(Camera camera) : IDragGame<int, int>
+{
+    public const float SquareSize = 1.6f;
+
+    private const int FoodSquare = 4;
+
+    private readonly List<int> things = [0, 1, 3];
+
+    public Item?[] Items { get; } = [Item.Shovel, Item.Apple, null, Item.Rope, null];
+
+    /// <summary>The squares with something in them.</summary>
+    public IReadOnlyList<int> Things => things;
+
+    public IReadOnlyList<int> Places { get; } = [0, 1, 2, 3, 4];
+
+    public static Vector2 GetCenter(int square)
+    {
+        return new Vector2((square - 2) * 2f, 0f);
+    }
+
+    public int? FindPlace(Vector2 mouse, ScreenSize screen)
+    {
+        if (camera.ScreenToWorld(mouse, screen) is not Vector3 place)
+        {
+            return null;
+        }
+
+        foreach (int square in Places)
+        {
+            Vector2 way = Vector2.Abs(new Vector2(place.X, place.Y) - GetCenter(square));
+
+            if (MathF.Max(way.X, way.Y) <= SquareSize / 2f)
+            {
+                return square;
+            }
+        }
+
+        return null;
+    }
+
+    public int? FindThing(Vector2 mouse, ScreenSize screen)
+    {
+        return FindPlace(mouse, screen) is int square && Items[square] is not null ? square : null;
+    }
+
+    public bool CanDrop(int thing, int place)
+    {
+        return Items[place] is null && (place != FoodSquare || Items[thing] == Item.Apple);
+    }
+
+    public void Move(int from, int to)
+    {
+        (Items[from], Items[to]) = (null, Items[from]);
+        things.Remove(from);
+        things.Add(to);
+        things.Sort();
+    }
+}
+```
+
+The two names in `IDragGame<int, int>` are what you call a thing and a place: a number, an enum or a small struct. A thing is named by its square here, because there could be two apples.
+
+The game asks `Step` once in each `Update` and moves something only when the answer is `Dropped`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/InventoryGame.cs -->
+```csharp
+private readonly DragAndDrop<int, int> drag = new(new DragSettings { ClickDistance = 0.012f });
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/InventoryGame.cs -->
+```csharp
+// Losing the focus lets go of the button too, so ask for it first. A game with a pause does the same there.
+if (input.WasFocusLost)
+{
+    drag.Interrupt();
+    return;
+}
+
+DragInput dragInput = new()
+{
+    MousePosition = input.MousePosition,
+    HasMouseMoved = input.HasMouseMoved,
+    ScreenSize = input.ScreenSize,
+    IsGrabPressed = input.WasPressed("menu-click"),
+    IsGrabReleased = input.WasReleased("menu-click"),
+    StepsToNext = (input.WasPressed("menu-right") ? 1 : 0) - (input.WasPressed("menu-left") ? 1 : 0),
+    IsChoosePressed = input.WasPressed("menu-select"),
+    IsBackPressed = input.WasPressed("menu-back"),
+};
+
+if (drag.Step(dragInput, inventory) is { End: DragEnd.Dropped, Thing: int from, Place: int to })
+{
+    inventory.Move(from, to);
+}
+```
+
+It draws a carried thing below the mouse, or above the square where the keys would put it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/InventoryGame.cs -->
+```csharp
+/// <summary>A thing is below the mouse, above the square where it would go, or a little higher when the player points at it.</summary>
+private Vector2 FindItem(int square)
+{
+    Vector2 lift = new(0f, 0.3f);
+
+    if (drag.Carried != square)
+    {
+        return Inventory.GetCenter(square) + (drag.Pointed == square ? lift : Vector2.Zero);
+    }
+
+    return drag.FollowsMouse ? mouse : Inventory.GetCenter(drag.IsAccepted ? drag.Place!.Value : square) + lift;
+}
+```
+
+- `Pointed` is what the player could pick up now, `Carried` is what is carried, and `Place` is where it would go. Show whether `IsAccepted` is true before the player lets go.
+- **`DragAndDrop` never moves anything.** Only `Dropped` should change your game. With every other `End`, the thing is still where it was, so the picture lets it go back. A [`SmoothedPose`](#a-value-that-follows-a-goal) makes that soft.
+- Call `Interrupt` when the game pauses or loses the focus. Otherwise letting go in a menu would drop the thing.
+- `GrabbedAt` is where the mouse was when it picked the thing up, in pixels. The distance from there to the middle of the thing keeps it from jumping to the mouse.
+- To stop dragging, such as while the computer plays, make `Things` empty. What is carried then goes back by itself.
+- Leave `IsGrabPressed` false while the mouse is over a button of your own.
+- In a 3D game, only `FindThing` and `FindPlace` differ. `games/CallASpade/src/CardDragTable.cs` answers them for cards on a table.
+
+What it cannot do:
+
+- It carries one thing at a time, and always a whole one. Parts of a stack are up to your game.
+- Keys go through things and places in one row, to the next and to the one before. In a field of squares, up and down do nothing by themselves.
+- Things go to places from your list. For putting something down anywhere, see [Carry something with the mouse](#carry-something-with-the-mouse).
+- It draws nothing and plays no sound. A list does not scroll by itself while something is carried.
 
 ### Files that the player drags onto the window
 
@@ -798,7 +1087,7 @@ internal sealed partial class MenusFileJson : JsonSerializerContext;
 }
 ```
 
-A line has either an `action`, which your code does, or a `setting`, which the menu shows, changes and saves by itself. The settings are `musicVolume`, `effectsVolume` and `fullScreen`. All places are in a screen of `designWidth` by `designHeight`, which fits itself into every window.
+A line has either an `action`, which your code does, or a `setting`, which the menu shows, changes and saves by itself. The settings are `musicVolume`, `effectsVolume`, `voicesVolume` and `fullScreen`. All places are in a screen of `designWidth` by `designHeight`, which fits itself into every window.
 
 The settings of a new player are in `data/settings.json`:
 
@@ -812,6 +1101,8 @@ The settings of a new player are in `data/settings.json`:
   "isFullScreen": false
 }
 ```
+
+A game with [voices](#speak-with-a-voice) adds `"voicesVolume": 80`, and sets `Mixer.VoicesVolume` to `VoicesLoudness` of the settings. Players who saved their settings before keep them.
 
 This is a whole game with a title screen:
 
@@ -1508,6 +1799,36 @@ talkPainter!.Draw(frame, talk);
 - For the mouse, give `ConversationInput` also `IsClickPressed`, `HasMouseMoved`, `Pointer` and `ScreenSize`. Then a click goes on, and moving and clicking choose an answer.
 - `HasNewWords` is true in steps in which the speaker could be heard. `ReportState` adds what is said to the state report.
 
+When facts decide how a talk goes on, and not the player, a part has `ways` instead of `goTo` or `choices`. The first one whose facts are right counts, and the last one asks for nothing:
+
+<!-- from games/WellSpoken/src/data/story/first-jar.json -->
+```json
+"ways": [
+  { "needs": ["boasted"], "goTo": "smith-after-boast" },
+  { "goTo": "smith-after-rope" }
+]
+```
+
+With [a voice](#speak-with-a-voice), the words can appear when they are spoken. Give the box how far the voice is, or null for a line without one. Stop the voice when the player presses the button before it has finished:
+
+<!-- from src/Shvlchck.Scenes/Reading/SceneReader.cs -->
+```csharp
+Box.Step(words, isSpoken ? settings.Speaker?.CharactersBegun : null);
+```
+
+A conversation can also begin in the middle, such as after loading a saved game. `Place` says which line it is at, and a second constructor takes such a place:
+
+<!-- from src/Shvlchck.Scenes/Telling/StoryProgress.cs -->
+```csharp
+Conversation = new Conversation(Scene.Conversation, facts.Contains, AddFact, new ConversationPlace(visits[^1].Part, line));
+```
+
+- A newer version of your game may not have that line any more. Look into `Parts` of the file first, because the constructor throws an error then.
+- `LinesBegun` tells a new line from the old one, and `Answer` is the choice that led to this part.
+- When people also come in, leave or feel something, use [a scene](#a-scene). For anything else that each line needs, give your game a file format of its own, make a `ConversationFile` from it, and check it with `ConversationFile.ThrowIfWrong`, as `src/Shvlchck.Scenes/Telling/Story.cs` does.
+- `style.SplitIntoLines(font, words)` gives the lines that a text has in the box. With more than `VisibleLines` it scrolls.
+- `Draw` of the painter takes a color for the name, so that each person can have their own.
+
 ### Save the game
 
 A `GameMemory` holds what a game must not forget: facts, whole numbers, and the tiles where something changed. `SaveSlots` writes it to the player's files, with the place where the player stood:
@@ -1538,7 +1859,7 @@ slots.Save(0, memory, place);
 - Walkers have a box, and no other shape. There is no jumping over a gap, no floor above another one, and no ground that slows somebody down.
 - A way finder has one goal, and every tile takes equally long. It does not avoid water, enemies or other walkers.
 - `AreaJourney` and `ExitWatcher` only count and compare. Your game loads the area, puts somebody into it and draws the cover.
-- Conversations have no pictures of faces, no voices, no words in another color and no numbers in a text. The box is at the lower edge.
+- Conversations have no pictures of faces, which [large figures](#a-person-with-two-feelings) have, no words in another color and no numbers in a text. They speak only when your game [lets a voice speak](#speak-with-a-voice). The box is at the lower edge.
 - A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
 - What somebody carries, quests, fights and enemies are not in the engine. `games/DeepSett` has them in its own folders.
 
@@ -1773,7 +2094,53 @@ public IReadOnlyList<RowEnd>? Step()
 - Its strength is in `Judge`. Count what matters in your game, such as who is hurt, who stands safely and how near the goal is, with whole numbers.
 - `ListMoves` can leave out moves that are never useful, above all when `isAnswer` is true. Fewer moves mean that it sees more.
 - `Plans` has the turns that it compared, with a score and the answer that it expects. Show them with a development key when you do not understand what it does.
-- **It must not cheat.** When something is hidden, give `Begin` a situation that holds only what its side knows.
+- **It must not cheat.** When something is hidden, give `Begin` a situation that holds only what its side knows. When it matters what the hidden things could be, let it [guess](#guess-what-is-hidden).
+
+### Guess what is hidden
+
+In a card game, much depends on what the other side could hold. Then give the planner several situations that could all be true, with `BeginWithGuesses`. It tries each of its best turns in every one of them, imagines the best answer there, and chooses the turn that is best on average. In this small game, both sides hold keys that the other one does not see. The game makes a guess only from what its side knows, and chance fills in the rest:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BoxGame.cs -->
+```csharp
+public BoxSituation Guess(bool[] ownKeys, int otherKeyCount, RandomNumbers random)
+{
+    BoxSituation guess = CreateSituation();
+    ownKeys.CopyTo(guess.Keys[0], 0);
+    int[] boxes = [.. Enumerable.Range(0, coins.Length)];
+    random.Shuffle(boxes);
+
+    foreach (int box in boxes.Take(otherKeyCount))
+    {
+        guess.Keys[1][box] = true;
+    }
+
+    return guess;
+}
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BoxOpponent.cs -->
+```csharp
+public int ChooseBox(bool[] ownKeys, int otherKeyCount)
+{
+    List<BoxSituation> guesses = [];
+
+    for (int count = 0; count < guessCount; count++)
+    {
+        guesses.Add(game.Guess(ownKeys, otherKeyCount, random));
+    }
+
+    planner.BeginWithGuesses(guesses, settings, random);
+    planner.Step(int.MaxValue);
+    return planner.ChosenPlan.Moves[0];
+}
+```
+
+- **Everything that the side knows must be the same in every guess,** such as its own cards, the table and how many cards the other one holds.
+- Ten guesses are a good start. They share the limit in `MostSituations`, so it has to be about ten times as high. Without answers, only the first guess counts, and one is enough.
+- When something hidden comes to light in the middle of a turn, such as a new card on the table, forget the rest of the plan and begin again with new guesses.
+- **Take the random numbers for the guesses from another seed than the one that shuffled the cards.** Otherwise a guess can be the real thing.
+- `Outcomes` of a plan has the answer and the score in each guess. `Answer` and `Situation` are those of the first one, and `Score` is the average.
+- Test that it cannot cheat: change only what is hidden, and check that it still makes the same plan. `games/CallASpade` does this in `ComputerPlayerTests`.
 
 ### Measure whether a game is fair
 
@@ -1836,8 +2203,170 @@ The report is a table in Markdown. It says for each question what came out, betw
 - `GridWays` looks at every tile within reach. For one far goal on a huge map it does more work than needed.
 - Nobody sees farther than 12 tiles, counted like steps, and a tile hides completely or not at all.
 - `MapCamera` does not zoom or turn. Buttons, marks on tiles, and people who move over the map are in your game.
-- The opponent is for two sides that take whole turns. It thinks one turn and one answer ahead, so it is good at games where position and numbers count, and weak in chess. It has no notion of chance or of what is hidden: it knows the situation that you give it as if it were all true.
+- The opponent is for two sides that take whole turns. It thinks one turn and one answer ahead, so it is good at games where position and numbers count, and weak in chess. It has no notion of chance. Of what is hidden it knows only your guesses. It puts its own turn together in the first guess, and it draws no conclusions from what the other side did or did not do.
 - The tool for measuring is only in the engine's repository. A game [in a folder of its own](#where-the-game-is) cannot refer to it.
+
+## Stories with scenes and large figures
+
+A **scene** is a talk in which something also happens: people come in and leave, look at each other, feel something, and the picture waits a moment. The player can go back to the last choice, let it go on by itself, and skip what was read before. A **large figure** is a person in big pixel art, made of parts, who blinks, breathes, turns to whoever speaks and moves the mouth. Both come from the visual novel in `games/WellSpoken`, but they fit any game in which people talk.
+
+They are two libraries, and neither needs the other. Take only what your game uses:
+
+<!-- from games/WellSpoken/src/WellSpoken.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Figures/Shvlchck.Figures.csproj" />
+<ProjectReference Include="../../../src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
+```
+
+Use a [conversation](#talk-to-people) when people only talk, and a scene when more happens or when a story goes over several scenes. The examples here are from a small game seen from above. A girl walks to a smith, and then both are there as large figures: `MarketGame.cs` with its folder `market-game`, both in `tests/Shvlchck.Samples.Tests/Guide`.
+
+### A scene
+
+A scene has the same parts, choices and facts as a conversation. What is new stands in `before`: a list of **directions**, which happen one after the other before the words appear.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/market-game/scenes/bucket.json -->
+```json
+"take": {
+  "sets": ["has-bucket"],
+  "lines": [{ "before": [{ "bucketTo": "girl" }], "who": "girl", "feeling": "glad", "says": "I will find out." }],
+  "goTo": "end"
+},
+```
+
+- Each direction is exactly one thing: `enter` (with `at` for the spot), `leave`, `who` with `lookAt` or with `feels`, `changePlace`, `wait` or `playSound`. `bucketTo` is one that this game added.
+- `who` is a name from the cast, and `feeling` is how the line is said. The face shows it too.
+- A scene ends with `next`, a list of ways to other scenes, or with `ending`, the name of an ending. A file such as `story.json` lists all scenes of a story, with the first one at the top.
+- The schema is `schemas/scene.schema.json` in the engine. With directions of your own, save one for your game, as with your other [data files](#data-files).
+
+Say who can be there and what the story may use, and read it in the constructor. This finds every wrong way and fact, every wrong name in the lists that you give, and every text that does not fit into the box. A list that you leave out, such as `Voices` or `Sounds`, is not checked. `Places` is different: without it, a scene that names a place is a mistake:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs -->
+```csharp
+StorySettings settings = new()
+{
+    Cast = Cast,
+    Looks = [new SceneLook(market.Box)],
+    Faces = [.. faces.Feelings.Keys],
+};
+story = Story.Load(data, "story.json", settings, SceneFormat.Create(MarketJson.Default.SceneFile));
+```
+
+Without directions of your own, leave out the last argument. A `SceneReader` tells the story. It begins with the facts that your game remembers:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs -->
+```csharp
+SceneReaderSettings settings = new()
+{
+    Box = market.Box,
+    Font = measuringFont,
+    SelfReading = market.SelfReading,
+    StepsPerSecond = stepsPerSecond,
+};
+reader = new SceneReader(StoryProgress.Begin(story, [.. facts]), settings, isNew: true);
+```
+
+Give it what the player does in every step. When `Ending` is there, the story is over, and `Facts` has everything that happened:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs -->
+```csharp
+ConversationInput words = new(input.WasPressed("use"), input.WasPressed("move-up"), input.WasPressed("move-down"));
+scene.Step(new SceneInput(words, input.WasPressed("go-back") ? SceneCommand.GoBack : null));
+
+if (scene.Progress.Ending is not null)
+{
+    facts.UnionWith(scene.Progress.Facts);
+```
+
+Draw `reader.Box` with a `ConversationPainter` while `IsBoxVisible` is true. `reader.Stage` says who is there, where, and what they look at and feel.
+
+- **A direction of your own** is a record that inherits `StageDirection`, as `MarketDirection` in `MarketFiles.cs` shows. What the story has to remember of it is a *mark* on somebody: `stage.Mark("girl", "bucket")`. Going back, skipping, saved games and the test below then know it.
+- **Sounds, and things to do in the middle of a scene**, are the work of an `IDirectionHandler`, which goes into `Directions` of the settings. `games/WellSpoken/src/Playback/SceneDirections.cs` plays sounds and lets the player open a jar by hand.
+- **Voices** need an `ILineSpeaker` in `Speaker`, a small class around your [`SpeechPlayer`](#speak-with-a-voice). `games/WellSpoken/src/Playback/LineSpeaker.cs` is one.
+- **Saving**: `reader.Progress.Position` is the whole story in a few numbers. `StoryBook` saves it in slots, `StoryProgress.Continue` goes on with it, `ReadLines` remembers what can be skipped, and `Chapters` remembers the way to each chapter. Save whenever `reader.IsTimeToSave` is true: then whatever has not happened yet, such as a task for the player, still happens after loading.
+- **Everything said so far** is `reader.Progress.ListSaid()`. A `SaidPage` lets the player move in it, and a `SaidPagePainter` draws it.
+- A `StoryRule` sets a fact when several others are right, for what a file cannot say, such as "two of these three".
+
+Always let a test try every way through the story. It finds people who speak without being there, choices that are never open, and endings that nobody can reach, and says which answers lead there:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MarketGameTests.cs -->
+```csharp
+// The second set of facts is that of a player who has the bucket already.
+StoryReport report = StoryExplorer.Explore(story, startingFacts: [["has-bucket"]]);
+
+Assert.True(report.Mistakes.Count == 0, string.Join(Environment.NewLine, report.Mistakes));
+```
+
+`StoryWays.ReadAll` lists every single way with its ending, words and minutes, for questions such as how long the story is. It refuses a story in which the player can go around in a circle without any new fact, because its ways would never end.
+
+### A person with two feelings
+
+How people look with a feeling is a list of numbers in `faces.json`. A feeling needs only those that differ from the usual face:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/market-game/faces.json -->
+```json
+"feelings": {
+  "glad": { "mouthCurve": 1, "chin": 1, "headTilt": 1, "breathSeconds": 3 },
+  "sad": { "mouthCurve": -1, "chin": -2, "headForward": 2, "shoulders": -2, "breathSeconds": 5 }
+},
+```
+
+`movement.json` says how fast everything moves, for everybody. Copy the one in `market-game`. A `FigureGroup` keeps several people together. It lets them walk in and out, makes room, and turns them to whoever speaks:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs -->
+```csharp
+FigureMember person = new() { Figure = MarketPerson.Figure, Room = 200f };
+Dictionary<string, FigureMember> members = new() { ["girl"] = person, ["smith"] = person };
+FigureStage stage = new() { Width = 1280f, UnitsPerPixel = FigureScale };
+people = new FigureGroup(members, faces, movement, stage, stepsPerSecond);
+```
+
+In every step, say who is there and who speaks. Here that comes from a scene, but any game can fill in a `FigurePlace` with a name, a place, somebody to look at and a feeling:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs -->
+```csharp
+FigurePlace[] places =
+[
+    .. stage.People.Select(person => new FigurePlace(
+        person.Name, person.Spot == StageSpot.Left ? 250f : 1030f, stage.FindLook(person.Name), stage.FindFeeling(person.Name))),
+];
+
+// Without a voice, the mouth moves with the letters. With one, take the MouthOpenness of its SpeechPlayer.
+float mouth = scene.Box.Text.IsComplete ? 0f : scene.Box.Text.LettersShown / 4 % 2;
+FigureSpeech speech = new(scene.Speaker, scene.Progress.Line?.Feeling, mouth);
+```
+
+Then call `people.Step(places, speech)`, or `people.Jump(places, speech)` when the story jumped and nobody should be seen walking. Draw everybody from the back to the front:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/MarketGame.cs -->
+```csharp
+float middle = people.FindPixel(figure, frame.ScreenSize.Width / scale, frame.Blend);
+Vector2 foot = new((frame.ScreenSize.Width / 2f) + (middle * scale), frame.ScreenSize.Height);
+float light = figure.Brightness.Get(frame.Blend);
+pictures![figure.Name].DrawOnScreen(frame, figure.Movement!, foot, scale, frame.Blend, new Color(light, light, light));
+```
+
+- `Draw` puts them into the world instead, where one pixel of the picture is one unit.
+- For a single person without a group, make a `FigureMovement` and give it a `FigureGoal` in every step.
+- `people.IsCalm = true` is for players who want less movement: nobody sways, bobs or swings.
+
+### What a figure needs
+
+A figure is one picture with all parts, and a `FigureFile` that says what is where. How the picture is made does not matter: by a person in a drawing program, or by code as in `MarketPerson.cs`, which makes both without any file. `FigureFile.Load` and `FigurePicture.Load` read them from data files.
+
+- **Heights** are pixels above the lower edge of the person: `HipsY`, `ShouldersY`, `NeckY` and `EyesY`. Below the hips nothing moves. `HeadHeight` is how high the head is above the neck.
+- **Values** are the numbers that choose pictures, each with a range and a count. `HeadTurn` from -1 to 1 with 3 pictures has left, straight and right. Use only what your person has: this one has `HeadTurn`, `Lids`, `MouthCurve` and `MouthOpen`. For a number without pictures, nothing happens. `FigureValue` lists all of them.
+- **Parts** go from the back to the front. Each says what it moves with (`Body`, `Head`, `Face` or `Brows`), which values choose its picture, and in `Cells` which picture shows each combination. The last value changes fastest. `Lefts` is its left edge for each step of its first value, so a face can go aside when the head turns.
+- The smallest person that shows two feelings has a body, a head, eyes with 2 pictures and a mouth with 6: sad, straight and glad, each closed and open.
+- In a test, `figure.FindMistakes(image.Width, image.Height)` has to be empty.
+
+### What the parts for stories cannot do
+
+- A story is told line by line. There are no lines that several people say at once, no choice with a time limit, and no more than three choices.
+- Facts are set by parts, by a `StoryRule` or before the story begins. Nothing in a scene counts or calculates, and your game cannot set a fact in the middle of a scene.
+- The stage has five spots, and people do not walk between them. They leave and come in again.
+- The reader draws no places and plays no music. `games/WellSpoken` has painted places, jars and a `MusicDirector` of its own.
+- A figure stands at the lower edge and shows its upper body. It has no legs that walk, no profile and no back, and its arms have only the pictures that you draw. Small people who walk are [animations](#an-animation).
+- Text is in one language, and no word in it can have another color.
 
 ## Physics
 
@@ -2569,7 +3098,7 @@ Assert.Contains(
     game.PlayedSounds, sound => sound is { File: "sounds/paddle.wav", Volume: > 0f } && sound.Step == game.StepCount);
 ```
 
-`Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. The volumes in the list do not include `EffectsVolume` and `MusicVolume`. A loop has `IsLoop`, and its `StoppedStep` is `null` while it still plays.
+`Step` is the step in which the sound started, and `StepCount` is the number of steps so far, so this finds a sound of the last step. Music that the game asks for in every step is in the list only when it starts. A [voice](#speak-with-a-voice) is in it with its name in place of a file. The volumes in the list do not include `EffectsVolume`, `MusicVolume` and `VoicesVolume`. A loop has `IsLoop`, and its `StoppedStep` is `null` while it still plays.
 
 ### Play a song of the Soundtrack Editor
 
@@ -2628,6 +3157,118 @@ player.PlayStinger(SongStinger.ItemGet, start.Random);
 | `GoTo(SongSection.Intro)` | Starts the song again, also after its end | Next bar, or at once after the end |
 
 A new call takes the place of one of the same kind that still waits. `State` and `Stinger` are what is heard now, and `NextState`, `NextSection` and `NextStinger` are what waits. Each of them can be `null`. In a data file, `SongStinger` and `SongSection` are names such as `"levelUp"`. A state that the song does not have is the error `SHV7003`.
+
+### Stop a sound, let it echo, or make it in code
+
+`PlayEffect` gives back a `PlayingSound`. Most games do not need it. Its `SecondsPlayed` says how far the sound is, `IsPlaying` whether it is still heard, and `Stop` ends it early. After the end, all of them are harmless.
+
+An echo belongs to a place, such as a cave. Make one `SoundEcho` for each place, keep it, and give it to every sound there. `PlayEffect`, `PlayLoop` and voices take it. `EchoSettings` can be the type of a value in your data files:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+private readonly SoundEcho den = new(new EchoSettings { Size = 9f, Strength = 0.45f, Seconds = 1.8f });
+private readonly MusicDip quietMusic = new() { Volume = 0.35f, SecondsDown = 0.25f, SecondsHeld = 0.8f, SecondsUp = 1.2f };
+```
+
+A `MusicDip` says how the music gets quieter while [a voice](#speak-with-a-voice) speaks.
+
+A sound can also come from numbers that your code calculates, from -1 to 1. Make it in `Load`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+rumble = Sound.FromSamples("rumble", CreateRumble(), samplesPerSecond: 22050);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+playingRumble = mixer!.PlayEffect(rumble!, volume: 0.3f, echo: den);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+speech.Stop();
+playingRumble.Stop(fadeSeconds: 0.2f);
+```
+
+### Speak with a voice
+
+You cannot record voices, but the engine can make them while the game runs. A voice either *murmurs*, with a short sound for each letter, or *says words*. Words sound like a talking computer of the 1980s. That fits ghosts, robots, monsters and old jars better than ordinary people, for whom murmuring is nicer. Always show the text too, because only part of it can be understood by ear.
+
+Only games that ask for the library `Shvlchck.Voices` have it:
+
+<!-- from games/Voices/src/Voices.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Voices/Shvlchck.Voices.csproj" />
+```
+
+The voices are in `data/voices/voices.json`, which the [voice editor](https://github.com/SHVLCHCK/SHVLCHCK_VSYNTHEDTR) exports. The file must have this name. Copy the one of `games/Voices` for a start: it has six voices that murmur (`"engine": "babble"`) and six that say words (`"formant"`), and its numbers can also be changed by hand. Two more files are yours: `words.json` with pronunciations, and `feelings.json`. Load them all in `Load`, with `using Shvlchck.Voices;` at the top of the file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+VoiceBank voices = VoiceBank.Load(start.Data, "voices/voices.json", "voices/words.json");
+feelings = start.Data.Read("voices/feelings.json", FeelingsFile.Format).Feelings;
+speech = new SpeechPlayer(devices.Mixer, voices);
+```
+
+Make one `SpeechPlayer` for each conversation and keep it. `Say` starts a line, and cuts off the one before with a short fade. The feeling, the echo and what happens to the music can be left out:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+speech.Say("badger", line, feelings!["proud"], echo: den, musicDip: quietMusic);
+```
+
+Ask in every `Update` how far the voice is. Each word then appears when it is said. After the line, and after `speech.Stop()`, it is the whole text:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+text = Lines[(lineCount - 1) % Lines.Length][..speech!.CharactersBegun];
+```
+
+`MouthOpenness` goes from 0 for closed to 1, also for murmuring. Here a square is the mouth:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/VoiceGame.cs -->
+```csharp
+frame.Draw(new Sprite(white!) { Size = new Vector2(2f, 0.2f + speech!.MouthOpenness) });
+```
+
+`IsSpeaking` says whether the line still goes on, `Words` has the time of each word, and `voices.MeasureSeconds` tells how long a line takes without saying it. All this follows the speakers. Without a window, it goes on by the time of each step, so tests always see the same. Use it for what the player sees, and never in the rules.
+
+Not everybody likes voices. `speech.Mode` can be `WordsAndMurmurs`, `OnlyMurmurs` or `Silent`, which moves text and mouths in the same time without a sound. `Mixer.VoicesVolume` is the volume for the player's settings.
+
+English spelling says little about how a word sounds. A voice knows only 27 very short words, such as "the" and "you", and guesses the rest by rules, often wrongly. So write down every word that is said aloud:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/voice-game/words.json -->
+```json
+{
+  "$schema": "../../../../../schemas/pronunciations.schema.json",
+  "formatVersion": 1,
+  "pronunciations": {
+    "badger": "B AE1 D ZH ER0",
+    "claws": "K L AA1 Z",
+    "mine": "M AA1 IY N"
+  }
+}
+```
+
+- The vowels are `AA` as in father, `AE` as in cat, `AH` as in cup, `EH` as in bed, `IH` as in sit, `IY` as in see, `OW` as in go, `UH` as in book, `UW` as in moon and `ER` as in bird. `1` after a vowel makes it strong, and `0` weak.
+- Some sounds are two: `AA IY` as in my, `EH IY` as in day, `AA UW` as in now, `OW IY` as in boy, `T SH` as in chair and `D ZH` as in jar.
+- A digit is not spoken. Write "seven" and not "7".
+
+**check** finds words that no list knows, when it can see which texts are spoken. Mark them in your record. The name of the voice can be beside the text, or in a group around it:
+
+<!-- from games/Voices/src/CastFile.cs -->
+```csharp
+[DataValue("The name of the voice in voices.json.", IsVoiceName = true)]
+public required string Voice { get; init; }
+```
+
+<!-- from games/Voices/src/CastFile.cs -->
+```csharp
+[DataValue("What they say. There is room for 6 lines.", IsSpoken = true)]
+public required IReadOnlyList<string> Lines { get; init; }
+```
+
+A person has to judge how a voice sounds. Say in your report which file has the numbers. `games/Voices` is a program for listening, which reads the files again with F5.
 
 ### Make sounds
 
@@ -2757,6 +3398,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | A road has a mistake that names two points | Put them farther apart, or give their corners a smaller `radius` |
 | The computer opponent takes a different turn in a test than in the game | Give both the same situation, settings and random numbers. How many situations it looks at in each step does not matter |
 | The computer opponent does something silly | It is good only at what `Judge` counts. Look at `Plans` and their answers |
+| The computer opponent seems to know what is hidden | Make its situations only from what its side knows, and its guesses from another seed than the one that shuffled the cards |
 | Something from a saved game is gone | Only what is in the `GameMemory` is saved |
 | An animation stays at its first frame | `Play` begins it again. Call it only when the name changes |
 | A map is upside down in the code | Row 0 is the lowest row, which is the last line of the drawing |
@@ -2765,6 +3407,11 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | A new record does not build, because the JSON class has no property for it | Add `[JsonSerializable(typeof(YourFile))]` |
 | A test says that a schema does not match | Run the command in its message |
 | Two runs differ | Something does not follow from the input, the seed and the data. See "The main ideas" |
+| Something that is dragged moves although the player let go in a menu | Call `Interrupt` of `DragAndDrop` when the game pauses or loses the focus |
+| Dragging does not find what is below the mouse in some windows | Give `ScreenSize` from `input.ScreenSize`, and use it in `FindThing` and `FindPlace` instead of fixed pixels |
+| Somebody in a scene speaks but is not there | They need a direction with `enter` first. Let `StoryExplorer` look in a test |
+| A thing from a direction of your own is gone after going back or loading | Put it on the stage as a mark, in `Change`. An `IDirectionHandler` is not called then |
+| A large figure never shows a feeling | Its file needs `MouthCurve`, `BrowTilt` or another value that the feeling changes, with pictures for it |
 | A script does nothing | A title screen or menu may wait for a press first |
 
 ## What the engine does not have
@@ -2772,12 +3419,12 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 Do not look for these. Write a small version in your game, or leave it out:
 
 - Physics for anything but [balls and bodies on 3D ground](#physics). [Tile maps](#2d-levels) stop boxes at walls, but nothing falls, pushes or bounces by itself.
-- Scenes, entities, components, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
-- Inventories, quests, fights and enemies. `games/DeepSett` has some of its own.
+- Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
+- Inventories, quests, fights and enemies. `games/DeepSett` has some of its own, and [things can be dragged](#drag-things-to-places) to squares.
 - Battles, hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is, and `games/TurnedEarth` has a battle.
 - Races, computer drivers and vehicles that are not [cars](#cars-and-roads). `games/Roadworks` has the first two.
 - More than one light from a direction, lamps in 3D, walls that stop the light of a [lamp](#night-lamps-and-glow), model files such as glTF, shaders made by a game, and letters from TTF files.
-- MP3 and OGG files, stopping one effect early that does not repeat, and choosing which sound belongs to what happens.
+- MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages, buttons in the middle of a game, and text fields. `games/Jukebox` draws buttons of its own.
 - The mouse wheel, typing text, vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
@@ -2789,6 +3436,9 @@ Do not look for these. Write a small version in your game, or leave it out:
 - `games/MarbleRun` rolls a ball over a 3D course with moving platforms, a bumper and other balls, in a light with shadows. It uses `Shvlchck.Physics` in `src/CourseRun.cs`, a camera that follows the ball, and courses that are readable in a text editor. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, have a title, a choice of course with best times, settings, pause and results. Its sounds follow what happens on the course, in `src/Playback`, and its dust and sparks are in `src/Drawing/CourseEffects.cs`.
 - `games/Roadworks` is a complete 3D racing game. It uses `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Roads`, which [were made for it](#cars-and-roads). A key reads the data files again while it runs, in `src/RoadworksGame.cs`. `src/Tracks` has laps with a clock, checkpoints and best times. `src/Racing` has a race with a countdown, places, a finish and computer drivers, which [push each other](#bodies-that-push-each-other) and use nothing but the pedals and the steering wheel. All its models are made by code in `art`: `ShapeBuilder.cs` has boxes, bars, cones and balls, and the other files build a buggy, its driver, trees, signs and houses from them. `src/Scenery` places thousands of things beside a road from a few lines of data, so that none hides the road, and `src/Drawing` puts them into a few large models. It has a [sky and a haze](#sky-and-haze). Its menus are in `src/GameFlow.cs`, which knows no window, car or sound, so that tests can go through every screen. `src/Drawing/Instruments` makes a speed dial and a map from lines and discs in the exact size of the window, and moves only the needle and the dots. `src/Playback` has engine sounds: `EngineRevs.cs` turns speed and gear into a pitch, and `ChangingSound.cs` starts, changes and stops a [sound that goes on](#sound). `HitSounds.cs` there turns the `HardestHits` of a car into sounds. `src/Playback/MusicPlayer.cs` plays one song, asks it for a state, begins it again with its intro for a new drive and ends it after the finish, as `src/data/music.json` says.
 - `games/TurnedEarth` is a complete turn-based strategy game on a grid in pixel art. `src/Animating` lets everybody move in the picture after the rules have already decided, so that a blow lands at the right moment and a click ends every movement at once. `src/Rules` has a battle that can be copied quickly, commands, and what a blow will do, without knowing anything about drawing or input. `SideView` there is what one side knows of a battle: the picture is drawn from it and never from the battle, so nothing hidden can be seen by mistake, and `RandomBattleTests` changes hidden things to prove it. It uses `Shvlchck.Grids` and `Shvlchck.TurnPlanning`, which [were made for it](#games-with-turns-on-a-grid). `src/Drawing/HudLayout.cs` has buttons over the picture for the mouse. `src/Opponent` connects [the planner](#a-computer-opponent) with the battle and says how good a situation is. The planner gets an imagined battle made from a `SideView`, so it cannot know what is hidden. `balance` is a program that lets the computer play whole battles against itself on several cores without a window, [says how sure each result is](#measure-whether-a-game-is-fair), and shows any battle again by its number. `src/Rules/Badgers.cs` has an enemy that announces what it will do one round before: the announcement is part of the battle, both sides know it, and `RandomBadgerTests` compares each one with what happened. `src/Drawing/BattleEffects.cs` lets earth, dust and fireflies fly and the view shake, from `src/data/effects.json` and only from what the player can see. Its three battles are data files with a map, a goal, holes and what differs on each level, and `src/Files/BattleChecks.cs` finds a battle that cannot be won when the files are read.
+- `games/CallASpade` is a complete card game on a 3D table with pixel art cards. `src/Rules` has a duel that can be copied quickly, commands, and what a card will do, and `SideView` there is what one side may know. `src/Opponent` is a computer player that [guesses hidden cards](#guess-what-is-hidden) on three levels, and `src/WatchedTurn.cs` plays its turn so slowly that a person can follow it. `Shvlchck.Dragging` and `SmoothedPose` were made for it, and `src/CardDragTable.cs` says [what can be dragged where](#drag-things-to-places). `src/Drawing/CardMeshes.cs` makes thin cards with round corners and a picture on each side, and `src/Drawing/TableLayout.cs` finds the card and the hole below the mouse. `src/Saving` keeps an interrupted game without writing down a single card: the number of the shuffling and the played commands give the same game again. `src/Lessons.cs` teaches rules one sentence at a time, when each is first needed. `src/Showing` deals, turns over and drops cards while the rules are already a step ahead. `GuestMovement` there shows feelings without telling a secret: it gets only what everybody sees, and each feeling has a way in, a loop and a way out. `src/Drawing/RoomPicture.cs` puts flat pixel art behind a 3D table so that each of its pixels has the same size in the window.
+- `games/WellSpoken` is a complete visual novel with a whole story and three endings. `Shvlchck.Scenes` and `Shvlchck.Figures` [were made for it](#stories-with-scenes-and-large-figures). `src/data/story` has the scenes, and `src/Telling/StoryRules.cs` has the two rules that decide the ending. `src/Files/WellSpokenDirection.cs` adds directions of its own, and `src/Playback/SceneDirections.cs` gives them sounds and lets the player open a jar. `src/Reading/JarOpening.cs` does that with the mouse or with one button. `src/data/places.json` makes 35 places out of four painted ones, with a light, things, lamps and weather, `src/Showing/PlaceShow.cs` goes softly from one to the next, and `src/Drawing/PlacePainter.cs` draws the layers. Its people are large pixel art with many parts, which `art` draws, and `src/Showing/StageShow.cs` puts them on the stage together with the jars. `src/Files/GameFilesCheck.cs` finds mistakes between files when the game starts. `tests/Shvlchck.WellSpoken.Tests/StoryWaysTests.cs` counts the words, minutes and choices of each ending. `src/GameFlow.cs` has its menus, with settings of its own behind the lines, three saved stories and chapters that can be begun again. `src/Playback/MusicDirector.cs` gives the song a state from the place and who is there and keeps a quiet sound going per place, and `LineSpeaker.cs` gives every voice a `MusicDip` that fits who speaks.
+- `games/Voices` is a small program that lets twelve [voices](#speak-with-a-voice) speak. `src/ListeningDesk.cs` starts lines with a feeling and an echo, and `src/DeskPainter.cs` draws a face whose mouth follows the voice.
 - `games/Jukebox` plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. `src/SongDeck.cs` changes the song or explains why a file cannot be played, and `src/DrawableText.cs` changes names from the player so that the font can draw them. Its buttons are in the game itself, in `src/ButtonPanel.cs` and `src/ButtonPainter.cs`, and work with the mouse, the keyboard and a gamepad.
 - `games/Spadework` is a complete 2D platformer in pixel art with three levels. It uses `Shvlchck.TileMaps`, `Shvlchck.Animation`, `LevelCamera` and `ScrollingBackground`. Its menus, in `src/GameFlow.cs` and `src/data/menus.json`, open one level after the other and keep what the player finished, in `src/Progress.cs`. Its sounds are in `src/Playback`, and so is its music: `MoodChooser` says what the song should fit to, and `MusicPlayer` asks for the states and stingers that `src/data/music.json` names. Its dust and sparks are in `src/Drawing/RoomEffects.cs`. It has tiles that choose their edges from their neighbors in `src/Drawing/TileEdges.cs`, running and jumping in `src/Platforming`, and a screen that shows all animations, for whoever draws them, in `src/Drawing/AnimationScreenPainter.cs`. The rules are in `src/Rules` and `src/Creatures`, apart from the drawing. `RoomEvents` lists what happened in each step, and `RoomReport` shows how a state report can describe a level without the picture.
 - `games/DeepSett` is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. `tests/Shvlchck.DeepSett.Tests/AdventureTests.cs` plays the whole story with the keys of the real game, with an automatic player (`Adventurer.cs`) that walks, talks, digs, opens and fights. It uses `Shvlchck.TopDown`, `Shvlchck.Travel`, `Shvlchck.Conversations`, `Shvlchck.SavedGames` and the scrolling list of `Shvlchck.Menus`, which were made for it. `src/Animating/HeroAnimator.cs` chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in `src/Fighting`, apart from keys and pictures: `AreaRun` plays one step, `FightEvents` lists what happened in it, and `FightReport` describes it for a state report, with a small drawing of the surroundings. Its numbers are in `src/data/fight.json` and `src/data/enemies.json`, and `tests/Shvlchck.DeepSett.Tests/Fighting` has an automatic player that fights. The boss is `src/Fighting/Badger.cs` with its numbers in `src/data/badger.json`: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (`BadgerDen`) that it never leaves, so something that is too large for the way finder needs none. `BadgerFightTests` shows how to test that a fight can always be won: random play first, and then a player who knows how. `src/Drawing/GroundLayout.cs` puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as `path` looks different in each place. `src/Animating/EnemyAnimator.cs` chooses the pictures of the enemies, so that a warning always ends when the attack begins. `src/Drawing/DrawOrder.cs` decides what covers what. What is said is in `src/data/conversations`, and `tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs` shows how to test it. The music is in `src/Playback`: `MoodChooser` waits before it calls a fight over, and `MusicPlayer` fades between the songs of the places in `src/data/music.json` and asks them for states and stingers. `tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs` shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (`src/Items/Inventory.cs`), a quest is a list of steps that are done when their facts are set (`src/Items/QuestPage.cs`), and a map that changes while she plays is a copy of the area's own (`Area.Copy`). `src/Playthrough.cs` says what is remembered, and `tests/Shvlchck.DeepSett.Tests/ContinueTests.cs` shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in `src/DeepSettGame.cs`.

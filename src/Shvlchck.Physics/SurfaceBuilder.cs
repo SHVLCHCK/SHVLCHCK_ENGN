@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 
@@ -39,7 +39,7 @@ public sealed class SurfaceBuilder
         ArgumentNullException.ThrowIfNull(material);
         NumberCheck.ThrowIfBelowZero(material.Friction, nameof(material.Friction));
         NumberCheck.ThrowIfBelowZero(material.RollingResistance, nameof(material.RollingResistance));
-        NumberCheck.ThrowIfNotShare(material.Bounciness, nameof(material.Bounciness));
+        NumberCheck.ThrowIfNotPart(material.Bounciness, nameof(material.Bounciness));
         PreciseVector start = PreciseVector.From(first);
         PreciseVector toSecond = PreciseVector.From(second) - start;
         PreciseVector toThird = PreciseVector.From(third) - start;

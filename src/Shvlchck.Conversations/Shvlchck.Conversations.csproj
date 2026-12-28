@@ -5,6 +5,7 @@
     <ProjectReference Include="../Shvlchck.Graphics/Shvlchck.Graphics.csproj" />
     <ProjectReference Include="../Shvlchck.Menus/Shvlchck.Menus.csproj" />
     <InternalsVisibleTo Include="Shvlchck.Conversations.Tests" />
+    <InternalsVisibleTo Include="Shvlchck.Scenes" />
   </ItemGroup>
 
 </Project>

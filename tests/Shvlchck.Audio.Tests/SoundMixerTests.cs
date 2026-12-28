@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 namespace Shvlchck.Audio.Tests;
 
@@ -273,8 +273,8 @@ public sealed class SoundMixerTests
 
         Assert.Equal(
             [
-                new StartedSound("test.wav", IsMusic: false, Volume: 1f, Pan: 0f, Pitch: 1f),
-                new StartedSound("test.wav", IsMusic: false, Volume: 0.25f, Pan: -1f, Pitch: 2f),
+                new StartedSound("test.wav", IsMusic: false, Volume: 1f, Pan: 0f, Pitch: 1f) { Number = 1 },
+                new StartedSound("test.wav", IsMusic: false, Volume: 0.25f, Pan: -1f, Pitch: 2f) { Number = 2 },
             ],
             started);
     }

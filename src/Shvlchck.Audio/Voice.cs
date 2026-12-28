@@ -1,9 +1,9 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>One sound that is being played. The mixer uses the same voices again and again, so that playing makes no garbage.</summary>
-internal sealed class Voice
+internal sealed class Voice : IMixedVoice
 {
     /// <summary>
     /// The most that the loudness changes from one sample to the next. Going from silent to full takes a hundredth of a
@@ -30,6 +30,11 @@ internal sealed class Voice
 
     public bool IsPlaying => sound is not null;
 
+    public SoundEcho? Echo { get; private set; }
+
+    /// <summary>Gets how much of the sound was played, at its normal pitch.</summary>
+    public double SecondsPlayed => sound is null ? 0d : position / sound.SamplesPerSecond;
+
     /// <summary>Gets whether the sound was told to stop. It still plays for a moment, to fade out.</summary>
     public bool IsStopping => isStopping;
 
@@ -37,8 +42,10 @@ internal sealed class Voice
     public float Loudness => MathF.Max(leftLoudness, rightLoudness);
 
     /// <summary>Starts a sound from its beginning, whatever this voice did before.</summary>
-    public void Start(Sound newSound, float newVolume, float newPan, float newPitch, bool loops, float groupVolume)
+    public void Start(
+        Sound newSound, float newVolume, float newPan, float newPitch, bool loops, float groupVolume, SoundEcho? echo = null)
     {
+        Echo = echo;
         sound = newSound;
         volume = new GlidingValue(newVolume);
         pan = new GlidingValue(newPan);
@@ -101,8 +108,8 @@ internal sealed class Voice
 
     /// <summary>Adds the next part of the sound to what the other voices play.</summary>
     /// <param name="output">Left and right samples in turns.</param>
-    /// <param name="groupVolume">The volume of all music or all effects.</param>
-    public void AddTo(Span<float> output, float groupVolume)
+    /// <param name="groupVolumes">The volume of all music or all effects, for each pair of samples.</param>
+    public void AddTo(Span<float> output, ReadOnlySpan<float> groupVolumes)
     {
         for (int index = 0; index < output.Length && sound is not null; index += SoundMixer.ChannelCount)
         {
@@ -110,7 +117,7 @@ internal sealed class Voice
             pan.MoveOn();
             pitch.MoveOn();
             fade.MoveOn();
-            (float wantedLeft, float wantedRight) = GetWantedLoudness(groupVolume);
+            (float wantedLeft, float wantedRight) = GetWantedLoudness(groupVolumes[index / SoundMixer.ChannelCount]);
             leftLoudness = MoveToward(leftLoudness, wantedLeft);
             rightLoudness = MoveToward(rightLoudness, wantedRight);
             output[index] += ReadSample(sound, side: 0) * leftLoudness;

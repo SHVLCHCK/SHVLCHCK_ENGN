@@ -12,31 +12,48 @@ public sealed class TurnPlan<TSituation, TMove>
     where TSituation : class
 {
     private readonly List<TMove> moves = [];
-    private readonly List<TMove> answer = [];
+    private readonly List<TurnOutcome<TSituation, TMove>> outcomes = [];
 
     /// <param name="situation">Room for the situation after the moves.</param>
     internal TurnPlan(TSituation situation)
     {
-        Situation = situation;
+        OwnSituation = situation;
     }
 
     /// <summary>Gets the moves of the turn, in their order.</summary>
     public IReadOnlyList<TMove> Moves => moves;
 
-    /// <summary>Gets the best answer of the other side that was found. It is empty when none was looked for.</summary>
-    public IReadOnlyList<TMove> Answer => answer;
+    /// <summary>
+    /// Gets the best answer of the other side that was found. It is empty when none was looked for. With several guesses, it is the one
+    /// for the first guess.
+    /// </summary>
+    public IReadOnlyList<TMove> Answer => IsAnswered ? outcomes[0].Answer : [];
 
-    /// <summary>Gets the situation after the moves, and after the answer when there is one.</summary>
-    public TSituation Situation { get; private set; }
+    /// <summary>
+    /// Gets the situation after the moves, and after the answer when there is one. With several guesses, it is the one for the first
+    /// guess.
+    /// </summary>
+    public TSituation Situation => IsAnswered ? outcomes[0].Situation : OwnSituation;
 
-    /// <summary>Gets how good this situation is for whoever makes the plan.</summary>
+    /// <summary>
+    /// Gets what comes out for each guess of what is hidden, in the order of the guesses. Without guesses there is one, and when no
+    /// answer was looked for there is none.
+    /// </summary>
+    public IReadOnlyList<TurnOutcome<TSituation, TMove>> Outcomes => outcomes;
+
+    /// <summary>
+    /// Gets how good this situation is for whoever makes the plan. With several guesses, it is the average of <see cref="Outcomes"/>.
+    /// </summary>
     public int Score { get; private set; }
+
+    /// <summary>Gets whether the answer of the other side is part of the score.</summary>
+    public bool IsAnswered => outcomes.Count > 0;
+
+    /// <summary>The situation after the moves alone, also when there is an answer.</summary>
+    internal TSituation OwnSituation { get; private set; }
 
     /// <summary>The key of the situation after the moves.</summary>
     internal ulong Key { get; private set; }
-
-    /// <summary>Gets whether the answer of the other side is part of the score.</summary>
-    public bool IsAnswered { get; private set; }
 
     /// <summary>Becomes a turn without any move yet.</summary>
     internal void Begin(int score, ulong key)
@@ -65,31 +82,39 @@ public sealed class TurnPlan<TSituation, TMove>
     /// <summary>Takes a new situation, and gives the old one back so that it can be used again.</summary>
     internal TSituation SwapSituation(TSituation newSituation)
     {
-        TSituation old = Situation;
-        Situation = newSituation;
+        TSituation old = OwnSituation;
+        OwnSituation = newSituation;
         return old;
     }
 
-    /// <summary>Remembers the answer of the other side, and how good the situation is after it.</summary>
-    internal void SetAnswer(IReadOnlyList<TMove> answerMoves, int score)
+    /// <summary>Remembers what comes out for every guess. The score becomes the average.</summary>
+    internal void SetOutcomes(List<TurnOutcome<TSituation, TMove>> newOutcomes)
     {
-        answer.Clear();
+        long sum = 0;
 
-        // A loop over the numbers makes no garbage, which adding an interface at once would.
-        for (int index = 0; index < answerMoves.Count; index++)
+        foreach (TurnOutcome<TSituation, TMove> outcome in newOutcomes)
         {
-            answer.Add(answerMoves[index]);
+            outcomes.Add(outcome);
+            sum += outcome.Score;
         }
 
-        Score = score;
-        IsAnswered = true;
+        Score = (int)(sum / outcomes.Count);
+    }
+
+    /// <summary>Gives back what came out, so that it can be used again.</summary>
+    internal void ReturnOutcomes(Stack<TurnOutcome<TSituation, TMove>> spare)
+    {
+        foreach (TurnOutcome<TSituation, TMove> outcome in outcomes)
+        {
+            spare.Push(outcome);
+        }
+
+        outcomes.Clear();
     }
 
     private void SetScore(int score, ulong key)
     {
-        answer.Clear();
         Score = score;
         Key = key;
-        IsAnswered = false;
     }
 }

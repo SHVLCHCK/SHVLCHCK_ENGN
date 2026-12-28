@@ -1,6 +1,7 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using Shvlchck.Core;
+using Shvlchck.Graphics;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Conversations;
@@ -62,6 +63,19 @@ public sealed record ConversationStyle
     /// <summary>Gets how fast the words appear.</summary>
     [DataValue("How fast the words appear.")]
     public required TypingSpeed Typing { get; init; }
+
+    /// <summary>
+    /// Splits a text into the lines that it has in the box. With more of them than <see cref="VisibleLines"/> it scrolls, which a game may not
+    /// want.
+    /// </summary>
+    /// <param name="font">The font of the box. For measuring only, it can be loaded without a graphics device.</param>
+    /// <param name="words">The text.</param>
+    public IReadOnlyList<string> SplitIntoLines(Font font, string words)
+    {
+        ArgumentNullException.ThrowIfNull(font);
+        ArgumentNullException.ThrowIfNull(words);
+        return new Text(font, words) { LineHeight = Text.LineHeight, WrapWidth = GetTextWidth() }.SplitIntoLines();
+    }
 
     /// <summary>Gives how wide a line of text can be, so that the triangle at the end of the last line has room too.</summary>
     internal float GetTextWidth()

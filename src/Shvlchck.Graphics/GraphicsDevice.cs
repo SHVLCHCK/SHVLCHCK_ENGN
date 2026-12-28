@@ -16,10 +16,15 @@ namespace Shvlchck.Graphics;
 /// </remarks>
 public sealed unsafe class GraphicsDevice : IDisposable
 {
+    /// <summary>More copies than the largest texture of any graphics card can have.</summary>
+    private const float MostCopies = 32f;
+
     private readonly HashSet<Texture> textures = [];
     private readonly HashSet<Mesh> meshes = [];
     private readonly SdlGpuSampler* smoothSampler;
     private readonly SdlGpuSampler* pixelatedSampler;
+    private readonly SdlGpuSampler* smoothCopiesSampler;
+    private readonly SdlGpuSampler* pixelatedCopiesSampler;
     private readonly SdlGpuSampler* pictureSampler;
 
     /// <summary>False for a device that only pretends, so that a game can run on a computer without a graphics card.</summary>
@@ -48,6 +53,8 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
         smoothSampler = CreateSampler(SdlGpuFilter.Linear);
         pixelatedSampler = CreateSampler(SdlGpuFilter.Nearest);
+        smoothCopiesSampler = CreateSamplerForCopies(SdlGpuFilter.Linear, mostSamples: 8f);
+        pixelatedCopiesSampler = CreateSamplerForCopies(SdlGpuFilter.Nearest, mostSamples: 1f);
         pictureSampler = CreateSampler(SdlGpuFilter.Linear, SdlGpuSamplerAddressMode.ClampToEdge);
     }
 
@@ -64,20 +71,33 @@ public sealed unsafe class GraphicsDevice : IDisposable
     }
 
     /// <summary>Copies a picture to the graphics card, so that it can be drawn.</summary>
+    /// <remarks>
+    /// A picture that is drawn smaller than it is loses some of its pixels, and others jump in and out while it moves. That is what the
+    /// smaller copies are for: a picture on something tilted, moving or far away in 3D then stays calm. They need a third more memory.
+    /// In a picture with several parts, such as a sheet of cards, choose only as many copies as the width and height of a part can be
+    /// halved without a remainder. With more, the colors of neighbors mix at their edges, which nobody sees when these have the same color.
+    /// </remarks>
     /// <param name="image">The picture. Changing it later does not change the texture.</param>
     /// <param name="filter">How the texture looks when it is drawn larger, smaller or turned.</param>
+    /// <param name="smallerCopies">
+    /// How many smaller copies the texture gets for things that are farther away, each half as wide and high as the one before. The
+    /// graphics card mixes the two that fit best. There are never more than it takes to get to a single pixel.
+    /// </param>
     /// <returns>The texture.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the number of copies is below 0.</exception>
     /// <exception cref="ShvlchckException">
     /// Thrown when the graphics card cannot take the texture, for example because its memory is full.
     /// </exception>
-    public Texture CreateTexture(Image image, TextureFilter filter = TextureFilter.Smooth)
+    public Texture CreateTexture(Image image, TextureFilter filter = TextureFilter.Smooth, int smallerCopies = 0)
     {
         ArgumentNullException.ThrowIfNull(image);
+        ArgumentOutOfRangeException.ThrowIfNegative(smallerCopies);
         ObjectDisposedException.ThrowIf(isDisposed, this);
+        int copies = Math.Min(smallerCopies, SmallerCopy.CountPossible(image.Width, image.Height));
 
         if (!hasCard)
         {
-            return new Texture(this, null, image.Width, image.Height, filter, IsSeeThrough(image));
+            return new Texture(this, null, image.Width, image.Height, filter, copies, IsSeeThrough(image));
         }
 
         SdlGpuTextureCreateInfo createInfo = new()
@@ -87,14 +107,14 @@ public sealed unsafe class GraphicsDevice : IDisposable
             Width = (uint)image.Width,
             Height = (uint)image.Height,
             LayerCountOrDepth = 1,
-            LevelCount = 1,
+            LevelCount = (uint)copies + 1,
         };
 
         SdlGpuTexture* handle = SdlGpu.CreateTexture(Handle, in createInfo);
         SdlGpuError.ThrowIfNull(handle, $"Could not make a {image.Width} by {image.Height} texture.");
 
         // The device owns the texture from here on, so a failure further on does not leak it.
-        Texture texture = new(this, handle, image.Width, image.Height, filter, IsSeeThrough(image));
+        Texture texture = new(this, handle, image.Width, image.Height, filter, copies, IsSeeThrough(image));
         textures.Add(texture);
         GpuUpload.ToTexture(this, texture, image);
         return texture;
@@ -158,6 +178,8 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
         SdlGpu.ReleaseSampler(Handle, smoothSampler);
         SdlGpu.ReleaseSampler(Handle, pixelatedSampler);
+        SdlGpu.ReleaseSampler(Handle, smoothCopiesSampler);
+        SdlGpu.ReleaseSampler(Handle, pixelatedCopiesSampler);
         SdlGpu.ReleaseSampler(Handle, pictureSampler);
         SdlGpu.DestroyDevice(Handle);
         Handle = null;
@@ -209,9 +231,17 @@ public sealed unsafe class GraphicsDevice : IDisposable
         return commandBuffer;
     }
 
-    internal SdlGpuSampler* GetSampler(TextureFilter filter)
+    /// <param name="filter">How the texture looks when it is drawn larger, smaller or turned.</param>
+    /// <param name="hasSmallerCopies">True for a texture with smaller copies. All others look exactly as if there was no such thing.</param>
+    internal SdlGpuSampler* GetSampler(TextureFilter filter, bool hasSmallerCopies = false)
     {
-        return filter == TextureFilter.Pixelated ? pixelatedSampler : smoothSampler;
+        return (filter, hasSmallerCopies) switch
+        {
+            (TextureFilter.Pixelated, false) => pixelatedSampler,
+            (TextureFilter.Pixelated, true) => pixelatedCopiesSampler,
+            (_, true) => smoothCopiesSampler,
+            _ => smoothSampler,
+        };
     }
 
     /// <summary>Reads a picture that the graphics card has drawn, smoothly and without repeating it beyond its edges.</summary>
@@ -256,6 +286,35 @@ public sealed unsafe class GraphicsDevice : IDisposable
             AddressModeW = beyondEdges,
         };
 
+        return CreateSampler(in createInfo);
+    }
+
+    /// <summary>Makes a sampler that mixes the two copies of a texture that fit best.</summary>
+    /// <param name="larger">How to read between two pixels of a texture that is drawn larger than it is.</param>
+    /// <param name="mostSamples">
+    /// How many places may be read for a pixel of a tilted surface, which looks sharper than a copy that fits its short side. With more
+    /// than 1, the graphics card reads everything smoothly.
+    /// </param>
+    private SdlGpuSampler* CreateSamplerForCopies(SdlGpuFilter larger, float mostSamples)
+    {
+        SdlGpuSamplerCreateInfo createInfo = new()
+        {
+            MinifyFilter = SdlGpuFilter.Linear,
+            MagnifyFilter = larger,
+            MipmapMode = SdlGpuFilter.Linear,
+            AddressModeU = SdlGpuSamplerAddressMode.Repeat,
+            AddressModeV = SdlGpuSamplerAddressMode.Repeat,
+            AddressModeW = SdlGpuSamplerAddressMode.Repeat,
+            MaxLod = MostCopies,
+            EnableAnisotropy = mostSamples > 1f ? (byte)1 : (byte)0,
+            MaxAnisotropy = mostSamples,
+        };
+
+        return CreateSampler(in createInfo);
+    }
+
+    private SdlGpuSampler* CreateSampler(in SdlGpuSamplerCreateInfo createInfo)
+    {
         SdlGpuSampler* sampler = SdlGpu.CreateSampler(Handle, in createInfo);
         SdlGpuError.ThrowIfNull(sampler, "Could not prepare the graphics card for textures.");
         return sampler;

@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 namespace Shvlchck.Conversations.Tests;
 
 public sealed class ScrollingTextTests
@@ -105,6 +105,37 @@ public sealed class ScrollingTextTests
         ScrollingText text = new(["\U0001F954b"], visibleLines: 1, Speed, StepsPerSecond);
 
         Assert.Equal(["\U0001F954|", "\U0001F954b|"], PlaySteps(text, 2));
+    }
+
+    [Fact]
+    public void ItShowsAsManyLettersAsAVoiceHasSaid()
+    {
+        ScrollingText text = new(["ab", "cd"], visibleLines: 2, Speed, StepsPerSecond);
+
+        text.StepTo(0);
+        Assert.Equal(["", ""], Show(text));
+        text.StepTo(3);
+        Assert.Equal(["ab", "c"], Show(text));
+        text.StepTo(1);
+        Assert.Equal(["ab", "c"], Show(text));
+        text.StepTo(100);
+        Assert.True(text.IsComplete);
+    }
+
+    /// <summary>The voice does not wait for the button, so the lines cannot either.</summary>
+    [Fact]
+    public void TheLinesMoveUpByThemselvesWhileAVoiceGoesOn()
+    {
+        ScrollingText text = new(["a", "b", "c", "d"], visibleLines: 2, Speed, StepsPerSecond);
+
+        text.StepTo(2);
+        Assert.Equal(["a", "b"], Show(text));
+        text.StepTo(2);
+        text.StepTo(4);
+        Assert.Equal(["b", "c"], Show(text));
+        text.StepTo(4);
+        Assert.Equal(["c", "d"], Show(text));
+        Assert.True(text.IsComplete);
     }
 
     private static string[] Show(ScrollingText text)

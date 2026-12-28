@@ -23,6 +23,16 @@ public sealed class ConversationBox
     /// <summary>For how many steps the text has been waiting for the button.</summary>
     private int stepsOfWaiting;
 
+    /// <summary>What is said, split into lines that fit.</summary>
+    private IReadOnlyList<string> lines;
+
+    /// <summary>Where each line of the text begins in what is said.</summary>
+    private int[] lineStarts;
+
+    /// <summary>Whether the words follow a voice. After the button was pressed, the rest of the text has its own speed.</summary>
+    private bool isFollowingVoice;
+    private bool wasButtonPressed;
+
     /// <summary>Begins to show a conversation.</summary>
     /// <param name="conversation">The conversation, at its beginning.</param>
     /// <param name="style">The sizes and speeds.</param>
@@ -61,7 +71,7 @@ public sealed class ConversationBox
     public int SelectedChoice { get; private set; }
 
     /// <summary>Gets whether everything has appeared, and the button leads on.</summary>
-    public bool IsWaitingForButton => !IsOver && (Text.IsWaiting || (Text.IsComplete && Choices.Count == 0));
+    public bool IsWaitingForButton => !IsOver && ((Text.IsWaiting && !isFollowingVoice) || (Text.IsComplete && Choices.Count == 0));
 
     /// <summary>Gets whether more words appeared in the last step, which is when the speaker can be heard.</summary>
     public bool HasNewWords { get; private set; }
@@ -71,7 +81,12 @@ public sealed class ConversationBox
 
     /// <summary>Goes on by one step.</summary>
     /// <param name="input">What the player does.</param>
-    public void Step(in ConversationInput input)
+    /// <param name="charactersSpoken">
+    /// How many characters of the line a voice has begun to say, such as <c>CharactersBegun</c> of a <c>SpeechPlayer</c>, so that the
+    /// words appear together with the voice. Null lets them appear at the speed of the style. When the player presses the button early,
+    /// everything that fits appears at once, and the game should stop the voice.
+    /// </param>
+    public void Step(in ConversationInput input, int? charactersSpoken = null)
     {
         HasNewWords = false;
 
@@ -86,13 +101,14 @@ public sealed class ConversationBox
             return;
         }
 
+        isFollowingVoice = charactersSpoken is not null && !wasButtonPressed;
         stepsOfWaiting = IsWaitingForButton ? stepsOfWaiting + 1 : 0;
         ScrollingText before = Text;
         int lettersBefore = before.LettersShown;
 
         if (!input.IsGoOnPressed && !input.IsClickPressed)
         {
-            Text.Step();
+            ShowMoreWords(charactersSpoken);
         }
         else if (Text.IsComplete)
         {
@@ -101,6 +117,8 @@ public sealed class ConversationBox
         }
         else
         {
+            wasButtonPressed = true;
+            isFollowingVoice = false;
             Text.GoOn();
         }
 
@@ -121,6 +139,33 @@ public sealed class ConversationBox
             group.Add("text", choice.Item.Text);
             group.Add("isSelected", choice.Index == SelectedChoice);
         });
+    }
+
+    private void ShowMoreWords(int? charactersSpoken)
+    {
+        if (isFollowingVoice && charactersSpoken is int spoken)
+        {
+            Text.StepTo(CountCharactersInLines(spoken));
+        }
+        else
+        {
+            Text.Step();
+        }
+    }
+
+    /// <summary>
+    /// Counts how many of the first characters of what is said are in the lines. The spaces where a line was wrapped are in none.
+    /// </summary>
+    private int CountCharactersInLines(int spoken)
+    {
+        int count = 0;
+
+        for (int line = 0; line < lineStarts.Length; line++)
+        {
+            count += Math.Clamp(spoken - lineStarts[line], 0, lines[line].Length);
+        }
+
+        return count;
     }
 
     private void StepChoices(in ConversationInput input)
@@ -146,13 +191,32 @@ public sealed class ConversationBox
     }
 
     /// <summary>Begins to show the line that is said now. After the end there are no words.</summary>
-    [MemberNotNull(nameof(Text))]
+    [MemberNotNull(nameof(Text), nameof(lines), nameof(lineStarts))]
     private void ShowLine()
     {
-        Text words = new(font, conversation.Line?.Says ?? string.Empty) { LineHeight = style.Text.LineHeight, WrapWidth = style.GetTextWidth() };
-        Text = new ScrollingText(words.SplitIntoLines(), style.VisibleLines, style.Typing, stepsPerSecond);
+        string says = conversation.Line?.Says ?? string.Empty;
+        lines = style.SplitIntoLines(font, says);
+        lineStarts = FindLineStarts(says, lines);
+        Text = new ScrollingText(lines, style.VisibleLines, style.Typing, stepsPerSecond);
+        wasButtonPressed = false;
+        isFollowingVoice = false;
         SelectedChoice = 0;
         stepsOfWaiting = 0;
         stepsUntilChoosing = (int)MathF.Ceiling(style.Typing.SecondsBeforeChoosing * stepsPerSecond);
+    }
+
+    /// <summary>Only spaces and line breaks are missing between two lines, so each one is the next place with the same words.</summary>
+    private static int[] FindLineStarts(string says, IReadOnlyList<string> lines)
+    {
+        int[] starts = new int[lines.Count];
+        int end = 0;
+
+        for (int line = 0; line < starts.Length; line++)
+        {
+            starts[line] = says.IndexOf(lines[line], end, StringComparison.Ordinal);
+            end = starts[line] + lines[line].Length;
+        }
+
+        return starts;
     }
 }

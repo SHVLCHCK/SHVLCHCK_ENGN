@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Cli.Tests;
@@ -46,6 +46,35 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void AFileFromBeforeTheVoicesGetsTheVolumeOfANewPlayer()
+    {
+        PlayerSettings newPlayer = TestMenus.NewPlayer with { VoicesVolume = 70 };
+        const string OldFile = """{ "formatVersion": 1, "musicVolume": 0, "effectsVolume": 100, "isFullScreen": true }""";
+        File.WriteAllText(folder.PathTo(PlayerSettings.FileName), OldFile);
+
+        SettingsKeeper keeper = Open(newPlayer);
+        keeper.Save();
+
+        Assert.Equal(Changed with { VoicesVolume = 70 }, keeper.Current);
+        Assert.Equal(OldFile, File.ReadAllText(folder.PathTo(PlayerSettings.FileName)));
+
+        keeper.Current = keeper.Current with { VoicesVolume = 0 };
+        keeper.Save();
+        Assert.Equal(0, Open(newPlayer).Current.VoicesVolume);
+    }
+
+    [Fact]
+    public void AGameWithoutVoicesDoesNotWriteTheirVolume()
+    {
+        SettingsKeeper keeper = Open();
+        keeper.Current = Changed;
+        keeper.Save();
+
+        Assert.DoesNotContain("voices", File.ReadAllText(folder.PathTo(PlayerSettings.FileName)));
+        Assert.Equal(1f, Changed.VoicesLoudness);
+    }
+
+    [Fact]
     public void DamagedSettingsStartAnew()
     {
         File.WriteAllText(folder.PathTo(PlayerSettings.FileName), """{ "formatVersion": 1, "musicVolume": 900 }""");
@@ -76,6 +105,7 @@ public sealed class SettingsTests : IDisposable
         PlayerSettings settings = Changed with { MusicVolume = 50 };
 
         Assert.Equal((0.25f, 1f), (settings.MusicLoudness, settings.EffectsLoudness));
+        Assert.Equal(0.25f, (Changed with { VoicesVolume = 50 }).VoicesLoudness);
         Assert.Equal(0f, Changed.MusicLoudness);
     }
 
@@ -87,6 +117,10 @@ public sealed class SettingsTests : IDisposable
 
         Assert.True(JsonNode.DeepEquals(
             JsonNode.Parse("""{ "musicVolume": 0, "effectsVolume": 100, "isFullScreen": true }"""), JsonNode.Parse(state.ToJson())));
+
+        GameState withVoices = new();
+        (Changed with { VoicesVolume = 30 }).ReportState(withVoices);
+        Assert.Equal(30, (int?)JsonNode.Parse(withVoices.ToJson())!["voicesVolume"]);
     }
 
     [Fact]
@@ -95,8 +129,9 @@ public sealed class SettingsTests : IDisposable
         SavedSchema.AssertAreCurrent((PlayerSettings.Format.CreateSchema(), "schemas/settings.schema.json"));
     }
 
-    private SettingsKeeper Open()
+    private SettingsKeeper Open(PlayerSettings? newPlayer = null)
     {
-        return new SettingsKeeper(new SafePlayerFiles(PlayerFiles.InFolder(folder.FullPath), warnings), TestMenus.NewPlayer);
+        SafePlayerFiles files = new(PlayerFiles.InFolder(folder.FullPath), warnings);
+        return new SettingsKeeper(files, newPlayer ?? TestMenus.NewPlayer);
     }
 }

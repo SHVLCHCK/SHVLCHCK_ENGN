@@ -1,0 +1,80 @@
+Words	Hello there. Do you want to hear a story?	100842	E318713A8680A3A3	3382.745
+Words	The well is deep, and the water knows; who are you: a friend, or a thief?	179443	19DA3ED39A19F77B	3146.873
+Words	Wait! "Don't open it," he said... (and she didn't) - not yet!	162031	64CE92057BED7CF7	2901.310
+Words	I	10320	02892D6EEDF2FF01	4363.395
+Words		0	E3B0C44298FC1C14	0.000
+Words	?!	13230	34BB1829335EA366	0.000
+Words	7 jars, 42 bees.	45386	44C978BADDC944AF	2857.619
+Words	  Two  spaces\tand a new\nline  	76910	9A260D78D8082188	3227.108
+Words	It’s Müller’s café.	38647	9C61B1055EBB83B5	1985.962
+Words	day rain law haul car make cobra cat see tea her stone these bed night pie bird bite sit moon loud cow boil boat snow for bone piano hot fur cute cup yes my happy gym church clock city cat ghost gem goat jump knee kite sing singer net phone pen queen shoe rose sun think top write when wet box bubble dad off hat hill mom red van zoo	786241	18C2E1BD618D97BC	3158.120
+Words, sad	Hello there. Do you want to hear a story?	126052	5B8F4CE6F89FAE34	3149.218
+Words, sad	The well is deep, and the water knows; who are you: a friend, or a thief?	224302	E7A678D1D3CA41D5	2777.837
+Words, sad	Wait! "Don't open it," he said... (and she didn't) - not yet!	202537	6ABD25761E8B66B8	2647.697
+Words, sad	I	12900	E5A17277E8816AE2	4506.912
+Words, sad		0	E3B0C44298FC1C14	0.000
+Words, sad	?!	16538	D0CEC95FEA7CBC40	0.000
+Words, sad	7 jars, 42 bees.	56735	208E860F3C1C6591	2649.074
+Words, sad	  Two  spaces\tand a new\nline  	96133	BA493B096E733462	2931.880
+Words, sad	It’s Müller’s café.	48311	D30EA006FE445DDB	1988.223
+Words, sad	day rain law haul car make cobra cat see tea her stone these bed night pie bird bite sit moon loud cow boil boat snow for bone piano hot fur cute cup yes my happy gym church clock city cat ghost gem goat jump knee kite sing singer net phone pen queen shoe rose sun think top write when wet box bubble dad off hat hill mom red van zoo	982779	9817D772FAB653EC	3076.607
+Old jar	Hello there. Do you want to hear a story?	100842	F3085E7845E5E781	3657.885
+Old jar	The well is deep, and the water knows; who are you: a friend, or a thief?	179443	F4A09C0E062AEBEA	3319.102
+Old jar	Wait! "Don't open it," he said... (and she didn't) - not yet!	162031	EB035C77A9F6B35A	2877.716
+Old jar	I	10320	F4A63C6A317A3CC8	5038.062
+Old jar		0	E3B0C44298FC1C14	0.000
+Old jar	?!	13230	34BB1829335EA366	0.000
+Old jar	7 jars, 42 bees.	45386	F31BD7D51C18F17E	3230.987
+Old jar	  Two  spaces\tand a new\nline  	76910	6F5ECD96830D7DC4	3219.682
+Old jar	It’s Müller’s café.	38647	2540E6F80EB88B40	2321.866
+Old jar	day rain law haul car make cobra cat see tea her stone these bed night pie bird bite sit moon loud cow boil boat snow for bone piano hot fur cute cup yes my happy gym church clock city cat ghost gem goat jump knee kite sing singer net phone pen queen shoe rose sun think top write when wet box bubble dad off hat hill mom red van zoo	786241	B2DE6A22971B7A1F	3421.307
+Child	Hello there. Do you want to hear a story?	86811	F07C6E38DD67D6B3	1829.919
+Child	The well is deep, and the water knows; who are you: a friend, or a thief?	156912	FA80E1D0D57730E4	2255.637
+Child	Wait! "Don't open it," he said... (and she didn't) - not yet!	142341	4FDC416611E2A980	1593.310
+Child	I	8140	494978DE6AAFCB6A	3566.930
+Child		0	E3B0C44298FC1C14	0.000
+Child	?!	13230	34BB1829335EA366	0.000
+Child	7 jars, 42 bees.	40274	65BD78DA4BA13DD4	1301.732
+Child	  Two  spaces\tand a new\nline  	66254	3168174A59EB28A8	1616.546
+Child	It’s Müller’s café.	33001	106C3239285370AB	1347.887
+Child	day rain law haul car make cobra cat see tea her stone these bed night pie bird bite sit moon loud cow boil boat snow for bone piano hot fur cute cup yes my happy gym church clock city cat ghost gem goat jump knee kite sing singer net phone pen queen shoe rose sun think top write when wet box bubble dad off hat hill mom red van zoo	658738	5FDAAE639AB97C69	1775.406
+Murmur	Hello there. Do you want to hear a story?	62185	F3AB7A2550222DE3	7476.779
+Murmur	The well is deep, and the water knows; who are you: a friend, or a thief?	115329	749A47E9D494A487	7326.017
+Murmur	Wait! "Don't open it," he said... (and she didn't) - not yet!	92395	53B530E19197B58F	6610.736
+Murmur	I	1323	65BFF07C08F99FCC	12644.072
+Murmur		0	E3B0C44298FC1C14	0.000
+Murmur	?!	8820	19D8F0163870DBFD	0.000
+Murmur	7 jars, 42 bees.	28005	0538918E81741AC5	6320.235
+Murmur	  Two  spaces\tand a new\nline  	41900	474371FE57AA070D	7554.719
+Murmur	It’s Müller’s café.	26020	D16ED407257C9E18	7809.619
+Murmur	day rain law haul car make cobra cat see tea her stone these bed night pie bird bite sit moon loud cow boil boat snow for bone piano hot fur cute cup yes my happy gym church clock city cat ghost gem goat jump knee kite sing singer net phone pen queen shoe rose sun think top write when wet box bubble dad off hat hill mom red van zoo	455808	577AA634B328A914	8208.388
+Sine	Hello there. Do you want to hear a story?	62185	A499CCA576D3012A	8241.537
+Sine	The well is deep, and the water knows; who are you: a friend, or a thief?	115329	F5D0256026C8B30D	7920.521
+Sine	Wait! "Don't open it," he said... (and she didn't) - not yet!	92395	E4E1F7EF7D28FE38	7306.636
+Sine	I	1323	4D05C6BAAD6A877A	12763.195
+Sine		0	E3B0C44298FC1C14	0.000
+Sine	?!	8820	19D8F0163870DBFD	0.000
+Sine	7 jars, 42 bees.	28005	233F63EBA56F59E2	7153.912
+Sine	  Two  spaces\tand a new\nline  	41900	975810DA80895533	8159.348
+Sine	It’s Müller’s café.	26020	3161ADDDDE3D7E91	8268.308
+Sine	day rain law haul car make cobra cat see tea her stone these bed night pie bird bite sit moon loud cow boil boat snow for bone piano hot fur cute cup yes my happy gym church clock city cat ghost gem goat jump knee kite sing singer net phone pen queen shoe rose sun think top write when wet box bubble dad off hat hill mom red van zoo	455808	E3579536DD12F11F	8932.855
+Triangle	Hello there. Do you want to hear a story?	62185	D1AB578B93F8B27D	5414.998
+Triangle	The well is deep, and the water knows; who are you: a friend, or a thief?	115329	8982D5E2812FC980	5200.537
+Triangle	Wait! "Don't open it," he said... (and she didn't) - not yet!	92395	E48A977A87E0BC6C	4849.072
+Triangle	I	1323	AA731FE914B5AF7D	6653.457
+Triangle		0	E3B0C44298FC1C14	0.000
+Triangle	?!	8820	19D8F0163870DBFD	0.000
+Triangle	7 jars, 42 bees.	28005	52D616EDFC62B695	4802.645
+Triangle	  Two  spaces\tand a new\nline  	41900	47C0C3E9E715B760	5298.200
+Triangle	It’s Müller’s café.	26020	8B6AA045EE087560	5636.660
+Triangle	day rain law haul car make cobra cat see tea her stone these bed night pie bird bite sit moon loud cow boil boat snow for bone piano hot fur cute cup yes my happy gym church clock city cat ghost gem goat jump knee kite sing singer net phone pen queen shoe rose sun think top write when wet box bubble dad off hat hill mom red van zoo	455808	A14CCB1E6C8247F7	5834.992
+Sawtooth	Hello there. Do you want to hear a story?	62185	A896EBC8F959BE80	7380.520
+Sawtooth	The well is deep, and the water knows; who are you: a friend, or a thief?	115329	8D1EB43F4E8FA350	7157.138
+Sawtooth	Wait! "Don't open it," he said... (and she didn't) - not yet!	92395	46AEE2E76458B6B3	6658.564
+Sawtooth	I	1323	7B7504A85FC3FDF8	12218.034
+Sawtooth		0	E3B0C44298FC1C14	0.000
+Sawtooth	?!	8820	19D8F0163870DBFD	0.000
+Sawtooth	7 jars, 42 bees.	28005	88C06C0DF14F88DC	6586.049
+Sawtooth	  Two  spaces\tand a new\nline  	41900	3C419B3197E1DA6C	7324.041
+Sawtooth	It’s Müller’s café.	26020	C4558E5CE19DBF2F	7724.315
+Sawtooth	day rain law haul car make cobra cat see tea her stone these bed night pie bird bite sit moon loud cow boil boat snow for bone piano hot fur cute cup yes my happy gym church clock city cat ghost gem goat jump knee kite sing singer net phone pen queen shoe rose sun think top write when wet box bubble dad off hat hill mom red van zoo	455808	85AB714CDDCE64EC	8150.961

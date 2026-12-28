@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "figure",
+  "description": "The pictures of a person in parts. A program that draws them usually writes this file too.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "picture": {
+      "description": "The picture with all parts.",
+      "type": "string",
+      "x-dataFile": ".png"
+    },
+    "hipsY": {
+      "description": "The height below which nothing moves when the person leans or breathes.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "shouldersY": {
+      "description": "The height of the shoulders, which move the most.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "neckY": {
+      "description": "The height around which the head tilts.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "headHeight": {
+      "description": "How high the head is above neckY. When it tilts, its top moves by the whole tilt. Without it, it is 75.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "eyesY": {
+      "description": "The height of the eyes, so that others know where to look.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "values": {
+      "description": "The numbers that choose the pictures, and how many pictures there are for each.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "description": "Which number it is.",
+            "enum": [
+              "headTurn",
+              "bodyTurn",
+              "hairSwing",
+              "lids",
+              "eyeSmile",
+              "lookX",
+              "lookY",
+              "browTilt",
+              "mouthCurve",
+              "mouthOpen",
+              "mouthWidth",
+              "leftArm",
+              "rightArm",
+              "ears"
+            ]
+          },
+          "from": {
+            "description": "The number of the first picture.",
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10
+          },
+          "to": {
+            "description": "The number of the last picture.",
+            "type": "number",
+            "minimum": -10,
+            "maximum": 10
+          },
+          "count": {
+            "description": "How many pictures there are from the first to the last.",
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "value",
+          "from",
+          "to",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parts": {
+      "description": "The parts, from the back to the front.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Its name. It only helps to read the file.",
+            "type": "string"
+          },
+          "follows": {
+            "description": "With what it moves.",
+            "enum": [
+              "body",
+              "head",
+              "face",
+              "brows"
+            ]
+          },
+          "cell": {
+            "description": "The size of its pictures, and where they are.",
+            "type": "object",
+            "properties": {
+              "width": {
+                "description": "The width of a picture.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2048
+              },
+              "height": {
+                "description": "The height of a picture.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2048
+              },
+              "columns": {
+                "description": "How many pictures stand in one row.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2048
+              },
+              "firstRow": {
+                "description": "The row of pixels in the whole picture where the pictures of this part begin.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8191
+              }
+            },
+            "required": [
+              "width",
+              "height",
+              "columns",
+              "firstRow"
+            ],
+            "additionalProperties": false
+          },
+          "top": {
+            "description": "The height of the upper edge of its pictures.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "lefts": {
+            "description": "The left edge of its pictures, for each step of its first number.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "values": {
+            "description": "The numbers that choose its picture.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "headTurn",
+                "bodyTurn",
+                "hairSwing",
+                "lids",
+                "eyeSmile",
+                "lookX",
+                "lookY",
+                "browTilt",
+                "mouthCurve",
+                "mouthOpen",
+                "mouthWidth",
+                "leftArm",
+                "rightArm",
+                "ears"
+              ]
+            }
+          },
+          "cells": {
+            "description": "Which picture shows each combination of the numbers. The last number changes fastest.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "follows",
+          "cell",
+          "top",
+          "lefts",
+          "values",
+          "cells"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "picture",
+    "hipsY",
+    "shouldersY",
+    "neckY",
+    "eyesY",
+    "values",
+    "parts"
+  ],
+  "additionalProperties": false
+}

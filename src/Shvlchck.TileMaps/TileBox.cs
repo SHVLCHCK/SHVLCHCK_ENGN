@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 
@@ -143,8 +143,8 @@ public sealed class TileBox
     /// <returns>False when something above stopped it.</returns>
     public bool MoveUp(float distance, float cornerNudge = 0f, int nudgeDirection = 0)
     {
-        NumberCheck.ThrowIfNotDistance(distance, nameof(distance), "Use MoveDown to go down.");
-        NumberCheck.ThrowIfNotDistance(cornerNudge, nameof(cornerNudge), "Choose the side with nudgeDirection.");
+        NumberCheck.ThrowIfBelowZero(distance, nameof(distance), "Use MoveDown to go down.");
+        NumberCheck.ThrowIfBelowZero(cornerNudge, nameof(cornerNudge), "Choose the side with nudgeDirection.");
 
         for (int count = TakeWholeSubpixels(ref remainderY, distance); count > 0; count--)
         {
@@ -165,7 +165,7 @@ public sealed class TileBox
     /// <returns>False when the ground or a ledge stopped it.</returns>
     public bool MoveDown(float distance)
     {
-        NumberCheck.ThrowIfNotDistance(distance, nameof(distance), "Use MoveUp to go up.");
+        NumberCheck.ThrowIfBelowZero(distance, nameof(distance), "Use MoveUp to go up.");
 
         for (int count = -TakeWholeSubpixels(ref remainderY, -distance); count > 0; count--)
         {
@@ -254,7 +254,7 @@ public sealed class TileBox
             throw new ArgumentOutOfRangeException(nameof(direction), direction, "Use -1 for the left and 1 for the right.");
         }
 
-        NumberCheck.ThrowIfNotDistance(distance, nameof(distance), "Choose the side with direction.");
+        NumberCheck.ThrowIfBelowZero(distance, nameof(distance), "Choose the side with direction.");
         int way = Subpixels.FromTiles(distance);
         int x = centerX + (direction * way);
         int column = Subpixels.GetTile(x);

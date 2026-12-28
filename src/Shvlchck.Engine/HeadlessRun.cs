@@ -1,4 +1,4 @@
-// 261226_code
+// 261227_code
 // 261226_documentation
 using System.Diagnostics;
 using System.Globalization;
@@ -188,6 +188,12 @@ internal sealed class HeadlessRun(HeadlessArguments arguments, GameData data, Te
             group.Add("file", sound.File);
             group.Add("isMusic", sound.IsMusic);
             group.Add("isLoop", sound.IsLoop);
+
+            if (sound.IsVoice)
+            {
+                group.Add("isVoice", true);
+            }
+
             group.Add("volume", sound.Volume);
             group.Add("pan", sound.Pan);
             group.Add("pitch", sound.Pitch);

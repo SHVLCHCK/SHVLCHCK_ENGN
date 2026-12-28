@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -53,7 +53,7 @@ public sealed class MapCamera
     /// <param name="seconds">How long the step is, such as <c>time.StepSeconds</c>.</param>
     public void Step(in MapCameraInput input, float seconds)
     {
-        NumberCheck.ThrowIfNotTime(seconds, nameof(seconds));
+        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
         NumberCheck.ThrowIfNotFinite(input.Steering, nameof(input.Steering));
         previousCenter = center;
         Vector2 steering = Vector2.Clamp(input.Steering + FindPushOfMouse(input), -Vector2.One, Vector2.One);

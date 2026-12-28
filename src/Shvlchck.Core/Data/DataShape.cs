@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Globalization;
 
 namespace Shvlchck.Core.Data;
@@ -22,6 +22,12 @@ internal sealed record TextShape(
     /// <summary>A color. The hint makes some code editors show it, with a way to pick another one.</summary>
     public static TextShape Color { get; } =
         new(DataColorConverter.Pattern, DataColorConverter.PatternMeaning, EditorHint: "color-hex");
+
+    /// <summary>Gets whether a voice says the text aloud.</summary>
+    public bool IsSpoken { get; init; }
+
+    /// <summary>Gets whether the text is the name of a voice.</summary>
+    public bool IsVoiceName { get; init; }
 
     public override string Expected => (PatternMeaning, FileExtension) switch
     {

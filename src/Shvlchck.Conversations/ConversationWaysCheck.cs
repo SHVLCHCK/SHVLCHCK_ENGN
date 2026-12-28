@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261227_code
+// 261227_documentation
 using System.Text.RegularExpressions;
 
 namespace Shvlchck.Conversations;
@@ -19,7 +19,9 @@ internal sealed class ConversationWaysCheck(ConversationFile file)
     {
         return file.Beginnings.Select((way, index) => ($"{ConversationFile.BeginningsPath}[{index}]", way))
             .Concat(file.Parts.SelectMany(part => (part.Value.Choices ?? [])
-                .Select((choice, index) => ($"{GetPath(part.Key)}.choices[{index}]", (ConversationWay)choice))));
+                .Select((choice, index) => ($"{GetPath(part.Key)}.choices[{index}]", (ConversationWay)choice))))
+            .Concat(file.Parts.SelectMany(part => (part.Value.Ways ?? [])
+                .Select((way, index) => ($"{GetPath(part.Key)}.ways[{index}]", way))));
     }
 
     public static string ListNames(IEnumerable<string> names)
@@ -52,22 +54,38 @@ internal sealed class ConversationWaysCheck(ConversationFile file)
         foreach ((int index, ConversationWay beginning) in file.Beginnings.Index())
         {
             string path = $"{ConversationFile.BeginningsPath}[{index}]";
-            bool isLast = index == file.Beginnings.Count - 1;
 
             if (beginning.GoTo == ConversationFile.End)
             {
                 yield return new ConversationProblem($"{path}.goTo", "The conversation would be over before it begins. Name a part.");
             }
 
-            if (isLast && !beginning.IsOpenAlways())
+        }
+
+        foreach (ConversationProblem problem in FindWrongOrder(ConversationFile.BeginningsPath, file.Beginnings, "beginning"))
+        {
+            yield return problem;
+        }
+    }
+
+    /// <summary>Of ways of which the first open one counts, only the last may be open whatever the facts are, and it must be.</summary>
+    private static IEnumerable<ConversationProblem> FindWrongOrder(string listPath, IReadOnlyList<ConversationWay> ways, string kind)
+    {
+        foreach ((int index, ConversationWay way) in ways.Index())
+        {
+            bool isLast = index == ways.Count - 1;
+
+            if (isLast && !way.IsOpenAlways())
             {
                 yield return new ConversationProblem(
-                    path, "The last beginning must have no 'needs' and no 'unless', or there could be nothing to say. Add one without them below it.");
+                    $"{listPath}[{index}]",
+                    $"The last {kind} must have no 'needs' and no 'unless', or there could be nothing to say. Add one without them below it.");
             }
-            else if (!isLast && beginning.IsOpenAlways())
+            else if (!isLast && way.IsOpenAlways())
             {
                 yield return new ConversationProblem(
-                    path, "This beginning has no 'needs' and no 'unless', so the ones below it are never used. Move it to the end of the list.");
+                    $"{listPath}[{index}]",
+                    $"This {kind} has no 'needs' and no 'unless', so the ones below it are never used. Move it to the end of the list.");
             }
         }
     }
@@ -81,11 +99,22 @@ internal sealed class ConversationWaysCheck(ConversationFile file)
             yield return new ConversationProblem($"{path}.lines", $"Nobody says anything in the part '{name}'. Add a line.");
         }
 
-        if (part.Choices is null == part.GoTo is null)
+        if (new object?[] { part.Choices, part.GoTo, part.Ways }.Count(way => way is not null) != 1)
         {
             yield return new ConversationProblem(
                 path,
-                $"The part '{name}' needs either 'choices' or 'goTo', and not both. To stop talking there, write \"goTo\": \"{ConversationFile.End}\".");
+                $"The part '{name}' needs exactly one of 'choices', 'goTo' and 'ways'. To stop talking there, write "
+                    + $"\"goTo\": \"{ConversationFile.End}\".");
+        }
+
+        if (part.Ways is { Count: 0 })
+        {
+            yield return new ConversationProblem($"{path}.ways", $"The part '{name}' has no way in 'ways'. Add one, or use 'goTo'.");
+        }
+
+        foreach (ConversationProblem problem in FindWrongOrder($"{path}.ways", part.Ways ?? [], "way"))
+        {
+            yield return problem;
         }
 
         if (part.Choices is not IReadOnlyList<ConversationChoice> choices)
@@ -124,7 +153,7 @@ internal sealed class ConversationWaysCheck(ConversationFile file)
 
         while (toFollow.TryDequeue(out string? name))
         {
-            foreach (string next in ListTargets(name, isOnlyAlwaysOpen: false).Where(next => next != ConversationFile.End && reached.Add(next)))
+            foreach (string next in ListTargets(file.Parts[name]).Where(next => next != ConversationFile.End && reached.Add(next)))
             {
                 toFollow.Enqueue(next);
             }
@@ -140,7 +169,7 @@ internal sealed class ConversationWaysCheck(ConversationFile file)
         HashSet<string> ending = [ConversationFile.End];
 
         // Each round adds the parts that lead to one that is already known to end.
-        while (file.Parts.Keys.Where(name => !ending.Contains(name) && ListTargets(name, isOnlyAlwaysOpen: true).Any(ending.Contains)).ToArray()
+        while (file.Parts.Keys.Where(name => !ending.Contains(name) && AlwaysLeadsTo(ending, file.Parts[name])).ToArray()
             is { Length: > 0 } found)
         {
             ending.UnionWith(found);
@@ -152,13 +181,21 @@ internal sealed class ConversationWaysCheck(ConversationFile file)
                 + $"'{ConversationFile.End}'."));
     }
 
-    private IEnumerable<string> ListTargets(string name, bool isOnlyAlwaysOpen)
+    /// <summary>
+    /// Says whether the player can get from a part to one of others, whatever the facts are. One choice is enough for that. Between ways
+    /// the player cannot choose, so all of them have to lead there.
+    /// </summary>
+    private static bool AlwaysLeadsTo(HashSet<string> targets, ConversationPart part)
     {
-        ConversationPart part = file.Parts[name];
-        IEnumerable<string> ofChoices = (part.Choices ?? [])
-            .Where(choice => !isOnlyAlwaysOpen || choice.IsOpenAlways())
-            .Select(choice => choice.GoTo);
-        return part.GoTo is string next ? ofChoices.Append(next) : ofChoices;
+        return (part.Choices ?? []).Any(choice => choice.IsOpenAlways() && targets.Contains(choice.GoTo))
+            || (part.GoTo is string next && targets.Contains(next))
+            || (part.Ways is IReadOnlyList<ConversationWay> ways && ways.All(way => targets.Contains(way.GoTo)));
+    }
+
+    private static IEnumerable<string> ListTargets(ConversationPart part)
+    {
+        IEnumerable<string> withFacts = (part.Choices ?? []).Concat(part.Ways ?? []).Select(way => way.GoTo);
+        return part.GoTo is string next ? withFacts.Append(next) : withFacts;
     }
 
     private IEnumerable<(string Path, string GoTo)> ListAllWays()

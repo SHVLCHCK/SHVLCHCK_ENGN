@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 
@@ -48,7 +48,7 @@ public sealed record BodyShape
         NumberCheck.ThrowIfNotAboveZero(Size.Y, nameof(Size));
         NumberCheck.ThrowIfNotAboveZero(Size.Z, nameof(Size));
         NumberCheck.ThrowIfBelowZero(Roughness, nameof(Roughness));
-        NumberCheck.ThrowIfNotShare(Springiness, nameof(Springiness));
+        NumberCheck.ThrowIfNotPart(Springiness, nameof(Springiness));
 
         if (Balls is null || Balls.Count == 0)
         {
