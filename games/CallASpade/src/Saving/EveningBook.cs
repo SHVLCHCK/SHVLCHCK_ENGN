@@ -57,6 +57,12 @@ internal sealed class EveningBook
     /// <summary>True when the player chose short and calm movements.</summary>
     public bool IsCalm { get; private set; }
 
+    /// <summary>True when the guest says nothing during a game.</summary>
+    public bool IsQuiet { get; private set; }
+
+    /// <summary>True once the story at the door was told in this evening.</summary>
+    public bool IsStoryHeard { get; private set; }
+
     /// <summary>The game that is not over, or null.</summary>
     public SavedDuel? Running { get; private set; }
 
@@ -91,6 +97,20 @@ internal sealed class EveningBook
     public void ChooseCalm(bool isCalm)
     {
         IsCalm = isCalm;
+        Write();
+    }
+
+    /// <summary>Remembers whether the guests are quiet during a game.</summary>
+    public void ChooseQuiet(bool isQuiet)
+    {
+        IsQuiet = isQuiet;
+        Write();
+    }
+
+    /// <summary>Remembers that the story at the door was told.</summary>
+    public void HearStory()
+    {
+        IsStoryHeard = true;
         Write();
     }
 
@@ -134,6 +154,7 @@ internal sealed class EveningBook
     {
         beaten.Clear();
         JarsLost = 0;
+        IsStoryHeard = false;
         Running = null;
         Write();
     }
@@ -200,6 +221,8 @@ internal sealed class EveningBook
         JarsLost = memory.GetNumber("jars-lost") ?? 0;
         IsLessonDone = memory.HasFact("lesson-done");
         IsCalm = memory.HasFact("calm");
+        IsQuiet = memory.HasFact("quiet");
+        IsStoryHeard = memory.HasFact("story-heard");
         beaten.UnionWith(memory.Facts.Where(fact => fact.StartsWith("beaten-", StringComparison.Ordinal)).Select(fact => fact[7..]));
         Running = memory.HasFact("running") ? ReadRunning(memory) : null;
     }
@@ -254,6 +277,16 @@ internal sealed class EveningBook
         if (IsCalm)
         {
             memory.AddFact("calm");
+        }
+
+        if (IsQuiet)
+        {
+            memory.AddFact("quiet");
+        }
+
+        if (IsStoryHeard)
+        {
+            memory.AddFact("story-heard");
         }
 
         foreach (string guest in beaten)

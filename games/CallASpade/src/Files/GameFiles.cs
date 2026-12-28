@@ -1,5 +1,6 @@
 // 261227_code
 // 261227_documentation
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Games.CallASpade.Rules;
 
@@ -12,6 +13,11 @@ namespace Shvlchck.Games.CallASpade.Files;
 /// <param name="Room">The room behind the table.</param>
 /// <param name="Pictures">The pictures with movements.</param>
 /// <param name="LentSetups">What a duel is played with when a second guest lends cards, by the places of both.</param>
+/// <param name="Story">Who speaks, and when.</param>
+/// <param name="Conversations">The conversations that <paramref name="Story"/> names, by their file.</param>
+/// <param name="Lines">What the guests say during a game.</param>
+/// <param name="Sounds">The sounds.</param>
+/// <param name="Music">The music.</param>
 internal sealed record GameFiles(
     IReadOnlyList<DuelSetup> Setups,
     IReadOnlyList<Guest> Guests,
@@ -25,7 +31,12 @@ internal sealed record GameFiles(
     LessonFile Lesson,
     RoomFile Room,
     MovingPictures Pictures,
-    IReadOnlyDictionary<(int Guest, int Lender), DuelSetup> LentSetups)
+    IReadOnlyDictionary<(int Guest, int Lender), DuelSetup> LentSetups,
+    StoryFile Story,
+    IReadOnlyDictionary<string, ConversationFile> Conversations,
+    LinesFile Lines,
+    SoundsFile Sounds,
+    MusicFile Music)
 {
     /// <summary>Gives what a duel is played with.</summary>
     /// <param name="cards">The place of the guest whose cards are in the deck.</param>
@@ -33,6 +44,16 @@ internal sealed record GameFiles(
     public DuelSetup GetSetup(int cards, int? lender)
     {
         return lender is int other ? LentSetups[(cards, other)] : Setups[cards];
+    }
+
+    private static void ThrowIfWrong(string fileName, IEnumerable<string> mistakes)
+    {
+        string[] found = [.. mistakes];
+
+        if (found.Length > 0)
+        {
+            throw DataMistake.In(fileName, found);
+        }
     }
 
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
@@ -74,6 +95,16 @@ internal sealed record GameFiles(
         // A mistake in the prepared game must stop the game at the start, and not when it is dealt.
         _ = PreparedDeal.Deal(setups[0], lesson);
 
+        List<string> names = [.. guests.Select(guest => guest.Name)];
+        StoryFile story = data.Read(StoryFile.FileName, StoryFile.Format);
+        ThrowIfWrong(StoryFile.FileName, story.FindMistakes(names));
+        LinesFile lines = data.Read(LinesFile.FileName, LinesFile.Format);
+        ThrowIfWrong(LinesFile.FileName, lines.FindMistakes(names));
+        SoundsFile sounds = data.Read(SoundsFile.FileName, SoundsFile.Format);
+        ThrowIfWrong(SoundsFile.FileName, sounds.FindMistakes());
+        MusicFile music = data.Read(MusicFile.FileName, MusicFile.Format);
+        ThrowIfWrong(MusicFile.FileName, names.Contains(music.SlyGuest) ? [] : [$"'slyGuest' is '{music.SlyGuest}', who is no guest."]);
+
         return new GameFiles(
             setups,
             guests,
@@ -87,6 +118,11 @@ internal sealed record GameFiles(
             lesson,
             room,
             MovingPictures.Load(data, guests, room),
-            lentSetups);
+            lentSetups,
+            story,
+            ConversationFile.LoadAll(data, story.ListConversations(), story.Box, ["won", "lost"]),
+            lines,
+            sounds,
+            music);
     }
 }

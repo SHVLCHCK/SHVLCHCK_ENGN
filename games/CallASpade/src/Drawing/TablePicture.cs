@@ -70,7 +70,8 @@ internal sealed class TablePicture : IDisposable
     /// <param name="desk">The duel and what the player does with it.</param>
     /// <param name="movement">Where everything is on its way.</param>
     /// <param name="blend">How far the picture is between the last two steps.</param>
-    public void Draw(Frame frame, DuelDesk desk, TableMovement movement, float blend)
+    /// <param name="speaker">Who speaks and is seen behind the table in place of the opponent, or null.</param>
+    public void Draw(Frame frame, DuelDesk desk, TableMovement movement, float blend, (int Guest, GuestMovement Movement)? speaker = null)
     {
         frame.UseCamera(desk.Layout.Camera);
         frame.ShakeView(movement.GetShake(blend));
@@ -80,7 +81,11 @@ internal sealed class TablePicture : IDisposable
         room.DrawRoom(frame, movement.Room);
 
         // When one person plays both sides, nobody sits there.
-        if (desk.IsComputerPlaying)
+        if (speaker is (int number, GuestMovement face))
+        {
+            room.DrawGuest(frame, number, face);
+        }
+        else if (desk.IsComputerPlaying)
         {
             room.DrawGuest(frame, desk.Match.Opponent, movement.Guest);
         }

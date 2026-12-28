@@ -221,13 +221,13 @@ public sealed class TableMovementTests
 
         if (calm)
         {
-            game.Play("press menu-down\npress menu-down\npress menu-select");
+            game.Play("press menu-down\npress menu-down\npress menu-down\npress menu-select\npress menu-down\npress menu-down\npress menu-down\npress menu-select\npress menu-back");
             Assert.True(game.Game.Flow.IsCalm);
         }
         else
         {
             // As many steps as the other game, so that both have the same numbers from now on.
-            game.Play("press menu-down\npress menu-down\npress menu-down");
+            game.Play("press menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-down");
         }
 
         TestMatches.BeginFreeGame(game);

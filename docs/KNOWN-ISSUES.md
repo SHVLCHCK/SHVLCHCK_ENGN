@@ -169,7 +169,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Call a Spade
 
-- [Call a Spade](../games/CallASpade/docs/manual.md) is not finished. It has no story, no sound and no download.
+- [Call a Spade](../games/CallASpade/docs/manual.md) is not finished. It has no download. Its sounds and music have not been heard by anybody yet, and nothing of it was tried on a Mac or with a gamepad.
 - In very high windows, most of the picture is table and ceiling. The room and the opponents were looked at in windows from 720 by 1000 to 1720 by 720.
 - Its five opponents have not been balanced. In one quick look of 30 games each against the computer without a character, they won between 9 (grandmother) and 17 (the smith). Nobody has played against them by hand.
 - Whether the computer is fun to play against and seems fair has only been looked at with 500 games in which it played against itself. Nobody has played against it by hand yet.

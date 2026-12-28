@@ -20,6 +20,12 @@ internal enum GameScreen
     ChoosingCards,
     DuelOver,
     LookingAtCards,
+    ChangingSettings,
+    ReadingRules,
+    ReadingMoreRules,
+
+    /// <summary>Somebody speaks. No menu is open and the game waits.</summary>
+    Talking,
 }
 
 /// <summary>How a game has ended, for the screen that says so.</summary>
@@ -40,6 +46,9 @@ internal sealed class GameFlow
 
     /// <summary>The screen from which the player went to the cards.</summary>
     private GameScreen screenBeforeCards;
+
+    /// <summary>The screen from which the player went to the settings or the rules.</summary>
+    private GameScreen screenBeforePage;
 
     /// <summary>The text of the page with cards.</summary>
     private string cardsText = string.Empty;
@@ -74,6 +83,21 @@ internal sealed class GameFlow
 
     /// <summary>True when the player wants short and calm movements, without shaking and flashes.</summary>
     public bool IsCalm => book.IsCalm;
+
+    /// <summary>True when the guest says nothing during a game.</summary>
+    public bool IsQuiet => book.IsQuiet;
+
+    /// <summary>True when the player asked in the last step to hear the story.</summary>
+    public bool IsStoryRequested { get; private set; }
+
+    /// <summary>True when the player gave up the game on the table in the last step.</summary>
+    public bool IsGiveUpRequested { get; private set; }
+
+    /// <summary>True when another line of a menu was selected in the last step.</summary>
+    public bool HasMenuMoved { get; private set; }
+
+    /// <summary>True when a line of a menu was chosen in the last step.</summary>
+    public bool HasChosen { get; private set; }
 
     /// <summary>The game that is on the table. The pause menu and the result are about it.</summary>
     public MatchSetup Match { get; set; }
@@ -119,6 +143,15 @@ internal sealed class GameFlow
         IsContinueRequested = false;
         AreLicensesRequested = false;
         AreCardsRequested = false;
+        IsStoryRequested = false;
+        IsGiveUpRequested = false;
+        HasMenuMoved = false;
+        HasChosen = false;
+
+        if (Screen == GameScreen.Talking)
+        {
+            return false;
+        }
 
         if (Menu is not null)
         {
@@ -139,6 +172,18 @@ internal sealed class GameFlow
     public void Pause()
     {
         Open(GameScreen.Paused);
+    }
+
+    /// <summary>Lets somebody speak, with no menu open.</summary>
+    public void ShowTalk()
+    {
+        Open(GameScreen.Talking);
+    }
+
+    /// <summary>Goes to the first menu.</summary>
+    public void ShowTitle()
+    {
+        Open(GameScreen.Title);
     }
 
     /// <summary>Shows the page with cards. Going back leads to where the player was.</summary>
@@ -201,7 +246,10 @@ internal sealed class GameFlow
             return;
         }
 
-        Do(menu.Step(input).Chosen, menu.SelectedIndex);
+        MenuResponse<MenuAction> response = menu.Step(input);
+        HasMenuMoved = response.HasMoved;
+        HasChosen = response.HasChosen;
+        Do(response.Chosen, menu.SelectedIndex);
     }
 
     /// <returns>True when there is a way back from this screen.</returns>
@@ -223,6 +271,14 @@ internal sealed class GameFlow
 
             case GameScreen.LookingAtCards:
                 Open(screenBeforeCards);
+                return true;
+
+            case GameScreen.ChangingSettings or GameScreen.ReadingRules:
+                Open(screenBeforePage);
+                return true;
+
+            case GameScreen.ReadingMoreRules:
+                Open(GameScreen.ReadingRules);
                 return true;
 
             default:
@@ -277,6 +333,34 @@ internal sealed class GameFlow
                 book.ChooseCalm(!book.IsCalm);
                 Menu = CreateMenu();
                 Menu!.Select(line);
+                break;
+
+            case MenuAction.ToggleLines:
+                book.ChooseQuiet(!book.IsQuiet);
+                Menu = CreateMenu();
+                Menu!.Select(line);
+                break;
+
+            case MenuAction.Settings:
+                screenBeforePage = Screen;
+                Open(GameScreen.ChangingSettings);
+                break;
+
+            case MenuAction.Rules:
+                screenBeforePage = Screen;
+                Open(GameScreen.ReadingRules);
+                break;
+
+            case MenuAction.MoreRules:
+                Open(GameScreen.ReadingMoreRules);
+                break;
+
+            case MenuAction.Story:
+                IsStoryRequested = true;
+                break;
+
+            case MenuAction.GiveUp:
+                IsGiveUpRequested = true;
                 break;
 
             case MenuAction.Back:
@@ -375,20 +459,30 @@ internal sealed class GameFlow
             GameScreen.ChoosingCards => Before(guests.Select(guest => Line(guest.MenuText, MenuAction.Guest)), menus.ChooseCards),
             GameScreen.DuelOver => GetResultScreen(),
             GameScreen.LookingAtCards => menus.Cards,
+            GameScreen.ChangingSettings => menus.Settings,
+            GameScreen.ReadingRules => menus.Rules,
+            GameScreen.ReadingMoreRules => menus.MoreRules,
             _ => null,
         };
 
-        return screen is null ? null : CreateMenu(ShowIfCalm(screen), menus);
+        return screen is null ? null : CreateMenu(ShowWhatIsOn(screen), menus);
     }
 
-    /// <summary>Writes behind the line for calm movements whether they are on.</summary>
-    private MenuScreen<MenuAction> ShowIfCalm(MenuScreen<MenuAction> screen)
+    /// <summary>Writes behind the lines that switch something whether it is on.</summary>
+    private MenuScreen<MenuAction> ShowWhatIsOn(MenuScreen<MenuAction> screen)
     {
-        string value = IsCalm ? menus.Style.On : menus.Style.Off;
-        return screen with
+        return screen with { Items = [.. screen.Items.Select(ShowWhetherOn)] };
+    }
+
+    private MenuItem<MenuAction> ShowWhetherOn(MenuItem<MenuAction> item)
+    {
+        bool? isOn = item.Action switch
         {
-            Items = [.. screen.Items.Select(item => item.Action == MenuAction.ToggleCalm ? item with { Value = value } : item)],
+            MenuAction.ToggleCalm => IsCalm,
+            MenuAction.ToggleLines => !IsQuiet,
+            _ => null,
         };
+        return isOn is bool value ? item with { Value = value ? menus.Style.On : menus.Style.Off } : item;
     }
 
     private List<MenuItem<MenuAction>> ListTitleLines()
@@ -447,7 +541,8 @@ internal sealed class GameFlow
     {
         foreach (MenuScreen<MenuAction> screen in (MenuScreen<MenuAction>[])[
             file.Title, file.Paused, file.Neighbor, file.ChooseOpponent, file.ChooseCards, file.Won, file.EveningWon, file.Lost,
-            file.NearWon, file.FarWon, file.Cards])
+            file.NearWon, file.FarWon, file.Cards,
+            file.Settings, file.Rules, file.MoreRules])
         {
             // The game adds lines to some menus, so these need none of their own.
             _ = CreateMenu(screen with { Items = [.. screen.Items, Line("check", MenuAction.Back)] }, file);

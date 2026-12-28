@@ -61,6 +61,19 @@ internal sealed class RoomPicture : IDisposable
         up = Vector3.Transform(Vector3.UnitY, camera.Rotation) * size;
     }
 
+    /// <summary>Finds the place in the world of a point of the art, such as where a line of the guest stands.</summary>
+    /// <param name="files">The numbers of the game.</param>
+    /// <param name="camera">The view of the table.</param>
+    /// <param name="point">Pixels of the art to the right of the middle and above the far edge of the table.</param>
+    public static Vector3 FindPlace(GameFiles files, Camera camera, Vector2 point)
+    {
+        Vector3 start = new(0f, 0f, files.Table.Wood.Back);
+        float size = FindPixelSize(camera, start) / files.Room.PixelsInView;
+        Vector3 across = Vector3.Transform(Vector3.UnitX, camera.Rotation) * size;
+        Vector3 upward = Vector3.Transform(Vector3.UnitY, camera.Rotation) * size;
+        return start + (across * point.X) + (upward * point.Y);
+    }
+
     /// <summary>Draws the room with everything in it but the guest.</summary>
     public void DrawRoom(Frame frame, RoomMovement movement)
     {

@@ -13,4 +13,14 @@ internal static class TestMatches
     {
         game.Game.BeginMatch(new MatchSetup(Opponent: 0, Cards: 0, Lender: null, IsEvening: false, IsLesson: false));
     }
+
+    /// <summary>Skips everything that is said, one conversation after the other.</summary>
+    public static void SkipTalk(this HeadlessGame<CallASpadeGame> game)
+    {
+        for (int count = 0; game.Game.Flow.Screen == GameScreen.Talking; count++)
+        {
+            Assert.True(count < 10, "The talking does not end.");
+            game.Play("press back");
+        }
+    }
 }

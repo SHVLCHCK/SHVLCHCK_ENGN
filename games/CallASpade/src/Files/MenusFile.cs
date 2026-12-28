@@ -41,6 +41,24 @@ internal enum MenuAction
     /// <summary>Makes all movements short and calm, or lively again.</summary>
     ToggleCalm,
 
+    /// <summary>Tells the story again.</summary>
+    Story,
+
+    /// <summary>Shows the rules.</summary>
+    Rules,
+
+    /// <summary>Shows the second page of the rules.</summary>
+    MoreRules,
+
+    /// <summary>Shows the settings.</summary>
+    Settings,
+
+    /// <summary>Gives up the game on the table, which counts as lost.</summary>
+    GiveUp,
+
+    /// <summary>Lets the guests talk during a game, or be quiet.</summary>
+    ToggleLines,
+
     /// <summary>Goes back to the menu before.</summary>
     Back,
 
@@ -103,6 +121,15 @@ internal sealed record MenusFile
 
     [DataValue("The page with cards. The game writes the list where its note would be.")]
     public required MenuScreen<MenuAction> Cards { get; init; }
+
+    [DataValue("The settings.")]
+    public required MenuScreen<MenuAction> Settings { get; init; }
+
+    [DataValue("The first page of the rules, one line of its note after the other.")]
+    public required MenuScreen<MenuAction> Rules { get; init; }
+
+    [DataValue("The second page of the rules.")]
+    public required MenuScreen<MenuAction> MoreRules { get; init; }
 
     [DataValue("The words of the lists of cards.")]
     public required CardListPage CardList { get; init; }

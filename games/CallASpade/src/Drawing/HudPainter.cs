@@ -55,6 +55,40 @@ internal sealed class HudPainter(HudFile hud, SpriteSheet white, Font font)
         }
     }
 
+    /// <summary>Draws the line that the guest says, to the right of their head.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="style">How the field looks.</param>
+    /// <param name="content">What the guest says.</param>
+    /// <param name="place">Where its upper left corner is, in pixels.</param>
+    public void DrawSpeech(Frame frame, LinesFile style, string content, Vector2 place)
+    {
+        DesignFit fit = layout.GetFit(frame.ScreenSize);
+        Text text = CreateText(fit, content, style.Text, style.Width - (2f * style.Margin));
+        Vector2 size = FindSpeechSize(fit, style, text);
+        Vector2 corner = fit.FromScreen(place);
+        corner = Vector2.Clamp(corner, Vector2.Zero, Vector2.Max(Vector2.Zero, new Vector2(hud.DesignWidth, hud.DesignHeight) - size));
+        DrawBox(frame, fit, corner, size, style.Panel);
+        frame.DrawOnScreen(text with { Position = new Vector3(fit.ToScreen(corner + new Vector2(style.Margin)), 0f) });
+    }
+
+    /// <summary>Finds how large the field of a line is, in the places of <c>hud.json</c>.</summary>
+    public Vector2 MeasureSpeech(LinesFile style, string content)
+    {
+        DesignFit fit = layout.GetFit(new ScreenSize((int)hud.DesignWidth, (int)hud.DesignHeight));
+        return FindSpeechSize(fit, style, CreateText(fit, content, style.Text, style.Width - (2f * style.Margin)));
+    }
+
+    /// <summary>Draws the button that skips a talk.</summary>
+    public void DrawSkip(Frame frame, HudButton button)
+    {
+        DrawField(frame, new Vector2(button.X, button.Y), new Vector2(button.Width, button.Height), hud.Buttons.Color, button.Text, hud.Buttons.Style);
+    }
+
+    private static Vector2 FindSpeechSize(in DesignFit fit, LinesFile style, in Text text)
+    {
+        return new Vector2(style.Width, (text.Measure().Y / fit.Scale) + (2f * style.Margin));
+    }
+
     /// <summary>Draws a message to whoever changes the data files.</summary>
     public void DrawNotice(Frame frame, string text)
     {

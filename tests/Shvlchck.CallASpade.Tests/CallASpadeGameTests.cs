@@ -258,7 +258,7 @@ public sealed class CallASpadeGameTests
     public void TheMenuCanQuitAndShowTheLicenses()
     {
         using HeadlessGame<CallASpadeGame> game = Start();
-        game.Play("press pause\npress menu-up\npress menu-up");
+        game.Play("press pause\npress menu-up\npress menu-up\npress menu-select\npress menu-up\npress menu-up");
 
         // Without a window nothing opens, but the game must ask for it.
         game.Play("hold menu-select for 1 step");

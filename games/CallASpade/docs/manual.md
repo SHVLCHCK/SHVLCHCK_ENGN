@@ -1,6 +1,6 @@
 # Call a Spade
 
-A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. There is no story and no sound yet. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
+A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. It has a story, sounds and music. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
 
 ## Start the game
 
@@ -25,7 +25,7 @@ The game is made for dragging with the mouse. Clicking, the keyboard and a gamep
 
 A card also goes back when the mouse leaves the window, when the game pauses, and when you switch to another window.
 
-The pause menu can begin again, show the cards that are still out, change [the level of the computer](#the-computer), make [the movements](#movement) calm, lead to the main menu, switch to full screen and show the licenses. You begin each new opponent. When you play the same game again, the other one begins.
+The pause menu can continue, begin again, give up this game, show the cards that are still out and [the rules](#the-rules), change [the level of the computer](#the-computer), open the settings, lead to the main menu and quit. You begin each new opponent. When you play the same game again, the other one begins.
 
 ## Movement
 
@@ -33,7 +33,7 @@ Cards are dealt, follow your hand, tilt, turn over and fall into their holes. Ea
 
 - **You never have to wait.** As soon as you pick up a card or press a key, everything that still moves is in its place.
 - **A hole changes when the card hits it.** The rules know the result before, so the text at the lower right can be a moment earlier.
-- **Calm movements,** in the main menu and the pause menu, makes everything shorter. Then nothing hops, tilts, shakes or flies apart, the fire and its light stand still, and the opponents only change their faces. The game remembers the choice.
+- **Calm movements,** in the settings, makes everything shorter. Then nothing hops, tilts, shakes or flies apart, the fire and its light stand still, and the opponents only change their faces. The game remembers the choice.
 - The card of the computer always comes from the middle of its hand. So you cannot see how long it has had it.
 
 ## The evening
@@ -59,9 +59,27 @@ The opponent sits behind the table and holds the hidden cards. **The face shows 
 
 **The honey jars** on the shelf are yours. For each game of the evening that you lose against the badger, one is gone. A new evening fills the shelf again. Losing all of them has no other effect.
 
+## The story
+
+The first time you sit down in an evening, somebody knocks. Before and after each game of the evening your opponent says a few words, and after the last one there is a closing scene. **The story** in the main menu tells the beginning again, and the end too once the evening is over. Free games and **Try again** begin without talk.
+
+Press Enter or click to go on. **Skip**, Escape or the right button ends a conversation at once.
+
+During a game an opponent says a short line now and then about what everybody can see, never about hidden cards. **Lines during a game** in the settings switches this off. The first game has none, because it teaches the rules with its own sentences.
+
+## Menus
+
+The main menu has the evening or a free game, **Continue** when a game is not over, **The story**, **Rules**, **Settings**, **Licenses** and **Quit**. The settings have the volume of the music and of the sounds, full screen, calm movements and the lines during a game.
+
+**Give up this game** in the pause menu counts it as lost. Against the badger that costs a jar. The first game can be learned again.
+
+## Sounds and music
+
+Cards, earth, treasures and cave-ins are heard when you see them, and the hearth crackles very softly. The music is calm against the neighbors and sly against the badger, gets tense when the last card is drawn, and plays a short tune for a treasure, a cave-in, a won and a lost game, and when the badger knocks. With the music off, a sound says who has won.
+
 ## What is kept
 
-The game saves by itself: who you have beaten, the games you won and lost, the jars that are gone, a game that is not over, and whether movements are calm. You can quit at any time, and **Continue** in the main menu goes on where you were. The saved game holds the numbers from which the cards were shuffled and what was played, so it shows nobody's hand by accident. If the game's files were changed in between, the same opponent deals anew.
+The game saves by itself: who you have beaten, the games you won and lost, the jars that are gone, a game that is not over, and whether movements are calm, whether the lines during a game are on and whether you heard the story. You can quit at any time, and **Continue** in the main menu goes on where you were. The saved game holds the numbers from which the cards were shuffled and what was played, so it shows nobody's hand by accident. If the game's files were changed in between, the same opponent deals anew.
 
 ## Cards that are still out
 
@@ -132,6 +150,10 @@ All numbers, texts and colors are in `games/CallASpade/src/data`. Change a file,
 | `hud.json` | Texts, panels and buttons |
 | `planning.json` | How the computer thinks on each level, and how long it shows its cards |
 | `menus.json`, `input.json` | The menus, and the keys and buttons |
+| `story.json`, `conversations/` | Who speaks when, the box, and the words of each conversation |
+| `lines.json` | The short lines during a game, where they stand, and how often they come |
+| `sounds/sounds.json` | Which sound plays for what, and how loud. The sounds themselves are described in `src/sounds` and made with the `sounds` command |
+| `music.json`, `songs/` | The song, and which of its states and stingers belong to what |
 
 In `guests.json`, `reachPercent` says how much an opponent minds leaving a treasure that one card can reach, `digPercent` how much they like digging, `keepPercent` how much they keep special cards, and `deepPercent` how much they like deep treasures. 100 counts a lot. The level can switch the first of these off.
 

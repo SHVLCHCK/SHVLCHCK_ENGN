@@ -59,7 +59,17 @@ internal sealed class TableMovement
         {
             Finish(desk);
         }
+        else
+        {
+            Moments.Add(new TableMoment(TableMomentKind.Dealt));
+        }
     }
+
+    /// <summary>What could be seen since somebody last took them away. The game reads and clears them for the sounds, the music and the guest.</summary>
+    public List<TableMoment> Moments { get; } = [];
+
+    /// <summary>True once no card is on its way to the pile, so that the picture shows how a game has ended.</summary>
+    public bool IsTableSettled => falling.Count == 0;
 
     /// <summary>True when movements are short and calm, and nothing flies apart or shakes.</summary>
     public bool IsCalm { get; set; }
@@ -121,6 +131,7 @@ internal sealed class TableMovement
     public void Finish(DuelDesk desk)
     {
         Pace atOnce = UsualPace with { TimeShare = 0f };
+        int before = Moments.Count;
 
         do
         {
@@ -128,7 +139,24 @@ internal sealed class TableMovement
         }
         while (falling.Count > 0);
 
+        KeepOneOfEachKind(before);
         shake.Stop();
+    }
+
+    /// <summary>Much happens at once when movements are finished, and nobody wants to hear all of it at the same time.</summary>
+    private void KeepOneOfEachKind(int from)
+    {
+        for (int index = Moments.Count - 1; index > from; index--)
+        {
+            for (int earlier = index - 1; earlier >= from; earlier--)
+            {
+                if (Moments[earlier].Kind == Moments[index].Kind)
+                {
+                    Moments.RemoveAt(earlier);
+                    index--;
+                }
+            }
+        }
     }
 
     /// <summary>Plays one step.</summary>
@@ -156,8 +184,15 @@ internal sealed class TableMovement
     {
         LetPlayedCardFall(desk);
         ShowCardOfComputer(desk, pace);
+        int waiting = hands[0].CountWaiting() + hands[1].CountWaiting();
         hands[(int)Side.Near].Step(desk, pace);
         hands[(int)Side.Far].Step(desk, pace);
+
+        if (hands[0].CountWaiting() + hands[1].CountWaiting() < waiting)
+        {
+            Moments.Add(new TableMoment(TableMomentKind.Drawn));
+        }
+
         MoveFallingCards(desk, seconds, pace);
         MoveHolesAndHoney(desk, pace);
     }
@@ -195,9 +230,14 @@ internal sealed class TableMovement
             Shown = null;
         }
 
-        if (wanted is int card)
+        if (wanted is int card && Shown is null)
         {
-            Shown ??= hand.Take(card);
+            Shown = hand.Take(card);
+
+            if (Shown is not null)
+            {
+                Moments.Add(new TableMoment(TableMomentKind.CardShown));
+            }
         }
 
         if (Shown is MovingCard shown && desk.CarriedPose is Pose goal)
@@ -237,6 +277,7 @@ internal sealed class TableMovement
     /// <summary>Lets the guest react, earth fly from every hole to which something happens, and the view shake when one caves in.</summary>
     private void Hit(DuelDesk desk, in PlayOutcome outcome, in Pace pace)
     {
+        Moments.Add(new TableMoment(TableMomentKind.CardHit, outcome));
         Guest.React(outcome);
 
         for (int hole = 0; hole < Duel.HoleCount; hole++)

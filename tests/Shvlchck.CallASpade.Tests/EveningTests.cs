@@ -32,6 +32,7 @@ public sealed class EveningTests
                 game.Play("press menu-select");
             }
 
+            game.SkipTalk();
             Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
             opponents.Add(game.Game.Desk.Opponent.Name);
             player.PlayToTheEnd();
@@ -125,6 +126,7 @@ public sealed class EveningTests
             Assert.Contains("\"playerFileProblem\": \"unreadable\"", game.GetState().ToJson());
 
             game.Play("press menu-select");
+            game.SkipTalk();
 
             Assert.Equal(GameScreen.Playing, game.Game.Flow.Screen);
         }
@@ -163,6 +165,7 @@ public sealed class EveningTests
         using TemporaryGameFolder folder = new();
         using HeadlessGame<CallASpadeGame> game = Start(folder.Data, PlayerFiles.InMemory());
         game.Play("press menu-select");
+        game.SkipTalk();
 
         game.Play("press show-cards");
 

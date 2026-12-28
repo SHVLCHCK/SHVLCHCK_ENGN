@@ -3409,7 +3409,7 @@ Step 63 moved the reusable parts of Turned Earth out of the game on 2026-12-27, 
 
 ## The card game
 
-The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Steps 64 to 68 are done, and [What step 64 settled](#what-step-64-settled), [What step 65 settled](#what-step-65-settled), [What step 66 settled](#what-step-66-settled), [What step 67 settled](#what-step-67-settled) and [What step 68 settled](#what-step-68-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
+The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Steps 64 to 69 are done, and [What step 64 settled](#what-step-64-settled), [What step 65 settled](#what-step-65-settled), [What step 66 settled](#what-step-66-settled), [What step 67 settled](#what-step-67-settled), [What step 68 settled](#what-step-68-settled) and [What step 69 settled](#what-step-69-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
 
 ### What csb decided about the card game
 
@@ -3867,6 +3867,20 @@ The cards of `games/CallASpade` move. [The manual](../../games/CallASpade/docs/m
 - Tests that draw belong to one collection, `GraphicsCardTests`. Two at the same time switched off each other's graphics and were skipped without anybody noticing.
 
 **What only csb can say** is whether the people look like the ones csb knows from the other games, and whether the evening feels warm. What looks poor: the honey on the table is still plain cylinders, and while a hand is filled up, one hand of the guest holds nothing for a moment.
+
+### What step 69 settled
+
+`games/CallASpade` has its story, menus, sounds and music. [The manual](../../games/CallASpade/docs/manual.md#the-story) says what the player gets.
+
+- **What is seen reports itself.** `TableMovement.Moments` lists a deal, a drawn card, a shown card and a card that hit the ground. Sounds, stingers and lines follow these and never the rules. `TableMovement.Finish` keeps one of each kind, so that nothing is heard all at once.
+- **Lines never get the duel.** `GuestChatter` gets what a card did when it hit the ground and how many jars are gone, like `GuestMovement`. It waits some cards between two lines and never says the same one twice in a row.
+- **Only games of the evening have conversations,** and a retry has none. The story at the door is told once an evening and can be heard again from the main menu.
+- **Giving up counts as a lost game.**
+- The pause menu is full with nine lines, so settings have a page of their own. The licenses are in the main menu only.
+- The song has states for the menus, the neighbors, the badger and the last cards of both. `music.json` names them and the stingers.
+- 29 sounds are made from the descriptions in `src/sounds`.
+
+**What only csb can say** is whether the words sound like these people, and whether the sounds and the music fit. None of them has been heard by anybody.
 
 ***
 
@@ -6216,6 +6230,8 @@ Done when the whole evening looks finished on Windows. In your report, show all 
 
 **Model:** `claude-sonnet-5-6`, because conversations, menus, sounds and music follow the examples of finished games · **Effort:** medium, because five guests need words that fit to what happens in a game
 
+**Result:** done on 2026-12-27, except that csb has yet to play and to listen. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/CallASpade/docs/manual.md) with its story, sounds and music. [What step 69 settled](#what-step-69-settled) has the decisions. It was tested without a window and looked at in pictures. No gamepad or Mac was tried.
+
 ```text
 Do step 69 of the SHVLCHCK game engine: story, menus, sounds and music for the card game.
 
@@ -6239,7 +6255,7 @@ Done when csb can start, play, quit, continue and finish on Windows. Put all con
 ```text
 Do step 70 of the SHVLCHCK game engine: move what other games can use into the engine, and release the card game.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "Exporting a game" and "Rules for every step". The finished game is games/CallASpade. For ideas only, look at how D:\Repositories\SHVLCHCK_DEV\Engine\godot names such parts (scene\gui).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "Exporting a game", "What step 68 settled", "What step 69 settled" and "Rules for every step". The finished game is games/CallASpade. For ideas only, look at how D:\Repositories\SHVLCHCK_DEV\Engine\godot names such parts (scene\gui).
 
 csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way: Pose, SmoothedTurn and SmoothedPose in src/Moving. They are built on SmoothedValue, which is public in Shvlchck.Graphics since step 67. src/Showing, which knows cards and faces, stays in the game, and so do the room and the art program. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Guessing what is hidden, from step 65, has its example already.
 

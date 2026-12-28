@@ -18,6 +18,37 @@ internal sealed class AutomaticPlayer
     private readonly HeadlessGame<CallASpadeGame> game;
     private readonly bool usesMouse;
 
+    /// <summary>What to look at after every step that the player plays.</summary>
+    public Action? AfterStep { get; init; }
+
+    /// <summary>True to go through what is said, line by line, instead of skipping it.</summary>
+    public bool Listens { get; init; }
+
+    /// <summary>Who spoke, in the order of the lines that were listened to.</summary>
+    public List<string> Heard { get; } = [];
+
+    /// <summary>Goes through what is said now.</summary>
+    public void Talk()
+    {
+        if (!Listens)
+        {
+            game.SkipTalk();
+            return;
+        }
+
+        for (int count = 0; game.Game.Flow.Screen == GameScreen.Talking; count++)
+        {
+            Assert.True(count < 2000, "The talking does not end.");
+
+            if (game.Game.CurrentTalk?.Who is string who && (Heard.Count == 0 || Heard[^1] != who))
+            {
+                Heard.Add(who);
+            }
+
+            Play("press choose\nwait 5 steps");
+        }
+    }
+
     public AutomaticPlayer(HeadlessGame<CallASpadeGame> game, bool usesMouse)
     {
         this.game = game;
@@ -33,7 +64,7 @@ internal sealed class AutomaticPlayer
 
             if (game.Game.Desk.IsComputersTurn)
             {
-                game.Play("wait 20 steps");
+                Play("wait 20 steps");
             }
             else
             {
@@ -41,6 +72,7 @@ internal sealed class AutomaticPlayer
             }
         }
 
+        Talk();
         Assert.Equal(GameScreen.DuelOver, game.Game.Flow.Screen);
     }
 
@@ -78,23 +110,28 @@ internal sealed class AutomaticPlayer
         Assert.Equal(played + 1, duel.PlayedCount);
     }
 
+    private void Play(string script)
+    {
+        game.Play(script, AfterStep);
+    }
+
     private void PlayWithTheKeys(DuelCommand command)
     {
         DuelDesk desk = game.Game.Desk;
         PressUntil("press next", () => desk.Drag.Pointed == command.Card);
-        game.Play("press choose");
+        Play("press choose");
 
         if (command.Hole != Duel.EveryHole)
         {
             PressUntil("press next", () => desk.TargetHole == command.Hole);
         }
 
-        game.Play("press choose");
+        Play("press choose");
 
         if (desk.Question is not null)
         {
             PressUntil(desk.Question.Value.Digs < command.Digs ? "press next" : "press previous", () => desk.Question?.Digs == command.Digs);
-            game.Play("press choose");
+            Play("press choose");
         }
     }
 
@@ -103,7 +140,7 @@ internal sealed class AutomaticPlayer
         for (int count = 0; !isThere(); count++)
         {
             Assert.True(count < 12, $"'{key}' does not get there.");
-            game.Play(key);
+            Play(key);
         }
     }
 
@@ -115,7 +152,7 @@ internal sealed class AutomaticPlayer
         int hole = command.Hole == Duel.EveryHole
             ? Enumerable.Range(0, Duel.HoleCount).First(desk.Duel.IsOpen)
             : command.Hole;
-        game.Play(
+        Play(
             $"""
             {MoveMouse(OnScreen(card))}
             wait 1 step
@@ -130,7 +167,7 @@ internal sealed class AutomaticPlayer
             int index = command.Digs - desk.Duel.Setup.Numbers.ClawLeast;
             int count = desk.Duel.Setup.Numbers.ClawMost - desk.Duel.Setup.Numbers.ClawLeast + 1;
             Vector2 number = new HudLayout(TestFiles.Game.Hud).GetDepthCorner(index, count) + new Vector2(5f);
-            game.Play($"{MoveMouse(number)}\npress grab");
+            Play($"{MoveMouse(number)}\npress grab");
         }
     }
 

@@ -143,7 +143,7 @@ public sealed class GameFlowTests
         GameFlow flow = Create(TestFiles.Game.Menus);
         flow.Pause();
         Assert.Equal("The baker plays: Normal", flow.GetNote());
-        StepDown(flow, 3);
+        StepDown(flow, 5);
 
         foreach ((ComputerLevel level, string name) in new[] { (ComputerLevel.Hard, "Hard"), (ComputerLevel.Easy, "Easy"), (ComputerLevel.Normal, "Normal") })
         {
@@ -198,13 +198,20 @@ public sealed class GameFlowTests
             book ?? new EveningBook(PlayerFiles.InMemory()));
     }
 
+    /// <summary>Goes from the first menu to the line for calm movements among the settings.</summary>
+    private static void OpenCalm(GameFlow flow)
+    {
+        StepDown(flow, 3);
+        flow.Step(Select);
+        StepDown(flow, 3);
+    }
+
     [Fact]
     public void TheChoiceOfCalmMovementsStaysForTheNextStart()
     {
         PlayerFiles files = PlayerFiles.InMemory();
         GameFlow first = Create(TestFiles.Game.Menus, book: new EveningBook(files));
-        first.Step(Down);
-        first.Step(Down);
+        OpenCalm(first);
         Assert.Equal(("Calm movements", "Off"), (first.Menu?.SelectedItem.Text, first.Menu?.SelectedItem.Value));
 
         first.Step(Select);
@@ -213,8 +220,7 @@ public sealed class GameFlowTests
         GameFlow second = Create(TestFiles.Game.Menus, book: new EveningBook(files));
         Assert.True(second.IsCalm);
 
-        second.Step(Down);
-        second.Step(Down);
+        OpenCalm(second);
         second.Step(Select);
         Assert.False(new EveningBook(files).IsCalm);
     }

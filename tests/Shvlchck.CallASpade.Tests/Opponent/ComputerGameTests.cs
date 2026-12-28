@@ -218,7 +218,7 @@ public sealed class ComputerGameTests
         using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), Seed);
         TestMatches.BeginFreeGame(game);
 
-        game.Play("press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-select\npress menu-back");
+        game.Play("press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-down\npress menu-select\npress menu-back");
         Assert.Equal(ComputerLevel.Hard, game.Game.Desk.Level);
         PlayACardWithTheKeys(game, new RandomNumbers(1));
         WaitUntil(game, desk => !desk.IsComputersTurn);

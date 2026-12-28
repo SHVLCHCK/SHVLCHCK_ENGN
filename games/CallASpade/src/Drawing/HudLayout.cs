@@ -65,6 +65,12 @@ internal sealed class HudLayout(HudFile hud)
         return null;
     }
 
+    /// <summary>Says whether the mouse is on a button that is not one of the table, such as the one that skips a talk.</summary>
+    public bool IsOnButton(HudButton button, Vector2 mouse, ScreenSize screen)
+    {
+        return IsInside(GetFit(screen).FromScreen(mouse), new Vector2(button.X, button.Y), new Vector2(button.Width, button.Height));
+    }
+
     /// <summary>Finds the upper left corner of a number in the row that asks how deep the claw digs.</summary>
     /// <param name="index">The place of the number, from 0.</param>
     /// <param name="count">How many numbers there are.</param>

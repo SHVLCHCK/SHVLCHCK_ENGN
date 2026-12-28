@@ -1,5 +1,6 @@
 // 261227_code
 // 261227_documentation
+using Shvlchck.Conversations;
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.CallASpade.Drawing;
@@ -18,7 +19,7 @@ namespace Shvlchck.Games.CallASpade;
 /// A duel with cards about digging for treasures, against the computer. This class connects the duel and the menus to the player and the
 /// picture.
 /// </summary>
-internal sealed class CallASpadeGame : Game
+internal sealed partial class CallASpadeGame : Game
 {
     /// <summary>The highest number from which cards are shuffled. It is short enough to write down.</summary>
     private const int HighestSeed = 999_999;
@@ -49,6 +50,7 @@ internal sealed class CallASpadeGame : Game
         Flow = new GameFlow(files.Menus, files.Guests, settings, files.Planning.Level, book);
         Desk = LayTableBehindTheMenu();
         Movement = CreateMovement(isDealt: false);
+        Chatter = CreateChatter();
     }
 
     /// <summary>The menus and the way into them.</summary>
@@ -69,6 +71,7 @@ internal sealed class CallASpadeGame : Game
     {
         devices = gameDevices;
         painters = CreatePainters(files);
+        LoadAudio();
         gameDevices.Window.IsFullScreen = Settings.IsFullScreen;
     }
 
@@ -81,7 +84,10 @@ internal sealed class CallASpadeGame : Game
             UseDevelopmentKeys(input);
         }
 
+        bool wasTalking = Flow.Screen == GameScreen.Talking;
+        BeginAudioStep(time.StepSeconds);
         bool goesOn = Flow.Step(ReadMenuInput(input));
+        PlayMenuSounds();
         Desk.Level = Flow.Level;
 
         if (goesOn)
@@ -94,6 +100,11 @@ internal sealed class CallASpadeGame : Game
             Desk.Interrupt();
         }
 
+        if (wasTalking)
+        {
+            Talk(input);
+        }
+
         if (Flow.AreCardsRequested)
         {
             ShowUnseenCards();
@@ -103,16 +114,23 @@ internal sealed class CallASpadeGame : Game
         {
             // Beginning is a small disadvantage, so another try of the same game is begun by the other one.
             BeginMatch(match, Flow.IsAnotherTry ? Desk.Duel.Beginner.GetOther() : Side.Near);
+
+            if (!Flow.IsAnotherTry)
+            {
+                BeginEveningTalk(match);
+            }
         }
         else if (Flow.IsContinueRequested && book.Running is SavedDuel saved)
         {
             Continue(saved);
         }
 
+        ApplyStoryRequests();
         ApplyRequests(GetDevices().Window, wasFullScreen);
         Movement.IsCalm = Flow.IsCalm;
         Movement.Room.JarsLeft = book.CountJars(files.Room.Jars.Count);
         Movement.Step(Desk, time.StepSeconds);
+        FollowTable(input, goesOn, time.StepSeconds);
         Notice = Notice?.Step(time.StepSeconds);
     }
 
@@ -120,9 +138,13 @@ internal sealed class CallASpadeGame : Game
     {
         Painters loaded = GetPainters();
         frame.Clear(files.Look.Background);
-        loaded.Table.Draw(frame, Desk, Movement, frame.Blend);
+        loaded.Table.Draw(frame, Desk, Movement, frame.Blend, SpeakerAtTable);
 
-        if (Flow.Menu is Menu<MenuAction> menu)
+        if (talk is not null)
+        {
+            DrawTalk(frame, loaded);
+        }
+        else if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.Menu.Draw(frame, menu, Flow.GetNote());
             loaded.Menu.DrawProblem(frame, Problem, files.Menus.PlayerFiles);
@@ -130,6 +152,7 @@ internal sealed class CallASpadeGame : Game
         else
         {
             loaded.Hud.Draw(frame, Desk);
+            DrawLine(frame, loaded);
         }
 
         if (Notice is Notice notice)
@@ -150,6 +173,7 @@ internal sealed class CallASpadeGame : Game
         state.Add("isCalm", Flow.IsCalm);
         state.Add("notice", Notice?.Text);
         state.Add("playerFileProblem", Problem);
+        ReportStory(state);
         Settings.ReportState(state.AddGroup("settings"));
     }
 
@@ -175,6 +199,7 @@ internal sealed class CallASpadeGame : Game
         desk.ArePlansShown = Desk?.ArePlansShown ?? false;
         Desk = desk;
         Movement = CreateMovement(isDealt);
+        Chatter = CreateChatter();
         Flow.Match = desk.Match;
         Flow.ShowDuel();
     }
@@ -288,12 +313,13 @@ internal sealed class CallASpadeGame : Game
             book.Finish(Desk.Match, Desk.Opponent, winner == Side.Near);
         }
 
-        Flow.ShowResult(new DuelResult(
+        DuelResult result = new(
             winner,
             Desk.Duel.GetHoney(Side.Near),
             Desk.Duel.GetHoney(Side.Far),
             Desk.IsComputerPlaying,
-            CardListTexts.DescribeAfter(Desk.Texts, files.Menus.CardList, Desk.Duel)));
+            CardListTexts.DescribeAfter(Desk.Texts, files.Menus.CardList, Desk.Duel));
+        EndWithTalk(winner == Side.Near, () => Flow.ShowResult(result));
     }
 
     private void AddEvening(GameState group)
@@ -404,10 +430,13 @@ internal sealed class CallASpadeGame : Game
             GetPainters().Dispose();
             painters = newPainters;
             files = newFiles;
+            LoadAudio();
             Duel before = Desk.Duel;
             Desk = Desk.ContinueWith(files);
             Movement = CreateMovement(isDealt: false);
             Flow.Match = Desk.Match;
+            Chatter = CreateChatter();
+            talk = null;
             bool goesOn = Desk.Duel.IsSameAs(before);
             Notice = new Notice(
                 goesOn ? files.Hud.Texts.DataWasReadAgain : files.Hud.Texts.DuelBeganAgain,
@@ -432,7 +461,8 @@ internal sealed class CallASpadeGame : Game
             white,
             new TablePicture(newFiles, graphics, GamePictures.Load(data, newFiles)),
             new HudPainter(newFiles.Hud, white, Font.Load(data, newFiles.Hud.Font, graphics)),
-            new MenuPainter(newFiles.Menus.Style, Font.Load(data, newFiles.Menus.Style.Font, graphics), graphics));
+            new MenuPainter(newFiles.Menus.Style, Font.Load(data, newFiles.Menus.Style.Font, graphics), graphics),
+            new ConversationPainter(newFiles.Story.Box, TalkFont = Font.Load(data, newFiles.Story.Box.Font, graphics), graphics));
     }
 
     private GameDevices GetDevices()
@@ -446,13 +476,14 @@ internal sealed class CallASpadeGame : Game
     }
 
     /// <summary>What draws the game. It exists only after loading.</summary>
-    private sealed record Painters(SpriteSheet White, TablePicture Table, HudPainter Hud, MenuPainter Menu) : IDisposable
+    private sealed record Painters(SpriteSheet White, TablePicture Table, HudPainter Hud, MenuPainter Menu, ConversationPainter Talk) : IDisposable
     {
         public void Dispose()
         {
             White.Texture.Dispose();
             Table.Dispose();
             Menu.Dispose();
+            Talk.Dispose();
         }
     }
 }

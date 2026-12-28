@@ -40,6 +40,27 @@ public sealed class LessonPlaceTests
         Assert.True(News.X >= lastNumbers.X + (TestFiles.Game.Hud.Preview.Width / 2f), "The rule covers what a card does in the last hole.");
     }
 
+    [Fact]
+    public void ALineOfAGuestStaysAboveTheirCardsAndBesideTheirHead()
+    {
+        using HeadlessGame<MeasuredGame> game = Start();
+        TableLayout layout = new DuelDesk(
+            TestFiles.Game, new MatchSetup(0, 0, Lender: null, IsEvening: false, IsLesson: false),
+            DuelDesk.Deal(TestFiles.Game, new MatchSetup(0, 0, Lender: null, IsEvening: false, IsLesson: false), seed: 1, Side.Near),
+            new OpponentChoice(false, ComputerLevel.Normal, 1), []).Layout;
+        LinesFile style = TestFiles.Game.Lines;
+        float topOfCards = Find(layout, layout.GetHandPose(Side.Far, 0, 4).Position).Y - 60f;
+
+        foreach ((string name, GuestLines guest) in style.Guests)
+        {
+            Vector2 corner = Find(layout, RoomPicture.FindPlace(TestFiles.Game, layout.Camera, new Vector2(guest.X, guest.Y)));
+            float tallest = guest.ListAll().SelectMany(entry => entry.Lines).Max(line => game.Game.Painter.MeasureSpeech(style, line).Y);
+
+            Assert.True(corner.Y >= 0f && corner.Y + tallest <= topOfCards, $"{name}: from {corner.Y} to {corner.Y + tallest}, cards from {topOfCards}.");
+            Assert.True(corner.X >= 680f && corner.X + style.Width <= 1000f, $"{name}: from {corner.X}.");
+        }
+    }
+
     private static IEnumerable<string> GetSentences(LessonSentences sentences)
     {
         return typeof(LessonSentences).GetProperties()
