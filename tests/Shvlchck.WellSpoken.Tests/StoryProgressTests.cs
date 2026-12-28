@@ -13,8 +13,8 @@ public sealed class StoryProgressTests
 {
     private static readonly Story RealStory = TestFiles.Game.Story;
 
-    /// <summary>What the player answers at the first and at the second choice of the real scene.</summary>
-    public static TheoryData<int, int> Ways => new() { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 } };
+    /// <summary>What the player answers by turns at the choices of the real story. Where a choice has fewer answers, it is the last one.</summary>
+    public static TheoryData<int, int> Ways => new() { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 2, 2 } };
 
     [Theory]
     [MemberData(nameof(Ways))]
@@ -29,12 +29,12 @@ public sealed class StoryProgressTests
         {
             StoryProgress continued = StoryProgress.Continue(RealStory, SaveAndLoad(story.Position));
             Assert.Equal(Describe(story), Describe(continued));
-            Assert.Equal(end, Describe(ReadToTheEnd(continued, answers[CountAnswers(story)..])));
+            Assert.Equal(end, Describe(ReadToTheEnd(continued, answers)));
             lines++;
         }
         while (GoOn(story, answers) && story.Ending is null);
 
-        Assert.True(lines > 25);
+        Assert.True(lines > 250);
     }
 
     [Theory]
@@ -55,7 +55,7 @@ public sealed class StoryProgressTests
                 StoryProgress back = story.GoBack();
                 Assert.Equal(answered - 1, CountAnswers(back));
                 Assert.NotEmpty(back.Conversation.Choices);
-                Assert.Equal(end, Describe(ReadToTheEnd(back, answers[(answered - 1)..])));
+                Assert.Equal(end, Describe(ReadToTheEnd(back, answers)));
             }
 
             GoOn(story, answers);
@@ -67,16 +67,22 @@ public sealed class StoryProgressTests
     [Fact]
     public void GoingBackForgetsWhatHappenedAfterTheChoice()
     {
-        StoryProgress story = ReadToTheEnd(StoryProgress.Begin(RealStory), [0, 0]);
-        Assert.Contains("smith-dropped-the-first-jar", story.Facts);
+        StoryProgress story = ReadToTheEnd(StoryProgress.Begin(RealStory), [0]);
+        Assert.Contains("my-jar-together", story.Facts);
 
         StoryProgress back = story.GoBack();
 
         Assert.Null(back.Ending);
-        Assert.Contains("boasted", back.Facts);
-        Assert.DoesNotContain("smith-dropped-the-first-jar", back.Facts);
-        Assert.Contains("heroine-dropped-the-first-jar", ReadToTheEnd(back, [1]).Facts);
-        Assert.False(back.GoBack().GoBack().CanGoBack);
+        Assert.Contains("my-jar-boots", back.Facts);
+        Assert.DoesNotContain("my-jar-together", back.Facts);
+        Assert.Contains("my-jar-slowly", ReadToTheEnd(back, [1]).Facts);
+
+        while (story.CanGoBack)
+        {
+            story = story.GoBack();
+        }
+
+        Assert.Equal("at-the-well", story.Conversation.Place?.Part);
     }
 
     [Fact]
@@ -182,6 +188,41 @@ public sealed class StoryProgressTests
         Assert.Null(book.Load());
     }
 
+    [Fact]
+    public void AStoryBeginsWithTheJarOfTheOneBefore()
+    {
+        StoryProgress first = ReadToTheEnd(StoryProgress.Begin(RealStory), [1]);
+        Assert.Equal("at-the-well", first.Position.Visits[0].Part);
+        IReadOnlyList<string> found = JarForLater.GetFoundFacts(first.Facts);
+        Assert.Equal(["found-jar-price", "found-jar-slowly", "found-jar-water"], found);
+
+        StoryProgress second = ReadToTheEnd(StoryProgress.Begin(RealStory, found), [0]);
+
+        // It is the same voice and the same words that she spoke into it.
+        string[] spoken = [.. first.ListSaid().Where(said => said.Line?.Voice == "heroine in a jar").Select(said => said.Text)];
+        string[] heard = [.. second.ListSaid().Where(said => said.Line?.Who == "heroine in a jar").Select(said => said.Text)];
+        Assert.Equal(3, spoken.Length);
+        Assert.Equal(spoken, heard);
+        Assert.Equal(["found-jar-badgers", "found-jar-boots", "found-jar-together"], JarForLater.GetFoundFacts(second.Facts));
+    }
+
+    [Fact]
+    public void TheJarOfTheStoryBeforeStaysWithASavedStory()
+    {
+        string[] found = ["found-jar-badgers", "found-jar-sit", "found-jar-worth"];
+        StoryProgress story = StoryProgress.Begin(RealStory, found);
+
+        for (int line = 0; line < 60; line++)
+        {
+            StoryProgress continued = StoryProgress.Continue(RealStory, SaveAndLoad(story.Position));
+            Assert.Equal(Describe(story), Describe(continued));
+            Assert.Equal(found, continued.Position.FoundFacts);
+            GoOn(story, [0]);
+        }
+
+        Assert.Equal(found, story.GoBack().Position.FoundFacts);
+    }
+
     private static Story CreateTwoScenes(string question)
     {
         return Create(
@@ -211,22 +252,21 @@ public sealed class StoryProgressTests
 
     private static StoryProgress ReadToTheEnd(StoryProgress story, int[] answers)
     {
-        int[] all = [.. new int[CountAnswers(story)], .. answers];
-
         while (story.Ending is null)
         {
-            GoOn(story, all);
+            GoOn(story, answers);
         }
 
         return story;
     }
 
-    /// <summary>Goes on by one line. The answers are those from the beginning of the story.</summary>
+    /// <summary>Goes on by one line. The answers are taken by turns, from the beginning of the story.</summary>
     private static bool GoOn(StoryProgress story, int[] answers)
     {
         if (story.Conversation.Choices.Count > 0)
         {
-            story.Conversation.Choose(answers[CountAnswers(story)]);
+            int answer = answers[CountAnswers(story) % answers.Length];
+            story.Conversation.Choose(Math.Min(answer, story.Conversation.Choices.Count - 1));
         }
         else
         {

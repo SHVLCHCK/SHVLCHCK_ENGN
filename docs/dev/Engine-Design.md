@@ -3935,7 +3935,7 @@ Step 70 moved the reusable parts of Call a Spade out of the game on 2026-12-27, 
 
 ## The visual novel
 
-The ninth game, planned on 2026-12-27. It comes right after Call a Spade, and steps 71 to 77 build it. The voices are done, with [a small program](../../games/Voices/docs/manual.md) in which the cast speaks. **The game itself does not exist yet.**
+The ninth game, planned on 2026-12-27. It comes right after Call a Spade, and steps 71 to 77 build it. The voices are done, with [a small program](../../games/Voices/docs/manual.md) in which the cast speaks. The [whole story](#what-step-73-settled) can be played with plain figures. The people, the places, the menus and the song are still to come.
 
 ### Before step 71
 
@@ -3966,41 +3966,41 @@ Everything else was proposed by Claude, and csb agreed to the plan. csb knows th
 
 **What makes it special: a jar speaks only once.** In the old days, people of the village spoke into clay jars and sealed them with wax. Whoever breaks the seal hears the voice, and then the jar is empty. So the question is never only what a voice says. It is **who stands beside you when it speaks.** Whoever was there knows it. Everybody else has only your word.
 
-**The story.** It is the spring after Call a Spade, and the well gives mud again. The heroine climbs down to dig it deeper. In the wall she finds a jar, then deeper ones, each older than the last. Voice by voice she learns what the village has forgotten: the well was never dug by people. Honey badgers dug it, and in return they were promised a jar of honey every winter. Somebody stopped paying. The giant honey badger was not only greedy. It came to collect.
+**The story.** It is the spring after Call a Spade, and the well gives mud again. The heroine climbs down to dig it deeper. In the wall she finds a jar, then deeper ones. The first three are each older than the last. The fourth was pushed into the wall from behind, by a paw. Voice by voice she learns what the village has forgotten: the well was never dug by people. Honey badgers dug it, and in return they were promised a jar of honey every winter. Somebody stopped paying. The giant honey badger was not only greedy. It came to collect.
 
 At the bottom lies a stone that holds back the water, and only the badger is strong enough to dig around it. What happens there depends on who knows the truth by then, and from whom.
 
 | Part | Plan |
 |---|---|
-| Length | About 30 minutes for one time through, or 40 when every voice may finish. Reading everything takes two or three hours |
-| Text | About 4,500 words for one time through, about 7,500 in all |
-| Chapters | Five |
-| Choices | Eight to ten. Three of them are who hears a jar, and those weigh most for the ending |
+| Length | 26 to 33 minutes for one time through when every voice may finish, and less for somebody who presses the button. The plan said 30 to 40 |
+| Text | 3,300 to 3,900 words for one time through, 7,300 in all. The plan said 4,500 and 7,500 |
+| Chapters | Five, and the last jar |
+| Choices | 15 or 16, three of them for the last jar. Three are about who hears a jar, and those weigh most for the ending. The plan said eight to ten, but then too much time passed without one |
 | Endings | Three, and none is a punishment |
 | Look | Large pixel art people in front of painted places, always moving a little |
 | Voices | Made by the engine while the game runs. Every word is also on the screen |
 | Controls | One button is enough. Mouse, keyboard and gamepad |
 | Kept for the player | The place in the story, all choices, which lines were read, which endings were found, settings |
 
-The 30 minutes are a guess: about 200 words a minute, and pauses. With voices, the first scene goes at about [115 words a minute](#what-step-72-settled).
+[What step 73 settled](#what-step-73-settled) has the measured numbers for each ending.
 
 #### The five chapters
 
 | Chapter | What happens | Who can hear the jar |
 |---|---|---|
 | 1. Mud | The well gives mud. The first jar breaks by accident, and the **well digger** of long ago speaks: "If you can hear me, the water is gone again" | The heroine and the smith. No choice yet |
-| 2. The promise | The jar of the first **beekeeper**: honey for water, one full jar every winter | The beekeeper, or grandmother |
-| 3. A child's secret | The jar of a **child** that rode on a badger's back | The child of today, or the baker, who thinks it is all nonsense |
-| 4. Something at the window | The badger comes at night. One jar has claw marks, and inside is **a badger's voice** | The badger, the whole village, or nobody but her |
-| 5. The bottom | The stone, the water and the truth | Everybody who has heard enough comes down to help, or does not |
+| 2. The promise | The jar of the first **beekeeper**: honey for water, one full jar every winter | The beekeeper, grandmother, or nobody but her |
+| 3. A child's secret | The jar of a **child** that rode on a badger's back. She was the daughter of the first beekeeper and the grandmother of grandmother | The child of today, the baker, who thinks it is all nonsense, or nobody but her |
+| 4. Something at the window | The badger comes at night. One jar has claw marks, and inside is the voice of **the badger's mother** | The badger, the whole village, or nobody but her |
+| 5. The old stone | The stone, the water and the truth. It goes on in one of three ways | No jar. Who comes to the well depends on who knows |
 
 #### Three endings
 
 | Ending | When | What happens |
 |---|---|---|
-| Honey for water | Enough villagers heard for themselves, and the badger heard its jar | The promise is made again. The badger complains about the quality of the honey |
-| A good secret | She kept it mostly to herself | The water comes back. She leaves honey at the burrow every winter and tells nobody |
-| Deep water | The badger was left out | She finds another way around the stone, alone and with less water. The badger leaves for good, and the village never learns what it owed |
+| Honey for water | The village knows, and the badger knows | The promise is made again. The badger complains about the quality of the honey |
+| A good secret | Only the badger knows | The water comes back. She leaves honey at the burrow every winter and tells nobody |
+| Deep water | The badger does not know | She finds another way around the stone, with a soup spoon and with less water. The badger leaves. The village learns what it owed too late, or never. Years later, a jar at the empty burrow is empty, with its lid on |
 
 **The last jar is hers.** At the end she speaks into an empty jar for whoever digs here next. The player chooses its three sentences, and the voice says them. No recording could do that so simply, because the game puts the message together. After the credits, a new game begins with that jar in the wall.
 
@@ -4008,7 +4008,7 @@ The 30 minutes are a guess: about 200 words a minute, and pauses. With voices, t
 
 **Is it our own?** Old voices in pots are an old idea in stories. The well that badgers dug, the jars that speak once and the choice of who may listen were put together for this game. A web search for these together found nothing like it.
 
-**It has to fit the other games.** In Deep Sett the well gives mud and the bees vanish "down a hole", because something below is very hungry. This story explains why. Step 73 checks it against how Turned Earth and Call a Spade really end.
+**It has to fit the other games.** In Deep Sett the well gives mud and the bees vanish "down a hole", because something below is very hungry. This story explains why. Step 73 checked it against how Turned Earth and Call a Spade really end, and [corrected it](#what-step-73-settled).
 
 ### The voices
 
@@ -4070,7 +4070,7 @@ csb has samples and a list of what would help the editor most. Both are in the p
 
 - **People stand large in front of a place,** from the hips up, in pixel art. Call a Spade draws the villagers and the badger in this size, from the chest up. The heroine is new.
 - **Fluid, as csb likes it.** Everybody breathes, blinks, looks at whoever speaks, and changes from one feeling to the next with movements in between. Hair and clothes follow a moment later. Mouths follow the voice.
-- **Four places:** the village square with the well, inside the well, grandmother's room, and the badger's den. Each has several layers that move against each other a little.
+- **Four places:** the village square with the well, inside the well, grandmother's room, and the badger's den. The bottom of the well with the stone is the lowest part of the well. Each has several layers that move against each other a little.
 - **The well grows.** It is one tall picture, and each chapter goes deeper. One sees at once how far the story is.
 - **Light from Turned Earth.** The camera is flat, so the lamps of step 60b work here: her lantern in the well, the fire, the moon. Color moods make morning, evening and night out of one picture.
 - **Jars are opened by hand:** pull off the wax with the mouse, or hold a button. The dragging comes from [`Shvlchck.Dragging`](#what-step-70-settled).
@@ -4088,7 +4088,7 @@ csb has samples and a list of what would help the editor most. Both are in the p
 | `places.json` | Layers, lamps, moods and sounds of each place |
 | `stage.json` | Where people stand, and how fast they move |
 | `reading.json` | How fast words appear, how long the automatic reading waits, how the text box, the buttons and the page with everything said look |
-| `menus.json`, `sounds.json`, `sounds/` | As in the other games. `sounds.json` also has the echoes, the song and how much quieter it gets for a voice |
+| `menus.json`, `sounds.json`, `sounds/` | As in the other games. `menus.json` has an end screen for each ending. `sounds.json` also has the echoes, the song and how much quieter it gets for a voice |
 
 **A scene is a conversation of Deep Sett with more in it.** The engine's conversations already have parts, choices, facts and a check for dead ends. New are a feeling and a voice for each line, and a short list of stage directions: enter, leave, look at, change place, wait, play a sound. They are in [a file format of the game](#what-step-72-settled), from which it makes conversations of the engine. There is no small programming language in it. What cannot be said that way is C#, as csb decided for all games.
 
@@ -4244,6 +4244,61 @@ The second one was chosen, because a mark for spoken texts would have changed wh
 - **Skipping stops** at the first line that was not read yet, at a choice and at a press. Lines stay read when a new story begins.
 - **Everybody's name in `cast.json` is also that of their voice,** and `voice` in a line chooses another one.
 - **It is slower than the plan counted.** One way through the scene has about 255 words and takes 2 minutes and 15 seconds when it goes on by itself, which is about 115 words a minute with all pauses. The 4,500 words of the plan would be about 40 minutes for somebody who lets every voice finish. Who presses the button is faster.
+
+### What step 73 settled
+
+Step 73 wrote the whole story on 2026-12-27, as version 26.12.7.2. It has twelve scenes and three endings, and it can be played from beginning to end with plain figures. **csb has not read it yet,** and nobody has heard it. Until the people are drawn, changing a line costs almost nothing.
+
+**Who knows it decides the ending.** Both rules are in `StoryRule.All`:
+
+- **The village knows** when everybody heard the jar of the badger's mother, or when two of these three happened: a neighbor heard the promise, a neighbor heard the child's secret, and she told the village about the promise.
+- **The badger knows** when it heard its mother's jar. Otherwise it knows only when she goes to its burrow and tells it, and it listens only if she opened the window and gave it honey before.
+
+| | The village knows | The village does not know |
+|---|---|---|
+| **The badger knows** | Honey for water | A good secret |
+| **The badger does not know** | Deep water, and the village brings a jar too late | Deep water, and nobody ever learns it |
+
+**Which choices lead there.** The fourth jar weighs most, but it never decides alone:
+
+| Who hears the fourth jar | What follows |
+|---|---|
+| The badger | Honey for water if the village knows from before, otherwise A good secret |
+| The whole village | Honey for water if she gave the badger honey and goes to tell it, otherwise Deep water |
+| Nobody but her | If she gave the badger honey and goes to tell it, the same as with the badger. Otherwise Deep water |
+
+**How long each ending is,** when it goes on by itself and every voice may finish. Each way that differs in at least one answer is counted once, without the three sentences in the last jar:
+
+| Ending | Ways | Words | Minutes | Choices | Longest time without a choice |
+|---|---|---|---|---|---|
+| Honey for water | 9,984 | 3,722 to 3,932 | 31.2 to 33.1 | 16 | 3.8 minutes |
+| A good secret | 3,840 | 3,443 to 3,668 | 29.3 to 31.1 | 16 | 3.3 minutes |
+| Deep water | 6,912 | 3,261 to 3,681 | 26.4 to 30.0 | 15 | 3.8 minutes |
+
+**It is shorter than the 4,500 words of the prompt,** because the pauses, the voices and the directions take time too. With 4,500 words, one time through would have been about 40 minutes. The plan wanted 30.
+
+**Where the plan did not fit to the story or to the older games:**
+
+- **Why the debt was forgotten.** The child of the third jar brought the honey all her life and told nobody. When she died, nobody knew that there was anything to pay. The badger's mother closed the water, heard the children cry, and opened it again for nothing. That was the dry summer that grandmother remembers.
+- **Why the stone lies on the water now.** In Turned Earth, half the fields were dug up. In winter the earth settled, and the stone slid. So nobody did it on purpose.
+- **What the badger wanted at the Heartroot in Deep Sett.** It went to shut off the water, because who does not pay does not drink. The root was in the way, and nobody had told it what the root was for.
+- **She can hear the second and the third jar alone too.** Without that, a neighbor would have heard both in every story, and the village would always know.
+- **In Deep water the village can learn what it owed,** if enough people heard for themselves. It is too late then, and that is sadder than never knowing.
+
+**In the game:**
+
+| Part | What it does |
+|---|---|
+| `JarForLater`, `LastJar` | The three sentences are facts such as `my-jar-boots`. At the end they go into `last-jar.json` of the player, and the next new story starts with `found-jar-boots` |
+| `StoryProgress`, `StoryBook` | A story can start with facts that are already there. They are saved with it, so a later ending does not change a story that is going on |
+| `StoryExplorer` | Also begins with every jar that a player could have left |
+| `StoryCheck` | Compares the endings with the end screens in `menus.json` |
+| `StoryWays`, in the tests | Counts the words, minutes and choices of each ending, and which choices can still lead where |
+
+- **Tests hold the promises of the plan:** all endings can be reached, no choice alone decides one, except questions that are only asked once the way is clear, every way takes 25 to 40 minutes, and nobody waits five minutes for a choice.
+- **Whoever heard a jar talks differently** in the next chapter, and nobody forgets it until the end.
+- **Only five feelings are in the lines:** afraid, happy, proud, tired and whisper. Most lines have none, because the words say enough and the faces are still missing.
+- **An answer has to fit on one line,** which is about 42 characters.
 
 ***
 
@@ -4692,8 +4747,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [70. Move shared code into the engine and release](#step-70-move-shared-code-into-the-engine-and-release) | Done | A download, and parts for any game that drags things | Opus 5.6 | high | godot |
 | [71. Give the engine voices](#step-71-give-the-engine-voices) | Done | A small program in which the whole cast speaks. csb judges the voices | Opus 5.6 | high | csb's voice editor, Duack, NAudio |
 | [72. Set the stage](#step-72-set-the-stage) | Done | One scene with plain figures, voices, choices and looking back | Opus 5.6 | high | YarnSpinner, Dungine |
-| [73. Write the story](#step-73-write-the-story) | Next | The whole story from beginning to end, still plain | Opus 5.6 | medium | |
-| [74. Bring the people to life](#step-74-bring-the-people-to-life) | Waiting | Seven large, moving people with feelings and mouths | Opus 5.6 | high | godot |
+| [73. Write the story](#step-73-write-the-story) | Done | The whole story from beginning to end, still plain. csb reads it and changes it | Opus 5.6 | medium | |
+| [74. Bring the people to life](#step-74-bring-the-people-to-life) | Next | Seven large, moving people with feelings and mouths | Opus 5.6 | high | godot |
 | [75. Paint the places and open the jars](#step-75-paint-the-places-and-open-the-jars) | Waiting | The finished look | Opus 5.6 | medium | |
 | [76. Add menus, sounds and music](#step-76-add-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
 | [77. Move shared code into the engine and release](#step-77-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that tells a story | Opus 5.6 | high | |
@@ -6489,6 +6544,8 @@ Done when csb can play the scene on Windows. In your report, give the command, s
 
 **Model:** `claude-opus-5-6`, because the writing is the game, and everything has to agree with three earlier games · **Effort:** medium, because the technology exists and a program finds the dead ends
 
+**Result:** done on 2026-12-27 as version 26.12.7.2. The whole story can be played with `dotnet run --project games/WellSpoken/src`. [What step 73 settled](#what-step-73-settled) has the rules of the endings, their length, and what had to be corrected in the plan. One time through has 3,300 to 3,900 words instead of 4,500, which fits the 30 minutes. csb has not read it yet, and nobody has heard it.
+
 ```text
 Do step 73 of the SHVLCHCK game engine: the whole story of the visual novel, with plain figures.
 
@@ -6518,7 +6575,7 @@ Done when csb can play the whole story on Windows with plain figures. Put the wh
 ```text
 Do step 74 of the SHVLCHCK game engine: the large people of the visual novel.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "Pixel art", "What step 26 settled", "What step 68 settled", "What step 72 settled", "What step 73 settled" and "Rules for every step". The game is games/WellSpoken. tools/Shvlchck.PixelArt draws small, whole figures. games/CallASpade/art/Guests draws the baker, the beekeeper, the smith, grandmother and the badger from the chest up, from faces that are numbers and can be mixed (Expression.Blend). For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\animation, for blending from one movement into another).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "Pixel art", "What step 26 settled", "What step 68 settled", "What step 72 settled", "What step 73 settled" and "Rules for every step". The game is games/WellSpoken. Read the whole story in src/data/story first. tools/Shvlchck.PixelArt draws small, whole figures. games/CallASpade/art/Guests draws the baker, the beekeeper, the smith, grandmother and the badger from the chest up, from faces that are numbers and can be mixed (Expression.Blend). For ideas only, look at D:\Repositories\SHVLCHCK_DEV\Engine\godot (scene\animation, for blending from one movement into another).
 
 What exists from the card game and after it: FigurePainter and SoftShape draw round parts in five tones with a line around them, Expression is a face as numbers that can be mixed, Moods has the usual faces, and GuestMovement shows a feeling as a way in, a loop and the way in backward, so no face jumps. Pose, SmoothedPose, SmoothedTurn and SmoothedValue in Shvlchck.Graphics let things follow a goal that changes. Use these and do not build them again. What is different here: the sheets of Call a Spade hold whole faces, but a mouth that follows a voice (SpeechPlayer.MouthOpenness, from 0 for closed to 1), and eyes that blink at any time, have to be pictures of their own over the head, or the sheets grow with every combination. If the art programs of both games share the painter, move it to tools/ and keep every picture of Call a Spade the same to the last byte. Do not turn or scale pixel art: of a Pose, use the place.
 
@@ -6528,7 +6585,7 @@ Everybody breathes, blinks at uneven times, looks at whoever speaks, and shifts 
 
 Everything is made of parts that move by whole pixels, so that the pixel art stays sharp. How much and how fast is in data files, and a key reads them again. Keep every picture sheet below 8192 pixels on each side (the badger of Deep Sett is already close to that), and write down how much graphics memory they take. The setting for calm movements also applies here.
 
-What exists in games/WellSpoken/src since step 72: Telling/Stage says who is there, where they stand and at whom they look. Showing/StageShow follows it softly and has for each person the place, how present and how bright they are, where they look, a blink and how open the mouth is. Drawing/StagePainter draws them as plain shapes from "figure" in cast.json. Keep Stage, extend StageShow, and replace the shapes. A feeling belongs to a line (SceneLine.Feeling) and changes only the voice so far. Jars stay plain shapes until step 75. Everybody has to look right at once after loading, going back and skipping: StageShow.Jump does that.
+What exists in games/WellSpoken/src since step 72: Telling/Stage says who is there, where they stand and at whom they look. Showing/StageShow follows it softly and has for each person the place, how present and how bright they are, where they look, a blink and how open the mouth is. Drawing/StagePainter draws them as plain shapes from "figure" in cast.json. Keep Stage, extend StageShow, and replace the shapes. A feeling belongs to a line (SceneLine.Feeling) and changes only the voice so far. The story uses five of them: afraid, happy, proud, tired and whisper. Most lines have none, so go through all scenes and add a feeling where a face should show something that the words do not say, such as the badger after its mother's jar. For the badger and the jars, a feeling also changes how a real voice sounds and how long it takes, so use it sparingly there. Do not change words without a reason, and tell csb about each one. Up to five people are on the stage at once, or four and a jar, and at the end the badger stands in the middle of them. The scenes put people at the places of stage.json, which may be changed. Ask csb's opinion of the story from the project first: if csb wants other words, change them before you draw. Jars stay plain shapes until step 75. Everybody has to look right at once after loading, going back and skipping: StageShow.Jump does that.
 
 A development page shows every person with every feeling and lets them change at any moment. Tests check that no change skips a picture, that mouths are closed when nobody speaks, that nothing about the story depends on the pictures, that drawing makes no garbage, and that no picture of another game changes.
 
@@ -6542,15 +6599,17 @@ Done when the whole story can be played with the real people on Windows. In your
 ```text
 Do step 75 of the SHVLCHCK game engine: the places of the visual novel, and opening the jars.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "What step 60b settled", "What step 60c settled", "What step 70 settled", "What step 72 settled", "What step 74 settled" and "Rules for every step". The game is games/WellSpoken.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel" with "The look", "What step 60b settled", "What step 60c settled", "What step 70 settled", "What step 72 settled", "What step 73 settled", "What step 74 settled" and "Rules for every step". The game is games/WellSpoken.
 
 Since step 72, a place is a list of plain boxes in places.json with an echo, and changePlace in a scene shows it. The jar is a person in cast.json with the shape "jar", which enters and leaves like everybody else. Opening a jar by hand is a new thing in a scene: add a seventh direction for it, so that the reader for tests, skipping, going back and saving know it, and let it count as done when a line is continued or skipped.
 
-Draw four places in pixel art, each with several layers that move against each other a little: the village square with the well, the inside of the well, grandmother's room, and the badger's den. The village and the den belong to those of Deep Sett, and the room to that of Call a Spade. The well is one tall picture. Each chapter goes deeper, with older stones, roots, the places of the jars, and claw marks that somebody notices only in chapter 4. The view travels down at the start of each chapter.
+Draw four places in pixel art, each with several layers that move against each other a little: the village square with the well, the inside of the well, grandmother's room, and the badger's den. The village and the den belong to those of Deep Sett, and the room to that of Call a Spade. The well is one tall picture. In places.json it is two places so far: shaft, where the jars are, and bottom, where the old stone lies. Each chapter goes deeper, with older stones, roots, the places of the jars, and claw marks that somebody notices only in chapter 4. The view travels down at the start of each chapter.
 
 Use the engine's lamps, glow, color moods and particles, ScrollingBackground for the layers, and ViewShake where something heavy falls: her lantern in the well, the fire, the moon in the window, dust, drops, and the water at the end. Morning, evening and night come from moods and not from new pictures. People are lit like their place, and texts are never darkened.
 
-Draw the four jars and hers, each different in shape and age. A jar is opened by hand: pull off the wax with the mouse, or hold a button. Shvlchck.Dragging carries a thing to a place that accepts it: the wax can be the thing, and everything beside the jar the place. Then a click and keys work too. If the wax should follow the mouse only a little before it comes off, "Carry something with the mouse" in the guide fits better. Nobody can fail at it. While a jar speaks, the light gets narrower, a faint glow in the jar follows the voice (MouthOpenness), and the echo fits its size (EchoSettings.Size in meters; the echo of the jars of step 71 has 0.35). Afterward the jar is dark and stays so.
+The story also asks for a few things that are only told so far: the mother's row of empty honey jars in the den with an empty second row, and her broken jar there in some ways, honey on the window sill, rain in the window at the badger's visit, the gap beside the stone, snow at the end, and the well with mud, with a little water or full, which depends on the ending. Draw those that can be seen, and let the lines stay true for each ending.
+
+Draw the four jars and hers, each different in shape and age. In cast.json they are well digger, first beekeeper, child of long ago, badger of long ago and heroine in a jar. The second has a bee drawn into the wax. The third is small, with a thumb in the clay and a crooked lid. The fourth is an old honey jar with claw marks, one of them broken. Hers has a thumb pressed into the wax, and it is seen again at the beginning of the next story. The first jar breaks by accident and is not opened by hand, and she closes the last one instead of opening it. A jar is opened by hand: pull off the wax with the mouse, or hold a button. Shvlchck.Dragging carries a thing to a place that accepts it: the wax can be the thing, and everything beside the jar the place. Then a click and keys work too. If the wax should follow the mouse only a little before it comes off, "Carry something with the mouse" in the guide fits better. Nobody can fail at it. While a jar speaks, the light gets narrower, a faint glow in the jar follows the voice (MouthOpenness), and the echo fits its size (EchoSettings.Size in meters; the echo of the jars of step 71 has 0.35). Afterward the jar is dark and stays so.
 
 Everything can be read in every window shape, and by people who see red and green alike. The calm setting applies.
 
@@ -6564,9 +6623,11 @@ Done when the whole story looks finished on Windows. In your report, show each p
 ```text
 Do step 76 of the SHVLCHCK game engine: menus, sounds and music for the visual novel.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "Menus", "Sound and text", "What step 45 settled", "What step 71 settled", "What step 72 settled", "What step 75 settled" and "Rules for every step". The game is games/WellSpoken.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "Menus", "Sound and text", "What step 45 settled", "What step 71 settled", "What step 72 settled", "What step 73 settled", "What step 75 settled" and "Rules for every step". The game is games/WellSpoken.
 
-Build with Shvlchck.Menus: a title with the well (Shvlchck.Menus already takes the mouse and has sliders), new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. What step 72 already has: a title, a pause and an ended screen in menus.json and GameFlow.cs, the three volumes, a page with everything said, and buttons below the text. There is one saved story in StoryBook, which saves at every line, and "New story" replaces it without asking. With three saved stories, a new one takes an empty place, and only when none is empty the player is asked which one to give up. With the volume of the voices at 0, nobody speaks and the words appear at the speed in reading.json. The check that every text fits (StoryCheck) has to be done for both text sizes.
+Build with Shvlchck.Menus: a title with the well (Shvlchck.Menus already takes the mouse and has sliders), new story, continue, three saved games, chapters that were already reached, endings that were found without giving away the others, pause, licenses, and settings for music, sounds, voices, the kind of voices (words and murmuring, only murmuring, none), how fast words appear, the size of the text (normal and large), calm movements and full screen. What exists already: a title, a pause and an end screen for each ending in menus.json and GameFlow.cs, the three volumes, a page with everything said, and buttons below the text. There is one saved story in StoryBook, which saves at every line, and "New story" replaces it without asking. With three saved stories, a new one takes an empty place, and only when none is empty the player is asked which one to give up. With the volume of the voices at 0, nobody speaks and the words appear at the speed in reading.json. The check that every text fits (StoryCheck) has to be done for both text sizes. The answers of the player were written for one line of the normal size, about 42 characters, so give large answers more room instead of shorter words.
+
+The jar that a new story begins with is in last-jar.json of the player, and there is one for all three stories: the one from the last story that ended. A story keeps the jar it began with, because the saved story has its facts. Chapters that can be begun again need a way that led there: keep the way of the story up to that chapter, and do not make one up. The scenes and their titles are in story.json. Chapter 5 goes on in three scenes, one for each ending, and all three meet again in the-last-jar. Do not name the ending in the list of chapters.
 
 The first start shows the settings for voices and text once, with an example that can be heard. The engine's menus change only the three volumes and full screen by themselves. The one for voices is voicesVolume in menus.json and settings.json, and the kind of voices is SpeechPlayer.Mode, which the game keeps itself. Call a Spade has a settings page with two choices of its own, calm movements and lines during a game: see GameFlow.cs, EveningBook.cs and menus.json there. Look at that first, and extend the engine only if it is not enough.
 
@@ -6586,13 +6647,13 @@ Done when csb can start, play, quit, continue and finish on Windows. In your rep
 ```text
 Do step 77 of the SHVLCHCK game engine: move what other games can use into the engine, and release the visual novel.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 46 settled", "What step 72 settled", "Exporting a game" and "Rules for every step". The finished game is games/WellSpoken.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The visual novel", "What step 46 settled", "What step 72 settled", "What step 73 settled", "Exporting a game" and "Rules for every step". The finished game is games/WellSpoken.
 
-csb agreed that later games will use these, so they move now: scenes with stage directions, reading on by itself, skipping, looking back and going back to the last choice, large figures with feelings, blinking and mouths, and the reader that tries every way through a story. The story, the jars, the endings and the pictures stay in the game. In games/WellSpoken/src these are SceneFile, Stage, StoryRule, StoryProgress, StoryCheck, StoryExplorer, SceneReader, SaidPage, ReadLines, StoryBook and StageShow. "What step 72 settled" says why the scene format is not in Shvlchck.Conversations; look at that again with a whole story written. Put them where a game carries only what it uses, and keep dependencies one way. Voices must also work without scenes, and scenes without voices. Try both on a tiny second example in the tests, such as two people who talk in a game seen from above.
+csb agreed that later games will use these, so they move now: scenes with stage directions, reading on by itself, skipping, looking back and going back to the last choice, large figures with feelings, blinking and mouths, and the reader that tries every way through a story. The story, the jars, the endings and the pictures stay in the game. In games/WellSpoken/src these are SceneFile, Stage, StoryRule, StoryProgress, StoryCheck, StoryExplorer, SceneReader, SaidPage, ReadLines, StoryBook and StageShow, and StoryWays in the tests, which counts words, minutes and choices. The rules in StoryRule.All, JarForLater, LastJar and the end screens stay in the game, but that a story can start with facts that are already there belongs to the engine. "What step 72 settled" says why the scene format is not in Shvlchck.Conversations; look at that again with a whole story written. Put them where a game carries only what it uses, and keep dependencies one way. Voices must also work without scenes, and scenes without voices. Try both on a tiny second example in the tests, such as two people who talk in a game seen from above.
 
 Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there: a scene, and a person with two feelings. The one for a voice exists since step 71. Look at how Deep Sett, Turned Earth and Call a Spade could get murmuring voices, and write down what it would take, but do not change them.
 
-Show that the visual novel tells the same story as before in every way through it, and that every other game's pictures, sounds and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that all licenses are in the export, add it to games/README.md, and export it for Windows. csb makes the cartridge picture; put it in if it is there, and say that it is missing if not.
+Show that the visual novel tells the same story as before in every way through it (there are 20,736 without the last jar, and StoryWays goes through them in about a second), and that every other game's pictures, sounds and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that all licenses are in the export, add it to games/README.md, and export it for Windows. csb makes the cartridge picture; put it in if it is there, and say that it is missing if not.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
 ```

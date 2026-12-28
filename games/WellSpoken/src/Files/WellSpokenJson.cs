@@ -15,4 +15,5 @@ namespace Shvlchck.Games.WellSpoken.Files;
 [JsonSerializable(typeof(ReadingFile))]
 [JsonSerializable(typeof(MenusFile))]
 [JsonSerializable(typeof(ReadLinesFile))]
+[JsonSerializable(typeof(LastJarFile))]
 internal sealed partial class WellSpokenJson : JsonSerializerContext;

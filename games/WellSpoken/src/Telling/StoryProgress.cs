@@ -19,13 +19,16 @@ internal sealed class StoryProgress
 {
     private readonly Story story;
     private readonly List<StoryVisit> visits;
-    private readonly HashSet<string> facts = new(StringComparer.Ordinal);
+    private readonly IReadOnlyList<string> foundFacts;
+    private readonly HashSet<string> facts;
     private int linesBegun;
 
-    private StoryProgress(Story story, IReadOnlyList<StoryVisit> visits)
+    private StoryProgress(Story story, IReadOnlyList<StoryVisit> visits, IReadOnlyList<string> foundFacts)
     {
         this.story = story;
         this.visits = [.. visits];
+        this.foundFacts = foundFacts;
+        facts = new HashSet<string>(foundFacts, StringComparer.Ordinal);
         Scene = story.Scenes[story.FirstScene];
 
         // Beginning a scene or going the way again makes the conversation before anybody sees this.
@@ -56,12 +59,17 @@ internal sealed class StoryProgress
     public SceneLine? Line => Conversation.Place is ConversationPlace place ? Scene.GetLine(place) : null;
 
     /// <summary>Where the story is. After the end it is the last line.</summary>
-    public StoryPosition Position => new([.. visits], Conversation.Place?.Line ?? GetPart(visits[^1]).Lines.Count - 1);
+    public StoryPosition Position => new([.. visits], Conversation.Place?.Line ?? GetPart(visits[^1]).Lines.Count - 1)
+    {
+        FoundFacts = foundFacts,
+    };
 
     /// <summary>Begins the story.</summary>
-    public static StoryProgress Begin(Story story)
+    /// <param name="story">All scenes.</param>
+    /// <param name="foundFacts">The facts that are there from the start, from <see cref="JarForLater"/>. Without them there is no jar.</param>
+    public static StoryProgress Begin(Story story, IReadOnlyList<string>? foundFacts = null)
     {
-        StoryProgress progress = new(story, []);
+        StoryProgress progress = new(story, [], foundFacts ?? []);
         progress.BeginScene(story.Scenes[story.FirstScene]);
         return progress;
     }
@@ -76,14 +84,14 @@ internal sealed class StoryProgress
 
         if (known.Count == 0)
         {
-            return Begin(story);
+            return Begin(story, position.FoundFacts);
         }
 
         // Where the story was is gone, so the end of the part before is the nearest place.
         bool isLastKnown = known[^1] == position.Visits[^1];
         int lastLine = FindPart(story, known[^1])!.Lines.Count - 1;
         known[^1] = known[^1] with { Answer = null };
-        StoryProgress progress = new(story, known);
+        StoryProgress progress = new(story, known, position.FoundFacts);
         progress.Replay(isLastKnown ? Math.Clamp(position.Line, 0, lastLine) : lastLine);
         return progress;
     }
@@ -92,7 +100,7 @@ internal sealed class StoryProgress
     public StoryProgress GoBack()
     {
         return FindLastChoice() is int index
-            ? Continue(story, new StoryPosition([.. visits.Take(index), visits[index] with { Answer = null }], int.MaxValue))
+            ? Continue(story, new StoryPosition([.. visits.Take(index), visits[index] with { Answer = null }], int.MaxValue) { FoundFacts = foundFacts })
             : this;
     }
 

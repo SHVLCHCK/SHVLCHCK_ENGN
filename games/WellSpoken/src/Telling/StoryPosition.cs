@@ -17,4 +17,8 @@ internal readonly record struct StoryVisit(string Scene, string Part, int? Answe
 /// </summary>
 /// <param name="Visits">The parts in the order in which they were read. There is at least one.</param>
 /// <param name="Line">The line of the last part, from 0.</param>
-internal sealed record StoryPosition(IReadOnlyList<StoryVisit> Visits, int Line);
+internal sealed record StoryPosition(IReadOnlyList<StoryVisit> Visits, int Line)
+{
+    /// <summary>The facts that were there before the story began, from the jar of the story before.</summary>
+    public IReadOnlyList<string> FoundFacts { get; init; } = [];
+}

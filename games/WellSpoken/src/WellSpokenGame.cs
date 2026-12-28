@@ -36,6 +36,7 @@ internal sealed class WellSpokenGame : Game
     private readonly SafePlayerFiles playerFiles;
     private readonly StoryBook book;
     private readonly ReadLines readLines;
+    private readonly LastJar lastJar;
     private readonly ReadingButtonRow buttons;
     private readonly StageShow show;
 
@@ -55,6 +56,7 @@ internal sealed class WellSpokenGame : Game
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         book = new StoryBook(start.PlayerFiles);
         readLines = new ReadLines(playerFiles);
+        lastJar = new LastJar(playerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
         Flow = new GameFlow(files.Menus, settings, () => book.HasStory);
         buttons = new ReadingButtonRow(files.Reading);
@@ -193,7 +195,7 @@ internal sealed class WellSpokenGame : Game
         switch (Flow.StoryRequest)
         {
             case MenuAction.NewStory:
-                Open(loaded, StoryProgress.Begin(files.Story), isNew: true);
+                Open(loaded, StoryProgress.Begin(files.Story, lastJar.Facts), isNew: true);
                 break;
 
             case MenuAction.ContinueStory when book.Load() is StoryPosition position:
@@ -280,9 +282,10 @@ internal sealed class WellSpokenGame : Game
             Save(reader);
         }
 
-        if (reader.Progress.Ending is not null)
+        if (reader.Progress.Ending is string ending)
         {
-            Flow.End();
+            lastJar.Keep(reader.Progress.Facts);
+            Flow.End(ending);
         }
     }
 

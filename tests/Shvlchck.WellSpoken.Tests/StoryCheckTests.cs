@@ -19,12 +19,14 @@ public sealed class StoryCheckTests
     [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"leave\": \"smith\", \"at\": \"left\" }", "needs 'enter'")]
     [InlineData(Scene, "{ \"leave\": \"smith\" }", "{ \"lookAt\": \"smith\" }", "need each other")]
     [InlineData(Scene, "\"who\": \"heroine\", \"lookAt\": \"well digger\"", "\"who\": \"heroine\", \"lookAt\": \"heroine\"", "look at themselves")]
-    [InlineData(Scene, "\"ending\": \"first-scene\"", "\"next\": []", "always goes on")]
-    [InlineData(Scene, "\"ending\": \"first-scene\"", "\"next\": [{ \"scene\": \"story/first-jar.json\" }]", "cannot lead to itself")]
-    [InlineData(Scene, "\"ending\": \"first-scene\"", "\"title\": \"Mud\"", "either 'next' or 'ending'")]
-    [InlineData(Scene, "\"ending\": \"first-scene\"", "\"next\": [{ \"scene\": \"cast.json\" }, { \"scene\": \"stage.json\", \"needs\": [\"x\"] }]", "sets the fact 'x'")]
+    [InlineData(Scene, "\"next\": [{ \"scene\": \"story/the-promise.json\" }]", "\"next\": []", "always goes on")]
+    [InlineData(Scene, "\"next\": [{ \"scene\": \"story/the-promise.json\" }]", "\"next\": [{ \"scene\": \"story/first-jar.json\" }]", "cannot lead to itself")]
+    [InlineData(Scene, "\"next\": [{ \"scene\": \"story/the-promise.json\" }]", "\"title\": \"Mud\"", "either 'next' or 'ending'")]
+    [InlineData(Scene, "\"next\": [{ \"scene\": \"story/the-promise.json\" }]", "\"next\": [{ \"scene\": \"cast.json\" }, { \"scene\": \"stage.json\", \"needs\": [\"x\"] }]", "sets the fact 'x'")]
     [InlineData(Scene, "It jumped, and then it talked.", "It jumped, and then it talked. It jumped, and then it talked. It jumped, and then it "
         + "talked. It jumped, and then it talked. It jumped, and then it talked. It jumped, and then it talked.", "but only 3 fit into the box")]
+    [InlineData("menus.json", "\"deep-water\": {", "\"dry-water\": {", "There is no ending 'dry-water'")]
+    [InlineData("menus.json", "\"deep-water\": {", "\"dry-water\": {", "The ending 'deep-water' has no screen")]
     [InlineData("cast.json", "\"echo\": \"jar\"", "\"echo\": \"cave\"", "There is no echo 'cave'")]
     [InlineData("cast.json", "\"smith\": {", "\"tailor\": {", "There is no voice 'tailor'")]
     [InlineData("places.json", "\"echo\": \"well\"", "\"echo\": \"cave\"", "There is no echo 'cave'")]
@@ -35,7 +37,7 @@ public sealed class StoryCheckTests
 
         if (newText == "\"title\": \"Mud\"")
         {
-            // Without an ending the scene has neither of both.
+            // Without what follows, the scene has neither of both.
             folder.Replace(file, ",\n  " + oldText, "");
         }
         else

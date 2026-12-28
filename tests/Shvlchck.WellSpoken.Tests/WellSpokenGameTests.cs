@@ -3,6 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Games.WellSpoken;
+using Shvlchck.Games.WellSpoken.Saving;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.WellSpoken.Tests;
@@ -57,7 +58,7 @@ public sealed class WellSpokenGameTests
         game.Play("press menu-select\nwait 1 step");
 
         Assert.Equal(GameScreen.Reading, game.Game.Flow.Screen);
-        Assert.Equal("good-wax", game.GetReader().Progress.Conversation.Place?.Part);
+        Assert.Equal("second-is-in", game.GetReader().Progress.Conversation.Place?.Part);
         Assert.NotEmpty(game.GetReader().Box.Choices);
     }
 
@@ -73,7 +74,41 @@ public sealed class WellSpokenGameTests
 
         using HeadlessGame<WellSpokenGame> restarted = GameSteps.StartReading(files);
 
-        Assert.Equal("Shh. Put your ear to the wall.", restarted.GetReader().Progress.Line?.Says);
+        Assert.Contains("deep in the wall of the well", restarted.GetReader().Progress.Line?.Says);
+    }
+
+    [Theory]
+    [InlineData(0, "Honey for water")]
+    [InlineData(1, "Deep water")]
+    public void EachEndingHasItsOwnScreen(int answer, string heading)
+    {
+        using HeadlessGame<WellSpokenGame> game = GameSteps.StartReading();
+
+        game.ReadToTheEnd(answer);
+
+        Assert.Equal(heading, game.Game.Flow.Menu!.Screen.Heading);
+    }
+
+    [Fact]
+    public void ANewStoryAfterAnEndingBeginsWithHerJarAndALaterEndingDoesNotChangeIt()
+    {
+        PlayerFiles files = PlayerFiles.InMemory();
+
+        using (HeadlessGame<WellSpokenGame> first = GameSteps.StartReading(files))
+        {
+            first.ReadToTheEnd();
+            first.Play("wait 1 step\npress menu-down\npress menu-select\nwait 1 step");
+            Assert.Equal("later", first.GetReader().Progress.Conversation.Place?.Part);
+        }
+
+        // Another ending in the meantime leaves the story that is going on as it is.
+        new LastJar(new SafePlayerFiles(files)).Keep(["my-jar-sit", "my-jar-stone", "my-jar-worth"]);
+        using HeadlessGame<WellSpokenGame> restarted = GameSteps.StartReading(files);
+        Assert.Contains("found-jar-boots", restarted.GetReader().Progress.Facts);
+        Assert.DoesNotContain("found-jar-sit", restarted.GetReader().Progress.Facts);
+
+        restarted.ReadUntil(reader => reader.Progress.Line?.Who == "heroine in a jar");
+        Assert.StartsWith("Whoever digs here next", restarted.GetReader().Progress.Line!.Says);
     }
 
     [Fact]
@@ -107,6 +142,7 @@ public sealed class WellSpokenGameTests
     [Theory]
     [InlineData("settings.json")]
     [InlineData("read-lines.json")]
+    [InlineData("last-jar.json")]
     [InlineData("saves/slot-1.json")]
     public void ADamagedFileOfThePlayerNeverStopsTheGame(string fileName)
     {

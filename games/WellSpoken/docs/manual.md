@@ -2,7 +2,13 @@
 
 A visual novel: you read a story, hear its people, and decide what the heroine says and does. Winter is over, the well of the village gives only mud, and there is something in its wall.
 
-The game is not finished. It has one scene of about two minutes with two choices. The places and people are plain shapes until they are painted, and the song is borrowed from another program.
+The game is not finished. The whole story is there, about half an hour for one time through. The places and people are plain shapes until they are painted, and the song is borrowed from another program.
+
+## The story
+
+Old clay jars are stuck in the wall of the well. Somebody spoke into each of them long ago, and **a jar speaks only once.** So you decide who stands beside the heroine when one is opened. Whoever was there knows what it said, and talks differently from then on. Everybody else has only her word.
+
+There are three endings, and none of them is a punishment. No single answer decides which one you get. At the end you choose what she says into a jar of her own. The next new story begins with that jar.
 
 ## Controls
 
@@ -31,7 +37,9 @@ The game also pauses when you switch to another window.
 
 ## Saving
 
-The game saves at every line. **Go on reading** on the title screen continues at exactly the line where you stopped, with everybody in their place. There is one saved story, and **New story** takes its place.
+The game saves at every line. **Go on reading** on the title screen continues at exactly the line where you stopped, with everybody in their place. There is one saved story, and **New story** takes its place. The jar that you closed at the end of a story is kept, also when you begin a new one, until you finish another.
+
+After an ending, you can go back to the last choice, begin again, or return to the title screen.
 
 When a newer version of the game has changed a scene, the story goes on at the last part of your way that still exists.
 
@@ -50,12 +58,13 @@ The story is in `src/data`, and changing it needs no code:
 | File | What is in it |
 |---|---|
 | `story.json` | The scenes. The first one is the beginning |
-| `story/first-jar.json` | A scene: its parts, lines, stage directions and choices |
+| `story/` | One file for each scene: its parts, lines, stage directions and choices |
 | `cast.json` | Who can be on the stage. The name of each person is also that of their voice |
 | `places.json` | The places, and their echoes |
 | `stage.json` | Where people stand, and how fast they move |
 | `sounds.json` | The sounds, the echoes and the song |
 | `reading.json` | How the text looks, and how fast the story goes on |
+| `menus.json` | The menus, and an end screen for each ending |
 | `voices/` | The voices from the voice editor, the sounds of words, and the feelings |
 
 A line says who speaks, and what:
@@ -80,7 +89,9 @@ A line says who speaks, and what:
 | `{ "wait": 0.5 }` | Nothing happens for this many seconds, and the box with the words is away |
 | `{ "playSound": "dig" }` | A sound is heard |
 
-A scene begins with an empty stage, so its first line needs `changePlace`. After the lines, a part has `choices`, `goTo` or `ways`, as in [a conversation of the engine](../../../docs/man/AI-Guide.md#talk-to-people). A scene ends with `next`, which names the scenes that follow and the facts they need, or with `ending`, the name of an ending.
+A scene begins with an empty stage, so its first line needs `changePlace`. After the lines, a part has `choices`, `goTo` or `ways`, as in [a conversation of the engine](../../../docs/man/AI-Guide.md#talk-to-people). A scene ends with `next`, which names the scenes that follow and the facts they need, or with `ending`, the name of an ending. Each ending needs a screen in `ended` of `menus.json`.
+
+Two facts are not set by any scene: `the-village-knows` and `the-badger-knows`. The rules for them are in `src/Telling/StoryRule.cs`, because they depend on several things at once. A choice that sets a fact beginning with `my-jar-` is a sentence in the jar for the next story, which then starts with the same fact beginning with `found-jar-`.
 
 Run these after every change. The first one finds wrong values, unknown voices and words whose sound is only guessed. The second one reads the story in every way that a player could. It reports lines, choices and endings that nobody can reach, ways that never end, and people who speak without being there:
 

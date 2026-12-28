@@ -43,8 +43,8 @@ internal sealed record MenusFile
     [DataValue("The pause menu.")]
     public required MenuScreen<MenuAction> Paused { get; init; }
 
-    [DataValue("The screen after the story.")]
-    public required MenuScreen<MenuAction> Ended { get; init; }
+    [DataValue("The screens after the story, by the name of the ending in the last scene. Each ending needs one.")]
+    public required IReadOnlyDictionary<string, MenuScreen<MenuAction>> Ended { get; init; }
 
     [DataValue("What the menus say when the player's files are damaged or cannot be saved.")]
     public required PlayerFileTexts PlayerFiles { get; init; }

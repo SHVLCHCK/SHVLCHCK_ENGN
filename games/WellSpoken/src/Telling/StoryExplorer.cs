@@ -29,6 +29,9 @@ internal sealed class StoryExplorer
     private readonly HashSet<(string Scene, string Part)> partsSeen = [];
     private readonly HashSet<(string Scene, string Part, int Choice)> choicesSeen = [];
     private readonly HashSet<string> endings = new(StringComparer.Ordinal);
+
+    /// <summary>All jars that a story ended with, each as a text. A new one is another beginning to try.</summary>
+    private readonly HashSet<string> jars = new(StringComparer.Ordinal);
     private readonly SortedDictionary<string, string> stageMistakes = new(StringComparer.Ordinal);
 
     private StoryExplorer(Story story)
@@ -37,7 +40,7 @@ internal sealed class StoryExplorer
         relevance = new FactRelevance(story);
     }
 
-    /// <summary>Tries every way.</summary>
+    /// <summary>Tries every way, first without a jar from the story before, and then with each one that a story can end with.</summary>
     public static StoryReport Explore(Story story)
     {
         return new StoryExplorer(story).Explore();
@@ -45,7 +48,7 @@ internal sealed class StoryExplorer
 
     private StoryReport Explore()
     {
-        BeginScene(story.FirstScene, new HashSet<string>(StringComparer.Ordinal), from: null, answer: null);
+        BeginStory([]);
 
         while (untried.TryPop(out Situation? situation))
         {
@@ -120,6 +123,15 @@ internal sealed class StoryExplorer
         {
             endings.Add(scene.Ending!);
             from.IsBeforeEnd = true;
+            BeginStory(JarForLater.GetFoundFacts(facts));
+        }
+    }
+
+    private void BeginStory(IReadOnlyList<string> foundFacts)
+    {
+        if (jars.Add(string.Join(' ', foundFacts)))
+        {
+            BeginScene(story.FirstScene, new HashSet<string>(foundFacts, StringComparer.Ordinal), from: null, answer: null);
         }
     }
 

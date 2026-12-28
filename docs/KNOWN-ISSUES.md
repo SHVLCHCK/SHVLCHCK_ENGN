@@ -201,8 +201,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Well, Spoken
 
-- [The visual novel](../games/WellSpoken/docs/manual.md) has one scene of about two minutes. Its people and places are plain shapes, and its song is borrowed.
-- Nobody has read the scene with its voices yet. Whether the words come at a good speed, and how the voices and sounds fit together, a person has to judge. A gamepad was only tried in tests.
+- [The visual novel](../games/WellSpoken/docs/manual.md) has its whole story, but its people and places are plain shapes, and its song is borrowed. What the text tells, such as rain, snow or the water in the well, cannot be seen yet.
+- Nobody has read the story with its voices yet. Whether the words come at a good speed, and how the voices and sounds fit together, a person has to judge. A gamepad was only tried in tests.
 - There is one saved story. **New story** takes its place without asking.
 
 ## Menus

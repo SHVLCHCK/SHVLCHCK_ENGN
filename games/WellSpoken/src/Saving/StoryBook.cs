@@ -17,6 +17,7 @@ internal sealed class StoryBook
     private const string LineNumber = "line";
     private const char Separator = '|';
     private const string VisitMark = "visit";
+    private const string FoundMark = "found";
     private const string NoAnswer = "-";
 
     private readonly SaveSlots slots;
@@ -44,6 +45,11 @@ internal sealed class StoryBook
             memory.AddFact(Write(index, visit));
         }
 
+        foreach (string fact in position.FoundFacts)
+        {
+            memory.AddFact($"{FoundMark}{Separator}{fact}");
+        }
+
         StoryVisit last = position.Visits[^1];
         slots.Save(Slot, memory, new SavedPlace(title, last.Scene, X: 0f, Y: 0f, last.Part));
     }
@@ -59,7 +65,18 @@ internal sealed class StoryBook
         // The numbers at the beginning have the same length, so the order of the texts is that of the way.
         GameMemory memory = new(saved);
         StoryVisit[] visits = [.. memory.Facts.Order(StringComparer.Ordinal).Select(Read).OfType<StoryVisit>()];
-        return visits.Length == 0 ? null : new StoryPosition(visits, memory.GetNumber(LineNumber) ?? 0);
+        return visits.Length == 0
+            ? null
+            : new StoryPosition(visits, memory.GetNumber(LineNumber) ?? 0) { FoundFacts = ReadFoundFacts(memory) };
+    }
+
+    private static string[] ReadFoundFacts(GameMemory memory)
+    {
+        string start = $"{FoundMark}{Separator}";
+        return
+        [
+            .. memory.Facts.Where(fact => fact.StartsWith(start, StringComparison.Ordinal)).Select(fact => fact[start.Length..]).Order(StringComparer.Ordinal),
+        ];
     }
 
     private static string Write(int index, in StoryVisit visit)

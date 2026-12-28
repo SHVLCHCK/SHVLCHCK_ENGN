@@ -62,7 +62,7 @@ internal static class GameSteps
 
     public static void ReadUntil(this HeadlessGame<WellSpokenGame> game, Func<SceneReader, bool> isThere, int answer = 0)
     {
-        for (int line = 0; line < 100 && !isThere(game.GetReader()); line++)
+        for (int line = 0; line < 1000 && !isThere(game.GetReader()); line++)
         {
             game.ReadLine(answer);
         }

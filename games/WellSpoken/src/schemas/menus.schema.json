@@ -390,86 +390,89 @@
       "additionalProperties": false
     },
     "ended": {
-      "description": "The screen after the story.",
+      "description": "The screens after the story, by the name of the ending in the last scene. Each ending needs one.",
       "type": "object",
-      "properties": {
-        "heading": {
-          "description": "The large text.",
-          "type": "string"
-        },
-        "headingTop": {
-          "description": "Where the top of the heading is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "note": {
-          "description": "The text below the heading. Without it there is none.",
-          "type": "string"
-        },
-        "noteTop": {
-          "description": "Where the top of the text below the heading is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        },
-        "items": {
-          "description": "The lines that can be chosen, from top to bottom.",
-          "type": "array",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "description": "The large text.",
+            "type": "string"
+          },
+          "headingTop": {
+            "description": "Where the top of the heading is.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "note": {
+            "description": "The text below the heading. Without it there is none.",
+            "type": "string"
+          },
+          "noteTop": {
+            "description": "Where the top of the text below the heading is.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
           "items": {
-            "type": "object",
-            "properties": {
-              "text": {
-                "description": "The text.",
-                "type": "string"
+            "description": "The lines that can be chosen, from top to bottom.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "description": "The text.",
+                  "type": "string"
+                },
+                "action": {
+                  "description": "What it does when it is chosen. A line has either this or 'setting'.",
+                  "enum": [
+                    "newStory",
+                    "continueStory",
+                    "goOn",
+                    "goBack",
+                    "title",
+                    "licenses",
+                    "quit"
+                  ]
+                },
+                "setting": {
+                  "description": "The setting that it shows and changes. A line has either this or 'action'.",
+                  "enum": [
+                    "musicVolume",
+                    "effectsVolume",
+                    "fullScreen",
+                    "voicesVolume"
+                  ]
+                },
+                "value": {
+                  "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
+                  "type": "string"
+                }
               },
-              "action": {
-                "description": "What it does when it is chosen. A line has either this or 'setting'.",
-                "enum": [
-                  "newStory",
-                  "continueStory",
-                  "goOn",
-                  "goBack",
-                  "title",
-                  "licenses",
-                  "quit"
-                ]
-              },
-              "setting": {
-                "description": "The setting that it shows and changes. A line has either this or 'action'.",
-                "enum": [
-                  "musicVolume",
-                  "effectsVolume",
-                  "fullScreen",
-                  "voicesVolume"
-                ]
-              },
-              "value": {
-                "description": "A second text, at the right end of the line. Without it the first one stands in the middle.",
-                "type": "string"
-              }
-            },
-            "required": [
-              "text"
-            ],
-            "additionalProperties": false
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "itemsTop": {
+            "description": "Where the top of the first line is.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
           }
         },
-        "itemsTop": {
-          "description": "Where the top of the first line is.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 10000
-        }
-      },
-      "required": [
-        "heading",
-        "headingTop",
-        "noteTop",
-        "items",
-        "itemsTop"
-      ],
-      "additionalProperties": false
+        "required": [
+          "heading",
+          "headingTop",
+          "noteTop",
+          "items",
+          "itemsTop"
+        ],
+        "additionalProperties": false
+      }
     },
     "playerFiles": {
       "description": "What the menus say when the player's files are damaged or cannot be saved.",

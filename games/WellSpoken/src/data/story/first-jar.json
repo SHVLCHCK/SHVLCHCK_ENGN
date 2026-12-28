@@ -2,8 +2,99 @@
   "$schema": "../../schemas/scene.schema.json",
   "formatVersion": 1,
   "title": "Mud",
-  "beginnings": [{ "goTo": "at-the-well" }],
+  "beginnings": [
+    { "needs": ["found-jar-boots"], "goTo": "later" },
+    { "needs": ["found-jar-water"], "goTo": "later" },
+    { "needs": ["found-jar-sit"], "goTo": "later" },
+    { "goTo": "at-the-well" }
+  ],
   "parts": {
+    "later": {
+      "lines": [
+        {
+          "before": [{ "changePlace": "shaft" }, { "wait": 1 }, { "playSound": "dig" }, { "wait": 0.6 }, { "playSound": "knock" }, { "wait": 0.6 }],
+          "says": "Many, many winters later, somebody digs in an old well."
+        },
+        {
+          "before": [{ "enter": "heroine in a jar" }, { "wait": 0.5 }],
+          "says": "There is a jar in the wall. It has good wax, and a thumb is pressed into it."
+        },
+        {
+          "before": [{ "playSound": "jar-cracks" }, { "wait": 0.9 }],
+          "says": "The wax cracks, and somebody in the jar takes a breath."
+        }
+      ],
+      "ways": [
+        { "needs": ["found-jar-boots"], "goTo": "later-boots" },
+        { "needs": ["found-jar-water"], "goTo": "later-water" },
+        { "goTo": "later-sit" }
+      ]
+    },
+    "later-boots": {
+      "lines": [{ "who": "heroine in a jar", "says": "Whoever digs here next, hello. I hope you have good boots." }],
+      "goTo": "later-pause"
+    },
+    "later-water": {
+      "lines": [{ "who": "heroine in a jar", "says": "If you can hear me, the water is gone again." }],
+      "goTo": "later-pause"
+    },
+    "later-sit": {
+      "lines": [{ "who": "heroine in a jar", "says": "Sit down first. A jar speaks only once." }],
+      "goTo": "later-pause"
+    },
+    "later-pause": {
+      "lines": [{ "says": "Whoever it is up there with the shovel stops digging." }],
+      "ways": [
+        { "needs": ["found-jar-badgers"], "goTo": "later-badgers" },
+        { "needs": ["found-jar-price"], "goTo": "later-price" },
+        { "goTo": "later-stone" }
+      ]
+    },
+    "later-badgers": {
+      "lines": [{ "who": "heroine in a jar", "says": "The badgers dug this well. We forgot it once." }],
+      "ways": [
+        { "needs": ["found-jar-together"], "goTo": "later-together" },
+        { "needs": ["found-jar-slowly"], "goTo": "later-slowly" },
+        { "goTo": "later-worth" }
+      ]
+    },
+    "later-price": {
+      "lines": [{ "who": "heroine in a jar", "says": "The price is one full jar of honey, every winter." }],
+      "ways": [
+        { "needs": ["found-jar-together"], "goTo": "later-together" },
+        { "needs": ["found-jar-slowly"], "goTo": "later-slowly" },
+        { "goTo": "later-worth" }
+      ]
+    },
+    "later-stone": {
+      "lines": [{ "who": "heroine in a jar", "says": "Do not break the old stone. Ask somebody with claws." }],
+      "ways": [
+        { "needs": ["found-jar-together"], "goTo": "later-together" },
+        { "needs": ["found-jar-slowly"], "goTo": "later-slowly" },
+        { "goTo": "later-worth" }
+      ]
+    },
+    "later-together": {
+      "lines": [{ "who": "heroine in a jar", "says": "Do not listen alone." }],
+      "goTo": "later-end"
+    },
+    "later-slowly": {
+      "lines": [{ "who": "heroine in a jar", "says": "Go slowly. Listen more than you dig." }],
+      "goTo": "later-end"
+    },
+    "later-worth": {
+      "lines": [{ "who": "heroine in a jar", "says": "The water was worth it. So were they." }],
+      "goTo": "later-end"
+    },
+    "later-end": {
+      "lines": [
+        {
+          "before": [{ "wait": 0.6 }, { "playSound": "jar-breaks" }, { "leave": "heroine in a jar" }, { "wait": 0.8 }],
+          "says": "The jar falls into two clean halves. This is how it came to be there."
+        }
+      ],
+      "goTo": "at-the-well"
+    },
     "at-the-well": {
       "lines": [
         {
@@ -128,6 +219,7 @@
         { "who": "smith", "feeling": "afraid", "says": "Who said that?" },
         { "who": "well digger", "says": "Do not dig straight down. The old stone is below you." },
         { "who": "well digger", "says": "We did not make this well. We only found it, and we were thirsty." },
+        { "who": "well digger", "says": "There are more jars below. Each of them speaks only once, so do not waste them." },
         { "who": "well digger", "says": "My lamp is going out, so I will be short." },
         { "who": "well digger", "feeling": "whisper", "says": "Put your ear to the wall. When it hums, stop digging." },
         {
@@ -165,10 +257,16 @@
           "who": "heroine",
           "feeling": "whisper",
           "says": "Shh. Put your ear to the wall."
-        }
+        },
+        { "before": [{ "playSound": "hum" }, { "wait": 1.2 }], "who": "smith", "says": "That is not me." },
+        { "who": "heroine", "says": "It is behind the wall. It is low, and then lower." },
+        { "who": "smith", "says": "I came down here to hold a rope." },
+        { "who": "heroine", "says": "More jars, it said. Below this one." },
+        { "who": "smith", "says": "Then you need a longer ladder. And I need soup." },
+        { "says": "They climb up. The smith goes first, and looks down at the wall on every rung." }
       ],
       "goTo": "end"
     }
   },
-  "ending": "first-scene"
+  "next": [{ "scene": "story/the-promise.json" }]
 }

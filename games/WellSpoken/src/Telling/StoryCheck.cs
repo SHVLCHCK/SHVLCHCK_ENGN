@@ -25,10 +25,12 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
     {
         HashSet<string> facts = [.. files.Story.Rules.Select(rule => rule.Sets)];
         facts.UnionWith(files.Story.Scenes.Values.SelectMany(scene => scene.File.Parts.Values).SelectMany(part => part.Sets ?? []));
+        facts.UnionWith(JarForLater.GetFoundFacts(facts));
 
         return Describe(CastFile.FileName, FindMistakesInCast())
             .Concat(Describe(PlacesFile.FileName, FindMistakesInPlaces()))
             .Concat(Describe(StageFile.FileName, [("titlePlace", FindUnknown(files.Stage.TitlePlace, files.Places.Places.Keys, "place"))]))
+            .Concat(Describe(MenusFile.FileName, FindMistakesInEndings()))
             .Concat(files.Story.Scenes.Values.SelectMany(
                 scene => Describe(scene.FileName, FindMistakesInWays(scene, facts).Concat(FindMistakesInLines(scene.File)))));
     }
@@ -61,6 +63,21 @@ internal sealed class StoryCheck(GameData data, GameFiles files, Font font)
     {
         return files.Places.Places.Select(place =>
             ($"places.{place.Key}.echo", FindUnknown(place.Value.Echo, files.Sounds.Echoes.Keys, "echo")));
+    }
+
+    private IEnumerable<(string Path, string? Problem)> FindMistakesInEndings()
+    {
+        string[] endings = [.. files.Story.Scenes.Values.Select(scene => scene.File.Ending).OfType<string>().Distinct(StringComparer.Ordinal)];
+
+        foreach (string name in files.Menus.Ended.Keys)
+        {
+            yield return ($"ended.{name}", FindUnknown(name, endings, "ending"));
+        }
+
+        foreach (string ending in endings.Where(ending => !files.Menus.Ended.ContainsKey(ending)))
+        {
+            yield return ("ended", $"The ending '{ending}' has no screen. Add one with this name.");
+        }
     }
 
     private IEnumerable<(string Path, string? Problem)> FindMistakesInWays(StoryScene scene, HashSet<string> facts)

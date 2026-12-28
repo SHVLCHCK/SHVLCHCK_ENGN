@@ -25,6 +25,9 @@ internal sealed class GameFlow
     private readonly MenusFile menus;
     private readonly Func<bool> hasStory;
 
+    /// <summary>The name of the last ending, or null before the first one.</summary>
+    private string? ending;
+
     /// <param name="menus">The menus.</param>
     /// <param name="settings">What the player can change.</param>
     /// <param name="hasStory">Says whether a story was saved that can go on.</param>
@@ -37,7 +40,12 @@ internal sealed class GameFlow
 
         // A mistake in a menu stops the game at the start, and not when the player gets there.
         _ = CreateMenu(GameScreen.Paused);
-        _ = CreateMenu(GameScreen.Ended);
+
+        foreach (MenuScreen<MenuAction> ended in menus.Ended.Values)
+        {
+            _ = CreateMenu(ended);
+        }
+
         Open(GameScreen.Title);
     }
 
@@ -94,8 +102,10 @@ internal sealed class GameFlow
     }
 
     /// <summary>Opens the screen after the story.</summary>
-    public void End()
+    /// <param name="ending">The name of the ending, which has a screen of its own.</param>
+    public void End(string ending)
     {
+        this.ending = ending;
         Open(GameScreen.Ended);
     }
 
@@ -156,10 +166,15 @@ internal sealed class GameFlow
         {
             GameScreen.Title => hasStory() ? menus.Title : WithoutContinue(menus.Title),
             GameScreen.Paused => menus.Paused,
-            GameScreen.Ended => menus.Ended,
+            GameScreen.Ended => menus.Ended[ending!],
             _ => null,
         };
-        return menuScreen is null ? null : new Menu<MenuAction>(menuScreen, menus.Style, Settings);
+        return menuScreen is null ? null : CreateMenu(menuScreen);
+    }
+
+    private Menu<MenuAction> CreateMenu(MenuScreen<MenuAction> screen)
+    {
+        return new Menu<MenuAction>(screen, menus.Style, Settings);
     }
 
     private static MenuScreen<MenuAction> WithoutContinue(MenuScreen<MenuAction> screen)

@@ -17,6 +17,11 @@ internal sealed class FactRelevance
     {
         Dictionary<(string Scene, string Part), List<(string Scene, string Part)>> before = [];
 
+        string[] spoken =
+        [
+            .. story.Scenes.Values.SelectMany(scene => scene.File.Parts.Values).SelectMany(part => part.Sets ?? []).Where(JarForLater.IsSpoken),
+        ];
+
         foreach ((string name, StoryScene scene) in story.Scenes)
         {
             foreach ((string partName, ScenePart part) in scene.File.Parts)
@@ -26,6 +31,13 @@ internal sealed class FactRelevance
                 facts[place] = asked;
                 HashSet<(string, string)> next = [];
                 AddWays(story, name, part, asked, next);
+
+                // The next story asks for what was said into the jar of this one.
+                if (scene.File.Ending is not null)
+                {
+                    asked.UnionWith(spoken);
+                }
+
                 asked.UnionWith(FindFactsForRules(story.Rules, asked));
 
                 foreach ((string, string) goal in next)

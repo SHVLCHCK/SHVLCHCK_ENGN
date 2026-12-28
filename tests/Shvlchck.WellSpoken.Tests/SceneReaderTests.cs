@@ -96,14 +96,15 @@ public sealed class SceneReaderTests
         Assert.True(hurried.GetReader().IsBoxVisible);
     }
 
-    /// <summary>For every line: stop there, start the game again, go on, and read to the end.</summary>
+    /// <summary>For every line of the first scene: stop there, start the game again, and go on.</summary>
+    /// <remarks>The whole story would take minutes here. <see cref="StoryProgressTests"/> does it without the game around it.</remarks>
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
-    public void ContinuingAfterARestartAtEveryLineLeadsToTheSameEnd(int answer)
+    public void ContinuingAfterARestartAtEveryLineLeadsToTheSamePlace(int answer)
     {
         using HeadlessGame<WellSpokenGame> whole = GameSteps.StartReading();
-        whole.ReadToTheEnd(answer);
+        whole.ReadUntil(IsInTheSecondScene, answer);
         string end = DescribeEnd(whole.GetReader().Progress);
         PlayerFiles files = PlayerFiles.InMemory();
         bool isOver = false;
@@ -120,7 +121,7 @@ public sealed class SceneReaderTests
 
             // Each line is saved, so the next round goes on one line later.
             after.ReadLine(answer);
-            isOver = after.GetReader().Progress.Ending is not null;
+            isOver = IsInTheSecondScene(after.GetReader());
             Assert.True(line < 100);
 
             if (isOver)
@@ -314,6 +315,11 @@ public sealed class SceneReaderTests
             Assert.Contains(controls, control => control.StartsWith("key", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(controls, control => control.StartsWith("gamepad", StringComparison.OrdinalIgnoreCase));
         });
+    }
+
+    private static bool IsInTheSecondScene(SceneReader reader)
+    {
+        return reader.Progress.Scene.FileName == TestFiles.Game.Story.Scenes["story/first-jar.json"].File.Next![0].Scene;
     }
 
     private static void SwitchVoicesOff(HeadlessGame<WellSpokenGame> game)

@@ -54,12 +54,13 @@ internal sealed class Story
         Dictionary<string, StoryScene> scenes = file.Scenes.ToDictionary(
             name => name, name => CreateScene(name, data.Read(name, SceneFile.Format), cast), StringComparer.Ordinal);
 
-        // A scene can ask for facts that only a rule sets.
+        // A scene can ask for facts that only a rule sets, or that come from the jar of the story before.
+        IEnumerable<string> spoken = scenes.Values.SelectMany(scene => scene.File.Parts.Values).SelectMany(part => part.Sets ?? []);
         ConversationFile.ThrowIfWrong(
             data,
             scenes.ToDictionary(scene => scene.Key, scene => scene.Value.Conversation, StringComparer.Ordinal),
             style,
-            rules.Select(rule => rule.Sets));
+            rules.Select(rule => rule.Sets).Concat(JarForLater.GetFoundFacts(spoken)).Distinct(StringComparer.Ordinal));
         return new Story(file.Scenes[0], scenes, cast, rules);
     }
 

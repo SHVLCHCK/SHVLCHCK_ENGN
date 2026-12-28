@@ -1,6 +1,7 @@
 // 261227_code
 // 261227_documentation
 using System.Diagnostics;
+using Shvlchck.Conversations;
 using Shvlchck.Games.WellSpoken.Files;
 using Shvlchck.Games.WellSpoken.Telling;
 using static Shvlchck.WellSpoken.Tests.TestStories;
@@ -16,8 +17,8 @@ public sealed class StoryExplorerTests
     {
         StoryReport report = StoryExplorer.Explore(TestFiles.Game.Story);
 
-        Assert.Empty(report.Mistakes);
-        Assert.Equal(["first-scene"], report.Endings);
+        Assert.True(report.Mistakes.Count == 0, string.Join(Environment.NewLine, report.Mistakes));
+        Assert.Equal(["a-good-secret", "deep-water", "honey-for-water"], report.Endings.Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -104,6 +105,23 @@ public sealed class StoryExplorerTests
         Story story = Create(("scene", LastScene("end", ("hello", Say("end", Line(null, "Dark."))))));
 
         Assert.Contains("There is no place yet", Assert.Single(StoryExplorer.Explore(story).Mistakes));
+    }
+
+    /// <summary>The next story can only ask for what the last one left behind, so this is tried from the end of each story on.</summary>
+    [Fact]
+    public void AJarFromAnEarlierStoryOpensAPartOfTheNextOne()
+    {
+        ConversationWay found = new() { Needs = ["found-jar-hello"], GoTo = "jar" };
+        SceneFile scene = LastScene(
+            "end",
+            ("hello", Ask(Line("smith", "Well?", Arrive), Answer("Speak", "speak"), Answer("Leave", "end"))),
+            ("speak", Say("end", Line("heroine", "Hello.")) with { Sets = ["my-jar-hello"] }),
+            ("jar", Say("end", Line("smith", "A jar!", Arrive))));
+        Story story = Create(("scene", scene with { Beginnings = [found, .. scene.Beginnings] }));
+        Story silent = Create(("scene", scene with { Beginnings = [found with { Needs = ["found-jar-other"] }, .. scene.Beginnings] }));
+
+        Assert.Empty(StoryExplorer.Explore(story).Mistakes);
+        Assert.Contains("parts.jar: No way leads here", Assert.Single(StoryExplorer.Explore(silent).Mistakes));
     }
 
     [Fact]
