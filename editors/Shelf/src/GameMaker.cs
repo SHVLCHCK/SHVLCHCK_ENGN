@@ -30,6 +30,9 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
 
     private IRunningProgram? current;
 
+    /// <summary>Gets an example of a whole path on this computer.</summary>
+    public static string ExampleFolder => FindExampleFolder(OperatingSystem.IsWindows());
+
     public MakingState State { get; private set; }
 
     public bool IsBusy => State is MakingState.Making or MakingState.Checking;
@@ -39,6 +42,11 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
 
     /// <summary>Gets what went wrong in full, for copying, or an empty text.</summary>
     public string Details { get; private set; } = "";
+
+    internal static string FindExampleFolder(bool isWindows)
+    {
+        return isWindows ? @"C:\Games" : "/Users/you/Games";
+    }
 
     /// <summary>The full path of the game's folder.</summary>
     /// <param name="name">The name of the game.</param>
@@ -75,7 +83,7 @@ internal sealed class GameMaker(IProgramStarter programs, string engineFolder)
 
             if (!IsUsablePath(parent))
             {
-                return @"Write the whole path, such as C:\Games. It cannot have the characters < > "" | ? *.";
+                return $"Write the whole path, such as {ExampleFolder}. It cannot have the characters < > \" | ? *.";
             }
 
             string gameFolder = FindGameFolder(name, parent)!;

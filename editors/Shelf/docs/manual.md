@@ -80,14 +80,9 @@ An AI agent is a program that can change files and run commands on your computer
 
 ## On a Mac
 
-SHVLCHCK.cmd is for Windows. On a Mac, open the Terminal in the engine's folder and type:
+Double-click **SHVLCHCK.command** in the engine's folder. It does what SHVLCHCK.cmd does on Windows, in a Terminal window. Leave that window open while you use the shelf, because closing it closes the shelf.
 
-```sh
-dotnet run --project tools/Shvlchck.Cli -- setup
-dotnet run --project editors/Shelf/src
-```
-
-You need the .NET 11 SDK for Mac and macOS with Apple Silicon. **Nobody has tried the shelf on a Mac.**
+You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**. **Nobody has tried the shelf on a Mac yet.**
 
 ***
 

@@ -5279,12 +5279,12 @@ Step 82b put the cartridges on a shelf on 2026-12-28, as version 26.12.8.5.
 - **A program is built and then started** with `dotnet build` and `dotnet run --no-build`, so that saving goes into the repository. While it is being built or runs, a click does nothing more. When it fails, the output is kept for copying.
 - **A new game is made by running the `new` command**, not by copying its code, and then 60 steps are played without a window. The rules for names and folders are shared as source, from `GameName.cs` and `NewGameFolder.cs`.
 - **The page about AI agents** reads the numbered list under "From nothing to a game" and the first block of text under "The prompt" of [New-Game-Prompt.md](../man/New-Game-Prompt.md). Tests fail when either is missing.
-- **The shelf has no console window and no download.** `SHVLCHCK.cmd` builds and starts it.
+- **The shelf has no console window and no download.** `SHVLCHCK.cmd` builds and starts it, and `SHVLCHCK.command` does the same on a Mac.
 
 **What it cannot do**
 
 - A game that was made earlier cannot be opened or played from the shelf, only the one made last.
-- There is no file to double-click on a Mac, and nobody has tried the shelf there.
+- Nobody has tried the shelf or `SHVLCHCK.command` on a Mac.
 - The idea of a game is one line of text in the field. More can be added after pasting.
 
 ### After SFXEDTR

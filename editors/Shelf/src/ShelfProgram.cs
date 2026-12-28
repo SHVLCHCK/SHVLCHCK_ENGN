@@ -278,7 +278,7 @@ internal sealed class ShelfProgram : Game
     private void ShowNameAndFolder()
     {
         bool isChanged = Screen.TextField("Name", ref gameName, "StarCatch", mostCharacters: 40);
-        isChanged |= Screen.TextField("Put it in", ref parentFolder, @"C:\Games", mostCharacters: 200);
+        isChanged |= Screen.TextField("Put it in", ref parentFolder, GameMaker.ExampleFolder, mostCharacters: 200);
         Screen.Hint("The game gets a folder of its own inside this one.");
 
         if (Screen.Button("Choose a folder"))

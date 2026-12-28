@@ -20,7 +20,7 @@ The shelf is a small program with cartridges. It makes a new game for you and ch
 
 1. Get the engine: choose **Code** and then **Download ZIP** above, and unpack it.
 2. Install the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0), if you do not have it.
-3. Double-click **SHVLCHCK.cmd** in the engine's folder.
+3. Double-click **SHVLCHCK.cmd** in the engine's folder. On a Mac, double-click **SHVLCHCK.command**.
 4. Choose the **Starter** cartridge.
 
 The [manual of the shelf](editors/Shelf/docs/manual.md) has pictures and the details. You need a 64-bit Windows computer with Direct3D 12 graphics, and an internet connection the first time.

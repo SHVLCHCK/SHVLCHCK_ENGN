@@ -82,14 +82,9 @@ git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN
 
 ### On a Mac
 
-Nobody has tried the shelf or a game made this way on a Mac, so expect problems. There is no file to double-click. Open the Terminal in the engine's folder, and run these two commands:
+Nobody has tried the shelf or a game made this way on a Mac, so expect problems. Where this page says to double-click SHVLCHCK.cmd, double-click **SHVLCHCK.command** instead. A Terminal window opens. Leave it open while you use the shelf.
 
-```sh
-dotnet run --project tools/Shvlchck.Cli -- setup
-dotnet run --project editors/Shelf/src
-```
-
-You need the .NET 11 SDK for Mac, and macOS with Apple Silicon.
+You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**.
 
 ## The prompt
 

@@ -1,2 +1,5 @@
 # Windows reads .cmd files reliably only with its own line endings, also from the ZIP of GitHub.
 *.cmd text eol=crlf
+
+# A Mac cannot run a script that has Windows line endings.
+*.command text eol=lf
