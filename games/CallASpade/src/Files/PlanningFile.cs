@@ -38,10 +38,20 @@ internal sealed record PlanningFile
     public required PaceEntry Pace { get; init; }
 
     /// <summary>Makes a player for a level.</summary>
-    public DuelPlanner CreatePlanner(DuelSetup setup, ComputerLevel level)
+    /// <param name="setup">The cards and treasures.</param>
+    /// <param name="level">How well it thinks.</param>
+    /// <param name="guest">What is important to it, or null for nobody in particular.</param>
+    public DuelPlanner CreatePlanner(DuelSetup setup, ComputerLevel level, GuestWeights? guest = null)
     {
         LevelEntry entry = Levels.Get(level);
-        return new DuelPlanner(setup, entry.Search, entry.Guesses, new JudgeWeights(Honey, entry.ReachPercent, Won));
+        GuestWeights character = guest ?? GuestWeights.Plain;
+        JudgeWeights weights = new(Honey, character.ReachPercent * entry.CarePercent / 100, Won)
+        {
+            DigPercent = character.DigPercent,
+            KeepPercent = character.KeepPercent,
+            DeepPercent = character.DeepPercent,
+        };
+        return new DuelPlanner(setup, entry.Search, entry.Guesses, weights);
     }
 
     /// <summary>Counts how many steps of the game are enough to think on a level.</summary>
@@ -89,10 +99,10 @@ internal sealed record LevelEntry
     public required int Guesses { get; init; }
 
     [DataValue(
-        "How much of a treasure counts, in percent, that whoever plays next could reach with one card. 0 does not think about it.",
+        "How much of each guest's care about a treasure that whoever plays next could reach counts, in percent. 0 does not think about it.",
         Minimum = 0,
         Maximum = 100)]
-    public required int ReachPercent { get; init; }
+    public required int CarePercent { get; init; }
 }
 
 /// <summary>How long the player sees each part of the computer's turn.</summary>

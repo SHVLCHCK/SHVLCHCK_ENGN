@@ -31,6 +31,9 @@ internal sealed class DuelDesk
     private readonly SideView farView;
     private readonly WatchedTurn computersTurn;
     private readonly List<string> news = [];
+    private readonly List<DuelCommand> history = [];
+    private readonly GameFiles files;
+    private bool isSaveDue;
 
     /// <summary>The number of the turn that the news are about.</summary>
     private int newsTurn;
@@ -39,21 +42,31 @@ internal sealed class DuelDesk
     /// <summary>From where the mouse picked up a card to the middle of the card, as shares of the height of the picture.</summary>
     private Vector2 wayToCardCenter;
 
-    /// <summary>Begins a new duel.</summary>
+    /// <summary>Begins a duel, or goes on with one.</summary>
     /// <param name="files">The numbers of the game.</param>
-    /// <param name="guest">The place of the guest whose cards are in the deck.</param>
-    /// <param name="seed">The number from which the cards are shuffled.</param>
-    /// <param name="beginner">Who has the first turn.</param>
+    /// <param name="match">Who plays against whom.</param>
+    /// <param name="duel">The duel, as it is now.</param>
     /// <param name="opponent">Who plays at the back.</param>
-    public DuelDesk(GameFiles files, int guest, int seed, Side beginner, OpponentChoice opponent)
-        : this(files, guest, Duel.Deal(files.Setups[guest], seed, beginner), opponent, [files.Hud.Texts.Begin])
+    /// <param name="news">What the news say at first.</param>
+    /// <param name="played">The cards that were played in it before.</param>
+    /// <param name="seenLessons">The sentences of the first game that the player has read.</param>
+    public DuelDesk(
+        GameFiles files,
+        MatchSetup match,
+        Duel duel,
+        OpponentChoice opponent,
+        IEnumerable<string> news,
+        IEnumerable<DuelCommand>? played = null,
+        IEnumerable<Lesson>? seenLessons = null)
     {
-    }
-
-    private DuelDesk(GameFiles files, int guest, Duel duel, OpponentChoice opponent, IEnumerable<string> news)
-    {
-        Guest = guest;
+        this.files = files;
+        Match = match;
         Duel = duel;
+        Seed = duel.Seed;
+        Opponent = files.Guests[match.Opponent];
+        history.AddRange(played ?? []);
+        Lessons = match.IsLesson ? new Lessons(files.Lesson.Sentences) : null;
+        Lessons?.Remember(seenLessons ?? []);
         this.news.AddRange(news);
         newsTurn = duel.TurnNumber;
         dragging = files.Dragging;
@@ -64,17 +77,32 @@ internal sealed class DuelDesk
         Drag = new DragAndDrop<int, int>(files.Dragging.Drag);
         nearView = new SideView(duel.Setup, Side.Near);
         farView = new SideView(duel.Setup, Side.Far);
-        Computer = new ComputerPlayer(duel.Setup, files.Planning, opponent.Seed);
+        Computer = new ComputerPlayer(duel.Setup, files.Planning, opponent.Seed, Opponent.Weights);
         computersTurn = new WatchedTurn(Computer, files.Planning.Pace);
         Level = opponent.Level;
         isComputerPlaying = opponent.IsComputer;
-        Texts = new DuelTexts(hud.Texts, isComputerPlaying);
+        Texts = new DuelTexts(hud.Texts, isComputerPlaying, Opponent.Name);
         LookAgain();
         BeginComputersTurn();
     }
 
-    /// <summary>The place of the guest whose cards are in the deck.</summary>
-    public int Guest { get; }
+    /// <summary>Who plays against whom.</summary>
+    public MatchSetup Match { get; }
+
+    /// <summary>The guest at the back of the table.</summary>
+    public Guest Opponent { get; }
+
+    /// <summary>The number from which the cards were shuffled.</summary>
+    public int Seed { get; }
+
+    /// <summary>The sentences that teach the rules, or null in every game but the first.</summary>
+    public Lessons? Lessons { get; }
+
+    /// <summary>Every card that was played, with its hole.</summary>
+    public IReadOnlyList<DuelCommand> History => history;
+
+    /// <summary>True when the button for the cards that are still out was chosen in this step.</summary>
+    public bool IsCardsRequested { get; private set; }
 
     public Duel Duel { get; }
 
@@ -176,14 +204,36 @@ internal sealed class DuelDesk
         return (PlayersCard ?? Drag.Pointed) is int card ? Texts.DescribeCard(Duel.Setup.Cards[card], Duel.Setup.Numbers) : News;
     }
 
+    /// <summary>Deals a new duel. The first game is dealt as its file says, and all others are shuffled.</summary>
+    public static Duel Deal(GameFiles files, MatchSetup match, int seed, Side beginner)
+    {
+        DuelSetup setup = files.GetSetup(match.Cards, match.Lender);
+        return match.IsLesson ? PreparedDeal.Deal(setup, files.Lesson) : Duel.Deal(setup, seed, beginner);
+    }
+
+    /// <summary>Says whether something happened since the last call that should be saved, and forgets it.</summary>
+    public bool TakeSaveDue()
+    {
+        bool wasDue = isSaveDue;
+        isSaveDue = false;
+        return wasDue;
+    }
+
     /// <summary>Goes on with the same duel after the data files were read again, or begins a new one from the same number.</summary>
     public DuelDesk ContinueWith(GameFiles files)
     {
-        int guest = Math.Min(Guest, files.Setups.Count - 1);
+        int lastGuest = files.Guests.Count - 1;
+        MatchSetup match = Match with
+        {
+            Opponent = Math.Min(Match.Opponent, lastGuest),
+            Cards = Math.Min(Match.Cards, lastGuest),
+            Lender = Match.Lender is int lender && lender <= lastGuest ? lender : null,
+        };
         OpponentChoice opponent = new(isComputerPlaying, Level, Computer.Seed);
-        DuelDesk desk = files.Setups[guest].CanTakeOver(Duel.Setup)
-            ? new DuelDesk(files, guest, Duel.ContinueWith(files.Setups[guest]), opponent, news)
-            : new DuelDesk(files, guest, Duel.Seed, Duel.Beginner, opponent);
+        DuelSetup setup = files.GetSetup(match.Cards, match.Lender);
+        DuelDesk desk = setup.CanTakeOver(Duel.Setup)
+            ? new DuelDesk(files, match, Duel.ContinueWith(setup), opponent, news, history, Lessons?.Seen)
+            : new DuelDesk(files, match, Deal(files, match, Seed, Duel.Beginner), opponent, [files.Hud.Texts.Begin]);
         desk.HidesWaitingHand = HidesWaitingHand;
         desk.ArePlansShown = ArePlansShown;
         return desk;
@@ -197,6 +247,7 @@ internal sealed class DuelDesk
         bool isClicked = input.WasPressed("grab");
         PointedButton = input.MousePosition is Vector2 mouse ? hudLayout.FindButton(mouse, input.ScreenSize, isComputerPlaying) : null;
         IsMenuRequested = isClicked && PointedButton == HudAction.Menu;
+        IsCardsRequested = input.WasPressed("show-cards") || (isClicked && PointedButton == HudAction.Cards);
 
         if (!isComputerPlaying && (input.WasPressed("hide-hand") || (isClicked && PointedButton == HudAction.HideHand)))
         {
@@ -228,6 +279,7 @@ internal sealed class DuelDesk
     public void Interrupt()
     {
         IsMenuRequested = false;
+        IsCardsRequested = false;
         PointedButton = null;
 
         if (IsComputersTurn)
@@ -321,12 +373,18 @@ internal sealed class DuelDesk
         }
     }
 
-    private void Play(DuelCommand command)
+    /// <summary>Plays a card, as a drag, the keys or the computer chose it.</summary>
+    internal void Play(DuelCommand command)
     {
         int turn = Duel.TurnNumber;
+        bool wasComputersTurn = IsComputersTurn;
         PlayOutcome outcome = DuelRules.Foresee(Duel, command);
         string played = Texts.DescribePlayed(Duel, outcome);
         DuelRules.Play(Duel, command);
+        history.Add(command);
+
+        // The computer goes through a turn of several cards again when a game is continued in the middle of it.
+        isSaveDue |= !wasComputersTurn || Duel.TurnNumber != turn || Duel.IsOver;
         Tell(turn, played, Texts.DescribeSkipped(outcome.Side, Duel.SkippedTurns));
         LookAgain();
         LeadComputer(outcome, isSameTurn: Duel.TurnNumber == turn);
@@ -380,7 +438,7 @@ internal sealed class DuelDesk
         }
 
         isComputerPlaying = isPlaying;
-        Texts = new DuelTexts(hud.Texts, isPlaying);
+        Texts = new DuelTexts(hud.Texts, isPlaying, Opponent.Name);
         Drag.Interrupt();
         PutBack();
         computersTurn.Stop();
@@ -393,6 +451,11 @@ internal sealed class DuelDesk
         dragTable.Update(!IsComputersTurn);
         nearView.Update(Duel);
         farView.Update(Duel);
+
+        if (isComputerPlaying)
+        {
+            Lessons?.Update(nearView);
+        }
     }
 
     private void PutBack()

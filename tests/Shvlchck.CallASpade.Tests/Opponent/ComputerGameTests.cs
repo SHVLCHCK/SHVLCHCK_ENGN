@@ -29,6 +29,7 @@ public sealed class ComputerGameTests
         folder.Replace("planning.json", "\"level\": \"normal\"", $"\"level\": \"{level}\"");
         folder.Replace("planning.json", "\"thinkSeconds\": 0.9, \"showSeconds\": 1.3, \"nextSeconds\": 0.6", "\"thinkSeconds\": 0, \"showSeconds\": 0.1, \"nextSeconds\": 0.1");
         using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), seed, data: folder.Data);
+        TestMatches.BeginFreeGame(game);
         RandomNumbers choices = new(seed);
         Assert.Equal(level, game.Game.Desk.Level.ToString().ToLowerInvariant());
 
@@ -46,7 +47,7 @@ public sealed class ComputerGameTests
 
         Duel duel = game.Game.Desk.Duel;
         Assert.True(duel.IsOver);
-        Assert.Equal(duel.Winner == Side.Near ? "You won" : "The computer won", game.Game.Flow.Menu?.Screen.Heading);
+        Assert.Equal(duel.Winner == Side.Near ? "You won" : "The baker won", game.Game.Flow.Menu?.Screen.Heading);
 
         // The computer begins the next one, and plays without waiting for the player.
         game.Play("press menu-select");
@@ -79,7 +80,7 @@ public sealed class ComputerGameTests
         WaitUntil(game, played => played.Duel.PlayedCount == 2);
         Assert.Equal(card, desk.Duel.GetPlayed()[^1]);
         Assert.Equal(preview.Holes[hole].EmptiesHole ? 0 : preview.Holes[hole].Dug, desk.Duel.GetHole(hole).Dug);
-        Assert.StartsWith("Computer", desk.News);
+        Assert.StartsWith("The baker", desk.News);
     }
 
     [Fact]
@@ -103,6 +104,7 @@ public sealed class ComputerGameTests
         using TemporaryGameFolder folder = new();
         PutInManySpectacles(folder);
         using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), Seed, data: folder.Data);
+        TestMatches.BeginFreeGame(game);
         DuelDesk desk = game.Game.Desk;
         Assert.Equal((4, 0), (desk.GetOpenHand(Side.Near).Length, desk.GetOpenHand(Side.Far).Length));
         int spectacles = Hand(desk, Side.Near).First(card => desk.Duel.Setup.Cards[card].Kind == CardKind.Spectacles);
@@ -202,6 +204,7 @@ public sealed class ComputerGameTests
     public void AnExportedGameHasNoKeysForDevelopment()
     {
         using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), isExported: true);
+        TestMatches.BeginFreeGame(game);
 
         game.Play("press play-both-sides\npress show-plans");
 
@@ -212,6 +215,7 @@ public sealed class ComputerGameTests
     public void AnotherLevelCountsFromTheNextPlanOnAndStaysForTheNextGame()
     {
         using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), Seed);
+        TestMatches.BeginFreeGame(game);
 
         game.Play("press pause\npress menu-down\npress menu-down\npress menu-down\npress menu-select\npress menu-back");
         Assert.Equal(ComputerLevel.Hard, game.Game.Desk.Level);
@@ -253,6 +257,7 @@ public sealed class ComputerGameTests
         for (int seed = 0; seed < 50; seed++)
         {
             using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), seed);
+            TestMatches.BeginFreeGame(game);
 
             Assert.InRange(game.Game.Desk.Duel.Seed, 1, 999_999);
             Assert.InRange(game.Game.Desk.Computer.Seed, 1_000_000, 1_999_998);
@@ -270,6 +275,7 @@ public sealed class ComputerGameTests
             folder.Replace("planning.json", "\"level\": \"normal\"", "\"level\": \"hard\"");
             using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(
                 start => new CallASpadeGame(start), Seed, canTakeScreenshots: true, data: folder.Data);
+            TestMatches.BeginFreeGame(game);
             List<Image> pictures = [];
             Look();
             PlayACardWithTheKeys(game, new RandomNumbers(1));
@@ -299,6 +305,7 @@ public sealed class ComputerGameTests
     private static HeadlessGame<CallASpadeGame> StartWithComputersTurn(GameData? data = null)
     {
         HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), Seed, data: data);
+        TestMatches.BeginFreeGame(game);
 
         // Somebody may have to play more than one card.
         for (int count = 0; !game.Game.Desk.IsComputersTurn; count++)
@@ -313,6 +320,7 @@ public sealed class ComputerGameTests
     /// <summary>Makes a deck in which nearly every second card is a pair of spectacles.</summary>
     private static void PutInManySpectacles(TemporaryGameFolder folder)
     {
+        folder.ClearLesson();
         folder.Replace("guests.json", "\"honeyCake\", \"count\": 3", "\"spectacles\", \"count\": 20");
         folder.Replace("deck.json", "\"copies\": 2", "\"copies\": 1");
     }

@@ -3408,7 +3408,7 @@ Step 63 moved the reusable parts of Turned Earth out of the game on 2026-12-27, 
 
 ## The card game
 
-The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Steps 64 and 65 are done, and [What step 64 settled](#what-step-64-settled) and [What step 65 settled](#what-step-65-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
+The eighth game, planned on 2026-12-27. It comes after Turned Earth, when csb says so, and steps 64 to 70 build it. Steps 64 to 66 are done, and [What step 64 settled](#what-step-64-settled), [What step 65 settled](#what-step-65-settled) and [What step 66 settled](#what-step-66-settled) say what exists. The preparations of [the new game rules](../../.github/agents/SHVLCHCK-NewGame.agent.md) are done: on 2026-12-27 the plan and the steps were compared with the engine after 26.12.5.14, and the reference library was looked through again.
 
 ### What csb decided about the card game
 
@@ -3739,6 +3739,45 @@ The computer plays the other side of `games/CallASpade`, on three levels. [The m
 | Whoever begins, hard against hard | 52 | 50 |
 
 Every game ended. With 100 games, each number can be about 9 away from the true one, so this fits to the trial.
+
+### What step 66 settled
+
+`games/CallASpade` has its evening. [The manual](../../games/CallASpade/docs/manual.md#the-evening) says how it goes.
+
+**The opponents**
+
+- **A guest in `guests.json` is a name, three cards and four weights:** `reachPercent`, `digPercent`, `keepPercent` and `deepPercent`. `DuelJudge` got a question for each of the last three. A treasure is deep from 11.
+- **The level says how well, the guest what matters.** The `reachPercent` of a level became `carePercent`, 0, 100 and 100, and scales how much the guest minds what it leaves in reach. So on easy no guest looks at that.
+- `Match` says who plays: the opponent, whose cards, who lends, and whether it belongs to the evening.
+
+**The first game**
+
+- `lesson.json` has the order of the first cards and treasures and nine sentences. What it does not name is shuffled. `Duel.DealPrepared` deals it.
+- One sentence is shown for each decision, when its rule is needed for the first time, also when the card that it explains was already played. Only what the player sees decides it.
+
+**Menus and pages**
+
+- `GameFlow` leads from a main menu through the evening, the neighbor before the badger, free games once the evening is over, and the pages with cards.
+- The title shows the table of the interrupted game, or one that nobody has played on.
+
+**Saving**
+
+- One slot of `Shvlchck.SavedGames`: who was beaten, games won and lost, whether the first game is over, and a running game.
+- **A running game is the two numbers, the match, the level and the played commands, never a card.** Replaying them gives the same duel. Nobody reads a hand out of the file by accident.
+- A fingerprint of the dealt cards, the treasures and their numbers notices changed data files. The same opponent then deals anew.
+- It is saved after each of the player's cards and when the computer's turn is over. A computer's turn that was interrupted is planned anew from its beginning, in the same way.
+
+**The quick look,** 30 games for each guest on normal against the computer without a character:
+
+| Guest | Wins of 30 | Leaves a treasure in reach, of 100 turns | What stood out |
+|---|---|---|---|
+| Baker | 16 | 21 | |
+| Beekeeper | 11 | 11 | The most careful |
+| Smith | 17 | 47 | Digs the most |
+| Grandmother | 9 | 26 | Plays special cards about 8 turns later than the others |
+| Badger | 15 | 21 | Takes the most deep treasures |
+
+Grandmother's `keepPercent` was lowered once, from 150 to 60, because she had won only 7. Nothing else was balanced. **What only csb can say** is whether the five feel different and which one is fun.
 
 **How long it thinks:** one plan takes about 0.1 milliseconds on easy and normal, and 4 to 5 on hard. The longest one took 8.2, on csb's PC. It is spread over steps of 1,000 situations, which took less than 1 millisecond each. So the pause before its card is there only for the player: 0.9 seconds, and then its card stays above the hole for 1.3 seconds.
 
@@ -4383,9 +4422,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [62. Let the music follow the battle](#step-62-let-the-music-follow-the-battle) | Done | Music for planning, danger and the badger | Sonnet 5.6 | low | |
 | [63. Move shared code into the engine and release](#step-63-move-shared-code-into-the-engine-and-release) | Done | A download, and parts for any game with turns | Opus 5.6 | high | Nez, MLEM, godot |
 | [64. Drag the cards](#step-64-drag-the-cards) | Done | Plain cards on a 3D table. csb plays both sides | Opus 5.6 | high | godot, boardgame.io |
-| [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Next | A game against the computer | Opus 5.6 | high | boardgame.io |
-| [66. Invite the guests](#step-66-invite-the-guests) | Waiting | The whole evening with five opponents, still plain | Sonnet 5.6 | medium | |
-| [67. Make the cards move](#step-67-make-the-cards-move) | Waiting | Cards that lift, tilt, turn over and land | Opus 5.6 | high | Apos.Tweens, SDL_gpu_examples |
+| [65. Teach the computer to play cards](#step-65-teach-the-computer-to-play-cards) | Done | A game against the computer | Opus 5.6 | high | boardgame.io |
+| [66. Invite the guests](#step-66-invite-the-guests) | Done | The whole evening with five opponents, still plain | Sonnet 5.6 | medium | |
+| [67. Make the cards move](#step-67-make-the-cards-move) | Next | Cards that lift, tilt, turn over and land | Opus 5.6 | high | Apos.Tweens, SDL_gpu_examples |
 | [68. Draw the table and the guests](#step-68-draw-the-table-and-the-guests) | Waiting | The finished look | Opus 5.6 | medium | |
 | [69. Add the story, menus, sounds and music](#step-69-add-the-story-menus-sounds-and-music) | Waiting | A complete game | Sonnet 5.6 | medium | |
 | [70. Move shared code into the engine and release](#step-70-move-shared-code-into-the-engine-and-release) | Waiting | A download, and parts for any game that drags things | Opus 5.6 | high | godot |
@@ -5973,7 +6012,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 csb agreed that later games will use these, so they move now: ways on a grid with costs and everything within reach, what can be seen from a tile, choosing a tile with mouse, keys and gamepad, a view that the player moves, and the search of the computer player. The general half of the measuring program in games/TurnedEarth/balance moves too, as a tool beside the engine that no game carries: playing numbered games on several cores, saying how sure a share is, comparing two shares, and the table. csb wants it for a game that will be made for the public. The rules, the people, the badger, the battles, the test players and the questions about the battles stay in the game. Put the parts where a game carries only what it uses, and keep dependencies one way. Say in the guide when to use these ways and when the way finding of walking characters. The tests already try the search on a tiny second game, RowGame. Move it along, and use it as the example in the guide, also for measuring. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. `LightClock`, `LightPainter`, `BattleEffects` and `Playback/MusicPlayer` know the places, marks and rules of this game and stay there. Lighting, screen effects, Shvlchck.Particles and the shaking view are in the engine since steps 60b and 60c, and GroundLayout since step 60, so nothing of them has to move. Look at their names once more together with the others.
 
-Show that Turned Earth gives the same battles as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
+Show that Turned Earth gives the same battles as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual, a README like the other games, and the file about the Mac version, check that the licenses are in the export, bring its line in games/README.md up to date, and export it for Windows.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
 ```
@@ -6050,6 +6089,8 @@ Tests continue a game from every turn and get the same end as without stopping. 
 Done when csb can play the whole evening on Windows. In your report, ask csb who was the most fun, who was boring, and how many minutes a game took.
 ```
 
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/CallASpade/docs/manual.md) at its main menu, with the evening of five opponents. [What step 66 settled](#what-step-66-settled) has the decisions and the quick look. It was tested without a window, with keys and with the mouse, and looked at in pictures. Nobody has played it by hand yet, and no gamepad or Mac was tried.
+
 ### Step 67: Make the cards move
 
 **Model:** `claude-opus-5-6`, because pictures on tilted 3D cards need something new in the engine's drawing, and movement decides how the game feels · **Effort:** high, because it changes how the engine draws pictures, and no other game may look different afterwards
@@ -6057,7 +6098,7 @@ Done when csb can play the whole evening on Windows. In your report, ask csb who
 ```text
 Do step 67 of the SHVLCHCK game engine: fluid movement and clear pictures for the cards.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "Drawing 2D and 3D together", "Light and shadows", "Smooth edges", "Pixel art", "What step 64 settled", "What step 65 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\SpriteAndAnimation\Apos.Tweens (Source\EasedValue.cs and Source\RetargetTween.cs, for a movement that gets a new goal while it runs) and D:\Repositories\SHVLCHCK_DEV\Examples\SDL_gpu_examples (Examples\GenerateMipmaps.c).
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "Drawing 2D and 3D together", "Light and shadows", "Smooth edges", "Pixel art", "What step 64 settled", "What step 65 settled", "What step 66 settled" and "Rules for every step". The game is games/CallASpade. For ideas only, look at D:\Repositories\SHVLCHCK_DEV\SpriteAndAnimation\Apos.Tweens (Source\EasedValue.cs and Source\RetargetTween.cs, for a movement that gets a new goal while it runs) and D:\Repositories\SHVLCHCK_DEV\Examples\SDL_gpu_examples (Examples\GenerateMipmaps.c).
 
 Make the cards feel like things. Until now every card is drawn where TableLayout in src/Drawing says, and jumps there at once. DragAndDrop in src/Dragging says what is carried and how a drag ended. A card lifts when the mouse is over it, follows the hand softly, tilts with the movement, casts a shadow that shows how high it is, falls into a hole, and slides back when it is not accepted. Cards are dealt, drawn, spread out in the hand and turned over. Earth flies when somebody digs, with Shvlchck.Particles and its view for a 3D space, a hole caves in, and a treasure goes to whoever gets it. The computer's cards move in the same way, and turn over in the air: until now its card appears above the hole at once, face up. WatchedTurn says which card it shows and for how long (pace in planning.json), and DuelDesk.CarriedPose is where it is. It must come from the middle of the hidden hand, so that nobody sees for how long the computer has held it. Movements that follow a goal and can change it on the way know nothing about cards, because they move into the engine in step 70. Shvlchck.Graphics already has such a movement for its cameras, SmoothedValue, which only the engine can use: open it instead of writing a second one. How fast and how strong is in motion.json.
 
@@ -6077,13 +6118,13 @@ Done when csb can play on Windows with cards that move. In your report, attach a
 ```text
 Do step 68 of the SHVLCHCK game engine: give the card game its look.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "What step 60 settled", "What step 67 settled", "Pixel art" and "Rules for every step". The game is games/CallASpade. tools/Shvlchck.PixelArt draws figures and landscapes, and games/TurnedEarth/art already draws the baker, the beekeeper, the smith, grandmother and the badger at a small size.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game" with "The look", "What step 60 settled", "What step 66 settled", "What step 67 settled", "Pixel art" and "Rules for every step". The game is games/CallASpade. tools/Shvlchck.PixelArt draws figures and landscapes, and games/TurnedEarth/art already draws the baker, the beekeeper, the smith, grandmother and the badger at a small size.
 
 Draw pixel art pictures for all cards: six numbers for each of three tools, the heap, the five special cards, the treasures and the back. The number is the first thing one sees, and each tool has its own shape as well as its own color. The program games/CallASpade/art draws the plain cards and the first pixel art card of step 64, and look.json says where each card is in its picture. Leave no clear pixels in that picture, because the engine then draws the cards without shadows. Make the table, the tray of earth with its four holes and depth scales, and a corner of grandmother's room on a winter evening, with a painted hearth, a window with snow, and a shelf with honey jars. The light is warm, comes from one side, and changes a little like a fire. Use the glow, color moods and dark corners of step 60b for the hearth, a candle, the honey and the evening, and never where they make a card harder to read. Glow works only on sprites and texts, and lamps do not work with a perspective camera, so the warm light is the one light of the 3D world, which LampFlicker.GetBrightness can move.
 
 Draw the baker, the beekeeper, the smith, grandmother and the giant honey badger behind the table, from the chest up and much larger than in Deep Sett, but clearly the same people as there and in Turned Earth. Each has a calm movement while waiting, and shows thinking, being pleased, being shocked, winning and losing, with fluid changes. The badger is too large for its chair and holds its cards in its claws. DuelDesk.IsComputerThinking says when to look thoughtful, and it always lasts equally long. A face never tells what is in the hidden hand: it reacts only to what is on the table, and a test checks it.
 
-Everything can be read in every window shape and by people who see red and green alike. Rules and recordings do not change, and no picture of another game changes.
+Since step 66 the sentence that teaches a rule in the first game lies at the top of the table and covers part of the opponent's hidden cards, so give it a place where it covers nothing. The jar that the badger's shelf loses is not counted yet: EveningBook in src/Saving keeps only all games that were won and lost. Everything can be read in every window shape and by people who see red and green alike. Rules and recordings do not change, and no picture of another game changes.
 
 Done when the whole evening looks finished on Windows. In your report, show all cards, all guests and one screen of each game, say what looks poor, and ask csb to judge.
 ```
@@ -6097,7 +6138,7 @@ Do step 69 of the SHVLCHCK game engine: story, menus, sounds and music for the c
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The card game", "What step 61 settled", "What step 66 settled", "Menus", "Sound and text" and "Rules for every step". The game is games/CallASpade.
 
-Tell the story with the engine's conversations, which take the mouse since step 61: the badger at the door, grandmother's rule that nobody fights under her roof, a few warm and short lines before and after each game, and a closing scene. The badger stays an opponent and is a proud and bad loser. During a game, the guests say one short line now and then about what everybody can see, never often, never twice in a row, and never about hidden cards. Everything can be skipped, and the lines during a game can be turned off. Build a title, new evening, continue, free game, pause with "give up this game", settings with the calm movements, a page with the rules, licenses, won and lost, with Shvlchck.Menus.
+Tell the story with the engine's conversations, which take the mouse since step 61: the badger at the door, grandmother's rule that nobody fights under her roof, a few warm and short lines before and after each game, and a closing scene. The badger stays an opponent and is a proud and bad loser. During a game, the guests say one short line now and then about what everybody can see, never often, never twice in a row, and never about hidden cards. Everything can be skipped, and the lines during a game can be turned off. Since step 66, GameFlow and menus.json have a main menu, continue, the evening and beginning it again, free games, the neighbor before the badger, a pause, licenses, won and lost and the pages with cards. Add to them the story, "give up this game", settings with the calm movements and a page with the rules. The first game already teaches the rules with the sentences of lesson.json.
 
 Make sounds with the "sounds" command: a card picked up, moved, put down and turned over, shuffling, digging by depth, a treasure, a cave-in, a heap, each special card, one more card, won and lost. Card sounds are heard very often, so make several of each and keep them soft.
 
@@ -6119,7 +6160,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 csb agreed that later games will use these, so they move now: drag and drop with mouse, click, keys and gamepad, and movements that follow a goal and can change it on the way, together with the SmoothedValue that they are built on. The rules, the cards, the hand and the guests stay in the game. Put them where a game carries only what it uses, and keep dependencies one way. Try drag and drop on a tiny second example in the tests, such as things in the squares of an inventory on a flat screen, to show that it knows nothing about cards or about a 3D table. Review every public name for someone who knows only docs/man/AI-Guide.md, and add short tested examples there. Guessing what is hidden, from step 65, has its example already.
 
-Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, add it to games/README.md, and export it for Windows.
+Show that the card game gives the same games as before, and that every other game's pictures and recordings are unchanged. Bring the documents up to date, give the game an icon, a manual with the rules, a README like the other games, and the file about the Mac version, check that the licenses are in the export, bring its line in games/README.md up to date, and export it for Windows.
 
 Done when the exported game runs on Windows from an empty folder and all tests pass. In your report, list the new public types, what they cannot do, and what csb should try in the download and on a Mac.
 ```

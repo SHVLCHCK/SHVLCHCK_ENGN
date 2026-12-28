@@ -3,6 +3,7 @@
 using Shvlchck.Games.CallASpade.Files;
 using Shvlchck.Games.CallASpade.Opponent;
 using Shvlchck.Games.CallASpade.Rules;
+using Shvlchck.Games.CallASpade.Saving;
 using Shvlchck.Games.CallASpade.Texts;
 using Shvlchck.Menus;
 
@@ -11,55 +12,88 @@ namespace Shvlchck.Games.CallASpade;
 /// <summary>What the player sees.</summary>
 internal enum GameScreen
 {
+    Title,
     Playing,
     Paused,
-    ChoosingGuest,
+    ChoosingNeighbor,
+    ChoosingOpponent,
+    ChoosingCards,
     DuelOver,
+    LookingAtCards,
 }
 
-/// <summary>Leads from a duel into the menus and back. It knows nothing about keys, pictures or the rules.</summary>
+/// <summary>How a game has ended, for the screen that says so.</summary>
+/// <param name="Winner">Who has won.</param>
+/// <param name="NearHoney">The honey of the player in front.</param>
+/// <param name="FarHoney">The honey of the other one.</param>
+/// <param name="IsAgainstComputer">True when the computer played, and not one person for both sides.</param>
+/// <param name="HiddenCards">The list of everything that stayed hidden, for looking at it.</param>
+internal sealed record DuelResult(Side Winner, int NearHoney, int FarHoney, bool IsAgainstComputer, string HiddenCards);
+
+/// <summary>Leads from the first menu through the evening, into a duel and back. It knows nothing about keys, pictures or the rules.</summary>
 internal sealed class GameFlow
 {
+    private readonly EveningBook book;
     private MenusFile menus;
     private IReadOnlyList<Guest> guests;
-    private Side winner;
-    private int nearHoney;
-    private int farHoney;
-    private bool wasAgainstComputer;
+    private DuelResult? result;
 
-    /// <summary>The screen from which the player went to the guests.</summary>
-    private GameScreen screenBefore;
+    /// <summary>The screen from which the player went to the cards.</summary>
+    private GameScreen screenBeforeCards;
+
+    /// <summary>The text of the page with cards.</summary>
+    private string cardsText = string.Empty;
+
+    /// <summary>The guest of a free game who was chosen first.</summary>
+    private int chosenOpponent;
+
+    /// <summary>The places of the guests in the lines of the menu that chooses a neighbor.</summary>
+    private int[] neighbors = [];
+
+    /// <summary>The game of the evening that waits for its neighbor.</summary>
+    private int waitingGuest;
 
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
-    public GameFlow(MenusFile menus, IReadOnlyList<Guest> guests, SettingsKeeper settings, ComputerLevel level)
+    public GameFlow(MenusFile menus, IReadOnlyList<Guest> guests, SettingsKeeper settings, ComputerLevel level, EveningBook book)
     {
         Level = level;
         Settings = settings;
+        this.book = book;
 
         // A mistake in a menu stops the game at the start, and not when the player gets there.
-        ThrowIfWrong(menus, guests);
+        ThrowIfWrong(menus);
         this.menus = menus;
         this.guests = guests;
+        Open(GameScreen.Title);
     }
 
     public SettingsKeeper Settings { get; }
 
     /// <summary>How well the computer plays. The player changes it in the pause menu.</summary>
-    public ComputerLevel Level { get; private set; }
+    public ComputerLevel Level { get; set; }
+
+    /// <summary>The game that is on the table. The pause menu and the result are about it.</summary>
+    public MatchSetup Match { get; set; }
 
     public GameScreen Screen { get; private set; }
 
     /// <summary>The menu on the screen, or null while playing.</summary>
     public Menu<MenuAction>? Menu { get; private set; }
 
-    /// <summary>True when the player asked in the last step for a new duel.</summary>
-    public bool IsNewDuelRequested { get; private set; }
+    /// <summary>A game that the player asked to begin in the last step, or null.</summary>
+    public MatchSetup? MatchToBegin { get; private set; }
 
-    /// <summary>The place of the guest that was chosen in the last step, or null for the same as before.</summary>
-    public int? ChosenGuest { get; private set; }
+    /// <summary>True when the game to begin is the same as before, so that the other one begins it.</summary>
+    public bool IsAnotherTry { get; private set; }
+
+    /// <summary>True when the player asked in the last step to go on with the interrupted game.</summary>
+    public bool IsContinueRequested { get; private set; }
 
     /// <summary>True when the player asked for the licenses in the last step.</summary>
     public bool AreLicensesRequested { get; private set; }
+
+    /// <summary>True when the player asked in the last step for the cards that are still out, which only the game can list.</summary>
+    public bool AreCardsRequested { get; private set; }
 
     public bool IsQuitRequested { get; private set; }
 
@@ -67,7 +101,7 @@ internal sealed class GameFlow
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake. Nothing has changed then.</exception>
     public void UseMenus(MenusFile newMenus, IReadOnlyList<Guest> newGuests)
     {
-        ThrowIfWrong(newMenus, newGuests);
+        ThrowIfWrong(newMenus);
         menus = newMenus;
         guests = newGuests;
         Menu = CreateMenu();
@@ -77,9 +111,11 @@ internal sealed class GameFlow
     /// <returns>True when the duel goes on in this step. A button that closes the menu does nothing else.</returns>
     public bool Step(in MenuInput input)
     {
-        IsNewDuelRequested = false;
-        ChosenGuest = null;
+        MatchToBegin = null;
+        IsAnotherTry = false;
+        IsContinueRequested = false;
         AreLicensesRequested = false;
+        AreCardsRequested = false;
 
         if (Menu is not null)
         {
@@ -102,59 +138,93 @@ internal sealed class GameFlow
         Open(GameScreen.Paused);
     }
 
-    /// <summary>Shows who has won.</summary>
-    /// <param name="side">Who has won.</param>
-    /// <param name="honeyInFront">The honey of the player in front.</param>
-    /// <param name="honeyAtBack">The honey of the other one.</param>
-    /// <param name="isAgainstComputer">True when the computer played, and not one person for both sides.</param>
-    public void ShowWinner(Side side, int honeyInFront, int honeyAtBack, bool isAgainstComputer)
+    /// <summary>Shows the page with cards. Going back leads to where the player was.</summary>
+    public void ShowCards(string text)
     {
-        winner = side;
-        nearHoney = honeyInFront;
-        farHoney = honeyAtBack;
-        wasAgainstComputer = isAgainstComputer;
+        cardsText = text;
+        screenBeforeCards = Screen;
+        Open(GameScreen.LookingAtCards);
+    }
+
+    /// <summary>Shows who has won.</summary>
+    public void ShowResult(DuelResult duelResult)
+    {
+        result = duelResult;
         Open(GameScreen.DuelOver);
     }
 
-    /// <summary>Goes back to a duel, such as to one that began anew.</summary>
+    /// <summary>Goes to the duel, such as to one that began anew.</summary>
     public void ShowDuel()
     {
         Open(GameScreen.Playing);
     }
 
-    /// <summary>The text below the heading of the menu, with the honey and the level in it.</summary>
+    /// <summary>The text below the heading of the menu, with the names and numbers in it.</summary>
     public string? GetNote()
     {
+        if (Screen == GameScreen.LookingAtCards)
+        {
+            return cardsText;
+        }
+
         return Menu?.Screen.Note is string note
-            ? DuelTexts.Fill(note, ("near", nearHoney), ("far", farHoney), ("level", menus.Levels.GetName(Level)))
+            ? DuelTexts.Fill(
+                note,
+                ("near", result?.NearHoney ?? 0),
+                ("far", result?.FarHoney ?? 0),
+                ("level", menus.Levels.GetName(Level)),
+                ("opponent", guests[Match.Opponent].Name),
+                ("beaten", book.CountBeaten(guests)),
+                ("guests", guests.Count),
+                ("won", book.Won),
+                ("lost", book.Lost))
             : null;
     }
 
-    private static MenuScreen<MenuAction> AddGuests(MenuScreen<MenuAction> screen, IReadOnlyList<Guest> guests)
+    private static MenuItem<MenuAction> Line(string text, MenuAction action)
     {
-        return screen with
-        {
-            Items = [.. guests.Select(guest => new MenuItem<MenuAction> { Text = guest.MenuText, Action = MenuAction.Guest }), .. screen.Items],
-        };
+        return new MenuItem<MenuAction> { Text = text, Action = action };
+    }
+
+    private static MenuScreen<MenuAction> Before(IEnumerable<MenuItem<MenuAction>> lines, MenuScreen<MenuAction> screen)
+    {
+        return screen with { Items = [.. lines, .. screen.Items] };
     }
 
     private void StepMenu(Menu<MenuAction> menu, in MenuInput input)
     {
-        bool isBack = input.IsPausePressed || input.IsBackPressed;
-
-        if (Screen == GameScreen.Paused && isBack)
+        if ((input.IsPausePressed || input.IsBackPressed) && GoBack())
         {
-            ShowDuel();
-            return;
-        }
-
-        if (Screen == GameScreen.ChoosingGuest && isBack)
-        {
-            Open(screenBefore);
             return;
         }
 
         Do(menu.Step(input).Chosen, menu.SelectedIndex);
+    }
+
+    /// <returns>True when there is a way back from this screen.</returns>
+    private bool GoBack()
+    {
+        switch (Screen)
+        {
+            case GameScreen.Paused:
+                ShowDuel();
+                return true;
+
+            case GameScreen.ChoosingNeighbor or GameScreen.ChoosingOpponent:
+                Open(GameScreen.Title);
+                return true;
+
+            case GameScreen.ChoosingCards:
+                Open(GameScreen.ChoosingOpponent);
+                return true;
+
+            case GameScreen.LookingAtCards:
+                Open(screenBeforeCards);
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     private void Do(MenuAction? action, int line)
@@ -165,20 +235,35 @@ internal sealed class GameFlow
                 ShowDuel();
                 break;
 
-            case MenuAction.PlayAgain:
-                IsNewDuelRequested = true;
+            case MenuAction.ContinueSaved:
+                IsContinueRequested = true;
                 ShowDuel();
                 break;
 
-            case MenuAction.ChooseGuest:
-                screenBefore = Screen;
-                Open(GameScreen.ChoosingGuest);
+            case MenuAction.Evening:
+                PlayEvening();
+                break;
+
+            case MenuAction.NewEvening:
+                book.BeginEveningAgain();
+                Open(GameScreen.Title);
+                break;
+
+            case MenuAction.FreeGame:
+                Open(GameScreen.ChoosingOpponent);
                 break;
 
             case MenuAction.Guest:
-                IsNewDuelRequested = true;
-                ChosenGuest = line;
-                ShowDuel();
+                ChooseGuest(line);
+                break;
+
+            case MenuAction.PlayAgain:
+                IsAnotherTry = true;
+                Begin(Match with { IsLesson = Match.IsLesson && !book.IsLessonDone });
+                break;
+
+            case MenuAction.LookAtCards:
+                LookAtCards();
                 break;
 
             case MenuAction.ChangeLevel:
@@ -186,7 +271,11 @@ internal sealed class GameFlow
                 break;
 
             case MenuAction.Back:
-                Open(screenBefore);
+                _ = GoBack();
+                break;
+
+            case MenuAction.MainMenu:
+                Open(GameScreen.Title);
                 break;
 
             case MenuAction.Licenses:
@@ -199,6 +288,65 @@ internal sealed class GameFlow
         }
     }
 
+    /// <summary>The page after a game is known already. The one in a game needs the duel.</summary>
+    private void LookAtCards()
+    {
+        if (Screen == GameScreen.DuelOver)
+        {
+            ShowCards(result!.HiddenCards);
+        }
+        else
+        {
+            AreCardsRequested = true;
+        }
+    }
+
+
+    private void PlayEvening()
+    {
+        if (book.FindNextGuest(guests) is not int next)
+        {
+            Open(GameScreen.Title);
+            return;
+        }
+
+        if (guests[next].NeedsNeighbor)
+        {
+            waitingGuest = next;
+            neighbors = [.. Enumerable.Range(0, guests.Count).Where(guest => guest != next)];
+            Open(GameScreen.ChoosingNeighbor);
+            return;
+        }
+
+        Begin(new MatchSetup(next, next, Lender: null, IsEvening: true, IsLesson: next == 0 && !book.IsLessonDone));
+    }
+
+    private void ChooseGuest(int line)
+    {
+        switch (Screen)
+        {
+            case GameScreen.ChoosingNeighbor:
+                Begin(new MatchSetup(waitingGuest, waitingGuest, neighbors[line], IsEvening: true, IsLesson: false));
+                break;
+
+            case GameScreen.ChoosingOpponent:
+                chosenOpponent = line;
+                Open(GameScreen.ChoosingCards);
+                break;
+
+            default:
+                Begin(new MatchSetup(chosenOpponent, line, Lender: null, IsEvening: false, IsLesson: false));
+                break;
+        }
+    }
+
+    private void Begin(MatchSetup match)
+    {
+        MatchToBegin = match;
+        Match = match;
+        ShowDuel();
+    }
+
     private void Open(GameScreen screen)
     {
         // A menu saves while nothing is held down, so a change can still be waiting when the player leaves it.
@@ -209,24 +357,66 @@ internal sealed class GameFlow
 
     private Menu<MenuAction>? CreateMenu()
     {
-        return Screen switch
+        MenuScreen<MenuAction>? screen = Screen switch
         {
-            GameScreen.Paused => CreateMenu(menus.Paused, menus),
-            GameScreen.ChoosingGuest => CreateMenu(AddGuests(menus.ChooseGuest, guests), menus),
-            GameScreen.DuelOver => CreateMenu(GetResult(), menus),
+            GameScreen.Title => Before(ListTitleLines(), menus.Title),
+            GameScreen.Paused => menus.Paused,
+            GameScreen.ChoosingNeighbor => Before(neighbors.Select(guest => Line(guests[guest].MenuText, MenuAction.Guest)), menus.Neighbor),
+            GameScreen.ChoosingOpponent => Before(guests.Select(guest => Line(guest.Name, MenuAction.Guest)), menus.ChooseOpponent),
+            GameScreen.ChoosingCards => Before(guests.Select(guest => Line(guest.MenuText, MenuAction.Guest)), menus.ChooseCards),
+            GameScreen.DuelOver => GetResultScreen(),
+            GameScreen.LookingAtCards => menus.Cards,
             _ => null,
         };
+
+        return screen is null ? null : CreateMenu(screen, menus);
     }
 
-    private MenuScreen<MenuAction> GetResult()
+    private List<MenuItem<MenuAction>> ListTitleLines()
     {
-        return (winner, wasAgainstComputer) switch
+        TitleLines texts = menus.TitleLines;
+        List<MenuItem<MenuAction>> lines = [];
+
+        if (book.Running is SavedDuel running && running.Match.Opponent < guests.Count)
         {
-            (Side.Near, true) => menus.Won,
-            (_, true) => menus.Lost,
-            (Side.Near, false) => menus.NearWon,
-            _ => menus.FarWon,
-        };
+            lines.Add(Line(DuelTexts.Fill(texts.ContinueGame, ("opponent", guests[running.Match.Opponent].Name)), MenuAction.ContinueSaved));
+        }
+
+        if (book.FindNextGuest(guests) is int next)
+        {
+            lines.Add(Line(DuelTexts.Fill(texts.Evening, ("opponent", guests[next].Name)), MenuAction.Evening));
+        }
+        else
+        {
+            lines.Add(Line(texts.FreeGame, MenuAction.FreeGame));
+            lines.Add(Line(texts.NewEvening, MenuAction.NewEvening));
+        }
+
+        return lines;
+    }
+
+    private MenuScreen<MenuAction> GetResultScreen()
+    {
+        bool isWon = result!.Winner == Side.Near;
+
+        if (!result.IsAgainstComputer)
+        {
+            return isWon ? menus.NearWon : menus.FarWon;
+        }
+
+        if (!isWon)
+        {
+            return menus.Lost with { Heading = DuelTexts.Fill(menus.Lost.Heading, ("opponent", guests[Match.Opponent].Name)) };
+        }
+
+        if (!Match.IsEvening)
+        {
+            return menus.Won;
+        }
+
+        return book.FindNextGuest(guests) is int next
+            ? Before([Line(DuelTexts.Fill(menus.TitleLines.NextGuest, ("opponent", guests[next].Name)), MenuAction.Evening)], menus.Won)
+            : menus.EveningWon;
     }
 
     private Menu<MenuAction> CreateMenu(MenuScreen<MenuAction> screen, MenusFile file)
@@ -234,13 +424,14 @@ internal sealed class GameFlow
         return new Menu<MenuAction>(screen, file.Style, Settings);
     }
 
-    private void ThrowIfWrong(MenusFile file, IReadOnlyList<Guest> newGuests)
+    private void ThrowIfWrong(MenusFile file)
     {
-        _ = CreateMenu(file.Paused, file);
-        _ = CreateMenu(AddGuests(file.ChooseGuest, newGuests), file);
-        _ = CreateMenu(file.Won, file);
-        _ = CreateMenu(file.Lost, file);
-        _ = CreateMenu(file.NearWon, file);
-        _ = CreateMenu(file.FarWon, file);
+        foreach (MenuScreen<MenuAction> screen in (MenuScreen<MenuAction>[])[
+            file.Title, file.Paused, file.Neighbor, file.ChooseOpponent, file.ChooseCards, file.Won, file.EveningWon, file.Lost,
+            file.NearWon, file.FarWon, file.Cards])
+        {
+            // The game adds lines to some menus, so these need none of their own.
+            _ = CreateMenu(screen with { Items = [.. screen.Items, Line("check", MenuAction.Back)] }, file);
+        }
     }
 }

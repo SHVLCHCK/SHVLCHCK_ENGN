@@ -170,6 +170,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 ## Call a Spade
 
 - [Call a Spade](../games/CallASpade/docs/manual.md) is not finished. Its cards are plain, and it has no story, no sound and no download.
+- Its five opponents have not been balanced. In one quick look of 30 games each against the computer without a character, they won between 9 (grandmother) and 17 (the smith). Nobody has played against them by hand.
+- In the first game, the sentence that teaches a rule covers part of the opponent's hidden cards.
 - Whether the computer is fun to play against and seems fair has only been looked at with 500 games in which it played against itself. Nobody has played against it by hand yet.
 - After its spectacles, the computer uses what it saw only until its turn is over. In its next turn it guesses your whole hand again, also the cards that it has seen.
 - Nobody has said yet whether dragging feels good.

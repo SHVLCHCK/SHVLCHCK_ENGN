@@ -41,7 +41,8 @@ internal sealed class PlanText(PlansLook look, DuelTexts texts, DuelSetup setup)
             ("score", plan.Score),
             ("honey", plan.Reasons.Honey),
             ("reach", plan.Reasons.Reach),
-            ("end", plan.Reasons.End));
+            ("end", plan.Reasons.End),
+            ("character", plan.Reasons.Character));
 
         return FindUsualAnswer(plan) is (string commands, int count)
             ? $"{text}\n{DuelTexts.Fill(look.Answer, ("cards", commands), ("count", count), ("guesses", plan.Answers.Count))}"

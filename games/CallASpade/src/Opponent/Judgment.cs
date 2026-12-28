@@ -8,22 +8,23 @@ namespace Shvlchck.Games.CallASpade.Opponent;
 /// The treasures that one card could reach. They are good for whoever plays next, and bad for the one who has left them.
 /// </param>
 /// <param name="End">That the game is over, and won or lost.</param>
-internal readonly record struct Judgment(int Honey, int Reach, int End)
+/// <param name="Character">What only one guest cares about, such as deep treasures or cards that are kept.</param>
+internal readonly record struct Judgment(int Honey, int Reach, int End, int Character = 0)
 {
-    public int Score => Honey + Reach + End;
+    public int Score => Honey + Reach + End + Character;
 
     public static Judgment operator +(Judgment first, Judgment second)
     {
-        return new Judgment(first.Honey + second.Honey, first.Reach + second.Reach, first.End + second.End);
+        return new Judgment(first.Honey + second.Honey, first.Reach + second.Reach, first.End + second.End, first.Character + second.Character);
     }
 
     public static Judgment operator -(Judgment first, Judgment second)
     {
-        return new Judgment(first.Honey - second.Honey, first.Reach - second.Reach, first.End - second.End);
+        return new Judgment(first.Honey - second.Honey, first.Reach - second.Reach, first.End - second.End, first.Character - second.Character);
     }
 
     public static Judgment operator /(Judgment judgment, int count)
     {
-        return new Judgment(judgment.Honey / count, judgment.Reach / count, judgment.End / count);
+        return new Judgment(judgment.Honey / count, judgment.Reach / count, judgment.End / count, judgment.Character / count);
     }
 }

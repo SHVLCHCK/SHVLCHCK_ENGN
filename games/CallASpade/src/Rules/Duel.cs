@@ -129,6 +129,21 @@ internal sealed class Duel
         return duel;
     }
 
+    /// <summary>Begins a duel with cards and treasures in a chosen order, such as for a game that teaches the rules.</summary>
+    /// <param name="setup">The cards and treasures.</param>
+    /// <param name="cardOrder">The number of every card, each once, in the order in which they are drawn.</param>
+    /// <param name="treasureOrder">The number of every treasure, each once, in the order in which they come.</param>
+    /// <param name="beginner">Who has the first turn.</param>
+    /// <exception cref="ArgumentException">Thrown when an order does not have every number once.</exception>
+    public static Duel DealPrepared(DuelSetup setup, ReadOnlySpan<byte> cardOrder, ReadOnlySpan<byte> treasureOrder, Side beginner)
+    {
+        Duel duel = new(setup) { Beginner = beginner };
+        TakeOrder(cardOrder, duel.deck, nameof(cardOrder));
+        TakeOrder(treasureOrder, duel.treasures, nameof(treasureOrder));
+        duel.LayTable();
+        return duel;
+    }
+
     public Hole GetHole(int hole)
     {
         return holes[hole];
@@ -312,6 +327,28 @@ internal sealed class Duel
         {
             numbers[index] = (byte)index;
         }
+    }
+
+    private static void TakeOrder(ReadOnlySpan<byte> order, byte[] numbers, string name)
+    {
+        bool[] isTaken = new bool[numbers.Length];
+
+        if (order.Length != numbers.Length)
+        {
+            throw new ArgumentException($"The order needs {numbers.Length} numbers.", name);
+        }
+
+        foreach (byte number in order)
+        {
+            if (number >= numbers.Length || isTaken[number])
+            {
+                throw new ArgumentException($"The number {number} is not in the game, or is twice in the order.", name);
+            }
+
+            isTaken[number] = true;
+        }
+
+        order.CopyTo(numbers);
     }
 
     private void LayTable()

@@ -10,7 +10,8 @@ namespace Shvlchck.Games.CallASpade.Texts;
 /// <summary>Puts what happens in a duel into words.</summary>
 /// <param name="texts">The texts of the file.</param>
 /// <param name="isComputerPlaying">True when the player plays against the computer, and not both sides.</param>
-internal sealed class DuelTexts(HudTexts texts, bool isComputerPlaying)
+/// <param name="opponentName">The name of the guest whom the computer plays for, or null for the plain name.</param>
+internal sealed class DuelTexts(HudTexts texts, bool isComputerPlaying, string? opponentName = null)
 {
     /// <summary>Replaces names in braces.</summary>
     /// <param name="template">The text with the names.</param>
@@ -31,7 +32,7 @@ internal sealed class DuelTexts(HudTexts texts, bool isComputerPlaying)
     {
         return (side, isComputerPlaying) switch
         {
-            (ComputerPlayer.ItsSide, true) => texts.Computer,
+            (ComputerPlayer.ItsSide, true) => opponentName ?? texts.Computer,
             (_, true) => texts.You,
             (Side.Near, false) => texts.Near,
             _ => texts.Far,
@@ -142,6 +143,12 @@ internal sealed class DuelTexts(HudTexts texts, bool isComputerPlaying)
             .Select(turn => Fill(texts.WasSkipped, ("side", GetName(turn % 2 == 0 ? player.GetOther() : player))));
     }
 
+    /// <summary>Names a kind of card that digs nothing by itself, such as for a list of cards.</summary>
+    public string GetKindName(CardKind kind)
+    {
+        return GetCardName(new Card(kind), digs: 0).Replace(" 0", string.Empty, StringComparison.Ordinal);
+    }
+
     private string GetCardName(Card card, int digs)
     {
         CardNames names = texts.CardNames;
@@ -158,7 +165,7 @@ internal sealed class DuelTexts(HudTexts texts, bool isComputerPlaying)
         };
     }
 
-    private string GetToolName(Tool tool)
+    public string GetToolName(Tool tool)
     {
         return tool switch
         {

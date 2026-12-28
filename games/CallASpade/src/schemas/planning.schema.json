@@ -78,8 +78,8 @@
               "minimum": 1,
               "maximum": 100
             },
-            "reachPercent": {
-              "description": "How much of a treasure counts, in percent, that whoever plays next could reach with one card. 0 does not think about it.",
+            "carePercent": {
+              "description": "How much of each guest's care about a treasure that whoever plays next could reach counts, in percent. 0 does not think about it.",
               "type": "integer",
               "minimum": 0,
               "maximum": 100
@@ -88,7 +88,7 @@
           "required": [
             "search",
             "guesses",
-            "reachPercent"
+            "carePercent"
           ],
           "additionalProperties": false
         },
@@ -146,8 +146,8 @@
               "minimum": 1,
               "maximum": 100
             },
-            "reachPercent": {
-              "description": "How much of a treasure counts, in percent, that whoever plays next could reach with one card. 0 does not think about it.",
+            "carePercent": {
+              "description": "How much of each guest's care about a treasure that whoever plays next could reach counts, in percent. 0 does not think about it.",
               "type": "integer",
               "minimum": 0,
               "maximum": 100
@@ -156,7 +156,7 @@
           "required": [
             "search",
             "guesses",
-            "reachPercent"
+            "carePercent"
           ],
           "additionalProperties": false
         },
@@ -214,8 +214,8 @@
               "minimum": 1,
               "maximum": 100
             },
-            "reachPercent": {
-              "description": "How much of a treasure counts, in percent, that whoever plays next could reach with one card. 0 does not think about it.",
+            "carePercent": {
+              "description": "How much of each guest's care about a treasure that whoever plays next could reach counts, in percent. 0 does not think about it.",
               "type": "integer",
               "minimum": 0,
               "maximum": 100
@@ -224,7 +224,7 @@
           "required": [
             "search",
             "guesses",
-            "reachPercent"
+            "carePercent"
           ],
           "additionalProperties": false
         }

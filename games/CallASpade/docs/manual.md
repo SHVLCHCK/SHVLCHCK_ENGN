@@ -1,6 +1,6 @@
 # Call a Spade
 
-A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. So far the cards are plain, and there is no story and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
+A small card game that is not finished yet. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. So far the cards are plain, and there is no story and no sound. [The plan](../../../docs/dev/Engine-Design.md#the-card-game) says what comes next.
 
 ## Start the game
 
@@ -20,11 +20,39 @@ The game is made for dragging with the mouse. Clicking, the keyboard and a gamep
 | Choose a card, a hole or a number | Point at it | Left and right arrow keys, or A and D | Left stick or direction buttons |
 | Pick up a card, or put it down | Left button | Enter or Space | Bottom button |
 | Put a card back into the hand | Right button, or let go beside the holes | Escape or Backspace | Right face button |
+| See which cards are still out | **Cards left** | C | Left face button |
 | Pause | **Menu** | P, or Escape when no card is picked up | Start button |
 
 A card also goes back when the mouse leaves the window, when the game pauses, and when you switch to another window.
 
-The pause menu can begin again, change the special cards and [the level of the computer](#the-computer), switch to full screen and show the licenses. You begin the first game. After that, you and the computer take turns with beginning.
+The pause menu can begin again, show the cards that are still out, change [the level of the computer](#the-computer), lead to the main menu, switch to full screen and show the licenses. You begin each new opponent. When you play the same game again, the other one begins.
+
+## The evening
+
+You play against five opponents, one after the other. Each brings three special cards into the deck, **and both of you can draw them.** Each also cares about something else:
+
+| Opponent | Brings | How they play |
+|---|---|---|
+| The baker | Honey cake | Takes what can be had now, and does not mind much what is left for you |
+| The beekeeper | Bees | Very careful not to leave a treasure that one card can reach |
+| The smith | Hammer | Likes to dig and to fill holes |
+| Grandmother | Spectacles | Careful, and keeps the spectacles for later |
+| The badger | Claw | Wants the deep treasures |
+
+The level says how well an opponent thinks, not what they care about. On easy, none of them looks at what they leave you.
+
+- **The first game against the baker** teaches the rules, one sentence at a time, when you need it for the first time. Its first cards are chosen for that, and the game says so. Every other game is shuffled.
+- **Before the badger** you choose a neighbor, who lends three more cards. They go into the deck too.
+- **When you lose,** you can try again at once.
+- **When all five are beaten,** there are free games against anybody, with anybody's cards. **Begin the evening again** starts over.
+
+## What is kept
+
+The game saves by itself: who you have beaten, the games you won and lost, and a game that is not over. You can quit at any time, and **Continue** in the main menu goes on where you were. The saved game holds the numbers from which the cards were shuffled and what was played, so it shows nobody's hand by accident. If the game's files were changed in between, the same opponent deals anew.
+
+## Cards that are still out
+
+**Cards left** lists what is still in the deck or in a hand that you cannot see. After a game, **Look at the cards** shows both hands and the cards that were not drawn.
 
 ## A turn
 
@@ -47,7 +75,7 @@ Behind each hole lies its treasure, with its depth and its honey. In front of it
 - If a side can play nothing, its turn is skipped.
 - **The end:** when all cards are played, or no treasure is left. Whoever has more honey wins. If both have the same, whoever began wins.
 
-**The special cards.** One kind is in the deck at a time. **Play with other cards** in the menu chooses it:
+**The special cards.** Those of your opponent are in the deck, and against the badger also those of the neighbor who lends them:
 
 | Card | What it does |
 |---|---|
@@ -59,7 +87,7 @@ Behind each hole lies its treasure, with its depth and its honey. In front of it
 
 ## The computer
 
-It plays on three levels. The pause menu shows the level, and **Change how the computer plays** goes to the next one. It counts from the computer's next turn on.
+It plays on three levels. The pause menu shows the level, and **Change how the computer plays** goes to the next one. In the menus, your opponent goes by their name. It counts from the computer's next turn on.
 
 | Level | How it plays |
 |---|---|
@@ -80,13 +108,16 @@ All numbers, texts and colors are in `games/CallASpade/src/data`. Change a file,
 |---|---|
 | `deck.json` | How many cards there are, the size of a hand, and the numbers of the heap and the special cards |
 | `treasures.json` | The name, depth and honey of each treasure |
-| `guests.json` | The special cards that can be chosen, and how many of each |
+| `guests.json` | The opponents in the order of the evening, their cards and what each cares about |
+| `lesson.json` | The prepared cards of the first game and the sentences that teach the rules |
 | `dragging.json` | How far the mouse can move in a click, and how high and how tilted a card is carried |
 | `table.json` | Where everything lies on the table, and the camera |
 | `look.json` | Colors, light, and where each card is in the picture `art/cards.png` |
 | `hud.json` | Texts, panels and buttons |
 | `planning.json` | How the computer thinks on each level, and how long it shows its cards |
 | `menus.json`, `input.json` | The menus, and the keys and buttons |
+
+In `guests.json`, `reachPercent` says how much an opponent minds leaving a treasure that one card can reach, `digPercent` how much they like digging, `keepPercent` how much they keep special cards, and `deepPercent` how much they like deep treasures. 100 counts a lot. The level can switch the first of these off.
 
 **Keys for making the game.** They do nothing in an exported game:
 

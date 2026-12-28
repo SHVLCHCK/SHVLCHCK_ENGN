@@ -7,7 +7,9 @@ namespace Shvlchck.Games.CallASpade.Files;
 
 /// <summary>Everything that the game reads from its data files, so that a key can read all of it again.</summary>
 /// <param name="Setups">What a duel is played with, for each guest in <paramref name="Guests"/>.</param>
-/// <param name="Guests">Who brings cards.</param>
+/// <param name="Guests">The guests of the evening.</param>
+/// <param name="Lesson">The prepared first game.</param>
+/// <param name="LentSetups">What a duel is played with when a second guest lends cards, by the places of both.</param>
 internal sealed record GameFiles(
     IReadOnlyList<DuelSetup> Setups,
     IReadOnlyList<Guest> Guests,
@@ -16,8 +18,18 @@ internal sealed record GameFiles(
     LookFile Look,
     HudFile Hud,
     MenusFile Menus,
-    PlanningFile Planning)
+    PlanningFile Planning,
+    LessonFile Lesson,
+    IReadOnlyDictionary<(int Guest, int Lender), DuelSetup> LentSetups)
 {
+    /// <summary>Gives what a duel is played with.</summary>
+    /// <param name="cards">The place of the guest whose cards are in the deck.</param>
+    /// <param name="lender">The place of the guest who lends cards too, or null.</param>
+    public DuelSetup GetSetup(int cards, int? lender)
+    {
+        return lender is int other ? LentSetups[(cards, other)] : Setups[cards];
+    }
+
     /// <exception cref="ShvlchckException">Thrown when a file is missing or has a mistake.</exception>
     public static GameFiles Read(GameData data)
     {
@@ -37,14 +49,36 @@ internal sealed record GameFiles(
             throw DataMistake.In(LookFile.FileName, ["'boards' and 'holeWalls' need at least one color each."]);
         }
 
+        Dictionary<(int Guest, int Lender), DuelSetup> lentSetups = [];
+
+        for (int guest = 0; guest < guests.Count; guest++)
+        {
+            for (int lender = 0; lender < guests.Count; lender++)
+            {
+                if (lender != guest)
+                {
+                    lentSetups[(guest, lender)] = DuelReader.Read(deck, treasures, guests[guest], guests[lender]);
+                }
+            }
+        }
+
+        LessonFile lesson = data.Read(LessonFile.FileName, LessonFile.Format);
+        List<DuelSetup> setups = [.. guests.Select(guest => DuelReader.Read(deck, treasures, guest))];
+
+        // A mistake in the prepared game must stop the game at the start, and not when it is dealt.
+        _ = PreparedDeal.Deal(setups[0], lesson);
+
         return new GameFiles(
-            [.. guests.Select(guest => DuelReader.Read(deck, treasures, guest))],
+            setups,
+
             guests,
             data.Read(DraggingFile.FileName, DraggingFile.Format),
             data.Read(TableFile.FileName, TableFile.Format),
             look,
             data.Read(HudFile.FileName, HudFile.Format),
             data.Read(MenusFile.FileName, MenusFile.Format),
-            data.Read(PlanningFile.FileName, PlanningFile.Format));
+            data.Read(PlanningFile.FileName, PlanningFile.Format),
+            lesson,
+            lentSetups);
     }
 }

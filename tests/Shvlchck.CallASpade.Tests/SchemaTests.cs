@@ -16,6 +16,7 @@ public sealed class SchemaTests
             (DraggingFile.Format.CreateSchema(), "games/CallASpade/src/schemas/dragging.schema.json"),
             (GuestsFile.Format.CreateSchema(), "games/CallASpade/src/schemas/guests.schema.json"),
             (HudFile.Format.CreateSchema(), "games/CallASpade/src/schemas/hud.schema.json"),
+            (LessonFile.Format.CreateSchema(), "games/CallASpade/src/schemas/lesson.schema.json"),
             (LookFile.Format.CreateSchema(), "games/CallASpade/src/schemas/look.schema.json"),
             (MenusFile.Format.CreateSchema(), "games/CallASpade/src/schemas/menus.schema.json"),
             (PlanningFile.Format.CreateSchema(), "games/CallASpade/src/schemas/planning.schema.json"),

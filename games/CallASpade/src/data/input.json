@@ -11,6 +11,7 @@
     "read-data-again": ["keyF5"],
     "play-both-sides": ["keyF6"],
     "show-plans": ["keyF7"],
+    "show-cards": ["keyC", "gamepadWest"],
     "pause": ["keyEscape", "keyP", "gamepadStart"],
     "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
     "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],

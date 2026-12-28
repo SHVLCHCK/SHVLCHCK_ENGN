@@ -19,24 +19,65 @@
     "on": "On",
     "off": "Off"
   },
-  "paused": {
-    "heading": "Paused",
+  "title": {
+    "heading": "Call a Spade",
     "headingTop": 60,
-    "note": "The computer plays: {level}",
+    "note": "Beaten this evening: {beaten} of {guests}. Games won: {won}, lost: {lost}",
     "noteTop": 180,
-    "itemsTop": 245,
+    "itemsTop": 260,
     "items": [
-      { "text": "Continue", "action": "continue" },
-      { "text": "Begin again", "action": "playAgain" },
-      { "text": "Play with other cards", "action": "chooseGuest" },
-      { "text": "Change how the computer plays", "action": "changeLevel" },
       { "text": "Full screen", "setting": "fullScreen" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
   },
+  "titleLines": {
+    "continueGame": "Continue against {opponent}",
+    "evening": "The evening: {opponent}",
+    "freeGame": "A free game",
+    "newEvening": "Begin the evening again",
+    "nextGuest": "Next: {opponent}"
+  },
+  "paused": {
+    "heading": "Paused",
+    "headingTop": 40,
+    "note": "{opponent} plays: {level}",
+    "noteTop": 150,
+    "itemsTop": 210,
+    "items": [
+      { "text": "Continue", "action": "continue" },
+      { "text": "Begin again", "action": "playAgain" },
+      { "text": "Cards still out", "action": "lookAtCards" },
+      { "text": "Change how the computer plays", "action": "changeLevel" },
+      { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Main menu", "action": "mainMenu" },
+      { "text": "Licenses", "action": "licenses" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
   "levels": { "easy": "Easy", "normal": "Normal", "hard": "Hard" },
-  "chooseGuest": {
+  "neighbor": {
+    "heading": "Who lends you cards?",
+    "headingTop": 90,
+    "note": "Three of their cards come into the deck, for both of you",
+    "noteTop": 215,
+    "itemsTop": 290,
+    "items": [
+      { "text": "Back", "action": "back" }
+    ]
+  },
+  "chooseOpponent": {
+    "heading": "Against whom?",
+    "headingTop": 60,
+    "noteTop": 0,
+    "itemsTop": 210,
+    "items": [
+      { "text": "Change how the computer plays", "action": "changeLevel" },
+      { "text": "Back", "action": "back" }
+    ],
+    "note": "They play: {level}"
+  },
+  "chooseCards": {
     "heading": "Whose cards?",
     "headingTop": 90,
     "note": "Both of you can draw them",
@@ -49,24 +90,38 @@
   "won": {
     "heading": "You won",
     "headingTop": 90,
-    "note": "Your honey: {near}, the computer: {far}",
+    "note": "Your honey: {near}. {opponent}: {far}",
     "noteTop": 215,
     "itemsTop": 300,
     "items": [
       { "text": "Play again", "action": "playAgain" },
-      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Look at the cards", "action": "lookAtCards" },
+      { "text": "Main menu", "action": "mainMenu" },
+      { "text": "Quit", "action": "quit" }
+    ]
+  },
+  "eveningWon": {
+    "heading": "The evening is yours",
+    "headingTop": 90,
+    "note": "Your honey: {near}. {opponent}: {far}",
+    "noteTop": 215,
+    "itemsTop": 300,
+    "items": [
+      { "text": "Look at the cards", "action": "lookAtCards" },
+      { "text": "Main menu", "action": "mainMenu" },
       { "text": "Quit", "action": "quit" }
     ]
   },
   "lost": {
-    "heading": "The computer won",
+    "heading": "{opponent} won",
     "headingTop": 90,
-    "note": "Your honey: {near}, the computer: {far}",
+    "note": "Your honey: {near}. {opponent}: {far}",
     "noteTop": 215,
     "itemsTop": 300,
     "items": [
-      { "text": "Play again", "action": "playAgain" },
-      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Try again", "action": "playAgain" },
+      { "text": "Look at the cards", "action": "lookAtCards" },
+      { "text": "Main menu", "action": "mainMenu" },
       { "text": "Quit", "action": "quit" }
     ]
   },
@@ -78,7 +133,7 @@
     "itemsTop": 300,
     "items": [
       { "text": "Play again", "action": "playAgain" },
-      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Main menu", "action": "mainMenu" },
       { "text": "Quit", "action": "quit" }
     ]
   },
@@ -90,13 +145,30 @@
     "itemsTop": 300,
     "items": [
       { "text": "Play again", "action": "playAgain" },
-      { "text": "Play with other cards", "action": "chooseGuest" },
+      { "text": "Main menu", "action": "mainMenu" },
       { "text": "Quit", "action": "quit" }
     ]
   },
+  "cards": {
+    "heading": "Cards",
+    "headingTop": 20,
+    "noteTop": 120,
+    "itemsTop": 640,
+    "items": [
+      { "text": "Back", "action": "back" }
+    ]
+  },
+  "cardList": {
+    "unseen": "Still in the deck or in a hand that you cannot see:",
+    "handOf": "Hand of {side}:",
+    "notDrawn": "Not drawn:",
+    "nothing": "nothing",
+    "toolLine": "{tool}: {numbers}",
+    "others": "{count} x {card}"
+  },
   "playerFiles": {
-    "unreadable": "Your settings are damaged, so new ones were started.",
-    "notSaved": "Your settings could not be saved.",
+    "unreadable": "A file of yours is damaged, so it was started anew.",
+    "notSaved": "Your game could not be saved.",
     "top": 670,
     "style": { "lineHeight": 30, "color": "#ffb3a3" }
   }

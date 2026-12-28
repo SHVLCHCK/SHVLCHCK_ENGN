@@ -146,6 +146,7 @@ public sealed class CallASpadeGameTests
     public void AWholeDuelIsPlayedWithTheMouse(int guestCard)
     {
         using TemporaryGameFolder folder = new();
+        folder.ClearLesson();
         folder.Replace("guests.json", "\"honeyCake\"", JsonSerializer.Serialize(JsonNamingPolicy.CamelCase.ConvertName(((CardKind)guestCard).ToString())));
         using HeadlessGame<CallASpadeGame> game = Start(folder.Data);
         RandomNumbers choices = new(guestCard);
@@ -250,18 +251,6 @@ public sealed class CallASpadeGameTests
         // The key does both of these in input.json.
         game.Play("hold back and pause for 1 step\nwait 1 step");
         Assert.Equal(GameScreen.Paused, game.Game.Flow.Screen);
-    }
-
-    [Fact]
-    public void AnotherGuestBeginsANewDuelWithOtherCards()
-    {
-        using HeadlessGame<CallASpadeGame> game = Start();
-        Drag(game, index: 0, hole: 0);
-
-        game.Play("press pause\npress menu-down\npress menu-down\npress menu-select\npress menu-down\npress menu-select");
-
-        Assert.Equal((1, 0), (game.Game.Desk.Guest, game.Game.Desk.Duel.PlayedCount));
-        Assert.Contains(new Card(CardKind.Bees), game.Game.Desk.Duel.Setup.Cards);
     }
 
     [Fact]
@@ -388,9 +377,11 @@ public sealed class CallASpadeGameTests
 
         try
         {
+            folder.ClearLesson();
             folder.Replace("guests.json", "\"honeyCake\", \"count\": 3", "\"claw\", \"count\": 20");
             using HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(
                 start => new CallASpadeGame(start), Seed, canTakeScreenshots: true, data: folder.Data);
+            TestMatches.BeginFreeGame(game);
             game.Play("press play-both-sides");
             List<Image> pictures = [game.TakeScreenshot()];
             Carry(game, index: 0, hole: 1);
@@ -417,6 +408,7 @@ public sealed class CallASpadeGameTests
     {
         HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(
             start => new CallASpadeGame(start), Seed, screenSize: screen, data: data, playerFiles: playerFiles);
+        TestMatches.BeginFreeGame(game);
         game.Play("press play-both-sides");
         return game;
     }
@@ -424,6 +416,7 @@ public sealed class CallASpadeGameTests
     /// <summary>Starts a game in which nearly every card is the same, and chooses a number with which both hands have one at the left.</summary>
     private static HeadlessGame<CallASpadeGame> StartWithOnly(string guestCard, TemporaryGameFolder folder)
     {
+        folder.ClearLesson();
         folder.Replace("guests.json", "\"honeyCake\", \"count\": 3", $"\"{guestCard}\", \"count\": 20");
         folder.Replace("deck.json", "\"copies\": 2", "\"copies\": 1");
         folder.Replace("deck.json", "\"highestNumber\": 6", "\"highestNumber\": 2");
@@ -432,6 +425,7 @@ public sealed class CallASpadeGameTests
         for (int seed = 0; seed < 100; seed++)
         {
             HeadlessGame<CallASpadeGame> game = HeadlessGame.Start(start => new CallASpadeGame(start), seed, data: folder.Data);
+            TestMatches.BeginFreeGame(game);
             game.Play("press play-both-sides");
             Duel duel = game.Game.Desk.Duel;
 

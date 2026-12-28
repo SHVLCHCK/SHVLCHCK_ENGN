@@ -32,14 +32,19 @@
     "text": "{text}",
     "style": { "lineHeight": 24, "color": "#ffd257" }
   },
+  "lesson": {
+    "x": 340, "y": 20, "width": 600, "growsUp": false,
+    "text": "{text}",
+    "style": { "lineHeight": 26, "color": "#ffffff" }
+  },
   "plans": {
     "panel": {
       "x": 20, "y": 116, "width": 420, "growsUp": false,
       "text": "{text}",
       "style": { "lineHeight": 18, "color": "#ffd257" }
     },
-    "chosen": "> {cards}: {score} (honey {honey}, reach {reach}, end {end})",
-    "notChosen": "- {cards}: {score} (honey {honey}, reach {reach}, end {end})",
+    "chosen": "> {cards}: {score} (honey {honey}, reach {reach}, end {end}, own {character})",
+    "notChosen": "- {cards}: {score} (honey {honey}, reach {reach}, end {end}, own {character})",
     "answer": "   answer: {cards} ({count} of {guesses})",
     "and": ", then ",
     "none": "The computer has made no plan yet."
@@ -60,12 +65,14 @@
   },
   "buttons": {
     "menu": { "text": "Menu (Esc)", "x": 1010, "y": 20, "width": 250, "height": 44 },
-    "hide": { "text": "Hide other hand (H)", "x": 1010, "y": 74, "width": 250, "height": 44 },
+    "cards": { "text": "Cards left (C)", "x": 1010, "y": 74, "width": 250, "height": 44 },
+    "hide": { "text": "Hide other hand (H)", "x": 1010, "y": 128, "width": 250, "height": 44 },
     "style": { "lineHeight": 24, "color": "#ffffff" },
     "color": "#4a382be0",
     "pointedColor": "#7a5b42f0"
   },
   "texts": {
+    "goesOn": "The game goes on where you left it.",
     "near": "Front",
     "far": "Back",
     "you": "You",

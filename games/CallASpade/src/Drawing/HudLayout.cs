@@ -11,6 +11,7 @@ namespace Shvlchck.Games.CallASpade.Drawing;
 internal enum HudAction
 {
     HideHand,
+    Cards,
     Menu,
 }
 
@@ -21,11 +22,16 @@ internal sealed class HudLayout(HudFile hud)
     private readonly (HudAction Action, HudButton Button)[] buttons =
     [
         (HudAction.HideHand, hud.Buttons.Hide),
+        (HudAction.Cards, hud.Buttons.Cards),
         (HudAction.Menu, hud.Buttons.Menu),
     ];
 
     /// <summary>The hand of the computer is always hidden, so it needs no button for that.</summary>
-    private readonly (HudAction Action, HudButton Button)[] buttonsAgainstComputer = [(HudAction.Menu, hud.Buttons.Menu)];
+    private readonly (HudAction Action, HudButton Button)[] buttonsAgainstComputer =
+    [
+        (HudAction.Cards, hud.Buttons.Cards),
+        (HudAction.Menu, hud.Buttons.Menu),
+    ];
 
     /// <summary>Lists the buttons that are on the screen.</summary>
     public IReadOnlyList<(HudAction Action, HudButton Button)> GetButtons(bool isComputerPlaying)

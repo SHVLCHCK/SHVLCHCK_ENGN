@@ -25,6 +25,11 @@ internal sealed class HudPainter(HudFile hud, SpriteSheet white, Font font)
             hud.Piles.Text, ("cards", duel.DeckCount), ("treasures", duel.HiddenTreasureCount)));
         DrawPanel(frame, hud.News, hud.PanelColor, DuelTexts.Fill(hud.News.Text, ("text", desk.DescribeNow())));
 
+        if (desk.Lessons?.Sentence is string sentence)
+        {
+            DrawPanel(frame, hud.Lesson, hud.TurnColor, DuelTexts.Fill(hud.Lesson.Text, ("text", sentence)));
+        }
+
         if (desk.ArePlansShown)
         {
             PlanText plans = new(desk.PlansLook, desk.Texts, duel.Setup);

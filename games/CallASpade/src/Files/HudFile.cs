@@ -49,6 +49,9 @@ internal sealed record HudFile
     [DataValue("The panel for whoever changes the data files. {text} is what it has to say.")]
     public required HudPanel Notice { get; init; }
 
+    [DataValue("The sentence that teaches a rule in the first game. {text} is replaced by it.")]
+    public required HudPanel Lesson { get; init; }
+
     [DataValue("What stands at a hole while a card is above it.")]
     public required PreviewLook Preview { get; init; }
 
@@ -92,7 +95,7 @@ internal sealed record PlansLook
 
     [DataValue(
         "The plan that the computer plays. {cards} are its cards, {score} is how good it is, and {honey}, {reach} and {end} are how much of it "
-            + "comes from honey, from treasures that one card could reach, and from the end of the game.")]
+            + "comes from honey, from treasures that one card could reach, and from the end of the game, and {character} from what only this guest cares about.")]
     public required string Chosen { get; init; }
 
     [DataValue("A plan that it does not play, with the same names in braces.")]
@@ -160,6 +163,9 @@ internal sealed record HudButtons
 {
     [DataValue("Hides the hand that waits, or shows it again.")]
     public required HudButton Hide { get; init; }
+
+    [DataValue("Shows the cards that are still out.")]
+    public required HudButton Cards { get; init; }
 
     [DataValue("Pauses the game.")]
     public required HudButton Menu { get; init; }
@@ -300,6 +306,9 @@ internal sealed record HudTexts
 
     [DataValue("The hole does not accept a card, because no treasure is left for it.")]
     public required string NoTreasure { get; init; }
+
+    [DataValue("A game that was interrupted goes on.")]
+    public required string GoesOn { get; init; }
 
     [DataValue("Nothing has happened yet.")]
     public required string Begin { get; init; }

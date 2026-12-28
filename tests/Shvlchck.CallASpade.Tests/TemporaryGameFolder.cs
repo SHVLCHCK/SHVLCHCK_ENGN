@@ -35,6 +35,20 @@ internal sealed class TemporaryGameFolder : IDisposable
         File.WriteAllText(path, text.Replace(oldText, newText, StringComparison.Ordinal));
     }
 
+    /// <summary>Lets the first game be shuffled like the others, for a test whose deck does not have the prepared cards.</summary>
+    public void ClearLesson()
+    {
+        string path = System.IO.Path.Combine(Path, "lesson.json");
+        System.Text.Json.Nodes.JsonNode lesson = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
+
+        foreach (string list in (string[])["yourHand", "theirHand", "nextCards"])
+        {
+            lesson[list] = new System.Text.Json.Nodes.JsonArray();
+        }
+
+        File.WriteAllText(path, lesson.ToJsonString());
+    }
+
     public void Dispose()
     {
         Data.Dispose();

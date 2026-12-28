@@ -83,6 +83,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 63 | [Turned Earth](../games/TurnedEarth/docs/manual.md) as a download, and [parts for games with turns](man/README.md#games-with-turns) that any game can use: ways and sight on a grid, a view over a map, a computer opponent, and a tool that measures games |
 | 64 | The rules of the card game and [cards that can be dragged](../games/CallASpade/docs/manual.md) over a 3D table, on which one person plays both sides |
 | 65 | [A computer opponent that guesses what is hidden](man/AI-Guide.md#guess-what-is-hidden) for any game with turns, and [three levels](../games/CallASpade/docs/manual.md#the-computer) of it in the card game |
+| 66 | [An evening of five games](../games/CallASpade/docs/manual.md#the-evening) in the card game, with opponents who play in their own ways, and progress that saves itself |
 
 All of it was made and tried on Windows.
 

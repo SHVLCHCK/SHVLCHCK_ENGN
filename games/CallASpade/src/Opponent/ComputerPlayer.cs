@@ -30,11 +30,12 @@ internal sealed class ComputerPlayer
     /// The number from which its guesses follow. It must not be the one from which the cards were shuffled, so that no guess can have
     /// anything to do with the real cards.
     /// </param>
-    public ComputerPlayer(DuelSetup setup, PlanningFile planning, int seed)
+    /// <param name="guest">What is important to it, or null for nobody in particular.</param>
+    public ComputerPlayer(DuelSetup setup, PlanningFile planning, int seed, GuestWeights? guest = null)
     {
         this.planning = planning;
         Seed = seed;
-        planners = Enum.GetValues<ComputerLevel>().ToDictionary(level => level, level => planning.CreatePlanner(setup, level));
+        planners = Enum.GetValues<ComputerLevel>().ToDictionary(level => level, level => planning.CreatePlanner(setup, level, guest));
     }
 
     public int Seed { get; }

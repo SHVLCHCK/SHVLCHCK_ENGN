@@ -11,11 +11,14 @@ namespace Shvlchck.Games.CallASpade;
 /// <summary>Describes a duel for someone who cannot see the picture. It also tells what is hidden from one of the sides.</summary>
 internal static class DuelReport
 {
-    public static void Add(GameState state, DuelDesk desk, Guest guest)
+    public static void Add(GameState state, DuelDesk desk, Guest cardGuest)
     {
         Duel duel = desk.Duel;
         state.Add("seed", duel.Seed);
-        state.Add("guestCard", guest.Card);
+        state.Add("guestCard", cardGuest.Card);
+        state.Add("opponent", desk.Opponent.Name);
+        state.Add("isEvening", desk.Match.IsEvening);
+        state.Add("lesson", desk.Lessons?.Sentence);
         state.Add("turn", duel.Turn);
         state.Add("turnNumber", duel.TurnNumber);
         state.Add("mustPlayOnceMore", duel.MustPlayOnceMore);
@@ -52,6 +55,7 @@ internal static class DuelReport
             item.Add("honey", plan.Reasons.Honey);
             item.Add("reach", plan.Reasons.Reach);
             item.Add("end", plan.Reasons.End);
+            item.Add("character", plan.Reasons.Character);
             item.Add("usualAnswer", answer?.Commands);
             item.Add("guessesWithIt", answer?.Count ?? 0);
             item.Add("guesses", plan.Answers.Count);

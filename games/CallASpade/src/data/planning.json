@@ -6,17 +6,17 @@
     "easy": {
       "search": { "plansKept": 60, "plansAnswered": 0, "answersKept": 1, "mostSituations": 6000, "almostEqual": 0 },
       "guesses": 1,
-      "reachPercent": 0
+      "carePercent": 0
     },
     "normal": {
       "search": { "plansKept": 60, "plansAnswered": 0, "answersKept": 1, "mostSituations": 6000, "almostEqual": 0 },
       "guesses": 1,
-      "reachPercent": 45
+      "carePercent": 100
     },
     "hard": {
       "search": { "plansKept": 60, "plansAnswered": 40, "answersKept": 4, "mostSituations": 60000, "almostEqual": 5 },
       "guesses": 10,
-      "reachPercent": 45
+      "carePercent": 100
     }
   },
   "honey": 100,

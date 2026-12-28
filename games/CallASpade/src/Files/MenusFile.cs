@@ -11,23 +11,38 @@ namespace Shvlchck.Games.CallASpade.Files;
 [JsonConverter(typeof(DataEnumConverter<MenuAction>))]
 internal enum MenuAction
 {
-    /// <summary>Goes on with the game.</summary>
+    /// <summary>Goes on with the game, from the pause menu.</summary>
     Continue,
 
-    /// <summary>Begins a new game with the same cards.</summary>
+    /// <summary>Goes on with a game that was interrupted. The game makes this line itself.</summary>
+    ContinueSaved,
+
+    /// <summary>Plays against the next guest of the evening. The game makes this line itself.</summary>
+    Evening,
+
+    /// <summary>Lets the evening begin again. The game makes this line itself.</summary>
+    NewEvening,
+
+    /// <summary>Begins a free game. The game makes this line itself.</summary>
+    FreeGame,
+
+    /// <summary>Chooses the guest in this line. The game makes these lines itself.</summary>
+    Guest,
+
+    /// <summary>Begins the same game anew.</summary>
     PlayAgain,
 
-    /// <summary>Opens the menu with the guests.</summary>
-    ChooseGuest,
-
-    /// <summary>Begins a new game with the cards of the guest in this line. The game makes these lines itself.</summary>
-    Guest,
+    /// <summary>Shows cards: those that are still out, or after a game all that stayed hidden.</summary>
+    LookAtCards,
 
     /// <summary>Goes on to the next level of the computer.</summary>
     ChangeLevel,
 
     /// <summary>Goes back to the menu before.</summary>
     Back,
+
+    /// <summary>Goes to the first menu.</summary>
+    MainMenu,
     Licenses,
     Quit,
 }
@@ -43,19 +58,38 @@ internal sealed record MenusFile
     [DataValue("The sizes and colors that all menus share.")]
     public required MenuStyle Style { get; init; }
 
-    [DataValue("The pause menu. {level} in its note is replaced by how well the computer plays now.")]
+    [DataValue(
+        "The first menu. {beaten}, {guests}, {won} and {lost} in its note are replaced by how far the evening has come and by the games "
+            + "that were won and lost. The lines of the game come before the lines in this file.")]
+    public required MenuScreen<MenuAction> Title { get; init; }
+
+    [DataValue("The texts of the lines that the game makes for the first menu.")]
+    public required TitleLines TitleLines { get; init; }
+
+    [DataValue("The pause menu. {opponent} and {level} in its note are replaced by the guest and how well the computer plays now.")]
     public required MenuScreen<MenuAction> Paused { get; init; }
 
     [DataValue("The names of the levels of the computer, for {level}.")]
     public required LevelNames Levels { get; init; }
 
-    [DataValue("The menu that chooses whose cards are in the deck. The lines with the guests come before the lines in this file.")]
-    public required MenuScreen<MenuAction> ChooseGuest { get; init; }
+    [DataValue("Chooses who lends cards, before a game that needs that. The lines with the guests come first.")]
+    public required MenuScreen<MenuAction> Neighbor { get; init; }
 
-    [DataValue("The screen after the player won against the computer. {near} in its note is replaced by the honey of the player, and {far} by the honey of the computer.")]
+    [DataValue("Chooses against whom a free game is played. The lines with the guests come first.")]
+    public required MenuScreen<MenuAction> ChooseOpponent { get; init; }
+
+    [DataValue("Chooses whose cards are in the deck of a free game. The lines with the guests come first.")]
+    public required MenuScreen<MenuAction> ChooseCards { get; init; }
+
+    [DataValue(
+        "The screen after the player won. {near} and {far} in its note are replaced by the honey of both, and {opponent} by the name of "
+            + "the guest.")]
     public required MenuScreen<MenuAction> Won { get; init; }
 
-    [DataValue("The screen after the computer won, with the same names in braces.")]
+    [DataValue("The screen after the last game of the evening was won, with the same names in braces.")]
+    public required MenuScreen<MenuAction> EveningWon { get; init; }
+
+    [DataValue("The screen after the guest won, with the same names in braces. Its heading can have {opponent} too.")]
     public required MenuScreen<MenuAction> Lost { get; init; }
 
     [DataValue("The screen after a game that the player in front won, when one person plays both sides. {near} and {far} in its note are replaced by the honey of both.")]
@@ -64,10 +98,56 @@ internal sealed record MenusFile
     [DataValue("The screen after a game that the player at the back won, when one person plays both sides. {near} and {far} in its note are replaced by the honey of both.")]
     public required MenuScreen<MenuAction> FarWon { get; init; }
 
-    [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]
+    [DataValue("The page with cards. The game writes the list where its note would be.")]
+    public required MenuScreen<MenuAction> Cards { get; init; }
+
+    [DataValue("The words of the lists of cards.")]
+    public required CardListPage CardList { get; init; }
+
+    [DataValue("What the menus say when the player's files are damaged or cannot be saved.")]
     public required PlayerFileTexts PlayerFiles { get; init; }
 }
 
+/// <summary>The lines of the first menu that change.</summary>
+internal sealed record TitleLines
+{
+    [DataValue("Goes on with a game that was interrupted. {opponent} is replaced by the name of the guest.")]
+    public required string ContinueGame { get; init; }
+
+    [DataValue("Plays the next game of the evening. {opponent} is replaced by the name of the guest.")]
+    public required string Evening { get; init; }
+
+    [DataValue("Begins a free game, once the evening is over.")]
+    public required string FreeGame { get; init; }
+
+    [DataValue("Lets the evening begin again, once it is over.")]
+    public required string NewEvening { get; init; }
+
+    [DataValue("Goes on to the next guest, after a game of the evening was won. {opponent} is replaced by the name of the guest.")]
+    public required string NextGuest { get; init; }
+}
+
+/// <summary>The words of the lists of cards.</summary>
+internal sealed record CardListPage
+{
+    [DataValue("Stands over the cards that are still out.")]
+    public required string Unseen { get; init; }
+
+    [DataValue("Stands over one hand. {side} is replaced by whose it is.")]
+    public required string HandOf { get; init; }
+
+    [DataValue("Stands over the cards that nobody has drawn.")]
+    public required string NotDrawn { get; init; }
+
+    [DataValue("Stands for a list without any card.")]
+    public required string Nothing { get; init; }
+
+    [DataValue("The digging cards of one tool. {tool} is its name, and {numbers} how deep each of the cards digs.")]
+    public required string ToolLine { get; init; }
+
+    [DataValue("Other cards of one kind. {count} is how many, and {card} their name.")]
+    public required string Others { get; init; }
+}
 /// <summary>The names of the levels for the player.</summary>
 internal sealed record LevelNames
 {
