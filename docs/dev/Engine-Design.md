@@ -6377,6 +6377,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [94. Let the ground remember](#step-94-let-the-ground-remember) | Done, csb looks at it later | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
 | [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Next | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
 | [96 to 100. Sound, the timeline, and a detailed manual](#sfxedtr-rounds-5-and-6-outline) | Outline | Rounds 5 and 6 of SFXEDTR | | | |
+| [101. Settings and portable games](#step-101-settings-and-portable-games-outline) | Outline | One settings page for new games, portable mode, and a manual in the download | | | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -8282,6 +8283,8 @@ Done when the exported game runs on Windows from an empty folder and all tests p
 | Work | When |
 |---|---|
 | Move to SDL 3.6 | On its own, after its first bug-fix release. The platformer does not wait for it. [SDL3](#sdl3) has the reasons, among them a search for gamepads that no window has to wait for |
+| Graphics quality: low, medium and high | Soon after [step 101](#step-101-settings-and-portable-games-outline). Water, grass and weather were never tried on a weak graphics card |
+| More for the settings page: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, languages | Later, without a date |
 | Rebuild the Soundtrack Editor with SHVLCHCK | When csb says so. It then lives in `editors/`. Step 78 gave the engine most of what such a program uses, and [says what is still missing](#what-step-78-settled) |
 
 ### SFXEDTR, round 1: The editor opens
@@ -8919,6 +8922,40 @@ Both will be built before the next game. Each gets its full texts when the round
 **For the full texts of these steps:** step 97 lets a sound follow its place while it plays, and shows it in a backdrop where a thing that makes a noise can be dragged around. Breakout, Marble Run and Roadworks already work out left and right themselves and stay as they are. For ideas, look at `Sound\Duack\src\Duack\SpatialMath.cs` in `SHVLCHCK_DEV`.
 
 **Where the rest of the old plan went:** 78 is now 79. 79 is now 80. The lamps of 82 are now 81. 86 is now 82 and 84. The lightning of 87 is now in 85. 88 is now 84 and 86. The command of 91 is now in 79.
+
+### Step 101: Settings and portable games, outline
+
+csb agreed to this on 2026-12-29. It comes right after step 100 and before the release. It gets its full text when step 100 is done, with its model and effort.
+
+**What a download brings along**
+
+- The game as a single file, as today.
+- `docs/manual.html`, which the export makes from the game's `manual.md`.
+- A short `README.txt` that says where saves and settings are, and how portable mode works.
+
+**Portable mode**
+
+- When a folder `data/` is beside the program as it starts, saves go to `data/save` and settings to `data/config`. The game makes both folders.
+- Without `data/`, everything stays in the player's own folder, as now.
+- When the game cannot write into `data/`, it says so and uses the player's own folder.
+- When there are saves in the player's own folder already, the game offers to copy them.
+- **A button "Make portable" in the settings** makes `data/`, copies saves and settings into it, and uses it from then on. It then becomes "Stop being portable", which copies them back.
+- **On a Mac,** `data/` is beside the `.app`. A Mac may run a freshly downloaded app from a hidden place where nothing can be written, until somebody moves it with Finder. The button is gray until then, and says to move the game to another folder first. csb tests this on their Mac.
+
+**One settings page from the engine**
+
+| Part | What is in it |
+|---|---|
+| Sound | A main volume, volumes for effects, music and voices, silence while the window is in the background, and how voices speak |
+| Picture | Full screen, calm effects, text size and text speed |
+| Controls | Choosing keys and buttons, and vibration |
+| Game | The game's own lines, such as difficulty, then "Open save folder", "Make portable", and back to the original settings |
+
+A game leaves out what it does not need, such as voices. Volumes, full screen, vibration and [the page for keys](#what-step-87b-settled) are in the engine today. Calm effects and how voices speak are only in single programs.
+
+**Who gets it:** only new games, so also Starter, because the `new` command copies it. The finished games stay as they are.
+
+**Not in this step:** graphics quality, which comes soon after it, and the other settings [without a step](#not-in-a-step-yet).
 
 ***
 

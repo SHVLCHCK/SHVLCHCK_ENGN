@@ -138,6 +138,14 @@ It is built in six rounds. After each one the work stops, so that the effects ca
 | 5 | 96 and 97 | Sounds of weather, water, fire and steps, all made by ourselves, rooms for them, and sounds that come from a place |
 | 6 | 98 to 100 | A timeline, scenes with several effects, the finished editor, and a very detailed manual with pictures and animations of every page |
 
+**Step 101 comes right after them, before the release.** It gives new games three things:
+
+- **One settings page from the engine,** with the parts Sound, Picture, Controls and Game. A game leaves out what it does not need, and adds its own lines under Game.
+- **Portable mode.** When a folder `data/` is beside the game, saves and settings go in there, and the whole game can be moved with them. A button in the settings turns it on and off.
+- **A manual and a short `README.txt`** beside the game in its download.
+
+Only new games get the page and portable mode, and Starter, because new games are copied from it. The finished games stay as they are. **Graphics quality** in low, medium and high comes soon after it. Without a date yet: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, and languages.
+
 [The engine design](dev/Engine-Design.md#sfxedtr) has the plan, and [lists other work](dev/Engine-Design.md#not-in-a-step-yet) that has no step yet.
 
 An effect is something the engine can do, such as rain. A recipe is a file with values for it, such as a drizzle or hard rain. Four rules say how SFXEDTR grows together with the games:
