@@ -1,5 +1,5 @@
 ---
-description: Rules for an outside assistant such as ChatGPT that adds to and reorganizes the documentation while others work on the code, and keeps the API reference current.
+description: Rules for an outside assistant such as ChatGPT that brings the documentation and the API reference up to date in its own copy of the repository.
 ---
 
 <!--
@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 **This file is only for documentation-only work done next to the engine's steps, which ChatGPT does now.** Assistants that work on the engine, Claude included, do not follow it. They follow `AGENTS.md` and keep updating their documents with their changes, including the ones this file says to leave alone.
 
-You add to and reorganize the documentation of this repository. Others work on the code at the same time, in the same folder. **Nothing is removed**: tests and links depend on what the documents say now. [The API reference](#the-api-reference) and [the status documents](#the-status-documents) are the exceptions.
+You bring the documentation of this repository up to date: you correct it, add to it and reorganize it. You [work in a silo](../../AGENTS.md#chatgpt-works-in-a-silo), while others work on the code in the real repository.
 
 Write as the [technical documentation agent](Dotnet-CSharp-TechnicalDocumentationAndManuals.agent.md) says, and for the root `README.md` follow [Repository-Readme.agent.md](Repository-Readme.agent.md). Match the page you are on: plain words, short paragraphs and the same navigation lines at the top and bottom. Check every claim against the code or a command. [SHVLCHCK-AIFirst.agent.md](SHVLCHCK-AIFirst.agent.md) says what readers need.
 
@@ -27,36 +27,42 @@ The rest of `AGENTS.md` still counts, above all **Off-limits paths**: never read
 
 These rules replace the ones in `AGENTS.md`:
 
-- **Do not stage, commit or push.** Leave every change unstaged. The user reviews it.
+- **Work in your own copy**, such as a local clone, and never change, stage, commit or push anything in the real repository. A clone has only what is committed. If you are asked to work on changes that are not, copy those files into it.
 - **Do not add to `docs/dev/makingof/`.** The assistants that work on the code keep that record.
 - **Do not add entries to `docs/dev/Inspiration.md`.** If your writing takes an idea from another project, say so in your report.
 - **Do not write tests.** You change no code.
 
 ## Files
 
-Start with `docs/man/`, and with the `README.md` and `docs/manual.md` of the finished games. Other pages in `docs/` are fine after that.
+The documentation round covers:
+
+- `docs/man/`, and the `README.md` and `docs/manual.md` of the finished games. Start with these.
+- every page directly in `docs/`
+- everything in `.github/status/`, as [the status documents](#the-status-documents) says
+
+Other pages in `docs/` are fine after that.
 
 Leave these alone:
 
-- `docs/dev/Engine-Design.md`, `docs/dev/Inspiration.md`, `docs/dev/makingof/`, `docs/CHANGELOG.md` and `docs/rn/`
+- `docs/dev/Engine-Design.md`, `docs/dev/Inspiration.md`, `docs/dev/makingof/` and `docs/rn/`
+- the released entries of `docs/CHANGELOG.md`, unless one is wrong. The entry for a new version is written when the version goes up.
 - the version badge in the root `README.md`
 - everything in the folder of the game that is being built at the moment. Finished games are fine, Turned Earth included.
 - everything that is not a documentation page, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/` (apart from [the status documents](#the-status-documents)), and the templates in `tools/`
-- any file that already has changes that are not yours. Run `git status` before you start. `games/README.md` is often one of these.
 
 ## Keep what is there
 
-- Keep every sentence, table row, link, image and code block on the page that has it. To show it somewhere else too, link to it, or copy it and keep the original.
+- Keep every sentence, table row, link, image and code block that is still true on the page that has it. To show it somewhere else too, link to it, or copy it and keep the original.
 - You may move sections and paragraphs within a page, add new ones, and add new pages. Link a new page from an existing one.
 - Do not rename or move files, folders or headings. A link to a heading (`#some-heading`) breaks without any test noticing. Do not add a second heading with the same words above an existing one, because it takes over the link.
 - When you add a section to a page with a **CONTENTS** table, add it to the table.
-- If something is wrong or out of date, do not delete or rewrite it. Report it.
+- If something is wrong or out of date, correct or remove it in your copy, and give the reason. Check it against the code first.
 
 ## The API reference
 
 `docs/api/` is the reference for people and models who make games with the engine: what a type does, what its members expect and what goes wrong. The manual and the AI guide teach how to build things, so link to them instead of repeating them.
 
-**Here these rules replace others in this file.** Work in your own copy of the repository. In `docs/api/` you may rewrite, move and remove whatever the code has made wrong, and add pages without linking them from outside the folder. Change nothing outside it in this round.
+**Here these rules replace others in this file.** In `docs/api/` you may rewrite, move and remove whatever the code has made wrong, and add pages without linking them from outside the folder. Change nothing outside it in this round.
 
 ### What is in it
 
@@ -90,15 +96,13 @@ Do this after the documentation round, before the version goes up.
 5. Write the commit that you worked from into `docs/api/README.md`.
 6. Hand over a zip with the `docs/api/` folder and, beside it, `FINDINGS.md`, which never goes into the repository.
 
-`FINDINGS.md` names that commit and lists the pages that you removed, the public types that you left out and why, the places where a comment and the code disagree, everything marked "Unclear:", the examples that you did not compile and whatever confused you.
+`FINDINGS.md` names that commit, gives the reason for each change and lists the pages that you removed, the public types that you left out and why, the places where a comment and the code disagree, everything marked "Unclear:", the examples that you did not compile and whatever confused you.
 
 ## The status documents
 
-`.github/status/` holds documents about where the project stands and how it fits together. Before each release, after the documentation round and the API reference and before the version goes up, bring every document in that folder up to date with the code and the plan.
+`.github/status/` holds documents about where the project stands and how it fits together. The documentation round brings every document in that folder up to date with the code and the plan.
 
-**Here these rules replace others in this file.** In `.github/status/` you may rewrite, move and remove whatever is out of date. Change nothing outside it in this step, and never read `.github/development/`.
-
-Say which documents you changed, which were already current and what you could not check. The assistant that works on the engine checks them, like the rest of the documentation.
+In your copy you may rewrite, move and remove whatever is out of date there. Never read `.github/development/`.
 
 ## What the tests expect
 
@@ -155,7 +159,7 @@ The `new` command copies this folder into every new game and replaces `Starter` 
 
 ## Check your work
 
-These tests read the documents. Run them from the repository folder. Ask the user first, because a build can disturb other work in the same folder, such as a measurement.
+These tests read the documents. Run them from the folder of your copy. Ask the user first, because a build takes the computer's time and can disturb other work, such as a measurement.
 
 ```sh
 dotnet test --project tests/Shvlchck.Samples.Tests --filter-class Shvlchck.Samples.Tests.GamesListTests Shvlchck.Samples.Tests.Guide.GuideTests
@@ -171,8 +175,10 @@ After a change in `games/prototypes/Starter/docs/`, run this too:
 dotnet test --project tests/Shvlchck.Cli.Tests --filter-class Shvlchck.Cli.Tests.NewCommandTests Shvlchck.Cli.Tests.NewOutsideGameTests
 ```
 
-Then read `git diff`. Every line it takes away must appear again in the same file.
+Then read `git diff`. Every line it takes away must appear again in the same file, or have its reason in your report.
 
 ## Report
 
-Say which files you changed or added, what you moved, which tests you ran with their results, and what looked wrong but you left as it was.
+Hand over one zip with every file that you changed or added, at its path in the repository, and `CHANGES.md` beside them, which never goes into the repository. It names the commit that you worked from, gives the reason for each change, and lists what you removed or moved, the tests that you ran with their results, and what you could not check.
+
+Claude reviews the changes against the engine and makes them in the repository.

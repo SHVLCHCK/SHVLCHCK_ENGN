@@ -15,7 +15,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-**Every model that does a refactoring round follows these rules, Claude and ChatGPT alike.** A round is work on the engine, so `AGENTS.md` counts in full. The rules for [outside code reviews](SHVLCHCK-CodeReview.agent.md) and [documentation work](SHVLCHCK-Documentation.agent.md) do not apply to it.
+**Every model that does a refactoring round follows these rules, Claude and ChatGPT alike.** A round is work on the engine, so `AGENTS.md` counts in full. The rules for [outside code reviews](SHVLCHCK-CodeReview.agent.md) and [documentation work](SHVLCHCK-Documentation.agent.md) do not apply to it. When ChatGPT does a round, it [works in a silo](../../AGENTS.md#chatgpt-works-in-a-silo), and Claude makes the changes in the repository.
 
 A round cleans up one [chunk](#the-chunks). It looks for:
 
@@ -32,9 +32,8 @@ One chunk per round, between games, in this order:
 
 1. The [code review](SHVLCHCK-CodeReview.agent.md) of the last game, and its fixes.
 2. The refactoring round.
-3. The [documentation round](SHVLCHCK-Documentation.agent.md), so that the documents describe the cleaned-up code, and then the [API reference](SHVLCHCK-Documentation.agent.md#the-api-reference).
-4. [The status documents](SHVLCHCK-Documentation.agent.md#the-status-documents) in `.github/status/` are brought up to date.
-5. The user pushes.
+3. The [documentation round](SHVLCHCK-Documentation.agent.md), [status documents](SHVLCHCK-Documentation.agent.md#the-status-documents) included, so that the documents describe the cleaned-up code, and then the [API reference](SHVLCHCK-Documentation.agent.md#the-api-reference).
+4. The user pushes.
 
 Every chunk gets one turn per cycle, and after the sixth the cycle starts again. The order within a cycle may change to suit the next game: take the chunk that it builds on most among those that have not had their turn.
 

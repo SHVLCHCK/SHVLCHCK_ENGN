@@ -54,6 +54,13 @@ The user reviews, commits and pushes all work.
 - Do not unstage or alter what is already staged.
 - When you write a commit message, including for a commit or push the user asks for, follow [GitHub-CommitMessage.md](.github/agents/GitHub-CommitMessage.md): a short title that says what changed, then bullet points on what and why.
 
+## ChatGPT works in a silo
+
+ChatGPT always works on its own copy of the repository, never in the real one. This holds for everything it does: code reviews, refactoring rounds, documentation, the API reference and the status documents.
+
+- It hands over a `.zip` with all of its changes and the reason for each.
+- Claude reviews and double-checks them against the engine, and makes the changes in the repository itself.
+
 ## Code rules
 
 These apply to all code in this repository, including the engine, its tools, games, samples and tests.

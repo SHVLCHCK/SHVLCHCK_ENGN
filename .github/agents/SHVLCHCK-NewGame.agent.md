@@ -34,12 +34,11 @@ When a system moves into the engine or a library is added, bring [Engine-Systems
 
 Go through these in order.
 
-1. **Finish the last game**, in this order. Nothing new starts in between.
-   - ChatGPT does the [code review](SHVLCHCK-CodeReview.agent.md) in a fresh copy of the repository, which includes [comments that no longer match](SHVLCHCK-CodeReview.agent.md#comments-that-no-longer-match). The assistant that works on the engine fixes what holds up.
-   - The assistant does a [refactoring round](SHVLCHCK-Refactoring.agent.md) of one chunk.
-   - ChatGPT does the [documentation round](SHVLCHCK-Documentation.agent.md) in a fresh copy of the repository, and then the [API reference](SHVLCHCK-Documentation.agent.md#the-api-reference). The assistant checks both, and fixes the comments on the list of findings.
-   - ChatGPT brings [the status documents](SHVLCHCK-Documentation.agent.md#the-status-documents) in `.github/status/` up to date, and the assistant checks them.
-   - The assistant makes one commit that raises the version to the next x.x.X.0, with the changelog and the release notes, once all tests pass.
+1. **Finish the last game**, in this order. Nothing new starts in between. ChatGPT [works in a silo](../../AGENTS.md#chatgpt-works-in-a-silo) throughout.
+   - ChatGPT does the [code review](SHVLCHCK-CodeReview.agent.md), which includes [comments that no longer match](SHVLCHCK-CodeReview.agent.md#comments-that-no-longer-match). Claude fixes what holds up.
+   - Claude does a [refactoring round](SHVLCHCK-Refactoring.agent.md) of one chunk.
+   - ChatGPT does the [documentation round](SHVLCHCK-Documentation.agent.md), which covers every page directly in `docs/` and [the status documents](SHVLCHCK-Documentation.agent.md#the-status-documents) too, and then the [API reference](SHVLCHCK-Documentation.agent.md#the-api-reference). Claude checks the changes, makes them in the repository and fixes the comments on the list of findings.
+   - Claude makes one commit that raises the version to the next x.x.X.0, with the changelog and the release notes, once all tests pass.
    - The user pushes and brings `development` into `main`. So every version on `main` ends in .0.
 2. **Say what the game is for.** Name the features that the engine gains. The game stays only as big as it has to be to prove them. Rule 8 of "Rules for every step" in [Engine-Design.md](../../docs/dev/Engine-Design.md#rules-for-every-step) says how much to test it.
 3. **Check what is already there.** Say which parts of the engine the game can use again, and whether something that stayed in an older game is now needed twice and should move into the engine. The Prototypes agent says when a feature may move.
