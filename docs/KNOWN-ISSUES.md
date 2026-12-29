@@ -248,7 +248,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Special effects
 
-- Weather and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- A scene of SFXEDTR cannot be used by a game: the sky, the water and the ground that it needs are set up by the editor. A game starts its effects itself.
+- The scenes and the tour cannot be changed in the editor, only in their files.
+- Some recipes are close to each other, such as the warning circle and the magic warning, blue night and the mill at night, or the heavy hit and the ground slam. They stay until the author has gone through the library.
 - Things with a material mirror a picture that was taken once. They do not mirror each other or themselves as they move, and not at the exact place unless the game says how large the room is.
 - Glass shows neither its back nor what is inside it, throws no shadow and no spot of light, and is not seen in water or in other mirrors. What is behind it but outside the picture cannot be seen through it.
 - Frosted glass has fine grain from close by. Soil on a small ball looks a little like coffee beans, and stones, gravel and grass are only a surface: the outline of a thing stays smooth.

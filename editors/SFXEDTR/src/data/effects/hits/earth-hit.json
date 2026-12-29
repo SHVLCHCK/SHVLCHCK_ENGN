@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Earth",
+  "name": "Earth hit",
   "about": "Clods and dark dust burst out of earth.",
   "theme": "hits",
   "group": "Hit sparks",

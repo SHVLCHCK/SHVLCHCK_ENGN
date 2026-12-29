@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Large",
+  "name": "Large charge",
   "about": "Strength gathers around a whole figure: stones rise, and arcs of light run up.",
   "theme": "magicAndEnergy",
   "group": "Charging up",

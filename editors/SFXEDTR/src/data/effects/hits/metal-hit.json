@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Metal",
+  "name": "Metal hit",
   "about": "White hot sparks jump off metal with a short star of light.",
   "theme": "hits",
   "group": "Hit sparks",

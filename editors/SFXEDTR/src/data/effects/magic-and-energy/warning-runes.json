@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Warning",
+  "name": "Warning runes",
   "about": "Red runes run around an area on the ground, and light bursts out of it when the hit comes.",
   "theme": "magicAndEnergy",
   "group": "Magic circles",

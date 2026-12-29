@@ -64,6 +64,12 @@ internal sealed class HearingPlace(SoundSpace space)
         return heard.Filter is FilterValues filter ? SoundPlace.Everywhere with { Filter = FilterMaker.Create(filter) } : null;
     }
 
+    /// <summary>Gives the place of a sound without one of its own in a place that echoes, or null when nothing echoes.</summary>
+    public SoundPlace? FindPlaceInRoom(EffectStage stage)
+    {
+        return roomOfAll is not null && stage.FindEar() is Ear ear ? new SoundPlace(ear.Position + ear.Forward, UsualReach, roomOfAll) : null;
+    }
+
     /// <summary>Says where something is that an effect wishes to be heard, or null when the picture has no places for sounds.</summary>
     public SoundPlace? FindPlaceOfWish(in EffectWish wish)
     {

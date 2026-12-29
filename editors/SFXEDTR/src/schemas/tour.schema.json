@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tour",
+  "description": "The tour of SFXEDTR, which shows the scenes and some effects one after another.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "sceneSeconds": {
+      "description": "For how many seconds a scene is shown.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 120
+    },
+    "effectSeconds": {
+      "description": "For how many seconds an effect by itself is shown.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 120
+    },
+    "effects": {
+      "description": "The effects that are shown after the scenes, one of each theme, such as \"effects/hits/damage.json\".",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-dataFile": ".json"
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "sceneSeconds",
+    "effectSeconds",
+    "effects"
+  ],
+  "additionalProperties": false
+}

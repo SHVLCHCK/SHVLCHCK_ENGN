@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Large, turning",
+  "name": "Turning magic circle",
   "about": "Three rings of runes and stars turn against each other, and light rises from them.",
   "theme": "magicAndEnergy",
   "group": "Magic circles",

@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Wall",
+  "name": "Shield wall",
   "about": "A standing wall of golden light in front of a figure.",
   "theme": "magicAndEnergy",
   "group": "Shields",

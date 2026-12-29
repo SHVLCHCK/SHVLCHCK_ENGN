@@ -18,6 +18,7 @@ You tell an AI agent what game you want, and it makes it with SHVLCHCK, in a fol
 | [From nothing to a game](#from-nothing-to-a-game) |
 | [Without the shelf](#without-the-shelf) |
 | [The prompt](#the-prompt) |
+| [Choosing special effects](#choosing-special-effects) |
 | [What it asks for on the way](#what-it-asks-for-on-the-way) |
 | [How to go on](#how-to-go-on) |
 | [Keep a version that works](#keep-a-version-that-works) |
@@ -84,7 +85,15 @@ git clone https://github.com/SHVLCHCK/SHVLCHCK_ENGN
 
 The shelf was started on a real Mac on 2026-12-28, before its file moved to **start/MacOS/Shelf.command**. Nobody has made a game this way on a Mac yet, so expect problems. A Terminal window opens with the shelf. Leave it open while you use the shelf.
 
-You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**.
+You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon.
+
+**The first start of the shelf on a Mac.** A clone made with [GitHub Desktop](https://desktop.github.com) has no problem, so get the engine that way if you can. Files that came as a ZIP from a browser are marked, and macOS says "Apple could not verify" that they are free of malware and does not open them. Then:
+
+1. Double-click the file once, and close the message with **Done**.
+2. Open **System Settings**, then **Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after the try.
+3. Confirm, with your password if it asks. From then on the file opens with a double-click.
+
+[Apple explains it here](https://support.apple.com/en-us/102445). Do this only for files that you trust, and never turn off the protection as a whole.
 
 ## The prompt
 
@@ -130,6 +139,18 @@ This also holds when the description asks for the system, when it would be small
 It holds for every later wish too, such as "add enemies", and when you notice only halfway that a system is missing.
 When you are done, list every system that is in the game's own code, or say that there is none.
 
+SPECIAL EFFECTS:
+The engine has a library of finished effects with sounds: hits, things that break, explosions, fire, magic, damage numbers, rewards, weather, water, scene changes and more. Use it. Do not build an effect that it already has.
+1. List all effects. Run this in the engine's folder:
+   dotnet run --project tools/Shvlchck.Cli -- effects
+2. Before you write code, make a list of the moments in the game that deserve an effect, such as a hit, something that breaks, points, a win and a loss, and choose one for each. Effects that the description names come first.
+3. Copy each one into the game, also from the engine's folder:
+   dotnet run --project tools/Shvlchck.Cli -- effects <effect> "<folder for the game>"
+4. Play it as "Play an effect from the library" in docs/man/AI-Guide.md shows, with its sound, shake and flash.
+- Something that breaks must fall into pieces of itself, not vanish behind particles. "Break, dissolve and change the picture" in the same guide shows how.
+- Do not use everything at once. Small things get small effects, and the player must always see what is going on.
+- If an effect is missing, use the closest one and say so at the end.
+
 RULES:
 - The files that are listed under RESOURCES are in the folder "resources" of the game. Look at each one before you begin, and use it only for what it says. Draw in the style of an example of the art style as closely as the engine allows. Copy a file to be used in the game into src/data: the engine reads PNG pictures, WAV sounds and .song files, and no MP3 or OGG. If you cannot open, hear or use a file, say so at the end.
 - The engine is read-only. If it has a bug, do not work around it by changing the engine. Say what is wrong, and suggest a simpler way for the game.
@@ -147,9 +168,14 @@ WHEN YOU ARE DONE:
 - Run the game's tests and "check".
 - Then say how to play it, which values change how it feels, what you could not check, and what you missed in the engine.
 - List every system that is in the game's own code, or say that there is none.
+- List which effect plays at which moment.
 ```
 
 To get a file for other people too, add this line at the end: `Then export the game, and say where the file is.`
+
+## Choosing special effects
+
+The AI agent picks effects that fit your game. To choose them yourself, open SFXEDTR, look around, and name the ones you like in the description: "Bricks of glass break with Shattering glass, and every hit shows a Damage number." To change one, edit it in SFXEDTR and copy it into your game.
 
 ## What it asks for on the way
 

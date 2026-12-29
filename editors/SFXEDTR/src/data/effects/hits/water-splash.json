@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Water",
+  "name": "Water hit",
   "about": "Drops jump up in a crown and fall, with a ring of spray.",
   "theme": "hits",
   "group": "Hit sparks",

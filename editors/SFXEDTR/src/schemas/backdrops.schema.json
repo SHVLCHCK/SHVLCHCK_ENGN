@@ -642,6 +642,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -1898,6 +1997,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -3230,6 +3428,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -4486,6 +4783,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -5898,6 +6294,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -7154,6 +7649,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -8486,6 +9080,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -9742,6 +10435,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -11074,6 +11866,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -12330,6 +13221,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -13662,6 +14652,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -14918,6 +16007,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -16250,6 +17438,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -17506,6 +18793,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -18838,6 +20224,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -20094,6 +21579,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -21426,6 +23010,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -22682,6 +24365,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -24014,6 +25796,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -25270,6 +27151,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -26602,6 +28582,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -27858,6 +29937,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {
@@ -29190,6 +31368,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -30484,6 +32761,105 @@
           ],
           "additionalProperties": false
         },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
         "hasBrightLight": {
           "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
           "type": "boolean"
@@ -31740,6 +34116,105 @@
         },
         "weatherSky": {
           "description": "Its sky while an effect brings a weather. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSun": {
+          "description": "Its light while a scene brings a weather and stays evening. Without it, that is the usual one.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "eveningSky": {
+          "description": "Its sky then. Without it, that is the usual one.",
           "type": "object",
           "properties": {
             "top": {

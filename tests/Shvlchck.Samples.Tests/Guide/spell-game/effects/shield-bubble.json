@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Bubble",
+  "name": "Bubble shield",
   "about": "A round shield like a soap bubble. A ripple runs over it where it is hit.",
   "theme": "magicAndEnergy",
   "group": "Shields",

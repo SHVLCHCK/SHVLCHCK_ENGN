@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Released",
+  "name": "Charge released",
   "about": "What was gathered breaks out all at once, in a ring along the ground and a column of light.",
   "theme": "magicAndEnergy",
   "group": "Charging up",

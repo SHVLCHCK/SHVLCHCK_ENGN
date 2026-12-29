@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "effect-scene",
+  "description": "A scene of SFXEDTR, in which several effects play together.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The path from this file to its schema. The check command and code editors use it.",
+      "type": "string"
+    },
+    "formatVersion": {
+      "description": "The version of this file format. It changes only when older files stop working.",
+      "const": 1
+    },
+    "name": {
+      "description": "The name that people read.",
+      "type": "string"
+    },
+    "about": {
+      "description": "What one sees and hears, in one sentence.",
+      "type": "string"
+    },
+    "order": {
+      "description": "Where it is in the list. A lower number comes first.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "backdrop": {
+      "description": "The place in which it plays.",
+      "enum": [
+        "dark",
+        "bright",
+        "place",
+        "floor",
+        "workshop",
+        "lowSun",
+        "toyWorld",
+        "closeUp",
+        "street",
+        "stage",
+        "night",
+        "yard",
+        "ruins",
+        "bricks",
+        "shop",
+        "shopRoom",
+        "lake",
+        "pool",
+        "puddles",
+        "sea",
+        "river",
+        "workbench",
+        "workbenchLamp",
+        "workbenchNight",
+        "ground",
+        "clearing",
+        "dustyRoom",
+        "meadow",
+        "dryPlain",
+        "snowField",
+        "pond",
+        "tones",
+        "rooms"
+      ]
+    },
+    "viewHeight": {
+      "description": "How much of a flat place is seen from top to bottom, in units. Places with depth have their own cameras.",
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "isEvening": {
+      "description": "Whether it stays evening, although its weather would bring the light of day.",
+      "type": "boolean"
+    },
+    "effects": {
+      "description": "Its effects. The first one sets up the place.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "effect": {
+            "description": "The effect's file, such as \"effects/sounds/cave.json\".",
+            "type": "string",
+            "x-dataFile": ".json"
+          },
+          "x": {
+            "description": "How far to the right of the middle it is, in units.",
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "y": {
+            "description": "How far above the ground it is, in units.",
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "z": {
+            "description": "How far toward the camera it is, in units. Only places with depth use it.",
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "at": {
+            "description": "After how many seconds it begins.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "every": {
+            "description": "After how many seconds it begins again, or left out to play it once.",
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 600
+          },
+          "volume": {
+            "description": "How loud a sound that goes on is, compared with its file.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "effect"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "name",
+    "about",
+    "order",
+    "backdrop",
+    "effects"
+  ],
+  "additionalProperties": false
+}

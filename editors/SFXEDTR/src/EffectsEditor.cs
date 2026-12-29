@@ -13,6 +13,7 @@ internal enum EditorPage
 {
     Library,
     Effect,
+    Scenes,
     Controls,
 }
 
@@ -22,10 +23,11 @@ internal sealed class EffectsEditor : Game
     /// <summary>How long after the last change a copy of everything that is not saved is written.</summary>
     private const int SecondsUntilCopy = 2;
 
-    private static readonly string[] PageNames = ["Library", "Effect", "Try the controls"];
+    private static readonly string[] PageNames = ["Library", "Effect", "Scenes", "Try the controls"];
 
     private readonly GameData data;
     private readonly EditorFile file;
+    private readonly ChosenControls chosenControls;
     private readonly PanelStyle style;
     private readonly BackdropsFile backdropsFile;
     private readonly int stepsPerSecond;
@@ -41,6 +43,7 @@ internal sealed class EffectsEditor : Game
     public EffectsEditor(GameStart start)
     {
         data = start.Data;
+        chosenControls = start.Controls;
         file = data.Read(EditorFile.FileName, EditorFile.Format);
         style = data.Read(PanelStyle.FileName, PanelStyle.Format);
         backdropsFile = data.Read(BackdropsFile.FileName, BackdropsFile.Format);
@@ -62,6 +65,10 @@ internal sealed class EffectsEditor : Game
 
     public ControlsPage ControlsPage => controlsPage;
 
+    public ScenesPage ScenesPage => GetLoaded().ScenesPage;
+
+    public Tour Tour => GetLoaded().Tour;
+
     public ToolScreen Screen => GetLoaded().Screen;
 
     /// <summary>Opens an effect, as a click on its card does.</summary>
@@ -82,7 +89,9 @@ internal sealed class EffectsEditor : Game
             backdrops,
             pictures,
             new LibraryPage(Library, pictures, file),
-            new EffectPage(Library, file, backdrops, devices));
+            new EffectPage(Library, file, backdrops, devices),
+            new ScenesPage(Library, file, backdrops, devices, data),
+            new Tour(Library, backdrops, devices, chosenControls, data));
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -97,9 +106,23 @@ internal sealed class EffectsEditor : Game
 
         screen.Zoom = file.Zooms[zoom] / 100f;
         screen.Begin(time, input);
-        ShowTopBar(parts.Window, screen);
-        ShowPage(parts, input);
-        AskAboutTheLastTime(parts);
+
+        if (parts.Tour.IsRunning)
+        {
+            parts.Tour.Step(time, input);
+
+            if (parts.Tour.IsRunning)
+            {
+                parts.Tour.Show(screen);
+            }
+        }
+        else
+        {
+            ShowTopBar(parts.Window, screen);
+            ShowPage(parts, input);
+            AskAboutTheLastTime(parts);
+        }
+
         AskBeforeClosing(parts, input);
         screen.End();
         KeepSafe(parts);
@@ -127,6 +150,12 @@ internal sealed class EffectsEditor : Game
         {
             parts.EffectPage.Draw(frame.Blend);
         }
+        else if (Page == EditorPage.Scenes)
+        {
+            parts.ScenesPage.Draw(frame.Blend);
+        }
+
+        parts.Tour.Draw(frame.Blend);
 
         frame.Clear(file.ViewColor);
         parts.Screen.Draw(frame);
@@ -140,6 +169,8 @@ internal sealed class EffectsEditor : Game
         state.Add("isAskingToClose", isAskingToClose);
         parts.LibraryPage.ReportState(state.AddGroup("library"));
         parts.EffectPage.ReportState(state.AddGroup("effect"));
+        parts.ScenesPage.ReportState(state.AddGroup("scenes"));
+        parts.Tour.ReportState(state.AddGroup("tour"));
         controlsPage.ReportState(state.AddGroup("tryOut"));
         parts.Screen.ReportState(state.AddGroup("controls"));
     }
@@ -149,6 +180,7 @@ internal sealed class EffectsEditor : Game
         Library.Reload();
         parts.EffectPage.TakeOverFiles();
         parts.LibraryPage.Refresh();
+        parts.ScenesPage.Reload(data);
     }
 
     private void ShowPage(Loaded parts, InputState input)
@@ -165,6 +197,20 @@ internal sealed class EffectsEditor : Game
 
             case EditorPage.Effect:
                 parts.EffectPage.Show(parts.Screen, parts.Window, input);
+                break;
+
+            case EditorPage.Scenes:
+                if (parts.ScenesPage.Show(parts.Screen) is ShelfEffect opened)
+                {
+                    Open(opened);
+                }
+
+                if (parts.ScenesPage.WantsTour)
+                {
+                    parts.ScenesPage.WantsTour = false;
+                    parts.Tour.Start();
+                }
+
                 break;
 
             default:
@@ -191,13 +237,22 @@ internal sealed class EffectsEditor : Game
         parts.Pictures.IsCalm = Library.Memory.IsCalm;
         parts.Pictures.Step(Page == EditorPage.Library ? parts.LibraryPage.Hovered : null);
 
-        if (Page == EditorPage.Effect)
+        if (Page == EditorPage.Effect && !parts.Tour.IsRunning)
         {
             parts.EffectPage.Step();
         }
         else
         {
             parts.EffectPage.Silence();
+        }
+
+        if (Page == EditorPage.Scenes && !parts.Tour.IsRunning)
+        {
+            parts.ScenesPage.Step();
+        }
+        else
+        {
+            parts.ScenesPage.Silence();
         }
     }
 
@@ -306,5 +361,12 @@ internal sealed class EffectsEditor : Game
     }
 
     private sealed record Loaded(
-        GameWindow Window, ToolScreen Screen, Backdrops Backdrops, CardPictures Pictures, LibraryPage LibraryPage, EffectPage EffectPage);
+        GameWindow Window,
+        ToolScreen Screen,
+        Backdrops Backdrops,
+        CardPictures Pictures,
+        LibraryPage LibraryPage,
+        EffectPage EffectPage,
+        ScenesPage ScenesPage,
+        Tour Tour);
 }

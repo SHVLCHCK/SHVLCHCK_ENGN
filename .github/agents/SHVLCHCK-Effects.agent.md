@@ -101,6 +101,12 @@ Each of these has tests.
 - The name of a control has at most about 14 letters, or it is cut off beside its slider.
 - Ideas from other projects go into `docs/dev/Inspiration.md`. Never copy their code or their numbers.
 
+## Scenes, the tour and the table of effects
+
+- A scene in `editors/SFXEDTR/src/data/scenes` uses recipes of the library only. An effect that sets up the whole place, such as weather or water, is its first one.
+- The table of all effects in docs/man/AI-Guide.md is made from the files by `EffectTableTests`. After a recipe is added, renamed or moved, run that test and copy the file that it names. A new group gets its purpose, cost and limit in `tests/Shvlchck.SFXEDTR.Tests/EffectTable.cs`.
+- No two effects have the same name.
+
 ## Verification
 
 Run the tests of `Effects`, `SoundMaking`, `Audio`, `SFXEDTR`, `Cli`, `Core`, `Graphics` and `Samples`, and `check editors/SFXEDTR`. The tests play every file of the library in all styles, and move every control to both ends. Then open SFXEDTR in a real window and look, because no test can say whether an effect is beautiful.

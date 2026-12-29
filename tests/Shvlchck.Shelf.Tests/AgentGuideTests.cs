@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Tests.Shared;
@@ -54,7 +54,8 @@ public sealed partial class AgentGuideTests
 
         string prompt = guide.Fill(Values);
 
-        Assert.Empty(Blanks().Matches(prompt));
+        // The one blank that stays is filled in by the agent itself, once for each effect that it copies.
+        Assert.Equal(["<effect>"], Blanks().Matches(prompt).Select(blank => blank.Value));
         Assert.Contains("THE GAME: " + AgentGuide.NotDescribed + "\n\nTitle: Star Catch\nMade by: Zoë\nVersion: 1.0.0.0\n", prompt);
         Assert.Contains("Name: StarCatch\n", prompt);
         Assert.Contains("Folder of the engine: C:\\SHVLCHCK\n", prompt);
@@ -64,6 +65,24 @@ public sealed partial class AgentGuideTests
         Assert.DoesNotContain("\nRESOURCES:", prompt);
         Assert.DoesNotContain("\nSubtitle:", prompt);
         Assert.DoesNotContain("\n\n\n", prompt);
+    }
+
+    /// <summary>Below the lines about the game, the shelf changes nothing but the name and the folder of the game.</summary>
+    [Fact]
+    public void TheCopiedPromptIsThePromptOfThePage()
+    {
+        AgentGuide guide = AgentGuide.Read(Document);
+        string page = Document.ReplaceLineEndings("\n");
+        int start = page.IndexOf("\nSETUP:\n", StringComparison.Ordinal);
+        int end = page.IndexOf("\n```\n", start, StringComparison.Ordinal);
+
+        string prompt = guide.Fill(Values);
+
+        Assert.Equal(
+            page[start..end].Replace("<GameName>", Values.Name).Replace("<folder for the game>", Values.GameFolder),
+            prompt[prompt.IndexOf("\nSETUP:\n", StringComparison.Ordinal)..]);
+        Assert.Contains("\nSPECIAL EFFECTS:\n", prompt);
+        Assert.Contains("-- effects <effect> \"D:\\my games\\StarCatch\"", prompt);
     }
 
     [Fact]

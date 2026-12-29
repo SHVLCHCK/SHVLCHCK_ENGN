@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Rapids",
+  "name": "Roaring rapids",
   "about": "White water that roars between rocks.",
   "theme": "sounds",
   "group": "Running water that is heard",

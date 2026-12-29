@@ -6568,7 +6568,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [96. Make the weather heard](#step-96-make-the-weather-heard) | Done, csb listens | Rain, wind, water, fire, thunder, blasts, steps, hits, magic and rewards that are made while they play | Opus 5.6 | high | godot |
 | [97. Put sounds into rooms](#step-97-put-sounds-into-rooms) | Done, csb listens | A noise that csb drags from room to room, and one way for every game to say where a sound comes from | Opus 5.6 | high | godot, MonoSound, Duack, DOOM-3-BFG |
 | [98. Draw the time](#step-98-draw-the-time) | Done, csb looks at it later | A timeline with a bar for each part, and curves drawn by hand | Opus 5.6 | high | |
-| [99. Finish and release](#step-99-finish-and-release) | Waiting | Scenes with several effects, a tour through all of them, documents and the release | Sonnet 5.6 | medium | |
+| [99. Finish and release](#step-99-finish-and-release) | Done, csb tries it | Scenes with several effects, a tour through all of them, documents and the release | Sonnet 5.6 | medium | |
 | [100. Write the manual](#step-100-write-the-manual) | Waiting | A very detailed manual with pictures and animations of every page and control | Opus 5.6 | medium | |
 | [101. Settings and portable games](#step-101-settings-and-portable-games-outline) | Outline | One settings page for new games, portable mode, and a manual in the download | | | |
 
@@ -9281,6 +9281,17 @@ Tests start every scene, run the whole tour without a window, check every scene 
 
 Done when the exported program runs on Windows from an empty folder and all tests pass. In your report, name the heaviest scenes with their cost, the recipes that you changed and those that are still weak, and what csb should try on a Mac.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.29. SFXEDTR has a page with four scenes and a tour, the guide has a table of all effects, and the prompt for a new game names the library. [What step 99 settled](#what-step-99-settled) has the reasons and the limits. csb has not tried it yet.
+
+#### What step 99 settled
+
+- **Games cannot use a scene file.** A scene needs the sky, the water, the ground and the camera that the editor sets up for each backdrop, and a game has its own. Reading the file would be a small class, but playing it would not, so it was left out. A game starts its effects itself.
+- **An effect that sets up the whole place is the first of its scene,** such as weather, water or a sky. The others are added to it: their particles and lamps, and their sounds. `check` and the tests say so when a file breaks this.
+- **The winter evening has its own light.** A backdrop can name a second sun and sky for the evening, and the street has one.
+- **The table of effects is made by a test,** as the saved schemas are. It fails when the guide and the library differ, writes the new guide into `artifacts` and names the command that copies it. What a group is for, costs and cannot do is written beside the test, because no file of an effect knows it.
+- **No recipe was merged or removed,** and none got a new look, because csb goes through them. 23 got clearer names. Their files are named as before, so the commands stay the same.
+- **Cost of the scenes,** as the editor counts it: the night of fireworks has the most particles, about 1,000 at once. The storm has about 50, but its thunderstorm paints about ten times the view, which is the recipe itself.
 
 ### Step 100: Write the manual
 

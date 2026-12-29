@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Torch",
+  "name": "Fluttering torch",
   "about": "A small flame that flutters in the wind.",
   "theme": "sounds",
   "group": "Fire that is heard",

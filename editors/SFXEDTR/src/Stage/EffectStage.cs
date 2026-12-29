@@ -105,6 +105,9 @@ internal sealed class EffectStage
     private readonly SpaceView spaceView = new();
     private readonly BrightLight usualBrightLight = new();
     private EffectFile? file;
+
+    /// <summary>The scene that plays, or null while it is one effect.</summary>
+    private SceneShow? show;
     private Effect? effect;
     private EffectMood? mood;
     private EffectSky? sky;
@@ -440,7 +443,7 @@ internal sealed class EffectStage
     public RoomsScene? Rooms => rooms;
 
     /// <summary>How sounds echo in the place that is seen, or null when they do not.</summary>
-    public RoomValues? Echo => Space?.Echo ?? (IsInCave ? backdrops.File.Pond.CaveEcho : null);
+    public RoomValues? Echo => show?.Room ?? Space?.Echo ?? (IsInCave ? backdrops.File.Pond.CaveEcho : null);
 
     /// <summary>Whether the cave of the flat pond is seen, because the effect is slime.</summary>
     private bool IsInCave => pond is not null && file?.Slime is not null;
@@ -494,7 +497,7 @@ internal sealed class EffectStage
     private EffectSpot Spot => file?.Spot ?? EffectSpot.Air;
 
     /// <summary>How much of a flat world has to be seen for this effect.</summary>
-    private float FittingViewHeight => file?.Height is float height
+    private float FittingViewHeight => show?.Scene.ViewHeight is float ofScene ? ofScene : file?.Height is float height
         ? height * RoomAround
         : Figures is not null ? backdrops.File.Training.ViewHeight : ViewHeight;
 
@@ -776,9 +779,44 @@ internal sealed class EffectStage
     public void Show(EffectFile adjusted, ArtStyle style, BackdropKind backdrop, int? chance = null)
     {
         Chance = chance ?? Chance;
+        show = null;
         SetUp(adjusted, style, backdrop);
         Restart();
         SettlePlace();
+    }
+
+    /// <summary>Shows a scene from its beginning: several effects in one place.</summary>
+    /// <param name="shown">The scene.</param>
+    public void ShowScene(SceneShow shown)
+    {
+        // Every scene gets its place anew, also when another one was in the same kind of place.
+        Backdrop = shown.Scene.Backdrop == BackdropKind.Dark ? BackdropKind.Bright : BackdropKind.Dark;
+        water = null;
+        weather = null;
+        pond = null;
+        marks = null;
+        meadow = null;
+        show = shown;
+        SetUp(shown.Main, ArtStyle.Get(shown.Main.Style), shown.Scene.Backdrop);
+        Restart();
+        SettlePlace();
+    }
+
+    /// <summary>The scene that plays, or null.</summary>
+    public SceneShow? Scene => show;
+
+    /// <summary>What is only heard in the scene that plays.</summary>
+    public IReadOnlyList<SceneSound> SceneSounds => show?.Sounds ?? [];
+
+    /// <summary>Gives the style in which something is drawn in a place. Pixel art has larger pixels in a flat place of its own.</summary>
+    public ArtStyle FitStyle(ArtStyle style, BackdropKind backdrop)
+    {
+        return style.Name != ArtStyleName.PixelArt ? style : backdrop switch
+        {
+            BackdropKind.Place => style with { PixelsPerUnit = backdrops.File.Place.PixelsPerUnit },
+            BackdropKind.Pond => style with { PixelsPerUnit = backdrops.File.Pond.PixelsPerUnit },
+            _ => style,
+        };
     }
 
     /// <summary>Shows a changed effect at the same moment, so that a slider shows what it does while it is dragged.</summary>
@@ -1008,6 +1046,8 @@ internal sealed class EffectStage
         {
             player.Clear();
         }
+
+        show?.Restart();
 
         if (Figures is IEffectScene figures)
         {
@@ -1293,18 +1333,14 @@ internal sealed class EffectStage
         file = adjusted;
         Backdrop = backdrop;
         Player = GetPlayer(backdrop);
-        HasLamp = HasLampPart(adjusted);
+        HasLamp = show?.HasLamp ?? HasLampPart(adjusted);
         NeedsDirection = adjusted.Parts?.Any(FollowsDirection) ?? false;
-        ArtStyle fitting = style.Name != ArtStyleName.PixelArt ? style : backdrop switch
-        {
-            BackdropKind.Place => style with { PixelsPerUnit = backdrops.File.Place.PixelsPerUnit },
-            BackdropKind.Pond => style with { PixelsPerUnit = backdrops.File.Pond.PixelsPerUnit },
-            _ => style,
-        };
+        ArtStyle fitting = FitStyle(style, backdrop);
         usedStyle = fitting;
 
         // The parts of a thunderstorm are one strike of lightning, which the weather starts.
-        bool playsParts = adjusted.Parts is { Count: > 0 } && adjusted.Weather?.Lightning is null;
+        // In a scene, the parts of every effect are started by the scene.
+        bool playsParts = show is null && adjusted.Parts is { Count: > 0 } && adjusted.Weather?.Lightning is null;
         effect = playsParts ? new Effect(adjusted, fitting) : null;
 
         Figures?.SetUp(adjusted, effect!, fitting);
@@ -1502,6 +1538,7 @@ internal sealed class EffectStage
         }
 
         Player.IsCalm = IsCalm;
+        show?.Step(Player, seconds, FindGroundOfScene(), Chance);
         StepWeather(stepSeconds);
         tones?.Step(stepSeconds);
         rooms?.Step(stepSeconds);
@@ -1955,6 +1992,11 @@ internal sealed class EffectStage
     /// <summary>Where the camera of a flat world looks. For an effect with a height, that is its middle.</summary>
     private Vector3 FindFlatMiddle()
     {
+        if (show is not null && pond is null)
+        {
+            return Vector3.Zero;
+        }
+
         if (rooms is not null)
         {
             return new Vector3(rooms.Middle, 0f);
@@ -1986,6 +2028,17 @@ internal sealed class EffectStage
 
         // The camera stays at whole pixels of the art.
         return new Vector3(MathF.Round(place.X * pixelsPerUnit), MathF.Round(up * pixelsPerUnit), 0f) / pixelsPerUnit;
+    }
+
+    /// <summary>The spot from which a scene counts where its effects are.</summary>
+    private Vector3 FindGroundOfScene()
+    {
+        if (pond is not null)
+        {
+            return new Vector3(pond.Middle, 0f);
+        }
+
+        return Space is null ? new Vector3(0f, FlatGround, 0f) : Vector3.Zero;
     }
 
     /// <summary>Where the ground is on a flat wall, which has none of its own.</summary>
@@ -2117,7 +2170,7 @@ internal sealed class EffectStage
         }
         else if (sky is null)
         {
-            spaceView.UseLight(frame, space, getsDark: brightLight?.BrightLight.Eyes is not null, HasWeather);
+            spaceView.UseLight(frame, space, getsDark: brightLight?.BrightLight.Eyes is not null, HasWeather, show?.Scene.IsEvening ?? false);
             weather?.Use(frame, spaceView.Sky, spaceView.Haze, spaceView.Light);
         }
         else

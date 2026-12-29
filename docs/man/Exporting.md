@@ -116,11 +116,13 @@ The game is not signed, because a certificate costs money. This part comes from 
 
 The game has only the free kind of signature that Apple Silicon requires, which does not say who made it. This part comes from Apple's documents and has not been tried with Fixin'.
 
-1. The player opens the game. macOS refuses and says that it could not check it. The player closes the message.
+1. The player opens the game. macOS refuses and says "Apple could not verify" that it is free of malware. The player closes the message.
 2. In **System Settings** they choose **Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after the attempt.
 3. They confirm with their password. From then on the game opens normally.
 
-Holding Control while clicking the game no longer gets around this since macOS 15. [Apple explains the steps here](https://support.apple.com/guide/mac-help/mh40616/mac).
+This happens to files that a browser downloaded. Tell players these steps with your download, and never tell them to turn off the protection as a whole.
+
+Holding Control while clicking the game no longer gets around this since macOS 15. [Apple explains the steps here](https://support.apple.com/en-us/102445).
 
 Give players the `.zip` as the export command made it. Unpacking and packing it again on another system can lose the information that the program may be run.
 

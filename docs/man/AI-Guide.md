@@ -1618,79 +1618,155 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 321 effects. 244 of them are seen, in the 69 groups of this table, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+<!-- effect table: made from the files of the library, see EffectTableTests -->
+The library has 321 effects. 244 of them are seen, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once. The sentence that says what one effect is for is listed by the `effects` command, and [Play an effect from the library](#play-an-effect-from-the-library) shows a tested game that uses one.
 
-| Group (effects) | For | Cost at most | It cannot |
-|---|---|---|---|
-| Background blur (3) | Guiding the eye to what is near or far | One or more passes over the whole picture | Blur one figure and keep another sharp at the same distance |
-| Beams (3) | A ray that joins two places | 22 particles, 8% | Stop at walls. The game says where it ends |
-| Bending (2) | Heat and the wave of a blast | 14 particles, 36% | Bend what is drawn above its layer |
-| Black hole (2) | Matter that is pulled in | 58 particles, 112% | Pull the things of the game. That is a rule of the game |
-| Bright light (3) | Dazzle in the dark and hot things | One or more passes over the whole picture | Make a thing bright by itself. The game gives it `Glow` |
-| Bullets (2) | Seeing where a shot goes | 52 particles, 2% | Find what the bullet hits |
-| Celebration (3) | A win or a new level | 135 particles, 36% | Draw the game's own letters. The words are plain text |
-| Charging up (3) | Gathering strength before a blow | 84 particles, 139% | Move a figure or raise the stones of a real floor |
-| Combo and countdown (2) | Counts and starting signals | 14 particles, 13% | Keep the count. The game says the number with `Say` or stops the effect |
-| Comic hit (2) | Drawn-film drama at a hit | No particles | Look right in a calm game. Calm effects leave it out |
-| Conditions (7) | A state that stays on a figure | 46 particles, 27% | Choose when it ends. The game calls `End` |
-| Digging (3) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
-| Dissolving (4) | A thing that vanishes or appears | 109 particles, 24% | Take it out of the rules. The game does that |
-| Dust and sparks (4) | Air that is alive in a quiet place | 91 particles, 4% | Collide with anything but the ground |
-| Embers and ash (2) | A mood after or near a fire | 176 particles, 2% | Set anything on fire |
-| Explosions (5) | Bombs, spells and pops | 141 particles, 319% | Hurt anybody, or break real things |
-| Fire (4) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
-| Fireworks (4) | Parties and finales | 541 particles, 5% | Light a world by day |
-| Flying magic (5) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
-| Fog in 2D (1) | Fog that lies on the ground of a flat level | No particles. At most 0.1 milliseconds on a good graphics card | Flow around walls |
-| Fog and sunbeams (4) | Mist over a lake, fog that parts, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
-| Footprints and tracks (4) | Marks of shoes and wheels in snow, sand and mud, and trodden grass | No particles. Under half a millisecond on a good graphics card | Change the ground for the physics, or press by itself. The game says where a foot is |
-| Glass (3) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
-| Grass (2) | A meadow or dry grass that moves in the wind | No particles. Under half a millisecond for a million blades on a good graphics card | Know what pushes it, or stay down by itself. The game says both |
-| Ground (4) | Gravel, grass, paving and soil, dry or wet | No particles, but every pixel of it costs | Have blades or stones that stand out at the edge |
-| Healing and strength (4) | Good and bad changes to a figure | 26 particles, 70% | Change a number of the game |
-| Heavy hit (2) | A blow that stops the game for a moment | 40 particles, 34% | Freeze a game that does not leave out its steps |
-| Hidden things (3) | What one should not or only barely see | 10 particles, 0% | Hide a thing from the rules, only from the eye |
-| Hit on a figure (4) | A sign on the figure that was hit | No particles | Work without a `FigureLook` |
-| Hit sparks (5) | What flies off the material that is hit | 43 particles, 5% | Know the material. The game picks the effect |
-| Ice (3) | Cold that freezes what it meets | 76 particles, 138% | Slow anybody. That is a rule of the game |
-| Lake (5) | A lake, a pond, a pool, puddles and light on the ground under water, in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera. "Seen from the side" does |
-| Lamps and glow (4) | Small lights in a flat world | 35 particles, 4% | Cast shadows |
-| Lamps in 3D (3) | Lamps that light a world with depth | 170 particles, 14% | Light a flat picture |
-| Lava (2) | Lava that moves, and a crust with glowing cracks | No particles, but it is the most expensive material | Light anything. The game puts a lamp beside it |
-| Lightning (4) | A strike between places | 29 particles, 118% | Pick who is hit |
-| Magic circles (3) | A mark on the ground for a spell | 57 particles, 72% | Lie on a wall in 3D |
-| Marks (3) | What stays after a hit | 55 particles, 2% | Move along with a thing, and more than 64 at once unless the game asks for more |
-| Metal (4) | Polished, brushed and scratched metal, and gold | No particles | Mirror what moves |
-| Moods (7) | The light of a time of day | Nearly nothing | Replace the lamps of the game |
-| Numbers and words (4) | Damage, healing and words | 43 particles, 15% | Draw anything but numbers and short words, and need a font |
-| Old screens (3) | A look of an old picture | One or more passes over the whole picture | Leave texts alone when its file covers them |
-| On the lens (2) | Weather on the camera | One or more passes over the whole picture | Leave every pixel of pixel art whole |
-| Picking up (3) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
-| Portals (3) | A way into another place | 37 particles, 97% | Carry anybody. The game does that |
-| Rain and snow (7) | Drizzle, a downpour, hail, soft snow, a blizzard, falling ash and a thunderstorm | No particles, but one for a bolt. Up to 0.6 milliseconds on a good graphics card | Come in at the side of a roof, or play its sounds by itself |
-| Rain and snow in 2D (4) | Drizzle, a downpour with lightning, soft snow and a blizzard for a flat level | No particles, but one for a bolt. Hardly to be measured on a good graphics card | Know the ledges. The game says where they are |
-| River (3) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
-| Scene changes (9) | From one scene to the next | One or more passes over the whole picture | Hold the game still. The game does that with `IsOver` |
-| Sea (2) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
-| Shaking and flashes (3) | A felt knock | 39 particles, 38% | Flash more than three times in a second |
-| Shattering (4) | Things that break into pieces of themselves | 84 particles, 19% | Break a mesh without a `BrokenMesh` |
-| Shields (4) | Protection that shows where it is hit | 108 particles, 103% | Stop anything. That is a rule of the game |
-| Shine (2) | Drawing the eye to a card | 3 particles, 68% | Work in a world with depth |
-| Shots (5) | The muzzle and where a shell strikes | 110 particles, 98% | Choose the weapon or hit |
-| Sky and haze (2) | A plain sky with its air, for a world with depth | Nearly nothing | Show clouds or the time |
-| Sky at night (3) | Stars, northern lights and shooting stars | Little. Northern lights cost the most | Light the ground in the colors of the northern lights |
-| Sky by day (5) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain by itself, or throw the shadows of clouds |
-| Smoke (3) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
-| Seen from the side (4) | A calm pond, a stream, waves with splashes, and a view from under water, for a flat level | No particles. Up to 0.4 milliseconds when water fills the view | Let things float, or know who falls in. The game says it |
-| Slime and jelly (3) | Green slime, slime of lava, and jelly that wobbles, for a flat game | No particles. Under 0.1 milliseconds | Hurt anybody, or change the size that counts for hits |
-| Splash (2) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
-| Swings (5) | A crescent behind a blade | 68 particles, 11% | Work without the game saying where the blade is |
-| Teleport and hologram (3) | A figure that jumps or is only light | 42 particles, 20% | Move the figure. The game does that between |
-| Treasure (2) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
-| Views (5) | A look through something | One or more passes over the whole picture | Keep texts clear when its file covers them |
-| Warning areas (3) | A hit that is announced | 0 particles, 30% | Damage anybody when it fills |
-| Wind (5) | A breeze, gusts, a storm, a whirlwind and a sandstorm | Whirlwind 421 particles, 138%. Sandstorm 171 particles, 342%. The others nearly nothing | Move the things of the game. The rules ask the wind and do that |
-| Wood and stone (4) | Varnished and raw wood, dry and wet stone | No particles, but every pixel of it costs | Change the outline of a thing |
+#### Hits
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Bullets | Bright trail (`bright-trail`), Ricochet (`ricochet`) | Seeing where a shot goes | 52 particles, 2% | Find what the bullet hits |
+| Comic hit | Black and white moment (`black-and-white-moment`), Speed lines (`speed-lines`) | Drawn-film drama at a hit | No particles | Look right in a calm game. Calm effects leave it out |
+| Digging | Burst from the ground (`burst-from-the-ground`), Soil from a shovel (`flying-soil`), Running mound (`running-mound`) | Something under or out of the ground | 108 particles, 10% | Change the ground of the game |
+| Heavy hit | Freeze and zoom (`freeze-and-zoom`), Ground slam (`ground-slam`) | A blow that stops the game for a moment | 40 particles, 34% | Freeze a game that does not leave out its steps |
+| Hit on a figure | Copies behind a dash (`copies-behind-a-dash`), Outline (`outline`), Outline through walls (`outline-through-walls`), White flash (`white-flash`) | A sign on the figure that was hit | No particles | Work without a `FigureLook` |
+| Hit sparks | Earth hit (`earth-hit`), Metal hit (`metal-hit`), Wood hit (`splinters`), Stone hit (`stone-chips`), Water hit (`water-splash`) | What flies off the material that is hit | 43 particles, 5% | Know the material. The game picks the effect |
+| Marks | Bullet hole (`bullet-hole`), Crack (`crack`), Scorch mark (`scorch-mark`) | What stays after a hit | 55 particles, 2% | Move along with a thing, and more than 64 at once unless the game asks for more |
+| Numbers and words | Critical hit (`critical-hit`), Damage number (`damage`), Healing (`healing`), Miss (`miss`) | Damage, healing and words | 43 particles, 15% | Draw anything but numbers and short words, and need a font |
+| Shaking and flashes | Earthquake (`earthquake`), Heavy hit (`heavy-hit`), Small hit (`small-hit`) | A felt knock | 39 particles, 38% | Flash more than three times in a second |
+| Shots | Cannon (`cannon-shot`), Flying shell (`flying-shell`), Pistol (`pistol-shot`), Shell hits (`shell-hit`), Shotgun (`shotgun-shot`) | The muzzle and where a shell strikes | 110 particles, 98% | Choose the weapon or hit |
+| Swings | Claws (`claws`), Double cut (`double-cut`), Heavy axe (`heavy-axe`), Sword (`sword`), Whip (`whip`) | A crescent behind a blade | 68 particles, 11% | Work without the game saying where the blade is |
+| Warning areas | Warning circle (`warning-circle`), Warning slice (`warning-slice`), Warning strip (`warning-strip`) | A hit that is announced | 0 particles, 30% | Damage anybody when it fills |
+
+#### Breaking and changing
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Dissolving | Appearing (`appearing`), Blown to dust (`blown-to-dust`), Burning away (`burning-away`), Melting into light (`melting-into-light`) | A thing that vanishes or appears | 109 particles, 24% | Take it out of the rules. The game does that |
+| Hidden things | Invisible shimmer (`invisible-shimmer`), Scanner (`scanner`), Seen in lamplight (`seen-in-lamplight`) | What one should not or only barely see | 10 particles, 0% | Hide a thing from the rules, only from the eye |
+| Shattering | Breaking clay (`breaking-clay`), Bursting metal (`bursting-metal`), Crumbling earth (`crumbling-earth`), Shattering glass (`shattering-glass`) | Things that break into pieces of themselves | 84 particles, 19% | Break a mesh without a `BrokenMesh` |
+| Teleport and hologram | Hologram (`hologram`), Lost signal (`lost-signal`), Teleport (`teleport`) | A figure that jumps or is only light | 42 particles, 20% | Move the figure. The game does that between |
+
+#### Fire and blasts
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Bending | Heat haze (`heat-haze`), Shock wave (`shock-wave`) | Heat and the wave of a blast | 14 particles, 36% | Bend what is drawn above its layer |
+| Embers and ash | Falling ash (`falling-ash`), Rising embers (`rising-embers`) | A mood after or near a fire | 176 particles, 2% | Set anything on fire |
+| Explosions | Big blast (`big-blast`), Magic burst (`magic-burst`), Plasma blast (`plasma-blast`), Poison cloud (`poison-cloud`), Small pop (`small-pop`) | Bombs, spells and pops | 141 particles, 319% | Hurt anybody, or break real things |
+| Fire | Burning house (`burning-house`), Torch fire (`burning-torch`), Campfire (`campfire`), Candle (`candle`) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
+| Fireworks | Colored ball (`colored-ball`), Crackling stars (`crackling-stars`), Finale (`finale`), Golden willow (`golden-willow`) | Parties and finales | 541 particles, 5% | Light a world by day |
+| Smoke | Chimney smoke (`chimney-smoke`), Dust cloud (`dust-cloud`), Steam (`steam`) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
+
+#### Magic and energy
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Beams | Charged beam (`charged-beam`), Draining beam (`draining-beam`), Steady beam (`steady-beam`) | A ray that joins two places | 22 particles, 8% | Stop at walls. The game says where it ends |
+| Black hole | Black hole (`black-hole`), Implosion (`implosion`) | Matter that is pulled in | 58 particles, 112% | Pull the things of the game. That is a rule of the game |
+| Charging up | Charge released (`charge-released`), Large charge (`charging-large`), Small charge (`charging-small`) | Gathering strength before a blow | 84 particles, 139% | Move a figure or raise the stones of a real floor |
+| Conditions | Asleep (`asleep`), Burning (`burning`), Cursed (`cursed`), Frozen (`frozen`), Poisoned (`poisoned`), Stunned (`stunned`), Turned to stone (`turned-to-stone`) | A state that stays on a figure | 46 particles, 27% | Choose when it ends. The game calls `End` |
+| Flying magic | Comet (`comet`), Fireball (`fireball`), Magic missile (`magic-missile`), Meteor (`meteor`), Rain of arrows (`rain-of-arrows`) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
+| Healing and strength | Aura (`aura`), Healing light (`healing-light`), Stronger (`stronger`), Weaker (`weaker`) | Good and bad changes to a figure | 26 particles, 70% | Change a number of the game |
+| Ice | Cold breath (`cold-breath`), Creeping frost (`creeping-frost`), Crystals from the ground (`ice-crystals`) | Cold that freezes what it meets | 76 particles, 138% | Slow anybody. That is a rule of the game |
+| Lightning | Chain lightning (`chain-lightning`), Electric arc (`electric-arc`), Far flicker (`far-flicker`), Forked bolt (`forked-bolt`) | A strike between places | 29 particles, 118% | Pick who is hit |
+| Magic circles | Turning magic circle (`large-circle`), Simple magic circle (`simple-circle`), Warning runes (`warning-runes`) | A mark on the ground for a spell | 57 particles, 72% | Lie on a wall in 3D |
+| Portals | Portal on the ground (`portal-on-the-ground`), Portal ring (`portal-ring`), Tear in the air (`tear-in-the-air`) | A way into another place | 37 particles, 97% | Carry anybody. The game does that |
+| Shields | Breaking shield (`breaking-shield`), Bubble shield (`shield-bubble`), Honeycomb shield (`shield-honeycomb`), Shield wall (`shield-wall`) | Protection that shows where it is hit | 108 particles, 103% | Stop anything. That is a rule of the game |
+
+#### Rewards and signs
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Celebration | Confetti (`confetti`), Level up (`level-up`), Victory (`victory`) | A win or a new level | 135 particles, 36% | Draw the game's own letters. The words are plain text |
+| Combo and countdown | Combo (`combo`), Countdown (`countdown`) | Counts and starting signals | 14 particles, 13% | Keep the count. The game says the number with `Say` or stops the effect |
+| Picking up | Coin picked up (`coin`), Gem picked up (`gem`), Heart picked up (`heart`) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
+| Shine | Card shine (`card-shine`), Soft pulsing (`soft-pulsing`) | Drawing the eye to a card | 3 particles, 68% | Work in a world with depth |
+| Treasure | Opening chest (`opening-chest`), Treasure light (`treasure-light`) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
+
+#### Weather and sky
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Fog and sunbeams | Beams through the trees (`beams-through-trees`), Dusty room (`dusty-room`), Fog that parts (`fog-that-parts`), Morning mist (`morning-mist`) | Mist over a lake, fog that parts, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
+| Fog in 2D | Ground fog in 2D (`ground-fog-2d`) | Fog that lies on the ground of a flat level | No particles. At most 0.1 milliseconds on a good graphics card | Flow around walls |
+| Rain and snow | Blizzard (`blizzard`), Downpour (`downpour`), Drizzle (`drizzle`), Ash from a far fire (`falling-ash`), Hail (`hail`), Soft snow (`soft-snow`), Thunderstorm (`thunderstorm`) | Drizzle, a downpour, hail, soft snow, a blizzard, falling ash and a thunderstorm | No particles, but one for a bolt. Up to 0.6 milliseconds on a good graphics card | Come in at the side of a roof, or play its sounds by itself |
+| Rain and snow in 2D | Blizzard in 2D (`blizzard-2d`), Downpour in 2D (`downpour-2d`), Drizzle in 2D (`drizzle-2d`), Soft snow in 2D (`soft-snow-2d`) | Drizzle, a downpour with lightning, soft snow and a blizzard for a flat level | No particles, but one for a bolt. Hardly to be measured on a good graphics card | Know the ledges. The game says where they are |
+| Sky and haze | Clear day (`clear-day`), Hazy evening (`hazy-evening`) | A plain sky with its air, for a world with depth | Nearly nothing | Show clouds or the time |
+| Sky at night | Northern lights (`northern-lights`), Shooting stars (`shooting-stars`), Starry night (`starry-night`) | Stars, northern lights and shooting stars | Little. Northern lights cost the most | Light the ground in the colors of the northern lights |
+| Sky by day | Clear noon (`clear-noon`), Gray day (`gray-day`), Rainbow after the rain (`rainbow`), Sunset (`sunset`), Whole day in a minute (`whole-day`) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain by itself, or throw the shadows of clouds |
+| Wind | Gusts (`gusts`), Light breeze (`light-breeze`), Sandstorm (`sandstorm`), Storm (`storm`), Whirlwind (`whirlwind`) | A breeze, gusts, a storm, a whirlwind and a sandstorm | Whirlwind 421 particles, 138%. Sandstorm 171 particles, 342%. The others nearly nothing | Move the things of the game. The rules ask the wind and do that |
+
+#### Water
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Lake | Light under water (`light-under-water`), Mountain lake (`mountain-lake`), Muddy pond (`muddy-pond`), Puddle (`puddle`), Swimming pool (`swimming-pool`) | A lake, a pond, a pool, puddles and light on the ground under water, in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera. "Seen from the side" does |
+| River | Quiet river (`quiet-river`), Rapids (`rapids`), Waterfall (`waterfall`) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
+| Sea | Gentle sea (`gentle-sea`), Stormy sea (`stormy-sea`) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
+| Seen from the side | Calm pond in 2D (`calm-pond-2d`), Stream in 2D (`stream-2d`), Under water in 2D (`under-water-2d`), Waves with splashes in 2D (`waves-2d`) | A calm pond, a stream, waves with splashes, and a view from under water, for a flat level | No particles. Up to 0.4 milliseconds when water fills the view | Let things float, or know who falls in. The game says it |
+| Splash | Large splash (`large-splash`), Small splash (`small-splash`) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
+
+#### Nature and ground
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Dust and sparks | Drifting dust (`drifting-dust`), Falling leaves (`falling-leaves`), Fireflies (`fireflies`), Metal sparks (`metal-sparks`) | Air that is alive in a quiet place | 91 particles, 4% | Collide with anything but the ground |
+| Footprints and tracks | Footprints in sand (`footprints-in-sand`), Footprints in snow (`footprints-in-snow`), Trampled grass (`trampled-grass`), Wheel marks in mud (`wheel-marks-in-mud`) | Marks of shoes and wheels in snow, sand and mud, and trodden grass | No particles. Under half a millisecond on a good graphics card | Change the ground for the physics, or press by itself. The game says where a foot is |
+| Grass | Dry grass (`dry-grass`), Meadow (`meadow`) | A meadow or dry grass that moves in the wind | No particles. Under half a millisecond for a million blades on a good graphics card | Know what pushes it, or stay down by itself. The game says both |
+| Slime and jelly | Green slime (`green-slime-2d`), Lava slime (`lava-slime-2d`), Wobbling jelly (`wobbling-jelly-2d`) | Green slime, slime of lava, and jelly that wobbles, for a flat game | No particles. Under 0.1 milliseconds | Hurt anybody, or change the size that counts for hits |
+
+#### Materials
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Glass | Clear glass (`clear-glass`), Colored glass (`colored-glass`), Frosted glass (`frosted-glass`) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
+| Ground | Grass (`grass`), Gravel (`gravel`), Paving (`paving`), Soil (`soil`) | Gravel, grass, paving and soil, dry or wet | No particles, but every pixel of it costs | Have blades or stones that stand out at the edge |
+| Lava | Glowing cracks (`glowing-cracks`), Lava (`lava`) | Lava that moves, and a crust with glowing cracks | No particles, but it is the most expensive material | Light anything. The game puts a lamp beside it |
+| Metal | Brushed metal (`brushed-metal`), Gold (`gold`), Polished metal (`polished-metal`), Scratched metal (`scratched-metal`) | Polished, brushed and scratched metal, and gold | No particles | Mirror what moves |
+| Wood and stone | Dry stone (`dry-stone`), Polished wood (`polished-wood`), Raw wood (`raw-wood`), Wet stone (`wet-stone`) | Varnished and raw wood, dry and wet stone | No particles, but every pixel of it costs | Change the outline of a thing |
+
+#### Light and moods
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Bright light | Eyes in the dark (`eyes-in-the-dark`), Glowing metal (`glowing-metal`), Sun glare (`sun-glare`) | Dazzle in the dark and hot things | One or more passes over the whole picture | Make a thing bright by itself. The game gives it `Glow` |
+| Lamps and glow | Lantern (`lantern`), Magic stone (`magic-stone`), Neon sign (`neon-sign`), Torch light (2D) (`torch`) | Small lights in a flat world | 35 particles, 4% | Cast shadows |
+| Lamps in 3D | Torch light (3D) (`flickering-torch`), Stage lights (`stage-lights`), Street lamp (`street-lamp`) | Lamps that light a world with depth | 170 particles, 14% | Light a flat picture |
+| Moods | Blue night (`blue-night`), Burrow (`burrow-battle`), Cold morning (`cold-morning`), Golden evening (`golden-evening`), Mill at night (`mill-battle`), Old photo (`old-photo`), Orchard (`orchard-battle`) | The light of a time of day | Nearly nothing | Replace the lamps of the game |
+
+#### Screen and scene changes
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Background blur | Close-up (`close-up`), Focus that moves (`focus-that-moves`), Toy world (`toy-world`) | Guiding the eye to what is near or far | One or more passes over the whole picture | Blur one figure and keep another sharp at the same distance |
+| Old screens | Bad signal (`bad-signal`), Old film (`old-film`), Old TV (`old-tv`) | A look of an old picture | One or more passes over the whole picture | Leave texts alone when its file covers them |
+| On the lens | Frost on the lens (`frost-on-the-lens`), Rain on the lens (`rain-on-the-lens`) | Weather on the camera | One or more passes over the whole picture | Leave every pixel of pixel art whole |
+| Scene changes | Blinds (`blinds`), Burning picture (`burning-picture`), Closing circle (`closing-circle`), Melting picture (`melting-picture`), Shattering picture (`shattering-picture`), Slash through the picture (`slash-through-the-picture`), Through big pixels (`through-big-pixels`), TV off (`tv-off`), Wipe (`wipe`) | From one scene to the next | One or more passes over the whole picture | Hold the game still. The game does that with `IsOver` |
+| Views | Big pixels (`big-pixels`), Color fringes (`color-fringes`), Danger at the edges (`danger-at-the-edges`), Fisheye (`fisheye`), Night vision (`night-vision`) | A look through something | One or more passes over the whole picture | Keep texts clear when its file covers them |
+
+#### Sounds
+
+| Group | Effects | For | Cost at most | It cannot |
+|---|---|---|---|---|
+| Blasts that are heard | Far blast (`far-blast`), Huge blast (`huge-blast`), Small blast (`small-blast`) | Bangs from small to far away | No particles. At most 8 of a kind at once | Hurt anybody or shake the view. The game does that |
+| Drops that are heard | After the rain (`after-the-rain`), Drops in a cave (`cave-drops`), Dripping tap (`dripping-tap`) | Single drops in a cave, at a tap or after rain | No particles. At most 8 of a kind at once | Ring where a drop is seen to fall. The game does that |
+| Filters | Behind a wall (`behind-a-wall`), Old radio (`old-radio`), Telephone (`telephone`), Under water (`under-water`) | Behind a wall, under water, on a radio and on a telephone | No particles. One filter | Know where the wall or the water is. The game says it |
+| Fire that is heard | Fireplace (`fireplace`), Large blaze (`large-blaze`), Crackling campfire (`small-campfire`), Fluttering torch (`torch`) | Fires from a torch to a burning house | No particles. At most 8 of a kind at once | Be louder near a fire that is seen unless the game gives it a place |
+| Hits that are heard | Dull hit (`dull-hit`), Breaking glass (`hit-on-glass`), Hit on metal (`hit-on-metal`), Hit on stone (`hit-on-stone`), Splash (`hit-on-water`), Hit on wood (`hit-on-wood`) | Blows on wood, stone, metal, glass, water and something soft | No particles. At most 8 of a kind at once | Know the material. The game picks the sound |
+| Magic that is heard | Bright spell (`bright-spell`), Dark spell (`dark-spell`), Healing spell (`healing-spell`), Quick charm (`quick-charm`) | Spells that glitter, sink or heal | No particles. At most 8 of a kind at once | Cast anything. The game does that |
+| Rain that is heard | Heavy rain (`heavy-rain`), Light rain (`light-rain`), Rain on a lake (`rain-on-lake`), Rain on leaves (`rain-on-leaves`), Rain on a tent (`rain-on-tent`), Rain on a tin roof (`rain-on-tin-roof`), Rain on wood (`rain-on-wood`), Steady rain (`steady-rain`) | Rain on earth, leaves, cloth, tin, wood and water | No particles. At most 8 of a kind at once | Know what it falls on. The game picks the sound |
+| Rewards that are heard | Good news (`good-news`), Great victory (`great-victory`), Secret found (`secret-found`), Small reward (`small-reward`) | Short tunes for good news and wins | No particles. At most 8 of a kind at once | Be a song. The Soundtrack Editor makes those |
+| Rockets that are heard | Falling shell (`falling-shell`), Hissing rocket (`hissing-rocket`), Whistling rocket (`whistling-rocket`) | Whistling and hissing before a bang | No particles. At most 8 of a kind at once | Bang by itself. The game plays a blast after it |
+| Rooms | Cave (`cave`), Church (`church`), Forest (`forest`), Long corridor (`long-corridor`), Small room (`small-room`) | The echo of a room, a church, a cave, a corridor or a forest | No particles. One echo, for the room of the listener | Know the walls. The game says who is in which room |
+| Running water that is heard | Forest stream (`forest-stream`), Trickle (`trickle`), Roaring rapids (`white-water`), Wide river (`wide-river`) | A trickle, a stream, rapids and a wide river | No particles. At most 8 of a kind at once | Follow a river on the screen. The game gives it places |
+| Sounds that move | Bee (`bee`), Passing car (`passing-car`), Thunder after the flash (`thunder-after-the-flash`) | A bee, a car that passes and thunder that comes late | No particles. At most 8 of a kind at once | Follow a figure by itself. The game moves it |
+| Steps | Heavy person on stone (`heavy-step-on-stone`), Step on grass (`step-on-grass`), Step on gravel (`step-on-gravel`), Step on leaves (`step-on-leaves`), Step on metal (`step-on-metal`), Step in mud (`step-on-mud`), Step on sand (`step-on-sand`), Step in snow (`step-on-snow`), Step on stone (`step-on-stone`), Step in water (`step-on-water`), Step on wood (`step-on-wood`) | Steps on the ground that the game names | No particles. At most 8 of a kind at once | Know the ground or the moment of a step. The game says both |
+| Swings that are heard | Heavy swing (`heavy-swing`), Light swing (`light-swing`), Whirling rope (`rope-swing`) | A blade, an axe or a rope that pushes the air | No particles. At most 8 of a kind at once | Hit. The game plays a hit too |
+| Thunder | Distant thunder (`distant-thunder`), Near thunder (`near-thunder`), Thunder over the hills (`thunder-over-the-hills`) | Thunder that is near or far away | No particles. At most 8 of a kind at once | Flash. The game shows the lightning first |
+| Waves that are heard | Lake shore (`lake-shore`), Ocean beach (`ocean-beach`), Quiet beach (`quiet-beach`), Waves in a storm (`storm-waves`) | Small waves on a shore up to a storm | No particles. At most 8 of a kind at once | Break where a wave is seen |
+| Wind that is heard | Breeze in the leaves (`breeze-in-leaves`), Howling wind (`howling-wind`), Cold mountain wind (`mountain-wind`), Storm wind (`storm-wind`), Wind over grass (`wind-over-grass`) | A breeze, a howling wind and a storm | No particles. At most 8 of a kind at once | Bend the grass. The wind of the engine does that |
+<!-- end of effect table -->
 
 ### Rewards and signs
 

@@ -62,6 +62,12 @@ internal sealed class EffectLibrary
     /// <summary>Whether files outside may change.</summary>
     public bool CanWrite { get; }
 
+    /// <summary>Reads what the tour shows.</summary>
+    public TourFile ReadTour()
+    {
+        return data.Read(TourFile.FileName, TourFile.Format);
+    }
+
     /// <summary>Reads all files again, also those that somebody else changed or added.</summary>
     public void Reload()
     {

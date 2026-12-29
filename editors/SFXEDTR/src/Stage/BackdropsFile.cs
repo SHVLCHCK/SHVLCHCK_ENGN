@@ -8,6 +8,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.Editors.SFXEDTR;
 
 /// <summary>What is behind an effect while somebody looks at it.</summary>
+[JsonConverter(typeof(DataEnumConverter<BackdropKind>))]
 internal enum BackdropKind
 {
     Dark,
@@ -575,6 +576,12 @@ internal sealed record SpaceEntry
 
     [DataValue("Its sky while an effect brings a weather. Without it, that is the usual one.")]
     public SkyEntry? WeatherSky { get; init; }
+
+    [DataValue("Its light while a scene brings a weather and stays evening. Without it, that is the usual one.")]
+    public SunEntry? EveningSun { get; init; }
+
+    [DataValue("Its sky then. Without it, that is the usual one.")]
+    public SkyEntry? EveningSky { get; init; }
 
     [DataValue("Whether light can always be brighter than white here, and not only for an effect that is made for it.")]
     public bool? HasBrightLight { get; init; }

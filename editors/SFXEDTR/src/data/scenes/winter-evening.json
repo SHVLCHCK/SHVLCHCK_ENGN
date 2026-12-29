@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/effect-scene.schema.json",
+  "formatVersion": 1,
+  "name": "Winter evening",
+  "about": "Snow sways down on a quiet street, and the lamps light it from above.",
+  "order": 2,
+  "backdrop": "street",
+  "isEvening": true,
+  "effects": [
+    { "effect": "effects/weather-and-sky/soft-snow.json" },
+    { "effect": "effects/light-and-moods/street-lamp.json", "x": -2.7, "y": 1.2, "z": -3 },
+    { "effect": "effects/light-and-moods/street-lamp.json", "x": 2.8, "y": 1.2, "z": -7.5 },
+    { "effect": "effects/sounds/mountain-wind.json", "volume": 0.3 }
+  ]
+}

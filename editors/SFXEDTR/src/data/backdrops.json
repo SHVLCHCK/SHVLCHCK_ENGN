@@ -175,6 +175,11 @@
       "shadowDistance": 45
     },
     "weatherSky": { "top": "#5f7fae", "horizon": "#c3ccd8", "below": "#4a4c50", "horizonDegrees": 24 },
+    "eveningSun": {
+      "turnDegrees": 38, "heightDegrees": 48, "color": "#a9bcf0", "strength": 0.3, "shade": "#7f93c8", "shadeStrength": 0.24,
+      "shadowDistance": 45
+    },
+    "eveningSky": { "top": "#1b2748", "horizon": "#56648a", "below": "#14161c", "horizonDegrees": 24 },
     "hasBrightLight": true,
     "effectHeight": 0.9,
     "road": { "width": 6.4, "color": "#4a4d56", "gapColor": "#2a2b30", "stoneSize": 0.28, "wetness": 1, "streetWidth": 12, "streetHeight": 14 },

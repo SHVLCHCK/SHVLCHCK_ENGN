@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Healing",
+  "name": "Healing spell",
   "about": "Warm notes that swell and calm down.",
   "theme": "sounds",
   "group": "Magic that is heard",

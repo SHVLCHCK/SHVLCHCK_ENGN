@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "On the ground",
+  "name": "Portal on the ground",
   "about": "A round whirl in the ground with light that rises out of it.",
   "theme": "magicAndEnergy",
   "group": "Portals",

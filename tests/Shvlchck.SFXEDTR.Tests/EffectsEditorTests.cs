@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Globalization;
 using System.Text;
@@ -147,7 +147,7 @@ public sealed class EffectsEditorTests : IDisposable
             start => new EffectsEditor(start), screenSize: new ScreenSize(width, height) { DisplayScale = 2f });
 
         resized.Play(
-            "press key tab\npress key tab\npress key tab\npress key right\npress key right\nwait 1 step\npress key tab\npress key enter\nwait 5 steps");
+            "press key tab\npress key tab\npress key tab\npress key right\npress key right\npress key right\nwait 1 step\npress key tab\npress key enter\nwait 5 steps");
 
         Assert.Equal(EditorPage.Controls, resized.Game.Page);
         resized.Game.Open(resized.Game.Library.Find("effects/light-and-moods/torch.json")!);
@@ -159,7 +159,7 @@ public sealed class EffectsEditorTests : IDisposable
     {
         editor.Play("wait 1 step");
         GiveKeyboardTo("pages");
-        editor.Play("press key right\npress key right\nwait 1 step");
+        editor.Play("press key right\npress key right\npress key right\nwait 1 step");
         Assert.Equal(EditorPage.Controls, editor.Game.Page);
     }
 

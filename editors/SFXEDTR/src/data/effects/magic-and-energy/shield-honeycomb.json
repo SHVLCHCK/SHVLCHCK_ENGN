@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Honeycomb",
+  "name": "Honeycomb shield",
   "about": "A technical shield of six-sided cells, which light up around each hit.",
   "theme": "magicAndEnergy",
   "group": "Shields",

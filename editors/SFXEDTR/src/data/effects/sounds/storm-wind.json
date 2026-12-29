@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Storm",
+  "name": "Storm wind",
   "about": "A strong wind that pushes and roars.",
   "theme": "sounds",
   "group": "Wind that is heard",

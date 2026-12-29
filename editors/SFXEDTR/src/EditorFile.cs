@@ -66,6 +66,8 @@ internal sealed record EditorFile
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(BackdropsFile))]
 [JsonSerializable(typeof(EditorFile))]
+[JsonSerializable(typeof(EffectSceneFile))]
+[JsonSerializable(typeof(TourFile))]
 [JsonSerializable(typeof(EditorMemory))]
 [JsonSerializable(typeof(UnsavedWork))]
 [JsonSerializable(typeof(WeaponPlacesFile))]

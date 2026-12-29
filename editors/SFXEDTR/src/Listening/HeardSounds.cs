@@ -23,6 +23,10 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
     private SoundRecipe? recipe;
     private OngoingSound? ongoing;
     private PlayingSound once;
+
+    /// <summary>What goes on beside the sound of the effect, because a scene has more than one.</summary>
+    private readonly List<OngoingSound> ofScene = [];
+    private IReadOnlyList<SceneSound>? heardScene;
     private int stepsSinceChange = LeastStepsBetweenChanges;
 
     /// <summary>Whether what goes on comes from a place or through a filter. It cannot change while it plays.</summary>
@@ -55,17 +59,17 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
         }
 
         PlayOwn(stage);
+        PlayScene(stage);
     }
+
+    /// <summary>How many sounds of a scene go on beside the sound of the effect.</summary>
+    public int SceneSoundCount => ofScene.Count;
 
     /// <summary>Lets everything fade that is made while it plays.</summary>
     public void Silence()
     {
-        ongoing?.Stop(FadeSeconds);
-        ongoing = null;
-        once.Stop(FadeSeconds);
-        heard = null;
-        recipe = null;
-        onceHasPlace = false;
+        StopOwn();
+        SilenceScene();
     }
 
     /// <summary>Forgets all files, because somebody could have changed them.</summary>
@@ -75,6 +79,52 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
         recipes.Clear();
     }
 
+    /// <summary>Starts what is only heard in a scene, and lets it go on until another scene or nothing is heard.</summary>
+    private void PlayScene(EffectStage stage)
+    {
+        IReadOnlyList<SceneSound> sounds = stage.SceneSounds;
+
+        if (ReferenceEquals(sounds, heardScene) || (sounds.Count == 0 && heardScene is null))
+        {
+            return;
+        }
+
+        SilenceScene();
+        heardScene = sounds;
+        SoundPlace? place = hearing.FindPlaceInRoom(stage);
+
+        foreach (SceneSound sound in sounds)
+        {
+            SoundRecipe played = new(sound.File.Name, sound.File);
+
+            if (played.GoesOn)
+            {
+                ofScene.Add(Start(played, place, sound.Share));
+            }
+        }
+    }
+
+    private void SilenceScene()
+    {
+        foreach (OngoingSound sound in ofScene)
+        {
+            sound.Stop(FadeSeconds);
+        }
+
+        ofScene.Clear();
+        heardScene = null;
+    }
+
+    private void StopOwn()
+    {
+        ongoing?.Stop(FadeSeconds);
+        ongoing = null;
+        once.Stop(FadeSeconds);
+        heard = null;
+        recipe = null;
+        onceHasPlace = false;
+    }
+
     /// <summary>Plays the sound that belongs to the effect itself.</summary>
     private void PlayOwn(EffectStage stage)
     {
@@ -82,7 +132,7 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
 
         if (stage.HeardFile is not EffectFile file)
         {
-            Silence();
+            StopOwn();
             return;
         }
 

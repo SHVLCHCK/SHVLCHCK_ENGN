@@ -6,16 +6,24 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 321 effects, and 77 of them are only [heard](#sounds). The others are fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, footprints and tracks, slime and jelly, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. More comes with the next steps.
+The library has 321 effects, and 77 of them are only [heard](#sounds). The others are fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, footprints and tracks, slime and jelly, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground.
 
 ## Start the editor
 
 1. Download [SFXEDTR.zip](../../release/SFXEDTR.zip) and unpack it.
 2. Start `SFXEDTR.exe`. Nothing has to be installed.
 
-It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
+It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../../docs/man/Exporting.md#what-players-see-on-windows). There is no download for Macs yet. On a Mac, start it from the engine's source instead: double-click `start/MacOS/SFXEDTR.command` in the engine's folder, which needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
-The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), [rain and snow](#rain-and-snow), [footprints and tracks](#footprints-and-tracks), [water and weather in 2D](#water-weather-slime-and-jelly-in-2d), [sounds](#sounds) of weather, water and steps, and [rooms](#rooms-and-a-yard). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+**The first start of SFXEDTR on a Mac.** A clone made with [GitHub Desktop](https://desktop.github.com) has no problem, so get the engine that way if you can. Files that came as a ZIP from a browser are marked, and macOS says "Apple could not verify" that they are free of malware and does not open them. Then:
+
+1. Double-click the file once, and close the message with **Done**.
+2. Open **System Settings**, then **Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after the try.
+3. Confirm, with your password if it asks. From then on the file opens with a double-click.
+
+[Apple explains it here](https://support.apple.com/en-us/102445). Do this only for files that you trust, and never turn off the protection as a whole.
+
+The download is version 26.12.8.29 and has everything that this manual describes. To build from the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -594,6 +602,25 @@ Under **Copy into a game**, choose a game and press **Copy**. The game gets a co
 - **The copy belongs to the game.** When you change the effect in the library later, the game does not change.
 - When the game already has the effect in another version, the editor asks before it replaces it.
 - A copy does nothing by itself. The game's code has to start it, for example when something explodes. [Play an effect from the library](../../../../docs/man/AI-Guide.md#play-an-effect-from-the-library) shows how.
+
+## Scenes
+
+The page **Scenes** shows several effects playing together, all of them from the library:
+
+| Scene | What plays |
+|---|---|
+| Storm at the lake | A thunderstorm, a howling wind, rain on the water and a torch in the hut |
+| Winter evening | Soft snow, two street lamps and a cold wind, in the blue of dusk |
+| Night of fireworks | A finale of rockets over a crowd of lanterns |
+| Cave with a torch | Green slime, a torch and single drops, with the echo of a cave |
+
+Choose a scene on the left. **From the beginning** starts it again. Under **In this scene** there is a button for each of its effects, and a click opens that effect on the page **Effect**, where you can change it. **Calm**, **Sound** and **Vibration** are the same switches as there. The thunder of the storm comes after its lightning, and in the cave every sound echoes.
+
+A scene is a small file in `editors/SFXEDTR/src/data/scenes`. It names its effects, where each one stands, when it begins and how loud it is, and `check` finds mistakes in it. Games cannot use these files. A game starts its effects itself.
+
+## The tour
+
+**Play the tour** on the page **Scenes** shows every scene and then one effect of each theme, each for a few seconds, over the whole window. **Any key or click ends it.** It obeys **Calm**, **Sound** and **Vibration**. Which effects it shows, and for how long, is in `editors/SFXEDTR/src/data/tour.json`.
 
 ## Keys
 

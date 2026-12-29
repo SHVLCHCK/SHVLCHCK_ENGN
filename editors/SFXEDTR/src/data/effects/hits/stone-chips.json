@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Stone",
+  "name": "Stone hit",
   "about": "Chips and pale dust break off stone, with a few sparks.",
   "theme": "hits",
   "group": "Hit sparks",

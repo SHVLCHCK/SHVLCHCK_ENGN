@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Falling ash",
+  "name": "Ash from a far fire",
   "about": "Gray flakes and a few that still glow sink down from a fire far away.",
   "theme": "weatherAndSky",
   "group": "Rain and snow",

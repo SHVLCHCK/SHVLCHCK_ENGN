@@ -104,7 +104,15 @@ Fields with * have to be filled in.
 
 Open the engine's folder, then `start` and `MacOS`, and double-click **Shelf.command**. It does what Shelf.cmd does on Windows, in a Terminal window. Leave that window open while you use the shelf, because closing it closes the shelf.
 
-You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you got the folder as a ZIP from the website, macOS may refuse to open the file the first time. Open **System Settings**, then **Privacy & Security**, and click **Open Anyway**. The shelf was started on a real Mac on 2026-12-28, before its file moved to `start/MacOS`.
+You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. The shelf was started on a real Mac on 2026-12-28, before its file moved to `start/MacOS`.
+
+**The first start of the shelf on a Mac.** A clone made with [GitHub Desktop](https://desktop.github.com) has no problem, so get the engine that way if you can. Files that came as a ZIP from a browser are marked, and macOS says "Apple could not verify" that they are free of malware and does not open them. Then:
+
+1. Double-click the file once, and close the message with **Done**.
+2. Open **System Settings**, then **Privacy & Security**, scroll down to **Security** and click **Open Anyway**. The button is there for about an hour after the try.
+3. Confirm, with your password if it asks. From then on the file opens with a double-click.
+
+[Apple explains it here](https://support.apple.com/en-us/102445). Do this only for files that you trust, and never turn off the protection as a whole.
 
 ***
 

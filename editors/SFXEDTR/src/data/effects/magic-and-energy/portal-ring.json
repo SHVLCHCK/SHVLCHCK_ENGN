@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Ring",
+  "name": "Portal ring",
   "about": "An upright ring of violet fire, in which a deep whirl turns.",
   "theme": "magicAndEnergy",
   "group": "Portals",

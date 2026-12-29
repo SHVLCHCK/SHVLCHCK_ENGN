@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Wood",
+  "name": "Wood hit",
   "about": "Splinters tumble out of wood with a little sawdust.",
   "theme": "hits",
   "group": "Hit sparks",

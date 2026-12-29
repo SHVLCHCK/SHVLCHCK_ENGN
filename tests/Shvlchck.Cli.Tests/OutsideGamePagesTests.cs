@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Net;
 using System.Text.RegularExpressions;
 using Shvlchck.Tests.Shared;
@@ -72,12 +72,24 @@ public sealed partial class OutsideGamePagesTests
     [Fact]
     public void ThePromptAndTheNewGameHaveTheSameRuleAboutMissingSystems()
     {
-        string[] ruleInPrompt = GetLinesBetween(Read(PromptPage), "ONLY THE ENGINE'S SYSTEMS:", "RULES:");
+        string[] ruleInPrompt = GetLinesBetween(Read(PromptPage), "ONLY THE ENGINE'S SYSTEMS:", "SPECIAL EFFECTS:");
         string[] ruleInGame = GetLinesBetween(Read(InstructionsTemplate), "## Only the engine's systems", "## The engine is read-only");
 
         Assert.NotEmpty(ruleInPrompt);
         Assert.Contains(ruleInPrompt, line => line.Contains(SystemsPage, StringComparison.Ordinal));
         Assert.Equal(ruleInPrompt, ruleInGame);
+    }
+
+    /// <summary>The part about effects follows the rule about missing systems, and nothing else stands before the rules.</summary>
+    [Fact]
+    public void ThePromptTellsTheAgentAboutTheEffects()
+    {
+        string[] part = GetLinesBetween(Read(PromptPage), "SPECIAL EFFECTS:", "RULES:");
+
+        Assert.Contains("   dotnet run --project tools/Shvlchck.Cli -- effects", part);
+        Assert.Contains("   dotnet run --project tools/Shvlchck.Cli -- effects <effect> \"<folder for the game>\"", part);
+        Assert.Contains(part, line => line.Contains("Do not build an effect that it already has.", StringComparison.Ordinal));
+        Assert.Contains("- List which effect plays at which moment.", Read(PromptPage).ReplaceLineEndings("\n").Split('\n'));
     }
 
     private static string[] GetLinesBetween(string text, string firstLine, string lastLine)

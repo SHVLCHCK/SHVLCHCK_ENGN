@@ -133,11 +133,12 @@ internal sealed class SpaceView
     /// <param name="frame">The picture.</param>
     /// <param name="place">The place.</param>
     /// <param name="getsDark">Whether its light goes on and off, for eyes that get used to it.</param>
-    public void UseLight(Frame frame, SpaceEntry place, bool getsDark, bool hasWeather = false)
+    public void UseLight(Frame frame, SpaceEntry place, bool getsDark, bool hasWeather = false, bool isEvening = false)
     {
-        frame.UseLight(FindLight(place, getsDark, hasWeather));
+        frame.UseLight(FindLight(place, getsDark, hasWeather, isEvening));
+        SkyEntry? ofWeather = isEvening ? place.EveningSky : place.WeatherSky;
 
-        if ((hasWeather ? place.WeatherSky ?? place.Sky : place.Sky) is SkyEntry entry)
+        if ((hasWeather ? ofWeather ?? place.Sky : place.Sky) is SkyEntry entry)
         {
             sky.TopColor = entry.Top;
             sky.HorizonColor = entry.Horizon;
@@ -150,9 +151,10 @@ internal sealed class SpaceView
     /// <summary>Gives the light of a place itself, without using it.</summary>
     /// <param name="place">The place.</param>
     /// <param name="getsDark">Whether its light goes on and off, for eyes that get used to it.</param>
-    public Light FindLight(SpaceEntry place, bool getsDark, bool hasWeather = false)
+    public Light FindLight(SpaceEntry place, bool getsDark, bool hasWeather = false, bool isEvening = false)
     {
-        SunEntry sun = hasWeather ? place.WeatherSun ?? place.Sun : place.Sun;
+        SunEntry? ofWeather = isEvening ? place.EveningSun : place.WeatherSun;
+        SunEntry sun = hasWeather ? ofWeather ?? place.Sun : place.Sun;
         float share = getsDark && place.Darkness is DarknessEntry darkness ? FindLight(darkness, seconds) : 1f;
         (float height, float length) = MathF.SinCos(float.DegreesToRadians(sun.HeightDegrees));
         (float sine, float cosine) = MathF.SinCos(float.DegreesToRadians(sun.TurnDegrees));

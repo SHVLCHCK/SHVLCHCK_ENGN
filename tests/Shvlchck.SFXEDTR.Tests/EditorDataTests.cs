@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Editors.SFXEDTR;
 using Shvlchck.Tests.Shared;
@@ -14,6 +14,8 @@ public sealed class EditorDataTests
         SavedSchema.AssertAreCurrent(
             (BackdropsFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/backdrops.schema.json"),
             (WeaponPlacesFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/weapon-places.schema.json"),
-            (EditorFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/editor.schema.json"));
+            (EditorFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/editor.schema.json"),
+            (EffectSceneFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/effect-scene.schema.json"),
+            (TourFile.Format.CreateSchema(), "editors/SFXEDTR/src/schemas/tour.schema.json"));
     }
 }
