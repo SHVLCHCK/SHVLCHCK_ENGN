@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Starts the shelf of SHVLCHCK, which needs the source of the engine. See editors/Shelf/docs/manual.md.
+rem Starts the shelf of SHVLCHCK, which needs the source of the engine. See editors/Shelf/docs/man/README.md.
 cd /d "%~dp0..\.."
 
 where dotnet >nul 2>nul

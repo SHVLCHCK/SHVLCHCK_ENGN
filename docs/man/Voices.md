@@ -27,7 +27,7 @@ Pass `MouthOpenness` to [the figure](Figures.md) each step. Try `VoiceMode.Silen
 
 Check `SaysWords` first. A murmuring voice cannot pronounce a name. For a speaking voice, call `FindGuessedWords` with the voice name and the line. Try a spelling of the sounds like those in [words.json](../../games/prototypes/Voices/src/data/voices/words.json). Extra files override the editor's pronunciations in the order you pass them to `Load`, with the last one winning.
 
-Use `MeasureSeconds` with the same voice, text, feeling and mode to plan a pause. Listen in [Voices](../../games/prototypes/Voices/docs/manual.md) to judge the result. For a whole [story](Scenes.md), see how [LineSpeaker](../../games/prototypes/WellSpoken/src/Playback/LineSpeaker.cs) connects the player to the reader.
+Use `MeasureSeconds` with the same voice, text, feeling and mode to plan a pause. Listen in [Voices](../../games/prototypes/Voices/docs/man/README.md) to judge the result. For a whole [story](Scenes.md), see how [LineSpeaker](../../games/prototypes/WellSpoken/src/Playback/LineSpeaker.cs) connects the player to the reader.
 
 ***
 

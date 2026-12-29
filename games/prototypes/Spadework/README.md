@@ -6,8 +6,8 @@
 
 A small 2D platformer about a woman with a shovel.
 
-[Start the game](docs/manual.md#start-the-game) and choose **Play**. Reach the door to [keep your progress](docs/manual.md#the-menus) and open the next level. [The controls](docs/manual.md#controls) show how to jump and dig.
+[Start the game](docs/man/README.md#start-the-game) and choose **Play**. Reach the door to [keep your progress](docs/man/README.md#the-menus) and open the next level. [The controls](docs/man/README.md#controls) show how to jump and dig.
 
-- [Manual](docs/manual.md)
+- [Manual](docs/man/README.md)
 - [Source code](src)
 - [Releases](release)

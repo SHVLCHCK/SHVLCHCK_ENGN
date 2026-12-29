@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261226_documentation
 using System.Globalization;
 using System.Text.Json.Nodes;
@@ -71,7 +71,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
         Assert.All(files.Where(IsText), file =>
             Assert.DoesNotContain("starter", File.ReadAllText(file), StringComparison.OrdinalIgnoreCase));
         Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "AGENTS.md")));
-        Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "docs", "manual.md")));
+        Assert.StartsWith("# Space Rocks", File.ReadAllText(Path.Combine(GameFolder, "docs", "man", "README.md")));
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
     {
         Create();
 
-        string manual = File.ReadAllText(Path.Combine(GameFolder, "docs", "manual.md"));
+        string manual = File.ReadAllText(Path.Combine(GameFolder, "docs", "man", "README.md"));
         Assert.DoesNotContain("](..", manual);
         Assert.DoesNotContain("<img", manual);
         Assert.Contains("dotnet run --project src", manual);

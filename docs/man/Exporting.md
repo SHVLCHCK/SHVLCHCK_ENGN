@@ -97,7 +97,7 @@ A new version replaces the old file. It uses its own data at once, and the playe
 1. Raise `version` in `game.json`, and export.
 2. Unpack the zip in another folder, better still on another computer, and play it.
 3. Put it over an older version, and check that your settings and saves are still there.
-4. Bring `docs/manual.md` in the game's folder up to date. It explains the game and its controls to players.
+4. Bring `docs/man/README.md` in the game's folder up to date. It explains the game and its controls to players.
 5. Tell players what the game needs, and which warning to expect. The next two sections have the facts.
 
 | System | Needs |

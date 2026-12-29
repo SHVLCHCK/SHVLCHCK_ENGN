@@ -1,12 +1,12 @@
 # Voices
 
-This is a test program and not a game. Twelve voices speak in it, and none of them was recorded: the engine makes them while the program runs. They are the people of [Well, Spoken](../../WellSpoken/README.md), a game made with the engine.
+This is a test program and not a game. Twelve voices speak in it, and none of them was recorded: the engine makes them while the program runs. They are the people of [Well, Spoken](../../../WellSpoken/README.md), a game made with the engine.
 
 The six villagers only murmur, with a short sound for each letter. The badger and the five jars say real words. They sound like a talking computer of the 1980s, so the words also appear on the screen.
 
 ## Start the program
 
-There is no download. To start it from the source, run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+There is no download. To start it from the source, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/Voices/src
@@ -43,18 +43,18 @@ With the mouse, click a button. Close the window to end the program.
 
 ## Change the voices
 
-To try a name that gives a voice trouble, put it into one of Badger's lines in [cast.json](../src/data/cast.json). Press F5, choose that line and listen. Add the pronunciation in [words.json](../src/data/voices/words.json), press F5 again and compare the same line. Keep the feeling, pitch, speed and echo the same. [Give somebody a voice](../../../../docs/man/Voices.md) explains how to use the result in a game.
+To try a name that gives a voice trouble, put it into one of Badger's lines in [cast.json](../../src/data/cast.json). Press F5, choose that line and listen. Add the pronunciation in [words.json](../../src/data/voices/words.json), press F5 again and compare the same line. Keep the feeling, pitch, speed and echo the same. [Give somebody a voice](../../../../../docs/man/Voices.md) explains how to use the result in a game.
 
 You can leave the program open while you change a file. Save the file, go back to the program and press F5. The line is said again with the new voice. When a file has a mistake, the program shows it and goes on with the old one.
 
 | File | What is in it |
 |---|---|
-| [`voices/voices.json`](../src/data/voices/voices.json) | The voices. Open this file in the voice editor, change them, and export `voices.json` over it. The program looks for the names, so keep them |
-| [`voices/words.json`](../src/data/voices/words.json) | How words are spoken, in the same form as in the voice editor. An export does not change this file |
-| [`voices/feelings.json`](../src/data/voices/feelings.json) | How each feeling changes a voice |
-| [`cast.json`](../src/data/cast.json) | Who there is, with their voice, echo and lines |
-| [`listening.json`](../src/data/listening.json) | The echoes, how far pitch and speed can go, and the music |
-| [`look.json`](../src/data/look.json) | Places, sizes, colors and texts |
+| [`voices/voices.json`](../../src/data/voices/voices.json) | The voices. Open this file in the voice editor, change them, and export `voices.json` over it. The program looks for the names, so keep them |
+| [`voices/words.json`](../../src/data/voices/words.json) | How words are spoken, in the same form as in the voice editor. An export does not change this file |
+| [`voices/feelings.json`](../../src/data/voices/feelings.json) | How each feeling changes a voice |
+| [`cast.json`](../../src/data/cast.json) | Who there is, with their voice, echo and lines |
+| [`listening.json`](../../src/data/listening.json) | The echoes, how far pitch and speed can go, and the music |
+| [`look.json`](../../src/data/look.json) | Places, sizes, colors and texts |
 
 After a change, run this to find mistakes. It also lists words that no list knows, which the voice may say wrongly:
 

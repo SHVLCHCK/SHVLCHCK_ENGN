@@ -10,7 +10,7 @@
 
 SHVLCHCK comes with one tool that you type commands into. It sets up the repository, makes new games, checks and tries them, and packages them for players. This page lists every command with an example.
 
-Not keen on typing? [The shelf](../../editors/Shelf/docs/manual.md), started with `start/Windows/Shelf.cmd` or on a Mac `start/MacOS/Shelf.command`, makes new games with the same `new` command and starts the editors.
+Not keen on typing? [The shelf](../../editors/Shelf/docs/man/README.md), started with `start/Windows/Shelf.cmd` or on a Mac `start/MacOS/Shelf.command`, makes new games with the same `new` command and starts the editors.
 
 | CONTENTS |
 |---|
@@ -200,7 +200,7 @@ dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/Jukebox/src/dat
 
 ## effects
 
-Lists the special effects in the library of [SFXEDTR](../../editors/SFXEDTR/docs/manual.md), each with a sentence that says what it is, and whether it works in 2D or 3D:
+Lists the special effects in the library of [SFXEDTR](../../editors/SFXEDTR/docs/man/README.md), each with a sentence that says what it is, and whether it works in 2D or 3D:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects

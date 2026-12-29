@@ -1,12 +1,12 @@
 <div align="center">
 
-  <img src="../img/DeepSett-Cartridge.png" alt="Deep Sett" width="346">
+  <img src="../../img/DeepSett-Cartridge.png" alt="Deep Sett" width="346">
 
 </div>
 
 A short role-playing game that is seen from above, about 20 minutes long. Something is digging under the village toward the Heartroot, which holds up the ground of the whole world. A woman takes her grandmother's advice and her good shovel, goes through the forest and down into a burrow, and drives off a giant honey badger. The game can be played from start to end. It has sounds, and music that follows the places and the fights.
 
-[The plan](../../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says how the game came to be.
+[The plan](../../../../../docs/dev/Engine-Design.md#the-honey-badger-rpg) says how the game came to be.
 
 | CONTENTS | |
 |---|---|
@@ -19,9 +19,9 @@ A short role-playing game that is seen from above, about 20 minutes long. Someth
 
 ## Start the game
 
-**To play it on Windows,** download [`DeepSett.zip`](../release/DeepSett.zip), unpack it and start `Deep Sett.exe`. It needs nothing else. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+**To play it on Windows,** download [`DeepSett.zip`](../../release/DeepSett.zip), unpack it and start `Deep Sett.exe`. It needs nothing else. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
 
-**To work on it,** run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To work on it,** run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/DeepSett/src
@@ -99,7 +99,7 @@ The bar at the lower edge has one part for each of the three stages. In each sta
 
 ### Change the fight
 
-Everything is in [`badger.json`](../src/data/badger.json). Save the file, press F5, and then F10. These values change how hard it is the most:
+Everything is in [`badger.json`](../../src/data/badger.json). Save the file, press F5, and then F10. These values change how hard it is the most:
 
 | Value | What it changes | Now |
 |---|---|---|
@@ -111,7 +111,7 @@ Everything is in [`badger.json`](../src/data/badger.json). Save the file, press 
 | `stuck.holeCatchesWithinTiles` | How exactly it must run over the hole. More is easier | 1.1 |
 | `secondsBetweenAttacks` in each stage | How much time there is to dig | 1.8, 1.5 and 1.3 |
 
-How many hits she can take is `mostHits` in [`fight.json`](../src/data/fight.json). The signs, the bar and the words are in [`look.json`](../src/data/look.json), and the den is [`badger-den.json`](../src/data/areas/badger-den.json). The badger fights on the largest rectangle of free tiles around its mark `badger`, which must have at least 14 x 8 tiles and 6 tiles of soft ground. The game says before it starts when a value would make the fight impossible to win.
+How many hits she can take is `mostHits` in [`fight.json`](../../src/data/fight.json). The signs, the bar and the words are in [`look.json`](../../src/data/look.json), and the den is [`badger-den.json`](../../src/data/areas/badger-den.json). The badger fights on the largest rectangle of free tiles around its mark `badger`, which must have at least 14 x 8 tiles and 6 tiles of soft ground. The game says before it starts when a value would make the fight impossible to win.
 
 ## Talking
 
@@ -174,9 +174,9 @@ When she has told the grandmother that the badger is gone, a screen says that th
 
 She can be heard when she steps, swings, rolls, digs, gets hurt, opens something, gets an item, eats and rests, and so can the enemies, the badger, the menus and the voices of those who talk. Running and rolling raise dust, digging throws earth, and hits throw sparks. "Sounds" on the title screen and in the pause menu sets how loud they are.
 
-- [`sounds/sounds.json`](../src/data/sounds/sounds.json) says which file plays when, how loud, and how high each villager's voice is.
-- A sound is described in a file in [`src/sounds`](../src/sounds). After a change, make the WAV files again with `dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/DeepSett`.
-- [`effects.json`](../src/data/effects.json) says how the dust, earth and sparks fly.
+- [`sounds/sounds.json`](../../src/data/sounds/sounds.json) says which file plays when, how loud, and how high each villager's voice is.
+- A sound is described in a file in [`src/sounds`](../../src/sounds). After a change, make the WAV files again with `dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/DeepSett`.
+- [`effects.json`](../../src/data/effects.json) says how the dust, earth and sparks fly.
 
 F5 reads all of these again while the game runs.
 
@@ -192,9 +192,9 @@ The village, the forest and the burrow have a song each. When she goes from one 
 
 A new state begins with the next bar. When a fight is over, the music waits three more seconds before it gets calm. Short tunes play over the song when she is hurt, gets an item, rests, finishes a quest or is beaten, and when the badger appears and gives up. When several things happen at once, only the most important one has its tune.
 
-"Music" on the title screen and in the pause menu sets how loud it is. It starts at 60, in [`settings.json`](../src/data/settings.json). The music never changes the game.
+"Music" on the title screen and in the pause menu sets how loud it is. It starts at 60, in [`settings.json`](../../src/data/settings.json). The music never changes the game.
 
-**To change what plays,** edit [`music.json`](../src/data/music.json) and press F5, which starts the song anew:
+**To change what plays,** edit [`music.json`](../../src/data/music.json) and press F5, which starts the song anew:
 
 | Value | Now | What changes |
 |---|---|---|
@@ -206,7 +206,7 @@ A new state begins with the next bar. When a fight is over, the music waits thre
 | `states` | | Which state of the songs means calm, a fight and the badger. Every song must have all three |
 | `stingers` | | Which short tune plays for what. Take a line out for no tune |
 
-**To change a song,** use the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). Open a copy of a file in [`songs`](../src/data/songs) whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over the old one. To only listen to a song, make a WAV file of it:
+**To change a song,** use the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). Open a copy of a file in [`songs`](../../src/data/songs) whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over the old one. To only listen to a song, make a WAV file of it:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- song games/prototypes/DeepSett/src/data/songs/forest.song
@@ -271,7 +271,7 @@ Press F9 six times to get there. She starts below a ruin, away from all enemies.
 
 The numbers are in two files, in tiles and seconds. Change one while the game runs, save the file and press F5. The fight then begins anew, with all enemies, where she stands. F6 shows the ground that a swing hits, and the boxes of everybody: hers is yellow, or light blue while nothing can hurt her, and an enemy's is red while it hurts.
 
-These change the most, all in [`fight.json`](../src/data/fight.json):
+These change the most, all in [`fight.json`](../../src/data/fight.json):
 
 | Value | What it changes | Now | Try |
 |---|---|---|---|
@@ -286,7 +286,7 @@ These change the most, all in [`fight.json`](../src/data/fight.json):
 | `hurt.secondsSafe` | How long she blinks after a hit | 1.2 | 0.6 to 2 |
 | `mostHits` | How many hits she can take | 5 | 3 to 8 |
 
-And these are in [`enemies.json`](../src/data/enemies.json), for each kind of enemy:
+And these are in [`enemies.json`](../../src/data/enemies.json), for each kind of enemy:
 
 | Value | What it changes |
 |---|---|
@@ -299,11 +299,11 @@ And these are in [`enemies.json`](../src/data/enemies.json), for each kind of en
 | `mostAttackersAtOnce` | How many may attack at the same time. This one counts for all kinds together |
 | `tilesOfLeap`, `tilesPerSecondOfCharge`, `tilesPerSecondOfSpit` | How far a rat leaps, how fast a boar runs and how fast spit flies |
 
-Your editor explains the other values while you type. The signs, shadows and hearts are in [`look.json`](../src/data/look.json).
+Your editor explains the other values while you type. The signs, shadows and hearts are in [`look.json`](../../src/data/look.json).
 
 ## Change how she walks
 
-The numbers are in [`src/data/walk.json`](../src/data/walk.json). Change one while the game runs, save the file, and press F5 in the game. She stays where she is, and the enemies begin anew. When there is a mistake in a file, the game shows it and goes on with the old numbers.
+The numbers are in [`src/data/walk.json`](../../src/data/walk.json). Change one while the game runs, save the file, and press F5 in the game. She stays where she is, and the enemies begin anew. When there is a mistake in a file, the game shows it and goes on with the old numbers.
 
 | Value | What it changes | Try |
 |---|---|---|
@@ -319,9 +319,9 @@ The numbers are in [`src/data/walk.json`](../src/data/walk.json). Change one whi
 
 When there is no room for the new box where she stands, she goes back to the start.
 
-The camera is in [`camera.json`](../src/data/camera.json). `secondsBehind` and `secondsBehindInHeight` say how long it takes to catch up with her. Shadows, signs, hearts and texts are in [`look.json`](../src/data/look.json).
+The camera is in [`camera.json`](../../src/data/camera.json). `secondsBehind` and `secondsBehindInHeight` say how long it takes to catch up with her. Shadows, signs, hearts and texts are in [`look.json`](../../src/data/look.json).
 
-[`hero.json`](../src/data/hero.json) says which movement shows. `runsFrom` and `walksBelow` are the speeds at which she changes between walking and running, and `secondsToTurnAround` is how long the picture takes to turn. None of it changes where she goes. Her steps follow the way over the ground, so her feet stay in place at every speed.
+[`hero.json`](../../src/data/hero.json) says which movement shows. `runsFrom` and `walksBelow` are the speeds at which she changes between walking and running, and `secondsToTurnAround` is how long the picture takes to turn. None of it changes where she goes. Her steps follow the way over the ground, so her feet stay in place at every speed.
 
 ## Look at her movements
 
@@ -341,18 +341,18 @@ The marks on the ground move back below her as she goes, so you can see that no 
 
 ## Change items and quests
 
-- [`items.json`](../src/data/items.json) has every item. Its `kind` is `key`, `quest`, `food` (with `heals`) or `comb`. `gifts` says which fact of a conversation gives an item, and `taken` which one takes it away.
-- [`quests.json`](../src/data/quests.json) has the main and the side quest. Each step is done when its facts are set. The page shows the first step that is not done.
+- [`items.json`](../../src/data/items.json) has every item. Its `kind` is `key`, `quest`, `food` (with `heals`) or `comb`. `gifts` says which fact of a conversation gives an item, and `taken` which one takes it away.
+- [`quests.json`](../../src/data/quests.json) has the main and the side quest. Each step is done when its facts are set. The page shows the first step that is not done.
 - **An area says where things are.** Give a character of the legend a `mark` with a name of your own, put it on one tile, and name it in `chests`, `doors` or `buried` with the item. The legend's `shape` is `solid` for a chest or a gate, and `empty` for buried things. A heap of earth has the mark `earth-heap`.
-- [`finding.json`](../src/data/finding.json) says how near she must be to open something and how long digging takes, and [`inventory.json`](../src/data/inventory.json) how the screen looks and what it says.
+- [`finding.json`](../../src/data/finding.json) says how near she must be to open something and how long digging takes, and [`inventory.json`](../../src/data/inventory.json) how the screen looks and what it says.
 
 The game checks all of this before it starts, and says the file, line and column of a mistake: an item that nobody can get, a fact that nothing sets, or words that do not fit.
 
 ## Change an area
 
-How long the picture takes to get dark and light again is in [`travel.json`](../src/data/travel.json), and so is how close to a campfire she must be.
+How long the picture takes to get dark and light again is in [`travel.json`](../../src/data/travel.json), and so is how close to a campfire she must be.
 
-Each file in [`areas`](../src/data/areas) is a drawing made of text, with one character for each tile. Its legend says what each character means. F5 reads it again too.
+Each file in [`areas`](../../src/data/areas) is a drawing made of text, with one character for each tile. Its legend says what each character means. F5 reads it again too.
 
 - **`place`** is `village`, `forest` or `burrow`, and decides how the ground, paths, water and walls look. Their edges fit by themselves.
 - **Enemies** are `r` for a rat, `b` for a boar and `t` for a toad in the forest. You can put them on any free tile.
@@ -367,11 +367,11 @@ Each file in [`areas`](../src/data/areas) is a drawing made of text, with one ch
 - **When an exit leads nowhere,** the game does not start and says in which file, line and column. F5 says it too.
 - **A campfire** is `F`.
 - **The honeyguide** is a tile with the mark `honeyguide`. `honeyguideSays` names the conversation file with what it tells there.
-- **A new area** is a new file, listed in [`areas.json`](../src/data/areas.json). The game begins in the first one of that list.
+- **A new area** is a new file, listed in [`areas.json`](../../src/data/areas.json). The game begins in the first one of that list.
 
 ## Change what somebody says
 
-Each villager has a file in [`conversations`](../src/data/conversations), and the honeyguide has one for each area where it can be asked. This is the one of the smith:
+Each villager has a file in [`conversations`](../../src/data/conversations), and the honeyguide has one for each area where it can be asked. This is the one of the smith:
 
 ```json
 {
@@ -431,11 +431,11 @@ Each villager has a file in [`conversations`](../src/data/conversations), and th
 - **A fact** is a name that the game remembers. `sets` in a part sets it. `needs` in a beginning or an answer asks for it, and `unless` closes the way once it is set. The game itself sets `visited-village`, `visited-forest-path` and so on, for each area where she has been, `found-` with the name of an item when she first gets it, and `badger-driven-off`.
 - **When something is wrong,** the game says in which file, line and column: an answer that leads nowhere, a part that nobody ever hears, a conversation that never ends, a fact that nothing sets, or a letter that the font cannot draw. It only has the letters, digits and signs of an English keyboard.
 
-Who says what, how close she must be, how the box looks and how fast the words appear is in [`talk.json`](../src/data/talk.json). `lettersPerSecond` is 45 now. Try 25 to 80.
+Who says what, how close she must be, how the box looks and how fast the words appear is in [`talk.json`](../../src/data/talk.json). `lettersPerSecond` is 45 now. Try 25 to 80.
 
 ## How she is drawn
 
-Nobody drew her pictures one by one. She is a puppet with round parts, described in text files in [`games/prototypes/DeepSett/art/hero`](../art/hero), and a program draws every picture from every side:
+Nobody drew her pictures one by one. She is a puppet with round parts, described in text files in [`games/prototypes/DeepSett/art/hero`](../../art/hero), and a program draws every picture from every side:
 
 | File | What is in it |
 |---|---|
@@ -449,9 +449,9 @@ After a change, run this in the folder of the repository. It takes about 25 seco
 dotnet run --project games/prototypes/DeepSett/art -- games/prototypes/DeepSett
 ```
 
-**Change a color.** In [`colors.json`](../art/hero/colors.json), every material has three colors for light and shadow, and one for the line between two parts. For a green shirt, change the four colors of `shirt`.
+**Change a color.** In [`colors.json`](../../art/hero/colors.json), every material has three colors for light and shadow, and one for the line between two parts. For a green shirt, change the four colors of `shirt`.
 
-**Change a pose.** In [`motions/run.json`](../art/hero/motions/run.json), `lean` is 13 degrees. With 22 she leans much farther forward while she runs. Each key pose names only what changes: `hips`, `rightFoot`, `leftArm`, `shovel` and so on. `x` is forward, `y` is up and `side` is to her right, in pixels, and angles are in degrees. Your editor explains every value while you type, because the files name their schemas.
+**Change a pose.** In [`motions/run.json`](../../art/hero/motions/run.json), `lean` is 13 degrees. With 22 she leans much farther forward while she runs. Each key pose names only what changes: `hips`, `rightFoot`, `leftArm`, `shovel` and so on. `x` is forward, `y` is up and `side` is to her right, in pixels, and angles are in degrees. Your editor explains every value while you type, because the files name their schemas.
 
 **A step toward the viewer** looks longer than one to the side. `keysFromFront` has other key poses for the legs, which count when she is seen from the front or from behind.
 
@@ -463,10 +463,10 @@ The same program draws everything else from these text files:
 
 | File | What is in it |
 |---|---|
-| [`art/world/colors.json`](../art/world/colors.json) | The colors of the ground, walls, water, houses and plants |
-| [`art/world/grounds.json`](../art/world/grounds.json) | The patterns of the ground, how uneven their edges are, and which ones belong to which place |
-| [`art/world/things.json`](../art/world/things.json) | Houses, trees and all other things, each made of layers |
-| [`art/figures/colors.json`](../art/figures/colors.json) | The colors of the animals and the villagers |
+| [`art/world/colors.json`](../../art/world/colors.json) | The colors of the ground, walls, water, houses and plants |
+| [`art/world/grounds.json`](../../art/world/grounds.json) | The patterns of the ground, how uneven their edges are, and which ones belong to which place |
+| [`art/world/things.json`](../../art/world/things.json) | Houses, trees and all other things, each made of layers |
+| [`art/figures/colors.json`](../../art/figures/colors.json) | The colors of the animals and the villagers |
 | `art/figures/rat.json` and the others | One animal or villager each: its parts and all its movements. The badger, its mound and its cloud are there too |
 
 Run the program after a change, as above, and press F5.
@@ -490,8 +490,8 @@ Run the program after a change, as above, and press F5.
 | `src/Files` | What the data files may contain |
 | `art` | The program that draws everything, also the icon, and its text files |
 
-Walking, going between areas, saved games, conversations and the scrolling list are in libraries of the engine, so any game can use them. [Games seen from above](../../../../docs/man/AI-Guide.md#games-seen-from-above) in the guide shows how.
+Walking, going between areas, saved games, conversations and the scrolling list are in libraries of the engine, so any game can use them. [Games seen from above](../../../../../docs/man/AI-Guide.md#games-seen-from-above) in the guide shows how.
 
 Things are drawn from the top of the screen to the bottom, sorted by the lower edge of their box on the ground. So whoever stands lower covers what is behind.
 
-The design document has the reasons for [how she walks](../../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../../docs/dev/Engine-Design.md#what-step-41-settled), [how the badger fights](../../../../docs/dev/Engine-Design.md#what-step-42-settled), [how the adventure is put together](../../../../docs/dev/Engine-Design.md#what-step-43-settled), [how it sounds](../../../../docs/dev/Engine-Design.md#what-step-44-settled), [how the music follows](../../../../docs/dev/Engine-Design.md#what-step-45-settled) and [what moved into the engine](../../../../docs/dev/Engine-Design.md#what-step-46-settled).
+The design document has the reasons for [how she walks](../../../../../docs/dev/Engine-Design.md#what-step-35-settled), [how she is drawn](../../../../../docs/dev/Engine-Design.md#what-step-36-settled), [how she fights](../../../../../docs/dev/Engine-Design.md#what-step-37-settled), [how the world is drawn](../../../../../docs/dev/Engine-Design.md#what-step-38-settled), [how the game is saved](../../../../../docs/dev/Engine-Design.md#what-step-39-settled), [how conversations work](../../../../../docs/dev/Engine-Design.md#what-step-40-settled), [how items and quests work](../../../../../docs/dev/Engine-Design.md#what-step-41-settled), [how the badger fights](../../../../../docs/dev/Engine-Design.md#what-step-42-settled), [how the adventure is put together](../../../../../docs/dev/Engine-Design.md#what-step-43-settled), [how it sounds](../../../../../docs/dev/Engine-Design.md#what-step-44-settled), [how the music follows](../../../../../docs/dev/Engine-Design.md#what-step-45-settled) and [what moved into the engine](../../../../../docs/dev/Engine-Design.md#what-step-46-settled).

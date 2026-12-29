@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Starts SFXEDTR, the editor for special effects, from the source of the engine. See editors/SFXEDTR/docs/manual.md.
+rem Starts SFXEDTR, the editor for special effects, from the source of the engine. See editors/SFXEDTR/docs/man/README.md.
 cd /d "%~dp0..\.."
 
 where dotnet >nul 2>nul

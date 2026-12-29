@@ -12,7 +12,7 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions 26.12.8.0 to 26.12.8.27.
+Versions 26.12.8.0 to 26.12.8.28.
 
 ### Added
 
@@ -47,6 +47,7 @@ Versions 26.12.8.0 to 26.12.8.27.
 
 ### Changed
 
+- Every manual now starts at `docs/man/README.md`, also those of the games and editors, which were in `docs/manual.md`. New games are made the same way.
 - A game exported for Windows is about 18 MB smaller, because it has only the shaders of its own system.
 - `new` accepts a name that ends in "Game" and a version with four numbers.
 

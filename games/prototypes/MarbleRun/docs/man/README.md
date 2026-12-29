@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="../img/MarbleRun-Cartridge.png" alt="Marble Run" width="346">
+  <img src="../../img/MarbleRun-Cartridge.png" alt="Marble Run" width="346">
 
 </div>
 
@@ -9,12 +9,12 @@ Roll a marble to the finish of a course that hangs in the air, before the time r
 
 ## Start the game
 
-1. Download [MarbleRun.zip](../release/MarbleRun.zip). It is for 64-bit Windows 10 or newer.
+1. Download [MarbleRun.zip](../../release/MarbleRun.zip). It is for 64-bit Windows 10 or newer.
 2. Unpack it, and start `Marble Run.exe`. Nothing needs to be installed.
 
-Windows may warn you, because the game is not signed. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
+Windows may warn you, because the game is not signed. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
 
-To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/MarbleRun/src
@@ -72,17 +72,17 @@ You need the source for this, because the data is packed inside the downloaded g
 
 | File | What it changes |
 |---|---|
-| [`rules.json`](../src/data/rules.json) | Which courses are played and in which order, how long the screen after a finish ignores buttons, and how high above a checkpoint a marble still counts |
-| [`courses/first-roll.json`](../src/data/courses/first-roll.json), [`courses/moving-ground.json`](../src/data/courses/moving-ground.json), [`courses/the-edge.json`](../src/data/courses/the-edge.json) | The three courses |
-| [`menus.json`](../src/data/menus.json) | The words, colors, sizes and places of all menus |
-| [`settings.json`](../src/data/settings.json) | The settings of a new player |
-| [`hud.json`](../src/data/hud.json) | The words, colors and sizes of the text while playing |
-| [`feel.json`](../src/data/feel.json) | How the marbles roll and hit each other, and how platforms and bumpers feel to them |
-| [`camera.json`](../src/data/camera.json) | The angle, distance and speed of the camera |
-| [`look.json`](../src/data/look.json) | The colors, the light, the flags, the patterns of the marbles and the kinds of scenery |
-| [`effects.json`](../src/data/effects.json) | The dust and sparks: their colors, sizes, number and speed, and how fast the marble has to be for them |
-| [`sounds/sounds.json`](../src/data/sounds/sounds.json) | Which sound belongs to what, how loud each one is, and how the rolling follows the speed |
-| [`src/sounds`](../src/sounds) | How each sound is made. See [Change a sound](#change-a-sound) |
+| [`rules.json`](../../src/data/rules.json) | Which courses are played and in which order, how long the screen after a finish ignores buttons, and how high above a checkpoint a marble still counts |
+| [`courses/first-roll.json`](../../src/data/courses/first-roll.json), [`courses/moving-ground.json`](../../src/data/courses/moving-ground.json), [`courses/the-edge.json`](../../src/data/courses/the-edge.json) | The three courses |
+| [`menus.json`](../../src/data/menus.json) | The words, colors, sizes and places of all menus |
+| [`settings.json`](../../src/data/settings.json) | The settings of a new player |
+| [`hud.json`](../../src/data/hud.json) | The words, colors and sizes of the text while playing |
+| [`feel.json`](../../src/data/feel.json) | How the marbles roll and hit each other, and how platforms and bumpers feel to them |
+| [`camera.json`](../../src/data/camera.json) | The angle, distance and speed of the camera |
+| [`look.json`](../../src/data/look.json) | The colors, the light, the flags, the patterns of the marbles and the kinds of scenery |
+| [`effects.json`](../../src/data/effects.json) | The dust and sparks: their colors, sizes, number and speed, and how fast the marble has to be for them |
+| [`sounds/sounds.json`](../../src/data/sounds/sounds.json) | Which sound belongs to what, how loud each one is, and how the rolling follows the speed |
+| [`src/sounds`](../../src/sounds) | How each sound is made. See [Change a sound](#change-a-sound) |
 
 A course file has a `name`, the `seconds` that the player has, and the ground, which is a drawing made of text, seen from above:
 
@@ -139,7 +139,7 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun
 
 When only the loudness is wrong, change the `volume` in `sounds.json` instead, which needs no command. In the same file, `rolling` says from which speed on the rolling is heard and how much higher it gets, and `hits` how hard a hit has to be to make a sound.
 
-The scenery, the effects and the icon are drawn by a program in [`art`](../art). After changing it, run this:
+The scenery, the effects and the icon are drawn by a program in [`art`](../../art). After changing it, run this:
 
 ```sh
 dotnet run --project games/prototypes/MarbleRun/art -- games/prototypes/MarbleRun/src/data/art
@@ -147,4 +147,4 @@ dotnet run --project games/prototypes/MarbleRun/art -- games/prototypes/MarbleRu
 
 ## Test a course
 
-The tests have an [automatic player](../../../../tests/Shvlchck.MarbleRun.Tests/CourseCompletionTests.cs) that follows a route through each course. If you change where a course goes, change its route too, or the test fails. Another test looks at every course through the camera and fails when a piece of scenery hides the way.
+The tests have an [automatic player](../../../../../tests/Shvlchck.MarbleRun.Tests/CourseCompletionTests.cs) that follows a route through each course. If you change where a course goes, change its route too, or the test fails. Another test looks at every course through the camera and fails when a piece of scenery hides the way.

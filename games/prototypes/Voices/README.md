@@ -8,7 +8,7 @@
 
 A test program in which twelve voices speak that the engine makes while it runs.
 
-- [Manual](docs/manual.md)
-- [Start the program](docs/manual.md#start-the-program) and [change the voices](docs/manual.md#change-the-voices)
+- [Manual](docs/man/README.md)
+- [Start the program](docs/man/README.md#start-the-program) and [change the voices](docs/man/README.md#change-the-voices)
 - [Give somebody a voice in your own game](../../../docs/man/Voices.md)
 - [Source code](src)

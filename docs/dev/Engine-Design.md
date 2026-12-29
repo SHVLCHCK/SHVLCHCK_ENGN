@@ -141,7 +141,7 @@ games/                  games, and small test programs that each show one featur
   README.md             a list of all of them, with links to their manuals, sources and downloads
   Starter/              the game that the new command copies
   Breakout/
-    docs/               manual.md, which explains the game to players
+    docs/man/           the manual, whose first page README.md explains the game to players
     release/            the exported game for visitors to download, one zip for each system
     src/                everything needed to work on the game: the project, the code, the schemas and the build output
       data/             everything a person or an AI might want to change
@@ -1110,7 +1110,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. The 
 
 ### What step 25 settled
 
-Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catching game out, and built moving in one test room. [The manual](../../games/prototypes/Spadework/docs/manual.md) has the controls and says what to change first.
+Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catching game out, and built moving in one test room. [The manual](../../games/prototypes/Spadework/docs/man/README.md) has the controls and says what to change first.
 
 **Moving through tiles** (`src/TileMaps/` in the game, and since step 33 the library `Shvlchck.TileMaps`)
 
@@ -1146,7 +1146,7 @@ Step 25 made Spadework with the `new` command on 2026-12-25, took the star-catch
 
 ### What step 26 settled
 
-Step 26 drew the hero on 2026-12-25 and put her into the test room. [The manual](../../games/prototypes/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose.
+Step 26 drew the hero on 2026-12-25 and put her into the test room. [The manual](../../games/prototypes/Spadework/docs/man/README.md#change-how-she-looks-and-moves) says how to change a color or a pose.
 
 **The puppet** (`games/Spadework/art`)
 
@@ -1189,7 +1189,7 @@ Step 26 drew the hero on 2026-12-25 and put her into the test room. [The manual]
 
 ### What step 27 settled
 
-Step 27 gave Spadework a long level, a camera and a background on 2026-12-25. [Pixel art](#pixel-art) has what it added to the engine. [The manual](../../games/prototypes/Spadework/docs/manual.md#change-the-camera) says what to change first.
+Step 27 gave Spadework a long level, a camera and a background on 2026-12-25. [Pixel art](#pixel-art) has what it added to the engine. [The manual](../../games/prototypes/Spadework/docs/man/README.md#change-the-camera) says what to change first.
 
 **The camera** (`src/Scrolling/` in the game, and since step 33 `LevelCamera` in `Shvlchck.Graphics`)
 
@@ -1221,7 +1221,7 @@ Step 27 gave Spadework a long level, a camera and a background on 2026-12-25. [P
 
 ### What step 28 settled
 
-Step 28 drew the world on 2026-12-25. [The manual](../../games/prototypes/Spadework/docs/manual.md#change-how-the-world-looks) says how to change a color.
+Step 28 drew the world on 2026-12-25. [The manual](../../games/prototypes/Spadework/docs/man/README.md#change-how-the-world-looks) says how to change a color.
 
 **The pictures** (`art/Scenery/` in the game, described in `art/world/`)
 
@@ -1249,7 +1249,7 @@ Step 28 drew the world on 2026-12-25. [The manual](../../games/prototypes/Spadew
 
 ### What step 29 settled
 
-Step 29 gave her things to do on 2026-12-26. [The manual](../../games/prototypes/Spadework/docs/manual.md#what-there-is) says what each thing does and which numbers to change.
+Step 29 gave her things to do on 2026-12-26. [The manual](../../games/prototypes/Spadework/docs/man/README.md#what-there-is) says what each thing does and which numbers to change.
 
 **Digging** (`Digger` in `src/Rules`)
 
@@ -1292,7 +1292,7 @@ Step 29 gave her things to do on 2026-12-26. [The manual](../../games/prototypes
 
 ### What step 30 settled
 
-Step 30 built the levels on 2026-12-26. [The manual](../../games/prototypes/Spadework/docs/manual.md#change-a-level) says how to change one.
+Step 30 built the levels on 2026-12-26. [The manual](../../games/prototypes/Spadework/docs/man/README.md#change-a-level) says how to change one.
 
 **The levels**
 
@@ -1314,7 +1314,7 @@ Step 30 built the levels on 2026-12-26. [The manual](../../games/prototypes/Spad
 
 ### What step 31 settled
 
-Step 31 added menus, sounds and effects on 2026-12-26. [The manual](../../games/prototypes/Spadework/docs/manual.md#the-menus) says how to use and change them.
+Step 31 added menus, sounds and effects on 2026-12-26. [The manual](../../games/prototypes/Spadework/docs/man/README.md#the-menus) says how to use and change them.
 
 **The screens**
 
@@ -1339,7 +1339,7 @@ Step 31 added menus, sounds and effects on 2026-12-26. [The manual](../../games/
 
 ### What step 32 settled
 
-Step 32 gave the platformer its music on 2026-12-26. [The manual](../../games/prototypes/Spadework/docs/manual.md#change-the-music) says how to change it.
+Step 32 gave the platformer its music on 2026-12-26. [The manual](../../games/prototypes/Spadework/docs/man/README.md#change-the-music) says how to change it.
 
 **The song** is `data/songs/spadework.song`. Claude wrote it at csb's request, and csb liked it. It has a state of its own for a finished level, and five stingers that were written for it.
 
@@ -1435,7 +1435,7 @@ Step 34 made the game that `new` copies smaller on 2026-12-26. It has a title sc
 
 ### What step 35 settled
 
-Step 35 made Deep Sett with the `new` command on 2026-12-26, took the template's round and sounds out, and built walking in one test area. [The manual](../../games/prototypes/DeepSett/docs/manual.md) has the controls and says what to change first.
+Step 35 made Deep Sett with the `new` command on 2026-12-26, took the template's round and sounds out, and built walking in one test area. [The manual](../../games/prototypes/DeepSett/docs/man/README.md) has the controls and says what to change first.
 
 **Wide boxes in the engine** (`TileBox`)
 
@@ -1469,7 +1469,7 @@ Step 35 made Deep Sett with the `new` command on 2026-12-26, took the template's
 
 ### What step 36 settled
 
-Step 36 drew the hero of Deep Sett on 2026-12-26 and put her into the test area. [The manual](../../games/prototypes/DeepSett/docs/manual.md#how-she-is-drawn) says how to change a color, a pose or a movement.
+Step 36 drew the hero of Deep Sett on 2026-12-26 and put her into the test area. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#how-she-is-drawn) says how to change a color, a pose or a movement.
 
 **A person with volume** (`games/DeepSett/art`)
 
@@ -1518,7 +1518,7 @@ Step 36 drew the hero of Deep Sett on 2026-12-26 and put her into the test area.
 
 ### What step 37 settled
 
-Step 37 built fighting into Deep Sett on 2026-12-26: the swing, the roll, hits, being beaten, and a rat, a boar and a toad. [The manual](../../games/prototypes/DeepSett/docs/manual.md#change-how-fighting-feels) says which values change how it feels.
+Step 37 built fighting into Deep Sett on 2026-12-26: the swing, the roll, hits, being beaten, and a rat, a boar and a toad. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#change-how-fighting-feels) says which values change how it feels.
 
 **The rules** (`src/Fighting` in the game)
 
@@ -1570,7 +1570,7 @@ Step 37 built fighting into Deep Sett on 2026-12-26: the swing, the roll, hits, 
 
 ### What step 38 settled
 
-Step 38 drew the world of Deep Sett on 2026-12-26: a village, a forest and a burrow, the rat, the boar, the toad, the honeyguide and five villagers. [The manual](../../games/prototypes/DeepSett/docs/manual.md#how-the-world-is-drawn) says how to change a color, a thing or an animal. The rules of walking and fighting did not change.
+Step 38 drew the world of Deep Sett on 2026-12-26: a village, a forest and a burrow, the rat, the boar, the toad, the honeyguide and five villagers. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#how-the-world-is-drawn) says how to change a color, a thing or an animal. The rules of walking and fighting did not change.
 
 **The ground**
 
@@ -1639,7 +1639,7 @@ Step 38b let games live in any folder on 2026-12-26, without ever changing the e
 
 ### What step 39 settled
 
-Step 39 connected the areas and made the game something that can be continued, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/manual.md#saved-games) says how it works for a player.
+Step 39 connected the areas and made the game something that can be continued, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#saved-games) says how it works for a player.
 
 **Areas** (first `src/Traveling` in the game, and since [step 46](#what-step-46-settled) the library `Shvlchck.Travel`)
 
@@ -1677,7 +1677,7 @@ Step 39 connected the areas and made the game something that can be continued, o
 
 ### What step 40 settled
 
-Step 40 let her talk to people, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/manual.md#change-what-somebody-says) shows a conversation file and explains it. Everything was in `src/Talking`, which knew nothing about the game, and is the library `Shvlchck.Conversations` since [step 46](#what-step-46-settled).
+Step 40 let her talk to people, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#change-what-somebody-says) shows a conversation file and explains it. Everything was in `src/Talking`, which knew nothing about the game, and is the library `Shvlchck.Conversations` since [step 46](#what-step-46-settled).
 
 **The files**
 
@@ -1723,7 +1723,7 @@ The `check` command finds a missing file and everything that the schema says. Th
 
 ### What step 41 settled
 
-Step 41 let her carry things and follow quests, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/manual.md#items-and-quests) shows the files and explains them. Items, the inventory and the quest page are in `src/Items`, and the scrolling list was in `src/Listing`, which knew nothing about the game, and is in `Shvlchck.Menus` since [step 46](#what-step-46-settled).
+Step 41 let her carry things and follow quests, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#items-and-quests) shows the files and explains them. Items, the inventory and the quest page are in `src/Items`, and the scrolling list was in `src/Listing`, which knew nothing about the game, and is in `Shvlchck.Menus` since [step 46](#what-step-46-settled).
 
 **The files**
 
@@ -1765,7 +1765,7 @@ The inventory opens with `I` or the back button of the gamepad, and everything s
 
 ### What step 42 settled
 
-Step 42 built the boss, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/manual.md#the-giant-honey-badger) says how to fight it and which values change it. Claude chose everything below that the prompt of the step did not ask for.
+Step 42 built the boss, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#the-giant-honey-badger) says how to fight it and which values change it. Claude chose everything below that the prompt of the step did not ask for.
 
 **How the fight works**
 
@@ -1805,7 +1805,7 @@ Step 42 built the boss, on 2026-12-26. [The manual](../../games/prototypes/DeepS
 
 ### What step 43 settled
 
-Step 43 put the pieces together into the adventure, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/manual.md#the-two-quests) has the way through it. Claude chose everything below that the prompt of the step did not ask for.
+Step 43 put the pieces together into the adventure, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#the-two-quests) has the way through it. Claude chose everything below that the prompt of the step did not ask for.
 
 **The story and the way**
 
@@ -1843,7 +1843,7 @@ Step 43 put the pieces together into the adventure, on 2026-12-26. [The manual](
 
 ### What step 44 settled
 
-Step 44 gave Deep Sett sounds, small effects, a volume setting and a screen at its end, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/manual.md#sounds-and-effects) shows the files. Claude chose everything below that the prompt of the step did not ask for.
+Step 44 gave Deep Sett sounds, small effects, a volume setting and a screen at its end, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#sounds-and-effects) shows the files. Claude chose everything below that the prompt of the step did not ask for.
 
 **The sounds**
 
@@ -1871,7 +1871,7 @@ Step 44 gave Deep Sett sounds, small effects, a volume setting and a screen at i
 
 ### What step 45 settled
 
-Step 45 gave Deep Sett music, and the engine a fade from one piece of music to the next, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/manual.md#music) shows how to change it. csb asked Claude to write the three songs, knowing that they go into the public repository. Claude chose everything below that the prompt of the step did not ask for.
+Step 45 gave Deep Sett music, and the engine a fade from one piece of music to the next, on 2026-12-26. [The manual](../../games/prototypes/DeepSett/docs/man/README.md#music) shows how to change it. csb asked Claude to write the three songs, knowing that they go into the public repository. Claude chose everything below that the prompt of the step did not ask for.
 
 **The fade in the engine**
 
@@ -2092,7 +2092,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 
 ## The racing game
 
-The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Since step 47 there is [a car on a test area](#what-step-47-settled), since step 48 there are [three tracks with laps and a clock](#what-step-48-settled), since step 49 there are [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 it has [menus and sounds](#what-step-51-settled), since step 52 [music](#what-step-52-settled), and since step 53 [a download](#what-step-53-settled). [The manual](../../games/prototypes/Roadworks/docs/manual.md) says how to drive it.
+The sixth game, planned on 2026-12-26. It comes after Deep Sett, and steps 47 to 53 build it. Since step 47 there is [a car on a test area](#what-step-47-settled), since step 48 there are [three tracks with laps and a clock](#what-step-48-settled), since step 49 there are [races against three computer drivers](#what-step-49-settled), since step 50 it has [its look](#what-step-50-settled), since step 51 it has [menus and sounds](#what-step-51-settled), since step 52 [music](#what-step-52-settled), and since step 53 [a download](#what-step-53-settled). [The manual](../../games/prototypes/Roadworks/docs/man/README.md) says how to drive it.
 
 **The game is called Roadworks**, after the shovel hero's line of work. A web search on 2026-12-26 showed no racing game with this name. It was not a trademark search.
 
@@ -2150,7 +2150,7 @@ The first step was only driving, on a test area with gray shapes. csb agreed tha
 
 A track is a JSON file that describes the road as a line down its middle. Street maps store roads the same way, so [real streets](#real-streets-in-a-later-game) could be added later without a new format.
 
-Step 48 built it. [The manual](../../games/prototypes/Roadworks/docs/manual.md#change-a-track) shows a part of a file and how to move a corner, and [What step 48 settled](#what-step-48-settled) has the reasons.
+Step 48 built it. [The manual](../../games/prototypes/Roadworks/docs/man/README.md#change-a-track) shows a part of a file and how to move a corner, and [What step 48 settled](#what-step-48-settled) has the reasons.
 
 - A closed list of points. Each has a place, a height, a road width, a radius and, if something refers to it, a name. One unit is one meter.
 - The road goes straight from point to point, and each point is rounded with its radius. Points without a radius become one smooth curve, as lines from a street map need it.
@@ -2202,7 +2202,7 @@ Ideas only, written our own way, and recorded in `docs/dev/Inspiration.md`. None
 
 ### What step 47 settled
 
-Step 47 built the driving on 2026-12-26. [The manual](../../games/prototypes/Roadworks/docs/manual.md) has the controls and says which values change the feel. Claude chose everything below that the prompt of the step did not ask for.
+Step 47 built the driving on 2026-12-26. [The manual](../../games/prototypes/Roadworks/docs/man/README.md) has the controls and says which values change the feel. Claude chose everything below that the prompt of the step did not ask for.
 
 **In the engine** (`Shvlchck.Physics`)
 
@@ -2526,7 +2526,7 @@ Left out of this game by csb on 2026-12-26. Kept here so that it does not have t
 
 ## The strategy game
 
-The seventh game, planned on 2026-12-26. It comes after Roadworks, and steps 54 to 63 built it. On 2026-12-27 csb said to start. Since step 54 [one person can play both sides](#what-step-54-settled) of a small battle with moving and striking, since step 55 [with digging, everybody's special and hidden areas](#what-step-55-settled), and since step 56 [the computer leads the raiders](#what-step-56-settled). Since step 63 it is finished, and [its shared parts](#what-step-63-settled) are in the engine. [The manual](../../games/prototypes/TurnedEarth/docs/manual.md) says how.
+The seventh game, planned on 2026-12-26. It comes after Roadworks, and steps 54 to 63 built it. On 2026-12-27 csb said to start. Since step 54 [one person can play both sides](#what-step-54-settled) of a small battle with moving and striking, since step 55 [with digging, everybody's special and hidden areas](#what-step-55-settled), and since step 56 [the computer leads the raiders](#what-step-56-settled). Since step 63 it is finished, and [its shared parts](#what-step-63-settled) are in the engine. [The manual](../../games/prototypes/TurnedEarth/docs/man/README.md) says how.
 
 **What csb said yes to:** a small turn-based strategy game in the world of Deep Sett, in which the heroine leads a handful of villagers across a grid map, with a few battles of 10 to 15 minutes each.
 
@@ -2777,7 +2777,7 @@ Not planned here, and only if csb wants it: more battles (each one is a map and 
 
 ### What step 54 settled
 
-`games/TurnedEarth` has one test map in plain colored shapes with the heroine, the smith, a rat and a boar. One person plays both sides. [The manual](../../games/prototypes/TurnedEarth/docs/manual.md) says how.
+`games/TurnedEarth` has one test map in plain colored shapes with the heroine, the smith, a rat and a boar. One person plays both sides. [The manual](../../games/prototypes/TurnedEarth/docs/man/README.md) says how.
 
 **The parts, and what they do not know**
 
@@ -3669,7 +3669,7 @@ Not planned here, and only if csb wants it: more guests with cards of their own,
 
 ### What step 64 settled
 
-`games/CallASpade` has all rules and special cards on a plain 3D table. One person plays both sides. [The manual](../../games/prototypes/CallASpade/docs/manual.md) says how.
+`games/CallASpade` has all rules and special cards on a plain 3D table. One person plays both sides. [The manual](../../games/prototypes/CallASpade/docs/man/README.md) says how.
 
 **The parts, and what they do not know**
 
@@ -3720,7 +3720,7 @@ Not planned here, and only if csb wants it: more guests with cards of their own,
 
 ### What step 65 settled
 
-The computer plays the other side of `games/CallASpade`, on three levels. [The manual](../../games/prototypes/CallASpade/docs/manual.md#the-computer) says how it plays.
+The computer plays the other side of `games/CallASpade`, on three levels. [The manual](../../games/prototypes/CallASpade/docs/man/README.md#the-computer) says how it plays.
 
 **Guessing, in the engine's search**
 
@@ -3765,7 +3765,7 @@ Every game ended. With 100 games, each number can be about 9 away from the true 
 
 ### What step 66 settled
 
-`games/CallASpade` has its evening. [The manual](../../games/prototypes/CallASpade/docs/manual.md#the-evening) says how it goes.
+`games/CallASpade` has its evening. [The manual](../../games/prototypes/CallASpade/docs/man/README.md#the-evening) says how it goes.
 
 **The opponents**
 
@@ -3810,7 +3810,7 @@ Grandmother's `keepPercent` was lowered once, from 150 to 60, because she had wo
 
 ### What step 67 settled
 
-The cards of `games/CallASpade` move. [The manual](../../games/prototypes/CallASpade/docs/manual.md#movement) says what the player sees.
+The cards of `games/CallASpade` move. [The manual](../../games/prototypes/CallASpade/docs/man/README.md#movement) says what the player sees.
 
 **Movement only follows the duel**
 
@@ -3853,7 +3853,7 @@ The cards of `games/CallASpade` move. [The manual](../../games/prototypes/CallAS
 
 ### What step 68 settled
 
-`games/CallASpade` has its look. [The manual](../../games/prototypes/CallASpade/docs/manual.md#the-evening) says what the player sees.
+`games/CallASpade` has its look. [The manual](../../games/prototypes/CallASpade/docs/man/README.md#the-evening) says what the player sees.
 
 **The art program**
 
@@ -3891,7 +3891,7 @@ The cards of `games/CallASpade` move. [The manual](../../games/prototypes/CallAS
 
 ### What step 69 settled
 
-`games/CallASpade` has its story, menus, sounds and music. [The manual](../../games/prototypes/CallASpade/docs/manual.md#the-story) says what the player gets.
+`games/CallASpade` has its story, menus, sounds and music. [The manual](../../games/prototypes/CallASpade/docs/man/README.md#the-story) says what the player gets.
 
 - **What is seen reports itself.** `TableMovement.Moments` lists a deal, a drawn card, a shown card and a card that hit the ground. Sounds, stingers and lines follow these and never the rules. `TableMovement.Finish` keeps one of each kind, so that nothing is heard all at once.
 - **Lines never get the duel.** `GuestChatter` gets what a card did when it hit the ground and how many jars are gone, like `GuestMovement`. It waits some cards between two lines and never says the same one twice in a row.
@@ -3951,7 +3951,7 @@ Step 70 moved the reusable parts of Call a Spade out of the game on 2026-12-27, 
 
 ## The visual novel
 
-The ninth game, planned on 2026-12-27. It came right after Call a Spade, and steps 71 to 77 built it. It is finished, and [its shared parts](#what-step-77-settled) are in the engine. The voices also have [a small program](../../games/prototypes/Voices/docs/manual.md) in which the cast speaks.
+The ninth game, planned on 2026-12-27. It came right after Call a Spade, and steps 71 to 77 built it. It is finished, and [its shared parts](#what-step-77-settled) are in the engine. The voices also have [a small program](../../games/prototypes/Voices/docs/man/README.md) in which the cast speaks.
 
 ### Before step 71
 
@@ -4181,7 +4181,7 @@ Step 71 began version 26.12.7.0.
 
 ### What step 71 settled
 
-Step 71 gave the engine voices on 2026-12-27. [Speak with a voice](../man/AI-Guide.md#speak-with-a-voice) in the guide shows them with a small example, [a specialist file](../../.github/agents/SHVLCHCK-Voices.agent.md) has the rules for changing them, and [`games/Voices`](../../games/prototypes/Voices/docs/manual.md) is the program for listening. **csb has not heard them yet.** Claude measured lengths, loudness and samples, and cannot say whether a voice is nice.
+Step 71 gave the engine voices on 2026-12-27. [Speak with a voice](../man/AI-Guide.md#speak-with-a-voice) in the guide shows them with a small example, [a specialist file](../../.github/agents/SHVLCHCK-Voices.agent.md) has the rules for changing them, and [`games/Voices`](../../games/prototypes/Voices/docs/man/README.md) is the program for listening. **csb has not heard them yet.** Claude measured lengths, loudness and samples, and cannot say whether a voice is nice.
 
 **The library `Shvlchck.Voices`** depends on `Core` and `Audio`, and only games that name it carry it.
 
@@ -4223,7 +4223,7 @@ Real words come at 90 to 130 words a minute, which is slow, because slow is easi
 
 ### What step 72 settled
 
-Step 72 set the stage on 2026-12-27, as version 26.12.7.1. [Well, Spoken](../../games/prototypes/WellSpoken/docs/manual.md) has one scene, "Mud", in which the heroine and the smith find the first jar. Plain shapes stand for people and places. **csb has not read it with its voices yet,** and nobody has heard it.
+Step 72 set the stage on 2026-12-27, as version 26.12.7.1. [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md) has one scene, "Mud", in which the heroine and the smith find the first jar. Plain shapes stand for people and places. **csb has not read it with its voices yet,** and nobody has heard it.
 
 **The format of a scene is a file of the game, and the engine's conversations do the talking.** Two ways were compared:
 
@@ -6417,7 +6417,7 @@ These are suggestions for that plan, and nothing here is built only for one game
 
 1. **Is the plan for [the jukebox](#the-jukebox) right?** csb said on 2026-12-25 that it looks good. Steps 21 to 24 were corrected the same day to match [the rewritten editor](#what-it-depends-on), and csb decided that the engine uses the editor's low-pass filter. Steps 21 to 24 are done, and csb has yet to compare songs and their changes by ear. Nothing about the plan is open.
 2. **Are trees and shadows smooth enough next to the smooth walls?** Step 18b left them as they were. Only csb can tell whether they need a step of their own.
-3. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/prototypes/MarbleRun/docs/manual.md#change-a-sound) says what to change.
+3. **How does Marble Run sound?** The sounds were made without hearing them. Only csb can tell which ones are wrong, and [the game's manual](../../games/prototypes/MarbleRun/docs/man/README.md#change-a-sound) says what to change.
 4. **How do the courses play?** csb liked the rolling of step 13. Only csb can tell whether the platforms carry the marble well, the bumpers push hard enough, the loose marbles have the right weight, and whether the times are fair.
 5. **Does game logic stay in C#, with JSON only for data?** The design assumes yes.
 6. **How does Paddle Duel play and sound?** Only csb can tell.
@@ -6818,7 +6818,7 @@ Build a Pong-style game in games/Pong for one player against the computer:
 - Keep speeds, sizes, positions, timings, colors, texts and the winning score in data files.
 - Give it sound, a score, a title screen and a winner screen.
 - Test its rules, and use the "run" command to play it without a window and look at the screenshots.
-- Export it for Windows, which puts it in games/Pong/release, and correct games/Pong/docs/manual.md so that it explains your game and its controls.
+- Export it for Windows, which puts it in games/Pong/release, and correct games/Pong/docs/man/README.md so that it explains your game and its controls.
 - Add the game to games/README.md, with links to its manual, source and download. A test fails until it is there.
 
 Do not change the engine while you build. When the game is finished, you may read everything. Then write docs/dev/Engine-Feedback.md, listing every problem you noted, the worst first, each with a suggested fix. Fix the mistakes in the guide, and leave engine changes for step 12.
@@ -6929,7 +6929,7 @@ The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AG
 
 The game: roll a marble to the finish of a 3D course before time runs out. The view is slanted from above. This step makes only the rolling, on fixed ground. Moving platforms, bumpers and other marbles come in step 14, light in step 15, real courses and the clock in step 16, menus in step 17 and sounds in step 18.
 
-Create the game with the "new" command. Use the name csb has chosen for it, or MarbleRun if there is none, and use that name wherever this prompt says MarbleRun. Remove everything that belongs to the star-catching game it is a copy of. Correct its docs/manual.md and add it to games/README.md, because a test fails until it is there. Say there that it is not finished. Its download comes in step 19.
+Create the game with the "new" command. Use the name csb has chosen for it, or MarbleRun if there is none, and use that name wherever this prompt says MarbleRun. Remove everything that belongs to the star-catching game it is a copy of. Correct its docs/man/README.md and add it to games/README.md, because a test fails until it is there. Say there that it is not finished. Its download comes in step 19.
 
 Build the physics in games/MarbleRun/src/Physics. It may use Shvlchck.Core and nothing else, and must not know anything about this game, because step 19 moves it into the engine. Write it ourselves, in our own way. Study these for ideas first, and record what you use in docs/dev/Inspiration.md. They are in D:\Repositories\SHVLCHCK_DEV\Physic, which is read-only:
 - box3d, the main one. src/mesh_contact.c decides what happens at the edges between triangles, src/height_field.c does the same for grids of heights, and src/contact_solver.c has rolling resistance and bounces that cannot add energy. shared/ghost_collisions.h and the DiagonalRoll sample in samples/sample_ghost.cpp show how to test for bumps on seams.
@@ -7177,7 +7177,7 @@ Do this:
 - Change the game to use the library. It must play exactly as before, and its recordings must end the same way.
 - Add physics to docs/man/AI-Guide.md with short, tested examples: a ball on a floor, a slope, a moving platform and an area that notices a ball. Add it to the manual in docs/man/ as well.
 - Create .github/agents/SHVLCHCK-Physics.agent.md with the rules for changing the physics, and list it in AGENTS.md.
-- Give the game an icon, bring its docs/manual.md up to date, correct its entry in games/README.md, and export it for Windows into its release folder. Give its release folder the note about the Mac version, which csb builds by hand.
+- Give the game an icon, bring its docs/man/README.md up to date, correct its entry in games/README.md, and export it for Windows into its release folder. Give its release folder the note about the Mac version, which csb builds by hand.
 
 Done when the exported game runs on Windows from an empty folder, all tests pass, and Breakout and Pong are unchanged. In your report, list the public types of Shvlchck.Physics and what each is for, say what the physics cannot do yet, and tell csb what to check on a Mac after pushing.
 ```
@@ -7254,7 +7254,7 @@ Build:
 - Without a window nothing reads the mixer. Let such a run move the music on by exactly the time of each step, so that tests and state.json give the same bar and beat every time.
 - What a game needs to follow the music: the section, the bar, the beat and how loud each layer is, counted from the samples and not from the clock of the computer.
 - A place for songs in a game's data. The names that the editor gives its files are not allowed there, and the check command refuses JSON files that name no schema. Decide on an ending for the names of songs, and let "check" read them with Shvlchck.Music, so that it finds their mistakes.
-- A game games/Jukebox, made with the "new" command, with everything of the star-catching game removed. It plays one song that ships in its data, again and again, and shows a bar for each of the 7 layers, with the section, bar and beat. Its places, sizes, colors and texts are in data files. File names in data must be lowercase. Add it to games/README.md as not finished, and correct its docs/manual.md. Export it once and check that it sounds the same, because it is compiled to native code.
+- A game games/Jukebox, made with the "new" command, with everything of the star-catching game removed. It plays one song that ships in its data, again and again, and shows a bar for each of the 7 layers, with the section, bar and beat. Its places, sizes, colors and texts are in data files. File names in data must be lowercase. Add it to games/README.md as not finished, and correct its docs/man/README.md. Export it once and check that it sounds the same, because it is compiled to native code.
 
 Done when csb can start the jukebox and hear the song, and a test shows that what the mixer gives the sound device is equal to what the editor's player renders. In your report, say how much of the sound thread's time it takes. csb has to judge the sound.
 ```
@@ -7304,12 +7304,12 @@ Build in games/Jukebox:
 - The buttons for the states come from the song since step 23. Any project can have more than 8 states, and names with characters that the font does not have, which is an error when drawing. Both must work.
 - Settings for the volume and full screen, the licenses and an icon.
 
-Then finish it: bring docs/man/AI-Guide.md, the manual in docs/man/, docs/KNOWN-ISSUES.md, docs/ROADMAP.md, games/Jukebox/docs/manual.md and games/README.md up to date, export it for Windows into its release folder, and give that folder the note about the Mac version, which csb builds by hand.
+Then finish it: bring docs/man/AI-Guide.md, the manual in docs/man/, docs/KNOWN-ISSUES.md, docs/ROADMAP.md, games/Jukebox/docs/man/README.md and games/README.md up to date, export it for Windows into its release folder, and give that folder the note about the Mac version, which csb builds by hand.
 
 Dragging needs the screen and the mouse, so tell csb before you try it. Done when the exported jukebox runs on Windows from an empty folder and plays a project dragged onto it, all tests pass and the other games are unchanged. In your report, say what csb should check on a Mac after pushing.
 ```
 
-**Result:** done on 2026-12-25 for Windows. [The jukebox](../../games/prototypes/Jukebox/docs/manual.md) plays any project that is dragged onto its window, explains files that it cannot play, and is a download of 4.1 MB. All tests pass, and the other games did not change. csb has yet to drag a file with the mouse, listen, and try it on a Mac. [What step 24 settled](#what-step-24-settled) has the decisions.
+**Result:** done on 2026-12-25 for Windows. [The jukebox](../../games/prototypes/Jukebox/docs/man/README.md) plays any project that is dragged onto its window, explains files that it cannot play, and is a download of 4.1 MB. All tests pass, and the other games did not change. csb has yet to drag a file with the mouse, listen, and try it on a Mac. [What step 24 settled](#what-step-24-settled) has the decisions.
 
 ### Step 25: Run and jump
 
@@ -7337,7 +7337,7 @@ Tests must show, without a window: walking over every join between tiles and slo
 Done when csb can run and jump around the test room on Windows. In your report, give the command, and the values csb should try first to change the feel. Ask csb to play it, with a gamepad if possible, before step 26 starts.
 ```
 
-**Result:** done on 2026-12-25, except that csb has yet to play it. [Spadework](../../games/prototypes/Spadework/docs/manual.md) has a test room with every kind of tile, in which a plain box runs, jumps, walks over slopes and drops through ledges. Its values are in one file that a key reads again. All tests pass. It ran only without a window, and nobody has tried it with a gamepad. [What step 25 settled](#what-step-25-settled) has the decisions.
+**Result:** done on 2026-12-25, except that csb has yet to play it. [Spadework](../../games/prototypes/Spadework/docs/man/README.md) has a test room with every kind of tile, in which a plain box runs, jumps, walks over slopes and drops through ledges. Its values are in one file that a key reads again. All tests pass. It ran only without a window, and nobody has tried it with a gamepad. [What step 25 settled](#what-step-25-settled) has the decisions.
 
 ### Step 26: Make her move
 
@@ -7441,7 +7441,7 @@ Done when csb can try all of it on Windows, and tests cover each rule, among the
 ```text
 Do step 30 of the SHVLCHCK game engine: build the platformer's three levels.
 
-The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework and has every piece in a long test level. "What step 29 settled" and "Change a level" in the game's docs/manual.md say what the pieces do and how a level file places them.
+The engine is in D:\Repositories\Shovelchick\SHVLCHCK. Before you start, read AGENTS.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "The platformer" and "Rules for every step". The platformer is games/Spadework and has every piece in a long test level. "What step 29 settled" and "Change a level" in the game's docs/man/README.md say what the pieces do and how a level file places them.
 
 Build three levels, each in its own JSON file, that a new player finishes in two to four minutes: one that teaches running, jumping and digging without words, one with platforms and enemies, and one that is hard. Teach each thing somewhere safe before it is dangerous. Use every kind of piece. Hide the golden egg somewhere that rewards looking. After a level comes the next one. Until now, she stops at the exit and R plays the level again. data/levels.json lists the levels. Players no longer get the two test levels, but F7 still reaches them during development. The hits left, the seeds and the golden egg are already on the screen. All loose earth must be reachable, and a hole that is too deep to leave should be hard to dig by accident.
 
@@ -7510,7 +7510,7 @@ csb has agreed that later games, such as a metroidvania or an RPG, will use thes
 - Review every public name for someone who knows only docs/man/AI-Guide.md. Errors say how to fix the problem.
 - Leave the puppet art program, enemies, digging, collecting and level rules in the game. A game must still be able to change a tile while it plays.
 - Change the game to use the engine. It plays exactly as before, and its recordings end the same way.
-- Add short tested examples to the guide: a level, a character that walks on it, an animation and the camera. Bring the manual, docs/KNOWN-ISSUES.md, docs/ROADMAP.md, games/README.md and the game's docs/manual.md up to date, and write a specialist file if the collisions need rules of their own.
+- Add short tested examples to the guide: a level, a character that walks on it, an animation and the camera. Bring the manual, docs/KNOWN-ISSUES.md, docs/ROADMAP.md, games/README.md and the game's docs/man/README.md up to date, and write a specialist file if the collisions need rules of their own.
 - Give the game an icon, export it for Windows into its release folder, and add the note about the Mac version.
 
 Done when the exported game runs on Windows from an empty folder, all tests pass and the other games are unchanged. In your report, list the new public types and what each is for, say what they cannot do, and say what csb should check on a Mac after pushing.
@@ -7550,7 +7550,7 @@ Tests show, without a window: no passing through or catching on anything, at any
 Done when csb can walk around on Windows. In your report, give the command and the values to try first.
 ```
 
-**Result:** done on 2026-12-26, except that csb has yet to play it. [Deep Sett](../../games/prototypes/DeepSett/docs/manual.md) has a test area with walls, water, soft ground, trees, stones and posts, and she walks around it in every direction. Tile boxes can now be wider than one tile. All tests pass, and Spadework plays the same in every digit. [What step 35 settled](#what-step-35-settled) has the decisions. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
+**Result:** done on 2026-12-26, except that csb has yet to play it. [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md) has a test area with walls, water, soft ground, trees, stones and posts, and she walks around it in every direction. Tile boxes can now be wider than one tile. All tests pass, and Spadework plays the same in every digit. [What step 35 settled](#what-step-35-settled) has the decisions. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 36: Draw her from above
 
@@ -7566,7 +7566,7 @@ In games/DeepSett/art, draw her facing down, up, left and right in the slanted v
 Done when csb can walk her around the test area on Windows. In your report, show enlarged pictures of each direction, say how to change a color and a pose, and say honestly where she looks stiff or wrong. Ask csb to judge before step 37 starts.
 ```
 
-**Result:** done on 2026-12-26, and csb said that everything looks great. She stands, walks, runs, starts, stops and turns in [Deep Sett](../../games/prototypes/DeepSett/docs/manual.md), drawn from 16 sides, and her feet do not slide. The swing, the roll, digging, being hit and being beaten are drawn from four sides and wait for step 37 on a screen that F7 opens. All tests pass, and Spadework's pictures did not change by a single byte. [What step 36 settled](#what-step-36-settled) has the decisions and says where she is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
+**Result:** done on 2026-12-26, and csb said that everything looks great. She stands, walks, runs, starts, stops and turns in [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md), drawn from 16 sides, and her feet do not slide. The swing, the roll, digging, being hit and being beaten are drawn from four sides and wait for step 37 on a screen that F7 opens. All tests pass, and Spadework's pictures did not change by a single byte. [What step 36 settled](#what-step-36-settled) has the decisions and says where she is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 37: Fight
 
@@ -7584,7 +7584,7 @@ Tests cover each rule, among them: no hit lands twice, a roll really avoids, and
 Done when csb can fight in the test area on Windows. In your report, say which values change how fighting feels. Ask csb to play it.
 ```
 
-**Result:** done on 2026-12-26, except that csb has yet to play it. In [Deep Sett](../../games/prototypes/DeepSett/docs/manual.md#fighting) she swings the shovel, rolls, is hurt, blinks, is beaten and starts again. Rats, boars and toads of plain shapes warn, attack in their own ways and find their way around walls. All tests pass, and the recorded walk of step 35 is the same in every digit. [What step 37 settled](#what-step-37-settled) has the decisions. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
+**Result:** done on 2026-12-26, except that csb has yet to play it. In [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md#fighting) she swings the shovel, rolls, is hurt, blinks, is beaten and starts again. Rats, boars and toads of plain shapes warn, attack in their own ways and find their way around walls. All tests pass, and the recorded walk of step 35 is the same in every digit. [What step 37 settled](#what-step-37-settled) has the decisions. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 38: Draw the world
 
@@ -7600,7 +7600,7 @@ Draw with the program in art/, in the style of the hero and the slanted view: gr
 Done when csb can see it on Windows. In your report, show enlarged pictures and one screen of each place. csb judges the art.
 ```
 
-**Result:** done on 2026-12-26, and csb likes the art. [Deep Sett](../../games/prototypes/DeepSett/docs/manual.md) has a village, a forest and a burrow with edges that fit, 23 kinds of things, animated rats, boars and toads, a honeyguide and five villagers. All tests pass, and the recorded walk and fight are the same in every digit. [What step 38 settled](#what-step-38-settled) has the decisions and says where it is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
+**Result:** done on 2026-12-26, and csb likes the art. [Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md) has a village, a forest and a burrow with edges that fit, 23 kinds of things, animated rats, boars and toads, a honeyguide and five villagers. All tests pass, and the recorded walk and fight are the same in every digit. [What step 38 settled](#what-step-38-settled) has the decisions and says where it is not perfect. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 38b: Make games outside the engine's folder
 
@@ -7671,7 +7671,7 @@ A conversation is a small JSON file that a person can read: who speaks, what the
 Done when csb can talk to two villagers who say new things afterwards. In your report, show a short conversation file and how to change a line.
 ```
 
-**Result:** done on 2026-12-26. All five villagers can be talked to, answers can be chosen, and each villager says something new afterwards. The baker and the beekeeper also know about each other. [What step 40 settled](#what-step-40-settled) has the decisions, and [the manual](../../games/prototypes/DeepSett/docs/manual.md#change-what-somebody-says) shows a conversation file and how to change a line. The texts are only a first try, which step 43 replaces. It was tried without a window, and not with a gamepad or on a Mac.
+**Result:** done on 2026-12-26. All five villagers can be talked to, answers can be chosen, and each villager says something new afterwards. The baker and the beekeeper also know about each other. [What step 40 settled](#what-step-40-settled) has the decisions, and [the manual](../../games/prototypes/DeepSett/docs/man/README.md#change-what-somebody-says) shows a conversation file and how to change a line. The texts are only a first try, which step 43 replaces. It was tried without a window, and not with a gamepad or on a Mac.
 
 ### Step 41: Carry items and quests
 
@@ -7689,7 +7689,7 @@ Tests cover each rule, including a list longer than the screen and quest things 
 Done when csb can finish a small test quest on Windows.
 ```
 
-**Result:** done on 2026-12-26. She finds keys, quest things, honey cakes and golden combs by talking, opening chests and digging, sees them in a scrolling inventory, and a quest page says what to do next. A test walks through both test quests of the real game from start to end. [What step 41 settled](#what-step-41-settled) has the decisions, and [the manual](../../games/prototypes/DeepSett/docs/manual.md#items-and-quests) says how to play the test quests. It was tried without a window, and not with a gamepad or on a Mac.
+**Result:** done on 2026-12-26. She finds keys, quest things, honey cakes and golden combs by talking, opening chests and digging, sees them in a scrolling inventory, and a quest page says what to do next. A test walks through both test quests of the real game from start to end. [What step 41 settled](#what-step-41-settled) has the decisions, and [the manual](../../games/prototypes/DeepSett/docs/man/README.md#items-and-quests) says how to play the test quests. It was tried without a window, and not with a gamepad or on a Mac.
 
 ### Step 42: Fight the badger
 
@@ -7707,7 +7707,7 @@ Tests use an automatic player that wins, and show that the fight can never reach
 Done when csb can fight it on Windows from a development key. Ask csb whether it is fair and fun.
 ```
 
-**Result:** done on 2026-12-26. The badger waits in a den of its own, and F10 starts the fight. An automatic player with the reactions of a person wins it, also after 40 fights that began with random keys. [What step 42 settled](#what-step-42-settled) has the decisions, and [the manual](../../games/prototypes/DeepSett/docs/manual.md#the-giant-honey-badger) says how to win. It was tried without a window, and not with a gamepad or on a Mac. Whether it is fair and fun is for csb to say.
+**Result:** done on 2026-12-26. The badger waits in a den of its own, and F10 starts the fight. An automatic player with the reactions of a person wins it, also after 40 fights that began with random keys. [What step 42 settled](#what-step-42-settled) has the decisions, and [the manual](../../games/prototypes/DeepSett/docs/man/README.md#the-giant-honey-badger) says how to win. It was tried without a window, and not with a gamepad or on a Mac. Whether it is fair and fun is for csb to say.
 
 ### Step 43: Build the adventure
 
@@ -7723,7 +7723,7 @@ Build the village, two or three forest areas, the burrow and the badger's chambe
 Done when csb can play from start to end on Windows and "check" passes. Put all conversations in your report's attached file so that csb can read them, and ask csb to play.
 ```
 
-**Result:** done on 2026-12-26, except that csb has yet to play it. Deep Sett can be played from start to end with a new story, six areas, two quests and a honeyguide that gives hints. An automatic player finishes it with and without the side quest. [What step 43 settled](#what-step-43-settled) has the decisions, and [the manual](../../games/prototypes/DeepSett/docs/manual.md) says how to play it. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
+**Result:** done on 2026-12-26, except that csb has yet to play it. Deep Sett can be played from start to end with a new story, six areas, two quests and a honeyguide that gives hints. An automatic player finishes it with and without the side quest. [What step 43 settled](#what-step-43-settled) has the decisions, and [the manual](../../games/prototypes/DeepSett/docs/man/README.md) says how to play it. It was run without a window only, and nothing was tried on a Mac or with a real gamepad.
 
 ### Step 44: Add menus and sounds
 
@@ -7791,7 +7791,7 @@ Tests show, without a window: no passing through ground or walls at twice top sp
 Done when csb can drive on Windows with keyboard and gamepad. In your report, give the command, the five values that change the feel most, and what still feels wrong. Ask csb to drive before step 48.
 ```
 
-**Result:** done on 2026-12-26, except that csb has yet to drive. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/prototypes/Roadworks/docs/manual.md) on a gray test area with keyboard and gamepad. The triggers already had a strength, so the input did not change. The physics has bodies and looks along a line, and Marble Run's recorded runs are the same in every digit. One step of the game with four cars takes about 0.2 milliseconds on 45,120 triangles, which is 0.05 for one small step of the physics. csb said not to wait for the driving test, so step 48 may start before it. [What step 47 settled](#what-step-47-settled) has the decisions. It was tested without a window and opened in one for a few seconds, and nobody has driven it with a real gamepad or on a Mac.
+**Result:** done on 2026-12-26, except that csb has yet to drive. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md) on a gray test area with keyboard and gamepad. The triggers already had a strength, so the input did not change. The physics has bodies and looks along a line, and Marble Run's recorded runs are the same in every digit. One step of the game with four cars takes about 0.2 milliseconds on 45,120 triangles, which is 0.05 for one small step of the physics. csb said not to wait for the driving test, so step 48 may start before it. [What step 47 settled](#what-step-47-settled) has the decisions. It was tested without a window and opened in one for a few seconds, and nobody has driven it with a real gamepad or on a Mac.
 
 ### Step 48: Lay the tracks
 
@@ -7811,7 +7811,7 @@ check or tests find a corner too tight for its width, a road that crosses itself
 Done when csb can drive laps on all three tracks on Windows. In your report, show part of a track file and how to move a corner.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to drive. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/prototypes/Roadworks/docs/manual.md) on Meadow Loop. Escape and "Choose a track" lead to Ridge Road, Old Town and the test area. An automatic driver finishes laps of 55, 63 and 59 seconds in the tests and never leaves the road, and 12 cars that are driven without sense on each track stay in the world. The world did not have to be drawn in parts. [What step 48 settled](#what-step-48-settled) has the decisions and the measurements. It was tested without a window, and nobody has driven it with keys, a gamepad or on a Mac.
+**Result:** done on 2026-12-27, except that csb has yet to drive. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md) on Meadow Loop. Escape and "Choose a track" lead to Ridge Road, Old Town and the test area. An automatic driver finishes laps of 55, 63 and 59 seconds in the tests and never leaves the road, and 12 cars that are driven without sense on each track stay in the world. The world did not have to be drawn in parts. [What step 48 settled](#what-step-48-settled) has the decisions and the measurements. It was tested without a window, and nobody has driven it with keys, a gamepad or on a Mac.
 
 ### Step 49: Race
 
@@ -7831,7 +7831,7 @@ Tests run many races without a window: every driver finishes, none stays stuck, 
 Done when csb can race on Windows. Ask csb whether the drivers are too easy or too hard.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to race. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/prototypes/Roadworks/docs/manual.md#races) with a race on Meadow Loop against three drivers. "Race" and "Time trial" in the pause menu lead to the other tracks. All 147 trial races ended well: every driver finished, no car got through another one, and the same seed gave the same race. The recorded runs of all other games and of a single car are the same in every digit. [What step 49 settled](#what-step-49-settled) has the decisions and the measurements. It was tested without a window, and nobody has raced with keys, a gamepad or on a Mac.
+**Result:** done on 2026-12-27, except that csb has yet to race. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md#races) with a race on Meadow Loop against three drivers. "Race" and "Time trial" in the pause menu lead to the other tracks. All 147 trial races ended well: every driver finished, no car got through another one, and the same seed gave the same race. The recorded runs of all other games and of a single car are the same in every digit. [What step 49 settled](#what-step-49-settled) has the decisions and the measurements. It was tested without a window, and nobody has raced with keys, a gamepad or on a Mac.
 
 ### Step 50: Draw the racing world
 
@@ -7847,7 +7847,7 @@ The engine loads no model files, so build the shapes by code in games/Roadworks/
 Done when all three tracks look finished on Windows. In your report, attach pictures, say how to change a color, and say honestly what looks poor. Ask csb to judge.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to judge it. `dotnet run --project games/Roadworks/src` shows it. All three tracks have scenery, hills in the distance and a sky, and four buggies race on them with the hero in the yellow one. One picture takes 0.2 to 0.6 milliseconds, far edges do not flicker, the pictures of all other games are the same byte for byte, and the car drives the same in every digit. [What step 50 settled](#what-step-50-settled) has the decisions, the measurements and what looks poor, and [the manual](../../games/prototypes/Roadworks/docs/manual.md#change-how-it-looks) says how to change a color. It was looked at in pictures from several places on each track. Nobody has seen it moving in a window or on a Mac.
+**Result:** done on 2026-12-27, except that csb has yet to judge it. `dotnet run --project games/Roadworks/src` shows it. All three tracks have scenery, hills in the distance and a sky, and four buggies race on them with the hero in the yellow one. One picture takes 0.2 to 0.6 milliseconds, far edges do not flicker, the pictures of all other games are the same byte for byte, and the car drives the same in every digit. [What step 50 settled](#what-step-50-settled) has the decisions, the measurements and what looks poor, and [the manual](../../games/prototypes/Roadworks/docs/man/README.md#change-how-it-looks) says how to change a color. It was looked at in pictures from several places on each track. Nobody has seen it moving in a window or on a Mac.
 
 ### Step 51: Add racing menus and sounds
 
@@ -7863,7 +7863,7 @@ The game has a pause menu, a speed and gear display in data/hud.json and a file 
 Done when csb can start, race, quit and race again. Tell csb which sounds to listen for.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to play and to listen. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/prototypes/Roadworks/docs/manual.md) with a title. From there a track and a color can be chosen, and after a race it can be raced again. A test with the real keys starts, races, goes back to the title, takes another color and races again. The best race is kept beside the best lap. There are a map, a speed dial and 16 sounds. The engine sound has no false tones that can be heard at any pitch, so the mixer did not change. [What step 51 settled](#what-step-51-settled) has the decisions and the measurements, and [the manual](../../games/prototypes/Roadworks/docs/manual.md#sounds) lists the sounds. Nobody has heard them, or seen the game in a window or on a Mac.
+**Result:** done on 2026-12-27, except that csb has yet to play and to listen. `dotnet run --project games/Roadworks/src` starts [Roadworks](../../games/prototypes/Roadworks/docs/man/README.md) with a title. From there a track and a color can be chosen, and after a race it can be raced again. A test with the real keys starts, races, goes back to the title, takes another color and races again. The best race is kept beside the best lap. There are a map, a speed dial and 16 sounds. The engine sound has no false tones that can be heard at any pitch, so the mixer did not change. [What step 51 settled](#what-step-51-settled) has the decisions and the measurements, and [the manual](../../games/prototypes/Roadworks/docs/man/README.md#sounds) lists the sounds. Nobody has heard them, or seen the game in a window or on a Mac.
 
 ### Step 52: Let the music follow the race
 
@@ -7915,7 +7915,7 @@ Tests cover each rule. Thousands of random battles without a window check in eve
 Done when csb can play both sides on Windows with the mouse. In your report, give the command, and say what feels slow or takes too many clicks.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/TurnedEarth/src` starts [Turned Earth](../../games/prototypes/TurnedEarth/docs/manual.md) with a small battle in plain shapes, in which one person leads both sides with the mouse, the keyboard or a gamepad. The plan was compared with how Deep Sett ended, and corrected. [What step 54 settled](#what-step-54-settled) has the decisions and the measurements. It was tested without a window and opened in one for a few seconds, and nobody has tried it with a real gamepad or on a Mac.
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/TurnedEarth/src` starts [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) with a small battle in plain shapes, in which one person leads both sides with the mouse, the keyboard or a gamepad. The plan was compared with how Deep Sett ended, and corrected. [What step 54 settled](#what-step-54-settled) has the decisions and the measurements. It was tested without a window and opened in one for a few seconds, and nobody has tried it with a real gamepad or on a Mac.
 
 ### Step 55: Dig and hide
 
@@ -7937,7 +7937,7 @@ Tests cover each rule and pairs of rules, such as pushing into a ditch, a charge
 Done when csb can play both sides with everybody on Windows. In your report, say which combination of digging and pushing was the most interesting, and which rule is hard to understand on the screen.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/TurnedEarth/src` starts [Turned Earth](../../games/prototypes/TurnedEarth/docs/manual.md) with a battle by night in plain shapes, with all five villagers, rats, boars and toads, digging, hidden areas and raiders who come out of holes. One person leads both sides, and sees only what the side knows whose turn it is. [What step 55 settled](#what-step-55-settled) has the decisions. It was tested without a window and looked at in pictures, and nobody has tried it with a real gamepad or on a Mac.
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/TurnedEarth/src` starts [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md) with a battle by night in plain shapes, with all five villagers, rats, boars and toads, digging, hidden areas and raiders who come out of holes. One person leads both sides, and sees only what the side knows whose turn it is. [What step 55 settled](#what-step-55-settled) has the decisions. It was tested without a window and looked at in pictures, and nobody has tried it with a real gamepad or on a Mac.
 
 ### Step 56: Teach the computer to play
 
@@ -7957,7 +7957,7 @@ A development key and ReportState show the best three plans and the reasons for 
 Done when csb can play a battle against the computer on Windows. In your report, say how long it thinks and what it still does badly. Ask csb to play three battles and to say whether it seemed clever and fair.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to play three battles. The computer leads the raiders of [Turned Earth](../../games/prototypes/TurnedEarth/docs/manual.md#the-raiders-turn) on three levels, and [What step 56 settled](#what-step-56-settled) says how, how long it thinks and what it does badly.
+**Result:** done on 2026-12-27, except that csb has yet to play three battles. The computer leads the raiders of [Turned Earth](../../games/prototypes/TurnedEarth/docs/man/README.md#the-raiders-turn) on three levels, and [What step 56 settled](#what-step-56-settled) says how, how long it thinks and what it does badly.
 
 ### Step 57: Play thousands of battles
 
@@ -8163,7 +8163,7 @@ Tests cover each rule and each special card, and every way in which a drag can e
 Done when csb can play both sides on Windows with the mouse. In your report, give the command, show a picture of the table with the pixel art card, and ask csb whether dragging feels good and whether the cards are easy to read.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/prototypes/CallASpade/docs/manual.md) with all its rules on a plain 3D table, and one person plays both sides with the mouse, the keyboard or a gamepad. [What step 64 settled](#what-step-64-settled) has the decisions and the measurements. It was tested without a window and opened in one for a few seconds. Nobody has tried it with a real gamepad, on a Mac, or moved a card out of the window with a real mouse.
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) with all its rules on a plain 3D table, and one person plays both sides with the mouse, the keyboard or a gamepad. [What step 64 settled](#what-step-64-settled) has the decisions and the measurements. It was tested without a window and opened in one for a few seconds. Nobody has tried it with a real gamepad, on a Mac, or moved a card out of the window with a real mouse.
 
 ### Step 65: Teach the computer to play cards
 
@@ -8185,7 +8185,7 @@ Tests show: hidden changes never change a turn; the same number gives the same g
 Done when csb can play against the computer on Windows on all three levels. In your report, say how the quick look ended and how long it thinks. Ask csb to play a few games and to say whether it is fun, whether it seemed fair, and which rule was hard to understand. Say that this is the best moment to change the rules.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/prototypes/CallASpade/docs/manual.md) against the computer, on easy, normal and hard. Turned Earth plays the same battles as before. [What step 65 settled](#what-step-65-settled) has the decisions, the quick look and how long it thinks. It was tested without a window and looked at in pictures. Nobody has played against it by hand yet.
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) against the computer, on easy, normal and hard. Turned Earth plays the same battles as before. [What step 65 settled](#what-step-65-settled) has the decisions, the quick look and how long it thinks. It was tested without a window and looked at in pictures. Nobody has played against it by hand yet.
 
 ### Step 66: Invite the guests
 
@@ -8211,7 +8211,7 @@ Tests continue a game from every turn and get the same end as without stopping. 
 Done when csb can play the whole evening on Windows. In your report, ask csb who was the most fun, who was boring, and how many minutes a game took.
 ```
 
-**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/prototypes/CallASpade/docs/manual.md) at its main menu, with the evening of five opponents. [What step 66 settled](#what-step-66-settled) has the decisions and the quick look. It was tested without a window, with keys and with the mouse, and looked at in pictures. Nobody has played it by hand yet, and no gamepad or Mac was tried.
+**Result:** done on 2026-12-27, except that csb has yet to play. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) at its main menu, with the evening of five opponents. [What step 66 settled](#what-step-66-settled) has the decisions and the quick look. It was tested without a window, with keys and with the mouse, and looked at in pictures. Nobody has played it by hand yet, and no gamepad or Mac was tried.
 
 ### Step 67: Make the cards move
 
@@ -8255,7 +8255,7 @@ Done when the whole evening looks finished on Windows. In your report, show all 
 
 **Model:** `claude-sonnet-5-6`, because conversations, menus, sounds and music follow the examples of finished games · **Effort:** medium, because five guests need words that fit to what happens in a game
 
-**Result:** done on 2026-12-27, except that csb has yet to play and to listen. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/prototypes/CallASpade/docs/manual.md) with its story, sounds and music. [What step 69 settled](#what-step-69-settled) has the decisions. It was tested without a window and looked at in pictures. No gamepad or Mac was tried.
+**Result:** done on 2026-12-27, except that csb has yet to play and to listen. `dotnet run --project games/CallASpade/src` starts [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) with its story, sounds and music. [What step 69 settled](#what-step-69-settled) has the decisions. It was tested without a window and looked at in pictures. No gamepad or Mac was tried.
 
 ```text
 Do step 69 of the SHVLCHCK game engine: story, menus, sounds and music for the card game.
@@ -8277,7 +8277,7 @@ Done when csb can start, play, quit, continue and finish on Windows. Put all con
 
 **Model:** `claude-opus-5-6`, because public names stay for every later game, and drag and drop has to fit games that are nothing like this one · **Effort:** high, because it touches the engine, the game and the guide at once
 
-**Result:** done on 2026-12-27. [Call a Spade](../../games/prototypes/CallASpade/docs/manual.md) is a download for Windows, and drag and drop and the soft movements are in the engine. [What step 70 settled](#what-step-70-settled) has the decisions. No gamepad or Mac was tried, and nobody has played the download by hand.
+**Result:** done on 2026-12-27. [Call a Spade](../../games/prototypes/CallASpade/docs/man/README.md) is a download for Windows, and drag and drop and the soft movements are in the engine. [What step 70 settled](#what-step-70-settled) has the decisions. No gamepad or Mac was tried, and nobody has played the download by hand.
 
 ```text
 Do step 70 of the SHVLCHCK game engine: move what other games can use into the engine, and release the card game.
@@ -8358,7 +8358,7 @@ The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read 
 
 Write the five chapters, about 4,500 words for one time through and about 7,500 in all. Every jar speaks once. For the second, third and fourth, the player chooses who stands beside her, and everybody who heard it knows it from then on and talks differently. Everybody else has only her word, and may doubt it. Show within the next few minutes that a choice mattered. The three endings follow from who knows what, by rules that are easy to say, in C# and in one place.
 
-How a story is written since step 72: "Write a scene" in games/WellSpoken/docs/manual.md shows it. Each scene is a file in data/story that story.json lists, with parts, lines, directions, choices and ways that facts decide, and it ends with "next" or "ending". StoryRule.All is the one place for rules in C#; name in Reads every fact that a rule asks for. Who heard a jar is a fact such as smith-heard-the-well-digger. New people go into cast.json under the name of their voice, and new places as plain boxes into places.json. The first scene, story/first-jar.json, may be changed; tests use some of its lines. StoryCheck and StoryExplorer find mistakes when the game starts and in the tests. Each choice of a way is kept in the saved game, so names of parts should not change after the release.
+How a story is written since step 72: "Write a scene" in games/WellSpoken/docs/man/README.md shows it. Each scene is a file in data/story that story.json lists, with parts, lines, directions, choices and ways that facts decide, and it ends with "next" or "ending". StoryRule.All is the one place for rules in C#; name in Reads every fact that a rule asks for. Who heard a jar is a fact such as smith-heard-the-well-digger. New people go into cast.json under the name of their voice, and new places as plain boxes into places.json. The first scene, story/first-jar.json, may be changed; tests use some of its lines. StoryCheck and StoryExplorer find mistakes when the game starts and in the tests. Each choice of a way is kept in the saved game, so names of parts should not change after the release.
 
 A story knows nothing of the one before it, except which lines were read. So the jar at the beginning of a new game needs a small file of the player of its own, as ReadLines has one, whose facts are there from the start of a story. StoryProgress works out all facts from the way, so give it these facts too, and keep them in the saved story, so that a later ending does not change a story that is already going on. Tests try beginnings with and without them.
 
@@ -8455,7 +8455,7 @@ Done when csb can start, play, quit, continue and finish on Windows. In your rep
 
 **Model:** `claude-opus-5-6`, because public names stay for every later game, and people on a stage should fit games that are nothing like this one · **Effort:** high, because it touches the engine, the game and the guide at once
 
-**Result:** done on 2026-12-28 as version 26.12.7.6. [Well, Spoken](../../games/prototypes/WellSpoken/docs/manual.md) is a download for Windows, and scenes and large figures are in the engine. [What step 77 settled](#what-step-77-settled) has the decisions. Nobody has heard the game, and no gamepad or Mac was tried.
+**Result:** done on 2026-12-28 as version 26.12.7.6. [Well, Spoken](../../games/prototypes/WellSpoken/docs/man/README.md) is a download for Windows, and scenes and large figures are in the engine. [What step 77 settled](#what-step-77-settled) has the decisions. Nobody has heard the game, and no gamepad or Mac was tried.
 
 ```text
 Do step 77 of the SHVLCHCK game engine: move what other games can use into the engine, and release the visual novel.
@@ -9204,7 +9204,7 @@ What counts for all three steps:
 ```text
 Do step 98 of the SHVLCHCK game engine: a timeline for the parts of an effect, and curves that one draws by hand, in SFXEDTR.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, .github/agents/SHVLCHCK-Panels.agent.md, editors/SFXEDTR/docs/manual.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 6: Timeline and finish", "What step 79 settled", "What step 83 settled" and "Rules for every step".
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, .github/agents/SHVLCHCK-Panels.agent.md, editors/SFXEDTR/docs/man/README.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 6: Timeline and finish", "What step 79 settled", "What step 83 settled" and "Rules for every step".
 
 Add a timeline to the page "Parts", below the view. It has a line for each part, in the order of the list on the left, and a bar from its beginning to its end. A bar shows in different shades the time in which chance lets the part begin, the time in which new things come, and the time in which the last ones fade. A line runs through all bars and shows where the effect is now.
 
@@ -9289,7 +9289,7 @@ Done when the exported program runs on Windows from an empty folder and all test
 ```text
 Do step 100 of the SHVLCHCK game engine: a very detailed manual for SFXEDTR, with pictures and animations of every aspect.
 
-The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/Dotnet-CSharp-TechnicalDocumentationAndManuals.agent.md, .github/agents/SHVLCHCK-Effects.agent.md, editors/SFXEDTR/docs/manual.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR" with everything that its steps settled and "SFXEDTR, round 6: Timeline and finish". Open the editor and use every page before you write about it.
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/Dotnet-CSharp-TechnicalDocumentationAndManuals.agent.md, .github/agents/SHVLCHCK-Effects.agent.md, editors/SFXEDTR/docs/man/README.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR" with everything that its steps settled and "SFXEDTR, round 6: Timeline and finish". Open the editor and use every page before you write about it.
 
 csb asked for this manual on 2026-12-28. It is for somebody who has never seen the editor and does not program. The short manual stays as the first page to read, and links to the detailed one.
 
@@ -9314,16 +9314,16 @@ A program takes all pictures and animations, with the scripts of the tests, so t
 
 Write simply, in short sentences, as in the other manuals. Explain a word where it comes first, and put all of them into a short list at the end. The numbers and limits of values come from the schema and are not typed by hand.
 
-Decide where it lives so that it can be read on GitHub, and offline from the export. The manual that each game brings along comes in step 101, so choose a form that fits it.
+It lives in editors/SFXEDTR/docs/man/, as every manual does in its docs/man/ folder. README.md there is the short manual and stays the first page. It links to every other page, and the pictures and animations are in that folder too. Write plain Markdown with headings, lists, tables, pictures and links, because step 101 makes HTML from it, for reading without GitHub.
 
-Tests check that every link and picture exists, that every page, tab and kind of part is mentioned, that the walkthroughs still give the same effects, and that the export has the manual.
+Tests check that every link and picture exists, that every page, tab and kind of part is mentioned, and that the walkthroughs still give the same effects.
 
 Done when csb can hand it to somebody who has never seen the editor. In your report, link to it, say which part was hardest to explain, since that is often a weak spot of the editor and not of the text, and ask csb whether it is clear.
 
 This is the last step of SFXEDTR. Before step 101 begins, its full text is written.
 ```
 
-**Until step 100,** each step keeps the short [manual](../../editors/SFXEDTR/docs/manual.md) up to date.
+**Until step 100,** each step keeps the short [manual](../../editors/SFXEDTR/docs/man/README.md) up to date.
 
 **Where the rest of the old plan went:** 78 is now 79. 79 is now 80. The lamps of 82 are now 81. 86 is now 82 and 84. The lightning of 87 is now in 85. 88 is now 84 and 86. The command of 91 is now in 79.
 
@@ -9334,8 +9334,14 @@ csb agreed to this on 2026-12-29. It comes right after step 100 and before the r
 **What a download brings along**
 
 - The game as a single file, as today.
-- `docs/manual.html`, which the export makes from the game's `manual.md`.
-- A short `README.txt` that says where saves and settings are, and how portable mode works.
+- `docs/manual.html`, the manual as one single file, with its pictures inside. A line in the game's settings file can turn it off. It is on by default, so that a player whose game does not start can still read the manual.
+- A short `README.txt` that says how to start the game, where saves and settings are, and how portable mode works.
+
+**HTML manuals**
+
+- A command makes HTML from the `.md` files of a manual in `docs/man/`, so nobody writes or changes HTML by hand. A note at the top of each file says so.
+- In the repository, the engine and the editors have it in `docs/html/` beside `docs/man/`, and it uses the pictures there. It is made again in each release round, after ChatGPT has reviewed the manuals.
+- A download of a game or of SFXEDTR has `docs/manual.html`, which the export makes fresh each time. Games have no HTML in the repository.
 
 **Portable mode**
 
@@ -9360,6 +9366,20 @@ A game leaves out what it does not need, such as voices. Volumes, full screen, v
 **Who gets it:** only new games, so also Starter, because the `new` command copies it. The finished games stay as they are.
 
 **Not in this step:** graphics quality, which comes soon after it, and the other settings [without a step](#not-in-a-step-yet).
+
+### Step 102: The manual inside the game, outline
+
+csb agreed to this on 2026-12-29. It comes right after step 101 and before the release. It gets its full text before it begins, with its model and effort.
+
+- **Who gets it:** new games, SFXEDTR and the shelf. Finished games do not.
+- **One page in the engine** reads the `.md` files in `docs/man/`, so no program makes its own. It shows headings, lists, tables, pictures and links from page to page.
+- **The export packs the manual into the program,** so it is always there, also without a connection.
+- **"How to play"** in the title menu and the pause menu opens it.
+- It works with the mouse, the keyboard and a gamepad, and uses the text size from the settings.
+- A table of the player's own keys and buttons is at the top, because the text may name keys that the player has changed.
+- Animations are shown as still pictures, because the engine cannot play them.
+
+**Still to discuss with csb:** how the text is split into pages inside the game.
 
 ***
 

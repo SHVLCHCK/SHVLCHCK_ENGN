@@ -22,7 +22,7 @@ Play Fixin', the game formerly called Breakout. The arrow keys, A and D, the mou
 dotnet run --project games/prototypes/Breakout/src
 ```
 
-Play Marble Run. [Its manual](../../games/prototypes/MarbleRun/docs/manual.md) has the controls:
+Play Marble Run. [Its manual](../../games/prototypes/MarbleRun/docs/man/README.md) has the controls:
 
 ```sh
 dotnet run --project games/prototypes/MarbleRun/src
@@ -180,13 +180,13 @@ The icon of Roadworks is a picture of its buggy, taken with the game's own shape
 dotnet test --project tests/Shvlchck.Roadworks.Tests
 ```
 
-The hero of Spadework is a puppet in text files, in `games/prototypes/Spadework/art/hero`. The creatures and everything to touch are in `games/prototypes/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/prototypes/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/prototypes/Spadework/docs/manual.md#change-how-she-looks-and-moves) says how to change a color or a pose:
+The hero of Spadework is a puppet in text files, in `games/prototypes/Spadework/art/hero`. The creatures and everything to touch are in `games/prototypes/Spadework/art/pieces`, and the ground, plants and backgrounds in `games/prototypes/Spadework/art/world`. One program draws all of it, and writes the files that name the animations and the pieces of the tiles. [The manual of Spadework](../../games/prototypes/Spadework/docs/man/README.md#change-how-she-looks-and-moves) says how to change a color or a pose:
 
 ```sh
 dotnet run --project games/prototypes/Spadework/art -- games/prototypes/Spadework
 ```
 
-The hero of Deep Sett is a puppet too, with round parts that can be seen from every side. Her text files are in `games/prototypes/DeepSett/art/hero`, and [the manual of Deep Sett](../../games/prototypes/DeepSett/docs/manual.md#how-she-is-drawn) explains them. The same program draws the animals and villagers in `games/prototypes/DeepSett/art/figures`, and the ground and all things in `games/prototypes/DeepSett/art/world`:
+The hero of Deep Sett is a puppet too, with round parts that can be seen from every side. Her text files are in `games/prototypes/DeepSett/art/hero`, and [the manual of Deep Sett](../../games/prototypes/DeepSett/docs/man/README.md#how-she-is-drawn) explains them. The same program draws the animals and villagers in `games/prototypes/DeepSett/art/figures`, and the ground and all things in `games/prototypes/DeepSett/art/world`:
 
 ```sh
 dotnet run --project games/prototypes/DeepSett/art -- games/prototypes/DeepSett

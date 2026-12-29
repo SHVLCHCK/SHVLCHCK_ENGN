@@ -4,7 +4,7 @@
   <br>
   <br>
 
-[![Release 26.12.8.27](https://img.shields.io/badge/Release-26.12.8.27-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
+[![Release 26.12.8.28](https://img.shields.io/badge/Release-26.12.8.28-teal)](docs/CHANGELOG.md)&nbsp;&nbsp;
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](global.json)&nbsp;&nbsp;
 [![Apache 2.0 license](https://img.shields.io/badge/License-Apache_2.0-blue)](LICENSE)
 
@@ -25,7 +25,7 @@ The shelf is a small program with cartridges. It makes a new game for you and ch
 3. Open the engine's folder, then `start` and `Windows`, and double-click **Shelf.cmd**. On a Mac, open `start` and `MacOS`, and double-click **Shelf.command**.
 4. Choose the **Starter** cartridge.
 
-The [manual of the shelf](editors/Shelf/docs/manual.md) has pictures and the details. You need a 64-bit Windows computer with Direct3D 12 graphics, and an internet connection the first time.
+The [manual of the shelf](editors/Shelf/docs/man/README.md) has pictures and the details. You need a 64-bit Windows computer with Direct3D 12 graphics, and an internet connection the first time.
 
 ## 2. Use the CLI
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="../img/Fixin-Cartridge.png" alt="Fixin'" width="346">
+  <img src="../../img/Fixin-Cartridge.png" alt="Fixin'" width="346">
 
 </div>
 
@@ -8,12 +8,12 @@ Break all the bricks with the ball, and do not lose it. There are three levels, 
 
 ## Start the game
 
-1. Download [Breakout.zip](../release/Breakout.zip). It is for 64-bit Windows 10 or newer.
+1. Download [Breakout.zip](../../release/Breakout.zip). It is for 64-bit Windows 10 or newer.
 2. Unpack it, and start `Fixin'.exe`. Nothing needs to be installed.
 
-Windows may warn you, because the game is not signed. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
+Windows may warn you, because the game is not signed. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
 
-To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/Breakout/src

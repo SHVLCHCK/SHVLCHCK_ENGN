@@ -6,6 +6,6 @@
 
 Break all the bricks with the ball, and do not lose it.
 
-- [Manual](docs/manual.md)
+- [Manual](docs/man/README.md)
 - [Source code](src)
 - [Releases](release)

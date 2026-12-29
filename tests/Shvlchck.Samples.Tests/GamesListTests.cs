@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Tests.Shared;
 
@@ -24,11 +24,11 @@ public sealed partial class GamesListTests
         Assert.All(FindPrograms(folder), name =>
         {
             Assert.True(
-                File.Exists(Path.Combine(folder, name, "docs", "manual.md")),
-                $"{programs}/{name} has no docs/manual.md. Write a simple one that explains the program and its controls.");
+                File.Exists(Path.Combine(folder, name, "docs", "man", "README.md")),
+                $"{programs}/{name} has no docs/man/README.md. Write a simple one that explains the program and its controls.");
             Assert.True(
-                list.Contains($"({name}/docs/manual.md)", StringComparison.Ordinal),
-                $"{programs}/{name} is not in {programs}/README.md. Add a row with what it is, and links to {name}/docs/manual.md, "
+                list.Contains($"({name}/docs/man/README.md)", StringComparison.Ordinal),
+                $"{programs}/{name} is not in {programs}/README.md. Add a row with what it is, and links to {name}/docs/man/README.md, "
                     + $"{name}/src and, after the first export, {name}/release/{Path.GetFileName(name)}.zip.");
         });
     }
@@ -42,7 +42,7 @@ public sealed partial class GamesListTests
         string[] documents =
         [
             Path.Combine(folder, "README.md"),
-            .. FindPrograms(folder).Select(program => Path.Combine(folder, program, "docs", "manual.md")),
+            .. FindPrograms(folder).SelectMany(program => FindManualPages(Path.Combine(folder, program))),
         ];
 
         Assert.All(documents.Where(File.Exists), document =>
@@ -53,6 +53,37 @@ public sealed partial class GamesListTests
                     Path.Exists(Path.Combine(Path.GetDirectoryName(document)!, path)),
                     $"{document} has a link to '{path}', which does not exist.");
             }));
+    }
+
+    /// <summary>A manual begins with docs/man/README.md, and a reader gets from there to each of its other pages.</summary>
+    [Theory]
+    [InlineData(".")]
+    [InlineData("games")]
+    [InlineData("editors")]
+    public void EveryPageOfAManualIsLinkedFromItsFirstPage(string programs)
+    {
+        string folder = Path.Combine(Repository, programs);
+        string[] owners = programs == "." ? [folder] : [.. FindPrograms(folder).Select(program => Path.Combine(folder, program))];
+
+        Assert.All(owners, owner =>
+        {
+            string firstPage = Path.Combine(owner, "docs", "man", "README.md");
+            HashSet<string> linked =
+            [
+                .. Links().Matches(File.ReadAllText(firstPage))
+                    .Select(link => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(firstPage)!, link.Groups["path"].Value))),
+            ];
+
+            Assert.All(
+                FindManualPages(owner).Select(Path.GetFullPath).Where(page => page != Path.GetFullPath(firstPage)),
+                page => Assert.True(linked.Contains(page), $"{firstPage} has no link to {page}. Link every page of a manual there."));
+        });
+    }
+
+    private static string[] FindManualPages(string owner)
+    {
+        string folder = Path.Combine(owner, "docs", "man");
+        return Directory.Exists(folder) ? Directory.GetFiles(folder, "*.md", SearchOption.AllDirectories) : [];
     }
 
     /// <summary>

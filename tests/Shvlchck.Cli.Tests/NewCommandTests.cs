@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -88,7 +88,7 @@ public sealed class NewCommandTests : IDisposable
         using GameData data = GameData.OpenFolder(Path.Combine(gameFolder, "src", "data"));
         Assert.Equal(("starter-kit", "Starter Kit"), (data.ReadGameFile().Id, data.ReadGameFile().Title));
         Assert.Contains("\"heading\": \"Starter Kit\"", System.Text.Encoding.UTF8.GetString(data.ReadBytes("menus.json")));
-        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "manual.md"));
+        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "man", "README.md"));
         Assert.StartsWith("# Starter Kit", manual);
         Assert.Contains("dotnet run --project games/StarterKit/src", manual);
         Assert.Contains("namespace Shvlchck.Games.StarterKit;", File.ReadAllText(Path.Combine(gameFolder, "src", "StarterKitGame.cs")));
@@ -106,7 +106,7 @@ public sealed class NewCommandTests : IDisposable
                 folder.PathTo("games", "SpaceRocks", "src"),
             ],
             Directory.GetFileSystemEntries(folder.PathTo("games", "SpaceRocks")).Order());
-        string manual = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "docs", "manual.md"));
+        string manual = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "docs", "man", "README.md"));
         Assert.StartsWith("# Space Rocks", manual);
         Assert.Contains("dotnet run --project games/SpaceRocks/src", manual);
     }
@@ -131,7 +131,7 @@ public sealed class NewCommandTests : IDisposable
     [Fact]
     public void TheCartridgeOfStarterStaysWithStarter()
     {
-        string starterManualPath = folder.PathTo("games", "prototypes", "Starter", "docs", "manual.md");
+        string starterManualPath = folder.PathTo("games", "prototypes", "Starter", "docs", "man", "README.md");
         string starterManual = File.ReadAllText(starterManualPath);
 
         Run("SpaceRocks");
@@ -140,7 +140,7 @@ public sealed class NewCommandTests : IDisposable
         Assert.DoesNotContain(
             Directory.GetFiles(gameFolder, "*", SearchOption.AllDirectories),
             file => file.Contains("Cartridge", StringComparison.OrdinalIgnoreCase));
-        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "manual.md"));
+        string manual = File.ReadAllText(Path.Combine(gameFolder, "docs", "man", "README.md"));
         Assert.DoesNotContain("<div", manual);
         Assert.DoesNotContain("<img", manual);
         Assert.Contains("## Controls", manual);
@@ -182,9 +182,9 @@ public sealed class NewCommandTests : IDisposable
     {
         Run("SpaceRocks");
 
-        string manual = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "docs", "manual.md"));
-        Assert.Contains("](../../../docs/man/Exporting.md", manual);
-        Assert.DoesNotContain("../../../../", manual);
+        string manual = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "docs", "man", "README.md"));
+        Assert.Contains("](../../../../docs/man/Exporting.md", manual);
+        Assert.DoesNotContain("../../../../../", manual);
     }
 
     [Fact]

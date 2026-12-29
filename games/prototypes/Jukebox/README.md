@@ -6,6 +6,6 @@
 
 Listen to songs that were made with the Soundtrack Editor.
 
-- [Manual](docs/manual.md)
+- [Manual](docs/man/README.md)
 - [Source code](src)
 - [Releases](release)

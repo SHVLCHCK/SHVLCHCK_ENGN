@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="../img/Spadework-Cartridge.png" alt="Spadework" width="346">
+  <img src="../../img/Spadework-Cartridge.png" alt="Spadework" width="346">
 
 </div>
 
@@ -16,9 +16,9 @@ A small 2D platformer about a woman with a shovel. It has three levels with loos
 
 ## Start the game
 
-**To play it on Windows,** download [`Spadework.zip`](../release/Spadework.zip), unpack it and start `Spadework.exe`. It needs nothing else. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+**To play it on Windows,** download [`Spadework.zip`](../../release/Spadework.zip), unpack it and start `Spadework.exe`. It needs nothing else. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
 
-**To work on it,** run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To work on it,** run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/Spadework/src
@@ -95,17 +95,17 @@ The line at the bottom says how many hits you have left, how many seeds you have
 
 ## Change the menus
 
-The texts, colors and places of the menus are in [`menus.json`](../src/data/menus.json). `finishedLevel` is the line beside a finished level, and `{seeds}`, `{allSeeds}` and `{goldenEgg}` stand for its results. `secondsBeforeResults` is how long she stands at the door before the results show, and `secondsBeforeChoosing` how long they ignore the buttons, so that a late jump does not skip them. [`settings.json`](../src/data/settings.json) has the settings of a new player.
+The texts, colors and places of the menus are in [`menus.json`](../../src/data/menus.json). `finishedLevel` is the line beside a finished level, and `{seeds}`, `{allSeeds}` and `{goldenEgg}` stand for its results. `secondsBeforeResults` is how long she stands at the door before the results show, and `secondsBeforeChoosing` how long they ignore the buttons, so that a late jump does not skip them. [`settings.json`](../../src/data/settings.json) has the settings of a new player.
 
 ## Change the sounds
 
-Each sound is made from a short text file in [`games/prototypes/Spadework/src/sounds`](../src/sounds), such as [`dig.json`](../src/sounds/dig.json). After a change, run this in the folder of the repository:
+Each sound is made from a short text file in [`games/prototypes/Spadework/src/sounds`](../../src/sounds), such as [`dig.json`](../../src/sounds/dig.json). After a change, run this in the folder of the repository:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/Spadework
 ```
 
-Then press F5 in the game. How loud each one plays is in [`data/sounds/sounds.json`](../src/data/sounds/sounds.json). `secondsBetweenSteps` is the least time between two footsteps, and `stepPitchRange` how much they differ from each other.
+Then press F5 in the game. How loud each one plays is in [`data/sounds/sounds.json`](../../src/data/sounds/sounds.json). `secondsBetweenSteps` is the least time between two footsteps, and `stepPitchRange` how much they differ from each other.
 
 | When | File |
 |---|---|
@@ -120,7 +120,7 @@ Then press F5 in the game. How loud each one plays is in [`data/sounds/sounds.js
 
 ## Change the music
 
-The song is [`spadework.song`](../src/data/songs/spadework.song), a project of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). To change it there, open a copy whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over `spadework.song`. How it follows the game is in [`music.json`](../src/data/music.json). F5 reads both again and starts the song anew.
+The song is [`spadework.song`](../../src/data/songs/spadework.song), a project of the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR). To change it there, open a copy whose name ends in `.SHVLCHCK_SNDTRK_project`, save it, and copy it back over `spadework.song`. How it follows the game is in [`music.json`](../../src/data/music.json). F5 reads both again and starts the song anew.
 
 | When | State of the song |
 |---|---|
@@ -141,15 +141,15 @@ When several fit, the lower one in this table counts. A new state begins with th
 | `states` | | Which state of the song belongs to what |
 | `stingers` | | Which short tune plays for what. Take a line out for no tune |
 
-The sliders of the player come on top. They start at 60 for the music and 80 for the sounds, in [`settings.json`](../src/data/settings.json), and only new players get other numbers from there. The music never changes the game.
+The sliders of the player come on top. They start at 60 for the music and 80 for the sounds, in [`settings.json`](../../src/data/settings.json), and only new players get other numbers from there. The music never changes the game.
 
 ## Change the dust and sparks
 
-[`effects.json`](../src/data/effects.json) says what flies when something happens: how many little squares, their size in pixels of the art, their colors, how long they live, and how fast they fly and fall. `mostAtOnce` limits them all, and 0 turns them off. `dustFromTilesPerSecond` is how fast she must run to raise dust with her feet. F5 reads the file again.
+[`effects.json`](../../src/data/effects.json) says what flies when something happens: how many little squares, their size in pixels of the art, their colors, how long they live, and how fast they fly and fall. `mostAtOnce` limits them all, and 0 turns them off. `dustFromTilesPerSecond` is how fast she must run to raise dust with her feet. F5 reads the file again.
 
 ## Change how it feels
 
-The pictures of the hero only follow what the controls do, so they never delay a jump or a turn. Everything that changes how moving feels is in [`feel.json`](../src/data/feel.json). Leave the game running, change a number, save the file and press F5. The game tells you when something is wrong, and goes on with the old numbers until you correct it. F5 works only while the game is being made, and not in an exported game.
+The pictures of the hero only follow what the controls do, so they never delay a jump or a turn. Everything that changes how moving feels is in [`feel.json`](../../src/data/feel.json). Leave the game running, change a number, save the file and press F5. The game tells you when something is wrong, and goes on with the old numbers until you correct it. F5 works only while the game is being made, and not in an exported game.
 
 Heights and distances are in tiles, and times in seconds. These are good ones to try first:
 
@@ -164,7 +164,7 @@ Heights and distances are in tiles, and times in seconds. These are good ones to
 
 ## Change the rules
 
-The numbers for digging, hits and touching things are in [`rules.json`](../src/data/rules.json). F5 reads them again:
+The numbers for digging, hits and touching things are in [`rules.json`](../../src/data/rules.json). F5 reads them again:
 
 | Value | Now | What changes |
 |---|---|---|
@@ -176,11 +176,11 @@ The numbers for digging, hits and touching things are in [`rules.json`](../src/d
 | `stomping.bounceTilesHigh` and `bounceTilesHighWithJump` | 1.4 and 3.25 | How high she bounces off a creature, and how high when jump is held |
 | `touching` | | How large each thing is for touching. The area of the spikes is smaller than their picture, which is kinder |
 
-The creatures are in [`creatures.json`](../src/data/creatures.json): their sizes and speeds, how high and far the frog hops, and how large the loop of the bee is. For example, `beetle.tilesPerSecond` is 1.5, and 3 makes the beetles twice as fast. Their legs keep up by themselves.
+The creatures are in [`creatures.json`](../../src/data/creatures.json): their sizes and speeds, how high and far the frog hops, and how large the loop of the bee is. For example, `beetle.tilesPerSecond` is 1.5, and 3 makes the beetles twice as fast. Their legs keep up by themselves.
 
 ## Change the camera
 
-The camera waits while she moves only a little, looks ahead to the side that she runs to, and stays calm while she jumps. It never shows anything outside the level. Distances are in tiles. Its values are in [`camera.json`](../src/data/camera.json), and F5 reads them again:
+The camera waits while she moves only a little, looks ahead to the side that she runs to, and stays calm while she jumps. It never shows anything outside the level. Distances are in tiles. Its values are in [`camera.json`](../../src/data/camera.json), and F5 reads them again:
 
 | Value | Now | What changes |
 |---|---|---|
@@ -210,7 +210,7 @@ An exported game does not have this screen.
 
 ## Change how she looks and moves
 
-Nobody drew her frames one by one. She is a puppet, described in text files in [`games/prototypes/Spadework/art/hero`](../art/hero), and a program draws every frame from them:
+Nobody drew her frames one by one. She is a puppet, described in text files in [`games/prototypes/Spadework/art/hero`](../../art/hero), and a program draws every frame from them:
 
 | File | What is in it |
 |---|---|
@@ -243,15 +243,15 @@ A foot with `"planted": true` moves back exactly as fast as the ground. Keep the
 
 `src/data/art/hero.png` and `src/data/animations/hero.json` are made by the program, so do not change them by hand. A test compares them with the text files.
 
-When which animation shows is in [`hero.json`](../src/data/hero.json). Nothing there changes how she moves.
+When which animation shows is in [`hero.json`](../../src/data/hero.json). Nothing there changes how she moves.
 
 ## Change the creatures and things
 
-The beetle, the frog, the bee, the seeds, the golden egg, the spikes, the platforms, the checkpoint and the door are in [`games/prototypes/Spadework/art/pieces`](../art/pieces). `colors.json` has their colors, such as `shell` for the beetle. In the other files, `parts` has the shapes that a figure is made of, in pixels, and `motions` says how each part moves, with a few keys. Run the same command as for the hero, and press F5 in the game.
+The beetle, the frog, the bee, the seeds, the golden egg, the spikes, the platforms, the checkpoint and the door are in [`games/prototypes/Spadework/art/pieces`](../../art/pieces). `colors.json` has their colors, such as `shell` for the beetle. In the other files, `parts` has the shapes that a figure is made of, in pixels, and `motions` says how each part moves, with a few keys. Run the same command as for the hero, and press F5 in the game.
 
 ## Change how the world looks
 
-A program draws the ground, the plants and the background too, from text files in [`games/prototypes/Spadework/art/world`](../art/world):
+A program draws the ground, the plants and the background too, from text files in [`games/prototypes/Spadework/art/world`](../../art/world):
 
 | File | What is in it |
 |---|---|
@@ -277,15 +277,15 @@ Then run the same command as for the hero, and press F5 in the game:
 dotnet run --project games/prototypes/Spadework/art -- games/prototypes/Spadework
 ```
 
-The program writes `src/data/art/tiles.png`, `far.png`, `near.png` and `src/data/tiles/world.json`, so do not change those by hand. It also writes `icon.png`, the icon of the game, whose shapes and colors are in [`IconArt.cs`](../art/IconArt.cs). A test compares them with the text files. Other tests make sure that the hero stands out against the background, and that loose earth is much brighter than hard ground.
+The program writes `src/data/art/tiles.png`, `far.png`, `near.png` and `src/data/tiles/world.json`, so do not change those by hand. It also writes `icon.png`, the icon of the game, whose shapes and colors are in [`IconArt.cs`](../../art/IconArt.cs). A test compares them with the text files. Other tests make sure that the hero stands out against the background, and that loose earth is much brighter than hard ground.
 
-The game chooses the edges of each tile from its neighbors, and where the plants grow. How often each plant grows is under `decorations` in [`look.json`](../src/data/look.json), where a `chance` of 0.1 is one in ten places. F5 is enough for that.
+The game chooses the edges of each tile from its neighbors, and where the plants grow. How often each plant grows is under `decorations` in [`look.json`](../../src/data/look.json), where a `chance` of 0.1 is one in ten places. F5 is enough for that.
 
 ## Change a level
 
-[`levels.json`](../src/data/levels.json) lists the levels. `levels` has the ones that players get, in their order: the game starts with the first one, and after each one comes the next. `testLevels` has levels for trying things out. F7 goes through all of them, and an exported game does not have this key.
+[`levels.json`](../../src/data/levels.json) lists the levels. `levels` has the ones that players get, in their order: the game starts with the first one, and after each one comes the next. `testLevels` has levels for trying things out. F7 goes through all of them, and an exported game does not have this key.
 
-A level is a drawing made of text, such as [`levels/meadow.json`](../src/data/levels/meadow.json). Each character is one tile, and `legend` says what each one is. All rows need the same length, and the start `S` and the exit `E` must each be there once. F5 reads the levels again too.
+A level is a drawing made of text, such as [`levels/meadow.json`](../../src/data/levels/meadow.json). Each character is one tile, and `legend` says what each one is. All rows need the same length, and the start `S` and the exit `E` must each be there once. F5 reads the levels again too.
 
 | Character | Tile |
 |---|---|
@@ -309,9 +309,9 @@ Draw a moving platform where it begins, with its character as often side by side
 
 The tests play each of the three levels along a way of their own, in `LevelRouteTests`, and check that every seed, every egg and all loose earth can be reached. When you change a level a lot, its way there has to change too.
 
-The words on the screen while playing and their colors are in [`look.json`](../src/data/look.json). So are the pictures behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
+The words on the screen while playing and their colors are in [`look.json`](../../src/data/look.json). So are the pictures behind the level: `background` has one entry for each layer, from the farthest to the nearest. `speed` says how fast a layer scrolls, where 1 is as fast as the level and 0 stands still.
 
-The game is drawn as [pixel art](../../../../docs/man/AI-Guide.md#pixel-art). `view` in `look.json` is what the game wishes to show, 20 by 11.25 tiles. Each pixel of the pictures becomes 1, 2, 3 or more pixels of the window, so a window of another size or shape shows more of the level, or a little less.
+The game is drawn as [pixel art](../../../../../docs/man/AI-Guide.md#pixel-art). `view` in `look.json` is what the game wishes to show, 20 by 11.25 tiles. Each pixel of the pictures becomes 1, 2, 3 or more pixels of the window, so a window of another size or shape shows more of the level, or a little less.
 
 Two commands find mistakes. The first one checks the values in all files, and the second one also reads the levels as the game does, and names the line and the column of each mistake:
 

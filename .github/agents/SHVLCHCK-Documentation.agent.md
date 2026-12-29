@@ -36,7 +36,7 @@ These rules replace the ones in `AGENTS.md`:
 
 The documentation round covers:
 
-- `docs/man/`, and the `README.md` and `docs/manual.md` of the finished games. Start with these.
+- every manual, as [Manuals](#manuals) says, and the `README.md` of the finished games. Start with these.
 - every page directly in `docs/`
 - everything in `.github/status/`, as [the status documents](#the-status-documents) says
 
@@ -49,6 +49,12 @@ Leave these alone:
 - the version badge in the root `README.md`
 - everything in the folder of the game that is being built at the moment. Finished games are fine, Turned Earth included.
 - everything that is not a documentation page, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/` (apart from [the status documents](#the-status-documents)), and the templates in `tools/`
+
+## Manuals
+
+**Every documentation round reviews every manual in the repository.** A manual is a `docs/man/` folder, which [starts at its `README.md`](../../AGENTS.md#manuals): the engine's, and that of every game in `games/` and `games/prototypes/`, every editor in `editors/` and anything added later. A new manual counts without being added to a list here. Only the manual of the game that is being built at the moment waits, as below.
+
+Read each one as somebody who has never seen the program, and correct its text: what is wrong, unclear or missing, such as a step that seems obvious only to whoever built it. Pictures and animations that our own programs make stay as they are. When one is wrong or missing, say so in your report.
 
 ## Keep what is there
 
@@ -110,8 +116,9 @@ In your copy you may rewrite, move and remove whatever is out of date there. Nev
 
 `tests/Shvlchck.Samples.Tests/GamesListTests.cs`:
 
-- Every game in `games/` and `games/prototypes/` has a `docs/manual.md`, and `games/README.md` links to it as `(<Name>/docs/manual.md)` or `(prototypes/<Name>/docs/manual.md)`.
-- In `games/README.md` and every such `docs/manual.md`, each Markdown link that does not start with `http:`, `https:` or `#` leads to a file or folder that exists. The path is written as it is on disk, without `%20` and without `mailto:`.
+- Every game in `games/` and `games/prototypes/`, and every editor in `editors/`, has a `docs/man/README.md`, and `games/README.md` or `editors/README.md` links to it as `(<Name>/docs/man/README.md)` or `(prototypes/<Name>/docs/man/README.md)`.
+- The `README.md` of a manual, the engine's too, links to every other page in its `docs/man/` folder.
+- In `games/README.md`, `editors/README.md` and every page of the manuals of games and editors, each Markdown link that does not start with `http:`, `https:` or `#` leads to a file or folder that exists. The path is written as it is on disk, without `%20` and without `mailto:`.
 
 No test checks the links of other pages, so check yours by hand, including the part after `#`.
 
@@ -155,7 +162,7 @@ The `new` command copies this folder into every new game and replaces `Starter` 
 - The manual still begins with the `<div align="center">` block of the picture, as the very first characters. Add no other `<div` or `<img`.
 - Keep the `## Controls` heading, `dotnet run --project games/prototypes/Starter/src` and the words `in the folder of the repository`.
 - Write `Starter` with a capital S, never `starter`, and in a sentence that still reads well with another name.
-- A relative link must start with `](../../../docs/`. No other link may start with `](..`.
+- A relative link that leaves the game must lead to the engine's `docs/` folder, such as `](../../../../../docs/` from `docs/man/`. A link to another page of the manual is just its name. No other link may start with `](..`.
 
 ## Check your work
 

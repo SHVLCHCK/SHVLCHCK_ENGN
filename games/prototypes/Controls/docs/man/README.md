@@ -4,7 +4,7 @@ This is a test program and not a game. It makes a gamepad vibrate, so that you c
 
 ## Start the program
 
-There is no download. To start it from the source, run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+There is no download. To start it from the source, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/Controls/src
@@ -71,4 +71,4 @@ With the mouse, click a line. Close the window to end the program.
 
 These are the keys at the start. Those of **Pause** can be changed, and the ones for the menus always stay.
 
-The numbers of each line are in [vibrations.json](../src/data/vibrations.json).
+The numbers of each line are in [vibrations.json](../../src/data/vibrations.json).

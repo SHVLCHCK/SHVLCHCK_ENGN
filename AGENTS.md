@@ -36,6 +36,10 @@ Keep a record of what we do for each version in `docs/dev/makingof/`, one file p
 - Any task that changes the repository adds its work to the current version's file as part of the same change. Create the file if it does not exist.
 - Be concise, but cover all of the work: what was done, and why when the reason is not obvious. Include decisions and removals. Record only work that was actually done.
 
+## Manuals
+
+No matter what it is for, a game, the engine, an editor or anything else, a manual always starts at `*/docs/man/README.md`. It can have as many other `.md` files as it needs, linked from that `README.md`. Pictures that only the manual uses are in its `docs/man/` folder too.
+
 ## Choose the model and the effort
 
 For every task, step or prompt that another AI model will work on, and for the agents that you start:

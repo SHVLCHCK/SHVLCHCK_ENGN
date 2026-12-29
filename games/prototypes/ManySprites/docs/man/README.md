@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="../img/ManySprites-Cartridge.png" alt="Many Sprites" width="346">
+  <img src="../../img/ManySprites-Cartridge.png" alt="Many Sprites" width="346">
 
 </div>
 
@@ -8,12 +8,12 @@ This is a test program and not a game. It moves 20,000 see-through dots around, 
 
 ## Start the program
 
-1. Download [ManySprites.zip](../release/ManySprites.zip). It is for 64-bit Windows 10 or newer.
+1. Download [ManySprites.zip](../../release/ManySprites.zip). It is for 64-bit Windows 10 or newer.
 2. Unpack it, and start `SHVLCHCK ManySprites sample.exe`. Nothing needs to be installed.
 
-Windows may warn you, because the program is not signed. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
+Windows may warn you, because the program is not signed. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
 
-To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/ManySprites/src

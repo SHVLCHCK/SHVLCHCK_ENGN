@@ -57,7 +57,7 @@ The first one opens a window for a person, and does not end by itself. If the bu
 |---|---|
 | `src/` | The game: its code, its `data/`, its `schemas/` and its `sounds/` |
 | `tests/` | The game's tests |
-| `docs/manual.md` | Explains the game and its controls to players |
+| `docs/man/README.md` | Explains the game and its controls to players |
 | `release/` | The game for players, after the first export |
 | `engine-version.json` | The version of the engine that the game was started with. Leave it as it is |
 | `artifacts/` | What builds and runs make, such as screenshots in `artifacts/runs/Starter/`. It can be deleted |
@@ -78,6 +78,6 @@ What is different from the guide:
 - Do not add packages or other libraries.
 - Do not copy code, pictures or sounds from other projects.
 - Use names that say what a thing is or does, and always put `{ }` around the body of `if`, `for`, `foreach` and `while`. The build reports missing ones.
-- Change `docs/manual.md` when the game or its controls change.
+- Change `docs/man/README.md` when the game or its controls change.
 - Every C# file begins with two lines with dates as YYMMDD, `// 261226_code` and `// 261226_documentation`. The first is the day the code last changed, the second the day the comments last changed. Update only the line that applies, or both when you change both. A new file gets both. Use the local date of the person's computer.
 - Commit or push only when the person asks for it.

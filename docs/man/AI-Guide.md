@@ -135,7 +135,7 @@ A person can also record a game with `dotnet run --project games/StarCatch/src -
 
 ```sh
 games/StarCatch/
-  docs/manual.md        explains the game and its controls to players
+  docs/man/README.md    explains the game and its controls to players
   release/              the exported game, made by the export command
   src/
     Program.cs          starts the game
@@ -1523,7 +1523,7 @@ frame.Draw(new Ribbon(), points[..tail.Count]);
 
 ### Play an effect from the library
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water and materials. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+[SFXEDTR](../../editors/SFXEDTR/docs/man/README.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water and materials. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects
@@ -2129,7 +2129,7 @@ loaded.Vibration.Vibrate(buzz.Slow, buzz.Quick, buzz.Seconds);
 - **Let the player change it.** Add a line with `"setting": "vibrationStrength"` to a menu and `"vibrationStrength": 100` to `settings.json`, and set `PlayerStrength` to `VibrationShare` of the settings in every step. At 0 it is off. A game without this line has no such setting.
 - **Nothing is felt** without a gamepad, in a run without a window or while a recording plays. Your code is the same in all cases. `HeadlessGame` lists what was asked for in `PlayedVibrations`, and `run` writes it into `state.json`.
 - **Effects can ask for it** with `vibrateSlow` and `vibrateQuick` in a `feel` part. [`EffectFeel`](#make-a-hit-feel-strong) passes it on.
-- A person has to judge how it feels. Say in your report that somebody has to try it. [Controls](../../games/prototypes/Controls/docs/manual.md) is a test program with a line for each kind.
+- A person has to judge how it feels. Say in your report that somebody has to try it. [Controls](../../games/prototypes/Controls/docs/man/README.md) is a test program with a line for each kind.
 
 ### Carry something with the mouse
 

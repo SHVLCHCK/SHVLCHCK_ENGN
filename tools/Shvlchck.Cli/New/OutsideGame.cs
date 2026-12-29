@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Setup;
 
@@ -54,11 +54,16 @@ internal static partial class OutsideGame
         {
             ".csproj" => AdaptProject(text),
             ".json" => AdaptSchemaPath(path, text, engineFolder, starterFolder),
-            _ => text
+            _ => AdaptDocumentLinks(text)
                 .Replace("in the folder of the repository", "in the folder of the game")
-                .Replace("](../../../docs/", $"]({DocumentsAddress}")
                 .Replace($"{StarterCopy.StarterFolderBesideNewGames}/", ""),
         };
+    }
+
+    /// <summary>Links to the engine's documents lead to its pages on GitHub, however deep in the game the page is.</summary>
+    private static string AdaptDocumentLinks(string text)
+    {
+        return EngineDocumentLinks().Replace(text, DocumentsAddress);
     }
 
     /// <summary>The engine's libraries come from build/Shvlchck.OutsideLibraries.targets instead.</summary>
@@ -110,6 +115,10 @@ internal static partial class OutsideGame
     /// <summary>Whole lines, such as one that names Shvlchck.Engine.csproj in the engine's src folder.</summary>
     [GeneratedRegex(@"(?m)^[ \t]*<ProjectReference Include=""\.\./\.\./\.\./src/[^>]*/>\r?\n")]
     private static partial Regex EngineReferences();
+
+    /// <summary>The way up from a file of a game to the engine's docs folder, in a link. It takes at least three folders.</summary>
+    [GeneratedRegex(@"(?<=\]\()(\.\./){3,}docs/")]
+    private static partial Regex EngineDocumentLinks();
 
     /// <summary>The path in the "$schema" line of a data file.</summary>
     [GeneratedRegex(@"(?<=""\$schema"": "")\.\.?/[^""]+")]

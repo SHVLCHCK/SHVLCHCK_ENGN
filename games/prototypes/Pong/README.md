@@ -6,6 +6,6 @@
 
 Play table tennis against the computer.
 
-- [Manual](docs/manual.md)
+- [Manual](docs/man/README.md)
 - [Source code](src)
 - [Releases](release)

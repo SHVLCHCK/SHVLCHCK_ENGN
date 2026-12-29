@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Draws the pictures of Deep Sett. The game itself does not need it. docs/manual.md says how to start it. -->
+  <!-- Draws the pictures of Deep Sett. The game itself does not need it. docs/man/README.md says how to start it. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Shvlchck.Games.DeepSett.Art</RootNamespace>

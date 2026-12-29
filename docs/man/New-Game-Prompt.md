@@ -57,7 +57,7 @@ Choose a version that runs on your computer, such as a desktop app. One that wor
 
 ## From nothing to a game
 
-The [shelf](../../editors/Shelf/docs/manual.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt. These steps are also shown in it.
+The [shelf](../../editors/Shelf/docs/man/README.md) is a small program of the engine with cartridges. It makes a game for you, and fills in the prompt. These steps are also shown in it.
 
 1. Get the engine: on [its page](https://github.com/SHVLCHCK/SHVLCHCK_ENGN), choose **Code** and then **Download ZIP**, and unpack it into a folder of your choice.
 2. Install the .NET 11 SDK, if you do not have it, and double-click **start/Windows/Shelf.cmd** (on a Mac, **start/MacOS/Shelf.command**) in the engine's folder. The shelf opens.
@@ -234,7 +234,7 @@ Everything about your game is in its own folder:
 |---|---|
 | `src/` | The game: its code, and its data in `src/data/` |
 | `tests/` | The tests of its rules |
-| `docs/manual.md` | How to play it |
+| `docs/man/README.md` | How to play it |
 | `AGENTS.md` | What an AI model must know to work on it. Many find it by themselves, so you can also ask for changes later without this page |
 | `engine-folder.txt` | Where the engine is. This is the only line to change when you move the engine |
 | `engine/` and the other files | They connect the game to the engine. Leave them as they are |

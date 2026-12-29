@@ -6,6 +6,6 @@
 
 A test program that shows flat pictures and a 3D model in one world.
 
-- [Manual](docs/manual.md)
+- [Manual](docs/man/README.md)
 - [Source code](src)
 - [Releases](release)

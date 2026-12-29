@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts the shelf of SHVLCHCK on a Mac, which needs the source of the engine. See editors/Shelf/docs/manual.md.
+# Starts the shelf of SHVLCHCK on a Mac, which needs the source of the engine. See editors/Shelf/docs/man/README.md.
 # A double-click in the Finder opens this in the Terminal.
 cd "$(dirname "$0")/../.." || exit 1
 

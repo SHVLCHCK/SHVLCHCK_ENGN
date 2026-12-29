@@ -4,5 +4,5 @@ Double-click a file here to start a part of SHVLCHCK. You need the [.NET 11 SDK]
 
 | What it starts | Windows | Mac |
 |---|---|---|
-| [The shelf](../editors/Shelf/docs/manual.md), which makes a new game | `Windows/Shelf.cmd` | `MacOS/Shelf.command` |
-| [SFXEDTR](../editors/SFXEDTR/docs/manual.md), the editor for special effects | `Windows/SFXEDTR.cmd` | `MacOS/SFXEDTR.command` |
+| [The shelf](../editors/Shelf/docs/man/README.md), which makes a new game | `Windows/Shelf.cmd` | `MacOS/Shelf.command` |
+| [SFXEDTR](../editors/SFXEDTR/docs/man/README.md), the editor for special effects | `Windows/SFXEDTR.cmd` | `MacOS/SFXEDTR.command` |

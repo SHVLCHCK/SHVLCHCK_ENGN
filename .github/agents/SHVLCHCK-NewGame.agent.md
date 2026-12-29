@@ -56,7 +56,7 @@ Go through these in order.
 
 ## Special effects
 
-Every game takes its special effects from the engine and from the library of [SFXEDTR](../../editors/SFXEDTR/docs/manual.md). These are the user's rules, word for word:
+Every game takes its special effects from the engine and from the library of [SFXEDTR](../../editors/SFXEDTR/docs/man/README.md). These are the user's rules, word for word:
 
 1. **Game needs a new effect** (e.g., rain): The effect is added to engine, the game references it, and SFXEDTR is updated to reference it.
 2. **Game needs a new effect recipe** (drizzle, hard): The recipe is added to the game, and SFXEDTR is updated to include it.

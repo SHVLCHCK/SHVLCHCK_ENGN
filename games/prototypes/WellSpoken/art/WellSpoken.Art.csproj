@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Draws the people, places and jars of "Well, Spoken". The game itself does not need it. docs/manual.md says how to start it. -->
+  <!-- Draws the people, places and jars of "Well, Spoken". The game itself does not need it. docs/man/README.md says how to start it. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>Shvlchck.Games.WellSpoken.Art</RootNamespace>

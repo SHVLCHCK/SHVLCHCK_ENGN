@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts SFXEDTR, the editor for special effects, on a Mac, from the source of the engine. See editors/SFXEDTR/docs/manual.md.
+# Starts SFXEDTR, the editor for special effects, on a Mac, from the source of the engine. See editors/SFXEDTR/docs/man/README.md.
 # A double-click in the Finder opens this in the Terminal.
 cd "$(dirname "$0")/../.." || exit 1
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="../img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="346">
+  <img src="../../img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="346">
 
 </div>
 
@@ -10,10 +10,10 @@ The library has 321 effects, and 77 of them are only [heard](#sounds). The other
 
 ## Start the editor
 
-1. Download [SFXEDTR.zip](../release/SFXEDTR.zip) and unpack it.
+1. Download [SFXEDTR.zip](../../release/SFXEDTR.zip) and unpack it.
 2. Start `SFXEDTR.exe`. Nothing has to be installed.
 
-It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
+It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
 The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), [rain and snow](#rain-and-snow), [footprints and tracks](#footprints-and-tracks), [water and weather in 2D](#water-weather-slime-and-jelly-in-2d), [sounds](#sounds) of weather, water and steps, and [rooms](#rooms-and-a-yard). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
@@ -27,7 +27,7 @@ dotnet run --project editors/SFXEDTR/src
 
 The page **Library** shows a card for each group of effects. Rest the mouse on a card to see it play.
 
-<img src="../img/Library.png" alt="The library, with a card for each group of effects" width="720">
+<img src="../../img/Library.png" alt="The library, with a card for each group of effects" width="720">
 
 - **Search** knows everyday words, such as `boom` or `rocket`.
 - **Themes** on the left show one kind, such as hits.
@@ -40,7 +40,7 @@ Click a card to open it. A group has several versions, such as an earthquake, a 
 
 The page **Effect** shows it large in the middle, with its controls on the right.
 
-<img src="../img/Effect.png" alt="A big blast at night, with its sliders on the right" width="720">
+<img src="../../img/Effect.png" alt="A big blast at night, with its sliders on the right" width="720">
 
 | Control | What it does |
 |---|---|
@@ -56,7 +56,7 @@ Below the effect you can play it again, pause it, let it repeat and see it in sl
 There you also choose how you see it. This changes nothing in the file:
 
 - **Style** shows the effect as a realistic, a cartoon or a pixel art game draws it. When you see another style than the one it was made for, the numbers that you change under **Parts** count only in that style.
-- **Redraw** shows it with more or fewer pictures in one second. Pixel art has 12 and cartoons 15, as if somebody had drawn each one. **Smooth** moves in every picture. A game can choose its own number, as [the guide](../../../docs/man/AI-Guide.md#how-often-an-effect-moves) shows.
+- **Redraw** shows it with more or fewer pictures in one second. Pixel art has 12 and cartoons 15, as if somebody had drawn each one. **Smooth** moves in every picture. A game can choose its own number, as [the guide](../../../../docs/man/AI-Guide.md#how-often-an-effect-moves) shows.
 - **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth: a floor, a dark workshop, a meadow with a low sun, a toy world, a figure seen from near by, a street at night, a small stage with three colored lights, a clearing in the woods at night, and a training yard. A chimney has its house below it, and a torch its post. Each effect offers only those on which one can see it, so hot air has no plain wall. In the street and on the stage, the lamps of an effect light everything around them.
 - **Moves** lets the effect go there and back, in an arc or around, as a thing that flies. A blue handle in the view sets the second point.
 - **Post of** and **Freeze, shake** are there in the [training yard](#swings-shots-and-hits).
@@ -83,7 +83,7 @@ An effect can also begin with nothing, or with a copy of any effect of the libra
 
 The page **Parts** shows what an effect is made of. The list on the left has all parts in the order in which they start, with the second at which each one begins. The numbers on the right belong to the chosen part.
 
-<img src="../img/Parts.png" alt="The parts of a big blast, and the numbers of its fireball" width="720">
+<img src="../../img/Parts.png" alt="The parts of a big blast, and the numbers of its fireball" width="720">
 
 | Button | What it does |
 |---|---|
@@ -103,7 +103,7 @@ The page **Parts** shows what an effect is made of. The list on the left has all
 
 The timeline below the view has a bar for each part, from its beginning to its end. Drag its upper edge to make it higher.
 
-<img src="../img/Timeline.png" alt="The timeline of a campfire after its end, with the curve of its flames beside it" width="720">
+<img src="../../img/Timeline.png" alt="The timeline of a campfire after its end, with the curve of its flames beside it" width="720">
 
 - **Drag a bar** to move its beginning. What waits for this part moves along. Bars catch where another one begins or ends.
 - **Drag the end of a bar** to change how long the part goes on. When a bar has two shades, new things come in the bright part, and the last ones fade in the dark part. Both ends can be dragged. A pale beginning means that chance decides when it starts.
@@ -134,7 +134,7 @@ You can do the same from the other side: open a number under **Parts** and choos
 
 The page **Variations** changes some numbers by chance and shows nine results at once.
 
-<img src="../img/Variations.png" alt="Nine variations of a big blast" width="720">
+<img src="../../img/Variations.png" alt="Nine variations of a big blast" width="720">
 
 - **Click one** to go on with it. The next nine come from there. **Undo** brings back what you had.
 - **Nine others** makes new ones, and **The nine before** goes back.
@@ -163,7 +163,7 @@ Names and what a control does never change.
 
 Most of these effects are shown in the **training yard**. A figure hits a post with the weapon that fits the effect, again and again.
 
-<img src="../img/Training.png" alt="A figure hits a wooden post with a heavy axe, and splinters fly" width="720">
+<img src="../../img/Training.png" alt="A figure hits a wooden post with a heavy axe, and splinters fly" width="720">
 
 - **Post of** changes what the post is made of: wood, stone, metal, earth or water. Something else flies off each time, with another sound.
 - **Freeze, shake** turns off everything that makes a hit strong. Play a hit with it and without it to see how much it does.
@@ -195,7 +195,7 @@ Most of these effects are shown in the **training yard**. A figure hits a post w
 
 Beams, lightning, missiles and shields are shown with **two figures** who stand opposite each other. One casts, and the other is hit.
 
-<img src="../img/Magic.png" alt="A shield of six-sided cells ripples where it was hit, and the patterns to choose from are on the right" width="720">
+<img src="../../img/Magic.png" alt="A shield of six-sided cells ripples where it was hit, and the patterns to choose from are on the right" width="720">
 
 - **Click on a shield** to hit it, as often and at as many places as you like. The other figure throws something at it again and again, too.
 - **Ring of stones** is a backdrop at dusk, on which magic can be seen well. Everything else works there too.
@@ -233,7 +233,7 @@ Many of these effects have a painted pattern, such as honeycomb, cracks or runes
 
 What breaks is shown with a **row of bricks**. A glowing ball hits the brick that fits the effect first, and then the others.
 
-<img src="../img/Breaking.png" alt="A glowing ball has hit a brick of glass, which flies apart into long splinters between bricks of clay, metal and earth" width="720">
+<img src="../../img/Breaking.png" alt="A glowing ball has hit a brick of glass, which flies apart into long splinters between bricks of clay, metal and earth" width="720">
 
 - **The bricks break in 3D and in 2D.** Choose another **Backdrop** to see both. In 3D the pieces are solid, and in 2D they are pieces of the picture.
 - **Each brick uses the effect of its own material.** When you save a change to **Breaking clay**, the clay brick breaks that way with the other three effects too.
@@ -278,22 +278,22 @@ There are nine changes: closing circle, wipe, through big pixels, melting pictur
 
 ## Rewards and signs
 
-The groups Picking up, Celebration, Combo and countdown, Treasure and Shine are for a game that wants to say "well done" or "look here". They are shown in a small shop: something on a table is picked up and flies to where coins are counted, a chest opens, or a shine runs over one of three cards. In a game, the effect needs to know [where the counter is](../../../docs/man/AI-Guide.md#rewards-and-signs).
+The groups Picking up, Celebration, Combo and countdown, Treasure and Shine are for a game that wants to say "well done" or "look here". They are shown in a small shop: something on a table is picked up and flies to where coins are counted, a chest opens, or a shine runs over one of three cards. In a game, the effect needs to know [where the counter is](../../../../docs/man/AI-Guide.md#rewards-and-signs).
 
-The shine and the soft pulsing are for 2D. A bar that follows late, such as for health, is no effect, and [the guide](../../../docs/man/AI-Guide.md#rewards-and-signs) shows how a game draws it.
+The shine and the soft pulsing are for 2D. A bar that follows late, such as for health, is no effect, and [the guide](../../../../docs/man/AI-Guide.md#rewards-and-signs) shows how a game draws it.
 
 ## Skies
 
 Skies from noon to midnight, fog and beams of light. They are in the theme **Weather and sky**, on the cards **Sky by day**, **Sky at night**, and **Fog and sunbeams**. The card **Sky and haze** has two plain ones.
 
-<img src="../img/Sky.png" alt="A red evening sky over a mountain lake, with the controls for the time of day, the clouds and the haze on the right" width="720">
+<img src="../../img/Sky.png" alt="A red evening sky over a mountain lake, with the controls for the time of day, the clouds and the haze on the right" width="720">
 
 - **Time of day** goes from midnight to midnight and changes everything at once: the sky, the light, the shadows and the haze. 1 is the time that the effect was made with.
 - **Play** begins the day again. Changing a number does not, so that you can stop at a moment with **Pause** and change it there.
 - **Hold the mouse button and drag** to look from another side.
 - **Backdrop** puts any sky above another place. There are two new ones, a clearing in a wood and an old room with a window. Most skies are shown above the lake first, and the sunset at sea.
 
-<img src="../img/Skies.png" alt="A clear noon, a sunset at sea, a rainbow, northern lights, morning mist and beams of light in a wood" width="720">
+<img src="../../img/Skies.png" alt="A clear noon, a sunset at sea, a rainbow, northern lights, morning mist and beams of light in a wood" width="720">
 
 | Effect | What changes it the most |
 |---|---|
@@ -317,13 +317,13 @@ Skies from noon to midnight, fog and beams of light. They are in the theme **Wea
 
 Five winds, from a breeze to a sandstorm, are on the card **Wind** in the theme **Weather and sky**, and a green meadow and dry grass on the card **Grass** in **Nature and ground**. All are shown on a meadow with trees, bushes, a flag and a ball, and the sandstorm on a dry plain.
 
-<img src="../img/Meadow.png" alt="A meadow in the wind with trees, a flag and a ball in high grass, and the controls of the gusts on the right" width="720">
+<img src="../../img/Meadow.png" alt="A meadow in the wind with trees, a flag and a ball in high grass, and the controls of the gusts on the right" width="720">
 
 - **Drag the ball** to roll it through the grass, which bends away and stays down behind it for a while. Let it go, and it rolls on. With the keyboard, confirm the view, and the ball gets a push.
 - **Hold the mouse button beside the ball and drag** to look from another side.
 - **Changing a number does not begin the gusts again,** and Play does. Play also puts the ball back.
 
-<img src="../img/Wind.png" alt="A light breeze, gusts, a storm with dark clouds, a whirlwind with leaves, a sandstorm, and dry grass" width="720">
+<img src="../../img/Wind.png" alt="A light breeze, gusts, a storm with dark clouds, a whirlwind with leaves, a sandstorm, and dry grass" width="720">
 
 | Effect | What changes it the most |
 |---|---|
@@ -341,12 +341,12 @@ Five winds, from a breeze to a sandstorm, are on the card **Wind** in the theme 
 
 Seven kinds of weather are on the card **Rain and snow** in the theme **Weather and sky**. Rain, hail and ash are shown on the street, snow on the meadow, and the thunderstorm at the lake. Each place has a shelter, and under it stays dry. You can choose the other two places below the view.
 
-<img src="../img/Rain.png" alt="A downpour on a street in the evening, with windows mirrored in the wet paving, and its four controls on the right" width="720">
+<img src="../../img/Rain.png" alt="A downpour on a street in the evening, with windows mirrored in the wet paving, and its four controls on the right" width="720">
 
 - **Move Wet world or White world** to go from a dry to a wet street, or from a green to a white meadow. The world changes at once with the slider.
 - **Play begins with a dry, green world,** which then changes slowly, as in a game.
 
-<img src="../img/Weather.png" alt="Drizzle, hail and falling ash on a street, soft snow and a blizzard on a meadow, and lightning at a lake" width="720">
+<img src="../../img/Weather.png" alt="Drizzle, hail and falling ash on a street, soft snow and a blizzard on a meadow, and lightning at a lake" width="720">
 
 | Effect | What changes it the most |
 |---|---|
@@ -364,14 +364,14 @@ Seven kinds of weather are on the card **Rain and snow** in the theme **Weather 
 
 The ground remembers what went over it. Four effects are on the card **Footprints and tracks** in the theme **Nature and ground**: footprints in snow and in sand, wheel marks in mud, and trampled grass. The fifth, fog that parts, is on the card **Fog and sunbeams** in **Weather and sky**.
 
-<img src="../img/Footprints.png" alt="A figure walks in a circle through a snowy field and leaves footprints, and more prints were drawn with the mouse" width="720">
+<img src="../../img/Footprints.png" alt="A figure walks in a circle through a snowy field and leaves footprints, and more prints were drawn with the mouse" width="720">
 
 - **Drag over the ground** to draw a trail of your own. In mud it is the track of a wheel, in grass a trodden path, and in fog an opening.
 - **Drag in the sky or far away** to look from another side. On the meadow and the snowy field, the ball can be rolled too.
 - **A figure walks in a circle,** and in mud a small car drives a loop. The marks of their first round are there from the beginning.
 - **Play begins again** on fresh ground, without any marks. A slider keeps the trail and presses it again with the new number.
 
-<img src="../img/Marks.png" alt="Footprints in sand, the tracks of a small car in wet mud, a trodden circle in high grass, and fog that has opened behind a figure" width="720">
+<img src="../../img/Marks.png" alt="Footprints in sand, the tracks of a small car in wet mud, a trodden circle in high grass, and fog that has opened behind a figure" width="720">
 
 | Effect | What changes it the most |
 |---|---|
@@ -389,14 +389,14 @@ The ground remembers what went over it. Four effects are on the card **Footprint
 
 Twelve effects are for flat games. All are shown at one place: a pond in pixel art, with ledges and a cave.
 
-<img src="../img/Pond.png" alt="Four pictures in pixel art: a figure has jumped into a pond, with a splash and waves, snow lies on ledges, green slime hangs and lies in a cave, and a pink block of jelly is squashed on the grass" width="720">
+<img src="../../img/Pond.png" alt="Four pictures in pixel art: a figure has jumped into a pond, with a splash and waves, snow lies on ledges, green slime hangs and lies in a cave, and a pink block of jelly is squashed on the grass" width="720">
 
 - **Click on the water,** and the figure runs, jumps in there, and climbs out again. The faster the fall, the higher the splash. While it is on its way, a click throws in a pebble.
 - **Click on the slime** to push it away, and **click beside the jelly** to hit it from that side. Without a mouse, go to the view with the Tab key and press Enter.
 - **Hold the mouse button and drag** to look around.
 - **Styles change a lot here.** **Realistic** is smooth, **Cartoon** has hard edges and few colors, and **Pixel art** keeps to the pixels of the place. Water, snow and slime that are drawn also move in fewer pictures a second.
 
-<img src="../img/Styles2D.png" alt="The same splash, snow and slime three times: in pixel art, realistic and as a cartoon" width="720">
+<img src="../../img/Styles2D.png" alt="The same splash, snow and slime three times: in pixel art, realistic and as a cartoon" width="720">
 
 | Effect | Card | What changes it the most |
 |---|---|---|
@@ -408,7 +408,7 @@ Twelve effects are for flat games. All are shown at one place: a pond in pixel a
 
 - **Rain falls into the pond** and splashes on every ledge. **Play** begins with clean ledges, and snow gets higher from then on.
 - **Jelly is a picture of the game.** The effect only bends it, and gives it a color.
-- **[In a game](../../../docs/man/AI-Guide.md#water-weather-slime-and-jelly-in-2d)**, the game says where the water, the ledges and the slime are.
+- **[In a game](../../../../docs/man/AI-Guide.md#water-weather-slime-and-jelly-in-2d)**, the game says where the water, the ledges and the slime are.
 
 ## Water
 
@@ -418,7 +418,7 @@ Lakes, the sea, rivers and splashes. They are in the theme **Water**.
 
 A mountain lake, a muddy pond, a swimming pool, a puddle, and light that moves over the ground under water. They are on the card **Lake**.
 
-<img src="../img/Lake.png" alt="A mountain lake with a hut, a pier and pines. A ring runs over the water, and the sun glitters on it" width="720">
+<img src="../../img/Lake.png" alt="A mountain lake with a hut, a pier and pines. A ring runs over the water, and the sun glitters on it" width="720">
 
 - **Click on the water** to make a ring. Rings cross each other and come back from the shore, the rocks and the posts of the pier. Without a mouse, go to the view with the Tab key and press Enter.
 - **Hold the mouse button and drag** to look from another side, or from higher and lower. When you let go, the camera goes on from there. By itself it goes around the water, down close to it and up again.
@@ -434,14 +434,14 @@ A mountain lake, a muddy pond, a swimming pool, a puddle, and light that moves o
 
 ### The sea and rivers
 
-<img src="../img/Sea.png" alt="A stormy sea with foam on its waves, a boat, a buoy and balls that float" width="720">
+<img src="../../img/Sea.png" alt="A stormy sea with foam on its waves, a boat, a buoy and balls that float" width="720">
 
 The gentle and the stormy sea have a boat and a buoy. The quiet river and the rapids have rocks, a waterfall and logs that drift down.
 
 - **Click on the water** to drop a ball. It splashes, floats, leans with the waves and drifts away with a river. There can be 12, and then the oldest one falls again. **Play** takes them away.
 - **Hold the mouse button and drag** to look from another side.
 
-<img src="../img/River.png" alt="Rapids with a waterfall, white water behind the rocks, and logs" width="720">
+<img src="../../img/River.png" alt="Rapids with a waterfall, white water behind the rocks, and logs" width="720">
 
 | Effect | What changes it the most |
 |---|---|
@@ -456,7 +456,7 @@ The gentle and the stormy sea have a boat and a buoy. The quiet river and the ra
 
 ### Splashes
 
-A small and a large one, for something that falls into water. They are shown on the lake, and begin with a ring. In a game, [the game starts the ring](../../../docs/man/AI-Guide.md#waves-rivers-and-things-that-float). **Height** and **Width** change the small one the most, and **Crown** and **Jet** the large one.
+A small and a large one, for something that falls into water. They are shown on the lake, and begin with a ring. In a game, [the game starts the ring](../../../../docs/man/AI-Guide.md#waves-rivers-and-things-that-float). **Height** and **Width** change the small one the most, and **Crown** and **Jet** the large one.
 
 ### What counts for all water
 
@@ -470,11 +470,11 @@ A small and a large one, for something that falls into water. They are shown on 
 
 What things are made of: metal, glass, wood, stone, lava, and four kinds of ground. They are in the theme **Materials**.
 
-<img src="../img/Materials.png" alt="A ball, a block and a bar of polished metal, brushed metal, gold, clear glass, varnished wood, raw wood, wet stone and lava" width="720">
+<img src="../../img/Materials.png" alt="A ball, a block and a bar of polished metal, brushed metal, gold, clear glass, varnished wood, raw wood, wet stone and lava" width="720">
 
 A ball, a block and a bar on a workbench wear the material and turn slowly. **Backdrop** has four places: the bench in the sun, under a lamp and at night, and an open ground. Gravel, grass, paving and soil are shown on the ground first, and glass is never a floor.
 
-<img src="../img/Ground.png" alt="Gravel, grass, paving and soil from close by to the horizon" width="720">
+<img src="../../img/Ground.png" alt="Gravel, grass, paving and soil from close by to the horizon" width="720">
 
 - **Hold the mouse button and drag** to look from another side.
 - **Things mirror the place** where they are, and not each other.
@@ -503,7 +503,7 @@ A ball, a block and a bar on a workbench wear the material and turn slowly. **Ba
 
 The theme **Sounds** has 77 effects that are only heard. Nine of them are [rooms and filters](#rooms-and-a-yard), which change how others sound. No recording is used: the editor makes them while they play, so rain never begins again and no two steps are the same.
 
-<img src="../img/Sound.png" alt="Near thunder as a picture of its tones, with bright bars at the beginning that get darker toward the right" width="720">
+<img src="../../img/Sound.png" alt="Near thunder as a picture of its tones, with bright bars at the beginning that get darker toward the right" width="720">
 
 The picture shows what you hear. Time runs from left to right. High tones are at the top and deep ones at the bottom, and the brighter a square is, the louder is that tone. The bars below show how loud everything together is.
 
@@ -533,7 +533,7 @@ The picture shows what you hear. Time runs from left to right. High tones are at
 
 For **Backdrop**, choose **Rooms and a yard**. You see a house with two rooms from above, with a yard and a street. The orange thing makes the noise, and the head is you. It looks up the picture, so its ears are on the left and right.
 
-<img src="../img/Rooms.png" alt="A house with two rooms seen from above. A dotted line goes from an orange thing in the cave through the door to a head in the living room" width="720">
+<img src="../../img/Rooms.png" alt="A house with two rooms seen from above. A dotted line goes from an orange thing in the cave through the door to a head in the living room" width="720">
 
 - **Drag the orange thing or the head,** also through the doors, and listen. With headphones, the side is clearest. A double-click puts it back.
 - **The dotted line is the way of the sound.** From another room it comes through the door, so it is duller and comes from the side of the door.
@@ -593,7 +593,7 @@ Under **Copy into a game**, choose a game and press **Copy**. The game gets a co
 
 - **The copy belongs to the game.** When you change the effect in the library later, the game does not change.
 - When the game already has the effect in another version, the editor asks before it replaces it.
-- A copy does nothing by itself. The game's code has to start it, for example when something explodes. [Play an effect from the library](../../../docs/man/AI-Guide.md#play-an-effect-from-the-library) shows how.
+- A copy does nothing by itself. The game's code has to start it, for example when something explodes. [Play an effect from the library](../../../../docs/man/AI-Guide.md#play-an-effect-from-the-library) shows how.
 
 ## Keys
 
@@ -627,4 +627,4 @@ Texts and controls follow the size that is set in Windows. **Size** at the top r
 
 ***
 
-❰ [Back to the editors](../../README.md)
+❰ [Back to the editors](../../../README.md)

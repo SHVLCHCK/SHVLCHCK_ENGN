@@ -2,7 +2,7 @@
 
 A visual novel: you read a story, hear its people, and decide what the heroine says and does. Winter is over, the well of the village gives only mud, and there is something in its wall.
 
-One time through takes about half an hour. The game has people and places in large pixel art, voices, a song of its own and sounds. [The plan](../../../../docs/dev/Engine-Design.md#the-visual-novel) says how it came to be.
+One time through takes about half an hour. The game has people and places in large pixel art, voices, a song of its own and sounds. [The plan](../../../../../docs/dev/Engine-Design.md#the-visual-novel) says how it came to be.
 
 | CONTENTS | |
 |---|---|
@@ -12,9 +12,9 @@ One time through takes about half an hour. The game has people and places in lar
 
 ## Start the game
 
-**To play it on Windows,** download [`WellSpoken.zip`](../release/WellSpoken.zip), unpack it and start `Well, Spoken.exe`. It needs nothing else. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+**To play it on Windows,** download [`WellSpoken.zip`](../../release/WellSpoken.zip), unpack it and start `Well, Spoken.exe`. It needs nothing else. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
 
-**To work on it,** run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To work on it,** run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/WellSpoken/src
@@ -53,7 +53,7 @@ The game also pauses when you switch to another window.
 - **Reading by itself** waits until the voice is silent, and stops at choices.
 - **Said so far** lists every line and every answer. Choose a line to hear it again. The arrow keys to the left and right move by a whole page. Escape, Backspace, the right mouse button or H leads back.
 
-To read at your own speed, turn the voices down to zero and change **Words without a voice**. [The game](../src/Playback/LineSpeaker.cs) then leaves the timing to the text box. The [Voices test program](../../Voices/docs/manual.md) lets you try the other possibility, where a silent voice still sets the pace.
+To read at your own speed, turn the voices down to zero and change **Words without a voice**. [The game](../../src/Playback/LineSpeaker.cs) then leaves the timing to the text box. The [Voices test program](../../../Voices/docs/man/README.md) lets you try the other possibility, where a silent voice still sets the pace.
 
 ## Opening a jar
 
@@ -88,7 +88,7 @@ The song follows where the story is: the menus, the village, the well, the badge
 
 ## Write a scene
 
-For a short example of a choice that matters later, open [first-jar.json](../src/data/story/first-jar.json). Follow `found-jar-boots` from `beginnings` to `later` and then to `later-boots`. The first decision changes where the story starts and the second picks the words in the jar. Without any of the three facts the story starts at `at-the-well`. [Tell a story with choices](../../../../docs/man/Scenes.md) shows how to keep facts between visits.
+For a short example of a choice that matters later, open [first-jar.json](../../src/data/story/first-jar.json). Follow `found-jar-boots` from `beginnings` to `later` and then to `later-boots`. The first decision changes where the story starts and the second picks the words in the jar. Without any of the three facts the story starts at `at-the-well`. [Tell a story with choices](../../../../../docs/man/Scenes.md) shows how to keep facts between visits.
 
 The story is in `src/data`, and changing it needs no code:
 
@@ -120,7 +120,7 @@ A line says who speaks, and what:
 }
 ```
 
-`before` lists what happens on the stage first. There are ten directions. `open`, `seal` and `playStinger` belong to this game, and [the engine](../../../../docs/man/AI-Guide.md#stories-with-scenes-and-large-figures) has the others:
+`before` lists what happens on the stage first. There are ten directions. `open`, `seal` and `playStinger` belong to this game, and [the engine](../../../../../docs/man/AI-Guide.md#stories-with-scenes-and-large-figures) has the others:
 
 | Direction | What it does |
 |---|---|
@@ -137,7 +137,7 @@ A line says who speaks, and what:
 
 `feeling` changes the voice and the face, and `feels` only the face. Use `feels` for the badger and for everybody who listens. `voices/feelings.json` has the feelings of the voices: afraid, angry, happy, proud, sad, tired and whisper. `faces.json` has these and also amused, stern, surprised, thoughtful and touched. A line that is read with different people around can name feelings for all of them, and whoever is not there is left out.
 
-A scene begins with an empty stage, so its first line needs `changePlace`. After the lines, a part has `choices`, `goTo` or `ways`, as in [a scene of the engine](../../../../docs/man/AI-Guide.md#a-scene). A scene ends with `next`, which names the scenes that follow and the facts they need, or with `ending`, the name of an ending. Each ending needs a screen in `ended` of `menus.json`.
+A scene begins with an empty stage, so its first line needs `changePlace`. After the lines, a part has `choices`, `goTo` or `ways`, as in [a scene of the engine](../../../../../docs/man/AI-Guide.md#a-scene). A scene ends with `next`, which names the scenes that follow and the facts they need, or with `ending`, the name of an ending. Each ending needs a screen in `ended` of `menus.json`.
 
 Two facts are not set by any scene: `the-village-knows` and `the-badger-knows`. The rules for them are in `src/Telling/StoryRules.cs`, because they depend on several things at once. A choice that sets a fact beginning with `my-jar-` is a sentence in the jar for the next story, which then starts with the same fact beginning with `found-jar-`.
 
@@ -183,7 +183,7 @@ So you can leave the game open, change a number in `faces.json`, `movement.json`
 
 ## Draw the pictures
 
-To put one of your own people on a stage, see [Draw a large figure](../../../../docs/man/Figures.md). The [portrait painter](../../../../tools/Shvlchck.PixelArt/Portraits) makes the artwork. [FigurePicture](../../../../src/Shvlchck.Figures/FigurePicture.cs) draws its parts while the game runs.
+To put one of your own people on a stage, see [Draw a large figure](../../../../../docs/man/Figures.md). The [portrait painter](../../../../../tools/Shvlchck.PixelArt/Portraits) makes the artwork. [FigurePicture](../../../../../src/Shvlchck.Figures/FigurePicture.cs) draws its parts while the game runs.
 
 `art` draws everything with code, also the icon. `art/People` has a file for each person, `art/Places` one for each place, and `art/Jars` has the jars. Run this after a change, from the folder of the repository:
 

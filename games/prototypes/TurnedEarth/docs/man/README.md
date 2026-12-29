@@ -1,10 +1,10 @@
 <div align="center">
 
-  <img src="../img/TurnedEarth-Cartridge.png" alt="Turned Earth" width="346">
+  <img src="../../img/TurnedEarth-Cartridge.png" alt="Turned Earth" width="346">
 
 </div>
 
-A small turn-based strategy game. It has a story in [three battles](#the-three-battles), in which you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). [The music](#the-music) follows the battle. [The plan](../../../../docs/dev/Engine-Design.md#the-strategy-game) says how the game came to be.
+A small turn-based strategy game. It has a story in [three battles](#the-three-battles), in which you lead the villagers against the raiders of the computer. The last one is against [the giant honey badger](#the-giant-honey-badger). [The music](#the-music) follows the battle. [The plan](../../../../../docs/dev/Engine-Design.md#the-strategy-game) says how the game came to be.
 
 | CONTENTS | |
 |---|---|
@@ -17,9 +17,9 @@ A small turn-based strategy game. It has a story in [three battles](#the-three-b
 
 ## Start the game
 
-**To play it on Windows,** download [`TurnedEarth.zip`](../release/TurnedEarth.zip), unpack it and start `Turned Earth.exe`. It needs nothing else. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+**To play it on Windows,** download [`TurnedEarth.zip`](../../release/TurnedEarth.zip), unpack it and start `Turned Earth.exe`. It needs nothing else. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
 
-**To work on it,** run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To work on it,** run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/TurnedEarth/src
@@ -220,15 +220,15 @@ With F6 you can lead it yourself: choose it and point at a tile. An announced de
 
 ## Change how it looks
 
-A program draws every picture from text files in [`games/prototypes/TurnedEarth/art`](../art): `hero` has the heroine, `figures` everybody else, and `world` the ground, walls, trees, marks and signs. They began as copies of those of Deep Sett, and [its manual](../../DeepSett/docs/manual.md#how-she-is-drawn) explains them. A change here does not change Deep Sett. After a change, run this in the folder of the repository. It takes about half a minute. Then start the game again:
+A program draws every picture from text files in [`games/prototypes/TurnedEarth/art`](../../art): `hero` has the heroine, `figures` everybody else, and `world` the ground, walls, trees, marks and signs. They began as copies of those of Deep Sett, and [its manual](../../../DeepSett/docs/man/README.md#how-she-is-drawn) explains them. A change here does not change Deep Sett. After a change, run this in the folder of the repository. It takes about half a minute. Then start the game again:
 
 ```sh
 dotnet run -c Release --project games/prototypes/TurnedEarth/art -- games/prototypes/TurnedEarth
 ```
 
-**Change a color.** In [`figures/colors.json`](../art/figures/colors.json) and [`world/colors.json`](../art/world/colors.json), every material has a few colors from dark to light.
+**Change a color.** In [`figures/colors.json`](../../art/figures/colors.json) and [`world/colors.json`](../../art/world/colors.json), every material has a few colors from dark to light.
 
-**Move a lantern.** `decorations` of a battle in [`look.json`](../src/data/look.json) have the line and the character of the map, like the letters in its `rows`.
+**Move a lantern.** `decorations` of a battle in [`look.json`](../../src/data/look.json) have the line and the character of the map, like the letters in its `rows`.
 
 ## Change the light
 
@@ -236,7 +236,7 @@ The orchard lies in the afternoon sun, the mill in a blue night, and the burrow 
 
 Marks on the ground shine by themselves, so they are as clear by night as by day. A lantern in an area that was never seen is not drawn.
 
-Everything is in [`lighting.json`](../src/data/lighting.json). Change it, save it and press F5:
+Everything is in [`lighting.json`](../../src/data/lighting.json). Change it, save it and press F5:
 
 | To do this | Change this |
 |---|---|
@@ -248,7 +248,7 @@ Everything is in [`lighting.json`](../src/data/lighting.json). Change it, save i
 | Make areas that nobody has seen brighter or darker | `unknown` of the place |
 | Change the flash when the badger bursts up | `burstFlash`. A `strength` of 0 turns it off |
 
-**Move a lamp.** A lamp belongs to a lantern or a window, and moves with it. `decorations` of the battle in [`look.json`](../src/data/look.json) say in which line and at which character of the map each one stands.
+**Move a lamp.** A lamp belongs to a lantern or a window, and moves with it. `decorations` of the battle in [`look.json`](../../src/data/look.json) say in which line and at which character of the map each one stands.
 
 The game never flashes more than three times in one second.
 
@@ -256,7 +256,7 @@ The game never flashes more than three times in one second.
 
 Earth flies onto the heap when she digs, feet raise dust, and a charge raises more. Sparks fly when a shovel or a hammer hits a boar or the badger. Fireflies drift over the grass at the mill until the morning comes, and dust drifts through the burrow. The view shakes when the badger bursts up or gets stuck. **All of this is only a picture.** Nobody waits for it, and it never shows what happens in a hidden area.
 
-Everything is in [`effects.json`](../src/data/effects.json). Change it, save it and press F5:
+Everything is in [`effects.json`](../../src/data/effects.json). Change it, save it and press F5:
 
 | To do this | Change this |
 |---|---|
@@ -269,9 +269,9 @@ Everything is in [`effects.json`](../src/data/effects.json). Change it, save it 
 
 ## Change what is said and heard
 
-What the villagers say is in [`data/conversations`](../src/data/conversations), two files for each battle. [`story.json`](../src/data/story.json) says which belong to which battle, what the box looks like, where the **Skip** button is, and the sentence for each rule.
+What the villagers say is in [`data/conversations`](../../src/data/conversations), two files for each battle. [`story.json`](../../src/data/story.json) says which belong to which battle, what the box looks like, where the **Skip** button is, and the sentence for each rule.
 
-The sounds are described as notes and noise in [`src/sounds`](../src/sounds), and a command makes the files of them. [`sounds.json`](../src/data/sounds/sounds.json) says which sound is heard when, how loud it is, and how deep or high each villager talks. After changing a description, run this in the folder of the repository:
+The sounds are described as notes and noise in [`src/sounds`](../../src/sounds), and a command makes the files of them. [`sounds.json`](../../src/data/sounds/sounds.json) says which sound is heard when, how loud it is, and how deep or high each villager talks. After changing a description, run this in the folder of the repository:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/TurnedEarth
@@ -279,7 +279,7 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/TurnedEarth
 
 ## Change the music
 
-The song is [`data/songs/turned-earth.song`](../src/data/songs/turned-earth.song), which the Soundtrack Editor opens when a copy of it ends in `.SHVLCHCK_SNDTRK_project`. [`music.json`](../src/data/music.json) says which state of the song belongs to what, which short tune plays for what, how loud it is, and for how long the raiders must have their turn before the music changes and how long their music stays.
+The song is [`data/songs/turned-earth.song`](../../src/data/songs/turned-earth.song), which the Soundtrack Editor opens when a copy of it ends in `.SHVLCHCK_SNDTRK_project`. [`music.json`](../../src/data/music.json) says which state of the song belongs to what, which short tune plays for what, how loud it is, and for how long the raiders must have their turn before the music changes and how long their music stays.
 
 ## Change the game
 
@@ -292,7 +292,7 @@ All numbers and texts are in `games/prototypes/TurnedEarth/src/data`. Change a f
 | `battles/orchard.json`, `battles/mill.json`, `battles/burrow.json` | The three battles. `rows` is the map as a drawing made of text, and `legend` says what each letter is. **To move a raider, move its letter in `rows`.** `goal` has the goal, the last round and the sacks, `arrivals` says who comes out of which hole in which round, `levels` leaves somebody or something out on a level, and `hidesAreas` turns hidden areas on and off |
 | `battles/test-night.json`, `battles/test-map.json`, `battles/test-den.json` | Small maps for tests |
 | `badger.json` | Everything about the badger: its hearts, how far it goes, what it takes, when it gets angrier, whom it calls, its cloud, and how the computer chooses for it |
-| `battles/test-mirror.json`, `battles/test-orchard.json` | The two battles by day on which [the balance](balance.md) is measured |
+| `battles/test-mirror.json`, `battles/test-orchard.json` | The two battles by day on which [the balance](../balance.md) is measured |
 | `battles.json` | The battles in their order, and which one F8 begins |
 | `pointing.json` | What needs a second click, and how fast the chosen tile moves with the keys |
 | `camera.json` | How much of the map is visible, and how fast the view moves |
@@ -304,7 +304,7 @@ All numbers and texts are in `games/prototypes/TurnedEarth/src/data`. Change a f
 | `watching.json` | How fast the raiders' turn is shown, and whether the list of what happened opens by itself |
 | `menus.json`, `input.json` | The menus, and the keys and buttons |
 
-[How fair are the battles?](balance.md) says how to measure what a change does.
+[How fair are the battles?](../balance.md) says how to measure what a change does.
 
 This command checks the files without starting the game:
 

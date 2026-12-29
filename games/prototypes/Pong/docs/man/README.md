@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="../img/Pong-Cartridge.png" alt="Pong" width="346">
+  <img src="../../img/Pong-Cartridge.png" alt="Pong" width="346">
 
 </div>
 
@@ -26,9 +26,9 @@ The game also pauses when you switch to another window, and stays paused until y
 
 Unpack the zip in the `release` folder next to this one, and start the program inside. It is for 64-bit Windows 10 or newer, and nothing needs to be installed. The export command makes the zip.
 
-Windows may warn you, because the program is not signed. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
+Windows may warn you, because the program is not signed. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
 
-To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/Pong/src
@@ -36,7 +36,7 @@ dotnet run --project games/prototypes/Pong/src
 
 ## Change the game
 
-The speeds, sizes, the winning score and how well the computer plays are in [`rules.json`](../src/data/rules.json). `computerPaddleSpeed` and `computerAimError` decide how hard it is to beat. The words are in [`texts.json`](../src/data/texts.json), and the colors and places in [`art/look.json`](../src/data/art/look.json). After a change, run this to find mistakes:
+The speeds, sizes, the winning score and how well the computer plays are in [`rules.json`](../../src/data/rules.json). `computerPaddleSpeed` and `computerAimError` decide how hard it is to beat. The words are in [`texts.json`](../../src/data/texts.json), and the colors and places in [`art/look.json`](../../src/data/art/look.json). After a change, run this to find mistakes:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Pong

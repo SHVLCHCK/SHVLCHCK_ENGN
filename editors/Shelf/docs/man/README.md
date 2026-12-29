@@ -1,8 +1,8 @@
-❰ [Back to the editors](../../README.md)
+❰ [Back to the editors](../../../README.md)
 
 <div align="center">
 
-  <img src="../../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
+  <img src="../../../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK">
 
   <h1>The shelf</h1>
 
@@ -12,7 +12,7 @@ The shelf shows cartridges. A click on one starts an editor or makes a new game,
 
 <div align="center">
 
-  <img src="../img/Shelf.png" alt="The shelf with the cartridges SFXEDTR and Starter" width="720">
+  <img src="../../img/Shelf.png" alt="The shelf with the cartridges SFXEDTR and Starter" width="720">
 
 </div>
 
@@ -39,7 +39,7 @@ Use the mouse, or the keyboard: **Tab** goes from one control to the next, **Ent
 
 ## SFXEDTR
 
-The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and the line below the cartridges says so while it works. A second click does not start it twice. [The manual of SFXEDTR](../../SFXEDTR/docs/manual.md) explains the editor.
+The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and the line below the cartridges says so while it works. A second click does not start it twice. [The manual of SFXEDTR](../../../SFXEDTR/docs/man/README.md) explains the editor.
 
 ## Make a new game
 
@@ -50,11 +50,11 @@ Choose the **Starter** cartridge. Give the game a name and say where its folder 
 
 <div align="center">
 
-  <img src="../img/NewGame.png" alt="The page for a new game after it was made" width="720">
+  <img src="../../img/NewGame.png" alt="The page for a new game after it was made" width="720">
 
 </div>
 
-**Make the game** does the same as the [`new` command](../../../docs/man/Command-Line.md#new). Then the shelf builds the game and plays a moment of it without a window, to see that it runs. After that you can:
+**Make the game** does the same as the [`new` command](../../../../docs/man/Command-Line.md#new). Then the shelf builds the game and plays a moment of it without a window, to see that it runs. After that you can:
 
 - **Play it,**
 - **Open its folder,** or
@@ -64,11 +64,11 @@ If the game does not run, it stays in its folder, and **Copy the details** gives
 
 ## Make it with an AI agent
 
-An AI agent is a program that can change files and run commands on your computer. [This page](../../../docs/man/New-Game-Prompt.md) explains it, and the shelf shows its steps on the left. On the right, say what your game is, then choose **Copy game generation prompt** and paste the prompt into the agent.
+An AI agent is a program that can change files and run commands on your computer. [This page](../../../../docs/man/New-Game-Prompt.md) explains it, and the shelf shows its steps on the left. On the right, say what your game is, then choose **Copy game generation prompt** and paste the prompt into the agent.
 
 <div align="center">
 
-  <img src="../img/AgentPage.png" alt="The page about AI agents, with a filled form for a game and two files" width="720">
+  <img src="../../img/AgentPage.png" alt="The page about AI agents, with a filled form for a game and two files" width="720">
 
 </div>
 
@@ -108,4 +108,4 @@ You need the .NET 11 SDK for Arm64 macOS, and macOS with Apple Silicon. If you g
 
 ***
 
-❰ [Back to the editors](../../README.md)
+❰ [Back to the editors](../../../README.md)

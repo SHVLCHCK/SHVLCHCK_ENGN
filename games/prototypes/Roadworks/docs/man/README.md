@@ -1,12 +1,12 @@
 <div align="center">
 
-  <img src="../img/Roadworks-Cartridge.png" alt="Roadworks" width="346">
+  <img src="../../img/Roadworks-Cartridge.png" alt="Roadworks" width="346">
 
 </div>
 
 A 3D racing game. You race against three computer drivers on three tracks, or drive alone against the clock.
 
-[The plan](../../../../docs/dev/Engine-Design.md#the-racing-game) says how the game came to be.
+[The plan](../../../../../docs/dev/Engine-Design.md#the-racing-game) says how the game came to be.
 
 | CONTENTS | |
 |---|---|
@@ -18,9 +18,9 @@ A 3D racing game. You race against three computer drivers on three tracks, or dr
 
 ## Start the game
 
-**To play it on Windows,** download [`Roadworks.zip`](../release/Roadworks.zip), unpack it and start `Roadworks.exe`. It needs nothing else. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+**To play it on Windows,** download [`Roadworks.zip`](../../release/Roadworks.zip), unpack it and start `Roadworks.exe`. It needs nothing else. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
 
-**To work on it,** run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To work on it,** run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/Roadworks/src

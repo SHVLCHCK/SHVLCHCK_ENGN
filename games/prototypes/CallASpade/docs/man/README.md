@@ -1,6 +1,6 @@
 # Call a Spade
 
-A small card game for one player and about half an hour. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. It has a story, sounds and music. [The plan](../../../../docs/dev/Engine-Design.md#the-card-game) says how the game came to be.
+A small card game for one player and about half an hour. You and the computer dig for treasures in four holes on a wooden table. An evening of five games leads from the baker to the badger. It has a story, sounds and music. [The plan](../../../../../docs/dev/Engine-Design.md#the-card-game) says how the game came to be.
 
 | CONTENTS | |
 |---|---|
@@ -11,9 +11,9 @@ A small card game for one player and about half an hour. You and the computer di
 
 ## Start the game
 
-**To play it on Windows,** download [`CallASpade.zip`](../release/CallASpade.zip), unpack it and start `Call a Spade.exe`. It needs nothing else. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
+**To play it on Windows,** download [`CallASpade.zip`](../../release/CallASpade.zip), unpack it and start `Call a Spade.exe`. It needs nothing else. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning that may come up. There is no version for Macs yet.
 
-**To work on it,** run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+**To work on it,** run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/CallASpade/src
@@ -144,7 +144,7 @@ It plays on three levels. The pause menu shows the level, and **Change how the c
 
 ## Change the game
 
-If a click turns into a drag too easily, try increasing `drag.clickDistance` a little in [dragging.json](../src/data/dragging.json). The starting value of 0.012 lets the mouse travel 12 pixels in a picture 1,000 pixels high. [DuelDesk](../src/DuelDesk.cs) reads the buttons and [CardDragTable](../src/CardDragTable.cs) decides what a hole accepts. [Drag and drop](../../../../docs/man/Dragging.md) shows how to use both ways of picking up a card in another game.
+If a click turns into a drag too easily, try increasing `drag.clickDistance` a little in [dragging.json](../../src/data/dragging.json). The starting value of 0.012 lets the mouse travel 12 pixels in a picture 1,000 pixels high. [DuelDesk](../../src/DuelDesk.cs) reads the buttons and [CardDragTable](../../src/CardDragTable.cs) decides what a hole accepts. [Drag and drop](../../../../../docs/man/Dragging.md) shows how to use both ways of picking up a card in another game.
 
 All numbers, texts and colors are in `games/prototypes/CallASpade/src/data`. Change a file, save it and press F5 in the game. The game goes on, unless its cards or treasures have changed. When a file has a mistake, the game says so at the top and keeps the old numbers.
 

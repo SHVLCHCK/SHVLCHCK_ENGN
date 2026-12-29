@@ -6,6 +6,6 @@
 
 A small game to start your own from.
 
-- [Manual](docs/manual.md)
+- [Manual](docs/man/README.md)
 - [Source code](src)
 - [Releases](release)

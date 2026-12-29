@@ -108,7 +108,7 @@ dotnet run --project games/prototypes/TurnedEarth/balance -- --only orchard-care
 
 ## The badger
 
-The battle against [the giant honey badger](manual.md#the-giant-honey-badger), the burrow, has only four questions: whether it can be beaten, whether it gets stuck, whether digging is needed, and whether every battle ends.
+The battle against [the giant honey badger](man/README.md#the-giant-honey-badger), the burrow, has only four questions: whether it can be beaten, whether it gets stuck, whether digging is needed, and whether every battle ends.
 
 ```sh
 dotnet run --project games/prototypes/TurnedEarth/balance -- --only burrow --battles 50

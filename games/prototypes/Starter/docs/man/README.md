@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="../img/Starter-Cartridge.png" alt="Starter" width="346">
+  <img src="../../img/Starter-Cartridge.png" alt="Starter" width="346">
 
 </div>
 
@@ -25,9 +25,9 @@ The game also pauses when you switch to another window. The volume of the sounds
 
 Unpack the zip in the `release` folder next to this one, and start the program inside. It is for 64-bit Windows 10 or newer, and nothing needs to be installed. The export command makes the zip.
 
-Windows may warn you, because the program is not signed. [What players see on Windows](../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
+Windows may warn you, because the program is not signed. [What players see on Windows](../../../../../docs/man/Exporting.md#what-players-see-on-windows) explains the warning.
 
-To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
+To start it from the source instead, run this in the folder of the repository. [Build and run](../../../../../docs/dev/DEVELOPMENT.md#build-and-run) says what you need first:
 
 ```sh
 dotnet run --project games/prototypes/Starter/src

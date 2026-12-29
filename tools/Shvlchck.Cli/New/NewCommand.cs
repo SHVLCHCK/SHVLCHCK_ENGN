@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Cli.Export;
 using Shvlchck.Cli.Setup;
@@ -74,7 +74,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
             Created the game in {gameFolder} and its test in {testsFolder}, and added both to {SolutionName}.
             The title and publisher that players see are in {sourceFolder}/data/game.json.
             The menus and their texts are in {sourceFolder}/data/menus.json.
-            Players read {gameFolder}/docs/manual.md, so change it along with the game.
+            Players read {gameFolder}/docs/man/README.md, so change it along with the game.
             Visitors find the game through games/README.md, so add it there.
 
             Play it:           dotnet run --project {sourceFolder}
@@ -97,7 +97,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
             AGENTS.md says how to work on the game. An AI model should read it first.
             The title and publisher that players see are in src/data/game.json.
             The menus and their texts are in src/data/menus.json.
-            Players read docs/manual.md, so change it along with the game.
+            Players read docs/man/README.md, so change it along with the game.
 
             Run everything in the game's folder: cd "{fullGameFolder}"
 
