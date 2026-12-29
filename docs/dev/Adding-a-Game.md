@@ -64,7 +64,7 @@ Before the next game starts, the work goes through three rounds. ChatGPT [works 
 2. A [refactoring round](../../.github/agents/SHVLCHCK-Refactoring.agent.md), which cleans up one chunk of the repository without changing anything for a player. Claude or ChatGPT can do it.
 3. A [documentation round](../../.github/agents/SHVLCHCK-Documentation.agent.md) by ChatGPT, which brings the documentation up to date, including every page directly in `docs/` and the [status documents](../../.github/agents/SHVLCHCK-Documentation.agent.md#the-status-documents) in `.github/status/`. It comes after the cleanup, so that the documents describe the cleaned-up code. ChatGPT then brings the [API reference](../../.github/agents/SHVLCHCK-Documentation.agent.md#the-api-reference) up to date.
 
-Then one commit raises the version to the next x.x.X.0, with the changelog and the release notes. csb pushes and brings `development` into `main`, and the next game or editor starts with x.x.X.1. So every version on `main` ends in .0. csb decided this on 2026-12-28.
+Then one commit raises the version to the next x.x.X.0, with the changelog and the release notes. In [the changelog](../CHANGELOG.md), what was under `Unreleased` gets a section with that version and the date, as [its rules](../../.github/agents/Repository-Changelog.md#release-format) say. csb pushes and brings `development` into `main`, and the next game or editor starts with x.x.X.1. So every version on `main` ends in .0. csb decided this on 2026-12-28.
 
 ***
 

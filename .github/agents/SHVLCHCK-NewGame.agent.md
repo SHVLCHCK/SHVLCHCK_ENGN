@@ -38,7 +38,7 @@ Go through these in order.
    - ChatGPT does the [code review](SHVLCHCK-CodeReview.agent.md), which includes [comments that no longer match](SHVLCHCK-CodeReview.agent.md#comments-that-no-longer-match). Claude fixes what holds up.
    - Claude does a [refactoring round](SHVLCHCK-Refactoring.agent.md) of one chunk.
    - ChatGPT does the [documentation round](SHVLCHCK-Documentation.agent.md), which covers every page directly in `docs/` and [the status documents](SHVLCHCK-Documentation.agent.md#the-status-documents) too, and then the [API reference](SHVLCHCK-Documentation.agent.md#the-api-reference). Claude checks the changes, makes them in the repository and fixes the comments on the list of findings.
-   - Claude makes one commit that raises the version to the next x.x.X.0, with the changelog and the release notes, once all tests pass.
+   - Claude makes one commit that raises the version to the next x.x.X.0, with the changelog and the release notes, once all tests pass. In [the changelog](Repository-Changelog.md#release-format), what was under `Unreleased` gets a section with that version and the date.
    - The user pushes and brings `development` into `main`. So every version on `main` ends in .0.
 2. **Say what the game is for.** Name the features that the engine gains. The game stays only as big as it has to be to prove them. Rule 8 of "Rules for every step" in [Engine-Design.md](../../docs/dev/Engine-Design.md#rules-for-every-step) says how much to test it.
 3. **Check what is already there.** Say which parts of the engine the game can use again, and whether something that stayed in an older game is now needed twice and should move into the engine. The Prototypes agent says when a feature may move.

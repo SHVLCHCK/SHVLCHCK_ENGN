@@ -8,118 +8,146 @@
 
 </div>
 
-## Unreleased
+A version such as 26.12.7.9 is the year, the month, a number for each game or editor and a number for each step, not [Semantic Versioning](https://semver.org). Each section below is one release on `main`, and the [release notes](rn/rn26.12.md) say more.
 
-> Please see the [release notes](rn/rn26.12.md) for more details.
+## [Unreleased]
 
-This covers versions 26.12.0.1 to 26.12.8.24.
-
-| Version | What it brought |
-|---|---|
-| 26.12.8.24 | Flat games have water and weather too. A pond seen from the side makes a splash as high as the fall, with waves that come back from both ends, and mirrors its banks. There is a view from under water, and rain, snow and fog in four depths that land on ledges and in the pond. Slime flows together and drips, and jelly wobbles when it lands or is hit. All of it is drawn in the pixels of the art, as a cartoon or smoothly. SFXEDTR has 12 new effects for it and a new place, a pond with ledges and a cave, where a figure jumps into the water with a click. A game that uses none of this looks as before |
-| 26.12.8.23 | The ground remembers what went over it. Feet, wheels and balls leave marks with a raised edge in snow, sand, mud and soil, grass stays down where somebody went, and fog on the ground opens, swirls and closes again. The marks go along with the player, stay sharp, and fill up after a time that the game sets, or never. SFXEDTR has 5 new effects for it, a figure that walks, a small car, and a new place, a snowy field. Draw your own trail with the mouse. A game that uses none of this looks as before |
-| 26.12.8.22 | Rain, hail, snow and falling ash in 3D. Nothing falls under a roof, and it stays dry there. The world slowly gets wet, with puddles that mirror, or white, and dries and melts again. Thunderstorms have lightning that lights the clouds. SFXEDTR has 7 new effects for it, from drizzle to a blizzard, and a shelter on the street, at the lake and on the meadow. A game that uses none of this looks as before |
-| 26.12.8.21 | One wind for the whole world, with gusts that travel over the land. Grass blade by blade on any ground, trees and bushes that sway, and flags all move in it, and so can clouds, ripples and flying things. The rules of a game ask the same wind. Many equal things are drawn with one command. SFXEDTR has 7 new effects for it, from a light breeze to a storm, a whirlwind and a sandstorm, and two new places: a meadow with a ball to roll through the grass, and a dry plain. A game that uses none of this looks as before |
-| 26.12.8.20 | A sky with a sun, a moon, stars, clouds, northern lights, shooting stars and a rainbow, for any game with depth. A time of day gives the sky, the light, the haze and the mood that belong together, and goes through a whole day and night without a jump, by itself, by hand or with the clock of the player. Fog lies on the ground and drifts, and sunlight is seen in the air between trees or behind a window. Lakes and the sea mirror the new sky. SFXEDTR has 11 new effects for it, from a clear noon to a dusty room, and two new places, a clearing in a wood and an old room. A game that uses none of this looks as before |
-| 26.12.8.19 | A new game lets players choose their own keys and buttons, on a page that its title screen and pause menu open, and a line under its field names the keys that are chosen now. An exported game has only the shaders of its own system, so a Windows program is about 18 MB smaller and its zip about 2 MB. Games that were exported before stay as they are |
-| 26.12.8.18 | Five effects look better. A hologram and a scanner are clear in front of something bright, metal breaks into twice as many plates in 2D, a broken signal has calm moments between the bad ones, and the frost on the lens has thicker needles. The glowing ball that breaks the bricks lights less of a flat backdrop. The three torches in SFXEDTR have clearer names: Torch light (2D), Torch light (3D) and Torch fire. Their files keep their names, so games need no change |
-| 26.12.8.17 | Things can be made of something. In any game with depth, a thing can be polished, brushed or scratched metal, gold, clear, colored or frosted glass, varnished or raw wood, stone or lava, and the ground gravel, grass, paving or soil. They shine in the sun and in the light of lamps, and mirror what is around them. Glass bends what is behind it. Patterns are worked out and not painted, so they have no seams and look right from close by and far away, and everything can be wet. SFXEDTR has 17 new effects for it, a workbench where things turn in the sun, under a lamp and at night, and an open ground. Its street at night has a real wet road of paving stones. Several panes of glass, one behind the other, are possible. A game that uses no material looks as before |
-| 26.12.8.16 | The sea, rivers and waterfalls, and things that float. A sea has waves up to the horizon, with foam on steep ones and light in their tops, and a game can ask how high the water is at any place. A river follows a line of points, runs faster in narrow places and gets white behind rocks. The new library `Shvlchck.Floating` lets bodies of the physics float, bob, lean with the waves and drift down a river. Light moves over the ground of shallow water. SFXEDTR has 8 new effects, a gentle and a stormy sea, a quiet river, rapids, a waterfall, a small and a large splash and light under water, and two new places, where a click drops a ball that floats. The mountains at the lake no longer have speckled snow, and rings in the pool and the puddles are easier to see. Other games look as before |
-| 26.12.8.15 | Still water. In any game with depth, a lake, a pool or a puddle mirrors the world, shows its ground, glitters in the sun and has a soft shore. Something that hits it makes rings, which cross each other and come back from the shore, rocks and posts. SFXEDTR has 4 new effects, a mountain lake, a muddy pond, a swimming pool and a puddle, and three places to see them. A click on the water makes rings, and dragging turns the camera. A game that uses no water looks as before |
-| 26.12.8.14 | Players can choose their own keys and buttons. The library for menus has a page that shows what each action is on the keyboard, the mouse and the gamepad. Choose an action and press the new key or button. It is kept after a restart, and one action or all can be reset. The page says when a key does two things, and nobody can lock themselves out of the menus. A help line can name the key that is chosen now, on the device that is in use. The test program Controls shows it. Recordings play the same whatever a player chose, and a game that does not use the page is as before |
-| 26.12.8.13 | Rewards and signs, and SFXEDTR is a finished first version. There are 12 new effects: a coin, a gem and a heart that fly to where the game counts them, confetti, level up, victory, combo, countdown, the light above a treasure, an opening chest, a shine that runs over a card and a soft pulse around it. The editor shows them in a small shop. The guide has a table of all groups, and shows a health bar that follows late. SFXEDTR has 173 effects, and its download for Windows is up to date. A game that uses none of this looks as before |
-| 26.12.8.12 | Things that break and dissolve, and changes of the whole picture. SFXEDTR has 33 new effects. A thing shatters like glass, clay, metal or earth into pieces of itself, burns away, turns to dust or light, appears, or becomes a hologram. It can be seen only in the light of a lamp or when a scanner passes, or be only a shimmer. The whole picture can look like an old TV, an old film or a broken signal, with color fringes, danger at the edges, night vision, a fisheye, big pixels, or rain and frost on the lens. Several work together, and texts stay easy to read. Nine changes lead from one scene to the next, from any screen. A glowing ball breaks a row of bricks, and a slider stops a change of scenes halfway. A game that uses none of this looks as before |
-| 26.12.8.11 | Magic. SFXEDTR has 41 new effects: beams, lightning that forks or jumps from one to the next, shields that ripple where they are hit, portals, magic circles, ice, healing, and conditions such as burning, frozen or cursed. Two figures stand opposite each other, and a click hits the shield between them. 24 painted patterns, such as honeycomb, cracks and runes, can be chosen from small pictures and mixed, and lie on the ground, a wall, a ball, a beam or a figure. In any game, a beam can follow two things that move, and a figure can turn to ice or stone. A game that uses none of this looks as before |
-| 26.12.8.10 | A gamepad can vibrate. A game says how strongly each of its two motors runs and for how long, and everything ends by itself, also when the window loses the focus. Effects can ask for it, and the hits of SFXEDTR do. A menu can have a line with which the player changes the strength or switches it off. A new test program, Controls, has a line for each kind of vibration. A run without a window or a recording never moves a real gamepad, and a game that does not ask is as before |
-| 26.12.8.9 | Hits, swings and shots. SFXEDTR has 38 new effects: five weapons that leave a crescent, sparks that differ by what is hit, shots, soil from a shovel, warning areas, burned and cracked ground, numbers that pop up, and flashes and outlines on figures. A figure in a training yard hits a post with nine weapons, and the post can be wood, stone, metal, earth or water. Games can stand still for a moment when a hit lands, zoom a little, and turn the picture black and white, and recordings still play the same. Calm effects leave out the zoom and the black and white. Falling planks in a flat cartoon game are no longer all black. A game that uses none of this looks as before |
-| 26.12.8.8 | An exported game says which version of the engine made it: on Windows under Properties, Details, as "Legal trademarks", and on a Mac in the information file of the app. A game can read it as `EngineInfo.Version`, and a new game notes the version it was started with in `engine-version.json`. After a check of the new reference pages: seven small bugs are fixed, such as a figure file that made the game stop instead of naming the mistake, and many code comments and pages now say what really happens. No game looks or plays differently |
-| 26.12.8.7 | The shelf has a new form for making a game with an AI agent: title, subtitle, summary, author, version, a description, files such as pictures and music to drop in, a filename and a location. Choosing to copy the prompt makes the game first. The files that start the shelf moved to `start/Windows/Shelf.cmd` and `start/MacOS/Shelf.command`, and there are new ones for SFXEDTR. A game's name may now end in "Game", and its version may have four numbers |
-| 26.12.8.6 | SFXEDTR can build an effect from nothing. There are 34 parts that look good already, such as sparks, fire, falling pieces and a rocket, and each can be changed, copied, switched off, shown alone and made to wait for another. You can make your own simple controls, see nine variations of an effect at once, and let it fly along a path. Undo covers all of it, and what was not saved comes back after the program stopped unexpectedly. In the file of an effect, a part can now be switched off |
-| 26.12.8.5 | A shelf of cartridges: double-click `SHVLCHCK.cmd`, or `SHVLCHCK.command` on a Mac, to start SFXEDTR or to make a new game, without typing a command. The page about making a game with an AI agent is written for people who have never used one, and the shelf fills in its prompt, with a box for as many details of the game as you like. Editors have a new field for text of several lines |
-| 26.12.8.4 | Fire, smoke, explosions and fireworks, in 2D and 3D and in all three art styles. SFXEDTR has 18 new effects, from a candle to a burning house and from a small pop to the finale of a firework, and is now a program to download. Effects can have soft clouds that glow from within, bands behind what moves, solid pieces that fly and bounce, and painted glows, rings and stars. Things can burst into others, circle, and follow the wind of a game. When too much happens at once, smoke is left out first, so that every hit is seen. A game that uses none of this looks as before |
-| 26.12.8.3 | Games with depth can have lamps: a street lamp with a cone of light, a torch that flickers, or colored lights on a stage. Up to 32 of them light shapes, people and dust around them, together with the sun and its shadows. SFXEDTR has 3 new effects for it, a street at night and a small stage, and a lamp can be moved with the mouse. In pixel art, its shock wave bends people less. A game without such lamps looks as before |
-| 26.12.8.2 | In any game, light can now be brighter than white: the sun dazzles, metal glows from red to white, and eyes get used to the dark. The background can be blurred, and hot air or a shock wave can bend the picture, in 2D and 3D and also in pixel art. SFXEDTR has 8 new effects for it, new backdrops, and a setting for how often an effect is redrawn. A game that uses none of this looks as before |
-| 26.12.8.1 | SFXEDTR has its library: 20 special effects in 5 groups, such as hits, lamps, moods, sparks and skies. You can find one, change it while it plays, see it in three art styles and on four backdrops, save it, and copy it into a game. Any game can now play such an effect from one file, with particles, lamps, shaking, flashes and sounds, and can draw pictures of its own to use like any other. The new command `effects` lists the library and copies from it, and `check` finds mistakes in effects |
-| 26.12.8.0 | The start of SFXEDTR, an editor for special effects. It has no effects yet, but a page for trying every control. Any program can now have buttons, sliders, text fields, lists, colors to choose and undo, which work with the mouse and with the keyboard alone and are sharp at every size that is set in Windows. Programs can read typed text and the mouse wheel, copy and paste, open the windows of the system for files, and use fonts from `.ttf` files |
-| 26.12.7.9 | New pages show how to give somebody a voice, tell a story with choices, draw large figures and move things with a mouse, keys or a gamepad. A story with named speakers no longer needs voices to pass the check or to be exported |
-| 26.12.7.8 | The second round of cleaning up the code between two games, for the foundation: data files, menus, conversations and scenes. Code that was there several times is there once. Nothing changes for players |
-| 26.12.7.7 | Fixes after a code review. A damaged save no longer stops Call a Spade, and a story that is saved while something happens goes on with the rest of it, such as a jar to open. In any game, things dragged with keys are never dropped at a place that is full or gone, and a voice or sound that is told to stop twice does not fade longer. Reading data again during development no longer stops Voices and "Well, Spoken" |
-| 26.12.7.6 | "Well, Spoken" is finished and can be downloaded for Windows, with an icon. Any game can now tell a story in scenes, with people who come in, leave, look at each other and show feelings, and with going back, skipping, saving and a test that tries every way. Any game can also have large people made of parts, who breathe, blink, turn and speak |
-| 26.12.7.5 | "Well, Spoken" has its menus, sounds and music: three saved stories, chapters, a list of the endings found, settings for voices, words and calm movements that are shown once at the first start, its own song that follows the story and gives way to voices, and sounds for places, jars and steps. The game is not yet released |
-| 26.12.7.4 | The village, the well, grandmother's room and the badger's den of "Well, Spoken" are painted, with morning, evening, night, rain and snow. The player pulls the wax off a jar with the mouse or with a button, and the jar glows with its voice, breaks and stays dark. Everything that the story tells about the places can be seen. The game is not yet released |
-| 26.12.7.3 | The seven people of "Well, Spoken" are drawn, from the hips up in pixel art. They breathe, blink, look at whoever speaks, show twelve feelings, walk in and out and make room for each other, and their mouths follow the voices. Jars and places are still plain shapes. The game is not yet released |
-| 26.12.7.2 | "Well, Spoken" has its whole story, still with plain shapes and not yet released: five chapters and three endings, about half an hour for one time through. Who hears a jar decides who knows the truth, and that decides the ending. The last jar is the player's own, and the next story begins with it |
-| 26.12.7.1 | "Well, Spoken" begins, a visual novel, not yet released: one scene of about two minutes with voices, two choices and plain shapes in place of the art. It can go on by itself, skip what was read, go back to the last choice and show everything said so far, and it saves at every line. In any game, the words of a conversation can now follow a voice, a conversation can continue in the middle, and facts can decide how it goes on |
-| 26.12.7.0 | Games can have voices that are made while they run, from the file of our voice editor: murmuring or real words, with feelings, the time of each word and a mouth that moves. Any sound can now have an echo, be stopped early and be made from samples, music gets quieter while a voice speaks, and there is a volume for voices. A new test program, Voices, lets the cast of the next game speak |
-| 26.12.6.6 | Call a Spade is finished and can be downloaded for Windows, with an icon. Any game can now let players drag things to places with the mouse, clicks, keys or a gamepad, and let things move, turn and grow softly toward a goal that may change on the way |
-| 26.12.6.5 | Call a Spade, not yet released, has its story, sounds and music: conversations before and after the games of the evening and a closing scene, short remarks from the opponents, a song that follows the game, pages with the rules and settings, and a way to give up a game |
-| 26.12.6.2 | Call a Spade, still unfinished, has its evening: five opponents who each bring their own cards and play in their own way, a first game that teaches the rules, a neighbor who lends cards before the badger, free games afterwards, a page with the cards that are still out, and progress that saves itself |
-| 26.12.6.4 | Call a Spade has its look: pixel art cards, a wooden table with a tray of earth, and the corner of a warm room on a winter evening. The five opponents sit behind the table, hold their cards, think, and are pleased or shocked by what happens. There is still no story and no sound |
-| 26.12.6.3 | The cards of Call a Spade move: they are dealt, lift, tilt, turn over and fall into their holes, earth flies, and a setting makes everything calm. For every game, textures can have smaller copies for things that are far away, and `SmoothedValue` follows a goal softly |
-| 26.12.6.1 | Call a Spade, still unfinished, can be played against the computer on three levels. The computer sees no hidden card: it guesses hands that you could have, and shows each of its cards before it plays it. The computer opponent of the engine can try a turn in several guesses of what is hidden, in any game |
-| 26.12.6.0 | The start of Call a Spade, an unfinished card game on a 3D table: all its rules in plain pictures, and one person plays both sides by dragging cards into holes. The engine tells when a button was let go, and finds the point below the mouse on level ground |
-| 26.12.5.14 | The first round of cleaning up the code between two games, for everything that draws. Games load their pictures in a little more than half the time, and effects together with smooth edges need less time and memory. No picture changes |
-| 26.12.5.13 | Documentation is easier to find your way in: contents tables, links to examples in finished games, a first move in Turned Earth and a new page that shows how to read the results of a run |
-| 26.12.5.12 | Fixes after a code review. A damaged save of Turned Earth no longer stops the game some turns later. Animations keep the right frame and all their moments when one step goes on into the next ones, and a longer one goes on where a shorter one ended. `new` gives a name such as StarterKit the right title |
-| 26.12.5.11 | Turned Earth is finished and has a download and an icon. The engine has a library for games on a grid, with ways, sight, pointing at tiles and a view over a map, and one for a computer opponent in any game with turns. A new tool plays games many times and says how sure the result is |
-| 26.12.5.10 | Turned Earth, still unfinished, has music that follows the battle: calm while you plan, with drums in the raiders' turn, a darker song against the badger, and short tunes for a battle won or lost. The settings have a volume for the music |
-| 26.12.5.9 | Turned Earth, still unfinished, can be played from its title to the end of its story: conversations before and after the battles, sounds, settings with calm effects, a choice of won battles, and saving that continues a battle at the start of its round. Conversations and scrolling lists of the engine can be used with the mouse |
-| 26.12.5.8 | Turned Earth, still unfinished, has earth that flies when she digs, dust, sparks, fireflies at the mill, and a view that shakes when the badger bursts up or gets stuck. The engine has a library for particles, which five games now share, and a view that shakes for every game |
-| 26.12.5.7 | Turned Earth, still unfinished, has light: a golden afternoon in the orchard, a blue night at the mill and a dark burrow, with lanterns, lit windows and a morning after a victory. The engine has darkness, lamps, glow, color moods, dark corners and flashes for every game |
-| 26.12.5.6 | Turned Earth, still unfinished, is drawn in pixel art: its people and raiders with all their movements, the badger, three places, and every mark and sign. The engine can fit ground together at its edges for any game with a tile map |
-| 26.12.5.5 | Turned Earth, still unfinished, has its first three battles: the orchard, the mill and the burrow, each on three levels, with a goal, a last round and a way on to the next one |
-| 26.12.5.4 | Turned Earth, still unfinished, has the giant honey badger. It shows what it will do one round before, charges and bursts out of the ground, and can be hurt only while it is stuck in a ditch. A key begins a test battle against it |
-| 26.12.5.3 | Turned Earth, still unfinished, has new numbers for its people and raiders that make digging matter. They come from thousands of battles that the computer played against itself. Everybody dares more in long battles, so that no battle goes on forever. A program measures how fair the battles are, and saves, shows and takes pictures of each one |
-| 26.12.5.2 | Turned Earth, still unfinished, has a computer opponent that leads the raiders on three levels. It knows only what the raiders see. The player watches their turn, can speed it up or skip it, and can read afterwards what happened |
-| 26.12.5.1 | Turned Earth, still unfinished, has digging, three more villagers with special actions, raiders who charge, spit and come out of holes, and hidden areas. It shows which tiles the others can strike next |
-| 26.12.5.0 | The start of Turned Earth, an unfinished turn-based strategy game: one battle in plain shapes, in which one person leads both sides with the mouse, the keyboard or a gamepad |
-| 26.12.4.6 | Roadworks is finished and has a download and an icon. The engine has libraries for cars, a camera that follows a car, and roads and land built from a few points |
-| 26.12.4.5 | Roadworks, still unfinished, has music: a song with its own state for the menus, the race and the last lap, and short tunes for a new best lap and the finish. The settings have a volume for it |
-| 26.12.4.4 | Roadworks, still unfinished, has a title, menus, six car colors, results, best race times, a map of the track and a speed dial. It has sounds: engines that follow speed and gear, sliding tires, hits, the other cars, the countdown and the finish |
-| 26.12.4.3 | Roadworks, still unfinished, has its look: open buggies in four colors, the hero with ponytail and shovel at the wheel, trees, signs, houses, hills and dust on all three tracks. The engine can draw a sky and a haze in the distance |
-| 26.12.4.2 | Roadworks, still unfinished, has races of three laps against three computer drivers, with a countdown, places and a result list, besides the time trial. In the physics, bodies such as cars push each other |
-| 26.12.4.1 | Roadworks, still unfinished, has three tracks to drive laps on: a lap clock, checkpoints, a notice for the wrong way, best laps and a choice of tracks. A corner can be moved while the game runs |
-| 26.12.4.0 | The start of Roadworks, an unfinished 3D racing game: a gray car to drive around a test area. The physics has bodies that turn and are pushed at several points, and can look along a line |
-| 26.12.3.10 | Deep Sett is finished and has a download and an icon. The engine has libraries for walking and finding a way seen from above, going between areas, saved games and conversations, and a list that scrolls |
-| 26.12.3.9 | Deep Sett, still unfinished, has music: a song for the village, the forest and the burrow that changes in a fight, with a volume setting. The engine can fade one piece of music into another |
-| 26.12.3.8 | Deep Sett, still unfinished, has sounds, dust and sparks, a volume setting and a screen at its end |
-| 26.12.3.7 | Deep Sett, still unfinished, can be played from start to end: its story, people and conversations, six areas, two quests and a honeyguide that gives hints |
-| 26.12.3.6 | Deep Sett, still unfinished, has its boss: a fight against the giant honey badger in three stages. The list of games shows the cartridge of each game |
-| 26.12.3.5 | Deep Sett, still unfinished, has items, digging, chests, a door with a key, an inventory, a quest page and a small test quest. Each game's folder has a short README |
-| 26.12.3.4 | Deep Sett, still unfinished, has five villagers to talk to, with choices, who remember what was said |
-| 26.12.3.3 | Deep Sett, still unfinished, has connected areas, campfires to rest at, and three saved games that can be continued |
-| 26.12.3.2 | Marble Run and Deep Sett follow the exact direction of a gamepad's stick, which other games can choose too, and a new download of Marble Run |
-| 26.12.3.1 | The engine's new address, the new name Fixin' for Breakout, cartridge pictures in the manuals, and recordings that no longer erase an older one when a game cannot start |
-| 26.12.3.0 | A smaller game to start new ones from, games in a folder of their own with a prompt for AI models, and the unfinished start of Deep Sett: walking seen from above, its animated hero, fighting, and a village, a forest and a burrow |
-| 26.12.1.0 | Spadework finished with its three levels, menus, sounds, music that follows the game and a download, tile maps, animations and a level camera in the engine, games that no longer go on after they are closed, and new downloads |
-| 26.12.0.8 | Songs that change with the game, files dragged onto the window, a jukebox for any song with a download, the first eight steps of Spadework with crisp pixel art and the command line tool page |
-| 26.12.0.7 | Music with an intro, songs of the Soundtrack Editor that sound as in the editor, and a first jukebox |
-| 26.12.0.6 | The documents brought up to date, with release notes, games that pause when you switch windows, and new downloads |
-| 26.12.0.5 | Menus and physics in the engine, smooth edges, and Marble Run finished with sounds, scenery and a download |
-| 26.12.0.4 | Shared game code in the engine, sound checks, light and shadows, and the three courses of Marble Run |
-| 26.12.0.3 | The first engine code, export, testing without a window, the AI guide, Breakout and Paddle Duel |
-| 26.12.0.2 | The design of the engine, its new name SHVLCHCK and the rules for code |
-| 26.12.0.1 | The ground rules of the project, before any engine code |
+Versions 26.12.8.0 to 26.12.8.24.
 
 ### Added
 
-- Game loop with fixed simulation steps, smooth drawing between them and seeded random numbers.
-- 2D and 3D drawing in one scene, with flat and perspective cameras, a camera that follows something, one light with shadows, smooth edges that a game can turn on, and pixel art that stays crisp in a window of any size.
-- Text, sound effects, sounds that go on and change while they play, and music, which can have an intro that plays once before the rest repeats, and can fade into another piece.
-- Keyboard, mouse and gamepad input, with recording and playback. A game can read a file that the player drags onto its window. A game is told when its window loses focus, and the games with a pause open it.
-- Game data in JSON files with schemas and clear error messages, and settings and saves kept for each player.
-- Parts for 2D levels, seen from the side or from above: a camera that waits, looks ahead and stays inside the level, and backgrounds that repeat and scroll more slowly.
-- Optional libraries for tile maps that boxes move through, for animations from a picture with many frames, for menus, for the physics of balls and of bodies such as cars, and for songs of the Soundtrack Editor, which can change state and play stingers as the game goes on.
-- Running and testing games without a window, with scripted input, screenshots, state reports and sound checks.
-- Commands to set up, make, check, run, pack and export games, to make simple sounds from descriptions, and to write a song to a WAV file.
-- Games that are made in any folder of the computer and never change the engine, and a prompt that lets an AI model make one.
-- Export of a game as one program for Windows, which the game can tell from a run during development. The Mac export is written but has never been tried on a real Mac.
-- The games Fixin' (formerly Breakout), Paddle Duel, Marble Run, Jukebox and Spadework, the Starter game and three test programs.
-- Spadework is a 2D platformer. Its hero digs, jumps and rides platforms through three levels with creatures, spikes, seeds, checkpoints and hidden golden eggs. It has menus, sounds, small effects, kept progress and a song that changes when a creature is near or she is nearly beaten.
-- Deep Sett is a role-playing game seen from above. Its animated hero walks through a village, a forest and a burrow, fights rats, boars and toads with her shovel, talks to villagers who remember what was said, digs, opens chests, follows two quests and drives off a giant honey badger. The story can be played from start to end and saves by itself in three slots. It has sounds, dust and sparks, music that changes with the place and in a fight, a screen at its end, and a download.
-- Roadworks is an unfinished 3D racing game. So far a car with springs, tires, gears and steering races against three computer drivers, or drives alone against the clock, on three plain tracks: an easy one, a hilly one and one through a town. Checkpoints stop shortcuts, and the best lap on each track is kept. There is also a test area with hills, a banked curve, a ramp, walls and rough ground. All of its numbers and tracks can be changed while it runs.
-- Turned Earth is an unfinished turn-based strategy game. So far it is three battles on a grid of tiles in pixel art, in which you lead the villagers against raiders of the computer. The heroine digs ditches and throws up heaps, four villagers help her in their own ways, raiders come out of holes, and each side sees only what is near its own people. The game shows exactly what each blow will do, and a way can be taken back.
-- A manual, a page with every command of the command line tool, and a guide for AI models with tested examples.
+- SFXEDTR, an editor for special effects, with 244 effects, new ones built from parts and a download for Windows.
+- A library that plays an effect from one file, in 2D and 3D and in three art styles.
+- The `effects` command, which lists effects and copies one into a game.
+- A shelf that starts SFXEDTR or makes a new game with a double-click.
+- A library for buttons, sliders, text fields, lists and undo in editors and tools.
+- Typed text, the mouse wheel, copy and paste, file windows and `.ttf` fonts.
+- Light that is brighter than white, with glare, a blurred background and shock waves that bend the picture.
+- Lamps in 3D games.
+- Fire, smoke, explosions and fireworks.
+- Hits, swings and shots, with a short standstill, a zoom and black and white.
+- Magic, such as beams, lightning, shields and portals.
+- Things that shatter, burn away or dissolve.
+- Changes of the whole picture, such as an old TV or night vision, and from one scene to the next.
+- Rewards and signs, such as coins that fly to where the game counts them.
+- Lakes, pools and puddles that mirror, with rings.
+- The sea, rivers and waterfalls, and a library for things that float.
+- Materials such as metal, glass, wood, stone and lava.
+- A sky with sun, moon, stars, clouds and a time of day, with fog and beams of light.
+- Wind, with grass, trees and flags that move in it.
+- Rain, snow and thunderstorms in 3D, and a world that gets wet or white.
+- Footprints, wheel tracks and fog that parts.
+- Water, weather, slime and jelly for flat games.
+- Gamepad vibration, and the test program Controls.
+- A page on which players choose their own keys and buttons, which new games have.
+- The engine's version in exported games, also as `EngineInfo.Version`.
+
+### Changed
+
+- A game exported for Windows is about 18 MB smaller, because it has only the shaders of its own system.
+- `new` accepts a name that ends in "Game" and a version with four numbers.
+
+### Fixed
+
+- Falling planks in a flat cartoon game are no longer all black.
+- A figure file with a mistake is reported instead of stopping the check.
+- Small bugs in menus, animations, way finding and particles.
+
+## [26.12.7.9] - 2026-12-28
+
+Versions 26.12.6.0 to 26.12.7.9.
+
+### Added
+
+- Call a Spade, a card game on a 3D table against five opponents, with a story and a download.
+- Well, Spoken, a visual novel with voices and three endings, with a download.
+- Voices that are made while a game runs, with word times, feelings and mouths that move.
+- The test program Voices.
+- Echo, stopping a sound early, sounds from samples, a volume for voices and quieter music while somebody speaks.
+- A library for dragging things to places with the mouse, keys or a gamepad.
+- Values, turns and things that follow a goal softly.
+- A library for stories in scenes, and one for large people made of parts.
+- Conversations whose words follow a voice, that continue in the middle and that facts can steer.
+- A computer opponent that guesses what is hidden from it.
+- Knowing when a button was let go, and finding the point below the mouse on level ground.
+- Smaller copies of textures for things that are far away.
+- Pages on voices, stories, large figures and moving things.
+
+## [26.12.5.14] - 2026-12-27
+
+Versions 26.12.3.1 to 26.12.5.14.
+
+### Added
+
+- Deep Sett is finished: a role-playing game seen from above, with a story, music and a download.
+- Roadworks, a 3D racing game against three computer drivers, with a download.
+- Turned Earth, a turn-based strategy game, with a download.
+- Libraries for walking and finding a way, going between areas, saved games, conversations and scrolling lists.
+- Libraries for cars, a camera that follows a car, and roads and land built from points.
+- Physics bodies that turn, push each other and can look along a line.
+- A library for games on a grid, and one for a computer opponent in games with turns.
+- A tool that plays a game many times to measure how fair it is.
+- Particles, a view that shakes, lamps, glow, color moods, flashes, a sky and haze.
+- Music that fades into another piece.
+- The exact direction of a gamepad's stick, for games that choose it.
+
+### Changed
+
+- Breakout is now called Fixin'.
+- The engine has a new address on GitHub.
+- Marble Run follows the exact direction of the stick.
+- Games load their pictures in a little more than half the time.
+- Effects with smooth edges need less time and memory.
+- The documentation has contents tables and more links to examples.
+
+### Fixed
+
+- Recordings no longer erase an older one when a game cannot start.
+- Animations keep the right frame and all their moments when one step runs into the next ones.
+- `new` gives a name such as StarterKit the right title.
+
+## [26.12.3.0] - 2026-12-26
+
+Versions 26.12.0.6 to 26.12.3.0.
+
+### Added
+
+- Spadework, a platformer in pixel art with three levels and a download.
+- The Jukebox, which plays songs of the Soundtrack Editor, also your own, with a download.
+- Songs that sound as in the editor, change with the game and can have an intro.
+- Files can be dragged onto a game's window.
+- Libraries for tile maps, animations and a camera for 2D levels.
+- A smaller game to start new ones from.
+- Games in a folder of their own, with a prompt for AI models.
+- The start of Deep Sett, a role-playing game seen from above.
+- Release notes and a page about the command line tool.
+
+### Changed
+
+- Games pause when you switch windows.
+
+### Fixed
+
+- Games no longer go on after they are closed.
+
+## [26.12.0.5] - 2026-12-24
+
+Versions 26.12.0.1 to 26.12.0.5.
+
+### Added
+
+- The ground rules of the project and the design of the engine.
+- The first engine code, with light and shadows, smooth edges, menus and physics.
+- Export of a game as one program.
+- Testing games without a window, with sound checks.
+- A guide for AI models.
+- The games Breakout, Paddle Duel and Marble Run.
+
+[Unreleased]: https://github.com/SHVLCHCK/SHVLCHCK_ENGN/compare/main...development
+[26.12.7.9]: https://github.com/SHVLCHCK/SHVLCHCK_ENGN/compare/94cc7a6...d956a0d
+[26.12.5.14]: https://github.com/SHVLCHCK/SHVLCHCK_ENGN/compare/16ad930...94cc7a6
+[26.12.3.0]: https://github.com/SHVLCHCK/SHVLCHCK_ENGN/compare/c3acb92...16ad930
+[26.12.0.5]: https://github.com/SHVLCHCK/SHVLCHCK_ENGN/compare/8122d70...c3acb92
 
 ***
 

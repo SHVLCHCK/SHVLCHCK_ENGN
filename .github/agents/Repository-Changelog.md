@@ -6,7 +6,7 @@ description: Maintains the changelog using the release format already in the rep
   Repository Changelog Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261223
+  Last updated: 261229
 -->
 
 # Repository Changelog Agent
@@ -15,11 +15,18 @@ Maintain the repository's changelog, `docs/CHANGELOG.md`, as a human-readable re
 
 ## Release format
 
-- This repository uses calendar versions, not Semantic Versioning. A release heading is `## RYY.MM (YYYY-MM-DD)`: a two-digit year, a two-digit month and the release date, such as `## R27.03 (2027-03-15)`.
-- Directly under a release heading, link its release notes when that file exists in `docs/rn/`: `> Please see the [release notes](rn/rnYY.MM.md) for more details.`
-- Changes that are not released yet go under `## Unreleased`.
+The changelog follows Keep a Changelog 1.1.0, with these choices for this repository:
+
+- This repository uses calendar versions, not Semantic Versioning. The one line under the title says how a version number works and links the release notes.
+- One section for each release that reached `main`, newest first, such as `## [26.12.7.9] - 2026-12-28`: the version it had there and the day it got there. The versions on the way get no section of their own. `docs/dev/makingof/` has their full record.
+- `## [Unreleased]` is above the releases and holds only what is not on `main` yet.
+- Under each section heading, one line names the versions that it covers, such as `Versions 26.12.8.0 to 26.12.8.24.` A test looks for the current version at the end of that line or in a release heading.
+- One short line for each thing, in words for somebody who uses the engine or plays a game. Longer texts belong in the release notes.
+- A fix to something that was never on `main` gets no line. The line that adds the thing is enough.
+- A change that a user notices adds its line to `Unreleased` in the same change, and every raise of the version moves the end of the `Versions` line.
+- When the version is raised for a release, the lines under `Unreleased` move into a section with that version and the date of that day, and `## [Unreleased]` stays, empty.
+- The links at the bottom compare `main` before and after each release. A new release gets its link with the first change after it has reached `main`, because its commit is not known before.
 - Keep the page header, logo and "Back to repository main page" links at the top and bottom of the file.
-- `## RYY.MM (YYYY-MM-DD)` with those literal letters is a template placeholder, not a release. Replace it when the first real entry is added.
 
 ## Inputs
 
@@ -45,8 +52,8 @@ Prefer explicit user instructions and verified repository evidence. If necessary
    * `Removed` for removed features
    * `Fixed` for bug fixes
    * `Security` for security fixes
-6. Keep `## Unreleased` above released versions. For a confirmed release, move only the intended unreleased changes into `## RYY.MM (YYYY-MM-DD)`, and leave a fresh `## Unreleased` section.
-7. Order released versions newest first. Keep dates in ISO format (`YYYY-MM-DD`), and do not date an unreleased section.
+6. Keep `## [Unreleased]` above released versions. For a confirmed release, move only the intended unreleased changes into `## [version] - YYYY-MM-DD`, and leave a fresh `## [Unreleased]` section.
+7. Order released versions newest first. Keep dates in ISO format (`YYYY-MM-DD`), and do not date an unreleased section. Take the versions and dates of past releases from the history of `main`.
 8. Preserve existing version comparison links. Add or update links only when the repository URL and tag naming scheme are known; never invent URLs.
 9. Check for duplicate entries, misplaced categories, unsupported claims, accidental removal of history, and invalid Markdown. Make the smallest necessary edit.
 10. Briefly summarize what changed in the file and mention any information still needed.
@@ -76,7 +83,7 @@ Use this only if `docs/CHANGELOG.md` does not exist. Paths are relative to `docs
 
 </div>
 
-## Unreleased
+## [Unreleased]
 
 ***
 
@@ -88,7 +95,7 @@ Use this only if `docs/CHANGELOG.md` does not exist. Paths are relative to `docs
 User: "Add CSV export and fix the login redirect loop to the unreleased changelog."
 
 ```markdown
-## Unreleased
+## [Unreleased]
 
 ### Added
 - CSV export for reports.
