@@ -193,6 +193,19 @@ internal static partial class ValueNames
         ["sound.gusts"] = "Sound comes, goes",
         ["sound.width"] = "Left to right",
         ["sound.variety"] = "Different each time",
+
+        ["room.size"] = "Width of the room",
+        ["room.length"] = "Length of the room",
+        ["room.hardness"] = "Hardness of walls",
+        ["room.strength"] = "Loudness of echo",
+        ["filter.strength"] = "How much filter",
+        ["filter.low"] = "Lowest tones left",
+        ["filter.high"] = "Highest tones left",
+        ["filter.grit"] = "Scratching",
+        ["filter.volume"] = "Loudness after it",
+        ["movement.distance"] = "How far away",
+        ["movement.speed"] = "How fast it moves",
+        ["movement.reach"] = "Heard as far as",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>

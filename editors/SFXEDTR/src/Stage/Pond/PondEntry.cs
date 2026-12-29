@@ -1,6 +1,7 @@
 // 261229_code
 // 261229_documentation
 using Shvlchck.Core;
+using Shvlchck.Effects;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
@@ -30,6 +31,9 @@ internal sealed record PondEntry
 
     [DataValue("Trees and other small things, each with its place in the picture of the tiles.")]
     public required IReadOnlyList<ThingEntry> Things { get; init; }
+
+    [DataValue("How sounds echo in the cave.")]
+    public required RoomValues CaveEcho { get; init; }
 
     [DataValue("Where the camera looks for each family of effects.")]
     public required PondViewsEntry Views { get; init; }

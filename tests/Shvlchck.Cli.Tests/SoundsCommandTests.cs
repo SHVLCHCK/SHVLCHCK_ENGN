@@ -1,5 +1,5 @@
 // 261229_code
-// 261226_documentation
+// 261229_documentation
 using Shvlchck.Audio;
 using Shvlchck.Cli.Sounds;
 using Shvlchck.Tests.Shared;
@@ -124,6 +124,44 @@ public sealed class SoundsCommandTests : IDisposable
         Assert.False(File.Exists(wavPath));
     }
 
+    [Fact]
+    public void ASoundThatMovesIsHeardAsItGoesBy()
+    {
+        const string Movement = """, "movement": { "kind": "pass", "distance": 2, "speed": 30, "reach": 60 }""";
+        string wavPath = folder.PathTo("car.wav");
+
+        Assert.Equal(ExitCode.Success, new SoundsCommand(output, errors).WriteEffect(WriteEffect("motor", Movement), wavPath, "4"));
+
+        byte[] sound = File.ReadAllBytes(wavPath);
+        Assert.True(FindPower(sound, side: 0, second: 1) > 4f * FindPower(sound, side: 1, second: 1));
+        Assert.True(FindPower(sound, side: 1, second: 3) > 4f * FindPower(sound, side: 0, second: 3));
+    }
+
+    [Fact]
+    public void AFilterIsHeardInTheFile()
+    {
+        string open = folder.PathTo("open.wav");
+        string dull = folder.PathTo("dull.wav");
+        new SoundsCommand(output, errors).WriteEffect(WriteEffect("rain"), open, "1");
+        new SoundsCommand(output, errors).WriteEffect(WriteEffect("rain", """, "filter": { "kind": "water" }"""), dull, "1");
+
+        Assert.True(FindPower(File.ReadAllBytes(dull), side: 0, second: 0)
+            < FindPower(File.ReadAllBytes(open), side: 0, second: 0) / 2f);
+    }
+
+    [Fact]
+    public void ARoomMakesNoSoundItself()
+    {
+        string path = folder.PathTo("room.json");
+        File.WriteAllText(path, """
+            { "formatVersion": 1, "name": "Test", "about": "For tests.", "theme": "sounds", "group": "Tests", "tags": [],
+              "views": ["2d"], "style": "realistic", "colors": {}, "room": { "size": 5, "hardness": 0.5, "strength": 0.5 } }
+            """);
+
+        Assert.Equal(ExitCode.Failed, new SoundsCommand(output, errors).WriteEffect(path, folder.PathTo("room.wav"), null));
+        Assert.Contains("says how other sounds are heard, and makes none itself", errors.ToString());
+    }
+
     /// <summary>A sound that was changed by hand, or whose description changed later, would be lost the next time.</summary>
     [Theory]
     [InlineData("games/prototypes/MarbleRun")]
@@ -138,12 +176,28 @@ public sealed class SoundsCommandTests : IDisposable
                 + $"dotnet run --project tools/Shvlchck.Cli -- sounds {program}"));
     }
 
-    private string WriteEffect(string kind)
+    /// <summary>Finds how loud one side of a WAV file with 16 bits is in one of its seconds.</summary>
+    private static float FindPower(byte[] wav, int side, int second)
+    {
+        const int HeaderLength = 44;
+        const int Pairs = SoundMixer.SamplesPerSecond;
+        float power = 0f;
+
+        for (int pair = second * Pairs; pair < (second + 1) * Pairs; pair++)
+        {
+            float sample = BitConverter.ToInt16(wav, HeaderLength + (((pair * SoundMixer.ChannelCount) + side) * sizeof(short))) / 32768f;
+            power += sample * sample;
+        }
+
+        return power;
+    }
+
+    private string WriteEffect(string kind, string more = "")
     {
         string path = folder.PathTo("effect.json");
         File.WriteAllText(path, $$"""
             { "formatVersion": 1, "name": "Test", "about": "For tests.", "theme": "sounds", "group": "Tests", "tags": [],
-              "views": ["2d"], "style": "realistic", "colors": {}, "sound": { "kind": "{{kind}}" } }
+              "views": ["2d"], "style": "realistic", "colors": {}, "sound": { "kind": "{{kind}}" }{{more}} }
             """);
         return path;
     }

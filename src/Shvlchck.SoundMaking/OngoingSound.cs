@@ -1,10 +1,11 @@
 // 261229_code
 // 261229_documentation
+using System.Numerics;
 using Shvlchck.Audio;
 
 namespace Shvlchck.SoundMaking;
 
-/// <summary>A sound that goes on until it is stopped, such as rain. <see cref="SoundMaker.Start"/> begins it.</summary>
+/// <summary>A sound that goes on until it is stopped, such as rain. <see cref="SoundMaker.Start(SoundRecipe, float, float, float, SoundEcho?)"/> begins it.</summary>
 /// <remarks>After <see cref="Stop"/>, changes do nothing. Start a new one to hear it again.</remarks>
 public sealed class OngoingSound
 {
@@ -46,6 +47,41 @@ public sealed class OngoingSound
                 generator.Share = value;
             }
         }
+    }
+
+    /// <summary>Moves it in a world with depth. Do this in each step for something that moves. When it is over, this does nothing.</summary>
+    /// <param name="position">Where it is now, in units of the game.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when a number is not a usual one.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when it was started without a <see cref="SoundPlace"/>.</exception>
+    public void MoveTo(Vector3 position)
+    {
+        sound.MoveTo(position);
+    }
+
+    /// <summary>Moves it in a flat world. Do this in each step for something that moves. When it is over, this does nothing.</summary>
+    /// <param name="position">Where it is now, in units of the game.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when a number is not a usual one.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when it was started without a <see cref="SoundPlace"/>.</exception>
+    public void MoveTo(Vector2 position)
+    {
+        sound.MoveTo(position);
+    }
+
+    /// <summary>Changes everything about its place, such as the room it is in or a filter. When it is over, this does nothing.</summary>
+    /// <param name="place">The new place.</param>
+    /// <exception cref="InvalidOperationException">Thrown when it was started without a <see cref="SoundPlace"/>.</exception>
+    public void ChangePlace(SoundPlace place)
+    {
+        sound.ChangePlace(place);
+    }
+
+    /// <summary>Changes how fast and high it is played, such as for a motor that speeds up. When it is over, this does nothing.</summary>
+    /// <param name="pitch">From <see cref="SoundMixer.LowestPitch"/> to <see cref="SoundMixer.HighestPitch"/>, where 1 is normal.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the pitch is outside its limits.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when it was started without a <see cref="SoundPlace"/>.</exception>
+    public void ChangePitch(float pitch)
+    {
+        sound.ChangePitch(pitch);
     }
 
     /// <summary>Lets it fade out. When it was stopped before, this does nothing.</summary>

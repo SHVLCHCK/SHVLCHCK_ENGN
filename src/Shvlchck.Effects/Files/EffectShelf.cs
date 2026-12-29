@@ -82,7 +82,7 @@ internal sealed record EffectShelf(IReadOnlyList<ShelfEffect> Effects, IReadOnly
 
             EffectFile sound = EffectText.ReadAsWritten(contents);
 
-            if (!sound.IsOnlyHeard)
+            if (!sound.IsOnlyHeard || sound.Sound is null)
             {
                 yield return new DataProblem(
                     effect.Name,
@@ -90,7 +90,7 @@ internal sealed record EffectShelf(IReadOnlyList<ShelfEffect> Effects, IReadOnly
                     $"The sound \"{name}\" is the file of an effect that is not only heard. Name one that has 'sound' and none of the other "
                         + "families, or a WAV file.");
             }
-            else if (SoundRules.GoesOn(sound.Sound!.Kind))
+            else if (SoundRules.GoesOn(sound.Sound.Kind))
             {
                 yield return new DataProblem(
                     effect.Name,

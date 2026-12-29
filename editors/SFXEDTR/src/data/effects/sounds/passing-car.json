@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Passing car",
+  "about": "It comes from the left and goes by. Its sound drops at the moment when it is right here.",
+  "theme": "sounds",
+  "group": "Sounds that move",
+  "tags": ["car", "street", "traffic", "motor", "engine", "pass", "city"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Speed", "about": "How fast it drives. A fast one drops more.", "most": 3, "changes": ["movement.speed"] },
+    { "name": "Distance", "about": "How far away from the street one stands.", "most": 6, "changes": ["movement.distance"] },
+    { "name": "Motor", "about": "How much one hears the motor.", "most": 2, "changes": ["sound.tone"] },
+    { "name": "Tires", "about": "How much one hears the tires on the street.", "most": 1.6, "changes": ["sound.rush"] }
+  ],
+  "sound": { "kind": "motor", "strength": 0.6, "size": 1, "tone": 0.5, "rush": 0.6 },
+  "movement": { "kind": "pass", "speed": 18, "distance": 5, "reach": 130 }
+}

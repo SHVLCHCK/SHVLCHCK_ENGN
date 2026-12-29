@@ -1,5 +1,7 @@
 // 261229_code
 // 261229_documentation
+using System.Numerics;
+
 namespace Shvlchck.Audio;
 
 /// <summary>
@@ -41,6 +43,52 @@ public readonly struct PlayingSound
 
     /// <summary>The number that the mixer gave it. Another sound in the same place has another one.</summary>
     internal long Number { get; }
+
+    /// <summary>Moves it in a world with depth. Do this in each step for something that moves. When it is over, this does nothing.</summary>
+    /// <param name="position">Where it is now, in units of the game.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when a number is not a usual one.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when it was played without a <see cref="SoundPlace"/>.</exception>
+    public void MoveTo(Vector3 position)
+    {
+        SoundPlace.ThrowIfWrong(position, nameof(position));
+        mixer?.ChangeWay(this, position, static (way, value) => way.MoveTo(value));
+    }
+
+    /// <summary>Moves it in a flat world. Do this in each step for something that moves. When it is over, this does nothing.</summary>
+    /// <param name="position">Where it is now, in units of the game.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when a number is not a usual one.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when it was played without a <see cref="SoundPlace"/>.</exception>
+    public void MoveTo(Vector2 position)
+    {
+        MoveTo(new Vector3(position, 0f));
+    }
+
+    /// <summary>Changes everything about its place, such as the room it is in or a filter. When it is over, this does nothing.</summary>
+    /// <param name="place">The new place.</param>
+    /// <exception cref="InvalidOperationException">Thrown when it was played without a <see cref="SoundPlace"/>.</exception>
+    public void ChangePlace(SoundPlace place)
+    {
+        mixer?.ChangeWay(this, place, static (way, value) => way.ChangePlace(value));
+    }
+
+    /// <summary>Changes how loud it is close by. It glides there. When it is over, this does nothing.</summary>
+    /// <param name="volume">From 0 for silent to 1 for as loud as it was made.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the volume is not from 0 to 1.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when it was played without a <see cref="SoundPlace"/>.</exception>
+    public void ChangeVolume(float volume)
+    {
+        SoundMixer.ThrowIfOutside(volume, 0f, 1f, nameof(volume));
+        mixer?.ChangeWay(this, volume, static (way, value) => way.ChangeVolume(value));
+    }
+
+    /// <summary>Changes how fast and high it is played, such as for a motor. When it is over, this does nothing.</summary>
+    /// <param name="pitch">From <see cref="SoundMixer.LowestPitch"/> to <see cref="SoundMixer.HighestPitch"/>, where 1 is normal.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the pitch is outside its limits.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when it was played without a <see cref="SoundPlace"/>.</exception>
+    public void ChangePitch(float pitch)
+    {
+        mixer?.ChangePitch(this, pitch);
+    }
 
     /// <summary>Lets it fade out. When it is over or was stopped before, this does nothing.</summary>
     /// <param name="fadeSeconds">

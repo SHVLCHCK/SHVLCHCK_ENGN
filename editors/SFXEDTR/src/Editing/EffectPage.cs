@@ -69,6 +69,7 @@ internal sealed class EffectPage
     private int stepsWithSameSize;
 
     private readonly TrainingGround training;
+    private readonly NoiseChoice noises;
 
     public EffectPage(EffectLibrary library, EditorFile file, Backdrops backdrops, GameDevices devices)
     {
@@ -78,6 +79,7 @@ internal sealed class EffectPage
         sounds = new HeardSounds(devices.Mixer, library);
         vibration = devices.Vibration;
         training = backdrops.Training;
+        noises = new NoiseChoice(library, backdrops.File.Rooms);
         Stage = new EffectStage(backdrops, graphics);
         variations = new Variations(library, backdrops, graphics);
         controls = new EffectControls(library, variations, graphics);
@@ -213,6 +215,7 @@ internal sealed class EffectPage
         Stage.ChangesChance = opened.File.IsOnlyHeard;
         isNaming = false;
         savingNote = "";
+        noises.Begin(opened.File);
         Stage.PutBack();
         FindVersions();
         ShowOnStage(isNew: true);
@@ -222,6 +225,7 @@ internal sealed class EffectPage
     public void TakeOverFiles()
     {
         sounds.Forget();
+        noises.Forget();
         training.ForgetEffects();
 
         foreach (EffectDocument opened in documents.Values)
@@ -352,6 +356,13 @@ internal sealed class EffectPage
         state.Add("copying", Copies.LastNote);
         state.Add("cost", costNote);
         state.Add("isHeard", sounds.Ongoing is not null);
+
+        if (Stage.Rooms is RoomsScene rooms)
+        {
+            state.Add("noise", noises.ChosenName);
+            state.Add("noiseAt", rooms.NoisePlace);
+            state.Add("listenerAt", rooms.ListenerPlace);
+        }
     }
 
     private static string Describe(BackdropKind backdrop)
@@ -389,6 +400,7 @@ internal sealed class EffectPage
             BackdropKind.SnowField => "Snowy field",
             BackdropKind.Pond => "Pond in pixel art",
             BackdropKind.Tones => "Picture of the tones",
+            BackdropKind.Rooms => "Rooms and a yard",
             _ => "3D floor",
         };
     }
@@ -723,7 +735,12 @@ internal sealed class EffectPage
         screen.Hint("How often the effect is drawn anew in one second, as if somebody had painted each picture. It changes only this view. A game says the same in an art style of its own.");
         screen.SameLine();
 
-        if (Stage.IsTraining)
+        if (Stage.Rooms is RoomsScene rooms)
+        {
+            screen.SetNextWidth(PathChoiceWidth);
+            noises.Show(screen, rooms);
+        }
+        else if (Stage.IsTraining)
         {
             ShowMaterial(screen);
         }
@@ -770,7 +787,7 @@ internal sealed class EffectPage
     private void ShowPath(ToolScreen screen)
     {
         int path = (int)Stage.Path;
-        screen.BeginDisabled(!Stage.CanMove);
+        screen.BeginDisabled(!Stage.CanMoveEffect);
         screen.SetNextWidth(PathChoiceWidth);
 
         if (screen.Choice("Moves", PathNames, ref path))
@@ -924,6 +941,7 @@ internal sealed class EffectPage
         if (isNew)
         {
             Stage.Show(adjusted, look, backdrops[backdrop]);
+            noises.GiveTo(Stage.Rooms);
         }
         else
         {

@@ -196,7 +196,15 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
 
         if (file.IsOnlyHeard)
         {
-            ShowMultipliersOfSound(screen, document, file.Sound!);
+            if (file.Sound is SoundValues sound)
+            {
+                ShowMultipliersOfSound(screen, document, sound);
+            }
+            else
+            {
+                screen.Note("It makes no sound itself. It is how others are heard, and only its own controls and its numbers change it.");
+            }
+
             return;
         }
 

@@ -17,6 +17,8 @@ internal static class Generators
             SoundKind.Waves => new WavesGenerator(),
             SoundKind.Drops => new DropsGenerator(),
             SoundKind.Fire => new FireGenerator(),
+            SoundKind.Buzz => new BuzzGenerator(),
+            SoundKind.Motor => new MotorGenerator(),
             SoundKind.Thunder => new ThunderGenerator(),
             SoundKind.Blast => new BlastGenerator(),
             SoundKind.Rocket => new RocketGenerator(),

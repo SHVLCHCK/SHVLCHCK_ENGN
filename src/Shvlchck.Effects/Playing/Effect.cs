@@ -110,6 +110,8 @@ internal static class EffectFamilies
             { Slime: not null } => ("slime", nameof(EffectSlime)),
             { Jelly: not null } => ("jelly", nameof(EffectJelly)),
             { Wind: not null, Parts: null } => ("a wind", nameof(EffectWind)),
+            { Room: not null } => ("a room for sounds", "RoomReader"),
+            { Filter: not null, Sound: null } => ("a filter for sounds", "FilterReader"),
             { IsOnlyHeard: true } => ("a sound", "SoundRecipe"),
             _ => ("an effect made of parts", nameof(Effect)),
         };

@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Cave",
+  "about": "Wet stone all around. Every drop comes back for seconds.",
+  "theme": "sounds",
+  "group": "Rooms",
+  "tags": ["room", "cave", "echo", "stone", "dungeon", "dark"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Size", "about": "How large it is. A larger one echoes longer.", "most": 4, "changes": ["room.size"] },
+    { "name": "Hardness", "about": "How hard the walls are. Hard ones echo longer and brighter.", "most": 1.4, "changes": ["room.hardness"] },
+    { "name": "Echo", "about": "How loud the echo is.", "most": 1.8, "changes": ["room.strength"] }
+  ],
+  "room": { "size": 13, "hardness": 0.7, "strength": 0.55 }
+}

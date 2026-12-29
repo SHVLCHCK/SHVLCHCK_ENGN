@@ -27,8 +27,11 @@ internal static class EffectText
     /// <summary>The group with the sound, which can come together with every family, or be alone.</summary>
     public const string SoundName = "sound";
 
+    /// <summary>The groups that say where and how something is heard. They are only in files without anything to see.</summary>
+    public static IReadOnlyList<string> SurroundingsGroups { get; } = ["room", "filter", "movement"];
+
     /// <summary>All groups with values of their own.</summary>
-    public static IReadOnlyList<string> AllGroups { get; } = [.. SingleGroups, MarksName, SoundName];
+    public static IReadOnlyList<string> AllGroups { get; } = [.. SingleGroups, MarksName, SoundName, .. SurroundingsGroups];
 
     /// <summary>No part can have these names. Files from before a family existed can have a part with its name, so the newer ones are missing.</summary>
     public static IReadOnlyList<string> ForbiddenIds { get; } = ["mood", "sky", "brightLight", "blur"];

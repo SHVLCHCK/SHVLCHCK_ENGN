@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Telephone",
+  "about": "Thin and close to the ear. Only what one needs to understand speech is left.",
+  "theme": "sounds",
+  "group": "Filters",
+  "tags": ["filter", "telephone", "phone", "call", "voice", "thin", "headset"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Telephone", "about": "From the real sound to only the telephone.", "most": 1, "changes": ["filter.strength"] },
+    { "name": "Scratching", "about": "How bad the line is.", "most": 6, "changes": ["filter.grit"] },
+    { "name": "High tones", "about": "Where the high tones end.", "most": 3, "changes": ["filter.high"] }
+  ],
+  "filter": { "kind": "telephone", "strength": 1, "low": 700, "high": 2600, "grit": 0.15 }
+}

@@ -25,7 +25,7 @@ public sealed record EffectFile
     public static DataFormat<EffectFile> Format { get; } = new(
         "effect",
         version: 1,
-        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use, or a sound that is made while it plays. SFXEDTR changes it.",
+        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use, or a sound that is made while it plays, a room or a filter for sounds. SFXEDTR changes it.",
         EffectsJson.Default.EffectFile);
 
     /// <summary>Gets the name that people read.</summary>
@@ -160,8 +160,20 @@ public sealed record EffectFile
     [DataValue("A sound that the game makes while it plays, such as rain, wind, a step or thunder. It is alone in a file that is only heard, or beside what one sees, so that rain is seen and heard from one file.")]
     public SoundValues? Sound { get; init; }
 
-    /// <summary>Gets whether there is nothing to see: the file has a sound and none of the other families.</summary>
-    internal bool IsOnlyHeard => Sound is not null && this is
+    /// <summary>Gets what a room sounds like, or null.</summary>
+    [DataValue("A room in which sounds echo, such as a cave. It is alone in its file, and a game uses it for the room of the listener.")]
+    public RoomValues? Room { get; init; }
+
+    /// <summary>Gets what changes the tones of sounds, or null.</summary>
+    [DataValue("What is between a sound and the listener, such as a wall or an old radio. It is alone in its file, so that a game can use it for any sound, or beside a 'sound', which then always has it.")]
+    public FilterValues? Filter { get; init; }
+
+    /// <summary>Gets how the thing that makes the sound moves, or null when the game says where it is.</summary>
+    [DataValue("How the thing moves that makes the 'sound', such as a car that goes by. Without it, only the game says where it is.")]
+    public MovementValues? Movement { get; init; }
+
+    /// <summary>Gets whether there is nothing to see: the file has a sound, a room or a filter and none of the other families.</summary>
+    internal bool IsOnlyHeard => (Sound is not null || Room is not null || Filter is not null) && this is
     {
         Parts: null, Mood: null, Sky: null, BrightLight: null, Blur: null, Screen: null, Change: null, Water: null, Material: null,
         Wind: null, Grass: null, Weather: null, Slime: null, Jelly: null, Marks: null,

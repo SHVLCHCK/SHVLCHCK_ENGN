@@ -243,9 +243,14 @@ public sealed class SoundMakerTests
         });
     }
 
-    private static SoundRecipe CreateRecipe(SoundKind kind)
+    internal static SoundRecipe CreateRecipe(SoundKind kind)
     {
-        EffectFile file = new()
+        return new SoundRecipe($"{kind}.json", CreateFile(kind));
+    }
+
+    internal static EffectFile CreateFile(SoundKind kind)
+    {
+        return new EffectFile
         {
             Name = kind.ToString(),
             About = "For tests.",
@@ -257,7 +262,6 @@ public sealed class SoundMakerTests
             Colors = new Dictionary<string, Color>(),
             Sound = Recording.CreateValues(kind),
         };
-        return new SoundRecipe($"{kind}.json", file);
     }
 
     private float[] Mix(float seconds)

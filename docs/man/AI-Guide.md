@@ -1618,7 +1618,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 309 effects. 244 of them are seen, in the 69 groups of this table, and [65 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 321 effects. 244 of them are seen, in the 69 groups of this table, and [77 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -4990,7 +4990,7 @@ A person has to judge how a voice sounds. Say in your report which file has the 
 
 ### Sounds that are made while they play
 
-`Shvlchck.SoundMaking` makes rain, wind, running water, waves, drops, fire, thunder, blasts, rockets, steps, hits, swings, magic and rewards while the game runs. Nothing is recorded, so nothing repeats: rain never begins again, and no two steps are the same. A sound is described by a few numbers in the file of an effect, and the library has 65 to begin with. This copies one:
+`Shvlchck.SoundMaking` makes rain, wind, running water, waves, drops, fire, buzzing, motors, thunder, blasts, rockets, steps, hits, swings, magic and rewards while the game runs. Nothing is recorded, so nothing repeats: rain never begins again, and no two steps are the same. A sound is described by a few numbers in the file of an effect, and the library has 68 to begin with. This copies one:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects step-on-gravel games/StarCatch
@@ -5020,13 +5020,13 @@ Then change it in `Update`:
 rain!.Share = storm.Share;
 ```
 
-- **What goes on** is `rain`, `wind`, `stream`, `waves`, `drops` and `fire`. `Start` begins it, with a `volume` and a `pan` that stay, and gives an `OngoingSound` with `Share` and `Stop(fadeSeconds)`. At most 8 of one kind go on at once, and one more is an error.
+- **What goes on** is `rain`, `wind`, `stream`, `waves`, `drops`, `fire`, `buzz` and `motor`. `Start` begins it, with a `volume` and a `pan` that stay, and gives an `OngoingSound` with `Share` and `Stop(fadeSeconds)`. At most 8 of one kind go on at once, and one more is an error.
 - **What plays once** is `thunder`, `blast`, `rocket`, `step`, `hit`, `swing`, `magic` and `reward`. `Play` starts it, with a `volume`, a `pan` and a `share`. Of one kind, 8 are heard at once. When there is one more, the oldest fades away.
 - **`Share` is how much of it there is,** from 0 to 2, and 1 is as in the file. A stronger wind howls higher, and a harder step has more crumbs. `volume` only makes it softer.
 - **`distance`** in meters makes thunder, blasts and rockets duller, as air does.
 - **Every game that runs with the same seed and input asks for the same sounds.** What is heard changes no rule, and `PlayedSounds` lists a sound by the file of its effect.
 - **They can echo,** like any other sound, and belong to `EffectsVolume`.
-- **Slow motion does not slow them.** They follow the clock of the loudspeakers.
+- **Slow motion does not slow them.** They follow the clock of the loudspeakers. Those with [a place](#sounds-that-come-from-a-place-and-rooms) can follow the game.
 
 **The section `sound`** of a file has the numbers. This is all that a step on gravel needs:
 
@@ -5045,6 +5045,78 @@ dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch/src/data/effec
 ```
 
 SFXEDTR plays all of them, with sliders and a picture of their tones. Say in your report that a person has to listen.
+
+### Sounds that come from a place, and rooms
+
+`mixer.Space` lets sounds come from a place, in 2D and in 3D. Only a game that uses it has it, and sounds without a place stay as they are. Say in each step where the listener is, and play a sound with a `SoundPlace`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+Space.MoveListener(Player);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+sounds!.Play(footstep!, new SoundPlace(Player, reach: 25f, room));
+```
+
+- **`reach`** is how far away it is still heard, in units of the game. There it is silent, and on the way it gets quieter and duller. Its side makes it louder on one ear.
+- **For a WAV file,** use `Space.Play(sound, place)`, or `Space.PlayLoop(sound, place)` for one that goes on. `SoundMaker` takes a place in `Play` and `Start`.
+- **To move it,** keep what these give and call `MoveTo` in each step. Movement changes the pitch, as with a car that passes. A jump does not. `PitchOfMovement` makes this stronger, or turns it off with 0.
+- **In 3D,** use `MoveListener(position, forward, up)` with the camera.
+- **A game that counts in pixels** sets `MetersPerUnit` once, such as `1f / 32f`.
+- **Rain, wind and music are all around.** Play them without a place. A step of the player's own figure can have the place of the listener.
+
+**A room** has an echo. Give the listener and each sound the room in which they are, or null for outside. The parts below are from a church with a door to a yard, in which a fire burns:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+church = new SoundRoom(RoomReader.Read(start.Data, "effects/sounds/church.json"));
+door = mixer.Space.AddDoor(from: church, to: null, DoorPlace);
+
+SoundRecipe fire = SoundRecipe.Read(start.Data, "effects/sounds/fireplace.json");
+Fire = sounds.Start(fire, new SoundPlace(FirePlace, reach: 25f, church));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+SoundRoom? room = Player.Y > WallY ? church : null;
+Space.MoveListener(Player);
+Space.ListenerRoom = room;
+```
+
+- **A sound in another room comes through the doors:** from the side of the nearest one, duller, and from as far as the way is long. `door.Openness` goes from 0 for closed to 1. When no door leads there, the sound is not heard.
+- **Only the room of the listener echoes.** Somebody outside a church does not hear the echo in it. Going from one room to the next takes a moment.
+- **The numbers can be your own:** `new RoomSettings { Size = 6f, Hardness = 0.7f, Strength = 0.4f }`, with the size in meters.
+
+**A filter** changes the tones of one sound with `new SoundPlace(…) { Filter = SoundFilter.BehindWall }`, or of everything except the music. `SoundFilter` also has `UnderWater`, `OldRadio` and `Telephone`, and `FilterReader` reads one from a file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+Space.Filter = Space.Filter is null ? SoundFilter.UnderWater : null;
+```
+
+**A bang gets room** when music steps back for it, together with every sound whose place has `StepsBack = true`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HouseGame.cs -->
+```csharp
+sounds!.Play(blast!, new SoundPlace(new Vector2(60f, -40f), reach: 400f));
+Space.StepBack(new MusicDip { Volume = 0.4f, SecondsDown = 0.05f, SecondsHeld = 0.3f, SecondsUp = 1f });
+```
+
+- **In slow motion,** set `Space.Speed` to the speed of the game, and all sounds with a place get lower and slower.
+- **`Space.ArrivesLate = true`** lets far sounds come later, by three seconds for each kilometer. The thunder of `EffectWeather` is late already, so do not use both for it.
+- **`SoundPlace.Everywhere`** is for a sound that is all around but needs a filter.
+- **Above, below and behind** sound like in front, only as far away as they are.
+
+Three sections of a file go with this. `room` stands alone, `filter` stands alone or beside a `sound`, and `movement` says how a `sound` moves:
+
+<!-- from editors/SFXEDTR/src/data/effects/sounds/church.json -->
+```json
+"room": { "size": 18, "length": 45, "hardness": 0.6, "strength": 0.5 }
+```
+
+SFXEDTR has a house with two rooms and a yard, where a person drags the noise and the listener. The `sounds` command plays a movement and a filter too, but no room.
 
 ### Make sounds
 

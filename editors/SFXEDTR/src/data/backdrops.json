@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 17,
+  "formatVersion": 18,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -757,6 +757,7 @@
     "size": 200,
     "tilesPerSide": 100,
     "camera": { "distance": 3.5, "height": 1.65, "targetHeight": 1.25, "targetX": 0, "targetZ": -0.2, "startDegrees": 30, "swingDegrees": 8, "swingSeconds": 40 },
+    "echo": { "size": 5.5, "hardness": 0.6, "strength": 0.4 },
     "sun": { "turnDegrees": -80, "heightDegrees": 36, "color": "#ffe2b0", "strength": 2.4, "shade": "#9fb0c8", "shadeStrength": 0.3, "shadowDistance": 10 },
     "sky": { "top": "#6f9fd0", "horizon": "#dde8ee", "below": "#8d957c", "horizonDegrees": 24 },
     "hasBrightLight": true,
@@ -893,6 +894,7 @@
     "walk": { "x": -0.4, "z": 0.4, "radius": 1.6, "carRadius": 2.1, "camera": { "distance": 5.6, "height": 2.7, "targetHeight": 0.35, "targetZ": 0.4, "swingDegrees": 12, "swingSeconds": 60 } }
   },
   "pond": {
+    "caveEcho": { "size": 9, "hardness": 0.75, "strength": 0.6 },
     "pixelsPerUnit": 32,
     "left": -24,
     "bottom": -12,
@@ -1044,6 +1046,39 @@
     "strong": "#fff0a8",
     "loudness": "#7f93bd",
     "lines": "#5a637a",
+    "words": "#ffffff"
+  },
+  "rooms": {
+    "view": { "x": 0, "y": -1.7, "height": 18 },
+    "leastWidth": 19,
+    "reach": 30,
+    "first": {
+      "name": "Bathroom", "left": -8, "bottom": -1, "width": 9, "height": 7.4,
+      "echo": { "size": 5, "hardness": 0.8, "strength": 0.4 }
+    },
+    "second": {
+      "name": "Living room", "left": 1, "bottom": -1, "width": 7, "height": 7.4,
+      "echo": { "size": 4, "hardness": 0.3, "strength": 0.3 }
+    },
+    "innerDoor": { "x": 1, "y": 3.4 },
+    "yardDoor": { "x": -4.6, "y": -1 },
+    "doorWidth": 1.5,
+    "wallWidth": 0.35,
+    "noise": { "x": -5.4, "y": 3.4 },
+    "listener": { "x": -1.2, "y": 1.2 },
+    "listenerOutside": { "x": 1.5, "y": -4 },
+    "street": { "x": 0, "y": -8.9, "height": 2.8 },
+    "usualNoiseInRoom": "effects/sounds/step-on-stone.json",
+    "usualNoiseOfFilter": "effects/sounds/great-victory.json",
+    "grass": "#3f5a3c",
+    "pavement": "#4a4d55",
+    "wall": "#d9d2c4",
+    "softFloor": "#7a4f3c",
+    "hardFloor": "#6f8494",
+    "echo": "#d6ecff",
+    "way": "#ffe08a",
+    "noiseColor": "#ff8a4a",
+    "listenerColor": "#f0c8a0",
     "words": "#ffffff"
   }
 }

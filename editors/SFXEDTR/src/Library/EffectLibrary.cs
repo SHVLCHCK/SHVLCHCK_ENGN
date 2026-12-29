@@ -217,7 +217,7 @@ internal sealed class EffectLibrary
     private IEnumerable<string> FindSoundNames()
     {
         return files.Keys.Where(name => name.EndsWith(".wav", StringComparison.Ordinal)).Order(StringComparer.Ordinal)
-            .Concat(Effects.Where(effect => effect.File.IsOnlyHeard && !SoundRules.GoesOn(effect.File.Sound!.Kind))
+            .Concat(Effects.Where(effect => effect.File is { IsOnlyHeard: true, Sound: SoundValues sound } && !SoundRules.GoesOn(sound.Kind))
                 .Select(effect => effect.Name).Order(StringComparer.Ordinal));
     }
 

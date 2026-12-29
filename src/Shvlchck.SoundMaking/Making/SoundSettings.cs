@@ -96,6 +96,8 @@ internal sealed record SoundSettings
             SoundKind.Waves => usual with { Seconds = 8f, Grains = 60f, Gusts = 0.4f, Width = 0.8f },
             SoundKind.Drops => usual with { Grains = 1.6f, Pitch = 900f, Gusts = 0.5f, Width = 0.6f },
             SoundKind.Fire => usual with { Grains = 9f, Gusts = 0.4f, Width = 0.5f },
+            SoundKind.Buzz => usual with { Pitch = 230f, Gusts = 0.4f, Rush = 0.3f, Width = 0f },
+            SoundKind.Motor => usual with { Pitch = 85f, Gusts = 0.2f, Width = 0.3f },
             SoundKind.Thunder => usual with { Distance = 1000f, Width = 0.8f },
             SoundKind.Blast => usual with { Seconds = 2.5f, Grains = 30f, Width = 0.6f },
             SoundKind.Rocket => usual with { Seconds = 1.6f, Grains = 20f, Pitch = 900f, Rise = 14f },

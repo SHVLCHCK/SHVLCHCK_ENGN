@@ -6292,6 +6292,47 @@ Step 96 lets a game make its sounds while it runs, on 2026-12-29, as version 26.
 
 **For step 97:** `PlayingSound` and `OngoingSound` are what a game holds, so a place belongs there. `distance` of `SoundMaker.Play` changes only how a sound is made, and a place has to do the rest. The wish for thunder already has a `Place` and a `Distance`.
 
+### What step 97 settled
+
+Step 97 gives sounds a place, on 2026-12-29, as version 26.12.8.26. It is the last step of round 5.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| The listener, doors, a filter for everything, stepping back, slow motion | `SoundMixer.Space`, a `SoundSpace` in `src/Shvlchck.Audio/Rooms` |
+| Where a sound comes from | `SoundPlace`, with a reach, a room and a filter |
+| Rooms, doors and filters | `SoundRoom`, `RoomSettings`, `SoundDoor` and `SoundFilter` |
+| The sections "room", "filter" and "movement" of a file | `SurroundingsValues` and `SoundMovement` in `Shvlchck.Effects`, read with `RoomReader` and `FilterReader` |
+| Buzzing and motors, two new kinds of sound | `Shvlchck.SoundMaking` |
+| The house with two rooms and a yard, and places for fire, water and thunder | `Listening` in SFXEDTR, and `backdrops.json` |
+| An example | [The guide](../man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms), with `HouseGame` |
+
+**Decisions**
+
+- **One number, the reach, says how far a sound is heard.** With x as the part of the way to it, the loudness is (1 - x) / (1 + 4x). Close by it falls fast, and at the end it is silent.
+- **A sound with a place is played from its distance.** It is read as fast as the distance changes, so the pitch of a passing car, a late arrival and slow motion are the same calculation. A jump of more than 4 meters fades instead, and changes no pitch.
+- **Only the room of the listener echoes.** One echo costs the same for one sound and for a hundred. So a cave does not echo for somebody who stands outside.
+- **A sound with a place becomes one channel.** Two sides that both come from one point would be no point. `SoundPlace.Everywhere` keeps both sides.
+- **No way through doors means silence.** A closed door still lets a quarter through, very dull.
+- **A late arrival is off at first,** because most games are small, and the thunder of a storm is late already.
+- **A movement in a file is only for a sound that is heard alone.** In a game, the game moves things. So the car and the bee show what the engine does, and a game copies only their sound.
+- **Dragging changes no pitch in SFXEDTR.** A hand with a mouse is as fast as a rocket.
+- **The old room is a backdrop for every effect with depth now,** so that its echo can be heard with a fire. The green slime has a dripping sound for its cave.
+
+**Measured**
+
+- **Time.** 64 effects, 32 loops and 10 sounds of step 96 need 3.3 of the 21.3 milliseconds that the computer has for them, all of them moving in a cave. Without places it is 2.3.
+- **Echo.** A thousandth of the loudness is left after 0.3 seconds in the small room, 1.1 in the corridor, 1.9 in the forest, 3.7 in the cave and 4.6 in the church. This is about 14 percent less than the formula of Eyring says, in all of them.
+- **The passing car** is up to 19 decibels louder on the left when it comes and as much on the right when it goes. Its strongest tone falls from 94 to 85 Hz at 65 kilometers in an hour.
+- **Other games** sound the same, sample for sample.
+
+**What it cannot do**
+
+- **Above, below and behind cannot be heard.** For that, one needs measurements of how ears and heads change a sound for each direction. We have none of our own, and use no others. The small difference in time between the ears is missing too, so everything is only louder on one side.
+- Sounds do not go through walls by themselves, and do not come back from single ones.
+- No sound of this step was heard by its maker. csb judges them.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -6486,7 +6527,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [94. Let the ground remember](#step-94-let-the-ground-remember) | Done, csb looks at it later | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
 | [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Done, csb looks at it later | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
 | [96. Make the weather heard](#step-96-make-the-weather-heard) | Done, csb listens | Rain, wind, water, fire, thunder, blasts, steps, hits, magic and rewards that are made while they play | Opus 5.6 | high | godot |
-| [97. Put sounds into rooms](#step-97-put-sounds-into-rooms) | Next | A noise that csb drags from room to room, and one way for every game to say where a sound comes from | Opus 5.6 | high | godot, MonoSound, Duack, DOOM-3-BFG |
+| [97. Put sounds into rooms](#step-97-put-sounds-into-rooms) | Done, csb listens | A noise that csb drags from room to room, and one way for every game to say where a sound comes from | Opus 5.6 | high | godot, MonoSound, Duack, DOOM-3-BFG |
 | [98 to 100. The timeline and a detailed manual](#sfxedtr-round-6-outline) | Outline | Round 6 of SFXEDTR | | | |
 | [101. Settings and portable games](#step-101-settings-and-portable-games-outline) | Outline | One settings page for new games, portable mode, and a manual in the download | | | |
 
@@ -9098,6 +9139,8 @@ Done when csb can drag a noise from room to room on Windows and listen with spea
 
 This is the last step of round 5. Before round 6 begins, its full step texts are written, with what round 5 settled.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.26. Every game can give a sound a place, a room, a door and a filter. SFXEDTR has a house with two rooms and a yard, and 12 new sounds, rooms and filters. [What step 97 settled](#what-step-97-settled) has the reasons.
 
 ### SFXEDTR, round 6: outline
 

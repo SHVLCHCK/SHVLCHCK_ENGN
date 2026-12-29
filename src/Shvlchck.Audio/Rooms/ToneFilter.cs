@@ -1,6 +1,6 @@
 // 261229_code
 // 261229_documentation
-namespace Shvlchck.SoundMaking;
+namespace Shvlchck.Audio;
 
 /// <summary>Leaves the low, the middle or the high tones of a sound. It can move to other tones while it runs without a click.</summary>
 internal struct ToneFilter
@@ -22,11 +22,20 @@ internal struct ToneFilter
     /// <param name="sharpness">How narrow it is around that tone.</param>
     public void Set(float hertz, float sharpness)
     {
-        float turn = MathF.Tan(MathF.PI * Math.Clamp(hertz, 5f, HighestHertz) / SoundGenerator.SamplesPerSecond);
+        float turn = MathF.Tan(MathF.PI * Math.Clamp(hertz, 5f, HighestHertz) / SoundMixer.SamplesPerSecond);
         damping = 1f / sharpness;
         first = 1f / (1f + (turn * (turn + damping)));
         second = turn * first;
         third = turn * second;
+    }
+
+    /// <summary>Uses the same numbers as another one, but keeps what this one remembers.</summary>
+    public void SetLike(in ToneFilter other)
+    {
+        damping = other.damping;
+        first = other.first;
+        second = other.second;
+        third = other.third;
     }
 
     public void Clear()

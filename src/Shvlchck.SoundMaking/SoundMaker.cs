@@ -12,7 +12,7 @@ namespace Shvlchck.SoundMaking;
 /// <remarks>
 /// Each sound is a little different each time, and never the same twice in a row. The same game with the same <c>seed</c> still sounds
 /// the same in each run.<br/>
-/// Everything it needs is made at the beginning. <see cref="Play"/> makes no garbage.
+/// Everything it needs is made at the beginning. Playing a sound once makes no garbage.
 /// </remarks>
 public sealed class SoundMaker
 {
@@ -56,7 +56,7 @@ public sealed class SoundMaker
     /// <param name="echo">The echo of the place where it is, or null for none.</param>
     /// <returns>The playing sound. Only a game that wants to stop it early needs it.</returns>
     /// <exception cref="ArgumentException">
-    /// Thrown when the sound goes on until it is stopped. <see cref="Start"/> plays it.
+    /// Thrown when the sound goes on until it is stopped. <see cref="Start(SoundRecipe, float, float, float, SoundEcho?)"/> plays it.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside its limits.
@@ -64,27 +64,38 @@ public sealed class SoundMaker
     public PlayingSound Play(
         SoundRecipe recipe, float volume = 1f, float pan = 0f, float share = 1f, float? distance = null, SoundEcho? echo = null)
     {
-        ArgumentNullException.ThrowIfNull(recipe);
-
-        if (recipe.GoesOn)
-        {
-            throw new ArgumentException($"{recipe.File} goes on until it is stopped. Play it with Start, and keep what that returns.", nameof(recipe));
-        }
-
+        CheckPlaysOnce(recipe);
         CheckNumbers(volume, pan, share);
-
-        if (distance is float meters && !(meters >= 0f && float.IsFinite(meters)))
-        {
-            throw new ArgumentOutOfRangeException(nameof(distance), distance, "distance must be 0 or more.");
-        }
-
-        Lane lane = lanes[(int)recipe.Kind];
-        lane.LastVariation = FindVariation(lane.LastVariation);
-        int place = lane.FindPlaceForNext(mixer);
-        SoundGenerator generator = lane.Generators[place];
-        generator.Begin(recipe.File, recipe.Settings, FindSeed(), lane.LastVariation, share, distance);
-        PlayingSound sound = mixer.PlayEffect(generator, volume, pan, echo);
+        Lane lane = BeginNext(recipe, recipe.Settings, share, distance, out int place);
+        PlayingSound sound = mixer.PlayEffect(lane.Generators[place], volume, pan, echo);
         lane.Remember(place, sound);
+        return sound;
+    }
+
+    /// <summary>Plays a sound once that comes from a place, such as a step in the next room.</summary>
+    /// <remarks>
+    /// When it has a filter in its file and the place has none, that one is used. Thunder, blasts and rockets are made for the distance to
+    /// the listener.
+    /// </remarks>
+    /// <param name="recipe">What it is like.</param>
+    /// <param name="place">Where it comes from. <see cref="PlayingSound.MoveTo(System.Numerics.Vector3)"/> changes it later.</param>
+    /// <param name="volume">How loud it is close by, from 0 for silent to 1 for as loud as in the file.</param>
+    /// <param name="share">How strong it is compared to the file, up to <see cref="OngoingSound.MostShare"/>.</param>
+    /// <returns>The playing sound. Only a game that wants to move or stop it needs it.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the sound goes on until it is stopped. <see cref="Start(SoundRecipe, SoundPlace, float, float)"/> plays it.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when one of the numbers is outside its limits.
+    /// </exception>
+    public PlayingSound Play(SoundRecipe recipe, SoundPlace place, float volume = 1f, float share = 1f)
+    {
+        CheckPlaysOnce(recipe);
+        CheckNumbers(volume, pan: 0f, share);
+        float? distance = place.IsEverywhere ? null : mixer.Space.FindMeters(place.Position);
+        Lane lane = BeginNext(recipe, FindSettings(recipe, place), share, distance, out int lanePlace);
+        PlayingSound sound = mixer.Space.Play(lane.Generators[lanePlace], AddFilter(recipe, place), volume);
+        lane.Remember(lanePlace, sound);
         return sound;
     }
 
@@ -92,13 +103,16 @@ public sealed class SoundMaker
     /// <param name="recipe">What it is like.</param>
     /// <param name="seed">The same number gives the same samples.</param>
     /// <param name="variation">How it differs from the usual, from -1 to 1.</param>
-    internal PlayingSound PlayExactly(SoundRecipe recipe, uint seed, float variation)
+    /// <param name="from">Where it comes from, or null to play it as it is.</param>
+    internal PlayingSound PlayExactly(SoundRecipe recipe, uint seed, float variation, SoundPlace? from = null)
     {
         Lane lane = lanes[(int)recipe.Kind];
         int place = lane.FindPlaceForNext(mixer);
         SoundGenerator generator = lane.Generators[place];
         generator.Begin(recipe.File, recipe.Settings, seed, variation);
-        PlayingSound sound = mixer.PlayEffect(generator, volume: 1f, pan: 0f, echo: null);
+        PlayingSound sound = from is SoundPlace origin
+            ? mixer.Space.Play(generator, origin)
+            : mixer.PlayEffect(generator, volume: 1f, pan: 0f, echo: null);
         lane.Remember(place, sound);
         return sound;
     }
@@ -112,7 +126,7 @@ public sealed class SoundMaker
     /// <param name="echo">The echo of the place where it is, or null for none.</param>
     /// <returns>The sound.</returns>
     /// <exception cref="ArgumentException">
-    /// Thrown when the sound plays only once. <see cref="Play"/> plays it.
+    /// Thrown when the sound plays only once. <see cref="Play(SoundRecipe, float, float, float, float?, SoundEcho?)"/> plays it.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside its limits.
@@ -122,16 +136,101 @@ public sealed class SoundMaker
     /// </exception>
     public OngoingSound Start(SoundRecipe recipe, float volume = 1f, float pan = 0f, float share = 1f, SoundEcho? echo = null)
     {
+        CheckGoesOn(recipe);
+        CheckNumbers(volume, pan, share);
+        Lane lane = BeginOngoing(recipe, recipe.Settings, share, out int place);
+        SoundGenerator generator = lane.Generators[place];
+        PlayingSound sound = mixer.PlayEffect(generator, volume, pan, echo);
+        lane.Remember(place, sound);
+        return new OngoingSound(generator, sound, share);
+    }
+
+    /// <summary>Begins a sound that goes on and comes from a place, such as a fire or a bee.</summary>
+    /// <remarks>
+    /// Start it once, not in every step, and keep what this returns, because only that can move or stop it. Rain that is all around has no
+    /// place. Start it without one, or with <see cref="SoundPlace.Everywhere"/>.
+    /// </remarks>
+    /// <param name="recipe">What it is like.</param>
+    /// <param name="place">Where it comes from. <see cref="OngoingSound.MoveTo(System.Numerics.Vector3)"/> changes it later.</param>
+    /// <param name="volume">How loud it is close by, from 0 for silent to 1 for as loud as in the file.</param>
+    /// <param name="share">How much of it there is at first. <see cref="OngoingSound.Share"/> changes it later.</param>
+    /// <returns>The sound.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the sound plays only once. <see cref="Play(SoundRecipe, SoundPlace, float, float)"/> plays it.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when one of the numbers is outside its limits.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when <see cref="MostOngoingOfOneKind"/> sounds of this kind go on already.
+    /// </exception>
+    public OngoingSound Start(SoundRecipe recipe, SoundPlace place, float volume = 1f, float share = 1f)
+    {
+        CheckGoesOn(recipe);
+        CheckNumbers(volume, pan: 0f, share);
+        Lane lane = BeginOngoing(recipe, FindSettings(recipe, place), share, out int lanePlace);
+        SoundGenerator generator = lane.Generators[lanePlace];
+        PlayingSound sound = mixer.Space.Play(generator, AddFilter(recipe, place), volume);
+        lane.Remember(lanePlace, sound);
+        return new OngoingSound(generator, sound, share);
+    }
+
+    /// <summary>What comes from one place has no width of its own.</summary>
+    private static SoundSettings FindSettings(SoundRecipe recipe, in SoundPlace place)
+    {
+        return place.IsEverywhere ? recipe.Settings : recipe.SettingsAtPlace;
+    }
+
+    private static SoundPlace AddFilter(SoundRecipe recipe, in SoundPlace place)
+    {
+        return place.Filter is null && recipe.Filter is SoundFilter filter ? place with { Filter = filter } : place;
+    }
+
+    private static void CheckPlaysOnce(SoundRecipe recipe)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+
+        if (recipe.GoesOn)
+        {
+            throw new ArgumentException($"{recipe.File} goes on until it is stopped. Play it with Start, and keep what that returns.", nameof(recipe));
+        }
+    }
+
+    private static void CheckGoesOn(SoundRecipe recipe)
+    {
         ArgumentNullException.ThrowIfNull(recipe);
 
         if (!recipe.GoesOn)
         {
             throw new ArgumentException($"{recipe.File} plays only once. Play it with Play instead of Start.", nameof(recipe));
         }
+    }
 
-        CheckNumbers(volume, pan, share);
+    /// <summary>Gets a sound ready that plays once.</summary>
+    /// <param name="recipe">What it is like.</param>
+    /// <param name="settings">Its settings, with or without a width.</param>
+    /// <param name="share">How strong it is.</param>
+    /// <param name="distance">How far away it is made for, or null for what the file says.</param>
+    /// <param name="place">Which generator of the lane makes it.</param>
+    private Lane BeginNext(SoundRecipe recipe, SoundSettings settings, float share, float? distance, out int place)
+    {
+        if (distance is float meters && !(meters >= 0f && float.IsFinite(meters)))
+        {
+            throw new ArgumentOutOfRangeException(nameof(distance), distance, "distance must be 0 or more.");
+        }
+
         Lane lane = lanes[(int)recipe.Kind];
-        int place = lane.FindFreePlace();
+        lane.LastVariation = FindVariation(lane.LastVariation);
+        place = lane.FindPlaceForNext(mixer);
+        lane.Generators[place].Begin(recipe.File, settings, FindSeed(), lane.LastVariation, share, distance);
+        return lane;
+    }
+
+    /// <summary>Gets a sound ready that goes on.</summary>
+    private Lane BeginOngoing(SoundRecipe recipe, SoundSettings settings, float share, out int place)
+    {
+        Lane lane = lanes[(int)recipe.Kind];
+        place = lane.FindFreePlace();
 
         if (place < 0)
         {
@@ -140,11 +239,8 @@ public sealed class SoundMaker
                     + "every step, keep what Start returns, and call its Stop method at the end.");
         }
 
-        SoundGenerator generator = lane.Generators[place];
-        generator.Begin(recipe.File, recipe.Settings, FindSeed(), variation: 0f, share);
-        PlayingSound sound = mixer.PlayEffect(generator, volume, pan, echo);
-        lane.Remember(place, sound);
-        return new OngoingSound(generator, sound, share);
+        lane.Generators[place].Begin(recipe.File, settings, FindSeed(), variation: 0f, share);
+        return lane;
     }
 
     private static void CheckNumbers(float volume, float pan, float share)

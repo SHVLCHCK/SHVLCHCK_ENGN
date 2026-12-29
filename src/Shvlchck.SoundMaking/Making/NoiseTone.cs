@@ -1,5 +1,7 @@
 // 261229_code
 // 261229_documentation
+using Shvlchck.Audio;
+
 namespace Shvlchck.SoundMaking;
 
 /// <summary>Rushing that is so narrow around one tone that one hears the tone, as when wind howls or a blade whistles.</summary>

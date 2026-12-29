@@ -61,6 +61,7 @@ internal sealed class EffectChecker
         checker.CheckOnlyFlat("jelly", "Jelly", "It bends a picture, and a world with depth has none.");
         checker.CheckMarks();
         checker.CheckSound();
+        checker.CheckSurroundings();
         checker.CheckColors();
         checker.CheckOwnCurves();
         checker.CheckCurveNames();
@@ -88,7 +89,7 @@ internal sealed class EffectChecker
             string found = families.Length == 0
                 ? "The file does not say what the effect does"
                 : $"The file has {string.Join(" and ", families.Select(name => $"'{name}'"))}";
-            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}. Only 'wind' and 'weather' can be together, and with 'parts'. A file that is only heard has a 'sound' instead.");
+            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}. Only 'wind' and 'weather' can be together, and with 'parts'. A file that is only heard has a 'sound', a 'room' or a 'filter' instead.");
         }
 
         if (file.Parts is { Count: 0 or > MostParts })
@@ -108,7 +109,7 @@ internal sealed class EffectChecker
 
         if (file.IsOnlyHeard)
         {
-            CheckMultipliersOfSound(file.Sound!);
+            CheckMultipliersOfSound(file.Sound);
         }
         else if (file.Parts is null && file.Water is null && file.Material is null && file.Slime is null && file.Jelly is null)
         {
@@ -457,12 +458,74 @@ internal sealed class EffectChecker
         }
     }
 
-    /// <summary>A sound alone uses the multipliers of the whole effect, except one for a time that it does not have.</summary>
-    private void CheckMultipliersOfSound(SoundValues sound)
+    /// <summary>
+    /// A sound alone uses the multipliers of the whole effect, except one for a time that it does not have. A room and a filter use none.
+    /// </summary>
+    private void CheckMultipliersOfSound(SoundValues? sound)
     {
-        if (!SoundRules.Get(sound.Kind).Uses("seconds"))
+        if (sound is null)
+        {
+            CheckUnusedMultiplier("size", file.Size);
+            CheckUnusedMultiplier("strength", file.Strength);
+        }
+
+        if (sound is null || !SoundRules.Get(sound.Kind).Uses("seconds"))
         {
             CheckUnusedMultiplier("speed", file.Speed);
+        }
+    }
+
+    /// <summary>Finds a room, a filter or a movement in a file that cannot use it, and values that do not fit together.</summary>
+    private void CheckSurroundings()
+    {
+        if (!file.IsOnlyHeard)
+        {
+            foreach (string group in EffectText.SurroundingsGroups.Where(group => json[group] is not null))
+            {
+                AddProblem(group, $"'{group}' is only for a file that is only heard. Put it into a file of its own.");
+            }
+
+            return;
+        }
+
+        if (file.Room is not null && (file.Sound is not null || file.Filter is not null))
+        {
+            AddProblem("room", "'room' has to be alone in its file, because all sounds near the listener echo in it. Put the 'sound' or the 'filter' into another file.");
+        }
+
+        if (file.Filter is { Low: float low, High: float high } && low >= high)
+        {
+            AddProblem("filter.low", "'filter.low' is not lower than 'filter.high', so nothing is left between them. Lower it, or raise 'high'.");
+        }
+
+        if (file.Movement is MovementValues movement)
+        {
+            CheckMovement(movement);
+        }
+    }
+
+    private void CheckMovement(MovementValues movement)
+    {
+        bool isStill = movement.Kind == MovementKind.Still;
+
+        if (file.Sound is null)
+        {
+            AddProblem("movement", "'movement' needs a 'sound' that moves. Add it, or remove 'movement'.");
+        }
+
+        if (movement.Speed is null && !isStill)
+        {
+            AddProblem("movement", $"'movement' has no 'speed', which \"{WriteName(movement.Kind)}\" needs. Add it, or write \"still\".");
+        }
+
+        if (movement.Speed is not null && isStill)
+        {
+            AddProblem("movement.speed", "'movement.speed' changes nothing for \"still\". Remove it, or change 'kind'.");
+        }
+
+        if (movement.Reach <= movement.Distance)
+        {
+            AddProblem("movement.reach", "'movement.reach' is not more than 'distance', so the sound would never be heard. Raise it.");
         }
     }
 

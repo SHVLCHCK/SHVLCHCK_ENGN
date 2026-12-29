@@ -24,16 +24,19 @@ internal sealed class LiveEffectVoice : IMixedVoice
 
     public SoundEcho? Echo { get; private set; }
 
+    public SoundWay? Way { get; private set; }
+
     /// <summary>Gets how much of the effect was played.</summary>
     public double SecondsPlayed => (double)pairsPlayed / SoundMixer.SamplesPerSecond;
 
     /// <summary>Starts an effect, whatever this place did before.</summary>
-    public void Start(LiveEffect newEffect, float newVolume, float newPan, SoundEcho? echo, float groupVolume)
+    public void Start(LiveEffect newEffect, float newVolume, float newPan, SoundEcho? echo, float groupVolume, SoundWay? way = null)
     {
         effect = newEffect;
         volume = newVolume;
         pan = newPan;
         Echo = echo;
+        Way = way;
         IsStopping = false;
         fade = MusicFade.AllIn;
         pairsPlayed = 0;

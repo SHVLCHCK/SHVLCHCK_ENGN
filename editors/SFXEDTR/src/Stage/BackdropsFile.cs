@@ -86,6 +86,9 @@ internal enum BackdropKind
 
     /// <summary>A moving picture of the tones of an effect that is only heard.</summary>
     Tones,
+
+    /// <summary>A house with two rooms and a yard, seen from above, to hear where a sound comes from.</summary>
+    Rooms,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -94,7 +97,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 17, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 18, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -212,6 +215,9 @@ internal sealed record BackdropsFile
 
     [DataValue("The picture of the tones of an effect that is only heard.")]
     public required TonesEntry Tones { get; init; }
+
+    [DataValue("The house with two rooms and a yard, in which somebody hears where a sound comes from.")]
+    public required RoomsEntry Rooms { get; init; }
 }
 
 /// <summary>A small shop: its wall, and where things are in it. All places are to the right of the middle and above the ground.</summary>
@@ -608,6 +614,9 @@ internal sealed record SpaceEntry
 
     [DataValue("Where a figure walks, or a small car drives, while an effect brings marks. Without it, nobody does.")]
     public WalkEntry? Walk { get; init; }
+
+    [DataValue("How sounds echo there. Without it, they do not.")]
+    public RoomValues? Echo { get; init; }
 }
 
 /// <summary>A circle around which somebody goes, to show marks in the ground.</summary>

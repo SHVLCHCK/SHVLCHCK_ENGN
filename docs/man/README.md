@@ -341,7 +341,9 @@ Sounds are uncompressed WAV files. Load them in `Load` and play them in `Update`
 
 Bring your own sounds, or describe simple ones in JSON and let the `sounds` command make the files. [Sound](AI-Guide.md#sound) has the calls, and [Make sounds](AI-Guide.md#make-sounds) the command.
 
-Rain, wind, water, waves, fire, thunder, blasts, steps, hits, magic and rewards can be made while the game runs, from a few numbers in a file. They never repeat, and rain gets stronger and weaker without a click. [Sounds that are made while they play](AI-Guide.md#sounds-that-are-made-while-they-play) shows how, and [SFXEDTR](../../editors/SFXEDTR/docs/manual.md#sounds) has 65 to begin with.
+Rain, wind, water, waves, fire, thunder, blasts, steps, hits, magic and rewards can be made while the game runs, from a few numbers in a file. They never repeat, and rain gets stronger and weaker without a click. [Sounds that are made while they play](AI-Guide.md#sounds-that-are-made-while-they-play) shows how, and [SFXEDTR](../../editors/SFXEDTR/docs/manual.md#sounds) has 68 to begin with.
+
+A sound can come from a place, in 2D and 3D: quieter and duller far away, louder on one ear, and with a changing pitch when it moves. Rooms have an echo, sounds from another room come through its door, and filters make a sound like behind a wall, under water, on an old radio or on the telephone. [Sounds that come from a place, and rooms](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) shows how.
 
 A song that was made with the [Soundtrack Editor](https://github.com/SHVLCHCK/SHVLCHCK_SNDTRKEDTR) can play straight from its project file, without a WAV file, also when the player drags it onto the window. It sounds as in the editor, and the game can follow its bars, beats and layers. It can also change the song while it plays, such as for a fight or low health, and play short tunes over it. [Play a song of the Soundtrack Editor](AI-Guide.md#play-a-song-of-the-soundtrack-editor) shows how, and the [jukebox](../../games/prototypes/Jukebox/docs/manual.md) is an example.
 

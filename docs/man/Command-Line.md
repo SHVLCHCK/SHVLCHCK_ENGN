@@ -178,7 +178,7 @@ Makes WAV files from the sound descriptions in a game's `src/sounds` folder, and
 dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun
 ```
 
-With the file of an effect, it writes the sound that a game would make [while it plays](AI-Guide.md#sounds-that-are-made-while-they-play), such as rain or a step, so that you can listen to it. The last number is how many seconds of it you want. Without it, a sound that goes on has 20:
+With the file of an effect, it writes the sound that a game would make [while it plays](AI-Guide.md#sounds-that-are-made-while-they-play), such as rain or a step, so that you can listen to it. The last number is how many seconds of it you want. Without it, a sound that goes on has 20. A [filter and a movement](AI-Guide.md#sounds-that-come-from-a-place-and-rooms) in the file are heard too, so a car comes from the left and passes. A file with only a room or a filter makes no sound, and the command says so:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/heavy-rain.json artifacts/rain.wav 30

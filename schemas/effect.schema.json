@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "effect",
-  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use, or a sound that is made while it plays. SFXEDTR changes it.",
+  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use, or a sound that is made while it plays, a room or a filter for sounds. SFXEDTR changes it.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -6536,7 +6536,7 @@
       "type": "object",
       "properties": {
         "kind": {
-          "description": "What is heard. These go on until the game stops them: 'rain', 'wind', 'stream', 'waves', 'drops' that fall into water, and 'fire'. These play once: 'thunder', 'blast', 'rocket', 'step', 'hit', 'swing', 'magic' and 'reward'.",
+          "description": "What is heard. These go on until the game stops them: 'rain', 'wind', 'stream', 'waves', 'drops' that fall into water, 'fire', the 'buzz' of an insect, and a 'motor'. These play once: 'thunder', 'blast', 'rocket', 'step', 'hit', 'swing', 'magic' and 'reward'.",
           "enum": [
             "rain",
             "wind",
@@ -6544,6 +6544,8 @@
             "waves",
             "drops",
             "fire",
+            "buzz",
+            "motor",
             "thunder",
             "blast",
             "rocket",
@@ -6608,7 +6610,7 @@
           "maximum": 2000
         },
         "rush": {
-          "description": "How much even rushing there is behind the single sounds, such as many drops far away, the hiss of a fire or the air in a spell. 0 is none. Without it, this is 0.5.",
+          "description": "How much even rushing there is behind the single sounds, such as many drops far away, the hiss of a fire, the tires of a car or the air in a spell. 0 is none. Without it, this is 0.5.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -6626,13 +6628,13 @@
           "maximum": 20000
         },
         "tone": {
-          "description": "How clearly one hears a single tone in it: the howl of wind, the whistle of a rocket or a blade, or how long a thing rings. 0 is none, and 1 the most. Without it, each kind has its usual amount.",
+          "description": "How clearly one hears a single tone in it: the howl of wind, the whistle of a rocket or a blade, how sharp a buzz is, how clearly a motor beats, or how long a thing rings. 0 is none, and 1 the most. Without it, each kind has its usual amount.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
         },
         "pitch": {
-          "description": "How high that tone is, in hertz. 440 is the A in the middle of a piano, and twice as much is an octave higher. For 'rocket', 'magic' and 'reward', it is where the sound begins. Without it, each kind has its usual height.",
+          "description": "How high that tone is, in hertz. 440 is the A in the middle of a piano, and twice as much is an octave higher. For 'rocket', 'magic' and 'reward', it is where the sound begins. For 'buzz', it is how often the wings beat, and for 'motor' how often it fires. Without it, each kind has its usual height.",
           "type": "number",
           "minimum": 20,
           "maximum": 8000
@@ -6673,6 +6675,130 @@
       },
       "required": [
         "kind"
+      ],
+      "additionalProperties": false
+    },
+    "room": {
+      "description": "A room in which sounds echo, such as a cave. It is alone in its file, and a game uses it for the room of the listener.",
+      "type": "object",
+      "properties": {
+        "size": {
+          "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "hardness": {
+          "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "strength": {
+          "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "length": {
+          "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "size",
+        "hardness",
+        "strength"
+      ],
+      "additionalProperties": false
+    },
+    "filter": {
+      "description": "What is between a sound and the listener, such as a wall or an old radio. It is alone in its file, so that a game can use it for any sound, or beside a 'sound', which then always has it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What is between the sound and the listener: a 'wall', 'water', an old 'radio' or a 'telephone'. The other values change it.",
+          "enum": [
+            "wall",
+            "water",
+            "radio",
+            "telephone"
+          ]
+        },
+        "strength": {
+          "description": "How much of it there is, from 0 for nothing to 1 for all of it, which also counts without this value. A thin wall has less.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "low": {
+          "description": "The deepest tone that stays, in hertz. Without it, each kind has its usual one, and a wall lets all deep tones through.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 20000
+        },
+        "high": {
+          "description": "The highest tone that stays, in hertz. Without it, a wall has 420, water 320, a radio 3800 and a telephone 2600.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 20000
+        },
+        "grit": {
+          "description": "How much it scratches, as a loudspeaker that is too loud, from 0 for clean to 1. Without it, only a radio and a telephone do.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "volume": {
+          "description": "How loud what is left is, from 0 for silent to 1. Without it, each kind has its usual one.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "movement": {
+      "description": "How the thing moves that makes the 'sound', such as a car that goes by. Without it, only the game says where it is.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "How it moves: 'still' stays ahead of the listener, 'pass' goes by from left to right again and again, 'circle' goes around the listener, and 'wander' flies here and there.",
+          "enum": [
+            "still",
+            "pass",
+            "circle",
+            "wander"
+          ]
+        },
+        "distance": {
+          "description": "How far away it is, in meters: how far ahead for 'still', how close it comes for 'pass', and how large the circle or the place is where it wanders.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20000
+        },
+        "speed": {
+          "description": "How fast it is, in meters each second. A car in a town has 14. Every kind except 'still' needs it.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 200
+        },
+        "reach": {
+          "description": "How far away it is still heard, in meters. It has to be more than 'distance'.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 50000
+        }
+      },
+      "required": [
+        "kind",
+        "distance",
+        "reach"
       ],
       "additionalProperties": false
     }

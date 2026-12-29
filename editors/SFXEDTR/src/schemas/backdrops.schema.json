@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 17
+      "const": 18
     },
     "viewHeight": {
       "description": "How much of a flat world is seen from top to bottom, in units.",
@@ -1490,6 +1490,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -2746,6 +2782,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -4006,6 +4078,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -5262,6 +5370,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -6602,6 +6746,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -7858,6 +8038,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -9118,6 +9334,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -10374,6 +10626,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -11634,6 +11922,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -12890,6 +13214,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -14150,6 +14510,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -15406,6 +15802,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -16666,6 +17098,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -17922,6 +18390,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -19182,6 +19686,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -20438,6 +20978,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -21698,6 +22274,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -22954,6 +23566,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -24214,6 +24862,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -25470,6 +26154,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -26730,6 +27450,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -27986,6 +28742,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -29246,6 +30038,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -30502,6 +31330,42 @@
             "radius",
             "carRadius",
             "camera"
+          ],
+          "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
           ],
           "additionalProperties": false
         }
@@ -31762,6 +32626,42 @@
             "camera"
           ],
           "additionalProperties": false
+        },
+        "echo": {
+          "description": "How sounds echo there. Without it, they do not.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -31879,6 +32779,42 @@
             ],
             "additionalProperties": false
           }
+        },
+        "caveEcho": {
+          "description": "How sounds echo in the cave.",
+          "type": "object",
+          "properties": {
+            "size": {
+              "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "hardness": {
+              "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strength": {
+              "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "length": {
+              "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "size",
+            "hardness",
+            "strength"
+          ],
+          "additionalProperties": false
         },
         "views": {
           "description": "Where the camera looks for each family of effects.",
@@ -32134,6 +33070,7 @@
         "caveColor",
         "pondColor",
         "things",
+        "caveEcho",
         "views",
         "figure",
         "jumpFrom",
@@ -33142,6 +34079,453 @@
         "words"
       ],
       "additionalProperties": false
+    },
+    "rooms": {
+      "description": "The house with two rooms and a yard, in which somebody hears where a sound comes from.",
+      "type": "object",
+      "properties": {
+        "view": {
+          "description": "The middle of the picture. Its height is how much is seen from top to bottom.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "leastWidth": {
+          "description": "How much is seen from left to right at least.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "reach": {
+          "description": "How far a sound is heard that does not say it itself.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "first": {
+          "description": "The first room. An effect with a room of its own is heard here.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Its name.",
+              "type": "string"
+            },
+            "left": {
+              "description": "Its left side.",
+              "type": "number"
+            },
+            "bottom": {
+              "description": "Its lower side.",
+              "type": "number"
+            },
+            "width": {
+              "description": "How wide it is.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How long it is from its lower to its upper side.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "echo": {
+              "description": "What it sounds like.",
+              "type": "object",
+              "properties": {
+                "size": {
+                  "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "hardness": {
+                  "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "strength": {
+                  "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "length": {
+                  "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 200
+                }
+              },
+              "required": [
+                "size",
+                "hardness",
+                "strength"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name",
+            "left",
+            "bottom",
+            "width",
+            "height",
+            "echo"
+          ],
+          "additionalProperties": false
+        },
+        "second": {
+          "description": "The second room.",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "Its name.",
+              "type": "string"
+            },
+            "left": {
+              "description": "Its left side.",
+              "type": "number"
+            },
+            "bottom": {
+              "description": "Its lower side.",
+              "type": "number"
+            },
+            "width": {
+              "description": "How wide it is.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How long it is from its lower to its upper side.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "echo": {
+              "description": "What it sounds like.",
+              "type": "object",
+              "properties": {
+                "size": {
+                  "description": "How wide and high the room is, in meters. A small room has 3, a church 20.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "hardness": {
+                  "description": "How hard its walls are, from 0 for curtains and leaves to 1 for polished stone. Hard walls echo longer and brighter.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "strength": {
+                  "description": "How loud its echo is, from 0 for none to 1 for about as loud as the sound itself.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "length": {
+                  "description": "How long the room is, in meters. A corridor is much longer than wide. Without it, the room is as long as it is wide.",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 200
+                }
+              },
+              "required": [
+                "size",
+                "hardness",
+                "strength"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name",
+            "left",
+            "bottom",
+            "width",
+            "height",
+            "echo"
+          ],
+          "additionalProperties": false
+        },
+        "innerDoor": {
+          "description": "The middle of the door between the rooms.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "yardDoor": {
+          "description": "The middle of the door from the first room to the yard.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "doorWidth": {
+          "description": "How wide the doors are.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "wallWidth": {
+          "description": "How thick the walls are.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        },
+        "noise": {
+          "description": "Where the thing is at first that makes the noise.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "listener": {
+          "description": "Where the listener is at first.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "listenerOutside": {
+          "description": "Where the listener is at first when the thing moves by itself. It moves around this place.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "street": {
+          "description": "The middle of the street, and as its height, how wide the street is.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "usualNoiseInRoom": {
+          "description": "The sound of the library that is heard at first in an effect with a room.",
+          "type": "string"
+        },
+        "usualNoiseOfFilter": {
+          "description": "The sound of the library that is heard at first through a filter.",
+          "type": "string"
+        },
+        "grass": {
+          "description": "The color of the grass.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "pavement": {
+          "description": "The color of the street.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "wall": {
+          "description": "The color of the walls.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "softFloor": {
+          "description": "The floor of a room with the softest walls.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "hardFloor": {
+          "description": "The floor of a room with the hardest walls.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "echo": {
+          "description": "The rings that show how long a room echoes.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "way": {
+          "description": "The way of the sound to the listener.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "noiseColor": {
+          "description": "The thing that makes the noise.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "listenerColor": {
+          "description": "The head of the listener.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "words": {
+          "description": "The names of the rooms.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "view",
+        "leastWidth",
+        "reach",
+        "first",
+        "second",
+        "innerDoor",
+        "yardDoor",
+        "doorWidth",
+        "wallWidth",
+        "noise",
+        "listener",
+        "listenerOutside",
+        "street",
+        "usualNoiseInRoom",
+        "usualNoiseOfFilter",
+        "grass",
+        "pavement",
+        "wall",
+        "softFloor",
+        "hardFloor",
+        "echo",
+        "way",
+        "noiseColor",
+        "listenerColor",
+        "words"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -33184,7 +34568,8 @@
     "props",
     "training",
     "bricks",
-    "tones"
+    "tones",
+    "rooms"
   ],
   "additionalProperties": false
 }

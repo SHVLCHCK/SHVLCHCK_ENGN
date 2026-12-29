@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../schemas/input.schema.json",
+  "formatVersion": 1,
+  "actions": {
+    "walk": ["keyW"],
+    "close": ["keyC"],
+    "dive": ["keyF"],
+    "blast": ["keyB"]
+  }
+}

@@ -16,7 +16,7 @@ public sealed record SoundValues
     private const float HighestTone = 20_000f;
 
     /// <summary>Gets what is heard.</summary>
-    [DataValue("What is heard. These go on until the game stops them: 'rain', 'wind', 'stream', 'waves', 'drops' that fall into water, and 'fire'. These play once: 'thunder', 'blast', 'rocket', 'step', 'hit', 'swing', 'magic' and 'reward'.")]
+    [DataValue("What is heard. These go on until the game stops them: 'rain', 'wind', 'stream', 'waves', 'drops' that fall into water, 'fire', the 'buzz' of an insect, and a 'motor'. These play once: 'thunder', 'blast', 'rocket', 'step', 'hit', 'swing', 'magic' and 'reward'.")]
     public required SoundKind Kind { get; init; }
 
     /// <summary>Gets what the sound is made on, or null for the usual one.</summary>
@@ -48,7 +48,7 @@ public sealed record SoundValues
     public float? Grains { get; init; }
 
     /// <summary>Gets how much even rushing there is, or null for 0.5.</summary>
-    [DataValue("How much even rushing there is behind the single sounds, such as many drops far away, the hiss of a fire or the air in a spell. 0 is none. Without it, this is 0.5.", Minimum = 0, Maximum = 1)]
+    [DataValue("How much even rushing there is behind the single sounds, such as many drops far away, the hiss of a fire, the tires of a car or the air in a spell. 0 is none. Without it, this is 0.5.", Minimum = 0, Maximum = 1)]
     public float? Rush { get; init; }
 
     /// <summary>Gets the lowest tones that are left, or null for all.</summary>
@@ -60,11 +60,11 @@ public sealed record SoundValues
     public float? High { get; init; }
 
     /// <summary>Gets how clearly one hears a single tone, or null for the usual of its kind.</summary>
-    [DataValue("How clearly one hears a single tone in it: the howl of wind, the whistle of a rocket or a blade, or how long a thing rings. 0 is none, and 1 the most. Without it, each kind has its usual amount.", Minimum = 0, Maximum = 1)]
+    [DataValue("How clearly one hears a single tone in it: the howl of wind, the whistle of a rocket or a blade, how sharp a buzz is, how clearly a motor beats, or how long a thing rings. 0 is none, and 1 the most. Without it, each kind has its usual amount.", Minimum = 0, Maximum = 1)]
     public float? Tone { get; init; }
 
     /// <summary>Gets how high that tone is, or null for the usual of its kind.</summary>
-    [DataValue("How high that tone is, in hertz. 440 is the A in the middle of a piano, and twice as much is an octave higher. For 'rocket', 'magic' and 'reward', it is where the sound begins. Without it, each kind has its usual height.", Minimum = LowestTone, Maximum = 8000)]
+    [DataValue("How high that tone is, in hertz. 440 is the A in the middle of a piano, and twice as much is an octave higher. For 'rocket', 'magic' and 'reward', it is where the sound begins. For 'buzz', it is how often the wings beat, and for 'motor' how often it fires. Without it, each kind has its usual height.", Minimum = LowestTone, Maximum = 8000)]
     public float? Pitch { get; init; }
 
     /// <summary>Gets by how much the tone rises until the end, or null for the usual of its kind.</summary>
@@ -88,7 +88,7 @@ public sealed record SoundValues
     public float? Variety { get; init; }
 }
 
-/// <summary>What is heard. The kinds up to <see cref="Fire"/> go on until the game stops them.</summary>
+/// <summary>What is heard. The kinds up to <see cref="Motor"/> go on until the game stops them.</summary>
 [JsonConverter(typeof(DataEnumConverter<SoundKind>))]
 public enum SoundKind
 {
@@ -109,6 +109,12 @@ public enum SoundKind
 
     /// <summary>A fire with its crackles.</summary>
     Fire,
+
+    /// <summary>An insect that flies, such as a bee.</summary>
+    Buzz,
+
+    /// <summary>A motor with its tires, such as a car.</summary>
+    Motor,
 
     /// <summary>Thunder, near or far.</summary>
     Thunder,

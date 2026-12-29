@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -52,7 +52,7 @@ internal sealed class PlaceGrip
         point = stage.HasSecondPoint ? point : StagePoint.Place;
         ScreenSize view = new((int)area.Width, (int)area.Height);
         Vector2 corner = new(area.Left, area.Top);
-        OwnControl control = screen.AddOwnControl(stage.HasLamp ? "lamp" : "place", 0f, 0f);
+        OwnControl control = screen.AddOwnControl(stage.Rooms is not null ? "rooms" : stage.HasLamp ? "lamp" : "place", 0f, 0f);
         bool wasDoubleClicked = control.WasDoubleClicked && held is Held.Point or Held.Raiser;
 
         if (control.HasFocus)
@@ -220,6 +220,14 @@ internal sealed class PlaceGrip
     {
         if (mousePlace is not Vector2 mouse || FindHandle(mouse, screen.Scale, stage, view) is not (StagePoint found, not Held.Beside))
         {
+            return;
+        }
+
+        if (stage.Rooms is RoomsScene rooms)
+        {
+            screen.Hint(found == StagePoint.Second || rooms.MovesByItself
+                ? "Drag the listener, also into another room or into the yard. A double-click puts it back."
+                : "Drag what makes the noise, also into another room or into the yard. A double-click puts it back.");
             return;
         }
 

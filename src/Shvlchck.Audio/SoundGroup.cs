@@ -13,4 +13,7 @@ internal enum SoundGroup
 
     /// <summary>An effect that is made while it plays.</summary>
     LiveEffects,
+
+    /// <summary>An effect from a WAV file that goes on until it is stopped, and has a place.</summary>
+    Loops,
 }

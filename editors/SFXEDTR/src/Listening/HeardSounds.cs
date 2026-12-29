@@ -16,6 +16,7 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
     private const int LeastStepsBetweenChanges = 12;
 
     private readonly SoundMaker maker = new(mixer);
+    private readonly HearingPlace hearing = new(mixer.Space);
     private readonly Dictionary<string, Sound> files = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SoundRecipe> recipes = new(StringComparer.Ordinal);
     private EffectFile? heard;
@@ -23,6 +24,12 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
     private OngoingSound? ongoing;
     private PlayingSound once;
     private int stepsSinceChange = LeastStepsBetweenChanges;
+
+    /// <summary>Whether what goes on comes from a place or through a filter. It cannot change while it plays.</summary>
+    private bool ongoingHasPlace;
+
+    /// <summary>The same for the last sound that plays once.</summary>
+    private bool onceHasPlace;
 
     /// <summary>What goes on now, or null.</summary>
     public OngoingSound? Ongoing => ongoing;
@@ -37,13 +44,14 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
             return;
         }
 
+        hearing.Listen(stage);
         PlayWishes(stage.Wishes);
         PlayWishes(stage.WaterWishes);
         PlayWishes(stage.WeatherWishes);
 
         if (stage.NewSound is string soundOfChange)
         {
-            PlayFile(soundOfChange, volume: 1f, pitch: 1f, distance: null);
+            PlayFile(soundOfChange, volume: 1f, pitch: 1f, distance: null, place: null);
         }
 
         PlayOwn(stage);
@@ -57,6 +65,7 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
         once.Stop(FadeSeconds);
         heard = null;
         recipe = null;
+        onceHasPlace = false;
     }
 
     /// <summary>Forgets all files, because somebody could have changed them.</summary>
@@ -77,7 +86,8 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
             return;
         }
 
-        bool isOther = heard is null || !IsSameSound(heard, file);
+        SoundPlace? place = hearing.FindPlaceOfEffect(stage, file);
+        bool isOther = heard is null || !IsSameSound(heard, file) || (ongoing is not null && ongoingHasPlace != place.HasValue);
 
         if (isOther && stepsSinceChange >= LeastStepsBetweenChanges)
         {
@@ -85,23 +95,38 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
             recipe = new SoundRecipe(file.Name, file);
             stepsSinceChange = 0;
             ongoing?.Stop(FadeSeconds);
-            ongoing = recipe.GoesOn ? maker.Start(recipe, share: stage.SoundShare) : null;
+            ongoing = recipe.GoesOn ? Start(recipe, place, stage.SoundShare) : null;
+            ongoingHasPlace = place.HasValue;
         }
 
         if (ongoing is not null)
         {
             ongoing.Share = stage.SoundShare;
+
+            if (ongoingHasPlace && place is SoundPlace now)
+            {
+                ongoing.ChangePlace(now);
+            }
         }
         else if (stage.BeginsSound)
         {
             // A slider can have moved since the last change was taken over.
             heard = file;
             recipe = new SoundRecipe(file.Name, file);
-            PlayOnce(stage, recipe);
+            PlayOnce(stage, recipe, place);
+        }
+        else if (onceHasPlace && place is SoundPlace now)
+        {
+            once.ChangePlace(now);
         }
     }
 
-    private void PlayOnce(EffectStage stage, SoundRecipe played)
+    private OngoingSound Start(SoundRecipe started, SoundPlace? place, float share)
+    {
+        return place is SoundPlace from ? maker.Start(started, from, share: share) : maker.Start(started, share: share);
+    }
+
+    private void PlayOnce(EffectStage stage, SoundRecipe played, SoundPlace? place)
     {
         if (played.GoesOn)
         {
@@ -112,12 +137,14 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
         {
             // It is the same sound as in the picture.
             once.Stop(FadeSeconds);
-            once = maker.PlayExactly(played, (uint)stage.Chance, TonesScene.FindVariation(stage.Chance));
+            once = maker.PlayExactly(played, (uint)stage.Chance, TonesScene.FindVariation(stage.Chance), place);
         }
         else
         {
-            once = maker.Play(played);
+            once = place is SoundPlace from ? maker.Play(played, from) : maker.Play(played);
         }
+
+        onceHasPlace = place.HasValue;
     }
 
     private static bool IsSameSound(EffectFile one, EffectFile other)
@@ -132,12 +159,12 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
         {
             if (wish is { Kind: EffectWishKind.Sound, File: string name })
             {
-                PlayFile(name, wish.Volume, wish.Pitch, wish.Distance);
+                PlayFile(name, wish.Volume, wish.Pitch, wish.Distance, hearing.FindPlaceOfWish(wish));
             }
         }
     }
 
-    private void PlayFile(string name, float volume, float pitch, float? distance)
+    private void PlayFile(string name, float volume, float pitch, float? distance, SoundPlace? place)
     {
         if (!library.HasFile(name))
         {
@@ -146,11 +173,35 @@ internal sealed class HeardSounds(SoundMixer mixer, EffectLibrary library)
 
         if (!EffectShelf.IsMadeSound(name))
         {
-            mixer.PlayEffect(FindFile(name), volume, pan: 0f, pitch);
+            PlayWavFile(FindFile(name), volume, pitch, place);
         }
         else if (FindRecipe(name) is { GoesOn: false } found)
         {
-            maker.Play(found, volume, distance: distance);
+            PlayMadeSound(found, volume, distance, place);
+        }
+    }
+
+    private void PlayWavFile(Sound sound, float volume, float pitch, SoundPlace? place)
+    {
+        if (place is SoundPlace from)
+        {
+            mixer.Space.Play(sound, from, volume, pitch);
+        }
+        else
+        {
+            mixer.PlayEffect(sound, volume, pan: 0f, pitch);
+        }
+    }
+
+    private void PlayMadeSound(SoundRecipe played, float volume, float? distance, SoundPlace? place)
+    {
+        if (place is SoundPlace from)
+        {
+            maker.Play(played, from, volume);
+        }
+        else
+        {
+            maker.Play(played, volume, distance: distance);
         }
     }
 

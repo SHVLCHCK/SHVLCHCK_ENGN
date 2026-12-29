@@ -58,7 +58,8 @@ public sealed class RecipeTests
             Assert.InRange(Recording.FindPeak(least), 0f, LoudestSample);
             Assert.InRange(Recording.FindPeak(greatest), 0f, LoudestSample);
             Assert.Equal(changesSound, !least.AsSpan().SequenceEqual(greatest));
-            Assert.True(changesSound || !file.IsOnlyHeard, $"The control '{file.Controls[index].Name}' of {name} changes nothing.");
+            bool changesWay = file.Controls[index].Changes.Any(place => EffectText.SurroundingsGroups.Contains(place.Split('.')[0]));
+            Assert.True(changesSound || changesWay || !file.IsOnlyHeard, $"The control '{file.Controls[index].Name}' of {name} changes nothing.");
         }
     }
 

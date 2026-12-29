@@ -19,5 +19,6 @@
   "slime": {
     "color": "slime", "edgeColor": "edge", "shineColor": "shine", "drops": 12, "dropSize": 0.42, "width": 4.6,
     "rise": 0.9, "dripSeconds": 1.6, "clearness": 0.28, "edgeWidth": 0.07, "shine": 0.8
-  }
+  },
+  "sound": { "kind": "drops", "strength": 0.4, "size": 1.8, "grains": 1.2, "pitch": 420, "gusts": 0.7, "width": 0.3 }
 }

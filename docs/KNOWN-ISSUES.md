@@ -266,8 +266,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Glass, sprites, 2D figures and meshes that take no light get neither wet nor white. Rings of rain are seen on water under a bridge too.
 - Puddles are hard to tell from wet paving, streaks of rain close to the camera are thick and blurred, and wet grass hardly looks different from dry grass.
 - [Sounds that are made while they play](man/AI-Guide.md#sounds-that-are-made-while-they-play) were made by an AI model that cannot hear. They were compared with measurements of real rain, thunder, waves and steps, and csb has not listened to them yet.
-- Those sounds do not come from a place yet: a game can only choose left and right, and there are no rooms. That is the next step.
-- A sound that is made while it plays has no loop points and no pitch to change, and slow motion does not slow it.
+- [Sounds that come from a place](man/AI-Guide.md#sounds-that-come-from-a-place-and-rooms) are louder on one ear, but above, below and behind sound like in front. Hearing that needs measurements of human ears, which we do not have.
+- Only the room of the listener echoes. Somebody who stands outside a cave hears a sound in it without the echo of the cave.
+- A sound finds its way through doors, but it does not go through walls or bounce off single ones. A game that wants a sound behind a wall says so with a filter. Nobody has listened to rooms and filters yet.
+- A sound that is made while it plays has no loop points. Only one with a place can change its pitch or follow slow motion.
 - The notes of a reward or a spell cannot be changed in SFXEDTR, only in the file.
 - [Marks in the ground](man/AI-Guide.md#footprints-tracks-and-fog-that-parts) are only seen. The ground keeps its shape for the physics, and from very low down one sees that a mark has no real depth. They lie on ground seen from above, so a steep slope stretches them, and a bridge has the same marks as the ground below it.
 - [Water in a flat game](man/AI-Guide.md#water-weather-slime-and-jelly-in-2d) has straight ends and one height at rest, and nothing floats on it by itself. Its mirror shows only what is in the picture, so what is high above the view is missing in it.

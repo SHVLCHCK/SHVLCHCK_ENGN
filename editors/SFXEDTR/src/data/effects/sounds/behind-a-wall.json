@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Behind a wall",
+  "about": "What comes from the room next door. Only the deep tones get through.",
+  "theme": "sounds",
+  "group": "Filters",
+  "tags": ["filter", "wall", "neighbor", "muffled", "dull", "next door"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Thickness", "about": "From no wall to a thick one.", "most": 1, "changes": ["filter.strength"] },
+    { "name": "Brightness", "about": "How high the tones are that get through.", "most": 5, "changes": ["filter.high"] },
+    { "name": "Loudness", "about": "How much comes through.", "most": 1.6, "changes": ["filter.volume"] }
+  ],
+  "filter": { "kind": "wall", "strength": 1, "high": 420, "volume": 0.6 }
+}

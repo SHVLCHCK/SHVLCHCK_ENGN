@@ -36,7 +36,10 @@ internal static class EffectSound
 
         EffectFile file = EffectText.Adjust(contents, EffectText.ReadAsWritten(contents).Style);
         SoundValues values = file.Sound
-            ?? throw new SoundDescriptionException($"{displayName} has no 'sound', so there is nothing to write. Name an effect that has one.");
+            ?? throw new SoundDescriptionException(
+                file.Room is not null || file.Filter is not null
+                    ? $"{displayName} says how other sounds are heard, and makes none itself. Listen to it in SFXEDTR, or name an effect that has a 'sound'."
+                    : $"{displayName} has no 'sound', so there is nothing to write. Name an effect that has one.");
         bool goesOn = SoundRules.GoesOn(values.Kind);
 
         if (seconds is not null && !goesOn)
@@ -49,19 +52,31 @@ internal static class EffectSound
             throw new SoundDescriptionException($"The seconds must be more than 0 and at most {LongestSeconds}.");
         }
 
+        SoundSettings settings = SoundSettings.Create(file);
         SoundGenerator generator = Generators.Create(values.Kind);
-        generator.Begin(displayName, SoundSettings.Create(file), Seed);
-        float length = goesOn ? seconds ?? UsualSeconds : generator.Length;
-        short[] samples = Record(generator, (int)(length * SoundMixer.SamplesPerSecond));
+        SoundPath? path = SoundPath.Create(file);
+        generator.Begin(displayName, path?.Moves == true ? settings with { Width = 0f } : settings, Seed, distance: path?.StartsAt);
+        float length = goesOn ? seconds ?? UsualSeconds : generator.Length + (path?.SecondsUntilHere ?? 0f);
+        float[] heard = new float[(int)(length * SoundMixer.SamplesPerSecond) * SoundMixer.ChannelCount];
+
+        if (path is null)
+        {
+            generator.Read(heard);
+        }
+        else
+        {
+            path.Play(generator, heard);
+        }
+
+        short[] samples = EndSoftly(heard);
         return (WavWriter.Write(samples, SoundMixer.ChannelCount, SoundMixer.SamplesPerSecond), length);
     }
 
     /// <summary>Ends within a hundredth of a second, so that a sound that goes on does not click at the end of its file.</summary>
-    private static short[] Record(SoundGenerator generator, int pairs)
+    private static short[] EndSoftly(float[] samples)
     {
         const int EndPairs = SoundMixer.SamplesPerSecond / 100;
-        float[] samples = new float[pairs * SoundMixer.ChannelCount];
-        generator.Read(samples);
+        int pairs = samples.Length / SoundMixer.ChannelCount;
 
         for (int index = 0; index < samples.Length; index++)
         {

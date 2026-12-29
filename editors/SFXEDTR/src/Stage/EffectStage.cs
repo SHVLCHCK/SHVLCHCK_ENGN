@@ -19,6 +19,11 @@ internal enum StagePoint
     Second,
 }
 
+/// <summary>From where somebody hears a place.</summary>
+/// <param name="Position">Where the head is.</param>
+/// <param name="Forward">The direction in which it looks.</param>
+internal readonly record struct Ear(Vector3 Position, Vector3 Forward);
+
 /// <summary>Plays one effect in front of a backdrop, and draws both into a picture of any size.</summary>
 internal sealed class EffectStage
 {
@@ -128,6 +133,9 @@ internal sealed class EffectStage
 
     /// <summary>The picture of the tones, or null while something else is seen.</summary>
     private TonesScene? tones;
+
+    /// <summary>The house with the rooms, or null while something else is seen.</summary>
+    private RoomsScene? rooms;
 
     /// <summary>How many footprints there were after the last step.</summary>
     private long footprintsSoFar;
@@ -276,14 +284,17 @@ internal sealed class EffectStage
     /// <summary>The sound of a change that began in the last step, or null.</summary>
     public string? NewSound { get; private set; }
 
+    /// <summary>Whether something can be moved: the effect, or what makes a noise and who hears it.</summary>
+    public bool CanMove => CanMoveEffect || rooms is not null;
+
     /// <summary>Whether the effect can be moved. A mood or a sky is everywhere, and in water a click throws something in instead.</summary>
-    public bool CanMove => effect is not null && Figures is null && water is null && Spot != EffectSpot.Viewer;
+    public bool CanMoveEffect => effect is not null && Figures is null && water is null && Spot != EffectSpot.Viewer;
 
     /// <summary>Whether it can be raised too. A flat world has no height for it.</summary>
     public bool CanRaise => CanMove && Space is not null;
 
-    /// <summary>Whether it needs a second point: it moves, or some of it flies or shines in the direction of the effect.</summary>
-    public bool HasSecondPoint => CanMove && (path != EffectPathKind.StandsStill || NeedsDirection);
+    /// <summary>Whether it needs a second point: it moves, or some of it flies or shines in the direction of the effect. In a house, that is the listener.</summary>
+    public bool HasSecondPoint => rooms is not null ? !rooms.MovesByItself : CanMoveEffect && (path != EffectPathKind.StandsStill || NeedsDirection);
 
     /// <summary>How the effect moves. It belongs only to this view.</summary>
     public EffectPathKind Path
@@ -365,13 +376,50 @@ internal sealed class EffectStage
     public ReadOnlySpan<EffectWish> WeatherWishes => weather is not null ? weather.Wishes : pond is not null ? pond.Wishes : [];
 
     /// <summary>The effect when it has a sound that is made while it plays, or null.</summary>
-    public EffectFile? HeardFile => file?.Sound is null ? null : file;
+    public EffectFile? HeardFile => rooms is not null ? rooms.Noise : file?.Sound is null ? null : file;
 
     /// <summary>Whether that sound begins in this step, when it plays once: with the effect, or with each footprint.</summary>
     public bool BeginsSound { get; private set; }
 
+    /// <summary>Finds from where the place is heard, or null for a flat picture that has no places for sounds.</summary>
+    public Ear? FindEar()
+    {
+        const float InFrontOfPicture = 6f;
+
+        if (Space is not null)
+        {
+            Camera camera = AimSpaceCamera();
+            return new Ear(spaceView.Eye, camera.Target - spaceView.Eye);
+        }
+
+        return IsInCave ? new Ear(new Vector3(pond!.Middle, InFrontOfPicture), -Vector3.UnitZ) : null;
+    }
+
+    /// <summary>Finds where the sound of the effect itself comes from, or null when it is everywhere, such as rain.</summary>
+    public Vector3? FindPlaceOfSound()
+    {
+        if (file?.Sound is not SoundValues sound || sound.Kind is SoundKind.Rain or SoundKind.Wind or SoundKind.Waves)
+        {
+            return null;
+        }
+
+        return IsInCave ? new Vector3(pond!.Middle, 0f)
+            : sound.Kind == SoundKind.Step && marks?.Walker is MarkWalker walker ? new Vector3(walker.Place.X, 0f, walker.Place.Y)
+            : water is not null ? water.Fall?.Position
+            : effect is not null ? FindOnPath(seconds) : null;
+    }
+
     /// <summary>Whether the tones of the effect are seen, because it is only heard.</summary>
     public bool ShowsTones => tones is not null;
+
+    /// <summary>The house with the rooms, or null.</summary>
+    public RoomsScene? Rooms => rooms;
+
+    /// <summary>How sounds echo in the place that is seen, or null when they do not.</summary>
+    public RoomValues? Echo => Space?.Echo ?? (IsInCave ? backdrops.File.Pond.CaveEcho : null);
+
+    /// <summary>Whether the cave of the flat pond is seen, because the effect is slime.</summary>
+    private bool IsInCave => pond is not null && file?.Slime is not null;
 
     /// <summary>The picture of the tones, or null.</summary>
     public TonesScene? Tones => tones;
@@ -441,7 +489,9 @@ internal sealed class EffectStage
     {
         if (file.IsOnlyHeard)
         {
-            return [BackdropKind.Tones];
+            // Only a sound has tones of its own. What moves is heard best where it moves.
+            return file.Sound is null ? [BackdropKind.Rooms]
+                : file.Movement is not null ? [BackdropKind.Rooms, BackdropKind.Tones] : [BackdropKind.Tones, BackdropKind.Rooms];
         }
 
         if (TrainingScene.IsFor(file) || DuelScene.IsFor(file))
@@ -501,7 +551,7 @@ internal sealed class EffectStage
         IEnumerable<BackdropKind> flat = file.Views.Contains(EffectWorld.Flat) ? [.. walls, BackdropKind.Place] : [];
         IEnumerable<BackdropKind> deep = file.Views.Contains(EffectWorld.Space)
             ? [BackdropKind.Floor, BackdropKind.Workshop, BackdropKind.LowSun, BackdropKind.ToyWorld, BackdropKind.Street, BackdropKind.Stage,
-                BackdropKind.Night, BackdropKind.Yard, BackdropKind.Ruins]
+                BackdropKind.Night, BackdropKind.Yard, BackdropKind.Ruins, BackdropKind.DustyRoom]
             : [];
 
         // The figure is so near that an effect in the middle would be hidden or behind the camera.
@@ -724,6 +774,12 @@ internal sealed class EffectStage
             return;
         }
 
+        if (rooms is not null)
+        {
+            // What moves by itself goes on from where it is.
+            return;
+        }
+
         RestartEffect();
 
         // The water never went back, so it must not go ahead either.
@@ -743,6 +799,11 @@ internal sealed class EffectStage
         if (tones is not null)
         {
             tones.GoToStill();
+            return;
+        }
+
+        if (rooms is not null)
+        {
             return;
         }
 
@@ -842,6 +903,7 @@ internal sealed class EffectStage
         RestartEffect();
         MakeRingOfEffect();
         tones?.Restart(Chance);
+        rooms?.Restart();
         beginsSoundNext = marks?.Walker is null;
     }
 
@@ -895,6 +957,12 @@ internal sealed class EffectStage
     /// <summary>Puts a point back to where it was at first.</summary>
     public void PutBack(StagePoint point = StagePoint.Place)
     {
+        if (rooms is not null)
+        {
+            rooms.PutBack(IsListener(point));
+            return;
+        }
+
         if (point == StagePoint.Second)
         {
             movedSecondWay = null;
@@ -986,6 +1054,12 @@ internal sealed class EffectStage
         movedPlace = other.movedPlace;
         movedSecondWay = other.movedSecondWay;
         path = other.path;
+
+        if (rooms is not null && other.rooms is not null)
+        {
+            rooms.TakeOver(other.rooms);
+        }
+
         Restart();
         SettlePlace();
     }
@@ -1018,7 +1092,7 @@ internal sealed class EffectStage
             RepeatChange();
         }
 
-        bool isOver = tones is not null ? tones.IsOver : effect is not null && Player.EffectCount == 0 && (Figures?.IsOver ?? true);
+        bool isOver = tones is not null ? tones.IsOver : rooms is not null ? rooms.IsOver : effect is not null && Player.EffectCount == 0 && (Figures?.IsOver ?? true);
 
         if (speed > 0f && isOver && IsRepeated)
         {
@@ -1137,6 +1211,7 @@ internal sealed class EffectStage
             movedSecondWay = null;
             pond = null;
             tones = backdrop == BackdropKind.Tones ? new TonesScene() : null;
+            rooms = backdrop == BackdropKind.Rooms ? new RoomsScene(backdrops.File.Rooms, backdrops.RoomPictures) : null;
             spaceView.PutBack();
         }
 
@@ -1172,6 +1247,7 @@ internal sealed class EffectStage
         SetUpMarks(isNewPlace, adjusted);
         SetUpPond(adjusted, fitting);
         tones?.SetUp(adjusted, Chance);
+        rooms?.SetUp(adjusted);
 
         if (change is not null)
         {
@@ -1348,6 +1424,7 @@ internal sealed class EffectStage
         Player.IsCalm = IsCalm;
         StepWeather(stepSeconds);
         tones?.Step(stepSeconds);
+        rooms?.Step(stepSeconds);
         Player.Step(stepSeconds);
         feel.Step(stepSeconds, HasFeel ? Player.Wishes : []);
         StepSurroundings(stepSeconds);
@@ -1646,13 +1723,30 @@ internal sealed class EffectStage
         return duel.HitAlong(found, found);
     }
 
+    /// <summary>Whether a point of the house is the listener. When the noise moves by itself, that is the only one.</summary>
+    private bool IsListener(StagePoint point)
+    {
+        return point == StagePoint.Second || rooms!.MovesByItself;
+    }
+
     private Vector3 FindPoint(StagePoint point)
     {
+        if (rooms is not null)
+        {
+            return new Vector3(IsListener(point) ? rooms.ListenerPlace : rooms.NoisePlace, 0f);
+        }
+
         return Place + (point == StagePoint.Second ? SecondWay : FindLampOffset());
     }
 
     private void SetPoint(StagePoint point, Vector3 place)
     {
+        if (rooms is not null)
+        {
+            rooms.Move(IsListener(point), new Vector2(place.X, place.Y));
+            return;
+        }
+
         if (point == StagePoint.Place)
         {
             MoveTo(place - FindLampOffset());
@@ -1781,6 +1875,11 @@ internal sealed class EffectStage
     /// <summary>Where the camera of a flat world looks. For an effect with a height, that is its middle.</summary>
     private Vector3 FindFlatMiddle()
     {
+        if (rooms is not null)
+        {
+            return new Vector3(rooms.Middle, 0f);
+        }
+
         if (pond is not null)
         {
             float pixels = backdrops.File.Pond.PixelsPerUnit;
@@ -1842,6 +1941,13 @@ internal sealed class EffectStage
             return;
         }
 
+        if (rooms is not null)
+        {
+            frame.UseCamera(AimFlatCamera(frame.ScreenSize));
+            rooms.Draw(frame, backdrops, hasWords: ShowsTexts);
+            return;
+        }
+
         frame.Clear(Color.Black);
         frame.UseCamera(AimFlatCamera(frame.ScreenSize));
         feel.Show(frame, frame.Blend, world);
@@ -1878,6 +1984,11 @@ internal sealed class EffectStage
     /// <summary>Pixel art looks right only when each of its pixels covers the same whole number of pixels of the screen.</summary>
     internal float FindViewHeight(ScreenSize size)
     {
+        if (rooms is not null)
+        {
+            return rooms.FindViewHeight(size);
+        }
+
         float wanted = pond?.ViewHeight ?? FittingViewHeight;
 
         if (Backdrop != BackdropKind.Place && pond is null)

@@ -32,6 +32,8 @@ internal sealed class SoundRules
         [SoundKind.Waves] = new(["seconds", "grains", "rush", "gusts", "width"]),
         [SoundKind.Drops] = new(["grains", "pitch", "gusts", "width"]),
         [SoundKind.Fire] = new(["grains", "rush", "gusts", "width"]),
+        [SoundKind.Buzz] = new(["rush", "tone", "pitch", "gusts"]),
+        [SoundKind.Motor] = new(["rush", "tone", "pitch", "gusts", "width"]),
         [SoundKind.Thunder] = new(["seconds", "distance", "width", "variety"]),
         [SoundKind.Blast] = new(["seconds", "distance", "grains", "width", "variety"]),
         [SoundKind.Rocket] = new(["seconds", "distance", "grains", "rush", "tone", "pitch", "rise", "variety"]),
@@ -67,7 +69,7 @@ internal sealed class SoundRules
     /// <summary>Whether a sound goes on until the game stops it.</summary>
     public static bool GoesOn(SoundKind kind)
     {
-        return kind <= SoundKind.Fire;
+        return kind <= SoundKind.Motor;
     }
 
     /// <summary>Finds the kinds of sound that use a value.</summary>

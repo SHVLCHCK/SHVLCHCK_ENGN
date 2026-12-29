@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Under water",
+  "about": "The ears are under the surface, and everything above is far away.",
+  "theme": "sounds",
+  "group": "Filters",
+  "tags": ["filter", "water", "dive", "swim", "muffled", "dull", "sea"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Depth", "about": "From the surface to deep down.", "most": 1, "changes": ["filter.strength"] },
+    { "name": "Brightness", "about": "How high the tones are that one still hears.", "most": 5, "changes": ["filter.high"] },
+    { "name": "Loudness", "about": "How much comes through.", "most": 1, "changes": ["filter.volume"] }
+  ],
+  "filter": { "kind": "water", "strength": 1, "high": 320, "volume": 1 }
+}

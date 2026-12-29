@@ -107,6 +107,9 @@ Ideas we took from other projects. We take ideas and write our own code, as `AGE
 | [Nez](https://github.com/prime31/Nez) | MIT | Heat as waves that rise through the picture and get weaker with height | `Bend` in `src/Shvlchck.Graphics` | Nez bends the whole picture with a painted pattern. Ours is a thing with a place and a size in the world, with waves that are calculated, a ring for blasts, whole pixels for pixel art, and an end that never shows anything from beyond the edge |
 | Dungine, an older engine by A Pretty Cool Program | Apache 2.0 | The words on the screen stay as long as the voice needs | `SceneReader` in `src/Shvlchck.Scenes` | In Dungine, a caption goes away by itself some time after the voice. Ours shows each word when it is spoken, waits for the player, and goes on by itself only when the player wants that |
 | [Godot](https://github.com/godotengine/godot) | MIT | A sound that is heard often is a little different each time, and never the same twice in a row | `SoundMaker` in `src/Shvlchck.SoundMaking` | Godot chooses from a list of recordings and leaves out the last one. Ours has no recordings: it makes each step or hit anew, with a number for how it differs that is always far from the last one |
+| [Duack](https://github.com/ultimateownsz/Duack) | MIT | The place of a sound gives only two numbers, how loud it is and how far to one side | `SoundWay` in `src/Shvlchck.Audio` | Ours also gets duller with the distance, goes through doors, and has one number for how far it is heard instead of several |
+| [Godot](https://github.com/godotengine/godot) | MIT | A sound far away loses its high tones, and its movement changes its pitch | `SoundWay` and `FollowedDistance` in `src/Shvlchck.Audio` | Godot works the pitch out from a speed. Ours reads the sound as fast as its distance changes, so that the pitch, a late arrival and slow motion are one thing |
+| [DOOM-3-BFG](https://github.com/id-Software/DOOM-3-BFG) | GPL-3.0 with additional terms | A sound in another room is heard from the doorway, as far away as the way through it is long | `DoorWays` in `src/Shvlchck.Audio` | Only a few lines with this idea were looked at, and no code was taken. DOOM 3 finds its openings in the level. In ours, the game names each door, and a door can be half closed |
 
 The game loop also uses a well-known technique: saving up real time, spending it in equal steps and blending what is left over. Glenn Fiedler's article [Fix Your Timestep!](https://gafferongames.com/post/fix_your_timestep/) describes it. Ours counts time in whole clock ticks, so rounding errors never build up.
 
@@ -188,6 +191,10 @@ For choosing keys, a part of `input_map.cpp` of Godot was read, and of MLEM only
 For vibration, `GamePad.cs` of FNA was read, which sets the two motors of a gamepad until the game sets them again. Nothing was taken from it: each of our requests has a time of its own and ends by itself.
 
 For sounds that are made while they play, `audio_stream_randomizer.cpp` of Godot was read. How rain, thunder, waves, streams, fire and steps sound follows from measurements and well-known physics, which [the plan](Engine-Design.md#what-step-96-settled) lists with their sources. That a bubble rings higher the smaller it is comes from Marcel Minnaert, and that it rises while it dies away from a paper by Kees van den Doel. No code of another project was read for it, and all numbers were chosen by measuring our own sounds.
+
+For sounds that come from a place, parts of these were read, and the code was then written from our own design. The formula of Eyring for how long a room echoes is well-known physics, and so are the speed of sound and the change of pitch by movement.
+
+For the doorway, a search for one word in DOOM 3 BFG Edition was looked at. Of MonoSound only the names of its files were seen, and nothing was taken. `reverb_filter.cpp` of Godot was read, but our echo is built in another way: eight delays that all feed each other, with lengths from the size of the room.
 
 ***
 

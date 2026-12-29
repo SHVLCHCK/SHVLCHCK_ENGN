@@ -1,5 +1,6 @@
 // 261229_code
 // 261229_documentation
+using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
 using Shvlchck.Effects;
@@ -21,6 +22,9 @@ public sealed class SoundRecipe
         File = file;
         Name = effect.Name;
         Settings = SoundSettings.Create(effect);
+        SettingsAtPlace = Settings with { Width = 0f };
+        Filter = effect.Filter is FilterValues filter ? FilterMaker.Create(filter) : null;
+        Movement = effect.Movement is MovementValues movement ? new SoundMovement(movement) : null;
     }
 
     /// <summary>Gets the name that people read.</summary>
@@ -33,12 +37,23 @@ public sealed class SoundRecipe
     public SoundKind Kind => Settings.Kind;
 
     /// <summary>
-    /// Gets whether it goes on until the game stops it, as rain does. Then <see cref="SoundMaker.Start"/> plays it, and otherwise
-    /// <see cref="SoundMaker.Play"/>.
+    /// Gets whether it goes on until the game stops it, as rain does. Then <see cref="SoundMaker.Start(SoundRecipe, float, float, float, SoundEcho?)"/> plays it, and otherwise
+    /// <see cref="SoundMaker.Play(SoundRecipe, float, float, float, float?, SoundEcho?)"/>.
     /// </summary>
     public bool GoesOn => SoundRules.GoesOn(Kind);
 
+    /// <summary>Gets what changes its tones, or null. It is used when the sound is played with a <see cref="SoundPlace"/>.</summary>
+    public SoundFilter? Filter { get; }
+
+    /// <summary>
+    /// Gets how it moves, or null when only the game knows that. A game that wants the movement asks it for the place in every step.
+    /// </summary>
+    public SoundMovement? Movement { get; }
+
     internal SoundSettings Settings { get; }
+
+    /// <summary>The same for a sound with a place, which comes from one point.</summary>
+    internal SoundSettings SettingsAtPlace { get; }
 
     /// <summary>Reads a sound from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
