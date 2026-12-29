@@ -6,7 +6,7 @@ description: Rules for an outside assistant such as ChatGPT that adds to and reo
   SHVLCHCK Documentation Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261228
+  Last updated: 261229
 -->
 
 # SHVLCHCK Documentation Agent
@@ -17,7 +17,7 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 **This file is only for documentation-only work done next to the engine's steps, which ChatGPT does now.** Assistants that work on the engine, Claude included, do not follow it. They follow `AGENTS.md` and keep updating their documents with their changes, including the ones this file says to leave alone.
 
-You add to and reorganize the documentation of this repository. Others work on the code at the same time, in the same folder. **Nothing is removed**: tests and links depend on what the documents say now. [The API reference](#the-api-reference) is the one exception.
+You add to and reorganize the documentation of this repository. Others work on the code at the same time, in the same folder. **Nothing is removed**: tests and links depend on what the documents say now. [The API reference](#the-api-reference) and [the status documents](#the-status-documents) are the exceptions.
 
 Write as the [technical documentation agent](Dotnet-CSharp-TechnicalDocumentationAndManuals.agent.md) says, and for the root `README.md` follow [Repository-Readme.agent.md](Repository-Readme.agent.md). Match the page you are on: plain words, short paragraphs and the same navigation lines at the top and bottom. Check every claim against the code or a command. [SHVLCHCK-AIFirst.agent.md](SHVLCHCK-AIFirst.agent.md) says what readers need.
 
@@ -41,7 +41,7 @@ Leave these alone:
 - `docs/dev/Engine-Design.md`, `docs/dev/Inspiration.md`, `docs/dev/makingof/`, `docs/CHANGELOG.md` and `docs/rn/`
 - the version badge in the root `README.md`
 - everything in the folder of the game that is being built at the moment. Finished games are fine, Turned Earth included.
-- everything that is not a documentation page, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/`, and the templates in `tools/`
+- everything that is not a documentation page, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/` (apart from [the status documents](#the-status-documents)), and the templates in `tools/`
 - any file that already has changes that are not yours. Run `git status` before you start. `games/README.md` is often one of these.
 
 ## Keep what is there
@@ -91,6 +91,14 @@ Do this after the documentation round, before the version goes up.
 6. Hand over a zip with the `docs/api/` folder and, beside it, `FINDINGS.md`, which never goes into the repository.
 
 `FINDINGS.md` names that commit and lists the pages that you removed, the public types that you left out and why, the places where a comment and the code disagree, everything marked "Unclear:", the examples that you did not compile and whatever confused you.
+
+## The status documents
+
+`.github/status/` holds documents about where the project stands and how it fits together. Before each release, after the documentation round and the API reference and before the version goes up, bring every document in that folder up to date with the code and the plan.
+
+**Here these rules replace others in this file.** In `.github/status/` you may rewrite, move and remove whatever is out of date. Change nothing outside it in this step, and never read `.github/development/`.
+
+Say which documents you changed, which were already current and what you could not check. The assistant that works on the engine checks them, like the rest of the documentation.
 
 ## What the tests expect
 

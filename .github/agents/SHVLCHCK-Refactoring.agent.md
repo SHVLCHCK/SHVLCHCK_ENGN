@@ -6,7 +6,7 @@ description: The rules for a refactoring round, one chunk of the repository at a
   SHVLCHCK Refactoring Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261228
+  Last updated: 261229
 -->
 
 # SHVLCHCK Refactoring Agent
@@ -33,7 +33,8 @@ One chunk per round, between games, in this order:
 1. The [code review](SHVLCHCK-CodeReview.agent.md) of the last game, and its fixes.
 2. The refactoring round.
 3. The [documentation round](SHVLCHCK-Documentation.agent.md), so that the documents describe the cleaned-up code, and then the [API reference](SHVLCHCK-Documentation.agent.md#the-api-reference).
-4. The user pushes.
+4. [The status documents](SHVLCHCK-Documentation.agent.md#the-status-documents) in `.github/status/` are brought up to date.
+5. The user pushes.
 
 Every chunk gets one turn per cycle, and after the sixth the cycle starts again. The order within a cycle may change to suit the next game: take the chunk that it builds on most among those that have not had their turn.
 

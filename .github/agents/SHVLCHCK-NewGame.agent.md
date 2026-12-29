@@ -6,7 +6,7 @@ description: The rules for starting a new game that adds features to the engine,
   SHVLCHCK New Game Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261228
+  Last updated: 261229
 -->
 
 # SHVLCHCK New Game Agent
@@ -38,6 +38,7 @@ Go through these in order.
    - ChatGPT does the [code review](SHVLCHCK-CodeReview.agent.md) in a fresh copy of the repository, which includes [comments that no longer match](SHVLCHCK-CodeReview.agent.md#comments-that-no-longer-match). The assistant that works on the engine fixes what holds up.
    - The assistant does a [refactoring round](SHVLCHCK-Refactoring.agent.md) of one chunk.
    - ChatGPT does the [documentation round](SHVLCHCK-Documentation.agent.md) in a fresh copy of the repository, and then the [API reference](SHVLCHCK-Documentation.agent.md#the-api-reference). The assistant checks both, and fixes the comments on the list of findings.
+   - ChatGPT brings [the status documents](SHVLCHCK-Documentation.agent.md#the-status-documents) in `.github/status/` up to date, and the assistant checks them.
    - The assistant makes one commit that raises the version to the next x.x.X.0, with the changelog and the release notes, once all tests pass.
    - The user pushes and brings `development` into `main`. So every version on `main` ends in .0.
 2. **Say what the game is for.** Name the features that the engine gains. The game stays only as big as it has to be to prove them. Rule 8 of "Rules for every step" in [Engine-Design.md](../../docs/dev/Engine-Design.md#rules-for-every-step) says how much to test it.
