@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -43,6 +43,9 @@ internal sealed class VariationMaker
     private readonly IReadOnlySet<string> kept;
     private readonly float originalThings;
 
+    /// <summary>The parts with the pieces of a figure, which must fit together to the whole figure.</summary>
+    private readonly string[] ownPieces;
+
     /// <summary>Gets ready to make variations.</summary>
     /// <param name="text">The original, without mistakes.</param>
     /// <param name="style">The style in which it is seen. In another style than its own, numbers change only there.</param>
@@ -55,6 +58,7 @@ internal sealed class VariationMaker
         file = EffectDocument.Read(text);
         isOwnStyle = style == file.Style;
         numbers = EffectNumber.List(text, style);
+        ownPieces = [.. (file.Parts ?? []).OfType<PiecesPart>().Where(part => part.Form == PieceForm.Own).Select(part => part.Id)];
         originalThings = CountThings(numbers.ToDictionary(number => number.Place, number => number.Amount));
     }
 
@@ -119,6 +123,7 @@ internal sealed class VariationMaker
         bool isTime = Times.Contains(number.Name);
         return (isTime ? wishes.ChangesTimes : wishes.ChangesNumbers)
             && !Places.Contains(number.Name)
+            && !(number.Name == "size" && ownPieces.Contains(number.Id))
             && !kept.Contains(number.Id)
             && !kept.Contains(number.Place);
     }

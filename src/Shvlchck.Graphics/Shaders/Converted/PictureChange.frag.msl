@@ -1,0 +1,619 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Change
+{
+    float4 Moment;
+    float4 Form;
+    float4 Place;
+    float4 EdgeColor;
+    float4 HotColor;
+    float4 Between;
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Change& Change [[buffer(0)]], texture2d<float> OldPicture [[texture(0)]], texture2d<float> NewPicture [[texture(1)]], sampler OldPictureSampler [[sampler(0)]], sampler NewPictureSampler [[sampler(1)]])
+{
+    main0_out out = {};
+    float4 _1625;
+    do
+    {
+        int _149 = int(Change.Form.x + 0.5);
+        if (Change.Moment.y <= 0.0)
+        {
+            _1625 = float4(OldPicture.sample(OldPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, 1.0);
+            break;
+        }
+        bool _167;
+        if (_149 != 1)
+        {
+            _167 = _149 == 2;
+        }
+        else
+        {
+            _167 = true;
+        }
+        bool _172;
+        if (!_167)
+        {
+            _172 = _149 == 5;
+        }
+        else
+        {
+            _172 = true;
+        }
+        float3 _1620;
+        if (_172)
+        {
+            float3 _1619;
+            do
+            {
+                bool _1465;
+                float _1457 = Change.Form.z * 0.1500000059604644775390625;
+                float _1505;
+                do
+                {
+                    float2 _1463 = float2(Change.Moment.x, 1.0);
+                    float2 _1464 = (in.in_var_TEXCOORD0 - float2(0.5)) * _1463;
+                    _1465 = _149 == 1;
+                    if (_1465)
+                    {
+                        float2 _1472 = (Change.Place.xy - float2(0.5)) * _1463;
+                        _1505 = length(_1464 - _1472) / length(abs(_1472) + float2(Change.Moment.x * 0.5, 0.5));
+                        break;
+                    }
+                    float _1493 = fast::clamp(0.5 - (dot(_1464, Change.Place.zw) / ((abs(Change.Place.z) * Change.Moment.x) + abs(Change.Place.w))), 0.0, 1.0);
+                    if (_149 == 5)
+                    {
+                        _1505 = (fract((_1493 * Change.Form.y) * 0.99989998340606689453125) * 0.7200000286102294921875) + (_1493 * 0.2800000011920928955078125);
+                        break;
+                    }
+                    _1505 = _1493;
+                    break;
+                } while(false);
+                float _1506 = fwidth(_1505);
+                float _1511 = (_149 == 5) ? 0.0040000001899898052215576171875 : precise::max(_1506, 9.9999997473787516355514526367188e-06);
+                if ((isunordered(Change.Form.w, 0.5) || Change.Form.w <= 0.5))
+                {
+                    float _1520 = ((Change.Moment.y * ((1.0 + _1457) + (2.0 * _1511))) - _1505) - _1511;
+                    float _1537;
+                    if (Change.Form.z > 0.0)
+                    {
+                        _1537 = (fast::clamp(1.0 - (abs(_1520) / precise::max(_1457, _1511)), 0.0, 1.0) * fast::clamp(Change.Moment.y * 20.0, 0.0, 1.0)) * fast::clamp((1.0 - Change.Moment.y) * 20.0, 0.0, 1.0);
+                    }
+                    else
+                    {
+                        _1537 = 0.0;
+                    }
+                    _1619 = mix(mix(OldPicture.sample(OldPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, float3(fast::clamp((_1520 / _1511) + 0.5, 0.0, 1.0))), mix(Change.EdgeColor.xyz, Change.HotColor.xyz, float3(smoothstep(0.449999988079071044921875, 1.0, _1537))), float3(smoothstep(0.0, 0.60000002384185791015625, _1537) * Change.EdgeColor.w));
+                    break;
+                }
+                bool _1568 = Change.Moment.y < 0.5;
+                float _1575;
+                if (_1568)
+                {
+                    _1575 = Change.Moment.y * 2.0;
+                }
+                else
+                {
+                    _1575 = (Change.Moment.y * 2.0) - 1.0;
+                }
+                float _1576 = fast::clamp(_1575, 0.0, 1.0);
+                float _1586;
+                if (_1568 ? _1465 : false)
+                {
+                    _1586 = 1.0 - _1505;
+                }
+                else
+                {
+                    _1586 = _1505;
+                }
+                float _1594 = fast::clamp(((((((_1576 * _1576) * (3.0 - (2.0 * _1576))) * (1.0 + (2.0 * _1511))) - _1586) - _1511) / _1511) + 0.5, 0.0, 1.0);
+                float3 _1618;
+                if (_1568)
+                {
+                    _1618 = mix(OldPicture.sample(OldPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, Change.Between.xyz, float3(_1594));
+                }
+                else
+                {
+                    _1618 = mix(Change.Between.xyz, NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, float3(_1594));
+                }
+                _1619 = _1618;
+                break;
+            } while(false);
+            _1620 = _1619;
+        }
+        else
+        {
+            float3 _1452;
+            if (_149 == 3)
+            {
+                float _1375 = floor((1.0 - abs((Change.Moment.y * 2.0) - 1.0)) * 7.0);
+                float _1380 = Change.Form.y * exp2(6.0 - _1375);
+                bool _1381 = _1375 >= 1.0;
+                bool _1387;
+                if (_1381)
+                {
+                    _1387 = _1380 < Change.Moment.w;
+                }
+                else
+                {
+                    _1387 = false;
+                }
+                float2 _1400;
+                if (_1387)
+                {
+                    float2 _1395 = float2(precise::max(rint(_1380 * Change.Moment.x), 1.0), _1380);
+                    _1400 = (floor(in.in_var_TEXCOORD0 * _1395) + float2(0.5)) / _1395;
+                }
+                else
+                {
+                    _1400 = in.in_var_TEXCOORD0;
+                }
+                bool _1406;
+                if (_1381)
+                {
+                    _1406 = _1380 < Change.Moment.w;
+                }
+                else
+                {
+                    _1406 = false;
+                }
+                float2 _1415;
+                if (_1406)
+                {
+                    _1415 = float2(0.25) / float2(_1380 * Change.Moment.x, _1380);
+                }
+                else
+                {
+                    _1415 = float2(0.0);
+                }
+                float3 _1417;
+                float3 _1420;
+                _1417 = float3(0.0);
+                _1420 = float3(0.0);
+                for (int _1422 = 0; _1422 < 4; )
+                {
+                    float2 _1436 = _1400 + (float2(float(((_1422 & 1) * 2) - 1), float(((_1422 >> 1) * 2) - 1)) * _1415);
+                    _1417 += (NewPicture.sample(NewPictureSampler, _1436, level(0.0)).xyz * 0.25);
+                    _1420 += (OldPicture.sample(OldPictureSampler, _1436, level(0.0)).xyz * 0.25);
+                    _1422++;
+                    continue;
+                }
+                _1452 = mix(_1420, _1417, float3(smoothstep(0.4199999868869781494140625, 0.579999983310699462890625, Change.Moment.y)));
+            }
+            else
+            {
+                float3 _1369;
+                if (_149 == 4)
+                {
+                    float3 _1368;
+                    do
+                    {
+                        int _1116 = int(Change.Moment.z * 977.0);
+                        float _1124 = in.in_var_TEXCOORD0.x * (Change.Form.y * Change.Moment.x);
+                        float2 _1126 = float2(_1124 * 0.3499999940395355224609375, 0.5);
+                        int2 _1128 = int2(floor(_1126));
+                        float2 _1130 = _1126 - float2(_1128);
+                        float2 _1134 = (_1130 * _1130) * (float2(3.0) - (_1130 * 2.0));
+                        uint _1143 = uint(_1116) * 2246822519u;
+                        uint _1144 = ((uint(_1128.x) * 374761393u) + (uint(_1128.y) * 668265263u)) + _1143;
+                        uint _1147 = (_1144 ^ (_1144 >> 13u)) * 1274126177u;
+                        uint _1150 = (_1147 ^ (_1147 >> 15u)) * 2246822519u;
+                        int2 _1156 = _1128 + int2(1, 0);
+                        uint _1164 = ((uint(_1156.x) * 374761393u) + (uint(_1156.y) * 668265263u)) + _1143;
+                        uint _1167 = (_1164 ^ (_1164 >> 13u)) * 1274126177u;
+                        uint _1170 = (_1167 ^ (_1167 >> 15u)) * 2246822519u;
+                        float _1176 = _1134.x;
+                        int2 _1178 = _1128 + int2(0, 1);
+                        uint _1186 = ((uint(_1178.x) * 374761393u) + (uint(_1178.y) * 668265263u)) + _1143;
+                        uint _1189 = (_1186 ^ (_1186 >> 13u)) * 1274126177u;
+                        uint _1192 = (_1189 ^ (_1189 >> 15u)) * 2246822519u;
+                        int2 _1198 = _1128 + int2(1);
+                        uint _1206 = ((uint(_1198.x) * 374761393u) + (uint(_1198.y) * 668265263u)) + _1143;
+                        uint _1209 = (_1206 ^ (_1206 >> 13u)) * 1274126177u;
+                        uint _1212 = (_1209 ^ (_1209 >> 15u)) * 2246822519u;
+                        float2 _1222 = float2(_1124, 3.5);
+                        int2 _1225 = int2(floor(_1222));
+                        float2 _1227 = _1222 - float2(_1225);
+                        float2 _1231 = (_1227 * _1227) * (float2(3.0) - (_1227 * 2.0));
+                        uint _1240 = uint(_1116 + 1) * 2246822519u;
+                        uint _1241 = ((uint(_1225.x) * 374761393u) + (uint(_1225.y) * 668265263u)) + _1240;
+                        uint _1244 = (_1241 ^ (_1241 >> 13u)) * 1274126177u;
+                        uint _1247 = (_1244 ^ (_1244 >> 15u)) * 2246822519u;
+                        int2 _1253 = _1225 + int2(1, 0);
+                        uint _1261 = ((uint(_1253.x) * 374761393u) + (uint(_1253.y) * 668265263u)) + _1240;
+                        uint _1264 = (_1261 ^ (_1261 >> 13u)) * 1274126177u;
+                        uint _1267 = (_1264 ^ (_1264 >> 15u)) * 2246822519u;
+                        float _1273 = _1231.x;
+                        int2 _1275 = _1225 + int2(0, 1);
+                        uint _1283 = ((uint(_1275.x) * 374761393u) + (uint(_1275.y) * 668265263u)) + _1240;
+                        uint _1286 = (_1283 ^ (_1283 >> 13u)) * 1274126177u;
+                        uint _1289 = (_1286 ^ (_1286 >> 15u)) * 2246822519u;
+                        int2 _1295 = _1225 + int2(1);
+                        uint _1303 = ((uint(_1295.x) * 374761393u) + (uint(_1295.y) * 668265263u)) + _1240;
+                        uint _1306 = (_1303 ^ (_1303 >> 13u)) * 1274126177u;
+                        uint _1309 = (_1306 ^ (_1306 >> 15u)) * 2246822519u;
+                        float _1323 = precise::max((Change.Moment.y * 1.75) - (((mix(mix(float((_1150 ^ (_1150 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_1170 ^ (_1170 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _1176), mix(float((_1192 ^ (_1192 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_1212 ^ (_1212 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _1176), _1134.y) * 0.60000002384185791015625) + (mix(mix(float((_1247 ^ (_1247 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_1267 ^ (_1267 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _1273), mix(float((_1289 ^ (_1289 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_1309 ^ (_1309 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _1273), _1231.y) * 0.4000000059604644775390625)) * 0.75), 0.0);
+                        float _1324 = _1323 * _1323;
+                        float _1325 = _1324 * 1.35000002384185791015625;
+                        float2 _1327 = in.in_var_TEXCOORD0 - float2(0.0, _1325);
+                        float _1333 = in.in_var_TEXCOORD0.y - (_1325 * (0.75 + (0.25 * in.in_var_TEXCOORD0.y)));
+                        _1327.y = _1333;
+                        if (_1333 < 0.0)
+                        {
+                            float _1348;
+                            if (_1325 > 0.0)
+                            {
+                                _1348 = (smoothstep(-0.0500000007450580596923828125, 0.0, _1333) * 0.449999988079071044921875) * fast::clamp((1.0 - Change.Moment.y) * 6.0, 0.0, 1.0);
+                            }
+                            else
+                            {
+                                _1348 = 0.0;
+                            }
+                            _1368 = NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz * (1.0 - _1348);
+                            break;
+                        }
+                        _1368 = OldPicture.sample(OldPictureSampler, _1327, level(0.0)).xyz * (1.0 + ((fast::clamp(_1324 * 8.1000003814697265625, 0.0, 1.0) * smoothstep(0.0350000001490116119384765625, 0.0, _1333)) * 0.3499999940395355224609375));
+                        break;
+                    } while(false);
+                    _1369 = _1368;
+                }
+                else
+                {
+                    float3 _1110;
+                    if (_149 == 6)
+                    {
+                        float2 _973 = float2(-Change.Place.w, Change.Place.z);
+                        float2 _977 = float2(Change.Moment.x, 1.0);
+                        float2 _982 = (Change.Place.xy - float2(0.5)) * _977;
+                        float2 _983 = ((in.in_var_TEXCOORD0 - float2(0.5)) * _977) - _982;
+                        float _986 = dot(_983, _973);
+                        float _987 = length(_977);
+                        float _992 = fast::clamp((Change.Moment.y - 0.19599999487400054931640625) * 1.24378108978271484375, 0.0, 1.0);
+                        float _997 = ((_992 * _992) * (3.0 - (2.0 * _992))) * _987;
+                        float _998 = _997 * 1.10000002384185791015625;
+                        float _1000 = (dot(_983, Change.Place.zw) >= 0.0) ? 1.0 : (-1.0);
+                        float2 _1008 = in.in_var_TEXCOORD0 - ((((_973 * _1000) * _998) + (((Change.Place.zw * _1000) * _998) * 0.2199999988079071044921875)) / _977);
+                        float2 _1011 = ((_1008 - float2(0.5)) * _977) - _982;
+                        bool _1018;
+                        if (all(_1008 >= float2(0.0)))
+                        {
+                            _1018 = all(_1008 <= float2(1.0));
+                        }
+                        else
+                        {
+                            _1018 = false;
+                        }
+                        bool _1024;
+                        if (_1018)
+                        {
+                            _1024 = (dot(_1011, Change.Place.zw) * _1000) >= 0.0;
+                        }
+                        else
+                        {
+                            _1024 = false;
+                        }
+                        float3 _1038;
+                        if (_1024)
+                        {
+                            _1038 = OldPicture.sample(OldPictureSampler, _1008, level(0.0)).xyz;
+                        }
+                        else
+                        {
+                            _1038 = NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz;
+                        }
+                        float _1040 = abs(dot(_1011, Change.Place.zw));
+                        bool _1041 = !_1024;
+                        float3 _1053;
+                        if (_1041)
+                        {
+                            _1053 = _1038 * (1.0 - ((0.3499999940395355224609375 * exp(_1040 * (-26.0))) * fast::clamp((1.0 - Change.Moment.y) * 5.0, 0.0, 1.0)));
+                        }
+                        else
+                        {
+                            _1053 = _1038;
+                        }
+                        float _1056 = _987 * ((fast::clamp(Change.Moment.y * 3.5714285373687744140625, 0.0, 1.0) * 1.25) - 0.550000011920928955078125);
+                        float _1061 = _1056 - _986;
+                        bool _1071;
+                        if (_1041)
+                        {
+                            _1071 = _998 <= 0.0;
+                        }
+                        else
+                        {
+                            _1071 = true;
+                        }
+                        float _1083;
+                        if (_1071)
+                        {
+                            _1083 = (fast::clamp(1.0 - (_1040 / precise::max(((0.01200000010430812835693359375 * (0.4000000059604644775390625 + Change.Form.z)) * smoothstep(0.0, 0.25, _1061)) * fast::clamp((1.0 - Change.Moment.y) * 1.60000002384185791015625, 0.0, 1.0), 9.9999997473787516355514526367188e-05)), 0.0, 1.0) * step(_986, _1056)) * step(9.9999997473787516355514526367188e-05, Change.Moment.y);
+                        }
+                        else
+                        {
+                            _1083 = 0.0;
+                        }
+                        _1110 = mix(fast::clamp(_1053 + (((Change.EdgeColor.xyz * (((exp(_1040 * (-34.0)) * smoothstep(-0.0199999995529651641845703125, 0.100000001490116119384765625, _1061)) * fast::clamp(1.0 - (_997 * 4.400000095367431640625), 0.0, 1.0)) * step(9.9999997473787516355514526367188e-05, Change.Moment.y))) * 0.5) * Change.EdgeColor.w), float3(0.0), float3(1.0)), Change.HotColor.xyz, float3(_1083 * Change.EdgeColor.w));
+                    }
+                    else
+                    {
+                        float3 _966;
+                        if (_149 == 7)
+                        {
+                            float3 _965;
+                            do
+                            {
+                                int _371 = int(Change.Moment.z * 977.0);
+                                float2 _376 = (in.in_var_TEXCOORD0 - float2(0.5)) * float2(Change.Moment.x, 1.0);
+                                float2 _382 = (_376 * Change.Form.y) + float2(Change.Moment.z * 7.0);
+                                int2 _384 = int2(floor(_382));
+                                float2 _386 = _382 - float2(_384);
+                                float2 _390 = (_386 * _386) * (float2(3.0) - (_386 * 2.0));
+                                uint _399 = uint(_371) * 2246822519u;
+                                uint _400 = ((uint(_384.x) * 374761393u) + (uint(_384.y) * 668265263u)) + _399;
+                                uint _403 = (_400 ^ (_400 >> 13u)) * 1274126177u;
+                                uint _406 = (_403 ^ (_403 >> 15u)) * 2246822519u;
+                                int2 _412 = _384 + int2(1, 0);
+                                uint _420 = ((uint(_412.x) * 374761393u) + (uint(_412.y) * 668265263u)) + _399;
+                                uint _423 = (_420 ^ (_420 >> 13u)) * 1274126177u;
+                                uint _426 = (_423 ^ (_423 >> 15u)) * 2246822519u;
+                                float _432 = _390.x;
+                                int2 _434 = _384 + int2(0, 1);
+                                uint _442 = ((uint(_434.x) * 374761393u) + (uint(_434.y) * 668265263u)) + _399;
+                                uint _445 = (_442 ^ (_442 >> 13u)) * 1274126177u;
+                                uint _448 = (_445 ^ (_445 >> 15u)) * 2246822519u;
+                                int2 _454 = _384 + int2(1);
+                                uint _462 = ((uint(_454.x) * 374761393u) + (uint(_454.y) * 668265263u)) + _399;
+                                uint _465 = (_462 ^ (_462 >> 13u)) * 1274126177u;
+                                uint _468 = (_465 ^ (_465 >> 15u)) * 2246822519u;
+                                float2 _479 = (_382 * 2.099999904632568359375) + float2(5.30000019073486328125);
+                                int2 _482 = int2(floor(_479));
+                                float2 _484 = _479 - float2(_482);
+                                float2 _488 = (_484 * _484) * (float2(3.0) - (_484 * 2.0));
+                                uint _497 = uint(_371 + 1) * 2246822519u;
+                                uint _498 = ((uint(_482.x) * 374761393u) + (uint(_482.y) * 668265263u)) + _497;
+                                uint _501 = (_498 ^ (_498 >> 13u)) * 1274126177u;
+                                uint _504 = (_501 ^ (_501 >> 15u)) * 2246822519u;
+                                int2 _510 = _482 + int2(1, 0);
+                                uint _518 = ((uint(_510.x) * 374761393u) + (uint(_510.y) * 668265263u)) + _497;
+                                uint _521 = (_518 ^ (_518 >> 13u)) * 1274126177u;
+                                uint _524 = (_521 ^ (_521 >> 15u)) * 2246822519u;
+                                float _530 = _488.x;
+                                int2 _532 = _482 + int2(0, 1);
+                                uint _540 = ((uint(_532.x) * 374761393u) + (uint(_532.y) * 668265263u)) + _497;
+                                uint _543 = (_540 ^ (_540 >> 13u)) * 1274126177u;
+                                uint _546 = (_543 ^ (_543 >> 15u)) * 2246822519u;
+                                int2 _552 = _482 + int2(1);
+                                uint _560 = ((uint(_552.x) * 374761393u) + (uint(_552.y) * 668265263u)) + _497;
+                                uint _563 = (_560 ^ (_560 >> 13u)) * 1274126177u;
+                                uint _566 = (_563 ^ (_563 >> 15u)) * 2246822519u;
+                                float2 _578 = (_382 * 4.30000019073486328125) + float2(1.7000000476837158203125);
+                                int2 _581 = int2(floor(_578));
+                                float2 _583 = _578 - float2(_581);
+                                float2 _587 = (_583 * _583) * (float2(3.0) - (_583 * 2.0));
+                                uint _596 = uint(_371 + 2) * 2246822519u;
+                                uint _597 = ((uint(_581.x) * 374761393u) + (uint(_581.y) * 668265263u)) + _596;
+                                uint _600 = (_597 ^ (_597 >> 13u)) * 1274126177u;
+                                uint _603 = (_600 ^ (_600 >> 15u)) * 2246822519u;
+                                int2 _609 = _581 + int2(1, 0);
+                                uint _617 = ((uint(_609.x) * 374761393u) + (uint(_609.y) * 668265263u)) + _596;
+                                uint _620 = (_617 ^ (_617 >> 13u)) * 1274126177u;
+                                uint _623 = (_620 ^ (_620 >> 15u)) * 2246822519u;
+                                float _629 = _587.x;
+                                int2 _631 = _581 + int2(0, 1);
+                                uint _639 = ((uint(_631.x) * 374761393u) + (uint(_631.y) * 668265263u)) + _596;
+                                uint _642 = (_639 ^ (_639 >> 13u)) * 1274126177u;
+                                uint _645 = (_642 ^ (_642 >> 15u)) * 2246822519u;
+                                int2 _651 = _581 + int2(1);
+                                uint _659 = ((uint(_651.x) * 374761393u) + (uint(_651.y) * 668265263u)) + _596;
+                                uint _662 = (_659 ^ (_659 >> 13u)) * 1274126177u;
+                                uint _665 = (_662 ^ (_662 >> 15u)) * 2246822519u;
+                                float2 _677 = (_382 * 8.8999996185302734375) + float2(9.1000003814697265625);
+                                int2 _680 = int2(floor(_677));
+                                float2 _682 = _677 - float2(_680);
+                                float2 _686 = (_682 * _682) * (float2(3.0) - (_682 * 2.0));
+                                uint _695 = uint(_371 + 3) * 2246822519u;
+                                uint _696 = ((uint(_680.x) * 374761393u) + (uint(_680.y) * 668265263u)) + _695;
+                                uint _699 = (_696 ^ (_696 >> 13u)) * 1274126177u;
+                                uint _702 = (_699 ^ (_699 >> 15u)) * 2246822519u;
+                                int2 _708 = _680 + int2(1, 0);
+                                uint _716 = ((uint(_708.x) * 374761393u) + (uint(_708.y) * 668265263u)) + _695;
+                                uint _719 = (_716 ^ (_716 >> 13u)) * 1274126177u;
+                                uint _722 = (_719 ^ (_719 >> 15u)) * 2246822519u;
+                                float _728 = _686.x;
+                                int2 _730 = _680 + int2(0, 1);
+                                uint _738 = ((uint(_730.x) * 374761393u) + (uint(_730.y) * 668265263u)) + _695;
+                                uint _741 = (_738 ^ (_738 >> 13u)) * 1274126177u;
+                                uint _744 = (_741 ^ (_741 >> 15u)) * 2246822519u;
+                                int2 _750 = _680 + int2(1);
+                                uint _758 = ((uint(_750.x) * 374761393u) + (uint(_750.y) * 668265263u)) + _695;
+                                uint _761 = (_758 ^ (_758 >> 13u)) * 1274126177u;
+                                uint _764 = (_761 ^ (_761 >> 15u)) * 2246822519u;
+                                float _774 = (((mix(mix(float((_406 ^ (_406 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_426 ^ (_426 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _432), mix(float((_448 ^ (_448 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_468 ^ (_468 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _432), _390.y) * 0.5) + (mix(mix(float((_504 ^ (_504 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_524 ^ (_524 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _530), mix(float((_546 ^ (_546 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_566 ^ (_566 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _530), _488.y) * 0.2800000011920928955078125)) + (mix(mix(float((_603 ^ (_603 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_623 ^ (_623 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _629), mix(float((_645 ^ (_645 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_665 ^ (_665 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _629), _587.y) * 0.1500000059604644775390625)) + (mix(mix(float((_702 ^ (_702 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_722 ^ (_722 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _728), mix(float((_744 ^ (_744 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_764 ^ (_764 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _728), _686.y) * 0.070000000298023223876953125);
+                                float _795 = Change.Form.z * 0.119999997317790985107421875;
+                                float _796 = 0.0199999995529651641845703125 + _795;
+                                float _800 = (Change.Moment.y * (1.0 + (_796 * 3.5))) - fast::clamp((fast::clamp(0.5 - (dot(_376, Change.Place.zw) / ((abs(Change.Place.z) * Change.Moment.x) + abs(Change.Place.w))), 0.0, 1.0) * 0.60000002384185791015625) + (smoothstep(0.1500000059604644775390625, 0.85000002384185791015625, _774) * 0.4000000059604644775390625), 0.0, 1.0);
+                                if (_800 > _796)
+                                {
+                                    _965 = NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz;
+                                    break;
+                                }
+                                float _815 = fast::clamp(Change.Moment.y * 12.0, 0.0, 1.0);
+                                float2 _834 = (_376 * 26.0) + float2(0.0, Change.Moment.y * 14.0);
+                                int2 _837 = int2(floor(_834));
+                                float2 _839 = _834 - float2(_837);
+                                float2 _843 = (_839 * _839) * (float2(3.0) - (_839 * 2.0));
+                                uint _852 = uint(_371 + 9) * 2246822519u;
+                                uint _853 = ((uint(_837.x) * 374761393u) + (uint(_837.y) * 668265263u)) + _852;
+                                uint _856 = (_853 ^ (_853 >> 13u)) * 1274126177u;
+                                uint _859 = (_856 ^ (_856 >> 15u)) * 2246822519u;
+                                int2 _865 = _837 + int2(1, 0);
+                                uint _873 = ((uint(_865.x) * 374761393u) + (uint(_865.y) * 668265263u)) + _852;
+                                uint _876 = (_873 ^ (_873 >> 13u)) * 1274126177u;
+                                uint _879 = (_876 ^ (_876 >> 15u)) * 2246822519u;
+                                float _885 = _843.x;
+                                int2 _887 = _837 + int2(0, 1);
+                                uint _895 = ((uint(_887.x) * 374761393u) + (uint(_887.y) * 668265263u)) + _852;
+                                uint _898 = (_895 ^ (_895 >> 13u)) * 1274126177u;
+                                uint _901 = (_898 ^ (_898 >> 15u)) * 2246822519u;
+                                int2 _907 = _837 + int2(1);
+                                uint _915 = ((uint(_907.x) * 374761393u) + (uint(_907.y) * 668265263u)) + _852;
+                                uint _918 = (_915 ^ (_915 >> 13u)) * 1274126177u;
+                                uint _921 = (_918 ^ (_918 >> 15u)) * 2246822519u;
+                                float _932 = (fast::clamp(1.0 - (abs(_800 - (_796 * 0.3499999940395355224609375)) / (_796 * 0.64999997615814208984375)), 0.0, 1.0) * _815) * (0.64999997615814208984375 + (0.5 * mix(mix(float((_859 ^ (_859 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_879 ^ (_879 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _885), mix(float((_901 ^ (_901 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, float((_921 ^ (_921 >> 16u)) & 16777215u) * 5.9604651880817982601001858711243e-08, _885), _843.y)));
+                                float3 _947 = mix(OldPicture.sample(OldPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz * (1.0 - ((smoothstep(((-0.0199999995529651641845703125) - _795) * 2.400000095367431640625, 0.0, _800) * _815) * 0.930000007152557373046875)), mix(Change.EdgeColor.xyz, Change.HotColor.xyz, float3(smoothstep(0.449999988079071044921875, 0.949999988079071044921875, _932))), float3(smoothstep(0.0, 0.5, _932) * Change.EdgeColor.w));
+                                float _948 = _796 * 0.75;
+                                float3 _964;
+                                if (_800 > _948)
+                                {
+                                    _964 = mix(_947, NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, float3(fast::clamp((_800 - _948) / (_796 * 0.25), 0.0, 1.0)));
+                                }
+                                else
+                                {
+                                    _964 = _947;
+                                }
+                                _965 = _964;
+                                break;
+                            } while(false);
+                            _966 = _965;
+                        }
+                        else
+                        {
+                            float3 _365;
+                            if (_149 == 9)
+                            {
+                                float2 _269 = (in.in_var_TEXCOORD0 - float2(0.5)) * 2.0;
+                                bool _270 = Change.Moment.y < 0.62000000476837158203125;
+                                float2 _301;
+                                float _302;
+                                if (Change.Moment.y < 0.3400000035762786865234375)
+                                {
+                                    float _295 = Change.Moment.y * 2.94117641448974609375;
+                                    float2 _299 = float2(1.0);
+                                    _299.y = precise::max(powr(1.0 - _295, 2.2000000476837158203125), 0.006000000052154064178466796875);
+                                    _301 = _299;
+                                    _302 = _295 * _295;
+                                }
+                                else
+                                {
+                                    float2 _293;
+                                    float _294;
+                                    if (_270)
+                                    {
+                                        _293 = float2(precise::max(powr(1.0 - fast::clamp((Change.Moment.y - 0.3400000035762786865234375) * 6.25, 0.0, 1.0), 1.60000002384185791015625), 0.0040000001899898052215576171875), 0.006000000052154064178466796875);
+                                        _294 = 1.0;
+                                    }
+                                    else
+                                    {
+                                        float _281 = powr(1.0 - ((Change.Moment.y - 0.62000000476837158203125) * 2.631578922271728515625), 3.0);
+                                        float2 _284 = float2(1.0);
+                                        _284.y = precise::max(1.0 - _281, 0.006000000052154064178466796875);
+                                        _293 = _284;
+                                        _294 = _281 * 0.800000011920928955078125;
+                                    }
+                                    _301 = _293;
+                                    _302 = _294;
+                                }
+                                float _309;
+                                if (_270)
+                                {
+                                    _309 = 1.0 - smoothstep(0.4699999988079071044921875, 0.60000002384185791015625, Change.Moment.y);
+                                }
+                                else
+                                {
+                                    _309 = 1.0;
+                                }
+                                float2 _311 = ((_269 / _301) * 0.5) + float2(0.5);
+                                bool _318;
+                                if (all(_311 >= float2(0.0)))
+                                {
+                                    _318 = all(_311 <= float2(1.0));
+                                }
+                                else
+                                {
+                                    _318 = false;
+                                }
+                                float3 _341;
+                                if (_318)
+                                {
+                                    float3 _334;
+                                    if (_270)
+                                    {
+                                        _334 = OldPicture.sample(OldPictureSampler, _311, level(0.0)).xyz;
+                                    }
+                                    else
+                                    {
+                                        _334 = NewPicture.sample(NewPictureSampler, _311, level(0.0)).xyz;
+                                    }
+                                    _341 = mix(_334, Change.HotColor.xyz, float3(_302 * 0.85000002384185791015625));
+                                }
+                                else
+                                {
+                                    _341 = float3(0.0);
+                                }
+                                float2 _348 = precise::max(abs(_269) - _301, float2(0.0)) * float2(Change.Moment.x, 1.0);
+                                _365 = fast::clamp((_341 + ((((Change.HotColor.xyz * exp(length(_348 * float2(1.0, 5.0)) * (-9.0))) * _302) * 0.3499999940395355224609375) * step(9.9999997473787516355514526367188e-05, length(_348)))) * _309, float3(0.0), float3(1.0));
+                            }
+                            else
+                            {
+                                float3 _267;
+                                if (_149 == 8)
+                                {
+                                    _267 = NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz;
+                                }
+                                else
+                                {
+                                    float3 _261;
+                                    if (Change.Form.w > 0.5)
+                                    {
+                                        float3 _260;
+                                        if (Change.Moment.y < 0.5)
+                                        {
+                                            float _253 = fast::clamp(Change.Moment.y * 2.0, 0.0, 1.0);
+                                            _260 = mix(OldPicture.sample(OldPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, Change.Between.xyz, float3((_253 * _253) * (3.0 - (2.0 * _253))));
+                                        }
+                                        else
+                                        {
+                                            float _237 = fast::clamp((Change.Moment.y * 2.0) - 1.0, 0.0, 1.0);
+                                            _260 = mix(Change.Between.xyz, NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, float3((_237 * _237) * (3.0 - (2.0 * _237))));
+                                        }
+                                        _261 = _260;
+                                    }
+                                    else
+                                    {
+                                        float _216 = fast::clamp(Change.Moment.y, 0.0, 1.0);
+                                        _261 = mix(OldPicture.sample(OldPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, NewPicture.sample(NewPictureSampler, in.in_var_TEXCOORD0, level(0.0)).xyz, float3((_216 * _216) * (3.0 - (2.0 * _216))));
+                                    }
+                                    _267 = _261;
+                                }
+                                _365 = _267;
+                            }
+                            _966 = _365;
+                        }
+                        _1110 = _966;
+                    }
+                    _1369 = _1110;
+                }
+                _1452 = _1369;
+            }
+            _1620 = _1452;
+        }
+        _1625 = float4(_1620, 1.0);
+        break;
+    } while(false);
+    out.out_var_SV_Target0 = _1625;
+    return out;
+}
+

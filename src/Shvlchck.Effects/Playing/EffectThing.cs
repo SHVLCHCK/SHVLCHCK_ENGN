@@ -1,5 +1,6 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Particles;
 
@@ -32,6 +33,15 @@ internal struct EffectThing
 
     /// <summary>The place of the band behind it in <see cref="RibbonTrails"/>, or -1.</summary>
     public int Trail;
+
+    /// <summary>Where it began. Only a piece of the figure needs it.</summary>
+    public Vector3 Start;
+
+    /// <summary>Which of the pieces of its figure it is, or -1 for everything else.</summary>
+    public int OwnPiece;
+
+    /// <summary>To which break of the figure the piece belongs.</summary>
+    public int BreakNumber;
 
     public readonly bool MovesAlong => Part.MovesAlong && !IsLoose;
 }

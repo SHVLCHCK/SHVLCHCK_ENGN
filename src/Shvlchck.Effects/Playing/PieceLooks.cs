@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -22,7 +22,7 @@ internal sealed class PieceLooks
     private const int Margin = 2;
 
     /// <summary>The forms that have pictures. A crystal is too long for them, so a formula of the graphics library paints it.</summary>
-    private static readonly PieceForm[] Forms = [.. Enum.GetValues<PieceForm>().Where(form => form != PieceForm.Crystal)];
+    private static readonly PieceForm[] Forms = [.. Enum.GetValues<PieceForm>().Where(form => form is not (PieceForm.Crystal or PieceForm.Own))];
 
     private readonly SpriteSheet sheet;
     private readonly bool isPixelArt;
@@ -40,7 +40,7 @@ internal sealed class PieceLooks
         Image pixel = new(1, 1);
         pixel.SetPixel(0, 0, Color.White);
         white = graphics.CreateTexture(pixel);
-        meshes = [.. Enum.GetValues<PieceForm>().Select(form => graphics.CreateMesh(CreateMesh(form)))];
+        meshes = [.. Enum.GetValues<PieceForm>().Where(form => form != PieceForm.Own).Select(form => graphics.CreateMesh(CreateMesh(form)))];
     }
 
     public SpriteSheet Sheet => sheet;

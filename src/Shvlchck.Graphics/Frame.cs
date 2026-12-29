@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Fonts;
@@ -90,6 +90,12 @@ public sealed class Frame
 
     /// <summary>The blur of the background, or null when the picture shows none.</summary>
     internal BackgroundBlurPose? VisibleBlur => backgroundBlurPose is { Strength: > 0f } && CameraPose.Eye is not null ? backgroundBlurPose : null;
+
+    /// <summary>What changes the whole picture, or null when nothing does.</summary>
+    internal PictureLooksPose? VisibleLooks { get; private set; }
+
+    /// <summary>The change from another picture to this one, or null when there is none.</summary>
+    internal ChangePose? VisibleChange { get; private set; }
 
     /// <summary>Whether the haze changes something. A flat view has no distances, so it has no haze.</summary>
     internal bool HasVisibleHaze => HazePose is not null && CameraPose.Eye is not null;
@@ -258,6 +264,45 @@ public sealed class Frame
         backgroundBlurPose = new BackgroundBlurPose(blur);
     }
 
+    /// <summary>Changes how the whole finished picture looks, such as on an old TV.</summary>
+    /// <remarks>
+    /// If a game calls this again, the last looks count. Changing them afterwards has no effect on this picture. Looks that have no strength
+    /// cost nothing.
+    /// </remarks>
+    /// <param name="looks">The looks.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of their numbers is not possible.
+    /// </exception>
+    public void UseLooks(PictureLooks looks)
+    {
+        ArgumentNullException.ThrowIfNull(looks);
+        PictureLooksUniforms uniforms = PictureLooksUniforms.From(looks, ScreenSize);
+        VisibleLooks = uniforms.ChangesSomething ? new PictureLooksPose(uniforms, looks.CoverScreen) : null;
+    }
+
+    /// <summary>Shows a moment on the way from an old picture to this one. <see cref="PictureChanger"/> does this for a game.</summary>
+    /// <remarks>If a game calls this again, the last change counts.</remarks>
+    /// <param name="before">The old picture. It covers the whole new one.</param>
+    /// <param name="look">What the change looks like.</param>
+    /// <param name="share">How far it has come, from 0 for only the old picture to 1 for only this one.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the texture was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the texture belongs to another run of the game.
+    /// </exception>
+    public void UseChange(Texture before, in ChangeLook look, float share)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        look.ThrowIfImpossible();
+        NumberCheck.ThrowIfNotPart(share, nameof(share));
+        DrawableCheck.ThrowIfUnusable(before, device);
+        VisibleChange = share < 1f ? new ChangePose(before, look, share) : null;
+    }
+
     /// <summary>Bends the picture at one place, such as above a fire.</summary>
     /// <param name="bend">What bends it.</param>
     /// <exception cref="ArgumentException">
@@ -392,6 +437,94 @@ public sealed class Frame
         DrawableCheck.ThrowIfUnusable(mesh.Mesh, device);
         DrawableCheck.ThrowIfUnusable(mesh.Texture, device);
         DrawList.Add(new SilhouetteInstance(Fit(silhouette, mesh.Position, mesh.Tint.Alpha), mesh.Texture, mesh.Layer) { IsMesh = true, Mesh = mesh });
+    }
+
+    /// <summary>Draws a sprite in a guise, such as one that is burning away, in place of the sprite itself.</summary>
+    /// <param name="guise">What happens to the sprite.</param>
+    /// <param name="sprite">The sprite.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible, or for the same reasons as when the sprite is drawn.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the texture was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the texture belongs to another run of the game.
+    /// </exception>
+    public void Draw(in Guise guise, in Sprite sprite)
+    {
+        guise.ThrowIfImpossible();
+        DrawList.Add(CreateGuise(guise, sprite, SpriteInstance.Create(sprite)));
+    }
+
+    /// <summary>Draws a mesh in a guise, such as one that is burning away, in place of the mesh itself.</summary>
+    /// <param name="guise">What happens to the mesh.</param>
+    /// <param name="mesh">The mesh. It must be closed, such as a box, because one can look into it through its holes.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible, or for the same reasons as when the mesh is drawn.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the mesh or texture was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the mesh or texture belongs to another run of the game.
+    /// </exception>
+    public void Draw(in Guise guise, in MeshInstance mesh)
+    {
+        guise.ThrowIfImpossible();
+        DrawableCheck.ThrowIfWrong(mesh);
+        DrawableCheck.ThrowIfUnusable(mesh.Mesh, device);
+        DrawableCheck.ThrowIfUnusable(mesh.Texture, device);
+        bool isSeeThrough = mesh.Mesh.IsSeeThrough || mesh.Texture.IsSeeThrough || mesh.Tint.Alpha < 1f;
+
+        DrawList.Add(new GuiseInstance(guise, mesh.Texture, mesh.Layer)
+        {
+            IsMesh = true,
+            Mesh = mesh,
+            IsLit = mesh.IsLit,
+            IsSolid = !isSeeThrough && GuiseInstance.HidesWhatIsBehind(guise.Form),
+        });
+    }
+
+    /// <summary>Draws what of a sprite belongs to one piece of a broken figure, where that piece is now.</summary>
+    /// <remarks>A sprite that has nothing of the piece is left out, so give all sprites of the figure for each piece.</remarks>
+    /// <param name="piece">The piece, and how it has moved.</param>
+    /// <param name="sprite">The sprite, as it was before the figure broke.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible, or for the same reasons as when the sprite is drawn.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the texture was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the texture belongs to another run of the game.
+    /// </exception>
+    public void Draw(in BrokenPiece piece, in Sprite sprite)
+    {
+        piece.ThrowIfImpossible();
+        SpriteInstance instance = SpriteInstance.Create(sprite);
+        PieceMovement movement = new(piece, instance, calmPose);
+
+        if (movement.HasNothing)
+        {
+            return;
+        }
+
+        Guise border = new(GuiseForm.Dissolved)
+        {
+            Color = piece.SideColor,
+            Heat = piece.SideHeat,
+            Chance = piece.Pattern.Chance,
+            Reach = MathF.Max(piece.Pattern.Size.X, piece.Pattern.Size.Y) / 2f,
+            Look = piece.Look,
+        };
+
+        DrawList.Add(CreateGuise(border, sprite, movement.Move(instance)) with
+        {
+            Piece = piece,
+            MiddleBeforeBreaking = movement.MiddleSeenFromSprite,
+            RotationBeforeBreaking = sprite.Rotation,
+        });
     }
 
     /// <summary>Draws a band along a way, such as the light behind something fast.</summary>
@@ -569,6 +702,8 @@ public sealed class Frame
         EffectsPose = null;
         BrightLightPose = null;
         backgroundBlurPose = null;
+        VisibleLooks = null;
+        VisibleChange = null;
         ScreenPose = CreateScreenPose(screenSize);
         DrawList.Clear();
         ScreenDrawList.Clear();
@@ -603,12 +738,17 @@ public sealed class Frame
 
         DrawableCheck.ThrowIfSomethingWasFreed(DrawList);
         DrawableCheck.ThrowIfSomethingWasFreed(ScreenDrawList);
+
+        if (VisibleChange is ChangePose change)
+        {
+            DrawableCheck.ThrowIfFreed(change.Before, "Keep the old picture until the change is over.");
+        }
     }
 
     /// <summary>Stops a picture that shows itself. The graphics card cannot read what it is just drawing.</summary>
     internal void ThrowIfDrawnOnItself(Texture picture)
     {
-        if (DrawList.Uses(picture) || ScreenDrawList.Uses(picture))
+        if (DrawList.Uses(picture) || ScreenDrawList.Uses(picture) || VisibleChange?.Before == picture)
         {
             throw new InvalidOperationException("A drawn picture cannot show itself. Draw it on another picture, or on the window.");
         }
@@ -663,9 +803,32 @@ public sealed class Frame
         };
     }
 
+    private GuiseInstance CreateGuise(in Guise guise, in Sprite sprite, in SpriteInstance instance)
+    {
+        sprite.Glow.ThrowIfImpossible();
+        DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
+
+        return new GuiseInstance(guise, sprite.Sheet.Texture, sprite.Layer)
+        {
+            Sprite = instance,
+            Glow = sprite.Glow,
+            IsLit = sprite.IsLit,
+        };
+    }
+
     /// <summary>The layers above the effects are drawn straight on the window, and nothing can read that picture.</summary>
     private void ThrowIfBendsAreAboveEffects()
     {
+        foreach (ref readonly GuiseInstance guise in DrawList.Guises)
+        {
+            if (guise.IsShimmer && guise.Layer > EffectsPose?.LastLayer)
+            {
+                throw new InvalidOperationException(
+                    $"This picture has a shimmer on layer {guise.Layer}, but the effects end at layer {EffectsPose?.LastLayer}. Draw it on that "
+                        + "layer or a lower one, or raise effects.LastLayer.");
+            }
+        }
+
         foreach (ref readonly Bend bend in DrawList.Bends)
         {
             if (bend.Layer > EffectsPose?.LastLayer)

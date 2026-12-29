@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../schemas/sound.schema.json",
+  "formatVersion": 1,
+  "seconds": 1,
+  "loudness": 0.4,
+  "tones": [
+    { "kind": "square", "volume": 0.5, "start": 0, "seconds": 0.085, "pitch": 784, "endPitch": 784, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.09, "seconds": 0.085, "pitch": 659, "endPitch": 659, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.18, "seconds": 0.085, "pitch": 523, "endPitch": 523, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.27, "seconds": 0.085, "pitch": 392, "endPitch": 392, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.36, "seconds": 0.085, "pitch": 330, "endPitch": 330, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.45, "seconds": 0.085, "pitch": 392, "endPitch": 392, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.54, "seconds": 0.085, "pitch": 523, "endPitch": 523, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.63, "seconds": 0.085, "pitch": 659, "endPitch": 659, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.72, "seconds": 0.085, "pitch": 784, "endPitch": 784, "fadeIn": 0.001, "fadeOut": 0.03 },
+    { "kind": "square", "volume": 0.5, "start": 0.81, "seconds": 0.085, "pitch": 1047, "endPitch": 1047, "fadeIn": 0.001, "fadeOut": 0.03 }
+  ]
+}

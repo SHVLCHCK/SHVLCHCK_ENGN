@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -148,6 +148,10 @@ internal sealed class ReadyFlying(FlyingPart part, IReadOnlyList<EffectPart> par
     public ParticlePicture? Picture { get; } = (part as ParticlesPart)?.Picture;
 
     public PieceForm? Piece { get; } = (part as PiecesPart)?.Form;
+
+    /// <summary>What the figure is made of that this part breaks into its own pieces, or null when it breaks nothing.</summary>
+    public Graphics.BreakMaterial? Breaks { get; } =
+        part is PiecesPart { Form: PieceForm.Own } own ? (Graphics.BreakMaterial)(own.Material ?? EffectMaterial.Clay) : null;
 
     /// <summary>Whether each piece stands on the ground and grows, as crystals do.</summary>
     public bool GrowsFromGround { get; } = (part as PiecesPart)?.FromGround ?? false;

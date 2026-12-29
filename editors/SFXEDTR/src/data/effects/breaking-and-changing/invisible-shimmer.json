@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Invisible shimmer",
+  "about": "A figure is gone, and only the air bends where it walks.",
+  "theme": "breakingAndChanging",
+  "group": "Hidden things",
+  "tags": ["invisible", "cloak", "stealth", "camouflage", "ghost", "glass", "hidden"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "air": "#dff2ff" },
+  "controls": [
+    { "name": "Time", "about": "How long it takes to come and to go.", "most": 4, "changes": ["shimmer.growSeconds"] }
+  ],
+  "parts": [
+    { "id": "shimmer", "kind": "look", "form": "shimmer", "color": "air", "opacity": 1, "growSeconds": 0.5 },
+    { "id": "sound", "kind": "sound", "file": "sounds/cloak.wav", "volume": 0.6 }
+  ]
+}

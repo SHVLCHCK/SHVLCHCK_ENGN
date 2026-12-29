@@ -19,6 +19,9 @@ cbuffer Pattern : register(b2, space3)
     float4 Start; // Where a sprite is on the figure, and the size of a pixel of the art or 0.
     float4 Center; // The middle of the figure.
     float4 SpriteSize;
+#ifdef HAS_GUISE
+#include "GuiseNumbers.hlsli"
+#endif
 };
 
 static const int NumbersPerPlace = 16;

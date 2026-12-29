@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Effects;
 
 /// <summary>Finds values of parts that do not go together, such as a ring width for a star. All ids that the parts name exist.</summary>
@@ -69,6 +69,10 @@ internal static class PartChecker
                 addProblem($"{path}.{value}", $"'{path}.{value}' is only for {form}. Remove it, or change 'form'.");
                 break;
 
+            case LookPart { Form: LookForm.Dissolve or LookForm.Scan, Seconds: null }:
+                addProblem(path, $"'{path}' goes over the figure bit by bit, so it must be known how long that takes. Give it 'seconds'.");
+                break;
+
             case LookPart { SecondPattern: null } look when FindValueOfSecondPattern(look.Mix, look.SecondRepeat) is string value:
                 addProblem($"{path}.{value}", $"'{path}.{value}' is only for two patterns. Remove it, or add 'secondPattern'.");
                 break;
@@ -100,6 +104,18 @@ internal static class PartChecker
             case BeamPart { Pattern: null, Repeat: not null } or BeamPart { Pattern: null, Flow: not null }:
                 string along = ((BeamPart)part).Repeat is null ? "flow" : "repeat";
                 addProblem($"{path}.{along}", $"'{path}.{along}' is only for a pattern that runs along the beam. Remove it, or add 'pattern'.");
+                break;
+
+            case PiecesPart { Form: not PieceForm.Own, Material: not null }:
+                addProblem($"{path}.material", $"'{path}.material' is only for the 'own' pieces of a figure. Remove it, or change 'form'.");
+                break;
+
+            case PiecesPart { Form: PieceForm.Own } own when FindValueOfOtherPieces(own) is string value:
+                addProblem($"{path}.{value}", $"'{path}.{value}' does not fit the 'own' pieces of a figure, which all begin at once as they were in it. Remove it, or change 'form'.");
+                break;
+
+            case PiecesPart { Form: PieceForm.Own, Size: not { From: 1f, To: 1f } }:
+                addProblem($"{path}.size", $"'{path}.size' must be 1, or a curve such as \"shrink\", because the 'own' pieces of a figure begin as large as they were in it.");
                 break;
 
             case PiecesPart { Form: not PieceForm.Crystal, FromGround: not null }:
@@ -170,6 +186,27 @@ internal static class PartChecker
         };
     }
 
+    /// <summary>Gives a value that the pieces of a figure cannot have, or null when all fit.</summary>
+    private static string? FindValueOfOtherPieces(PiecesPart pieces)
+    {
+        return pieces switch
+        {
+            { PerSecond: not null } => "perSecond",
+            { Seconds: not null } => "seconds",
+            { OtherColor: not null } => "otherColor",
+            { EndColor: not null } => "endColor",
+            { Spread: not null } => "spread",
+            { SpreadUp: not null } => "spreadUp",
+            { Hollow: not null } => "hollow",
+            { MovesAlong: not null } => "movesAlong",
+            { Shine: not null } => "shine",
+            { Halo: not null } => "halo",
+            { IsLit: not null } => "isLit",
+            { FromGround: not null } => "fromGround",
+            _ => null,
+        };
+    }
+
     private static (string Value, string Form)? FindValueOfOtherLook(LookPart look)
     {
         return look switch
@@ -178,26 +215,55 @@ internal static class PartChecker
             { Form: not LookForm.Outline, ThroughWalls: not null } => ("throughWalls", "an outline"),
             { Form: not LookForm.Copies, Copies: not null } => ("copies", "copies"),
             { Form: not LookForm.Copies, Gap: not null } => ("gap", "copies"),
-            { Form: not LookForm.Tint } => FindValueOfTint(look) is string value ? (value, "a tint") : null,
+            { Form: not LookForm.Tint, FlowUp: not null } => ("flowUp", "a tint"),
+            { Form: not LookForm.Tint, Fill: not null } => ("fill", "a tint"),
+            { Form: not LookForm.Tint, Grows: not null } => ("grows", "a tint"),
+            { Form: LookForm.Dissolve, Opacity: not null } => ("opacity", "the other forms, because what dissolves has 'grown'"),
+            { Form: LookForm.Tint, Grown: not null } => ("grown", "something that dissolves or is scanned. A tint has 'growSeconds'"),
+            { Form: LookForm.Dissolve, GrowSeconds: not null } or { Form: LookForm.Scan, GrowSeconds: not null } =>
+                ("growSeconds", "the other forms, because this one has 'grown'"),
+            _ => FindValueOfPattern(look) ?? FindValueOfGuise(look),
+        };
+    }
+
+    /// <summary>Gives a value of a pattern in a form that has none, or null when all fit.</summary>
+    private static (string Value, string Form)? FindValueOfPattern(LookPart look)
+    {
+        bool hasPattern = look.Form is LookForm.Tint or LookForm.Dissolve or LookForm.Scan;
+        bool isGuise = look.Form >= LookForm.Dissolve;
+        const string Patterns = "a tint, or something that dissolves or is scanned";
+
+        return look switch
+        {
+            { Pattern: not null } when !hasPattern => ("pattern", Patterns),
+            { SecondPattern: not null } when !hasPattern => ("secondPattern", Patterns),
+            { Mix: not null } when !hasPattern => ("mix", Patterns),
+            { Repeat: not null } when !hasPattern => ("repeat", Patterns),
+            { SecondRepeat: not null } when !hasPattern => ("secondRepeat", Patterns),
+            { Glows: not null, Form: not (LookForm.Tint or LookForm.Dissolve) } => ("glows", "a tint, or something that dissolves"),
+            { HotColor: not null } when look.Form is LookForm.Light or LookForm.Shimmer || !(hasPattern || isGuise) =>
+                ("hotColor", "a tint, a hologram, a signal, or something that dissolves or is scanned"),
+            { GrowSeconds: not null } when !(hasPattern || isGuise) => ("growSeconds", "a tint, a hologram, a signal, a light or a shimmer"),
             _ => null,
         };
     }
 
-    private static string? FindValueOfTint(LookPart look)
+    /// <summary>Gives a value of something that is seen in another way, in a form that has none, or null when all fit.</summary>
+    private static (string Value, string Form)? FindValueOfGuise(LookPart look)
     {
+        const string BitByBit = "something that dissolves or is scanned";
+        bool goesBitByBit = look.Form is LookForm.Dissolve or LookForm.Scan;
+        bool hasEdge = goesBitByBit || look.Form == LookForm.Light;
+
         return look switch
         {
-            { Pattern: not null } => "pattern",
-            { SecondPattern: not null } => "secondPattern",
-            { Mix: not null } => "mix",
-            { Repeat: not null } => "repeat",
-            { SecondRepeat: not null } => "secondRepeat",
-            { HotColor: not null } => "hotColor",
-            { FlowUp: not null } => "flowUp",
-            { Fill: not null } => "fill",
-            { GrowSeconds: not null } => "growSeconds",
-            { Grows: not null } => "grows",
-            { Glows: not null } => "glows",
+            { Grown: not null } when !goesBitByBit => ("grown", BitByBit),
+            { From: not null } when !goesBitByBit => ("from", BitByBit),
+            { EdgeWidth: not null } when !hasEdge => ("edgeWidth", $"{BitByBit}, or a light"),
+            { Ragged: not null } when !hasEdge => ("ragged", $"{BitByBit}, or a light"),
+            { Blackens: not null, Form: not LookForm.Dissolve } => ("blackens", "something that dissolves"),
+            { Halo: not null } when look.Form is < LookForm.Dissolve or LookForm.Shimmer =>
+                ("halo", $"a hologram, a signal, a light, or {BitByBit}"),
             _ => null,
         };
     }

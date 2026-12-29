@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Danger at the edges",
+  "about": "Red creeps in from the edges and beats like a heart.",
+  "theme": "screenAndSceneChanges",
+  "group": "Views",
+  "tags": ["hurt", "health", "blood", "low", "heart", "warning", "horror"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "red": "#a80c14" },
+  "controls": [
+    { "name": "Strength", "about": "How much of it is seen.", "most": 1, "changes": ["screen.strength"] },
+    { "name": "Reach", "about": "How far it creeps in.", "most": 1.8, "changes": ["screen.reach"] },
+    { "name": "Heart", "about": "How fast it beats.", "most": 1.8, "changes": ["screen.beats"] },
+    { "name": "Beat", "about": "How strong each beat is.", "most": 1.6, "changes": ["screen.beatStrength"] }
+  ],
+  "screen": { "form": "danger", "strength": 0.9, "growSeconds": 0.6, "color": "red", "reach": 0.5, "ragged": 0.65, "beats": 1.1, "beatStrength": 0.6 }
+}

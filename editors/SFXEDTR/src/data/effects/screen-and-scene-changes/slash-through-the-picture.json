@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Slash through the picture",
+  "about": "A blade cuts the picture in two, and both halves slide away.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["cut", "sword", "blade", "fight", "half", "anime", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "cartoon",
+  "colors": { "red": "#ff4058", "pale": "#fff4f0" },
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["change.seconds"] },
+    { "name": "Border", "about": "How wide the glowing border is.", "most": 3, "changes": ["change.edgeWidth"] },
+    { "name": "Direction", "about": "How the cut lies.", "most": 2, "changes": ["change.fromDegrees"] }
+  ],
+  "change": { "form": "slash", "seconds": 0.9, "color": "red", "hotColor": "pale", "edgeWidth": 0.3, "fromDegrees": 200, "sound": "sounds/swish-heavy.wav" }
+}

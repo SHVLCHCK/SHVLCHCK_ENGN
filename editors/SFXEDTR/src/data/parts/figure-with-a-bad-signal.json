@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure with a bad signal",
+  "about": "A figure slips and flickers.",
+  "theme": "breakingAndChanging",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "cyan": "#34f0ff", "pink": "#ff3c8c" },
+  "parts": [
+    { "id": "signal", "kind": "look", "form": "signal", "color": "cyan", "hotColor": "pink", "opacity": ["hold", 0.9], "seconds": 1 }
+  ]
+}

@@ -104,6 +104,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 83 | [Building effects from parts](../editors/SFXEDTR/docs/manual.md#make-a-new-effect) in SFXEDTR, and nine variations of any effect |
 | 84 | [Swings, shots and hits](../editors/SFXEDTR/docs/manual.md#swings-shots-and-hits), and [a way to make a hit feel strong](man/AI-Guide.md#make-a-hit-feel-strong) in any game |
 | 85 | [Beams, lightning, shields, portals and conditions](../editors/SFXEDTR/docs/manual.md#magic), with patterns that can be mixed, and [a way to cast them](man/AI-Guide.md#cast-a-spell) in any game |
+| 86 | [Things that break and dissolve, looks of the whole picture and scene changes](../editors/SFXEDTR/docs/manual.md#break-and-dissolve), and [a way to use them](man/AI-Guide.md#break-dissolve-and-change-the-picture) in any game |
 
 All of it was made and tried on Windows.
 
@@ -113,9 +114,9 @@ SFXEDTR has begun. After it come two games: FixinRunPong, and then Not Sett in S
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. You can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 128 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, lamps and moods. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
+Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 161 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods and scene changes. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
 
-The second round has begun: an effect can now be built from nothing, out of parts that are ready, and there are swings, shots, hits and magic.
+The second round has begun: an effect can now be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, and scene changes.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 

@@ -1,8 +1,9 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Effects;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
@@ -28,6 +29,9 @@ internal enum BackdropKind
 
     /// <summary>A ring of old stones at dusk, for magic.</summary>
     Ruins,
+
+    /// <summary>A dark hall with a row of bricks that a ball breaks.</summary>
+    Bricks,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -36,7 +40,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 6, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 7, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -89,11 +93,71 @@ internal sealed record BackdropsFile
     [DataValue("A ring of old stones at dusk, for magic.")]
     public required SpaceEntry Ruins { get; init; }
 
+    [DataValue("A dark hall for the row of bricks.")]
+    public required SpaceEntry BrickHall { get; init; }
+
     [DataValue("What stands there for effects that need something to burn on or in front of.")]
     public required PropsEntry Props { get; init; }
 
     [DataValue("The figure that hits a post, for effects of weapons.")]
     public required TrainingEntry Training { get; init; }
+
+    [DataValue("The row of bricks that a glowing ball breaks.")]
+    public required BricksEntry Bricks { get; init; }
+}
+
+/// <summary>A row of bricks and the ball that breaks them.</summary>
+internal sealed record BricksEntry
+{
+    [DataValue("How wide a brick is.", Minimum = 0.1, Maximum = 10)]
+    public required float Width { get; init; }
+
+    [DataValue("How high it is.", Minimum = 0.1, Maximum = 10)]
+    public required float Height { get; init; }
+
+    [DataValue("How deep it is in a place with depth.", Minimum = 0.1, Maximum = 10)]
+    public required float Depth { get; init; }
+
+    [DataValue("How far it is from the middle of one brick to that of the next.", Minimum = 0.1, Maximum = 20)]
+    public required float Distance { get; init; }
+
+    [DataValue("How far the middle of the row is above the ground.", Minimum = 0.1, Maximum = 20)]
+    public required float Above { get; init; }
+
+    [DataValue("How wide the ball is.", Minimum = 0.05, Maximum = 5)]
+    public required float BallSize { get; init; }
+
+    [DataValue("How fast the ball is, in units each second.", Minimum = 0.1, Maximum = 100)]
+    public required float BallSpeed { get; init; }
+
+    [DataValue("The color of the ball and its light.")]
+    public required Color BallColor { get; init; }
+
+    [DataValue("How strong its light is.", Minimum = 0, Maximum = 20)]
+    public required float BallLight { get; init; }
+
+    [DataValue("How far its light reaches.", Minimum = 0.1, Maximum = 100)]
+    public required float BallLightReach { get; init; }
+
+    [DataValue("The bricks from left to right.")]
+    public required IReadOnlyList<BrickEntry> Row { get; init; }
+}
+
+/// <summary>One brick of the row.</summary>
+internal sealed record BrickEntry
+{
+    [DataValue("What it is made of, which decides the shape of its pieces.")]
+    public required EffectMaterial Kind { get; init; }
+
+    [DataValue("Its color. One sees through a color that is not solid.")]
+    public required Color Color { get; init; }
+
+    [DataValue("The effect with which it breaks, until somebody works on another one for the same material.")]
+    public required string Effect { get; init; }
+
+    /// <summary>The same as <see cref="Kind"/>, for the graphics.</summary>
+    [JsonIgnore]
+    public BreakMaterial Material => (BreakMaterial)Kind;
 }
 
 /// <summary>A post, what it can be made of, and what each weapon does with it.</summary>

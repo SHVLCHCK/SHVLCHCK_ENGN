@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Melting into light",
+  "about": "A figure becomes light from its middle on and rises as many sparks.",
+  "theme": "breakingAndChanging",
+  "group": "Dissolving",
+  "tags": ["light", "holy", "vanish", "spirit", "heaven", "gone", "gold"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "gold": "#ffc84a", "pale": "#fff8dc" },
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["melt.seconds", "motes.seconds", "light.seconds"] },
+    { "name": "Glowing edge", "about": "How wide the light is that eats the figure.", "most": 2, "changes": ["melt.edgeWidth"] },
+    { "name": "Sparks", "about": "How many sparks rise.", "most": 2.5, "changes": ["motes.count"] },
+    { "name": "Glow", "about": "How bright it shines around the figure.", "most": 2, "changes": ["glow.opacity", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "melt", "kind": "look", "form": "dissolve", "color": "gold", "hotColor": "pale", "pattern": "bubbles", "repeat": 2.2,
+      "from": "hit", "edgeWidth": 0.42, "ragged": 0.4, "halo": 0.7, "grown": "fade", "seconds": 1.5
+    },
+    {
+      "id": "motes", "kind": "particles", "picture": "glow", "color": "pale", "endColor": "gold", "count": 80, "seconds": 1.5, "start": 0.1,
+      "life": [0.8, 1.6], "size": ["shrink", 0.05, 0.12], "spread": 0.35, "spreadUp": [-0.8, 0.8], "upwardSpeed": [0.6, 2],
+      "circleDegrees": [-50, 50], "shine": 2.6, "halo": 0.5
+    },
+    {
+      "id": "glow", "kind": "shape", "form": "glow", "color": "gold", "hotColor": "pale", "size": 2.8, "opacity": ["comeAndGo", 0.4],
+      "seconds": 1.7
+    },
+    { "id": "light", "kind": "lamp", "color": "gold", "strength": ["comeAndGo", 1.8], "reach": 4, "seconds": 1.7 },
+    { "id": "sound", "kind": "sound", "file": "sounds/light-away.wav", "volume": 0.75 }
+  ]
+}

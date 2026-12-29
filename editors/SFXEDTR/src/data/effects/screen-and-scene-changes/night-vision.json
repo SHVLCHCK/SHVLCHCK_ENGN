@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Night vision",
+  "about": "Everything is green and grainy, and one sees well in the dark.",
+  "theme": "screenAndSceneChanges",
+  "group": "Views",
+  "tags": ["green", "goggles", "soldier", "dark", "spy", "stealth"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "green": "#6dff7a" },
+  "controls": [
+    { "name": "Brightness", "about": "How much brighter dark places are.", "most": 1.4, "changes": ["screen.boost"] },
+    { "name": "Grain", "about": "How much grain there is.", "most": 2, "changes": ["screen.grain"] },
+    { "name": "Glasses", "about": "How much of the dark, round edge is seen.", "most": 1, "changes": ["screen.glasses"] }
+  ],
+  "screen": { "form": "nightVision", "strength": 1, "growSeconds": 0.3, "color": "green", "grain": 0.45, "boost": 0.7, "glasses": 1 }
+}

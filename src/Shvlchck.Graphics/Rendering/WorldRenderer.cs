@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
@@ -109,7 +109,7 @@ internal sealed unsafe class WorldRenderer : IDisposable
         }
 
         PushCamera(commandBuffer, frame.CameraPose, size);
-        light?.Push(commandBuffer);
+        PushLight(commandBuffer, frame, light);
         HazeRenderer.Push(
             commandBuffer, HazeUniforms.ForBrightLight(frame.HazePose, frame.CameraPose.Eye, FindHorizonColor(frame)));
         BatchDrawer.Draw(commandBuffer, renderPass, canvas, world, part, painter);
@@ -161,17 +161,30 @@ internal sealed unsafe class WorldRenderer : IDisposable
     private static void PushSurroundings(SdlGpuCommandBuffer* commandBuffer, Frame frame, ScreenSize size, LightRenderer? light)
     {
         PushCamera(commandBuffer, frame.CameraPose, size);
-        light?.Push(commandBuffer);
+        PushLight(commandBuffer, frame, light);
 
         // A flat view has no distances, so it has no haze.
         if (frame.HazePose is HazePose haze && frame.CameraPose.Eye is Vector3 eye)
         {
             HazeRenderer.Push(commandBuffer, HazeUniforms.From(haze, eye, FindHorizonColor(frame)));
         }
-        else if (!frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Patterns.IsEmpty)
+        else if (!frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Patterns.IsEmpty || !frame.DrawList.Guises.IsEmpty)
         {
-            // The shaders of paintings and patterns always have a haze. This one changes nothing.
+            // The shaders of paintings, patterns and guises always have a haze. This one changes nothing.
             HazeRenderer.Push(commandBuffer, default);
+        }
+    }
+
+    /// <summary>The shaders of guises always have a light, but do not use it on a frame without one.</summary>
+    private static void PushLight(SdlGpuCommandBuffer* commandBuffer, Frame frame, LightRenderer? light)
+    {
+        if (light is not null)
+        {
+            light.Push(commandBuffer);
+        }
+        else if (!frame.DrawList.Guises.IsEmpty)
+        {
+            LightRenderer.PushNothing(commandBuffer);
         }
     }
 

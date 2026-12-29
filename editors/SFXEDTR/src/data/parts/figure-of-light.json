@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure of light",
+  "about": "A figure is a hologram.",
+  "theme": "breakingAndChanging",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "blue": "#38c8ff", "pale": "#d8f8ff" },
+  "parts": [
+    {
+      "id": "hologram", "kind": "look", "form": "hologram", "color": "blue", "hotColor": "pale", "opacity": 0.8, "growSeconds": 0.4,
+      "halo": 0.4
+    }
+  ]
+}

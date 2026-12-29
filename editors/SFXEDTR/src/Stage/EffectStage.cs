@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -45,6 +45,9 @@ internal sealed class EffectStage
     /// <summary>What begins all at once needs a moment until it has flown apart. A very short effect is shown at half its time.</summary>
     private const float LeastSecondsToStill = 0.15f;
 
+    /// <summary>By then, drops run down the lens and a film has scratches.</summary>
+    private const float SecondsToStillOfScreen = 2f;
+
     private const float SecondsBetweenRepeats = 0.5f;
 
     /// <summary>How fast an effect moves that follows a path, in units each second.</summary>
@@ -79,6 +82,10 @@ internal sealed class EffectStage
     private readonly EffectFeel feel = new();
     private readonly TrainingScene scene;
     private readonly DuelScene duel;
+    private readonly BrickScene bricks;
+    private readonly ChangeShow changeShow;
+    private readonly Action<Frame> draw;
+    private readonly Action<Frame> drawBefore;
     private readonly WorldEffects world = new();
     private readonly Camera flatCamera = new();
     private readonly SpaceView spaceView = new();
@@ -89,6 +96,8 @@ internal sealed class EffectStage
     private EffectSky? sky;
     private EffectBrightLight? brightLight;
     private EffectBlur? blur;
+    private EffectScreen? screen;
+    private EffectChange? change;
     private PlayingEffect playing;
 
     /// <summary>Where somebody moved the effect, or null while it is where the backdrop wants it.</summary>
@@ -109,6 +118,10 @@ internal sealed class EffectStage
         this.mostThings = mostThings;
         scene = new TrainingScene(backdrops.Training);
         duel = new DuelScene(backdrops.Training);
+        bricks = new BrickScene(backdrops.Bricks, backdrops.Training);
+        changeShow = new ChangeShow(graphics);
+        draw = Draw;
+        drawBefore = frame => DrawPicture(frame, Before);
         ViewHeight = backdrops.File.ViewHeight;
         Player = GetPlayer(BackdropKind.Dark);
     }
@@ -138,8 +151,30 @@ internal sealed class EffectStage
     /// <summary>The most that was painted at once so far. 1 is as much as the whole view once.</summary>
     public float MostPaintedSoFar { get; private set; }
 
-    /// <summary>Whether something plays. The other families are only there.</summary>
-    public bool CanPlay => effect is not null;
+    /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
+    public bool CanPlay => effect is not null || IsChange || screen is not null;
+
+    /// <summary>Whether it has parts, which cost time.</summary>
+    public bool HasParts => effect is not null;
+
+    /// <summary>Whether it is a change from one picture to the next.</summary>
+    public bool IsChange => change is not null;
+
+    /// <summary>Gets or sets from what a change comes, or null for a menu. It is never the backdrop itself.</summary>
+    public BackdropKind? ChangesFrom { get; set; } = BackdropKind.Street;
+
+    /// <summary>Gets or sets how far a change has come, from 0 to 1.</summary>
+    public float ChangeShare
+    {
+        get => changeShow.Share;
+        set => changeShow.Share = value;
+    }
+
+    /// <summary>Whether a look of the whole picture is seen together with texts of a game, to see whether they stay readable.</summary>
+    public bool ShowsTexts { get; init; } = true;
+
+    /// <summary>The sound of a change that began in the last step, or null.</summary>
+    public string? NewSound { get; private set; }
 
     /// <summary>Whether the effect can be moved. A mood or a sky is everywhere.</summary>
     public bool CanMove => effect is not null && Figures is null;
@@ -170,8 +205,20 @@ internal sealed class EffectStage
     /// <summary>Whether a click in the view hits the effect, such as a shield.</summary>
     public bool CanBeHit => IsDuel && duel.CanBeHit;
 
+    /// <summary>Whether a ball breaks a row of bricks.</summary>
+    public bool HasBricks => file is not null && effect is not null && BrickScene.IsFor(file);
+
+    /// <summary>The row of bricks.</summary>
+    public BrickScene Bricks => bricks;
+
     /// <summary>The figures that play the effect, or null when it is there by itself.</summary>
-    private IEffectScene? Figures => IsTraining ? scene : IsDuel ? duel : null;
+    private IEffectScene? Figures => IsTraining ? scene : IsDuel ? duel : HasBricks ? bricks : null;
+
+    /// <summary>What a change comes from in this round, or null for a menu.</summary>
+    private BackdropKind? Before => changeShow.GoesBack ? Backdrop : ChangesFrom;
+
+    /// <summary>Where a change goes to in this round, or null for a menu.</summary>
+    private BackdropKind? After => changeShow.GoesBack ? ChangesFrom : Backdrop;
 
     /// <summary>What the post is made of, as a place in the list of the backdrops.</summary>
     public int PostMaterial
@@ -222,6 +269,7 @@ internal sealed class EffectStage
         BackdropKind.Night => backdrops.File.Night,
         BackdropKind.Yard => backdrops.File.Yard,
         BackdropKind.Ruins => backdrops.File.Ruins,
+        BackdropKind.Bricks => backdrops.File.BrickHall,
         _ => null,
     };
 
@@ -245,8 +293,13 @@ internal sealed class EffectStage
             return FindTrainingBackdrops(file);
         }
 
-        // Nobody sees a plain wall bend.
-        IEnumerable<BackdropKind> walls = Bends(file) ? [] : [BackdropKind.Dark, BackdropKind.Bright];
+        if (BrickScene.IsFor(file))
+        {
+            return FindBrickBackdrops(file);
+        }
+
+        // Nobody sees a plain wall bend, or what happens to a picture of it.
+        IEnumerable<BackdropKind> walls = Bends(file) || file.Screen is not null || file.Change is not null ? [] : [BackdropKind.Dark, BackdropKind.Bright];
         IEnumerable<BackdropKind> flat = file.Views.Contains(EffectWorld.Flat) ? [.. walls, BackdropKind.Place] : [];
         IEnumerable<BackdropKind> deep = file.Views.Contains(EffectWorld.Space)
             ? [BackdropKind.Floor, BackdropKind.Workshop, BackdropKind.LowSun, BackdropKind.ToyWorld, BackdropKind.Street, BackdropKind.Stage,
@@ -260,9 +313,26 @@ internal sealed class EffectStage
         return [.. fitting.Where(kind => kind == best), .. fitting.Where(kind => kind != best)];
     }
 
+    private static IReadOnlyList<BackdropKind> FindBrickBackdrops(EffectFile file)
+    {
+        BackdropKind[] flat = file.Views.Contains(EffectWorld.Flat) ? [BackdropKind.Dark, BackdropKind.Bright, BackdropKind.Place] : [];
+        BackdropKind[] deep = file.Views.Contains(EffectWorld.Space) ? [BackdropKind.Bricks, BackdropKind.Yard, BackdropKind.Floor] : [];
+        return file.Style == ArtStyleName.PixelArt ? [.. flat, .. deep] : [.. deep, .. flat];
+    }
+
     /// <summary>Gives the places with enough room for a figure and a post.</summary>
     private static IReadOnlyList<BackdropKind> FindTrainingBackdrops(EffectFile file)
     {
+        // By day, everything would be seen, and not only what is in the light of a lamp.
+        if (file.Spot == EffectSpot.Figure && (file.Parts?.Any(part => part is LookPart { Form: LookForm.Light }) ?? false))
+        {
+            return
+            [
+                .. file.Views.Contains(EffectWorld.Space) ? (BackdropKind[])[BackdropKind.Night, BackdropKind.Ruins] : [],
+                .. file.Views.Contains(EffectWorld.Flat) ? (BackdropKind[])[BackdropKind.Dark, BackdropKind.Place] : [],
+            ];
+        }
+
         BackdropKind[] flat = file.Views.Contains(EffectWorld.Flat) ? [BackdropKind.Place, BackdropKind.Dark, BackdropKind.Bright] : [];
         BackdropKind[] deep = file.Views.Contains(EffectWorld.Space) ? [BackdropKind.Yard, BackdropKind.Ruins, BackdropKind.Floor, BackdropKind.LowSun] : [];
         deep = file.Theme == EffectTheme.MagicAndEnergy ? [.. deep.OrderBy(kind => kind != BackdropKind.Ruins)] : deep;
@@ -279,7 +349,8 @@ internal sealed class EffectStage
             { Blur: not null } => BackdropKind.ToyWorld,
             { BrightLight.SunBrightness: > 0f } => BackdropKind.LowSun,
             { BrightLight: not null } => BackdropKind.Workshop,
-            { Mood: not null } or { Style: ArtStyleName.PixelArt } => BackdropKind.Place,
+            { Screen: ScreenValues shown } when file.Views.Contains(EffectWorld.Space) => FindBestBackdrop(shown.Form),
+            { Mood: not null } or { Screen: not null } or { Change: not null } or { Style: ArtStyleName.PixelArt } => BackdropKind.Place,
             { Theme: EffectTheme.FireAndBlasts } when file.Views.Contains(EffectWorld.Space) && (file.Spot is not null || HasLampPart(file)) =>
                 HasLampPart(file) ? BackdropKind.Night : file.Spot == EffectSpot.Chimney ? BackdropKind.LowSun : BackdropKind.ToyWorld,
             { Theme: EffectTheme.MagicAndEnergy } when file.Views.Contains(EffectWorld.Space) => BackdropKind.Ruins,
@@ -288,6 +359,19 @@ internal sealed class EffectStage
             _ when CountCones(file) > 1 => BackdropKind.Stage,
             _ when HasLampOnlyInSpace(file) => BackdropKind.Street,
             _ => BackdropKind.Dark,
+        };
+    }
+
+    private static BackdropKind FindBestBackdrop(ScreenForm form)
+    {
+        return form switch
+        {
+            ScreenForm.Tv => BackdropKind.Place,
+            ScreenForm.Film or ScreenForm.Fisheye or ScreenForm.Signal => BackdropKind.Yard,
+            ScreenForm.Danger => BackdropKind.Ruins,
+            ScreenForm.NightVision => BackdropKind.Night,
+            ScreenForm.BigPixels or ScreenForm.Frost => BackdropKind.ToyWorld,
+            _ => BackdropKind.Street,
         };
     }
 
@@ -342,6 +426,12 @@ internal sealed class EffectStage
     public void GoToStill()
     {
         Restart();
+        changeShow.Share = 0.5f;
+
+        if (screen is not null)
+        {
+            CatchUp(SecondsToStillOfScreen);
+        }
 
         if (effect is null)
         {
@@ -410,6 +500,10 @@ internal sealed class EffectStage
         feel.Clear();
         brightLight?.BrightLight.Eyes?.AdaptAtOnce();
         blur?.FocusAtOnce(blur.SharpUntil);
+        screen?.HideAtOnce();
+        screen?.Show();
+        changeShow.Restart();
+        NewSound = null;
 
         foreach (EffectPlayer player in players.Values)
         {
@@ -537,8 +631,14 @@ internal sealed class EffectStage
     public void Step(float speed)
     {
         feel.Vibration = Vibration;
+        NewSound = null;
         StepEffect(StepSeconds * speed);
         spaceView.Step(StepSeconds * speed);
+
+        if (IsChange && speed > 0f && changeShow.IsOver && IsRepeated)
+        {
+            RepeatChange();
+        }
 
         if (speed > 0f && effect is not null && Player.EffectCount == 0 && (Figures?.IsOver ?? true) && IsRepeated)
         {
@@ -551,7 +651,20 @@ internal sealed class EffectStage
         }
     }
 
-    /// <summary>Draws the effect in front of its backdrop.</summary>
+    /// <summary>Draws the effect in front of its backdrop into a picture.</summary>
+    /// <param name="picture">The picture.</param>
+    /// <param name="blend">How far the moment is between the last two steps.</param>
+    public void DrawInto(DrawnPicture picture, float blend = 1f)
+    {
+        if (IsChange)
+        {
+            changeShow.Prepare(new ScreenSize(picture.Texture.Width, picture.Texture.Height), Chance, drawBefore);
+        }
+
+        picture.Draw(draw, blend);
+    }
+
+    /// <summary>Draws the effect in front of its backdrop. For a change, call <see cref="DrawInto"/>.</summary>
     public void Draw(Frame frame)
     {
         if (file is null)
@@ -559,6 +672,35 @@ internal sealed class EffectStage
             return;
         }
 
+        DrawPicture(frame, !IsChange ? Backdrop : changeShow.IsBefore ? Before : After);
+
+        if (IsChange)
+        {
+            changeShow.Use(frame);
+        }
+
+        if (screen is not null)
+        {
+            screen.Use(frame);
+
+            if (ShowsTexts)
+            {
+                SampleTexts.DrawGame(frame, backdrops.Training.Words);
+            }
+        }
+    }
+
+    /// <summary>Draws a backdrop and everything in front of it, or a menu for null.</summary>
+    private void DrawPicture(Frame frame, BackdropKind? kind)
+    {
+        if (kind is not BackdropKind shown)
+        {
+            SampleTexts.DrawMenu(frame, backdrops.Training.Words);
+            return;
+        }
+
+        BackdropKind chosen = Backdrop;
+        Backdrop = shown;
         UseMood();
 
         if (Space is SpaceEntry space)
@@ -569,6 +711,8 @@ internal sealed class EffectStage
         {
             DrawFlat(frame);
         }
+
+        Backdrop = chosen;
     }
 
     private void SetUp(EffectFile adjusted, ArtStyle style, BackdropKind backdrop)
@@ -595,6 +739,14 @@ internal sealed class EffectStage
         sky = adjusted.Sky is null ? null : new EffectSky(adjusted);
         brightLight = adjusted.BrightLight is null ? null : new EffectBrightLight(adjusted, StepsPerSecond);
         blur = adjusted.Blur is null ? null : new EffectBlur(adjusted);
+        screen = adjusted.Screen is null ? null : new EffectScreen(adjusted);
+        change = adjusted.Change is null ? null : new EffectChange(adjusted);
+
+        if (change is not null)
+        {
+            changeShow.SetUp(change);
+            ChangesFrom = ChangesFrom != backdrop ? ChangesFrom : backdrop == BackdropKind.Place ? BackdropKind.Street : BackdropKind.Place;
+        }
     }
 
     private EffectPlayer GetPlayer(BackdropKind backdrop)
@@ -631,6 +783,13 @@ internal sealed class EffectStage
         {
             Restart();
         }
+    }
+
+    private void RepeatChange()
+    {
+        bool goesBack = !changeShow.GoesBack;
+        Repeat();
+        changeShow.Restart(goesBack);
     }
 
     private void CatchUp(float wantedSeconds)
@@ -676,6 +835,17 @@ internal sealed class EffectStage
         {
             stepsForEyes -= 1f;
             brightLight?.Step();
+        }
+
+        if (screen is not null)
+        {
+            screen.IsCalm = IsCalm;
+            screen.Step(stepSeconds);
+        }
+
+        if (IsChange && changeShow.Step(stepSeconds))
+        {
+            NewSound = change!.SoundName;
         }
 
         if (blur is not null)

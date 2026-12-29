@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 6,
+  "formatVersion": 7,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -316,6 +316,25 @@
       { "shape": "tree", "x": -2, "z": -16, "width": 3.6, "height": 7.4, "color": "#33474a" }
     ]
   },
+  "brickHall": {
+    "background": "#0d1020",
+    "lightTile": "#3b4160",
+    "darkTile": "#343a57",
+    "size": 60,
+    "tilesPerSide": 60,
+    "camera": { "distance": 6.4, "height": 1.9, "targetHeight": 1.35, "startDegrees": 6, "swingDegrees": 14, "swingSeconds": 24 },
+    "sun": { "turnDegrees": -34, "heightDegrees": 40, "color": "#e8ecff", "strength": 0.6, "shade": "#8f9ad0", "shadeStrength": 0.4, "shadowDistance": 30 },
+    "sky": { "top": "#0d1020", "horizon": "#1f2442", "below": "#14172a", "horizonDegrees": 30 },
+    "hasBrightLight": true,
+    "effectHeight": 1.2,
+    "things": [
+      { "x": 0, "z": -3.2, "width": 14, "height": 4.6, "depth": 0.4, "color": "#4a5178" },
+      { "x": -3.9, "z": -2.7, "width": 0.7, "height": 4.6, "color": "#5b6390" },
+      { "x": 3.9, "z": -2.7, "width": 0.7, "height": 4.6, "color": "#5b6390" },
+      { "x": 0, "z": -2.9, "width": 14, "height": 0.3, "depth": 0.4, "color": "#646c9c" },
+      { "x": 0, "z": -2.95, "width": 14, "height": 0.12, "depth": 0.3, "bottom": 3.7, "color": "#646c9c" }
+    ]
+  },
   "props": {
     "post": { "x": 0, "z": 0, "width": 0.13, "height": 0.9, "color": "#cdb48c" },
     "house": { "shape": "house", "x": 0, "z": -1.95, "width": 4.2, "height": 3.8, "depth": 3, "color": "#b9a184", "roofColor": "#7c4436" },
@@ -343,6 +362,24 @@
       { "weapon": "pistol", "motion": "pistol", "reach": 3.4, "beginsAt": 12, "endsAt": 12, "hitsAt": [12], "effect": "effects/hits/pistol-shot.json", "shot": "effects/hits/bright-trail.json", "shotSpeed": 32, "showsMaterial": true, "sparksSize": 0.6, "hits": ["effects/hits/ricochet.json"] },
       { "weapon": "shotgun", "motion": "shotgun", "reach": 3.2, "beginsAt": 14, "endsAt": 14, "hitsAt": [14], "effect": "effects/hits/shotgun-shot.json", "shot": "effects/hits/bright-trail.json", "shotSpeed": 32, "showsMaterial": true, "hits": [] },
       { "weapon": "cannon", "motion": "cannon", "reach": 3.8, "beginsAt": 16, "endsAt": 16, "hitsAt": [16], "effect": "effects/hits/cannon-shot.json", "shot": "effects/hits/flying-shell.json", "shotSpeed": 15, "showsMaterial": true, "sparksSize": 1.3, "hits": ["effects/hits/shell-hit.json"] }
+    ]
+  },
+  "bricks": {
+    "width": 1.1,
+    "height": 0.5,
+    "depth": 0.5,
+    "distance": 1.3,
+    "above": 2.05,
+    "ballSize": 0.24,
+    "ballSpeed": 5.4,
+    "ballColor": "#ff9a3c",
+    "ballLight": 1.4,
+    "ballLightReach": 2.6,
+    "row": [
+      { "kind": "clay", "color": "#b5573c", "effect": "effects/breaking-and-changing/breaking-clay.json" },
+      { "kind": "glass", "color": "#7fc4e88c", "effect": "effects/breaking-and-changing/shattering-glass.json" },
+      { "kind": "metal", "color": "#8792a8", "effect": "effects/breaking-and-changing/bursting-metal.json" },
+      { "kind": "earth", "color": "#76543a", "effect": "effects/breaking-and-changing/crumbling-earth.json" }
     ]
   }
 }

@@ -450,6 +450,18 @@ Honeycomb, cracks, runes and the other patterns of magic have no picture files. 
 
 **A mask** says which part of a painting shows its pattern, such as a ring. To add one, give it the next number in `PatternMask` and in `EffectPatternMask`, and a `case` in `PaintFlat` of `PatternPainting.frag.hlsl`. The next number is 7, which `BandMask` has now. That one is only for bands and in no file, so move it up by one, in `PatternInstance.cs` and in the shader.
 
+### Add a look of the whole picture
+
+An old TV, rain on the lens and the others are in one shader, `PictureLooks.frag.hlsl`. To add one, such as a kaleidoscope:
+
+1. Write a record struct with its numbers in `src/Shvlchck.Graphics`, like `FisheyeLens`, and add it to `PictureLooks`. Say there and in [the guide](../man/AI-Guide.md#break-dissolve-and-change-the-picture) at which place in the fixed order it comes.
+2. Add its numbers to `PictureLooksUniforms` and to the shader, in the same order. At strength 0, the picture must stay the same.
+3. For effects, add the name to `ScreenForm` and the numbers to `ScreenValues` in `src/Shvlchck.Effects/Files/PictureValues.cs`, with the list that says which numbers belong to it, and use them in `EffectScreen`. Decide there what calm effects do.
+4. Say in `FindBestBackdrop` of `EffectStage` in the editor where it is seen best, and write a recipe.
+5. Convert the shaders, as above, and save the schemas again, which a failed test explains.
+
+**A change from one scene to the next** is in `PictureChange.frag.hlsl`. It gets a name in `ChangeForm`, and one in `PictureValues.cs`. At 0 it must show exactly the old picture, and at 1 exactly the new one. `PictureChangeDrawingTests` checks this for every name.
+
 ### Add a painted shape
 
 Clouds, glows, rings, stars, bands, marks and warning areas are not mixed. `PaintingPatterns.hlsli` has a formula for each, and one formula is enough for every way in which they are drawn. To add one that is not a pattern but a shape of its own:

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -19,7 +19,10 @@ internal static class EffectText
     private const string IdName = "id";
 
     /// <summary>The families whose values are in one group instead of in parts.</summary>
-    public static IReadOnlyList<string> SingleGroups { get; } = ["mood", "sky", "brightLight", "blur"];
+    public static IReadOnlyList<string> SingleGroups { get; } = ["mood", "sky", "brightLight", "blur", "screen", "change"];
+
+    /// <summary>No part can have these names. Files from before a family existed can have a part with its name, so the newer ones are missing.</summary>
+    public static IReadOnlyList<string> ForbiddenIds { get; } = ["mood", "sky", "brightLight", "blur"];
 
     /// <summary>Gives the effect as it is drawn in a style, with all of its controls used.</summary>
     /// <param name="contents">A file without mistakes.</param>
@@ -67,8 +70,8 @@ internal static class EffectText
             return null;
         }
 
-        (JsonObject? group, DataShape? shape) = SingleGroups.Contains(steps[0])
-            ? (file[steps[0]] as JsonObject, FindShape(EffectFile.Format.Shape.Contents, steps[0]))
+        (JsonObject? group, DataShape? shape) = SingleGroups.Contains(steps[0]) && file[steps[0]] is JsonObject single
+            ? (single, FindShape(EffectFile.Format.Shape.Contents, steps[0]))
             : FindPart(file, steps[0]);
         DataProperty? property = (shape as GroupShape)?.Properties.FirstOrDefault(property => property.Name == steps[1]);
         return group is not null && property is not null ? new EffectPlace(group, property) : null;

@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -170,7 +170,10 @@ internal sealed class Variations(EffectLibrary library, Backdrops backdrops, Gra
     {
         foreach (Cell? cell in cells)
         {
-            cell?.Picture?.Draw(cell.DrawStage, blend);
+            if (cell?.Picture is DrawnPicture picture)
+            {
+                cell.Stage.DrawInto(picture, blend);
+            }
         }
     }
 
@@ -309,8 +312,6 @@ internal sealed class Variations(EffectLibrary library, Backdrops backdrops, Gra
         public string Name { get; } = $"Variation {index + 1}";
 
         public EffectStage Stage { get; } = stage;
-
-        public Action<Frame> DrawStage { get; } = stage.Draw;
 
         public DrawnPicture? Picture { get; private set; }
 

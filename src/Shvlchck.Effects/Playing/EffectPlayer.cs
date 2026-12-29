@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -318,6 +318,17 @@ public sealed class EffectPlayer
         thing.Particle = thing.Particle.Move(ownSeconds, wind);
         thing.Shown = slot.ShowsNewPicture ? thing.Particle : thing.Shown;
 
+        if (thing.OwnPiece >= 0)
+        {
+            // The figure can be whole again, or broken a second time.
+            if (slot.Figure is not FigureLook figure || figure.BreakNumber != thing.BreakNumber)
+            {
+                return false;
+            }
+
+            figure.MovePiece(thing.OwnPiece, drawer.DescribePiece(thing));
+        }
+
         if (slot.HasSmoothPictures || slot.ShowsNewPicture)
         {
             Vector3 place = thing.Particle.Position + (thing.MovesAlong ? slot.GetOrigin(thing.Part.IsAtEnd, blend: 1f) : Vector3.Zero);
@@ -397,6 +408,12 @@ public sealed class EffectPlayer
         if (part.Flying is ReadyFlying flying)
         {
             int count = (int)MathF.Round(moment.Number * slot.TotalStrength);
+
+            if (flying.Breaks is BreakMaterial material)
+            {
+                BreakFigure(moment.Slot, slot, moment.Part, flying, material, count, moment.Place);
+                return;
+            }
 
             for (int number = 0; number < count; number++)
             {
@@ -548,7 +565,7 @@ public sealed class EffectPlayer
             return false;
         }
 
-        return part.Look is ReadyLook look ? StepLook(slot, partIndex, look) : StepWish(slot, partIndex, isNew);
+        return part.Look is ReadyLook look ? StepLook(slotIndex, slot, partIndex, look) : StepWish(slot, partIndex, isNew);
     }
 
     /// <summary>Lets a word fly that the game or the file gave. It goes on by itself.</summary>
@@ -601,8 +618,13 @@ public sealed class EffectPlayer
     }
 
     /// <summary>Changes the figure for this step. Returns whether it goes on.</summary>
-    private static bool StepLook(PlayingSlot slot, int partIndex, ReadyLook look)
+    private bool StepLook(int slotIndex, PlayingSlot slot, int partIndex, ReadyLook look)
     {
+        if (look.Guise is ReadyGuise guise)
+        {
+            return StepGuise(slotIndex, slot, partIndex, look, guise);
+        }
+
         ref readonly PartProgress progress = ref slot.Progress[partIndex];
         float age = slot.Seconds - progress.Begin;
         float share = look.Seconds is float length ? age / length : 0f;
@@ -627,6 +649,68 @@ public sealed class EffectPlayer
         }
 
         return true;
+    }
+
+    /// <summary>Shows the figure in another way in this step. Returns whether that goes on.</summary>
+    private bool StepGuise(int slotIndex, PlayingSlot slot, int partIndex, ReadyLook look, ReadyGuise guise)
+    {
+        ref PartProgress progress = ref slot.Progress[partIndex];
+        ArtStyle style = slot.Effect!.Style;
+        float age = slot.Seconds - progress.Begin;
+        float share = look.Seconds is float length ? age / length : 0f;
+
+        // What dissolves goes on when the game ends the effect, because a half figure cannot stay.
+        float rest = guise.Form == GuiseForm.Dissolved && look.Seconds is not null ? 1f : FindRestOfLook(slot, look);
+
+        if (share >= 1f || rest <= 0f)
+        {
+            if (progress.Made == 0 && share >= 1f)
+            {
+                progress.Made = 1;
+                EndGuise(slot.Figure, guise);
+            }
+
+            return false;
+        }
+
+        if (slot.Figure is not FigureLook figure)
+        {
+            return true;
+        }
+
+        float shownAge = MathF.Max(EffectDrawer.FindShownMoment(slot, style) - progress.Begin, 0f);
+        float shownShare = look.Seconds is float whole ? shownAge / whole : 0f;
+        float calm = IsCalm && guise.Form == GuiseForm.BrokenSignal ? CalmShare : 1f;
+        float opacity = progress.Number * look.Opacity.GetFactor(shownShare) * slot.TotalStrength * calm;
+        Guise shown = guise.Create(shownShare, shownAge, rest, opacity, FindChance(slot, partIndex), style);
+
+        if (guise.StartsAtHit)
+        {
+            shown = shown with { Point = state.ToPicture(slot.FindLastHit() ?? slot.Place) };
+        }
+
+        if (guise.Form == GuiseForm.Dissolved && guise.FindLastShare() > 0f)
+        {
+            figure.Appear();
+        }
+
+        Lamp? lamp = guise.Form == GuiseForm.InLight ? drawer.FindLamp(slotIndex, blend: 1f) : null;
+        Vector3 lampBefore = lamp is null ? Vector3.Zero : drawer.FindLamp(slotIndex, blend: 0f)!.Value.Position;
+        figure.Add(shown, lamp, lampBefore);
+        return true;
+    }
+
+    /// <summary>What dissolved or was scanned stays away, and what appeared stays there.</summary>
+    private static void EndGuise(FigureLook? figure, ReadyGuise guise)
+    {
+        if (guise.Form == GuiseForm.Scanned || (guise.Form == GuiseForm.Dissolved && guise.FindLastShare() <= 0f))
+        {
+            figure?.Hide();
+        }
+        else if (guise.Form == GuiseForm.Dissolved)
+        {
+            figure?.Appear();
+        }
     }
 
     /// <summary>Gives how much is left of a change to a figure while the effect ends. One with an end of its own stops at once.</summary>
@@ -800,6 +884,17 @@ public sealed class EffectPlayer
             return false;
         }
 
+        if (part.Breaks is BreakMaterial material)
+        {
+            if (progress.Made == 0)
+            {
+                progress.Made = 1;
+                BreakFigure(slotIndex, slot, partIndex, part, material, (int)MathF.Round(progress.Number * slot.TotalStrength), burstPlace: null);
+            }
+
+            return false;
+        }
+
         if (part.IsStream)
         {
             float share = float.IsFinite(length) ? Math.Clamp(age / length, 0f, 1f) : 0f;
@@ -826,12 +921,82 @@ public sealed class EffectPlayer
         return age < length;
     }
 
+    /// <summary>Lets the figure of an effect fall into its own pieces. Each of them then flies like everything else.</summary>
+    private void BreakFigure(
+        int slotIndex, PlayingSlot slot, int partIndex, ReadyFlying part, BreakMaterial material, int mostPieces, Vector3? burstPlace)
+    {
+        if (slot.Figure is not FigureLook figure)
+        {
+            return;
+        }
+
+        ReadyPart ready = slot.Effect!.Parts[partIndex];
+        Vector3 hit = burstPlace ?? slot.FindLastHit() ?? slot.GetPlace(ready, blend: 1f);
+        PaintingLook look = EffectDrawer.GetPaintingLook(slot.Effect.Style);
+        Vector3 place = state.ToPicture(slot.Place);
+        int count = figure.Break(material, place, state.ToPicture(hit), mostPieces, FindChance(slot, partIndex), part.Color, look);
+
+        for (int piece = 0; piece < count; piece++)
+        {
+            AddOwnPiece(slotIndex, slot, partIndex, part, figure, piece, state.ToPicture(hit));
+        }
+    }
+
+    private void AddOwnPiece(
+        int slotIndex, PlayingSlot slot, int partIndex, ReadyFlying part, FigureLook figure, int piece, Vector3 hit)
+    {
+        const float Scatter = 0.35f;
+        const float FastestNearHit = 1.35f;
+        const float SlowerForHeight = 0.7f;
+
+        RandomNumbers random = slot.Progress[partIndex].MoreRandom;
+        (Vector3 start, float reach) = figure.FindPiece(piece);
+
+        // What is near the hit flies faster. Nothing flies all in one plane or in one line.
+        Vector3 fromHit = start - hit;
+        float distance = fromHit.Length();
+        Vector3 away = (distance > 0f ? fromHit / distance : Vector3.Zero) + (FindDirectionInSpace(random) * Scatter);
+        away *= FastestNearHit - (SlowerForHeight * MathF.Min(distance / figure.Height, 1f));
+        EffectThing thing = CreateThing(slotIndex, slot, partIndex, part, burstPlace: null, away);
+
+        // Seen from above, a figure stands on the ground, but its pieces are known only in the picture.
+        Vector3 place = View == ParticleView.FromAbove ? slot.Place + (start - (figure.Center ?? start)) : start;
+        thing.Particle = thing.Particle with
+        {
+            Position = place,
+            PreviousPosition = place,
+            Turn = 0f,
+            Ground = thing.Particle.Ground is float ground ? MathF.Min(ground + reach, place.Y) : null,
+        };
+        thing.Shown = thing.Particle;
+        thing.Size /= slot.TotalSize;
+        thing.Start = place;
+        thing.OwnPiece = piece;
+        thing.BreakNumber = figure.BreakNumber;
+        figure.MovePiece(piece, drawer.DescribePiece(thing));
+        AddThing(thing);
+    }
+
+    private void AddThing(int slotIndex, PlayingSlot slot, int partIndex, ReadyFlying part, Vector3? burstPlace)
+    {
+        AddThing(CreateThing(slotIndex, slot, partIndex, part, burstPlace, away: null));
+    }
+
+    private void AddThing(in EffectThing thing)
+    {
+        if (!state.Things.TryAdd(thing) && thing.Trail >= 0)
+        {
+            state.Trails.Trails[thing.Trail].Free();
+        }
+    }
+
     /// <param name="slotIndex">The place of the effect.</param>
     /// <param name="slot">The effect.</param>
     /// <param name="partIndex">The place of the part.</param>
     /// <param name="part">The part.</param>
     /// <param name="burstPlace">Where something burst, or null for the place of the effect.</param>
-    private void AddThing(int slotIndex, PlayingSlot slot, int partIndex, ReadyFlying part, Vector3? burstPlace)
+    /// <param name="away">Where it flies when it flies outward, or null for any direction. Its length is a factor for the speed.</param>
+    private EffectThing CreateThing(int slotIndex, PlayingSlot slot, int partIndex, ReadyFlying part, Vector3? burstPlace, Vector3? away)
     {
         RandomNumbers random = slot.Progress[partIndex].Random;
         ReadyPart ready = slot.Effect!.Parts[partIndex];
@@ -860,7 +1025,7 @@ public sealed class EffectPlayer
             : movesAlong ? slot.GetOffset(ready) : slot.GetPlace(ready, blend: 1f);
         float effectHeight = movesAlong ? 0f : slot.GetOrigin(ready.IsAtEnd, blend: 1f).Y;
         RandomNumbers moreRandom = slot.Progress[partIndex].MoreRandom;
-        velocity += FindDirectionInSpace(moreRandom) * (part.OutwardSpeed.Choose(moreRandom) * size);
+        velocity += (away ?? FindDirectionInSpace(moreRandom)) * (part.OutwardSpeed.Choose(moreRandom) * size);
         Particle particle = new(life)
         {
             Position = origin + aside,
@@ -887,6 +1052,7 @@ public sealed class EffectPlayer
             Chance = moreRandom.NextFloat(),
             IsLoose = burstPlace is not null,
             Trail = -1,
+            OwnPiece = -1,
         };
 
         if (part.Ribbon is ReadyRibbon ribbon)
@@ -894,10 +1060,7 @@ public sealed class EffectPlayer
             thing.Trail = BeginRibbon(slotIndex, slot, ribbon, moreRandom, origin + aside + (movesAlong ? slot.Place : Vector3.Zero));
         }
 
-        if (!state.Things.TryAdd(thing) && thing.Trail >= 0)
-        {
-            state.Trails.Trails[thing.Trail].Free();
-        }
+        return thing;
     }
 
     /// <summary>Gives any direction in space, all equally likely. In a flat world, it is seen from the front.</summary>

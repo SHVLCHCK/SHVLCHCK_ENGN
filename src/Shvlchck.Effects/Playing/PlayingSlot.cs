@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -193,6 +193,13 @@ internal sealed class PlayingSlot
     {
         hits[nextHit] = (place - Place, Seconds);
         nextHit = (nextHit + 1) % hits.Length;
+    }
+
+    /// <summary>Gives where it was hit last, or null when nothing hit it.</summary>
+    public Vector3? FindLastHit()
+    {
+        (Vector3 way, float moment) = hits[(nextHit + hits.Length - 1) % hits.Length];
+        return float.IsFinite(moment) ? Place + way : null;
     }
 
     /// <summary>Chooses what stays the same for one beginning of a part.</summary>

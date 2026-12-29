@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
@@ -47,8 +47,8 @@ public sealed class StageTests
             string name = Path.GetRelativePath(Path.Combine(LibraryFolder, "effects"), path).Replace('\\', '/')[..^".json".Length];
             EffectFile file = Library.Read($"effects/{name}.json", EffectFile.Format);
 
-            // A figure with a post and two figures have no room there.
-            bool isFor3D = file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file);
+            // A figure with a post, two figures and a row of bricks have no room there.
+            bool isFor3D = file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file);
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Street));

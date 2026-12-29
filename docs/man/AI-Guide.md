@@ -820,7 +820,7 @@ frame.Draw(new Ribbon(), points[..tail.Count]);
 
 ### Play an effect from the library
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, lamps and moods. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens and scene changes. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects
@@ -1056,6 +1056,80 @@ frame.Draw(new PatternPainting(runes, new Vector2(2.4f))
     Seconds = seconds,
 });
 ```
+
+### Break, dissolve and change the picture
+
+The library has effects with which things break into pieces of themselves, burn away, appear, turn into a hologram or hide. It also has looks of the whole picture, such as an old TV, and ways from one scene to the next. The parts below are from a game with a pot that breaks, a letter that burns and a ghost that only a lamp shows.
+
+**A thing breaks** with a `FigureLook`, as [a condition](#cast-a-spell) has one. Start the effect at the place of the hit, and draw the thing with its look:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+PlayingEffect pieces = effects!.Start(breaking!, hit);
+pieces.PointAlong(Vector3.UnitX);
+pieces.ShowOn(pot);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+pot.Draw(frame, CreateThing(potPlace, new Color(0.7f, 0.35f, 0.2f)));
+```
+
+- **Go on drawing the thing** also when it is broken. The look draws nothing whole any more, and `IsGone` is true. Its pieces are drawn with the effects.
+- **`Restore` makes it whole again,** such as at the beginning of a new round. An effect that lets a thing appear does the same.
+- **Whether it is broken is a rule of the game.** Take it out of the walls and other rules yourself, at the moment of the hit.
+- **The effects expect a thing about two units tall for a figure, and half a unit for a brick.** For another size, use `Adjust`.
+- **A mesh needs its pieces before.** Make a `BrokenMesh` from its `MeshData` while the game loads, and give it to `BreaksInto`. It cuts boxes, balls and other solid shapes without holes and dents. Without it, a figure of several meshes falls apart into these. Dispose of it at the end.
+
+**What burns, crumbles or melts into light** works the same way. It is gone when the effect has covered all of it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+effects!.Start(burning!, letterPlace).ShowOn(letter);
+```
+
+**What is seen only in the light of a lamp** has to know the lamp. Without it, the first lamp of the effect counts:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+ghost.Lamp = new Lamp(3f) { Position = ghostPlace + new Vector3(MathF.Sin(seconds) * 4f, 0f, 1f) };
+```
+
+For a scan, call `Hide` of the look first. The thing is then seen only while the scan passes.
+
+**A look of the whole picture** is an `EffectScreen`. It is there at once, unless you call `HideAtOnce`, and comes and goes with `Show` and `Hide`. Call `Step` in every step. Several work together, and their order makes no difference:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+EffectScreen.Use(frame, tv!, danger!);
+```
+
+- **The engine always goes from the lens to the screen:** rain drops, frost, fisheye, color fringes, big pixels, night vision, danger at the edges, old film, broken signal and old TV. So a drop of rain is grainy on an old film, and never lies on top of the lines of a TV.
+- **What is drawn with `DrawOnScreen` stays easy to read,** such as texts and menus. A look covers it only when its file has `"coversTexts": true`. One look that wants this counts for all of them.
+- **Which look fits which style:** the old TV and big pixels are made for pixel art. The film, color fringes, danger, night vision, fisheye and what is on the lens look best in a realistic game. The bad signal and danger also fit a cartoon. In pixel art, choose neither a fisheye nor rain when every pixel should stay whole.
+- **Set `IsCalm`** when the player wants calm effects. Then the signal and the fringes are weak, the danger does not beat, and the old film stands still.
+
+**A change of scenes** starts before the game changes anything, because it keeps a picture of what is seen now. The game then goes on at once with the new scene, and only the picture takes its time:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+change!.Start(changer!, lastSize, Draw);
+IsInCave = !IsInCave;
+```
+
+In each picture, `Draw` shows it over the new scene:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/BreakGame.cs -->
+```csharp
+changer!.Use(frame);
+```
+
+- **One `PictureChanger` is enough for a game.** Make it while the game loads, and call its `Step` in every step.
+- **`lastSize` is the `ScreenSize` of the last picture.** Keep it in `Draw`.
+- **It starts from anything,** also from a menu or in the middle of another change. `Stop` ends it at once, and it always ends exactly on the new picture.
+- **To hold the game still meanwhile,** look at `IsOver`. Players wait for a change, so about one second is long enough.
+- **Give `point`** to begin at a place, such as at the hero: from (0, 0) at the top left to (1, 1).
+- **Its sound** has its name in `SoundName`. The game plays it.
 
 ### How often an effect moves
 

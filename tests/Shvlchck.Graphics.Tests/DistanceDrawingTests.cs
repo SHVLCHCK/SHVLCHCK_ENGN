@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -95,7 +95,7 @@ public sealed unsafe class DistanceDrawingTests(GraphicsCard graphicsCard) : Dra
         SdlGpuCommandBuffer* commandBuffer = Device.StartCommands();
         sprites.Upload(commandBuffer, Frame.DrawList, plan.SpriteOrder, grid: null);
         WorldRenderer.PushCamera(commandBuffer, pose, size);
-        SdlGpuTexture* picture = distances.Draw(commandBuffer, new Scene(Frame.DrawList, plan, sprites, Paintings: null, Silhouettes: null, Patterns: null), pose, size);
+        SdlGpuTexture* picture = distances.Draw(commandBuffer, new Scene(Frame.DrawList, plan, sprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null), pose, size);
         return PictureReader.Read<float>(Device, commandBuffer, picture, size);
     }
 }

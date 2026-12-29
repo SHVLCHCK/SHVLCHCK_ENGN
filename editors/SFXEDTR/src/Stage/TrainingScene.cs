@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Animation;
 using Shvlchck.Core;
@@ -33,6 +33,8 @@ internal sealed class TrainingScene(TrainingGround ground) : IEffectScene
     /// <summary>What goes on until the game ends it, such as ice, needs this long until all of it is there.</summary>
     private const float SecondsUntilConditionIsThere = 1.4f;
 
+    private static readonly Color LampColor = new(1f, 0.86f, 0.62f);
+
     private readonly Shot[] shots = new Shot[MostShots];
     private readonly FigureLook look = new() { Height = HeightOfFigure };
     private readonly List<Effect> hits = [];
@@ -52,6 +54,7 @@ internal sealed class TrainingScene(TrainingGround ground) : IEffectScene
     private int chance;
     private int figureLayer;
     private bool hasHit;
+    private bool isSeenInLight;
 
     private const int LashPieces = 40;
 
@@ -94,7 +97,9 @@ internal sealed class TrainingScene(TrainingGround ground) : IEffectScene
 
     private bool Moves { get; set; }
 
-    private float FigureSpeed => HasWall ? WalkSpeed : DashSpeed;
+    private bool Dashes { get; set; }
+
+    private float FigureSpeed => Dashes ? DashSpeed : WalkSpeed;
 
     private float PicturesPerSecond => ground.Fighter[Weapon.Motion].FramesPerSecond ?? 60f;
 
@@ -124,7 +129,12 @@ internal sealed class TrainingScene(TrainingGround ground) : IEffectScene
         ShowsFigure = shown.Spot == EffectSpot.Figure;
         LookPart[] looks = [.. (shown.Parts ?? []).OfType<LookPart>().Where(part => !EffectTimes.IsOff(part))];
         HasWall = looks.Any(part => part.ThroughWalls ?? false);
-        Moves = HasWall || looks.Any(part => part.Form == LookForm.Copies);
+        Dashes = !HasWall && looks.Any(part => part.Form == LookForm.Copies);
+
+        // What only bends the picture is hardly seen while it stands still.
+        Moves = HasWall || Dashes || looks.Any(part => part.Form == LookForm.Shimmer);
+        isSeenInLight = looks.Any(part => part.Form == LookForm.Light) && !(shown.Parts ?? []).Any(part => part is LampPart);
+        look.Lamp = null;
 
         int own = entry.Materials.ToList().FindIndex(material => ground.FindEffect(material.Sparks, style)?.Name == shown.Name);
         OwnMaterial = own < 0 ? null : own;
@@ -163,6 +173,7 @@ internal sealed class TrainingScene(TrainingGround ground) : IEffectScene
         hasBegun = false;
         hasHit = false;
         playing = default;
+        look.Restore();
     }
 
     /// <summary>Goes on, before the effects do.</summary>
@@ -385,6 +396,7 @@ internal sealed class TrainingScene(TrainingGround ground) : IEffectScene
 
         playing.MoveTo(place);
         playing.PointAlong(Vector3.UnitX);
+        look.Lamp = isSeenInLight ? CreateLamp(seconds) : null;
         look.Remember([CreateFigure(seconds)]);
     }
 
@@ -405,8 +417,31 @@ internal sealed class TrainingScene(TrainingGround ground) : IEffectScene
         return middle.X + (Moves ? MathF.Min(gone - HalfWay, HalfWay) : 0f);
     }
 
+    /// <summary>A lamp that somebody moves past the figure and back.</summary>
+    private Lamp CreateLamp(float moment)
+    {
+        const float Reach = 1.7f;
+        const float HalfWayOfLamp = 1.5f;
+        const float SecondsThereAndBack = 5f;
+        const float HeightOfLamp = 1.2f;
+        const float InFront = 0.9f;
+        const float Strength = 1.6f;
+        float x = middle.X - (HalfWayOfLamp * MathF.Cos(moment * MathF.Tau / SecondsThereAndBack));
+        return new Lamp(Reach)
+        {
+            Position = player!.View == ParticleView.Space ? new Vector3(x, middle.Y + HeightOfLamp, InFront) : new Vector3(x, middle.Y + HeightOfLamp, 0f),
+            Color = LampColor,
+            Strength = Strength,
+        };
+    }
+
     private void DrawFigure(Frame frame, Backdrops backdrops, float moment)
     {
+        if (isSeenInLight && frame.CanShowLamps)
+        {
+            frame.Draw(CreateLamp(moment));
+        }
+
         if (HasWall && frame.IsInSpace)
         {
             backdrops.DrawSolid(frame, ground.Entry.Wall);

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 
 namespace Shvlchck.Effects;
@@ -146,7 +146,10 @@ public readonly struct PlayingEffect
         }
     }
 
-    /// <summary>Lets it change a figure: its flash, its outline, its copies and its tints, such as frost. Call it right after the start.</summary>
+    /// <summary>
+    /// Lets it change a figure: its flash, its outline, its copies and its tints, such as frost. It can also let it dissolve, hide or break.
+    /// Call it right after the start.
+    /// </summary>
     /// <param name="figure">The look with which the game draws the figure.</param>
     public void ShowOn(FigureLook figure)
     {

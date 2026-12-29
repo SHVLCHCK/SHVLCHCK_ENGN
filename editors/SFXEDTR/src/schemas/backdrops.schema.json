@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 6
+      "const": 7
     },
     "viewHeight": {
       "description": "How much of a flat world is seen from top to bottom, in units.",
@@ -5052,6 +5052,533 @@
       ],
       "additionalProperties": false
     },
+    "brickHall": {
+      "description": "A dark hall for the row of bricks.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "The color behind everything, when neither the place nor the effect brings a sky.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "lightTile": {
+          "description": "The color of every other tile.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "darkTile": {
+          "description": "The color of the tiles between them.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "size": {
+          "description": "How long each side is.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "tilesPerSide": {
+          "description": "How many tiles each side has.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 512
+        },
+        "camera": {
+          "description": "From where it is seen.",
+          "type": "object",
+          "properties": {
+            "distance": {
+              "description": "How far the camera is from the spot, along the floor.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high the camera is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "targetHeight": {
+              "description": "How high the spot is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "targetX": {
+              "description": "How far the spot is to the right of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "targetZ": {
+              "description": "How far the spot is in front of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "startDegrees": {
+              "description": "Where the camera starts, in degrees around the spot. Without it, it starts in front.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "turnDegreesPerSecond": {
+              "description": "How far it turns around the spot in one second. Without it, it does not go around.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "swingDegrees": {
+              "description": "How far it swings to each side. Without it, it does not swing.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180
+            },
+            "swingSeconds": {
+              "description": "How long it takes to swing to both sides and back. Without it, this is 20 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            }
+          },
+          "required": [
+            "distance",
+            "height",
+            "targetHeight"
+          ],
+          "additionalProperties": false
+        },
+        "sun": {
+          "description": "Its light, when the effect brings no sky.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "sky": {
+          "description": "Its sky, when the effect brings none.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "hasBrightLight": {
+          "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
+          "type": "boolean"
+        },
+        "darkness": {
+          "description": "For how long it is bright and dark, for effects with eyes that get used to it.",
+          "type": "object",
+          "properties": {
+            "brightSeconds": {
+              "description": "How long it is bright, in seconds.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 600
+            },
+            "darkSeconds": {
+              "description": "How long it is dark, in seconds.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 600
+            },
+            "brightLight": {
+              "description": "By how much its light is multiplied while it is bright.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "darkLight": {
+              "description": "By how much its light is multiplied while it is dark.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "brightSeconds",
+            "darkSeconds",
+            "brightLight",
+            "darkLight"
+          ],
+          "additionalProperties": false
+        },
+        "effectHeight": {
+          "description": "How high above the floor the effect is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "things": {
+          "description": "What stands on the floor.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "What it is. Without it, it is a box.",
+                "enum": [
+                  "box",
+                  "ball",
+                  "cone",
+                  "house",
+                  "tree",
+                  "townHouse",
+                  "streetLamp",
+                  "car"
+                ]
+              },
+              "x": {
+                "description": "How far it is to the right.",
+                "type": "number"
+              },
+              "z": {
+                "description": "How far it is to the front.",
+                "type": "number"
+              },
+              "bottom": {
+                "description": "How far above the floor it begins. Without it, it stands on the floor.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "width": {
+                "description": "How wide it is.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "height": {
+                "description": "How high it is.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "depth": {
+                "description": "How deep it is. Without it, it is as deep as wide.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "turnDegrees": {
+                "description": "How far it is turned, in degrees. Without it, it stands straight.",
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "color": {
+                "description": "Its color, or that of the walls of a house and of the leaves of a tree.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "lightColor": {
+                "description": "The color of the light in the windows of a town house and of the bulb of a street lamp. Without it, all windows are dark.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "roofColor": {
+                "description": "The color of the roof of a house. Without it, the roof has the color of the walls.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "ownLight": {
+                "description": "How much light it gives off by itself, or its windows, bulbs and tail lights, where light can be brighter than white. Glowing metal has about 5. Without it, it gives off none.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "width",
+              "height",
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lamps": {
+          "description": "Its lamps. Without them, only the sun shines.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "description": "Where it is.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How far it is to the right.",
+                    "type": "number"
+                  },
+                  "z": {
+                    "description": "How far it is to the front.",
+                    "type": "number"
+                  },
+                  "height": {
+                    "description": "How high above the floor it is. Without it, it is on the floor.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "target": {
+                "description": "The spot at which it points. Without it, it shines straight down.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How far it is to the right.",
+                    "type": "number"
+                  },
+                  "z": {
+                    "description": "How far it is to the front.",
+                    "type": "number"
+                  },
+                  "height": {
+                    "description": "How high above the floor it is. Without it, it is on the floor.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "color": {
+                "description": "Its color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "strength": {
+                "description": "How strong it is.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "reach": {
+                "description": "How far it reaches.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000
+              },
+              "coneDegrees": {
+                "description": "How wide its cone is, in degrees.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
+              "coneSoftness": {
+                "description": "Which part of the cone gets softly darker toward its edge.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "place",
+              "color",
+              "strength",
+              "reach",
+              "coneDegrees",
+              "coneSoftness"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lampsMakeRoom": {
+          "description": "Whether its lamps are off while an effect brings cones of light of its own.",
+          "type": "boolean"
+        },
+        "figure": {
+          "description": "Where the figure stands. Without it, there is none.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right.",
+              "type": "number"
+            },
+            "z": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the floor it is. Without it, it is on the floor.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "road": {
+          "description": "A wet road along the middle, in which everything is mirrored that shines by itself. Without it, there is only the floor.",
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "How wide it is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "puddleShine": {
+              "description": "How much its puddles mirror. 0 is a dry road, and 1 is a mirror.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "wetShine": {
+              "description": "How much the rest of it mirrors.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "puddleSize": {
+              "description": "How large the puddles are, in units of the world.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "width",
+            "color",
+            "puddleShine",
+            "wetShine",
+            "puddleSize"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "background",
+        "lightTile",
+        "darkTile",
+        "size",
+        "tilesPerSide",
+        "camera",
+        "sun",
+        "effectHeight",
+        "things"
+      ],
+      "additionalProperties": false
+    },
     "props": {
       "description": "What stands there for effects that need something to burn on or in front of.",
       "type": "object",
@@ -5600,6 +6127,122 @@
         "weapons"
       ],
       "additionalProperties": false
+    },
+    "bricks": {
+      "description": "The row of bricks that a glowing ball breaks.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "How wide a brick is.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "height": {
+          "description": "How high it is.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "depth": {
+          "description": "How deep it is in a place with depth.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "distance": {
+          "description": "How far it is from the middle of one brick to that of the next.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "above": {
+          "description": "How far the middle of the row is above the ground.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 20
+        },
+        "ballSize": {
+          "description": "How wide the ball is.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5
+        },
+        "ballSpeed": {
+          "description": "How fast the ball is, in units each second.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "ballColor": {
+          "description": "The color of the ball and its light.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "ballLight": {
+          "description": "How strong its light is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "ballLightReach": {
+          "description": "How far its light reaches.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "row": {
+          "description": "The bricks from left to right.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "description": "What it is made of, which decides the shape of its pieces.",
+                "enum": [
+                  "glass",
+                  "clay",
+                  "metal",
+                  "earth"
+                ]
+              },
+              "color": {
+                "description": "Its color. One sees through a color that is not solid.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "effect": {
+                "description": "The effect with which it breaks, until somebody works on another one for the same material.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "color",
+              "effect"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "depth",
+        "distance",
+        "above",
+        "ballSize",
+        "ballSpeed",
+        "ballColor",
+        "ballLight",
+        "ballLightReach",
+        "row"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -5621,8 +6264,10 @@
     "night",
     "yard",
     "ruins",
+    "brickHall",
     "props",
-    "training"
+    "training",
+    "bricks"
   ],
   "additionalProperties": false
 }

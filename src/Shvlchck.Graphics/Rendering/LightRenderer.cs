@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -32,6 +32,7 @@ internal sealed unsafe class LightRenderer : IDisposable
     private LampLightUniforms uniforms;
     private bool hasLitSprites;
     private bool hasLitPaintings;
+    private bool hasGuises;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -88,6 +89,7 @@ internal sealed unsafe class LightRenderer : IDisposable
     {
         PrepareLitSprites(commandBuffer, scene);
         hasLitPaintings = scene.List.HasLitPaintings;
+        hasGuises = !scene.List.Guises.IsEmpty;
         ShadowPose shadow = new(light, camera, ShadowMap.Size);
         DrawCommands.PushScene(commandBuffer, SceneUniforms.ForShadows(shadow));
         SdlGpuRenderPass* renderPass = shadowMap.BeginPass(commandBuffer);
@@ -96,6 +98,7 @@ internal sealed unsafe class LightRenderer : IDisposable
         {
             DrawMeshShadows(commandBuffer, renderPass, scene);
             DrawSpriteShadows(renderPass, scene);
+            scene.Guises?.DrawShadows(commandBuffer, renderPass, scene.List.Guises);
         }
 
         SdlGpu.EndRenderPass(renderPass);
@@ -108,15 +111,22 @@ internal sealed unsafe class LightRenderer : IDisposable
     {
         LampLightUniforms pushed = uniforms;
 
-        // The shaders for meshes without lamps read only the start. Lit sprites and paintings have only one shader, which always reads all
-        // of it.
-        int length = HasLamps || hasLitSprites || hasLitPaintings ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
+        // The shaders for meshes without lamps read only the start. Lit sprites, paintings and guises have only one shader, which always reads
+        // all of it.
+        int length = HasLamps || hasLitSprites || hasLitPaintings || hasGuises ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
         SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &pushed, (uint)length);
 
         if (hasLitPaintings)
         {
             SdlGpu.PushVertexUniformData(commandBuffer, LampsForCornersSlot, &pushed, (uint)length);
         }
+    }
+
+    /// <summary>Fills the place of the light for shaders that expect one on a frame without it.</summary>
+    public static void PushNothing(SdlGpuCommandBuffer* commandBuffer)
+    {
+        LampLightUniforms nothing = default;
+        SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &nothing, (uint)sizeof(LampLightUniforms));
     }
 
     /// <summary>Lets the lit pipelines read the shadow map and how sprites shine. Each new pass needs this again.</summary>

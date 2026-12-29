@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Animation;
 using Shvlchck.Core;
@@ -58,8 +58,9 @@ internal sealed class Backdrops
         figure = new AnimationPlayer(animations, "stand-down", stepsPerSecond);
         solids = new SolidThings(graphics, white);
         Training = new TrainingGround(file.Training, data, graphics);
+        Bricks = new BrickWall(file.Bricks, (int)file.Place.PixelsPerUnit, graphics);
 
-        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins])
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins, file.BrickHall])
         {
             tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));
 
@@ -78,6 +79,9 @@ internal sealed class Backdrops
     public BackdropsFile File { get; }
 
     public TrainingGround Training { get; }
+
+    /// <summary>The bricks that a ball breaks.</summary>
+    public BrickWall Bricks { get; }
 
     /// <summary>Lets the figure breathe. Call it once in every step.</summary>
     public void Step()

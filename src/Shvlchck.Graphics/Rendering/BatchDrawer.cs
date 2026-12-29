@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -58,13 +58,13 @@ internal static unsafe class BatchDrawer
             {
                 bends?.Draw(commandBuffer, renderPass, canvas, scene.List.Bends[batch.First]);
                 boundPipeline = null;
+                RestorePlaces(renderPass, batches[(index + 1)..], painter);
+                continue;
+            }
 
-                // A bend uses the same places for its pictures as what the painter gave to the graphics card.
-                if (index + 1 < batches.Length && batches[index + 1].Kind != DrawKind.Bend)
-                {
-                    painter.StartPass(renderPass);
-                }
-
+            // Without the picture behind it, nobody would see it.
+            if (batch.Kind == DrawKind.Shimmer && bends is null)
+            {
                 continue;
             }
 
@@ -82,10 +82,25 @@ internal static unsafe class BatchDrawer
                 boundPipeline = pipeline;
             }
 
-            DrawBatchOf(commandBuffer, renderPass, scene, batch, painter.HasShadowMap);
+            DrawBatchOf(commandBuffer, renderPass, canvas, scene, batch, painter.HasShadowMap);
+
+            if (batch.Kind == DrawKind.Shimmer)
+            {
+                RestorePlaces(renderPass, batches[(index + 1)..], painter);
+            }
         }
 
         SdlGpu.EndRenderPass(renderPass);
+    }
+
+    /// <summary>What bends the picture uses the same places for its pictures as what the painter gave to the graphics card.</summary>
+    private static void RestorePlaces<TPainter>(SdlGpuRenderPass* renderPass, ReadOnlySpan<DrawBatch> nextBatches, in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
+        if (!nextBatches.IsEmpty && nextBatches[0].Kind is not (DrawKind.Bend or DrawKind.Shimmer))
+        {
+            painter.StartPass(renderPass);
+        }
     }
 
     private static ReadOnlySpan<DrawBatch> GetBatches(DrawPlan plan, in DrawPart part)
@@ -124,7 +139,12 @@ internal static unsafe class BatchDrawer
     }
 
     private static void DrawBatchOf(
-        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in Scene scene, in DrawBatch batch, bool hasShadowMap)
+        SdlGpuCommandBuffer* commandBuffer,
+        SdlGpuRenderPass* renderPass,
+        Canvas canvas,
+        in Scene scene,
+        in DrawBatch batch,
+        bool hasShadowMap)
     {
         if (batch.Kind == DrawKind.Sprite)
         {
@@ -147,6 +167,12 @@ internal static unsafe class BatchDrawer
         if (batch.Kind == DrawKind.Silhouette)
         {
             scene.Silhouettes!.Draw(commandBuffer, renderPass, scene.List.Silhouettes[batch.First], hasShadowMap);
+            return;
+        }
+
+        if (batch.Kind is DrawKind.Guise or DrawKind.Shimmer)
+        {
+            scene.Guises!.Draw(commandBuffer, renderPass, canvas, scene.List.Guises[batch.First], hasShadowMap);
             return;
         }
 

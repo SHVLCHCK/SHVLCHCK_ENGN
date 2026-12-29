@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Effects;
@@ -7,7 +7,7 @@ namespace Shvlchck.Effects;
 /// <summary>An effect made of parts, ready to be played by an <see cref="EffectPlayer"/>. Load it once, and start it as often as needed.</summary>
 /// <remarks>
 /// The other families do not play. Read them with <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
-/// <see cref="EffectBrightLight.Read"/> or <see cref="EffectBlur.Read"/>.
+/// <see cref="EffectBrightLight.Read"/>, <see cref="EffectBlur.Read"/>, <see cref="EffectScreen.Read"/> or <see cref="EffectChange.Read"/>.
 /// </remarks>
 public sealed class Effect
 {
@@ -90,6 +90,8 @@ internal static class EffectFamilies
             { Sky: not null } => ("a sky", nameof(EffectSky)),
             { BrightLight: not null } => ("a bright light", nameof(EffectBrightLight)),
             { Blur: not null } => ("a background blur", nameof(EffectBlur)),
+            { Screen: not null } => ("a look of the screen", nameof(EffectScreen)),
+            { Change: not null } => ("a change of scenes", nameof(EffectChange)),
             _ => ("an effect made of parts", nameof(Effect)),
         };
         return new ShvlchckException(

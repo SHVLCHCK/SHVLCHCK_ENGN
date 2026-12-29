@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -42,7 +42,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
 
         foreach (ReadyPart part in effect.Parts)
         {
-            if (part.Flying?.Piece is not null)
+            if (part.Flying is { Piece: not null, Breaks: null })
             {
                 found.Pieces ??= new PieceLooks(graphics, effect.Style);
             }
@@ -123,6 +123,11 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
 
         foreach (ref readonly EffectThing thing in state.Things.Things)
         {
+            if (thing.OwnPiece >= 0)
+            {
+                continue;
+            }
+
             float size = thing.Part.Picture is null ? FindSize(thing) : CreateSprite(thing, blend: 1f, mostShine: 1f).Size!.Value.X;
             area += size * size * (thing.Part.Puff?.HeightForWidth ?? 1f);
         }
@@ -553,25 +558,12 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
     private void DrawLamp(Frame frame, in EffectMoment moment, ReadyLamp lamp, float blend, int layer)
     {
         PlayingSlot slot = state.Slots[moment.Slot];
-        float share = FindShare(moment, lamp.Seconds, slot.Seconds);
-        float flicker = state.IsCalm ? 1f : lamp.Flicker.GetBrightness(slot.Seconds, slot.Chance + moment.Part);
-        float brightness = moment.Number * lamp.Strength.GetFactor(share) * slot.TotalStrength * FindRest(slot, lamp.Seconds) * flicker
-            * state.GetFlashShare(moment);
-        float reach = moment.OtherNumber * lamp.Reach.GetFactor(share) * slot.TotalSize;
+        (float brightness, float reach) = MeasureLamp(moment, lamp);
         Vector3 place = state.ToPicture(state.GetPlace(moment, blend));
 
         if (CanLampsShine(frame) && reach > 0f && brightness > 0f)
         {
-            frame.Draw(new Lamp(reach * SoftenForFlatWorld(reach, usual: 8f, share: 0.3f))
-            {
-                Position = place,
-                Color = lamp.Color,
-                Strength = brightness * SoftenForFlatWorld(moment.Number * slot.TotalStrength, usual: 1.2f, share: 0.06f),
-                HeightForWidth = lamp.HeightForWidth,
-                Direction = state.View == ParticleView.Space && lamp.ConeDegrees is not null ? lamp.FindDirection(slot.Direction) : Vector3.Zero,
-                ConeDegrees = lamp.ConeDegrees ?? UsualLamp.ConeDegrees,
-                ConeSoftness = lamp.ConeSoftness,
-            });
+            frame.Draw(CreateLamp(moment, lamp, place, brightness, reach));
         }
 
         if (lamp.Spot > 0f && brightness > 0f)
@@ -587,6 +579,71 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
                 Layer = layer,
             });
         }
+    }
+
+    /// <summary>Gives how bright a lamp is at the moment, and how far it reaches.</summary>
+    private (float Brightness, float Reach) MeasureLamp(in EffectMoment moment, ReadyLamp lamp)
+    {
+        PlayingSlot slot = state.Slots[moment.Slot];
+        float share = FindShare(moment, lamp.Seconds, slot.Seconds);
+        float flicker = state.IsCalm ? 1f : lamp.Flicker.GetBrightness(slot.Seconds, slot.Chance + moment.Part);
+        float brightness = moment.Number * lamp.Strength.GetFactor(share) * slot.TotalStrength * FindRest(slot, lamp.Seconds) * flicker
+            * state.GetFlashShare(moment);
+        return (brightness, moment.OtherNumber * lamp.Reach.GetFactor(share) * slot.TotalSize);
+    }
+
+    private Lamp CreateLamp(in EffectMoment moment, ReadyLamp lamp, Vector3 place, float brightness, float reach)
+    {
+        PlayingSlot slot = state.Slots[moment.Slot];
+        return new Lamp(reach * SoftenForFlatWorld(reach, usual: 8f, share: 0.3f))
+        {
+            Position = place,
+            Color = lamp.Color,
+            Strength = brightness * SoftenForFlatWorld(moment.Number * slot.TotalStrength, usual: 1.2f, share: 0.06f),
+            HeightForWidth = lamp.HeightForWidth,
+            Direction = state.View == ParticleView.Space && lamp.ConeDegrees is not null ? lamp.FindDirection(slot.Direction) : Vector3.Zero,
+            ConeDegrees = lamp.ConeDegrees ?? UsualLamp.ConeDegrees,
+            ConeSoftness = lamp.ConeSoftness,
+        };
+    }
+
+    /// <summary>Gives the first lamp of an effect that shines at the moment, or null.</summary>
+    public Lamp? FindLamp(int slotIndex, float blend)
+    {
+        ReadyPart[] parts = state.Slots[slotIndex].Effect!.Parts;
+
+        for (int part = 0; part < parts.Length; part++)
+        {
+            if (parts[part].Lamp is not ReadyLamp lamp || !state.IsShown(slotIndex, part))
+            {
+                continue;
+            }
+
+            EffectMoment moment = state.GetOwnMoment(slotIndex, part);
+            (float brightness, float reach) = MeasureLamp(moment, lamp);
+
+            if (brightness > 0f && reach > 0f)
+            {
+                return CreateLamp(moment, lamp, state.ToPicture(state.GetPlace(moment, blend)), brightness, reach);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Tells the figure that broke where one of its pieces is, and how it looks.</summary>
+    public PiecePose DescribePiece(in EffectThing thing)
+    {
+        ref readonly Particle shown = ref GetShown(thing);
+        Vector3 start = state.ToPicture(thing.Start);
+        Vector3 before = HasFewPictures(thing) ? shown.Position : shown.PreviousPosition;
+        return new PiecePose(
+            state.ToPicture(shown.Position) - start,
+            state.ToPicture(before) - start,
+            FindTurn(thing),
+            FindSize(thing),
+            FindOpacity(thing, shown.Share, state.Slots[thing.Slot].Effect!.Style),
+            thing.Chance);
     }
 
     private void DrawPuffs(Frame frame, float blend, float mostShine, int layer)
@@ -635,7 +692,8 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
     {
         foreach (ref readonly EffectThing thing in state.Things.Things)
         {
-            if (thing.Part.Piece is not PieceForm form)
+            // The figure draws its own pieces.
+            if (thing.Part.Piece is not PieceForm form || form == PieceForm.Own)
             {
                 continue;
             }

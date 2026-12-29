@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Graphics.Sdl3;
 
@@ -35,6 +35,11 @@ internal readonly unsafe record struct BrightPainter(
         if (batch.Kind == DrawKind.Silhouette)
         {
             return scene.Silhouettes!.GetPipeline(PaintingPass.BrightLight, scene.List.Silhouettes[batch.First]);
+        }
+
+        if (batch.Kind is DrawKind.Guise or DrawKind.Shimmer)
+        {
+            return scene.Guises!.GetPipeline(PaintingPass.BrightLight, scene.List.Guises[batch.First]);
         }
 
         if (batch.Kind == DrawKind.Sprite)

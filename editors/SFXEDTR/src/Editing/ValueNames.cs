@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
@@ -33,7 +33,6 @@ internal static partial class ValueNames
         ["heat"] = "Fire",
         ["wear"] = "Worn off",
         ["ragged"] = "Ragged edge",
-        ["softness"] = "Soft in 3D",
         ["isLit"] = "Takes light",
         ["liesOnGround"] = "Lies flat",
         ["repeatAfter"] = "Again after",
@@ -85,6 +84,30 @@ internal static partial class ValueNames
         ["endGlow"] = "Glow at its end",
         ["waysPerSecond"] = "New ways a second",
         ["jumpSeconds"] = "Jumps after",
+        ["material"] = "Breaks like",
+        ["from"] = "Begins at",
+        ["edgeWidth"] = "Glowing edge",
+        ["blackens"] = "Gets black",
+        ["coversTexts"] = "Texts change too",
+        ["curve"] = "Curved screen",
+        ["lines"] = "Dark lines",
+        ["lineCount"] = "How many lines",
+        ["stripes"] = "Color stripes",
+        ["band"] = "Moving band",
+        ["slip"] = "Rows slip",
+        ["fringes"] = "Colors apart",
+        ["blocks"] = "Wrong blocks",
+        ["unrest"] = "Unsteady",
+        ["inMiddle"] = "In the middle",
+        ["beats"] = "Beats a second",
+        ["beatStrength"] = "Strength of beat",
+        ["boost"] = "Brighter dark",
+        ["glasses"] = "Round glasses",
+        ["rows"] = "Rows of pixels",
+        ["colorSteps"] = "Steps of color",
+        ["needles"] = "Needles of ice",
+        ["between"] = "Color between",
+        ["fromDegrees"] = "Side",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -346,13 +346,20 @@ internal static class PartEdits
 
     /// <summary>
     /// Lets the things of a part come in another way, about as many as before. A part that begins at the end of the effect gets a stream for a
-    /// while instead of one until the end, because nobody ends the effect a second time.
+    /// while instead of one until the end, because nobody ends the effect a second time. The pieces of a figure stay as they are, because they
+    /// are all there at once.
     /// </summary>
     public static string SetFlow(string text, string id, PartFlow flow)
     {
         const float UsualSeconds = 1f;
         IReadOnlyList<EffectPart> parts = Read(text).Parts!;
         FlyingPart part = (FlyingPart)parts.First(other => other.Id == id);
+
+        if (part is PiecesPart { Form: PieceForm.Own })
+        {
+            return text;
+        }
+
         flow = flow == PartFlow.StreamUntilTheEnd && BeginsAtTheEnd(parts, part) ? PartFlow.StreamForAWhile : flow;
         string step = FindStep(text, id);
         float seconds = part.Seconds ?? UsualSeconds;
@@ -417,20 +424,39 @@ internal static class PartEdits
     /// <summary>Sets a value that is a text or a switch. Another form loses what only the old one had.</summary>
     public static string SetValue(string text, string id, string name, string json)
     {
+        const string SizeOfSmallPieces = "0.15";
+        const string SecondsOfLook = "1.5";
         string step = FindStep(text, id);
-        text = JsonTextPatch.Set(text, [Parts, step, name], json);
 
         if (name == "form")
         {
+            JsonObject before = FindPart(Parse(text), id);
+            bool brokeFigure = PartValues.BreaksFigure(before);
+
+            // A figure breaks at once, into pieces as large as they were in it.
+            text = json == JsonTextPatch.Quote(PartValues.OwnPieces) ? SetFlow(text, id, PartFlow.AllAtOnce) : text;
+            text = JsonTextPatch.Set(text, [Parts, step, name], json);
             JsonObject part = FindPart(Parse(text), id);
+
+            if (PartValues.BreaksFigure(part) != brokeFigure)
+            {
+                text = RemoveStyleValue(JsonTextPatch.Set(text, [Parts, step, "size"], brokeFigure ? SizeOfSmallPieces : "1"), $"{id}.size");
+            }
+
+            if (PartValues.NeedsEnd(part) && part["seconds"] is null)
+            {
+                text = JsonTextPatch.Set(text, [Parts, step, "seconds"], SecondsOfLook);
+            }
 
             foreach (string unfit in PartValues.FindUnfit(part, PartValues.GetText(part, "form")!).ToArray())
             {
                 text = RemoveValue(text, id, unfit);
             }
+
+            return text;
         }
 
-        return text;
+        return JsonTextPatch.Set(text, [Parts, step, name], json);
     }
 
     /// <summary>Gives a value a color of its own. It begins like the one before, or like what the value usually is.</summary>

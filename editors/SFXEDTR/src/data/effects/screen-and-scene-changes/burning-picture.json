@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Burning picture",
+  "about": "The old picture burns like paper, and the new one is behind it.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["fire", "paper", "map", "burn", "ash", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "fire": "#ff6a18", "pale": "#ffe9a4" },
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["change.seconds"] },
+    { "name": "Border", "about": "How wide the glowing border is.", "most": 3, "changes": ["change.edgeWidth"] },
+    { "name": "Fineness", "about": "How fine the border of the fire is.", "most": 3, "changes": ["change.count"] }
+  ],
+  "change": { "form": "burning", "seconds": 1.9, "color": "fire", "hotColor": "pale", "edgeWidth": 0.35, "count": 6, "sound": "sounds/paper-burn.wav" }
+}

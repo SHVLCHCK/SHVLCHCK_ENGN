@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Effects;
 using Shvlchck.Panels;
@@ -18,7 +18,8 @@ internal sealed class ControlSetup
     /// <summary>In the order of <see cref="EffectSpot"/>.</summary>
     private static readonly string[] SpotNames =
         ["Anywhere in the air", "On the ground", "On something thin", "In front of a house", "On top of a chimney", "On a weapon", "On what flies from a weapon",
-            "Where a weapon hits", "On a figure", "From one figure to another", "On what flies to another figure", "Around a figure"];
+            "Where a weapon hits", "On a figure", "From one figure to another", "On what flies to another figure", "Around a figure",
+            "Where a ball hits a brick"];
 
     /// <summary>In the order of <see cref="EffectWeapon"/>.</summary>
     private static readonly string[] WeaponNames =

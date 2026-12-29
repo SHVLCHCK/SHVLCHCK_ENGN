@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Lost signal",
+  "about": "A figure flickers and slips like a bad video, and then it is itself again.",
+  "theme": "breakingAndChanging",
+  "group": "Teleport and hologram",
+  "tags": ["glitch", "broken", "video", "error", "robot", "virus", "hologram"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "cyan": "#34f0ff", "pink": "#ff3c8c" },
+  "controls": [
+    { "name": "Strength", "about": "How far the rows slip.", "most": 1.1, "changes": ["signal.opacity"] },
+    { "name": "Time", "about": "How long it takes.", "most": 3, "changes": ["signal.seconds", "blocks.seconds"] },
+    { "name": "Blocks", "about": "How many loose blocks fly.", "most": 3, "changes": ["blocks.count"] }
+  ],
+  "parts": [
+    { "id": "signal", "kind": "look", "form": "signal", "color": "cyan", "hotColor": "pink", "opacity": ["hold", 0.9], "seconds": 1.2 },
+    {
+      "id": "blocks", "kind": "particles", "picture": "square", "color": "cyan", "endColor": "pink", "count": 22, "seconds": 1.1,
+      "life": [0.08, 0.25], "size": ["hold", 0.05, 0.16], "spread": 0.55, "spreadUp": [-0.9, 0.9], "sidewaysSpeed": [0, 1.5], "shine": 1.6
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/signal-noise.wav", "volume": 0.6 }
+  ]
+}

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -17,6 +17,7 @@ internal sealed class DrawList
     private readonly List<PaintingInstance> paintings = [];
     private readonly List<SilhouetteInstance> silhouettes = [];
     private readonly List<PatternInstance> patterns = [];
+    private readonly List<GuiseInstance> guises = [];
 
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
     private readonly List<Glow> glows = [];
@@ -40,8 +41,13 @@ internal sealed class DrawList
 
     public ReadOnlySpan<PatternInstance> Patterns => CollectionsMarshal.AsSpan(patterns);
 
+    public ReadOnlySpan<GuiseInstance> Guises => CollectionsMarshal.AsSpan(guises);
+
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
+
+    /// <summary>True when something needs to read the picture behind it.</summary>
+    public bool BendsPicture { get; private set; }
 
     /// <summary>True when at least one sprite is upright. Without any, nobody has to look for them.</summary>
     public bool HasUprightSprites { get; private set; }
@@ -83,6 +89,7 @@ internal sealed class DrawList
     {
         items.Add(new DrawItem(DrawKind.Bend, bends.Count, bend.Layer));
         bends.Add(bend);
+        BendsPicture = true;
     }
 
     public void Add(in PaintingInstance painting, int layer, bool isLit, bool isOnSurface = false)
@@ -107,6 +114,13 @@ internal sealed class DrawList
         HasSoftPaintings |= isInSpace && pattern.NeedsDistances;
         items.Add(new DrawItem(DrawKind.Pattern, patterns.Count, layer, IsOnSurface: isInSpace && pattern.IsBall));
         patterns.Add(pattern);
+    }
+
+    public void Add(in GuiseInstance guise)
+    {
+        BendsPicture |= guise.IsShimmer;
+        items.Add(new DrawItem(guise.IsShimmer ? DrawKind.Shimmer : DrawKind.Guise, guises.Count, guise.Layer));
+        guises.Add(guise);
     }
 
     /// <summary>Whether something in the list shows a texture.</summary>
@@ -136,6 +150,14 @@ internal sealed class DrawList
             }
         }
 
+        foreach (ref readonly GuiseInstance guise in Guises)
+        {
+            if (guise.Texture == texture)
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -150,7 +172,9 @@ internal sealed class DrawList
         paintings.Clear();
         silhouettes.Clear();
         patterns.Clear();
+        guises.Clear();
         glows.Clear();
+        BendsPicture = false;
         HasUprightSprites = false;
         HasLitSprites = false;
         HasLitPaintings = false;

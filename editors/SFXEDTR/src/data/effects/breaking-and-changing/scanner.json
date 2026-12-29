@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Scanner",
+  "about": "A line of light goes down a figure and shows for a moment what is hidden.",
+  "theme": "breakingAndChanging",
+  "group": "Hidden things",
+  "tags": ["scan", "radar", "secret", "mine", "hidden", "detect", "find"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "green": "#3cff9a", "pale": "#e2fff0" },
+  "controls": [
+    { "name": "Time", "about": "How long the line needs.", "most": 3, "changes": ["scan.seconds"] },
+    { "name": "Line", "about": "How wide the line of light is.", "most": 2.5, "changes": ["scan.edgeWidth"] },
+    { "name": "Strength", "about": "How clearly it is seen.", "most": 1.1, "changes": ["scan.opacity"] }
+  ],
+  "parts": [
+    {
+      "id": "scan", "kind": "look", "form": "scan", "color": "green", "hotColor": "pale", "pattern": "net", "repeat": 3.4, "from": "top",
+      "edgeWidth": 0.3, "ragged": 0, "opacity": 0.95, "halo": 0.5, "seconds": 1.8
+    },
+    { "id": "light", "kind": "lamp", "color": "green", "strength": ["comeAndGo", 0.8], "reach": 3, "seconds": 1.8 },
+    { "id": "sound", "kind": "sound", "file": "sounds/scanner.wav", "volume": 0.6 }
+  ]
+}

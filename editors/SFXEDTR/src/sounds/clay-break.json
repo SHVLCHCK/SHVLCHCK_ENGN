@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schemas/sound.schema.json",
+  "formatVersion": 1,
+  "seconds": 0.9,
+  "loudness": 0.6,
+  "tones": [
+    { "kind": "noise", "volume": 1, "start": 0, "seconds": 0.09, "pitch": 3200, "endPitch": 1100, "fadeIn": 0.0005, "fadeOut": 0.08 },
+    { "kind": "sine", "volume": 0.7, "start": 0, "seconds": 0.12, "pitch": 260, "endPitch": 130, "fadeIn": 0.0005, "fadeOut": 0.1 },
+    { "kind": "noise", "volume": 0.5, "start": 0.02, "seconds": 0.35, "pitch": 2000, "endPitch": 700, "fadeIn": 0.005, "fadeOut": 0.3 },
+    { "kind": "triangle", "volume": 0.45, "start": 0.05, "seconds": 0.086, "pitch": 989, "endPitch": 647, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.415, "start": 0.144, "seconds": 0.067, "pitch": 1029, "endPitch": 1026, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.38, "start": 0.203, "seconds": 0.067, "pitch": 1385, "endPitch": 945, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.345, "start": 0.263, "seconds": 0.052, "pitch": 1074, "endPitch": 996, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.31, "start": 0.314, "seconds": 0.043, "pitch": 1384, "endPitch": 828, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.275, "start": 0.382, "seconds": 0.08, "pitch": 823, "endPitch": 859, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.24, "start": 0.439, "seconds": 0.074, "pitch": 1344, "endPitch": 904, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.205, "start": 0.496, "seconds": 0.085, "pitch": 1072, "endPitch": 735, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.17, "start": 0.549, "seconds": 0.057, "pitch": 853, "endPitch": 708, "fadeIn": 0.0005, "fadeOut": 0.035 },
+    { "kind": "triangle", "volume": 0.135, "start": 0.585, "seconds": 0.055, "pitch": 1637, "endPitch": 890, "fadeIn": 0.0005, "fadeOut": 0.035 }
+  ]
+}

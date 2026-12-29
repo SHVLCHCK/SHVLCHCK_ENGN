@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Effects;
 using Shvlchck.Graphics;
@@ -10,8 +10,8 @@ internal sealed class CardPictures(GraphicsDevice graphics, Backdrops backdrops,
 {
     private readonly Dictionary<string, CardPicture> pictures = new(StringComparer.Ordinal);
     private readonly Queue<CardPicture> waiting = new();
-    private readonly EffectStage stillStage = new(backdrops, graphics) { ViewHeight = backdrops.File.CardViewHeight };
-    private readonly EffectStage movingStage = new(backdrops, graphics) { ViewHeight = backdrops.File.CardViewHeight };
+    private readonly EffectStage stillStage = new(backdrops, graphics) { ViewHeight = backdrops.File.CardViewHeight, ShowsTexts = false };
+    private readonly EffectStage movingStage = new(backdrops, graphics) { ViewHeight = backdrops.File.CardViewHeight, ShowsTexts = false };
     private CardPicture? moving;
 
     public bool IsCalm { get; set; }
@@ -71,11 +71,14 @@ internal sealed class CardPictures(GraphicsDevice graphics, Backdrops backdrops,
             {
                 Show(stillStage, picture.Effect!);
                 stillStage.GoToStill();
-                picture.Drawn.Draw(stillStage.Draw);
+                stillStage.DrawInto(picture.Drawn);
             }
         }
 
-        moving?.Drawn.Draw(movingStage.Draw, blend);
+        if (moving is not null)
+        {
+            movingStage.DrawInto(moving.Drawn, blend);
+        }
     }
 
     private static void Show(EffectStage stage, ShelfEffect effect)

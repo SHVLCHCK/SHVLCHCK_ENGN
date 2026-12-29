@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
@@ -86,6 +86,9 @@ internal sealed class ReadyLook(LookPart part, EffectFile file)
 
     /// <summary>The pattern of a tint, or null for the other forms.</summary>
     public ReadyTint? Tint { get; } = part.Form == LookForm.Tint ? new ReadyTint(part, file) : null;
+
+    /// <summary>How the figure is seen instead, or null for the forms that only add something.</summary>
+    public ReadyGuise? Guise { get; } = part.Form >= LookForm.Dissolve ? new ReadyGuise(part, file) : null;
 
     public float LineWidth { get; } = part.LineWidth ?? UsualLineWidth;
 

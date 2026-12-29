@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Blinds",
+  "about": "Slats turn one after the other and show the new picture.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["slats", "window", "stripes", "jalousie", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "cartoon",
+  "colors": { "gold": "#ffd76a", "pale": "#fff6d8" },
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["change.seconds"] },
+    { "name": "Slats", "about": "How many slats there are.", "most": 3, "changes": ["change.count"] },
+    { "name": "Border", "about": "How wide the glowing border is.", "most": 3, "changes": ["change.edgeWidth"] },
+    { "name": "Direction", "about": "From which side they turn.", "most": 2, "changes": ["change.fromDegrees"] }
+  ],
+  "change": { "form": "blinds", "seconds": 0.9, "color": "gold", "hotColor": "pale", "edgeWidth": 0.1, "fromDegrees": 180, "count": 12, "sound": "sounds/change-blinds.wav" }
+}

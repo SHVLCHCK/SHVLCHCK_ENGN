@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schemas/sound.schema.json",
+  "formatVersion": 1,
+  "seconds": 1.9,
+  "loudness": 0.4,
+  "tones": [
+    { "kind": "sine", "volume": 0.5, "start": 0, "seconds": 1.7, "pitch": 880, "endPitch": 440, "fadeIn": 0.15, "fadeOut": 0.4 },
+    { "kind": "triangle", "volume": 0.2, "start": 0, "seconds": 1.7, "pitch": 1760, "endPitch": 880, "fadeIn": 0.15, "fadeOut": 0.4 },
+    { "kind": "noise", "volume": 0.15, "start": 0, "seconds": 1.7, "pitch": 5000, "endPitch": 2500, "fadeIn": 0.3, "fadeOut": 0.5 },
+    { "kind": "sine", "volume": 0.7, "start": 0, "seconds": 0.12, "pitch": 1568, "endPitch": 1568, "fadeIn": 0.004, "fadeOut": 0.1 },
+    { "kind": "sine", "volume": 0.7, "start": 0.45, "seconds": 0.12, "pitch": 1568, "endPitch": 1568, "fadeIn": 0.004, "fadeOut": 0.1 },
+    { "kind": "sine", "volume": 0.7, "start": 0.9, "seconds": 0.12, "pitch": 1568, "endPitch": 1568, "fadeIn": 0.004, "fadeOut": 0.1 },
+    { "kind": "sine", "volume": 0.7, "start": 1.35, "seconds": 0.12, "pitch": 1568, "endPitch": 1568, "fadeIn": 0.004, "fadeOut": 0.1 }
+  ]
+}

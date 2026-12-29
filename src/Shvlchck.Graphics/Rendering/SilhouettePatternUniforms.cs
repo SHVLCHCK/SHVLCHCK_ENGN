@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -44,13 +44,7 @@ internal struct SilhouettePatternUniforms
         MixedPattern pattern = look.Pattern;
         Vector3 center = look.Center ?? silhouette.Position;
         Vector3 fromCenter = silhouette.Position - center;
-        float pixelSize = look.Look.PixelSize;
-
-        if (!silhouette.IsMesh && silhouette.Texture.Filter == TextureFilter.Pixelated)
-        {
-            pixelSize = MathF.Abs(silhouette.Sprite.Size.Y)
-                / MathF.Max(MathF.Abs(silhouette.Sprite.TextureArea.W - silhouette.Sprite.TextureArea.Y) * silhouette.Texture.Height, 1f);
-        }
+        float pixelSize = FindPixelSize(look.Look, silhouette.IsMesh, silhouette.Sprite, silhouette.Texture);
 
         return new SilhouettePatternUniforms
         {
@@ -68,6 +62,42 @@ internal struct SilhouettePatternUniforms
             Center = new Vector4(center, 0f),
             SpriteSize = new Vector4(silhouette.IsMesh ? Vector2.One : silhouette.Sprite.Size, 0f, 0f),
         };
+    }
+
+    /// <summary>Gives the same for a thing in a guise, which uses the light in another way.</summary>
+    /// <param name="guise">The thing.</param>
+    /// <param name="center">The middle of the figure.</param>
+    /// <param name="camera">The camera.</param>
+    public static SilhouettePatternUniforms From(in GuiseInstance guise, Vector3 center, in CameraPose camera)
+    {
+        Guise look = guise.Look;
+        MixedPattern pattern = look.Pattern;
+        Vector3 fromCenter = guise.Position - center;
+        float pixelSize = FindPixelSize(look.Look, guise.IsMesh, guise.Sprite, guise.Texture);
+
+        return new SilhouettePatternUniforms
+        {
+            HotColor = new Vector4(look.HotColor.Red, look.HotColor.Green, look.HotColor.Blue, look.Heat),
+            Choices = new Vector4(
+                (float)pattern.Form,
+                (float)pattern.Second,
+                PatternInstance.PackChoices(pattern.Mix, (int)PatternMask.Whole, pattern.Growth),
+                look.Seconds),
+            Repeats = new Vector4(pattern.Repeat, pattern.SecondRepeat, look.Chance, look.Look.HasHardEdges ? 1f : 0f),
+            Motion = new Vector4(pattern.Flow, pattern.Spin, pattern.Stretch),
+            Shape = new Vector4(pattern.Wobble, 1f, pattern.Fill, look.Reach),
+            Start = new Vector4(Vector3.Dot(fromCenter, camera.Right), Vector3.Dot(fromCenter, camera.Up), pixelSize, 0f),
+            Center = new Vector4(center, 0f),
+            SpriteSize = new Vector4(guise.IsMesh ? Vector2.One : guise.Sprite.Size, 0f, 0f),
+        };
+    }
+
+    /// <summary>On a pixelated texture, everything has the pixels of that one.</summary>
+    private static float FindPixelSize(in PaintingLook look, bool isMesh, in SpriteInstance sprite, Texture texture)
+    {
+        return isMesh || texture.Filter != TextureFilter.Pixelated
+            ? look.PixelSize
+            : MathF.Abs(sprite.Size.Y) / MathF.Max(MathF.Abs(sprite.TextureArea.W - sprite.TextureArea.Y) * texture.Height, 1f);
     }
 
     /// <summary>A shape has no sides, so it gets about as much of the light with a direction as something round.</summary>

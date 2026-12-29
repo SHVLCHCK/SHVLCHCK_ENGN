@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -83,7 +83,8 @@ internal sealed class DrawPlan
                 DrawKind.SolidMesh => SortEntry.CreateSolidKey(item.Layer),
                 DrawKind.SeeThroughMesh => SortEntry.CreateSeeThroughKey(
                     item.Layer, camera.GetDistance(list.Meshes[item.Index].Position)),
-                DrawKind.Bend => SortEntry.CreateBendKey(item.Layer),
+                DrawKind.Bend or DrawKind.Shimmer => SortEntry.CreateBendKey(item.Layer),
+                DrawKind.Guise => CreateGuiseKey(list.Guises[item.Index], camera),
                 DrawKind.Silhouette => CreateSilhouetteKey(list.Silhouettes[item.Index], camera),
                 DrawKind.Painting => SortEntry.CreateSeeThroughKey(item.Layer, camera.GetDistance(list.Paintings[item.Index].Center)),
                 DrawKind.Pattern => SortEntry.CreateSeeThroughKey(item.Layer, FindPatternDistance(list.Patterns[item.Index], camera)),
@@ -111,6 +112,17 @@ internal sealed class DrawPlan
 
         float distance = silhouette.IsMesh ? camera.GetDistance(silhouette.Mesh.Position) : GetDistance(silhouette.Sprite, camera);
         return SortEntry.CreateSeeThroughKey(silhouette.Layer, distance);
+    }
+
+    private static ulong CreateGuiseKey(in GuiseInstance guise, in CameraPose camera)
+    {
+        if (guise.IsSolid)
+        {
+            return SortEntry.CreateSolidKey(guise.Layer);
+        }
+
+        float distance = guise.IsMesh ? camera.GetDistance(guise.Mesh.Position) : GetDistance(guise.Sprite, camera);
+        return SortEntry.CreateSeeThroughKey(guise.Layer, distance);
     }
 
     private static float GetDistance(in SpriteInstance sprite, in CameraPose camera)
@@ -143,11 +155,12 @@ internal sealed class DrawPlan
             bool clearsDepth = isDepthUsed && item.Layer != currentLayer;
             bool isNewLayer = item.Layer != currentLayer;
             currentLayer = item.Layer;
-            isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind == DrawKind.SolidMesh;
+            isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind == DrawKind.SolidMesh
+                || (item.Kind == DrawKind.Guise && list.Guises[item.Index].IsSolid);
 
-            if (item.Kind == DrawKind.Bend)
+            if (item.Kind is DrawKind.Bend or DrawKind.Shimmer)
             {
-                bool isFirstBend = isNewLayer || batches.Count == 0 || batches[^1].Kind != DrawKind.Bend;
+                bool isFirstBend = isNewLayer || batches.Count == 0 || batches[^1].Kind is not (DrawKind.Bend or DrawKind.Shimmer);
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = isFirstBend });
                 batchTexture = null;
             }
@@ -221,7 +234,7 @@ internal sealed class DrawPlan
 
     private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
     {
-        if (item.Kind == DrawKind.Bend)
+        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer)
         {
             return;
         }
@@ -229,6 +242,12 @@ internal sealed class DrawPlan
         if (item.Kind == DrawKind.Silhouette)
         {
             firstBatchWithGlow ??= firstBatchOfLayer;
+        }
+        else if (item.Kind == DrawKind.Guise)
+        {
+            ref readonly GuiseInstance guise = ref list.Guises[item.Index];
+            firstBatchWithGlow ??= firstBatchOfLayer;
+            HasHalo |= guise.Glow.Halo > 0f || (guise.Look.Halo > 0f && guise.Look.Heat > 0f);
         }
         else if (item.Kind == DrawKind.Painting)
         {

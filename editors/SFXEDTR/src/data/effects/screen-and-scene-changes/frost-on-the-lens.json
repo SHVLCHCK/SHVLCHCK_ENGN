@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Frost on the lens",
+  "about": "Ice grows from the corners into the picture.",
+  "theme": "screenAndSceneChanges",
+  "group": "On the lens",
+  "tags": ["ice", "cold", "winter", "freeze", "window", "snow", "camera"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "ice": "#dff2ff" },
+  "controls": [
+    { "name": "Reach", "about": "How far the ice grows into the picture.", "most": 1.7, "changes": ["screen.strength"] },
+    { "name": "Needles", "about": "How clearly the needles of the ice are seen.", "most": 1.4, "changes": ["screen.needles"] },
+    { "name": "Thickness", "about": "How much the ice hides.", "most": 1.25, "changes": ["screen.thickness"] }
+  ],
+  "screen": { "form": "frost", "strength": 0.55, "growSeconds": 2.5, "color": "ice", "needles": 0.7, "thickness": 0.8 }
+}

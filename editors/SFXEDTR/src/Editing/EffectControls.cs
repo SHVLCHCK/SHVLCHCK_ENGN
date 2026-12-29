@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -38,6 +38,8 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
     private EffectFile? file;
     private ColorRow[] colors = [];
     private NumberRow[] numbers = [];
+    private IReadOnlyList<string> soundFiles = [];
+    private string[] soundNames = [];
 
     public EditingWay Way => (EditingWay)page;
 
@@ -247,6 +249,46 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         {
             numberEditor.Show(screen, input, document, style, row);
         }
+
+        if (file!.Screen is ScreenValues shown)
+        {
+            ShowCoversTexts(screen, document, shown);
+        }
+        else if (file.Change is ChangeValues change)
+        {
+            ShowSoundOfChange(screen, document, change);
+        }
+    }
+
+    private static void ShowCoversTexts(ToolScreen screen, EffectDocument document, ScreenValues shown)
+    {
+        bool coversTexts = shown.CoversTexts ?? false;
+
+        if (screen.CheckBox("Texts change too", ref coversTexts))
+        {
+            document.History.Change("Texts change too", EffectEdits.SetCoversTexts(document.History.Current, coversTexts));
+        }
+
+        screen.Hint("Whether texts and menus on the screen look like the rest. Without it, they stay as they are and can always be read.");
+    }
+
+    private void ShowSoundOfChange(ToolScreen screen, EffectDocument document, ChangeValues change)
+    {
+        if (!ReferenceEquals(soundFiles, library.SoundNames))
+        {
+            soundFiles = library.SoundNames;
+            soundNames = ["None", .. soundFiles.Select(name => ValueNames.MakeReadable(Path.GetFileNameWithoutExtension(name)))];
+        }
+
+        int chosen = 1 + soundFiles.ToList().IndexOf(change.Sound ?? "");
+
+        if (screen.Choice("Sound", soundNames, ref chosen))
+        {
+            document.History.Change(
+                "Sound of the change", EffectEdits.SetSoundOfChange(document.History.Current, chosen == 0 ? null : soundFiles[chosen - 1]));
+        }
+
+        screen.Hint("What a game plays when the change begins.");
     }
 
     /// <summary>A color with the texts that are shown, which are made only when the file changes.</summary>

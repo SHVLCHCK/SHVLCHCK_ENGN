@@ -1,15 +1,19 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Effects;
 
-/// <summary>What effects do to one figure or thing: a flash of one color, an outline, copies behind a fast move, and patterns such as frost.</summary>
+/// <summary>
+/// What effects do to one figure or thing: a flash of one color, an outline, copies behind a fast move, and patterns such as frost. It can also
+/// dissolve, become a hologram, hide, or fall into its own pieces.
+/// </summary>
 /// <remarks>
 /// Make one for each figure, give it to an effect with <see cref="PlayingEffect.ShowOn"/>, and draw the figure with <see cref="Draw(Frame, ReadOnlySpan{Sprite})"/>
-/// instead of <see cref="Frame.Draw(in Sprite)"/>. Without an effect, the figure is drawn exactly as before.
+/// instead of <see cref="Frame.Draw(in Sprite)"/>. Without an effect, the figure is drawn exactly as before.<br/>
+/// After it dissolved or broke, nothing of it is drawn any more until <see cref="Restore"/>, or until an effect lets it appear.
 /// </remarks>
 public sealed class FigureLook
 {
@@ -35,6 +39,13 @@ public sealed class FigureLook
     private float gap;
     private float now;
     private long lastStep = -1;
+    private Guise guise;
+    private bool hasGuise;
+    private Vector3 lampBefore;
+    private FigurePieces? broken;
+    private FigurePose pose;
+    private bool hasPose;
+    private MeshInstance[] lastMeshes = [];
 
     /// <summary>
     /// Gets or sets how far in front of the figure something must be to count as a wall, in units of the world. About half the figure is right, so
@@ -67,8 +78,38 @@ public sealed class FigureLook
         }
     } = 1.5f;
 
+    /// <summary>
+    /// Gets or sets the lamp in whose light the figure is seen when an effect shows it only there, or null for the first lamp of the effect.
+    /// </summary>
+    public Lamp? Lamp { get; set; }
+
+    /// <summary>
+    /// Gets or sets the solid pieces into which the first mesh of the figure falls, or null. Without them, a figure of several meshes falls apart
+    /// into these. Make them while the game loads, because that takes a moment. The game frees them.
+    /// </summary>
+    public BrokenMesh? BreaksInto { get; set; }
+
+    /// <summary>Gets whether the figure dissolved, broke or was hidden, so that nothing whole is seen of it.</summary>
+    public bool IsGone { get; private set; }
+
     /// <summary>Gets whether an effect changes the figure at the moment.</summary>
-    public bool IsChanged => flash.Alpha > 0f || outline.Alpha > 0f || copyColor.Alpha > 0f || tintCount > 0;
+    public bool IsChanged => flash.Alpha > 0f || outline.Alpha > 0f || copyColor.Alpha > 0f || tintCount > 0 || hasGuise || ShowsPieces;
+
+    private bool ShowsPieces => broken is { IsMoving: true };
+
+    /// <summary>Hides the figure at once, such as a mine that only a scan shows.</summary>
+    public void Hide()
+    {
+        IsGone = true;
+    }
+
+    /// <summary>Shows the whole figure again, such as at the beginning of a new round. Pieces that still fly are gone.</summary>
+    public void Restore()
+    {
+        IsGone = false;
+        BreakNumber++;
+        broken?.BeginStep();
+    }
 
     /// <summary>Draws a figure of one sprite.</summary>
     /// <param name="frame">The picture.</param>
@@ -92,7 +133,26 @@ public sealed class FigureLook
     public void Draw(Frame frame, ReadOnlySpan<Sprite> pieces)
     {
         ArgumentNullException.ThrowIfNull(frame);
+        Measure(pieces);
+
+        if (ShowsPieces)
+        {
+            broken!.Draw(frame, pieces, Height);
+        }
+
+        if (IsGone && !hasGuise)
+        {
+            sprites.Forget();
+            return;
+        }
+
         DrawCopies(frame, sprites, pieces, static (frame, shape, sprite) => frame.Draw(shape, sprite));
+
+        if (HidesParts)
+        {
+            DrawInGuise(frame, pieces);
+            return;
+        }
 
         if (outline.Alpha > 0f)
         {
@@ -104,11 +164,7 @@ public sealed class FigureLook
             }
         }
 
-        foreach (ref readonly Sprite piece in pieces)
-        {
-            frame.Draw(piece);
-        }
-
+        DrawInGuise(frame, pieces);
         Vector3? middle = FindMiddle(pieces, static sprite => sprite.Position);
 
         for (int index = 0; index < tintCount; index++)
@@ -149,13 +205,37 @@ public sealed class FigureLook
     public void Draw(Frame frame, ReadOnlySpan<MeshInstance> pieces)
     {
         ArgumentNullException.ThrowIfNull(frame);
+        Measure(pieces);
+
+        if (ShowsPieces)
+        {
+            broken!.Draw(frame, pieces);
+        }
+
+        if (IsGone && !hasGuise)
+        {
+            meshes.Forget();
+            return;
+        }
+
         DrawCopies(frame, meshes, pieces, static (frame, shape, mesh) => frame.Draw(shape, mesh));
+        Guise shown = CreateGuise(frame.Blend);
+
+        if (HidesParts)
+        {
+            foreach (ref readonly MeshInstance piece in pieces)
+            {
+                DrawInGuise(frame, shown, piece);
+            }
+
+            return;
+        }
         Silhouette edge = new(outline) { Part = SilhouettePart.Edge, Width = lineWidth };
         Vector3? middle = FindMiddle(pieces, static mesh => mesh.Position);
 
         foreach (ref readonly MeshInstance piece in pieces)
         {
-            frame.Draw(piece);
+            DrawInGuise(frame, shown, piece);
 
             for (int index = 0; index < tintCount; index++)
             {
@@ -188,12 +268,13 @@ public sealed class FigureLook
     }
 
     /// <summary>
-    /// Remembers how the figure stands in a step, for its copies. Drawing it does the same, so a game needs this only when it does not draw every step,
-    /// such as for a single picture of a moment.
+    /// Remembers how the figure stands in a step, for its copies and its pieces. Drawing it does the same, so a game needs this only when it does not
+    /// draw every step, such as for a single picture of a moment.
     /// </summary>
     /// <param name="pieces">The sprites of the figure.</param>
     public void Remember(ReadOnlySpan<Sprite> pieces)
     {
+        Measure(pieces);
         Remember(sprites, pieces);
     }
 
@@ -201,7 +282,68 @@ public sealed class FigureLook
     /// <param name="pieces">The meshes of the figure.</param>
     public void Remember(ReadOnlySpan<MeshInstance> pieces)
     {
+        Measure(pieces);
         Remember(meshes, pieces);
+    }
+
+    /// <summary>Changes with each break, so that pieces of an earlier one do not come back.</summary>
+    internal int BreakNumber { get; private set; }
+
+    /// <summary>The middle of the figure when it was seen last, or null when it was never seen.</summary>
+    internal Vector3? Center => hasPose ? pose.Center : null;
+
+    /// <summary>Breaks the figure where it was seen last.</summary>
+    /// <param name="material">What it is made of.</param>
+    /// <param name="place">Where the figure is when nobody ever drew it.</param>
+    /// <param name="hit">Where it was hit.</param>
+    /// <param name="mostPieces">How many pieces a figure of sprites has at most.</param>
+    /// <param name="chance">A number from 0 to 1.</param>
+    /// <param name="sideColor">The color where it broke.</param>
+    /// <param name="style">How the style paints.</param>
+    /// <returns>How many pieces there are. There are none when the figure is gone already.</returns>
+    internal int Break(BreakMaterial material, Vector3 place, Vector3 hit, int mostPieces, float chance, Color sideColor, PaintingLook style)
+    {
+        if (IsGone)
+        {
+            return 0;
+        }
+
+        FigurePose figure = hasPose ? pose : new FigurePose(place, new Vector2(Height), MeshCount: 0);
+        broken ??= new FigurePieces();
+        broken.Break(figure, BreaksInto, material, hit, mostPieces, chance);
+        broken.Paint(sideColor, style);
+        BreakNumber++;
+        IsGone = true;
+        return broken.Count;
+    }
+
+    /// <summary>Gives where the middle of a piece was before anything moved, and half of about how wide it is.</summary>
+    internal (Vector3 Place, float Reach) FindPiece(int piece)
+    {
+        return broken!.FindStart(piece, lastMeshes.AsSpan(0, pose.MeshCount));
+    }
+
+    /// <summary>Says where a piece is in this step.</summary>
+    internal void MovePiece(int piece, in PiecePose moved)
+    {
+        broken!.Move(piece, moved);
+    }
+
+    /// <summary>Says how the figure is seen in this step. Of several effects, the last one counts.</summary>
+    /// <param name="wanted">The guise. When it is seen only in light, it can come without a lamp.</param>
+    /// <param name="shining">The lamp of the effect, or null when it has none that shines.</param>
+    /// <param name="placeBefore">Where that lamp was in the step before.</param>
+    internal void Add(in Guise wanted, Lamp? shining, Vector3 placeBefore)
+    {
+        guise = wanted with { Lamp = Lamp ?? shining };
+        lampBefore = Lamp?.Position ?? placeBefore;
+        hasGuise = true;
+    }
+
+    /// <summary>Shows the whole figure again, but lets its pieces fly on.</summary>
+    internal void Appear()
+    {
+        IsGone = false;
     }
 
     /// <summary>Ends everything that effects do to the figure, until the next step in which one changes it.</summary>
@@ -212,6 +354,8 @@ public sealed class FigureLook
         copyColor = copyColor with { Alpha = 0f };
         showsThroughWalls = false;
         tintCount = 0;
+        hasGuise = false;
+        broken?.BeginStep();
     }
 
     /// <summary>Begins a step. Several effects can change one figure, but its time goes on only once.</summary>
@@ -272,6 +416,136 @@ public sealed class FigureLook
         }
 
         tints[weakest] = tint.Color.Alpha > tints[weakest].Color.Alpha ? tint : tints[weakest];
+    }
+
+    /// <summary>Whether only a part of the figure is seen, so that nothing else may be painted where the rest would be.</summary>
+    private bool HidesParts => hasGuise && guise.Form is not (GuiseForm.Hologram or GuiseForm.BrokenSignal);
+
+    /// <summary>Gives the guise for a figure that stands where it was measured last.</summary>
+    private Guise CreateGuise(float blend)
+    {
+        if (!hasGuise)
+        {
+            return default;
+        }
+
+        Lamp? lamp = guise.Lamp is Lamp shining ? shining with { Position = Vector3.Lerp(lampBefore, shining.Position, blend) } : null;
+        return guise with { Lamp = lamp, Center = pose.Center, Reach = Height / 2f };
+    }
+
+    private void DrawInGuise(Frame frame, ReadOnlySpan<Sprite> pieces)
+    {
+        Guise shown = CreateGuise(frame.Blend);
+
+        foreach (ref readonly Sprite piece in pieces)
+        {
+            if (!hasGuise)
+            {
+                frame.Draw(piece);
+                continue;
+            }
+
+            if (CanBeSeen(shown))
+            {
+                frame.Draw(shown, piece);
+            }
+
+            if (FindRestOfThing(shown) is Guise rest)
+            {
+                frame.Draw(rest, piece);
+            }
+        }
+    }
+
+    private void DrawInGuise(Frame frame, in Guise shown, in MeshInstance piece)
+    {
+        if (!hasGuise)
+        {
+            frame.Draw(piece);
+            return;
+        }
+
+        if (CanBeSeen(shown))
+        {
+            frame.Draw(shown, piece);
+        }
+
+        if (FindRestOfThing(shown) is Guise rest)
+        {
+            frame.Draw(rest, piece);
+        }
+    }
+
+    /// <summary>What is seen only in light is not seen without a lamp.</summary>
+    private static bool CanBeSeen(in Guise shown)
+    {
+        return shown.Form != GuiseForm.InLight || shown.Lamp is not null;
+    }
+
+    /// <summary>
+    /// Gives how the thing itself goes away while a shimmer comes, which only bends what is behind it. The same counts for one in the light of no lamp.
+    /// </summary>
+    private static Guise? FindRestOfThing(in Guise shown)
+    {
+        bool isIncomplete = shown.Form == GuiseForm.Shimmer || !CanBeSeen(shown);
+        return isIncomplete && shown.Strength < 1f
+            ? shown with { Form = GuiseForm.Dissolved, Way = GuiseWay.ByPattern, Share = 1f - shown.Strength, EdgeWidth = 0f, Halo = 0f, Char = 0f }
+            : null;
+    }
+
+    private void Measure(ReadOnlySpan<Sprite> pieces)
+    {
+        if (pieces.IsEmpty)
+        {
+            return;
+        }
+
+        Vector3 least = new(float.PositiveInfinity);
+        Vector3 most = new(float.NegativeInfinity);
+
+        foreach (ref readonly Sprite piece in pieces)
+        {
+            Vector3 half = FindHalf(piece);
+            least = Vector3.Min(least, piece.Position - half);
+            most = Vector3.Max(most, piece.Position + half);
+        }
+
+        Vector3 size = most - least;
+        hasPose = size.X > 0f && size.Y > 0f;
+        pose = new FigurePose((least + most) / 2f, new Vector2(size.X, size.Y), MeshCount: 0);
+    }
+
+    /// <summary>Gives how far a sprite reaches to the right and up from its middle. One without a sheet is reported when it is drawn.</summary>
+    private static Vector3 FindHalf(in Sprite sprite)
+    {
+        Vector2 size = Vector2.Zero;
+
+        if (sprite.Size is Vector2 wanted)
+        {
+            size = Vector2.Abs(wanted);
+        }
+        else if (sprite.Sheet is SpriteSheet sheet)
+        {
+            size = sprite.Region is PixelRegion region ? new Vector2(region.Width, region.Height) : new Vector2(sheet.Texture.Width, sheet.Texture.Height);
+            size /= sheet.PixelsPerUnit;
+        }
+
+        float sine = MathF.Abs(MathF.Sin(sprite.Rotation));
+        float cosine = MathF.Abs(MathF.Cos(sprite.Rotation));
+        return new Vector3((size.X * cosine) + (size.Y * sine), (size.X * sine) + (size.Y * cosine), 0f) / 2f;
+    }
+
+    private void Measure(ReadOnlySpan<MeshInstance> pieces)
+    {
+        if (pieces.IsEmpty)
+        {
+            return;
+        }
+
+        lastMeshes = lastMeshes.Length < pieces.Length ? new MeshInstance[pieces.Length] : lastMeshes;
+        pieces.CopyTo(lastMeshes);
+        hasPose = true;
+        pose = new FigurePose(FindMiddle(pieces, static mesh => mesh.Position) ?? pieces[0].Position, new Vector2(Height), pieces.Length);
     }
 
     /// <summary>Gives the middle of all pieces, so that a pattern goes on from one to the next. A single piece knows its own.</summary>

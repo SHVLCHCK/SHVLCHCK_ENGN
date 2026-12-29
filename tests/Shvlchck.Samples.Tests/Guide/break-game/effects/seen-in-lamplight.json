@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Seen in lamplight",
+  "about": "A figure is there only where a lamp shines. The game says which lamp that is.",
+  "theme": "breakingAndChanging",
+  "group": "Hidden things",
+  "tags": ["light", "lamp", "hidden", "secret", "ghost", "invisible", "torch"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "gold": "#ffcf7a" },
+  "controls": [
+    { "name": "Glowing edge", "about": "How bright the border of the light is on the figure.", "most": 3, "changes": ["seen.edgeWidth"] }
+  ],
+  "parts": [
+    { "id": "seen", "kind": "look", "form": "light", "color": "gold", "edgeWidth": 0.1, "ragged": 0.35, "halo": 0.3 },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "gold", "perSecond": 5, "life": [1, 2], "size": ["pulse", 0.02, 0.05],
+      "spread": 0.7, "spreadUp": [-0.8, 1], "sidewaysSpeed": [0, 0.2], "isLit": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
@@ -80,7 +80,7 @@ internal sealed unsafe class EffectsRenderer : IDisposable
     /// <summary>Gives what bends the picture of the world, or null when nothing does.</summary>
     public BendRenderer? PrepareBends(in Scene scene, in BendSurroundings surroundings)
     {
-        if (scene.List.Bends.IsEmpty)
+        if (!scene.List.BendsPicture)
         {
             return null;
         }

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What a <see cref="DrawItem"/> or a <see cref="DrawBatch"/> draws.</summary>
@@ -24,6 +24,12 @@ internal enum DrawKind : byte
 
     /// <summary>Something with a mixed pattern, such as a shield or a beam.</summary>
     Pattern,
+
+    /// <summary>A sprite or a mesh in a guise, or a piece of a broken sprite.</summary>
+    Guise,
+
+    /// <summary>A sprite or a mesh that only bends the picture behind it.</summary>
+    Shimmer,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>

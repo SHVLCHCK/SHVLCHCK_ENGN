@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 128 effects so far: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, and magic from beams and lightning to shields and portals. Things that break, water, weather and more come with the next steps.
+The library has 161 effects so far: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, and changes from one scene to the next. Water, weather and more come with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 128 effects so far: fire, smoke, explosions and fireworks, swing
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.4. It can change effects, but does not have [swings, shots and hits](#swings-shots-and-hits) or [magic](#magic) yet, and cannot [make new effects](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these: double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.4. It can change effects, but does not have [swings, shots and hits](#swings-shots-and-hits), [magic](#magic), or things that [break and dissolve](#break-and-dissolve) yet, and cannot [make new effects](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these: double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -207,6 +207,53 @@ Many of these effects have a painted pattern, such as honeycomb, cracks or runes
 - **Flow right**, **Flow up**, **Stretch** and **Swinging** move it.
 - **Grows for** says how many seconds it takes to grow, and **Grows how** in what order: in spots, outward, upward, piece by piece, or around like the hand of a clock.
 - **On a ball** and **On a wall** lay it on a ball, or let it stand like a wall.
+
+## Break and dissolve
+
+What breaks is shown with a **row of bricks**. A glowing ball hits the brick that fits the effect first, and then the others.
+
+<img src="../img/Breaking.png" alt="A glowing ball has hit a brick of glass, which flies apart into long splinters between bricks of clay, metal and earth" width="720">
+
+- **The bricks break in 3D and in 2D.** Choose another **Backdrop** to see both. In 3D the pieces are solid, and in 2D they are pieces of the picture.
+- **Each brick uses the effect of its own material.** When you save a change to **Breaking clay**, the clay brick breaks that way with the other three effects too.
+- **Slow motion** shows that all pieces together are the whole brick at first.
+- **What is hidden is shown at night,** because by day everything would be seen. The lamp moves by itself.
+
+| Group | Effects | What changes them the most |
+|---|---|---|
+| Shattering | Glass, clay, metal, earth | **Force**, and **Splinters**, **Pieces**, **Plates** or **Crumbs** |
+| Dissolving | Burning away, blown to dust, melting into light, appearing | **Time** and **Glowing edge**, or **Grains** for dust |
+| Teleport and hologram | Teleport, hologram, lost signal | **Light**, **Clearness** and **Strength** |
+| Hidden things | Seen in lamplight, scanner, invisible shimmer | **Glowing edge**, **Line** and **Time** |
+
+**What a thing breaks like** is on the page **Parts** at **Breaks like**. There you can also choose the pattern through which something dissolves, and where it begins.
+
+## Change the whole picture
+
+These effects change everything that is seen. Three texts of a game are in front of them, so that you see whether they stay easy to read. **Texts change too** on the page **Every number** lets the look cover them as well.
+
+| Group | Effects | What changes them the most | Fits best |
+|---|---|---|---|
+| Old screens | Old TV | **Curve** and **Lines** | Pixel art |
+| Old screens | Bad signal | **Strength** and **Slipping** | Realistic, cartoon |
+| Old screens | Old film | **Strength** and **Scratches** | Realistic |
+| Views | Color fringes, night vision, fisheye | **Strength** or **Brightness** | Realistic |
+| Views | Danger at the edges | **Strength** and **Reach** | Realistic, cartoon |
+| Views | Big pixels | **Rows** | Pixel art |
+| On the lens | Rain, frost | **Strength** or **Reach** | Realistic |
+
+- **A game can use several at once.** They always go in the same order, from the lens to the screen, so that rain never lies on top of the lines of a TV.
+- **Calm** makes the bad signal and the color fringes much weaker, and stops the unrest of the old film and the beat of the danger.
+
+## Change from one scene to the next
+
+There are nine changes: closing circle, wipe, through big pixels, melting picture, blinds, slash through the picture, burning picture, shattering picture and TV off.
+
+- **From** and **Backdrop** below the view say between which two pictures it goes. One can be a menu. It goes there and back again.
+- **Drag "How far"** to stop it anywhere. Take off **Pause** to let it go on.
+- **Time** changes it the most, and then **Border**. **Direction** turns a wipe, blinds and a slash.
+- **Its sound** is on the page **Every number**.
+- **For which style:** the closing circle, blinds and the slash fit a cartoon. Big pixels, melting and TV off fit pixel art. The others fit a realistic game.
 
 ## Move an effect or a lamp
 

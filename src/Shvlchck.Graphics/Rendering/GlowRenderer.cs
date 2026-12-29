@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
@@ -89,7 +89,7 @@ internal sealed unsafe class GlowRenderer : IDisposable
 
     private BendRenderer? PrepareBends(in Scene world, in BendSurroundings surroundings)
     {
-        if (world.List.Bends.IsEmpty)
+        if (!world.List.BendsPicture)
         {
             return null;
         }

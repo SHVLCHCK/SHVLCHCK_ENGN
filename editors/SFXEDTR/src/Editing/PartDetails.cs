@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text;
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
@@ -138,7 +138,8 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers, P
 
     private static void ShowFlow(ToolScreen screen, EffectDocument document, Part current)
     {
-        if (current.Typed is not FlyingPart flying)
+        // The pieces of a figure are all there at once.
+        if (current.Typed is not FlyingPart flying || flying is PiecesPart { Form: PieceForm.Own })
         {
             return;
         }

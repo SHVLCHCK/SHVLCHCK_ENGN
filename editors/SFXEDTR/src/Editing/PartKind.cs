@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Text;
 using System.Text.Json.Nodes;
@@ -21,7 +21,7 @@ internal sealed record PartKind(string Name, string ShownName, IReadOnlyList<str
     [
         new("particles", "Sparks and specks", ["picture", "color", "endColor", .. HowMany, .. Ways]),
         new("puffs", "Smoke and fire", ["color", "glowColor", "hotColor", .. HowMany, "opacity", .. Ways]),
-        new("pieces", "Solid pieces", ["form", "color", "otherColor", .. HowMany, .. Ways, "gravity"]),
+        new("pieces", "Solid pieces", ["form", "material", "color", "otherColor", .. HowMany, .. Ways, "gravity"]),
         new("ribbon", "Bands and tails", ["color", "endColor", "width", "life"]),
         new("shape", "Flash, ring and pattern", ["form", "pattern", "color", "hotColor", "size", "opacity", "seconds", "repeat", "fill"]),
         new("beam", "Beams and lightning", ["form", "color", "hotColor", "width", "seconds", "pattern", "bend", "forks", "jagged"]),
@@ -31,7 +31,7 @@ internal sealed record PartKind(string Name, string ShownName, IReadOnlyList<str
         new("bend", "Bent air", ["form", "strength", "size", "seconds"]),
         new("word", "Numbers and words", ["text", "color", "edgeColor", "size", "seconds", "upwardSpeed", "gravity"]),
         new("mark", "Marks that stay", ["form", "color", "hotColor", "size", "opacity", "seconds"]),
-        new("look", "Changes to a figure", ["form", "pattern", "color", "hotColor", "opacity", "seconds", "throughWalls", "copies"]),
+        new("look", "Changes to a figure", ["form", "pattern", "from", "color", "hotColor", "opacity", "grown", "edgeWidth", "blackens", "seconds", "throughWalls", "copies"]),
     ];
 
     public int Order => All.TakeWhile(kind => kind != this).Count();

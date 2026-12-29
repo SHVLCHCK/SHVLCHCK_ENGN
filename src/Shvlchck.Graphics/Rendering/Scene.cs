@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What belongs together: the things to draw, their order, and what of them is on the graphics card.</summary>
@@ -9,10 +9,12 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Paintings">What draws paintings, or null when there are none.</param>
 /// <param name="Silhouettes">What draws the shapes of things in one color, or null when there are none.</param>
 /// <param name="Patterns">What draws mixed patterns, or null when there are none.</param>
+/// <param name="Guises">What draws things in a guise, or null when there are none.</param>
 internal readonly record struct Scene(
     DrawList List,
     DrawPlan Plan,
     SpriteBuffer Sprites,
     PaintingRenderer? Paintings,
     SilhouetteRenderer? Silhouettes,
-    PatternRenderer? Patterns);
+    PatternRenderer? Patterns,
+    GuiseRenderer? Guises);

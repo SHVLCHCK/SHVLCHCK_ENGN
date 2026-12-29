@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -28,6 +28,9 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private PaintingRenderer? paintingRenderer;
     private SilhouetteRenderer? silhouetteRenderer;
     private PatternRenderer? patternRenderer;
+    private GuiseRenderer? guiseRenderer;
+    private PictureLooksRenderer? looksRenderer;
+    private ChangeRenderer? changeRenderer;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -54,40 +57,22 @@ internal sealed unsafe class SceneRenderer : IDisposable
     /// <summary>Adds the commands that draw the frame. The caller submits them.</summary>
     public void Draw(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target, ScreenSize targetSize, Frame frame)
     {
-        EffectsPose? effects = FindEffects(frame);
-        worldPlan.Build(frame.DrawList, frame.CameraPose, effects?.LastLayer, ChooseGlowSearch(frame));
-        screenPlan.Build(frame.ScreenDrawList, frame.ScreenPose);
-        worldSprites.Upload(commandBuffer, frame.DrawList, worldPlan.SpriteOrder, frame.CameraPose.Grid);
-        screenSprites.Upload(commandBuffer, frame.ScreenDrawList, screenPlan.SpriteOrder, grid: null);
-
-        Scene world = new(
-            frame.DrawList,
-            worldPlan,
-            worldSprites,
-            PreparePaintings(commandBuffer, frame),
-            PrepareSilhouettes(frame),
-            PreparePatterns(commandBuffer, frame));
-        LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
-
-        if (effects is EffectsPose usedEffects)
+        if (frame.VisibleChange is not ChangePose change)
         {
-            DrawWorldWithEffects(commandBuffer, target, targetSize, frame, usedEffects, world, light);
-        }
-        else
-        {
-            DrawDistances(commandBuffer, targetSize, frame, world);
-            worldCanvas.Prepare(target, targetSize);
-            worldRenderer.Draw(commandBuffer, worldCanvas, targetSize, frame, world, light, bends: null);
+            DrawWithLooks(commandBuffer, target, targetSize, frame);
+            return;
         }
 
-        if (!screenPlan.Batches.IsEmpty)
-        {
-            DrawScreen(commandBuffer, target, targetSize, frame);
-        }
+        changeRenderer ??= new ChangeRenderer(device, targetFormat);
+        DrawWithLooks(commandBuffer, changeRenderer.Prepare(targetSize), targetSize, frame);
+        changeRenderer.Draw(commandBuffer, target, targetSize, change);
     }
 
     public void Dispose()
     {
+        changeRenderer?.Dispose();
+        looksRenderer?.Dispose();
+        guiseRenderer?.Dispose();
         patternRenderer?.Dispose();
         silhouetteRenderer?.Dispose();
         paintingRenderer?.Dispose();
@@ -107,10 +92,67 @@ internal sealed unsafe class SceneRenderer : IDisposable
         worldSprites.Dispose();
     }
 
+    /// <summary>Draws the frame, and changes how the whole picture looks when the game wants that.</summary>
+    private void DrawWithLooks(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target, ScreenSize targetSize, Frame frame)
+    {
+        if (frame.VisibleLooks is not PictureLooksPose looks)
+        {
+            DrawPlainWorld(commandBuffer, target, targetSize, frame);
+            DrawScreen(commandBuffer, target, targetSize, frame);
+            return;
+        }
+
+        looksRenderer ??= new PictureLooksRenderer(device, targetFormat);
+        SdlGpuTexture* plain = looksRenderer.Prepare(targetSize);
+        DrawPlainWorld(commandBuffer, plain, targetSize, frame);
+
+        if (looks.CoversScreen)
+        {
+            DrawScreen(commandBuffer, plain, targetSize, frame);
+            looksRenderer.Draw(commandBuffer, target, looks);
+        }
+        else
+        {
+            looksRenderer.Draw(commandBuffer, target, looks);
+            DrawScreen(commandBuffer, target, targetSize, frame);
+        }
+    }
+
+    /// <summary>Draws everything but texts and menus, and gets those ready.</summary>
+    private void DrawPlainWorld(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target, ScreenSize targetSize, Frame frame)
+    {
+        EffectsPose? effects = FindEffects(frame);
+        worldPlan.Build(frame.DrawList, frame.CameraPose, effects?.LastLayer, ChooseGlowSearch(frame));
+        screenPlan.Build(frame.ScreenDrawList, frame.ScreenPose);
+        worldSprites.Upload(commandBuffer, frame.DrawList, worldPlan.SpriteOrder, frame.CameraPose.Grid);
+        screenSprites.Upload(commandBuffer, frame.ScreenDrawList, screenPlan.SpriteOrder, grid: null);
+
+        Scene world = new(
+            frame.DrawList,
+            worldPlan,
+            worldSprites,
+            PreparePaintings(commandBuffer, frame),
+            PrepareSilhouettes(frame),
+            PreparePatterns(commandBuffer, frame),
+            PrepareGuises(frame, targetSize));
+        LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
+
+        if (effects is EffectsPose usedEffects)
+        {
+            DrawWorldWithEffects(commandBuffer, target, targetSize, frame, usedEffects, world, light);
+        }
+        else
+        {
+            DrawDistances(commandBuffer, targetSize, frame, world);
+            worldCanvas.Prepare(target, targetSize);
+            worldRenderer.Draw(commandBuffer, worldCanvas, targetSize, frame, world, light, bends: null);
+        }
+    }
+
     /// <summary>Gives the effects of the frame. Some things need the world on a picture of its own even when a game has set none.</summary>
     private static EffectsPose? FindEffects(Frame frame)
     {
-        bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || !frame.DrawList.Bends.IsEmpty;
+        bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || frame.DrawList.BendsPicture;
         return frame.EffectsPose ?? (needsOwnPicture ? EffectsPose.Neutral : null);
     }
 
@@ -151,6 +193,20 @@ internal sealed unsafe class SceneRenderer : IDisposable
         patternRenderer ??= new PatternRenderer(device, targetFormat, sampleCount);
         patternRenderer.Upload(commandBuffer, frame.DrawList, worldPlan);
         return patternRenderer;
+    }
+
+    /// <summary>Gives what draws things in a guise, or null when there are none on this frame.</summary>
+    private GuiseRenderer? PrepareGuises(Frame frame, ScreenSize size)
+    {
+        if (frame.DrawList.Guises.IsEmpty)
+        {
+            return null;
+        }
+
+        guiseRenderer ??= new GuiseRenderer(device, targetFormat, sampleCount);
+        bool hasHaze = frame.HazePose is not null && frame.CameraPose.Eye is not null;
+        guiseRenderer.Prepare(new GuiseSurroundings(frame.CameraPose, size.Height, frame.LightPose is not null, hasHaze));
+        return guiseRenderer;
     }
 
     private static GlowSearch ChooseGlowSearch(Frame frame)
@@ -214,7 +270,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         SdlGpuCommandBuffer* commandBuffer, ScreenSize size, Frame frame, in Scene world)
     {
         // In a flat view, the draw layers say what is behind something that bends the picture.
-        bool hasBendsInSpace = frame.CameraPose.Eye is not null && !world.List.Bends.IsEmpty;
+        bool hasBendsInSpace = frame.CameraPose.Eye is not null && world.List.BendsPicture;
 
         if (frame.VisibleBlur is null && !hasBendsInSpace && !world.List.HasSoftPaintings)
         {
@@ -259,6 +315,11 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
     private void DrawScreen(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* target, ScreenSize targetSize, Frame frame)
     {
+        if (screenPlan.Batches.IsEmpty)
+        {
+            return;
+        }
+
         DrawPart part = screenPlan.MainPart;
         ColorPainter painter = new(screenPipelines, Light: null, Haze: null, Bends: null);
         screenCanvas.Prepare(target, targetSize);
@@ -267,7 +328,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

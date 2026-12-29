@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -53,8 +53,12 @@ public sealed record PuffsPart : FlyingPart
 public sealed record PiecesPart : FlyingPart
 {
     /// <summary>Gets what each one is.</summary>
-    [DataValue("What each one is: a 'stone' with corners, a thin 'shard' as of glass, a long 'plank', a 'ball' or a pointed 'crystal'.")]
+    [DataValue("What each one is: a 'stone' with corners, a thin 'shard' as of glass, a long 'plank', a 'ball', a pointed 'crystal', or the 'own' pieces of the figure or thing that the effect breaks.")]
     public required PieceForm Form { get; init; }
+
+    /// <summary>Gets of what a thing is made that falls into its own pieces, or null for clay.</summary>
+    [DataValue("Of what the thing is made that falls into its 'own' pieces: 'glass' has long splinters around the place of the hit, 'clay' a few thick pieces, 'metal' long plates, and 'earth' many small crumbs. Without it, this is 'clay'.")]
+    public EffectMaterial? Material { get; init; }
 
     /// <summary>Gets whether each crystal grows out of the ground, or null for no.</summary>
     [DataValue("Whether each crystal grows out of the ground where it begins, and leans away from the middle. A curve of 'size' says how it grows. It stays there, so give it no speed.")]
@@ -289,6 +293,26 @@ public enum PieceForm
 
     /// <summary>A long crystal with a point.</summary>
     Crystal,
+
+    /// <summary>A piece of the figure or thing on which the effect is shown. That thing is broken then.</summary>
+    Own,
+}
+
+/// <summary>What a thing is made of that breaks. The numbers are those of <see cref="Graphics.BreakMaterial"/>.</summary>
+[JsonConverter(typeof(DataEnumConverter<EffectMaterial>))]
+public enum EffectMaterial
+{
+    /// <summary>Long, sharp splinters around the place of the hit.</summary>
+    Glass = 0,
+
+    /// <summary>A few thick, uneven pieces.</summary>
+    Clay = 1,
+
+    /// <summary>A few long plates.</summary>
+    Metal = 2,
+
+    /// <summary>Many small crumbs.</summary>
+    Earth = 3,
 }
 
 /// <summary>The pattern of a <see cref="ShapePart"/>. Each is painted by a formula of the graphics library.</summary>

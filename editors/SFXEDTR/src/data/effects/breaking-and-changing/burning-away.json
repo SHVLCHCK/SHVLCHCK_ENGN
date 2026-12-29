@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Burning away",
+  "about": "Fire eats a figure from its feet to its head, and only ash flies on.",
+  "theme": "breakingAndChanging",
+  "group": "Dissolving",
+  "tags": ["burn", "fire", "ash", "vanish", "defeat", "death", "paper"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "ember": "#ff5a14", "hot": "#ffd86a", "smoke": "#3a3230", "ash": "#8d8680" },
+  "controls": [
+    {
+      "name": "Time", "about": "How long it takes.", "most": 2.5,
+      "changes": ["burn.seconds", "low.seconds", "middle.start", "middle.seconds", "high.start", "high.seconds", "ash.seconds", "light.seconds"]
+    },
+    { "name": "Glowing edge", "about": "How wide the edge of the fire is.", "most": 2.5, "changes": ["burn.edgeWidth"] },
+    { "name": "Flames", "about": "How many flames there are.", "most": 2.5, "changes": ["low.count", "middle.count", "high.count"] },
+    { "name": "Ash", "about": "How much ash flies away.", "most": 3, "changes": ["ash.count"] }
+  ],
+  "styles": {
+    "pixelArt": { "burn.edgeWidth": 0.09 }
+  },
+  "parts": [
+    {
+      "id": "burn", "kind": "look", "form": "dissolve", "color": "ember", "hotColor": "hot", "pattern": "clouds", "repeat": 2.6,
+      "from": "bottom", "edgeWidth": 0.1, "ragged": 0.55, "blackens": 0.9, "halo": 0.5, "grown": "fade", "seconds": 2
+    },
+    {
+      "id": "low", "kind": "puffs", "up": -0.75, "color": "smoke", "glowColor": "ember", "hotColor": "hot", "heat": "burn", "count": 16,
+      "seconds": 0.7, "life": [0.3, 0.6], "size": ["shrink", 0.22, 0.42], "spread": 0.24, "spreadUp": [-0.2, 0.35], "rising": [0.6, 1.3],
+      "opacity": ["lateFade", 0.85], "ragged": 0.8, "shine": 2.2, "halo": 0.3
+    },
+    {
+      "id": "middle", "kind": "puffs", "start": 0.6, "color": "smoke", "glowColor": "ember", "hotColor": "hot", "heat": "burn", "count": 18,
+      "seconds": 0.7, "life": [0.3, 0.6], "size": ["shrink", 0.22, 0.42], "spread": 0.28, "spreadUp": [-0.3, 0.4], "rising": [0.6, 1.3],
+      "opacity": ["lateFade", 0.85], "ragged": 0.8, "shine": 2.2, "halo": 0.3
+    },
+    {
+      "id": "high", "kind": "puffs", "up": 0.65, "start": 1.2, "color": "smoke", "glowColor": "ember", "hotColor": "hot", "heat": "burn",
+      "count": 16, "seconds": 0.7, "life": [0.3, 0.6], "size": ["shrink", 0.2, 0.38], "spread": 0.2, "spreadUp": [-0.25, 0.3],
+      "rising": [0.6, 1.2], "opacity": ["lateFade", 0.85], "ragged": 0.8, "shine": 2.2, "halo": 0.3
+    },
+    {
+      "id": "ash", "kind": "particles", "picture": "square", "color": "ember", "endColor": "ash", "count": 60, "seconds": 2.1,
+      "life": [0.8, 1.7], "size": ["shrink", 0.03, 0.07], "spread": 0.3, "spreadUp": [-0.8, 0.9], "upwardSpeed": [0.4, 1.4],
+      "sidewaysSpeed": [0, 0.5], "circleDegrees": [-60, 60], "shine": 1.4
+    },
+    { "id": "light", "kind": "lamp", "color": "ember", "strength": ["hold", 1.5], "reach": 3.2, "flicker": 0.3, "seconds": 2.1 },
+    { "id": "sound", "kind": "sound", "file": "sounds/burn-away.wav", "volume": 0.8 }
+  ]
+}

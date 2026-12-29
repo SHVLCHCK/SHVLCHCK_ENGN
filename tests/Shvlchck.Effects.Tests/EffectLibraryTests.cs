@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -59,6 +59,18 @@ public sealed class EffectLibraryTests
             return;
         }
 
+        if (file.Screen is not null)
+        {
+            AssertChangesPicture(EffectScreen.Read(data, name));
+            return;
+        }
+
+        if (file.Change is not null)
+        {
+            AssertEndsOnNewPicture(EffectChange.Read(data, name));
+            return;
+        }
+
         foreach (ArtStyleName style in Enum.GetValues<ArtStyleName>())
         {
             Effect effect = Effect.Read(data, name, ArtStyle.Get(style));
@@ -100,6 +112,14 @@ public sealed class EffectLibraryTests
                 {
                     Assert.InRange(new EffectBlur(adjusted).Strength, 0f, 1f);
                 }
+                else if (adjusted.Screen is not null)
+                {
+                    AssertChangesPicture(new EffectScreen(adjusted), canBeNothing: true);
+                }
+                else if (adjusted.Change is not null)
+                {
+                    AssertEndsOnNewPicture(new EffectChange(adjusted));
+                }
             }
         }
     }
@@ -124,6 +144,41 @@ public sealed class EffectLibraryTests
         SavedSchema.AssertAreCurrent(
             (EffectFile.Format.CreateSchema(), "schemas/effect.schema.json"),
             (ArtStyle.Format.CreateSchema(), "schemas/art-style.schema.json"));
+    }
+
+    /// <summary>Shows a look of the whole picture until it is all there.</summary>
+    private void AssertChangesPicture(EffectScreen screen, bool canBeNothing = false)
+    {
+        const float LongerThanAnyBeginning = 100f;
+        Frame frame = new(graphics);
+        frame.Begin(blend: 1f, new ScreenSize(320, 180));
+        screen.Show();
+        screen.Step(LongerThanAnyBeginning);
+        screen.Use(frame);
+
+        if (canBeNothing && !screen.IsVisible)
+        {
+            return;
+        }
+
+        Assert.NotNull(frame.VisibleLooks);
+        Assert.False(frame.VisibleLooks.Value.CoversScreen); // Texts stay easy to read, unless somebody wants something else.
+    }
+
+    /// <summary>Plays a change of the picture to its end.</summary>
+    private void AssertEndsOnNewPicture(EffectChange change)
+    {
+        const float StepSeconds = 1f / 60f;
+        using PictureChanger changer = new(graphics);
+        change.Start(changer, new ScreenSize(320, 180), frame => frame.Clear(Color.White));
+        Assert.False(changer.IsOver);
+
+        for (float seconds = 0f; seconds < change.Seconds + StepSeconds; seconds += StepSeconds)
+        {
+            changer.Step(StepSeconds);
+        }
+
+        Assert.True(changer.IsOver);
     }
 
     private void Play(Effect effect, ParticleView view)

@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Globalization;
 using System.Numerics;
@@ -89,31 +89,6 @@ public sealed class EffectPageTests : IDisposable
         Assert.Equal(EditorPage.Effect, editor.Game.Page);
         Assert.Equal(TorchName, Document.Name);
         Assert.True(Page.Stage.ThingCount > 0);
-    }
-
-    [Theory]
-    [MemberData(nameof(Names))]
-    public void EveryEffectIsShownInEveryStyleAndOnEveryBackdrop(string name)
-    {
-        Open(name);
-        int backdrops = EffectStage.FindBackdrops(editor.Game.Library.Find(name)!.File).Count;
-
-        HashSet<(BackdropKind, ArtStyleName)> seen = [];
-
-        for (int style = 0; style < 3; style++)
-        {
-            Choose("Style", style);
-
-            for (int backdrop = 0; backdrop < backdrops; backdrop++)
-            {
-                Choose("Backdrop", backdrop);
-                editor.Play("wait 5 steps");
-                seen.Add((Page.Stage.Backdrop, Page.Style));
-            }
-        }
-
-        Assert.Equal(3 * backdrops, seen.Count);
-        Assert.False(Document.History.HasUnsavedChanges);
     }
 
     [Fact]

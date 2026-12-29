@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -125,11 +125,11 @@ public sealed record MarkPart : EffectPart
 public sealed record LookPart : EffectPart
 {
     /// <summary>Gets what changes.</summary>
-    [DataValue("What changes: a 'flash' covers the figure with one color, an 'outline' is a line around it, 'copies' stay behind it when it moves fast, and a 'tint' covers it with a pattern, such as frost.")]
+    [DataValue("What changes: a 'flash' covers the figure with one color, an 'outline' is a line around it, 'copies' stay behind it when it moves fast, and a 'tint' covers it with a pattern, such as frost. With 'dissolve' it goes or comes bit by bit, a 'hologram' is made of light, a 'signal' is a bad one, in 'light' it is seen only where a lamp shines, a 'scan' shows it for a moment where a line of light passes, and a 'shimmer' only bends what is behind it.")]
     public required LookForm Form { get; init; }
 
     /// <summary>Gets the name of the color.</summary>
-    [DataValue("The name of the color.")]
+    [DataValue("The name of the color. When something dissolves or is scanned, it is that of the glowing border, and for a hologram that of its light.")]
     public required string Color { get; init; }
 
     /// <summary>Gets for how long it is there, in seconds, or null.</summary>
@@ -156,12 +156,12 @@ public sealed record LookPart : EffectPart
     [DataValue("How many seconds each copy is behind the one before it. Without it, this is 0.03.", Minimum = 0.01, Maximum = 1)]
     public float? Gap { get; init; }
 
-    /// <summary>Gets the pattern of a tint, or null for clouds.</summary>
-    [DataValue("The pattern of a tint. Without it, these are 'clouds'.")]
+    /// <summary>Gets the pattern of a tint, or the one in which something dissolves, or null for clouds.</summary>
+    [DataValue("The pattern of a tint, or the one in which something dissolves or is scanned. Without it, these are 'clouds'.")]
     public EffectPattern? Pattern { get; init; }
 
     /// <summary>Gets the second pattern of a tint, or null for none.</summary>
-    [DataValue("A second pattern for a tint. 'mix' says how the two come together.")]
+    [DataValue("A second pattern. 'mix' says how the two come together.")]
     public EffectPattern? SecondPattern { get; init; }
 
     /// <summary>Gets how the two patterns come together, or null for only where both are.</summary>
@@ -169,15 +169,15 @@ public sealed record LookPart : EffectPart
     public EffectPatternMix? Mix { get; init; }
 
     /// <summary>Gets how often the pattern comes in one unit of the world, or null for 2.</summary>
-    [DataValue("How often the pattern of a tint comes in one unit of the world. Without it, this is 2.", Minimum = 0.1, Maximum = 50)]
+    [DataValue("How often the pattern comes in one unit of the world. Without it, this is 2.", Minimum = 0.1, Maximum = 50)]
     public float? Repeat { get; init; }
 
     /// <summary>Gets the same for the second pattern, or null for 2.</summary>
     [DataValue("The same for the second pattern. Without it, this is 2.", Minimum = 0.1, Maximum = 50)]
     public float? SecondRepeat { get; init; }
 
-    /// <summary>Gets the name of the color where the pattern is brightest, or null for the same.</summary>
-    [DataValue("The name of the color where the pattern of a tint is brightest. Without it, it has one color.")]
+    /// <summary>Gets the name of the color where it is brightest, or null for the same.</summary>
+    [DataValue("The name of the color where the pattern of a tint, the border of what dissolves, or the light of a hologram is brightest. Without it, it has one color.")]
     public string? HotColor { get; init; }
 
     /// <summary>Gets how fast the pattern moves up, in units each second, or null for not at all.</summary>
@@ -189,16 +189,40 @@ public sealed record LookPart : EffectPart
     public float? Fill { get; init; }
 
     /// <summary>Gets how long it takes until all of it is there, in seconds, or null for at once.</summary>
-    [DataValue("How long it takes until the pattern is all there, in seconds. When the effect ends, it goes the same way back. Without it, it is there at once.", Minimum = 0.01, Maximum = 60)]
+    [DataValue("How long it takes until the pattern or the change is all there, in seconds. When the effect ends, it goes the same way back. Without it, it is there at once.", Minimum = 0.01, Maximum = 60)]
     public float? GrowSeconds { get; init; }
 
     /// <summary>Gets in which order its places appear, or null for in uneven spots.</summary>
     [DataValue("How the pattern grows: in uneven 'spots', 'outward', 'upward', in whole 'pieces' or 'around' the middle. Without it, it grows in 'spots'.")]
     public EffectPatternGrowth? Grows { get; init; }
 
-    /// <summary>Gets how much a tint shines by itself, or null for not at all.</summary>
-    [DataValue("How much a tint shines by itself, such as fire. Without it, it is as dark as the world around it.", Minimum = 0, Maximum = 1)]
+    /// <summary>Gets how much a tint or a border shines by itself, or null for the usual.</summary>
+    [DataValue("How much a tint, or the border of what dissolves, shines by itself, such as fire. Without it, a tint is as dark as the world around it, and a border shines fully.", Minimum = 0, Maximum = 1)]
     public float? Glows { get; init; }
+
+    /// <summary>Gets how much of the thing is there while it dissolves, or how far a scan has come, or null for the usual curve.</summary>
+    [DataValue("How much of a thing is there that dissolves. A curve goes on for 'seconds': 'fade' lets it go, which also counts without this value, and 'grow' lets it come. For a scan, it is how far the line has come, and without it, that is 'grow'.", Minimum = 0, Maximum = 1, CanUseCurve = true)]
+    public Amount? Grown { get; init; }
+
+    /// <summary>Gets which places go or come first, or null for uneven spots.</summary>
+    [DataValue("Which places of a thing go first when it dissolves, or where a scan begins: uneven 'spots', the 'top', the 'bottom', the 'left', the 'right', or the place of the 'hit', which is that of the effect. Without it, these are 'spots', and a scan begins at the 'top'.")]
+    public EffectBeginning? From { get; init; }
+
+    /// <summary>Gets how wide the glowing border is, or null for 0.12.</summary>
+    [DataValue("How wide the glowing border is, as a part of the height of the thing. 0 has none. Without it, this is 0.12.", Minimum = 0, Maximum = 1)]
+    public float? EdgeWidth { get; init; }
+
+    /// <summary>Gets how ragged the border is, or null for 0.3.</summary>
+    [DataValue("How much the pattern changes the border, from 0 for a smooth one to 1. In 'spots', it makes no difference. Without it, this is 0.3.", Minimum = 0, Maximum = 1)]
+    public float? Ragged { get; init; }
+
+    /// <summary>Gets how dark a thing gets before it goes, or null for not at all.</summary>
+    [DataValue("How dark a thing gets beside the border before it dissolves, such as 0.9 for something that burns.", Minimum = 0, Maximum = 1)]
+    public float? Blackens { get; init; }
+
+    /// <summary>Gets how strong the soft light around it is, or null for none.</summary>
+    [DataValue("How strong the soft light around the border or the light of a thing is, in a game with effects of light.", Minimum = 0, Maximum = 1)]
+    public float? Halo { get; init; }
 
     internal override PartImportance UsualImportance => PartImportance.High;
 
@@ -209,7 +233,7 @@ public sealed record LookPart : EffectPart
 
     internal override IEnumerable<(string ValueName, Amount? Amount)> GetCurvedAmounts()
     {
-        return [("opacity", Opacity)];
+        return [("opacity", Opacity), ("grown", Grown)];
     }
 }
 
@@ -242,4 +266,45 @@ public enum LookForm
 
     /// <summary>A pattern that covers the figure, such as frost or stone.</summary>
     Tint,
+
+    /// <summary>It goes or comes bit by bit, with a glowing border.</summary>
+    Dissolve,
+
+    /// <summary>It is made of light in one color, with lines that move up.</summary>
+    Hologram,
+
+    /// <summary>Its rows slip to the side, and its colors come apart.</summary>
+    Signal,
+
+    /// <summary>It is seen only where a lamp shines: that of the effect, or <see cref="FigureLook.Lamp"/>.</summary>
+    Light,
+
+    /// <summary>It is seen for a moment, where a line of light passes.</summary>
+    Scan,
+
+    /// <summary>It cannot be seen, but it bends the picture behind it a little.</summary>
+    Shimmer,
+}
+
+/// <summary>Where something begins to go, to come or to be scanned.</summary>
+[JsonConverter(typeof(DataEnumConverter<EffectBeginning>))]
+public enum EffectBeginning
+{
+    /// <summary>In uneven spots, where the pattern is weak.</summary>
+    Spots,
+
+    /// <summary>At the top.</summary>
+    Top,
+
+    /// <summary>At the bottom.</summary>
+    Bottom,
+
+    /// <summary>On the left.</summary>
+    Left,
+
+    /// <summary>On the right.</summary>
+    Right,
+
+    /// <summary>Where the thing was hit, or else at the place of the effect.</summary>
+    Hit,
 }

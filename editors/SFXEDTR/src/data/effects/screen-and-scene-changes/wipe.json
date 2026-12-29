@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Wipe",
+  "about": "A line of light runs over the picture and leaves the new one behind.",
+  "theme": "screenAndSceneChanges",
+  "group": "Scene changes",
+  "tags": ["line", "side", "push", "swipe", "transition", "scene"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "blue": "#58b4ff", "pale": "#f0faff" },
+  "controls": [
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["change.seconds"] },
+    { "name": "Border", "about": "How wide the glowing border is.", "most": 3, "changes": ["change.edgeWidth"] },
+    { "name": "Direction", "about": "From which side it comes.", "most": 2, "changes": ["change.fromDegrees"] }
+  ],
+  "change": { "form": "wipe", "seconds": 0.8, "color": "blue", "hotColor": "pale", "edgeWidth": 0.25, "fromDegrees": 180, "sound": "sounds/change-soft.wav" }
+}

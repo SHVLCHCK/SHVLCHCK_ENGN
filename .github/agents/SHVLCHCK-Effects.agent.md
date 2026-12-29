@@ -6,7 +6,7 @@ description: Guides changes to special effects: the file of an effect, the libra
   SHVLCHCK Effects Agent
   Copyright 2026 A Pretty Cool Program: https://github.com/APrettyCoolProgram
   Distributed under the Apache 2.0 License: https://www.apache.org/licenses/LICENSE-2.0
-  Last updated: 261228
+  Last updated: 261229
 -->
 
 # SHVLCHCK Effects Agent
@@ -15,9 +15,9 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Effects` with its test project, `editors/SFXEDTR` with its tests and the effects in its data folder, `Amount` and `JsonTextPatch` in `src/Shvlchck.Core`, `DrawnPicture`, `Bend`, `BrightLight`, `BackgroundBlur`, `Lamp`, `Painting`, `PatternPainting` with its patterns, `Ribbon` and `Silhouette` in `src/Shvlchck.Graphics`, and the `effects` command. Use this file with the [Development agent](SHVLCHCK-Development.agent.md) and the [Game data agent](SHVLCHCK-GameData.agent.md). The controls of the editor belong to the [Panels agent](SHVLCHCK-Panels.agent.md). A game that only plays effects needs the guide and not this file: [Play an effect from the library](../../docs/man/AI-Guide.md#play-an-effect-from-the-library).
+Own `src/Shvlchck.Effects` with its test project, `editors/SFXEDTR` with its tests and the effects in its data folder, `Amount` and `JsonTextPatch` in `src/Shvlchck.Core`, `DrawnPicture`, `Bend`, `BrightLight`, `BackgroundBlur`, `Lamp`, `Painting`, `PatternPainting` with its patterns, `Ribbon`, `Silhouette`, `Guise`, `BreakPattern`, `BrokenMesh`, `PictureLooks` and `PictureChanger` in `src/Shvlchck.Graphics`, and the `effects` command. Use this file with the [Development agent](SHVLCHCK-Development.agent.md) and the [Game data agent](SHVLCHCK-GameData.agent.md). The controls of the editor belong to the [Panels agent](SHVLCHCK-Panels.agent.md). A game that only plays effects needs the guide and not this file: [Play an effect from the library](../../docs/man/AI-Guide.md#play-an-effect-from-the-library).
 
-The parts of the plan about what [step 79](../../docs/dev/Engine-Design.md#what-step-79-settled), [step 80](../../docs/dev/Engine-Design.md#what-step-80-settled), [step 81](../../docs/dev/Engine-Design.md#what-step-81-settled), [step 82](../../docs/dev/Engine-Design.md#what-step-82-settled), [step 83](../../docs/dev/Engine-Design.md#what-step-83-settled), [step 84](../../docs/dev/Engine-Design.md#what-step-84-settled) and [step 85](../../docs/dev/Engine-Design.md#what-step-85-settled) settled have the reasons, and ["SFXEDTR"](../../docs/dev/Engine-Design.md#sfxedtr) the plan. The four rules for effects and recipes are in [the rules for a new game](SHVLCHCK-NewGame.agent.md#special-effects).
+The parts of the plan about what [step 79](../../docs/dev/Engine-Design.md#what-step-79-settled), [step 80](../../docs/dev/Engine-Design.md#what-step-80-settled), [step 81](../../docs/dev/Engine-Design.md#what-step-81-settled), [step 82](../../docs/dev/Engine-Design.md#what-step-82-settled), [step 83](../../docs/dev/Engine-Design.md#what-step-83-settled), [step 84](../../docs/dev/Engine-Design.md#what-step-84-settled), [step 85](../../docs/dev/Engine-Design.md#what-step-85-settled) and [step 86](../../docs/dev/Engine-Design.md#what-step-86-settled) settled have the reasons, and ["SFXEDTR"](../../docs/dev/Engine-Design.md#sfxedtr) the plan. The four rules for effects and recipes are in [the rules for a new game](SHVLCHCK-NewGame.agent.md#special-effects).
 
 ## Rules to keep
 
@@ -38,6 +38,10 @@ Each of these has tests.
 - **A pattern is a formula for the graphics card and not a picture.** [How to add one](../../docs/dev/DEVELOPMENT.md#add-a-painted-pattern) is written down. It gives only a height from 0 to 1, and has no seam on a ball.
 - **Lightning is the same again for the same number,** and never depends on the time. It counts as a flash, and one too many is weaker and not gone.
 - **A figure without a look is drawn as if there were no effects,** byte for byte.
+- **At the first moment, all pieces together are exactly the whole thing.** This is true for a sprite and for a mesh, in every material.
+- **The looks of the whole picture have one fixed order,** and all of them together are one pass. A new one gets its place in that order, in `PictureLooks`, its shader and [the guide](../../docs/man/AI-Guide.md#break-dissolve-and-change-the-picture).
+- **Texts stay easy to read.** A look covers what `DrawOnScreen` draws only when its file says so.
+- **A change ends exactly on the new picture,** and can start from anything, stop, or be replaced halfway.
 - **There is a fixed number of marks and words.** The oldest marks fade first. Words move aside for each other and stay inside the picture.
 - **A bend never shows anything from beyond the edge of the picture,** and moves by whole pixels in pixel art.
 - **A lamp only adds light, and none appears or goes out from one picture to the next.** It works with a flat camera and in a world with depth. The camera decides which, and the file is the same.
@@ -60,7 +64,7 @@ Each of these has tests.
 - What burns goes on until the game ends it, and what explodes ends by itself, its sounds too.
 - A curve with the factor 1 is written short, as `"fade"` and not as `["fade", 1]`.
 - It has up to four controls that a person understands. Each one still looks sensible at both ends.
-- Look at it in all three art styles, and on a dark and a bright backdrop. An effect that bends needs a backdrop with details, and bright light and blur need one with depth. Look at an effect with a lamp in the street at night and on the stage, at a hit in the training yard, with and without freeze and shake, and at magic with two figures in the ring of stones.
+- Look at it in all three art styles, and on a dark and a bright backdrop. An effect that bends needs a backdrop with details, and bright light and blur need one with depth. Look at an effect with a lamp in the street at night and on the stage, at a hit in the training yard, with and without freeze and shake, at magic with two figures in the ring of stones, at what breaks with the row of bricks in 2D and 3D, and at a change of scenes halfway, with the slider.
 - Sounds are made by us. No recording is used without asking the user.
 - Ideas from other projects go into `docs/dev/Inspiration.md`. Never copy their code or their numbers.
 

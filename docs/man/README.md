@@ -205,7 +205,7 @@ Saved games and conversations fit other kinds of games too. [Games seen from abo
 
 ### Special effects
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, lamps and moods. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, and [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice.
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens and scene changes. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice, and [Break, dissolve and change the picture](AI-Guide.md#break-dissolve-and-change-the-picture) one with a pot that breaks, an old TV and a change of scenes.
 
 ## Input
 

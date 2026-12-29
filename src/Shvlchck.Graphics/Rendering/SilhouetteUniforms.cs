@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -62,12 +62,36 @@ internal struct SilhouetteUniforms
             return uniforms;
         }
 
-        SpriteInstance sprite = camera.Grid is PixelArtGrid grid ? grid.Place(silhouette.Sprite, silhouette.Texture) : silhouette.Sprite;
-        uniforms.TextureArea = sprite.TextureArea;
-        uniforms.Center = sprite.Center;
-        uniforms.Rotation = sprite.Rotation;
-        uniforms.Size = sprite.Size;
-        uniforms.Facing = (float)sprite.Facing;
+        uniforms.Place(silhouette.Sprite, silhouette.Texture, camera);
         return uniforms;
+    }
+
+    /// <summary>Gives the same for a sprite in a guise.</summary>
+    public static SilhouetteUniforms From(in GuiseInstance guise, in CameraPose camera)
+    {
+        // The rows of a broken signal slip out of the picture at most this far, as a part of the reach of the figure.
+        const float RoomForSlips = 0.55f;
+        const float LargestByte = 255f;
+        PackedColor tint = guise.Sprite.Tint;
+        bool isBroken = guise.Piece is null && guise.Look.Form == GuiseForm.BrokenSignal;
+
+        SilhouetteUniforms uniforms = new()
+        {
+            Color = new Vector4(tint.Red, tint.Green, tint.Blue, tint.Alpha) / LargestByte,
+            Width = isBroken ? guise.Look.Reach * guise.Look.Strength * RoomForSlips : 0f,
+        };
+
+        uniforms.Place(guise.Sprite, guise.Texture, camera);
+        return uniforms;
+    }
+
+    private void Place(in SpriteInstance sprite, Texture texture, in CameraPose camera)
+    {
+        SpriteInstance placed = camera.Grid is PixelArtGrid grid ? grid.Place(sprite, texture) : sprite;
+        TextureArea = placed.TextureArea;
+        Center = placed.Center;
+        Rotation = placed.Rotation;
+        Size = placed.Size;
+        Facing = (float)placed.Facing;
     }
 }

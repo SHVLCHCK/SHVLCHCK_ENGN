@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -8,7 +8,8 @@ namespace Shvlchck.Effects;
 /// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does.</summary>
 /// <remarks>
 /// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
-/// <see cref="EffectBrightLight.Read"/> or <see cref="EffectBlur.Read"/>, which also find mistakes that a schema cannot.
+/// <see cref="EffectBrightLight.Read"/>, <see cref="EffectBlur.Read"/>, <see cref="EffectScreen.Read"/> or <see cref="EffectChange.Read"/>, which
+/// also find mistakes that a schema cannot.
 /// </remarks>
 public sealed record EffectFile
 {
@@ -21,7 +22,7 @@ public sealed record EffectFile
     public static DataFormat<EffectFile> Format { get; } = new(
         "effect",
         version: 1,
-        "An effect that a game can play, or a mood, sky, bright light or blur that it can use. SFXEDTR changes it.",
+        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen or change of scenes that it can use. SFXEDTR changes it.",
         EffectsJson.Default.EffectFile);
 
     /// <summary>Gets the name that people read.</summary>
@@ -93,7 +94,7 @@ public sealed record EffectFile
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, Amount>>? Styles { get; init; }
 
     /// <summary>Gets what it is made of, or null for the other families.</summary>
-    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight or blur.")]
+    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen or change.")]
     public IReadOnlyList<EffectPart>? Parts { get; init; }
 
     /// <summary>Gets the light and colors of a whole flat or deep world, or null.</summary>
@@ -112,13 +113,23 @@ public sealed record EffectFile
     [DataValue("How everything far away blurs in a world with depth.")]
     public BlurValues? Blur { get; init; }
 
+    /// <summary>Gets how the whole picture looks, or null.</summary>
+    [DataValue("How the whole finished picture looks, such as on an old TV.")]
+    public ScreenValues? Screen { get; init; }
+
+    /// <summary>Gets how one picture becomes the next, or null.</summary>
+    [DataValue("How one scene of a game becomes the next.")]
+    public ChangeValues? Change { get; init; }
+
     /// <summary>Gives every place that uses a color, as a path in the file, with the name of the color.</summary>
     internal IEnumerable<(string Path, string Color)> FindColorNames()
     {
         IEnumerable<(string Path, string? Color)> names = (Parts ?? [])
             .SelectMany((part, index) => part.GetColorNames().Select(name => ($"parts[{index}].{name.ValueName}", name.Color)))
             .Concat((Mood?.GetColorNames() ?? []).Select(name => ($"mood.{name.ValueName}", name.Color)))
-            .Concat((Sky?.GetColorNames() ?? []).Select(name => ($"sky.{name.ValueName}", name.Color)));
+            .Concat((Sky?.GetColorNames() ?? []).Select(name => ($"sky.{name.ValueName}", name.Color)))
+            .Concat((Screen?.GetColorNames() ?? []).Select(name => ($"screen.{name.ValueName}", name.Color)))
+            .Concat((Change?.GetColorNames() ?? []).Select(name => ($"change.{name.ValueName}", name.Color)));
 
         foreach ((string path, string? color) in names)
         {
@@ -169,6 +180,9 @@ public enum EffectSpot
 
     /// <summary>Around a figure or in front of it. The game says where it is hit.</summary>
     Shield,
+
+    /// <summary>Where a ball hits a brick or something else that breaks.</summary>
+    Brick,
 }
 
 /// <summary>A weapon with which SFXEDTR shows an effect. A game can have others.</summary>
@@ -288,7 +302,7 @@ public sealed record EffectControl
     public float? Most { get; init; }
 
     /// <summary>Gets the values that it multiplies.</summary>
-    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness or blur.strength.")]
+    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength or change.seconds.")]
     public required IReadOnlyList<string> Changes { get; init; }
 }
 

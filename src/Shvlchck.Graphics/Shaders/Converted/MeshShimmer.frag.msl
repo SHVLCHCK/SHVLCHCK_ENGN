@@ -1,0 +1,119 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Pattern
+{
+    float4 HotColor;
+    float4 LightOnPattern;
+    float4 Choices;
+    float4 Repeats;
+    float4 Motion;
+    float4 Shape;
+    float4 Start;
+    float4 Center;
+    float4 SpriteSize;
+    float4 EdgeColor;
+    float4 Look;
+    float4 Border;
+    float4 OwnLight;
+    float4 MiddleOfFigure;
+    float4 Source;
+    float4 Way;
+    float4 Viewer;
+    float4 Extra;
+    float4 Piece;
+    float4 Seeds[16];
+};
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0), centroid_perspective]];
+    float4 in_var_TEXCOORD1 [[user(locn1), centroid_perspective]];
+    float3 in_var_TEXCOORD2 [[user(locn2), centroid_perspective]];
+    float3 in_var_TEXCOORD3 [[user(locn3), centroid_perspective]];
+    float3 in_var_TEXCOORD4 [[user(locn4), centroid_perspective]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Pattern& Pattern [[buffer(2)]], texture2d<float> ShapeTexture [[texture(0)]], texture2d<float> PictureBehind [[texture(1)]], texture2d<float> Lumps [[texture(2)]], sampler ShapeSampler [[sampler(0)]], sampler PictureSampler [[sampler(1)]], sampler LumpsSampler [[sampler(2)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    float3 _96 = dfdx(in.in_var_TEXCOORD2);
+    float3 _97 = dfdy(in.in_var_TEXCOORD2);
+    float3 _100 = fast::normalize(cross(_96, _97) + float3(0.0, 0.0, 1.0000000116860974230803549289703e-07));
+    bool _107 = Pattern.Start.z > 0.0;
+    float3 _119;
+    if (_107)
+    {
+        _119 = (floor((in.in_var_TEXCOORD2 + (((_100 * ((dot(_100, in.in_var_TEXCOORD2) > 0.0) ? (-1.0) : 1.0)) * Pattern.Start.z) * 0.300000011920928955078125)) / float3(Pattern.Start.z)) + float3(0.5)) * Pattern.Start.z;
+    }
+    else
+    {
+        _119 = in.in_var_TEXCOORD2;
+    }
+    float3 _121 = _119 / float3(Pattern.Shape.w);
+    if (((ShapeTexture.sample(ShapeSampler, in.in_var_TEXCOORD0) * in.in_var_TEXCOORD1).w - 0.5) < 0.0)
+    {
+        discard_fragment();
+    }
+    float3 _136 = _121 * 2.599999904632568359375;
+    float3 _141 = _100 * _100;
+    float3 _142 = _141 * _141;
+    float3 _149 = _142 / float3((_142.x + _142.y) + _142.z);
+    float3 _151 = float3(Pattern.Repeats.z);
+    float3 _152 = ((_136 + float3(0.0, Pattern.Choices.w * (-0.699999988079071044921875), Pattern.Choices.w * 0.300000011920928955078125)) * 0.16599999368190765380859375) + _151;
+    float _159 = _149.x;
+    float _168 = _149.y;
+    float _178 = _149.z;
+    float _181 = Pattern.Choices.w * 0.5;
+    float3 _185 = ((_136 + float3(7.69999980926513671875, _181, 3.099999904632568359375)) * 0.16599999368190765380859375) + _151;
+    float3 _225;
+    if (Pattern.Viewer.w > 0.5)
+    {
+        _225 = Pattern.Viewer.xyz - in.in_var_TEXCOORD3;
+    }
+    else
+    {
+        _225 = Pattern.Viewer.xyz;
+    }
+    float3 _226 = fast::normalize(_225);
+    float3 _227 = fast::normalize(in.in_var_TEXCOORD4);
+    float3 _228 = dfdx(in.in_var_TEXCOORD3);
+    float3 _230 = fast::normalize(_228 + float3(1.0000000116860974230803549289703e-07, 0.0, 0.0));
+    float3 _235 = fast::normalize((_230 - (_226 * dot(_230, _226))) + float3(1.0000000116860974230803549289703e-07, 0.0, 0.0));
+    float _240 = powr(1.0 - fast::clamp(dot(_227, _226), 0.0, 1.0), 2.0);
+    float2 _249 = ((float3(dot(_227, _235), dot(_227, cross(_226, _235)), _240).xy * 0.1599999964237213134765625) + ((float2(((Lumps.sample(LumpsSampler, _152.zy, level(0.0)).x * _159) + (Lumps.sample(LumpsSampler, (_152.xz + float2(0.310000002384185791015625)), level(0.0)).x * _168)) + (Lumps.sample(LumpsSampler, (_152.xy + float2(0.670000016689300537109375)), level(0.0)).x * _178), ((Lumps.sample(LumpsSampler, _185.zy, level(0.0)).x * _159) + (Lumps.sample(LumpsSampler, (_185.xz + float2(0.310000002384185791015625)), level(0.0)).x * _168)) + (Lumps.sample(LumpsSampler, (_185.xy + float2(0.670000016689300537109375)), level(0.0)).x * _178)) - float2(0.5)) * 0.20000000298023223876953125)) * (Pattern.Shape.w * Pattern.Look.z);
+    float2 _257;
+    if (_107)
+    {
+        _257 = rint(_249 / float2(Pattern.Start.z)) * Pattern.Start.z;
+    }
+    else
+    {
+        _257 = _249;
+    }
+    uint2 _259 = uint2(PictureBehind.get_width(), PictureBehind.get_height());
+    float2 _264 = float2(float(_259.x), float(_259.y));
+    float3 _282 = (((_121 * 1.2999999523162841796875) + float3(_181, Pattern.Choices.w * 0.800000011920928955078125, 0.0)) * 0.16599999368190765380859375) + _151;
+    float _308 = smoothstep(0.62000000476837158203125, 0.85000002384185791015625, ((Lumps.sample(LumpsSampler, _282.zy, level(0.0)).x * _159) + (Lumps.sample(LumpsSampler, (_282.xz + float2(0.310000002384185791015625)), level(0.0)).x * _168)) + (Lumps.sample(LumpsSampler, (_282.xy + float2(0.670000016689300537109375)), level(0.0)).x * _178));
+    float3 _327;
+    if (Pattern.Repeats.w > 0.5)
+    {
+        _327 = Pattern.EdgeColor.xyz * (((Pattern.Look.z * 0.2199999988079071044921875) * step(0.5, _240)) * step(0.300000011920928955078125, _308 + 0.3499999940395355224609375));
+    }
+    else
+    {
+        _327 = Pattern.EdgeColor.xyz * ((Pattern.Look.z * _240) * (0.100000001490116119384765625 + (0.3499999940395355224609375 * _308)));
+    }
+    float4 _331 = PictureBehind.sample(PictureSampler, (fast::clamp(gl_FragCoord.xy + (float2(-_257.x, _257.y) * Pattern.Extra.z), float2(0.5), _264 - float2(0.5)) / _264), level(0.0));
+    float3 _335 = _331.xyz + (_327 * _331.w);
+    out.out_var_SV_Target0 = float4(_335.x, _335.y, _335.z, _331.w);
+    return out;
+}
+

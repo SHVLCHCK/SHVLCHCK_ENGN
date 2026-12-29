@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Shvlchck.Core;
@@ -99,9 +99,34 @@ internal sealed class EffectChecker
             CheckUnusedMultiplier("speed", file.Speed);
         }
 
-        if (file.Sky is { Haze: null })
+        if (file.Sky is { Haze: null } || file.Change is not null)
         {
             CheckUnusedMultiplier("strength", file.Strength);
+        }
+
+        CheckFormOfPicture("screen");
+        CheckFormOfPicture("change");
+    }
+
+    /// <summary>Finds values of a look of the picture or of a change that only another form has.</summary>
+    private void CheckFormOfPicture(string family)
+    {
+        if (json[family] is not JsonObject values)
+        {
+            return;
+        }
+
+        string form = values["form"]!.GetValue<string>();
+
+        foreach (string value in values.Select(value => value.Key))
+        {
+            IReadOnlyList<string> forms = PictureForms.FindForms(family, value);
+
+            if (forms.Count > 0 && !forms.Contains(form))
+            {
+                string others = string.Join(", ", forms.Select(other => $"\"{other}\""));
+                AddProblem($"{family}.{value}", $"'{family}.{value}' changes nothing for \"{form}\", but only for {others}. Remove it, or change 'form'.");
+            }
         }
     }
 
@@ -197,7 +222,7 @@ internal sealed class EffectChecker
         {
             string path = $"parts[{index}]";
 
-            if (!ids.Add(Parts[index].Id) || EffectText.SingleGroups.Contains(Parts[index].Id))
+            if (!ids.Add(Parts[index].Id) || EffectText.ForbiddenIds.Contains(Parts[index].Id))
             {
                 AddProblem($"{path}.id", $"'{path}.id' is \"{Parts[index].Id}\", which something else is called already. Choose another id.");
             }

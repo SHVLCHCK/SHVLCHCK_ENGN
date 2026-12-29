@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Core.Data;
 
@@ -28,6 +28,9 @@ internal sealed record PartValue(string Name, string About, DataShape Shape, boo
 /// <remarks>The rules are those of <see cref="PartChecker"/>, so what an editor adds or removes never makes a mistake.</remarks>
 internal static class PartValues
 {
+    /// <summary>The form of pieces that belong to the figure itself.</summary>
+    public const string OwnPieces = "own";
+
     /// <summary>A useful beginning for each value that can be added. It should be seen at once, and be easy to change from there.</summary>
     private static readonly Dictionary<string, string> Starts = new(StringComparer.Ordinal)
     {
@@ -127,6 +130,10 @@ internal static class PartValues
         ["onBall"] = "true",
         ["groundGlow"] = "0.4",
         ["glows"] = "0.6",
+        ["from"] = "\"bottom\"",
+        ["edgeWidth"] = "0.2",
+        ["blackens"] = "0.8",
+        ["material"] = "\"glass\"",
     };
 
     /// <summary>With what values begin that need something else in one kind of part than in the others.</summary>
@@ -135,9 +142,18 @@ internal static class PartValues
         [("mark", "heat")] = "0.6",
         [("mark", "opacity")] = "0.8",
         [("shape", "groundBelow")] = "0.8",
+        [("look", "grown")] = "\"fade\"",
     };
 
     private static readonly string[] AllShapesButPainted = ["glow", "ring", "star", "circle", "slice", "strip", "lines"];
+
+    private static readonly string[] AllPiecesButOwn = ["stone", "shard", "plank", "ball", "crystal"];
+
+    /// <summary>The looks of a figure that have a pattern.</summary>
+    private static readonly string[] LooksWithPattern = ["tint", "dissolve", "scan"];
+
+    /// <summary>The looks that begin with a certain length, because they go over the figure bit by bit.</summary>
+    private static readonly string[] LooksWithEnd = ["dissolve", "scan"];
 
     /// <summary>The values of which a part that is felt needs at least one.</summary>
     private static readonly string[] Feelings = ["shake", "flash", "freeze", "zoom", "blackAndWhite", "vibrateSlow", "vibrateQuick"];
@@ -154,28 +170,32 @@ internal static class PartValues
         ("throughWalls", ["outline"]),
         ("copies", ["copies"]),
         ("gap", ["copies"]),
-        ("pattern", ["painted", "tint", "straight", "bent"]),
-        ("secondPattern", ["painted", "tint"]),
-        ("mix", ["painted", "tint"]),
+        ("pattern", ["painted", .. LooksWithPattern, "straight", "bent"]),
+        ("secondPattern", ["painted", .. LooksWithPattern]),
+        ("mix", ["painted", .. LooksWithPattern]),
         ("mask", ["painted"]),
-        ("repeat", ["painted", "tint", "straight", "bent"]),
-        ("secondRepeat", ["painted", "tint"]),
+        ("repeat", ["painted", .. LooksWithPattern, "straight", "bent"]),
+        ("secondRepeat", ["painted", .. LooksWithPattern]),
         ("flow", ["straight", "bent"]),
         ("flowRight", ["painted"]),
         ("flowUp", ["painted", "tint"]),
         ("stretch", ["painted"]),
         ("wobble", ["painted", "straight", "bent"]),
         ("fill", ["painted", "tint"]),
-        ("grown", ["painted"]),
+        ("grown", ["painted", .. LooksWithEnd]),
         ("grows", ["painted", "tint"]),
         ("onBall", ["painted"]),
         ("groundGlow", ["painted"]),
-        ("glows", ["tint"]),
+        ("glows", ["tint", "dissolve"]),
+        ("from", LooksWithEnd),
+        ("edgeWidth", [.. LooksWithEnd, "light"]),
+        ("blackens", ["dissolve"]),
         ("bend", ["bent"]),
         ("jagged", ["lightning"]),
         ("forks", ["lightning"]),
         ("waysPerSecond", ["lightning"]),
         ("fromGround", ["crystal"]),
+        ("material", [OwnPieces]),
     ];
 
     /// <summary>The same for one kind of part, because others have these values in all forms.</summary>
@@ -184,8 +204,20 @@ internal static class PartValues
         ("mark", "heat", ["scorch"]),
         ("mark", "glowColor", ["scorch"]),
         ("mark", "ragged", ["scorch", "hole"]),
-        ("look", "hotColor", ["tint"]),
-        ("look", "growSeconds", ["tint"]),
+        ("look", "hotColor", [.. LooksWithPattern, "hologram", "signal"]),
+        ("look", "growSeconds", ["tint", "hologram", "signal", "light", "shimmer"]),
+        ("look", "opacity", ["flash", "outline", "copies", "tint", "hologram", "signal", "light", "scan", "shimmer"]),
+        ("look", "ragged", [.. LooksWithEnd, "light"]),
+        ("look", "halo", [.. LooksWithEnd, "hologram", "signal", "light"]),
+        ("pieces", "otherColor", AllPiecesButOwn),
+        ("pieces", "endColor", AllPiecesButOwn),
+        ("pieces", "spread", AllPiecesButOwn),
+        ("pieces", "spreadUp", AllPiecesButOwn),
+        ("pieces", "hollow", AllPiecesButOwn),
+        ("pieces", "movesAlong", AllPiecesButOwn),
+        ("pieces", "shine", AllPiecesButOwn),
+        ("pieces", "halo", AllPiecesButOwn),
+        ("pieces", "isLit", AllPiecesButOwn),
         ("shape", "growSeconds", ["painted"]),
         ("shape", "onWall", ["painted"]),
         ("shape", "groundBelow", ["painted"]),
@@ -267,7 +299,7 @@ internal static class PartValues
 
         return name switch
         {
-            "seconds" => !IsFlying(part) && !isBurstTarget,
+            "seconds" => !IsFlying(part) && !isBurstTarget && !NeedsEnd(part),
             _ when Feelings.Contains(name) => Feelings.Any(other => other != name && part[other] is not null),
             _ => true,
         };
@@ -340,6 +372,18 @@ internal static class PartValues
     public static bool IsFlying(JsonObject part)
     {
         return GetText(part, EffectPart.KindName) is "particles" or "puffs" or "pieces";
+    }
+
+    /// <summary>Whether it cannot be without 'seconds', because it goes over a figure bit by bit.</summary>
+    public static bool NeedsEnd(JsonObject part)
+    {
+        return GetText(part, EffectPart.KindName) == "look" && LooksWithEnd.Contains(GetText(part, "form"));
+    }
+
+    /// <summary>Whether the part breaks a figure into its own pieces, which can only begin all at once.</summary>
+    public static bool BreaksFigure(JsonObject part)
+    {
+        return GetText(part, EffectPart.KindName) == "pieces" && GetText(part, "form") == OwnPieces;
     }
 
     /// <summary>Whether a value holds the name of a color.</summary>

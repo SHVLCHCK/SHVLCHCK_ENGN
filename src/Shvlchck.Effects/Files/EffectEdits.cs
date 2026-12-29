@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -101,6 +101,25 @@ internal static class EffectEdits
     public static string SetColor(string text, string name, Color color)
     {
         return JsonTextPatch.Set(text, ["colors", name], JsonSerializer.Serialize(color, EffectsJson.Default.Color));
+    }
+
+    /// <summary>Sets whether a look of the whole picture also changes texts. Without the value, it does not.</summary>
+    public static string SetCoversTexts(string text, bool coversTexts)
+    {
+        return coversTexts
+            ? JsonTextPatch.Set(text, ["screen", "coversTexts"], "true")
+            : JsonTextPatch.Find(text, "screen", "coversTexts") is null ? text : JsonTextPatch.Remove(text, "screen", "coversTexts");
+    }
+
+    /// <summary>Sets the sound of a change of the picture, or takes it away.</summary>
+    public static string SetSoundOfChange(string text, string? sound)
+    {
+        if (sound is not null)
+        {
+            return JsonTextPatch.Set(text, ["change", "sound"], JsonTextPatch.Quote(sound));
+        }
+
+        return JsonTextPatch.Find(text, "change", "sound") is null ? text : JsonTextPatch.Remove(text, "change", "sound");
     }
 
     /// <summary>Sets an amount or a plain number of a part or of another family.</summary>

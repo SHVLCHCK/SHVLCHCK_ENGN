@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Text;
 using Shvlchck.Core.Data;
@@ -15,7 +15,9 @@ internal sealed record ShelfEffect(string Name, byte[] Contents, EffectFile File
     public string FileName => Name[(Name.LastIndexOf('/') + 1)..];
 
     /// <summary>Gets the sounds that the effect needs.</summary>
-    public IEnumerable<string> SoundNames => (File.Parts ?? []).OfType<SoundPart>().Select(part => part.File).Distinct();
+    public IEnumerable<string> SoundNames => (File.Parts ?? []).OfType<SoundPart>().Select(part => part.File)
+        .Concat(File.Change?.Sound is string sound ? [sound] : [])
+        .Distinct();
 }
 
 /// <summary>Everything that is in a library, and what is wrong with files that cannot be used.</summary>

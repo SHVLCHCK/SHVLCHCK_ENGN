@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Pieces of a thing",
+  "about": "A thing falls into pieces of its own picture.",
+  "theme": "breakingAndChanging",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "brick",
+  "colors": { "side": "#8a3a24" },
+  "parts": [
+    {
+      "id": "own-pieces", "kind": "pieces", "form": "own", "material": "clay", "color": "side", "count": 12, "life": [1.2, 1.7],
+      "size": "lateFade", "outwardSpeed": [0.8, 2.6], "forwardSpeed": [0.6, 2.2], "gravity": 12, "groundBelow": 1.8, "bounce": 0.3,
+      "turnDegrees": [-300, 300]
+    }
+  ]
+}

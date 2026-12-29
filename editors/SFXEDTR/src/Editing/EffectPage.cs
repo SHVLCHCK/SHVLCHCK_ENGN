@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Audio;
@@ -39,13 +39,13 @@ internal sealed class EffectPage
     private readonly string[] redrawNames;
     private readonly Dictionary<string, EffectDocument> documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Sound> sounds = new(StringComparer.Ordinal);
-    private readonly Action<Frame> drawStage;
     private ShelfEffect? effect;
     private EffectDocument? document;
     private ShelfEffect[] versions = [];
     private string[] versionNames = [];
     private BackdropKind[] backdrops = [];
     private string[] backdropNames = [];
+    private string[] beforeNames = [];
     private int backdrop;
     private int style;
     private int redraw;
@@ -83,7 +83,6 @@ internal sealed class EffectPage
         variations = new Variations(library, backdrops, graphics);
         controls = new EffectControls(library, variations, graphics);
         Copies = new GameCopies(library);
-        drawStage = Stage.Draw;
         materialNames = [.. backdrops.Training.Entry.Materials.Select(material => material.Name)];
         redrawNames =
         [
@@ -313,9 +312,9 @@ internal sealed class EffectPage
         {
             variations.Draw(isPaused ? 1f : blend);
         }
-        else
+        else if (view is not null)
         {
-            view?.Draw(drawStage, isPaused ? 1f : blend);
+            Stage.DrawInto(view, isPaused ? 1f : blend);
         }
     }
 
@@ -334,6 +333,7 @@ internal sealed class EffectPage
         state.Add("isSlow", isSlow);
         state.Add("chance", Stage.Chance);
         state.Add("moves", Stage.Path);
+        state.Add("changeShare", Stage.ChangeShare);
         state.Add("things", Stage.ThingCount);
         state.Add("way", controls.Way);
         state.Add("part", document.ChosenPart);
@@ -362,6 +362,7 @@ internal sealed class EffectPage
             BackdropKind.Night => "Night outside",
             BackdropKind.Yard => "Training yard",
             BackdropKind.Ruins => "Ring of stones",
+            BackdropKind.Bricks => "Row of bricks",
             _ => "3D floor",
         };
     }
@@ -595,6 +596,21 @@ internal sealed class EffectPage
     // They have a line of their own, so that all of them fit into the window as it opens first.
     private void ShowSwitches(ToolScreen screen)
     {
+        if (Stage.IsChange)
+        {
+            ShowHalfway(screen);
+        }
+        else
+        {
+            ShowPlayingSwitches(screen);
+        }
+
+        screen.SameLine();
+        ShowCalmAndSound(screen);
+    }
+
+    private void ShowPlayingSwitches(ToolScreen screen)
+    {
         bool changesChance = Stage.ChangesChance;
         screen.CheckBox("Each time new", ref changesChance);
         screen.Hint("Each repeat takes another number for chance.");
@@ -604,7 +620,26 @@ internal sealed class EffectPage
         screen.CheckBox("Freeze, shake", ref hasFeel);
         screen.Hint("Without it, the view does not do what the effect asks a game for: it neither stands still nor shakes, zooms, flashes or vibrates. It changes only this view.");
         Stage.HasFeel = hasFeel;
-        screen.SameLine();
+    }
+
+    /// <summary>Lets somebody stop a change anywhere between the two pictures.</summary>
+    private void ShowHalfway(ToolScreen screen)
+    {
+        const float HalfwayWidth = 320f;
+        float share = Stage.ChangeShare;
+        screen.SetNextWidth(HalfwayWidth);
+
+        if (screen.Slider("How far", ref share, 0f, 1f))
+        {
+            Stage.ChangeShare = share;
+            isPaused = true;
+        }
+
+        screen.Hint("How far the change has come. Drag it to stop the change anywhere, and take off \"Pause\" to let it go on.");
+    }
+
+    private void ShowCalmAndSound(ToolScreen screen)
+    {
         EditorMemory memory = library.Memory;
         bool isCalm = memory.IsCalm;
         bool hasSound = memory.HasSound;
@@ -666,10 +701,29 @@ internal sealed class EffectPage
         {
             ShowMaterial(screen);
         }
+        else if (Stage.IsChange)
+        {
+            ShowChangesFrom(screen);
+        }
         else
         {
             ShowPath(screen);
         }
+    }
+
+    private void ShowChangesFrom(ToolScreen screen)
+    {
+        BackdropKind? before = Stage.ChangesFrom;
+        int chosen = before is BackdropKind kind ? Array.IndexOf(backdrops, kind) + 1 : 0;
+        screen.SetNextWidth(PathChoiceWidth);
+
+        if (screen.Choice("From", beforeNames, ref chosen) && chosen != backdrop + 1)
+        {
+            Stage.ChangesFrom = chosen == 0 ? null : backdrops[chosen - 1];
+            Stage.Restart();
+        }
+
+        screen.Hint("What is seen before the change: a menu or another backdrop. The change goes from there to the backdrop, and then back. It changes only this view.");
     }
 
     private void ShowMaterial(ToolScreen screen)
@@ -722,7 +776,7 @@ internal sealed class EffectPage
         placeGrip.Show(screen, input, Stage, area);
         HitWithClick(screen, input, area);
 
-        if (Stage.CanPlay)
+        if (Stage.HasParts)
         {
             NoteCost();
             float distance = screen.Style.Sizes.Spacing * screen.Scale;
@@ -825,6 +879,7 @@ internal sealed class EffectPage
         BackdropKind? before = backdrops.Length > 0 ? backdrops[backdrop] : null;
         backdrops = [.. found];
         backdropNames = [.. backdrops.Select(Describe)];
+        beforeNames = ["A menu", .. backdropNames];
         int same = before is BackdropKind kind ? Array.IndexOf(backdrops, kind) : -1;
         backdrop = Math.Max(0, same);
         return same < 0;
@@ -860,15 +915,25 @@ internal sealed class EffectPage
         {
             if (wish is { Kind: EffectWishKind.Sound, File: string name })
             {
-                if (!sounds.TryGetValue(name, out Sound? sound))
-                {
-                    sound = library.LoadSound(name);
-                    sounds.Add(name, sound);
-                }
-
-                mixer.PlayEffect(sound, wish.Volume, pan: 0f, wish.Pitch);
+                mixer.PlayEffect(FindSound(name), wish.Volume, pan: 0f, wish.Pitch);
             }
         }
+
+        if (heard.NewSound is string soundOfChange)
+        {
+            mixer.PlayEffect(FindSound(soundOfChange), volume: 1f, pan: 0f, pitch: 1f);
+        }
+    }
+
+    private Sound FindSound(string name)
+    {
+        if (!sounds.TryGetValue(name, out Sound? sound))
+        {
+            sound = library.LoadSound(name);
+            sounds.Add(name, sound);
+        }
+
+        return sound;
     }
 
     /// <summary>Says at once what would keep the effect from being saved, and not only when somebody wants to save it.</summary>

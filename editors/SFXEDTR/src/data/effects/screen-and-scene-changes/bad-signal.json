@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Bad signal",
+  "about": "Rows of the picture slip aside, colors come apart and blocks are in the wrong place.",
+  "theme": "screenAndSceneChanges",
+  "group": "Old screens",
+  "tags": ["glitch", "broken", "error", "video", "virus", "static"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How much of it is seen.", "most": 1, "changes": ["screen.strength"] },
+    { "name": "Slipping", "about": "How far the rows slip aside.", "most": 2, "changes": ["screen.slip"] },
+    { "name": "Colors", "about": "How far the colors come apart.", "most": 2, "changes": ["screen.fringes"] },
+    { "name": "Blocks", "about": "How many blocks are wrong.", "most": 2, "changes": ["screen.blocks"] }
+  ],
+  "screen": { "form": "signal", "strength": 1, "growSeconds": 0.15, "slip": 0.45, "fringes": 0.5, "blocks": 0.5 }
+}

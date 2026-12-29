@@ -5490,6 +5490,63 @@ Step 85 brought beams, lightning, shields, portals, magic circles, conditions an
 - **Rounds 3 to 6** add patterns for water, weather and materials to `MixedPatterns.hlsli`.
 - A shield that surrounds something that is no ball needs a pattern on any mesh. `Silhouette.Pattern` is a beginning.
 
+### What step 86 settled
+
+Step 86 brought things that break and dissolve, and looks and changes of the whole picture on 2026-12-29, as version 26.12.8.12.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| Things that dissolve or appear through any painted pattern, holograms, a broken signal, light that shows what is hidden, a scanner, and a shimmer | `Guise` in `Shvlchck.Graphics`, and `Guise.hlsli` |
+| A sprite that breaks into pieces of its own picture, and a mesh that breaks into solid ones, like glass, clay, metal or earth | `BreakPattern`, `BrokenPiece`, `BrokenMesh` and `BreakMaterial` |
+| Ten looks of the whole picture, which work together | `PictureLooks` and `Frame.UseLooks`, and `PictureLooks.frag.hlsl` |
+| Ten ways from one picture to the next, one of them a plain fade | `PictureChanger`, `ChangeLook` and `Frame.UseChange` |
+| New forms of the part `look`, own pieces for `pieces`, and the two new families `screen` and `change` | `Shvlchck.Effects/Files`, and the schema |
+| What a game uses: `EffectScreen`, `EffectChange`, and `Lamp`, `BreaksInto`, `IsGone`, `Hide` and `Restore` of a figure's look | `Shvlchck.Effects/Playing` |
+| 33 effects, 8 ready parts, and 19 sounds made from descriptions | `editors/SFXEDTR/src/data` and `editors/SFXEDTR/src/sounds` |
+| A row of bricks of clay, glass, metal and earth that a glowing ball breaks, in 2D and 3D | `BrickScene`, `BrickWall` and `BrickPicture` in `editors/SFXEDTR/src/Stage` |
+| Two backdrops with a change between them, a slider for halfway, and a menu to start from | `ChangeShow` in `editors/SFXEDTR/src/Stage` |
+| A game to copy from | `BreakGame` in `tests/Shvlchck.Samples.Tests/Guide`, and [the guide](../man/AI-Guide.md#break-dissolve-and-change-the-picture) |
+
+**Decisions**
+
+- **At the first moment, all pieces together are exactly the whole thing.** So nobody sees a jump when it breaks. The cracks begin at the place of the hit, where the pieces are smallest.
+- **The game goes on drawing a thing that is broken or gone.** Its look then draws nothing, and `IsGone` tells the game. So nothing has to be removed at the right moment, and `Restore` makes it whole again.
+- **The pieces of a mesh are made while the game loads,** because cutting it takes time and memory. Without them, a figure of several meshes falls apart into these.
+- **Dissolving uses the patterns of step 85,** so every new pattern can also dissolve things.
+- **The order of the looks is fixed,** from the world to the player's eyes: rain, frost, fisheye, color fringes, big pixels, night vision, danger, old film, broken signal, old TV. All of them together are one more pass over the picture.
+- **Texts stay readable.** What a game draws with `DrawOnScreen` is not changed, unless the file says `coversTexts`.
+- **A change keeps a picture of what is seen, and the game goes on at once.** So it can start from anything, also from a menu or in the middle of another change, and it ends exactly on the new picture.
+- **Calm effects** keep a fifth of the broken signal and of the color fringes. The danger does not beat, and an old film stands still.
+- **Which look fits which style:** the old TV and big pixels are for pixel art. The film, color fringes, danger, night vision, fisheye, rain and frost look best in a realistic game, and the signal and danger also fit a cartoon. Of the changes, the closing circle, blinds and the slash are made for cartoons, and big pixels, melting and TV off for pixel art.
+- **The bricks are in the editor and not in the engine.** FixinRunPong can take the idea and the four effects.
+
+**Measured** on csb's computer, on top of a simple picture:
+
+| | 1280 by 720 | 1920 by 1080 | 2560 by 1440 |
+|---|---|---|---|
+| All ten looks together | 0.26 ms | 0.68 ms | 1.23 ms |
+
+The most expensive ones alone are the frost and the old film, with up to 0.7 ms at 2560 by 1440. Values for a single look vary, because the graphics card slows down when it has little to do. A change adds 0.15 ms or less. All 176 test pictures of the 16 games, and 1,536 pictures of the 128 older effects, are the same as before, byte for byte.
+
+**What it cannot do**
+
+- A mesh with holes or dents cannot be cut into pieces.
+- Every exported game grows by about 8 MB, also one that uses none of this. The new shaders are in each program, and most of it are those for a Mac, which a Windows program does not need.
+- A hologram and a scanner are pale in front of something bright.
+- In 2D, metal breaks into only a few plates.
+- A broken signal over a dark street with many lit windows is so restless that little can be recognized.
+- A change shows only the moment at which it started of the old picture. That picture does not go on moving.
+- Nobody has heard the sounds. They are made by an AI model that cannot hear.
+- Nothing was tried on a Mac or on a weak graphics card. The download is still version 26.12.8.4.
+
+**For the later steps**
+
+- **Steps 91 to 95** can let rain and frost come onto the lens together with the weather.
+- **Before a release,** the shaders for the other system can be left out of an exported program, which makes every game smaller.
+- **FixinRunPong** can use the four materials, and the changes between its three games.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -7875,6 +7932,8 @@ Done when csb can cast everything on Windows. In your report, show all patterns 
 ```
 
 ### Step 86: Break, bend and dissolve
+
+**Result:** done on 2026-12-29 as version 26.12.8.12. All effects of the plan are in the library. [What step 86 settled](#what-step-86-settled) has the decisions, the measurements and the limits. csb has not tried it yet.
 
 **Model:** `claude-opus-5-6`, because it touches the last pass of every picture · **Effort:** high, because it changes sprites, meshes and the whole picture in one step
 
