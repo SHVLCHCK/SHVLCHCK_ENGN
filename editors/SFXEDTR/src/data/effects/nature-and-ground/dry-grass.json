@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Dry grass",
+  "about": "Thin, golden grass at the end of a hot summer.",
+  "theme": "natureAndGround",
+  "group": "Grass",
+  "tags": ["steppe", "savanna", "straw", "field", "autumn"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "root": "#6b5a2e", "tip": "#b59a4e", "dry": "#dcc684" },
+  "controls": [
+    { "name": "Length", "about": "How long the blades are.", "most": 2, "changes": ["grass.height"] },
+    { "name": "Amount", "about": "How much grass there is.", "most": 1.8, "changes": ["grass.amount"] },
+    { "name": "Pale blades", "about": "How many blades are almost white.", "most": 1.8, "changes": ["grass.dryness"] },
+    { "name": "Softness", "about": "How far the wind bends it.", "most": 2, "changes": ["grass.softness"] }
+  ],
+  "grass": {
+    "rootColor": "root", "tipColor": "tip", "dryColor": "dry", "dryness": 0.55, "amount": 0.55, "height": 0.62,
+    "heightDifference": 0.65, "width": 0.016, "softness": 0.5, "lean": 0.55, "shine": 0.35
+  }
+}

@@ -25,6 +25,7 @@ Texture2D<float> Distances : register(t4, space2);
 SamplerState DistancesSampler : register(s4, space2);
 
 #include "MovingWater.hlsli"
+#include "Wind.hlsli"
 
 static const int RippleCount = 24;
 
@@ -58,7 +59,12 @@ cbuffer Water : register(b2, space3)
 
     // For each wave: its direction with how many radians a unit has, where it starts, and how steep it is.
     float4 Ripples[RippleCount];
+    WindNow LandWind;
 };
+
+// How fast a wind is that gives the ripples the strength of their look, and how much stronger they get at most.
+static const float FreshWind = 8.0;
+static const float StrongestRipples = 1.6;
 
 // What light does when it goes from air into water.
 static const float AirInWater = 0.75;
@@ -91,6 +97,13 @@ struct Surface
 // Gives how much stronger or weaker the ripples are, because the wind comes in gusts.
 float FindGust(float2 place, float2 perPixelX, float2 perPixelY)
 {
+    if (LandWind.IsThere > 0.0)
+    {
+        float gustsInPixel = max(length(perPixelX), length(perPixelY)) * LandWind.GustsPerUnit;
+        float speed = lerp(FindWindSpeed(LandWind, place), length(LandWind.Velocity), smoothstep(0.2, 0.8, gustsInPixel));
+        return min(speed / FreshWind, StrongestRipples);
+    }
+
     float2 onGusts = (place * GustsPerUnit) + GustStart;
     float lumps = (FindSoftLumps(onGusts, 3) * 0.65) + (FindSoftLumps((onGusts * 2.7) + 4.1, 4) * 0.35);
 

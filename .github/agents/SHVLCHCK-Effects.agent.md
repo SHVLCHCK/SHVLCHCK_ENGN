@@ -52,6 +52,9 @@ Each of these has tests.
 - **A pattern is a formula with an average.** What is smaller than a pixel becomes its average color and a rougher surface. A new pattern needs both, and its name in `MaterialPattern` and `SurfacePattern`.
 - **A sky without a sun, stars or clouds keeps its old shader,** and a picture without fog and beams has no pass for them.
 - **The time of day has no jumps.** Every number follows from the height of the sun, and midnight is like any other moment. The light changes from the sun to the moon only while it is at 0. What the rules of a game may ask, such as `SunHeightDegrees`, never waits for a picture.
+- **There is one wind.** `Wind` in C# and `Wind.hlsli` change together and give the same answer. A new speed or direction moves no gust. What was made before keeps its own numbers until a game gives it the wind.
+- **A blade of grass keeps its length,** however it bends, and grass thins out in the distance without a jump. The ground below has `GrassLook.GroundColor`.
+- **Only "wind" can be in a file together with "parts".** Every other family stands alone.
 - **The sun is seen where its light comes from,** in the sky, in water and in the beams.
 - **Fog and beams have no grain that moves** and no edge around things. They are taken at half size and read the distances when they are made large.
 - **Rings are the same in each run,** stop by themselves, and cost nothing on calm water.
@@ -67,14 +70,14 @@ Each of these has tests.
 
 - It can be built in SFXEDTR, on the page **Parts**, or written by hand. It is a complete file in `editors/SFXEDTR/src/data/effects/<theme>`. Its name is free in the whole library, because a game keeps all of its effects in one folder.
 - `name`, `about` and `tags` are for people: a short name, one sentence that says what one sees, and everyday words.
-- `spot` says what it stands on, such as a post or a chimney, and `height` how high all of it is, so that the editor shows it whole.
+- `spot` says what it stands on, such as a post, a chimney or a meadow, or `viewer` for what flies around the camera, and `height` how high all of it is, so that the editor shows it whole.
 - A blast is not one thing: the flash comes first, then the fireball, the ring and the pieces, then embers, and smoke last.
 - A hit is a small sequence: contact, a freeze of a few hundredths of a second in which only the effects move, then the shake. Sparks, the freeze and the shake are in one file, and the swing in another.
 - A warning can be read without colors: by its edge, and by the front that moves. A condition has a sign as well as a color, and can be told apart when a figure has two.
 - What burns goes on until the game ends it, and what explodes ends by itself, its sounds too.
 - A curve with the factor 1 is written short, as `"fade"` and not as `["fade", 1]`.
 - It has up to four controls that a person understands. Each one still looks sensible at both ends.
-- Look at it in all three art styles, and on a dark and a bright backdrop. An effect that bends needs a backdrop with details, and bright light and blur need one with depth. Look at an effect with a lamp in the street at night and on the stage, at a hit in the training yard, with and without freeze and shake, at magic with two figures in the ring of stones, at what breaks with the row of bricks in 2D and 3D, at a change of scenes halfway, with the slider, and at water close to the shore, from above and toward the sun, with rings, at the sea and the river with balls that float, and at a material on the workbench in the sun, under the lamp and at night, and on the ground from close by to the horizon. Look at a sky at sunrise, noon, sunset and midnight, above the lake and at sea, and at fog and beams in the wood and in the room.
+- Look at it in all three art styles, and on a dark and a bright backdrop. An effect that bends needs a backdrop with details, and bright light and blur need one with depth. Look at an effect with a lamp in the street at night and on the stage, at a hit in the training yard, with and without freeze and shake, at magic with two figures in the ring of stones, at what breaks with the row of bricks in 2D and 3D, at a change of scenes halfway, with the slider, and at water close to the shore, from above and toward the sun, with rings, at the sea and the river with balls that float, at wind and grass on the meadow with the ball rolled through it, and at a material on the workbench in the sun, under the lamp and at night, and on the ground from close by to the horizon. Look at a sky at sunrise, noon, sunset and midnight, above the lake and at sea, and at fog and beams in the wood and in the room.
 - Sounds are made by us. No recording is used without asking the user.
 - Ideas from other projects go into `docs/dev/Inspiration.md`. Never copy their code or their numbers.
 

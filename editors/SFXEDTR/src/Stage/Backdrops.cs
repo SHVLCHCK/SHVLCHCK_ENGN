@@ -36,6 +36,9 @@ internal sealed class Backdrops
 
     /// <summary>The places with water. Each has many corners, so it is made when somebody sees it first.</summary>
     private readonly Dictionary<SpaceWaterEntry, WaterPlace> waterPlaces = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The meadows. Each has many blades, so it is made when somebody sees it first.</summary>
+    private readonly Dictionary<SpaceMeadowEntry, MeadowPlace> meadows = new(ReferenceEqualityComparer.Instance);
     private readonly GraphicsDevice graphics;
     private readonly GameData data;
     private readonly Texture white;
@@ -100,6 +103,18 @@ internal sealed class Backdrops
         return place;
     }
 
+    /// <summary>Gives the land of a place with grass, and what stands there.</summary>
+    public MeadowPlace GetMeadow(SpaceMeadowEntry entry)
+    {
+        if (!meadows.TryGetValue(entry, out MeadowPlace? place))
+        {
+            place = new MeadowPlace(entry, graphics, white);
+            meadows.Add(entry, place);
+        }
+
+        return place;
+    }
+
     /// <summary>Gives the wet road of a place, or null when it has none.</summary>
     public StreetRoad? FindRoad(SpaceEntry? space)
     {
@@ -109,9 +124,27 @@ internal sealed class Backdrops
     /// <summary>Reads water of the library, or gives null when its file is not there or has a mistake.</summary>
     public EffectWater? ReadWater(string name)
     {
+        return ReadFromLibrary(name, EffectWater.Read);
+    }
+
+    /// <summary>The same for a wind.</summary>
+    public EffectWind? ReadWind(string name)
+    {
+        return ReadFromLibrary(name, EffectWind.Read);
+    }
+
+    /// <summary>The same for grass.</summary>
+    public EffectGrass? ReadGrass(string name)
+    {
+        return ReadFromLibrary(name, EffectGrass.Read);
+    }
+
+    private T? ReadFromLibrary<T>(string name, Func<GameData, string, T> read)
+        where T : class
+    {
         try
         {
-            return EffectWater.Read(data, name);
+            return read(data, name);
         }
         catch (ShvlchckException)
         {
@@ -297,7 +330,7 @@ internal sealed class Backdrops
         {
             roads[road].Draw(frame);
         }
-        else if (space.Water is null && !(space.Material?.IsOnFloor ?? false))
+        else if (space.Water is null && space.Meadow is null && !(space.Material?.IsOnFloor ?? false))
         {
             solids.DrawFloor(frame, tiles[space], space.Size);
         }

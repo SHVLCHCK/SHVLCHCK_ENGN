@@ -4,7 +4,7 @@ using Shvlchck.Core;
 
 namespace Shvlchck.Graphics;
 
-/// <summary>Clouds that are painted on a <see cref="Sky"/> and move with <see cref="Sky.Seconds"/>. Use them with <see cref="Sky.Clouds"/>.</summary>
+/// <summary>Clouds that are painted on a <see cref="Sky"/> and move with <see cref="Sky.Seconds"/> or a <see cref="Wind"/>. Use them with <see cref="Sky.Clouds"/>.</summary>
 /// <remarks>
 /// They are flat pictures very far away, so nobody can fly through them, and they throw no shadows. Their side toward the
 /// <see cref="Sky.Sun"/> is brighter, or toward the <see cref="Sky.Moon"/> when there is no sun above the horizon.
@@ -78,7 +78,13 @@ public sealed class SkyClouds
         }
     } = 1f;
 
-    /// <summary>Gets or sets where they move to, in degrees. 0 is to the right (+X), and 90 away from the viewer (-Z).</summary>
+    /// <summary>
+    /// Gets or sets the wind that carries them, or null for clouds that move with <see cref="Sky.Seconds"/> toward <see cref="WindDegrees"/>. A wind of
+    /// 4 units each second is as fast as the clouds are without one. They follow the wind when it changes, and never jump.
+    /// </summary>
+    public Wind? Wind { get; set; }
+
+    /// <summary>Gets or sets where they move to without a <see cref="Wind"/>, in degrees. 0 is to the right (+X), and 90 away from the viewer (-Z).</summary>
     /// <exception cref="ArgumentException">Thrown when the value is not an ordinary number.</exception>
     public float WindDegrees
     {

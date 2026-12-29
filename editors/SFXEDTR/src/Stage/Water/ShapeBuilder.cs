@@ -183,6 +183,25 @@ internal sealed class ShapeBuilder
         }
     }
 
+    /// <summary>Adds a leaf that is seen from both sides. The light treats it as if it looked in one direction.</summary>
+    /// <param name="root">Where it begins.</param>
+    /// <param name="along">The way to its tip.</param>
+    /// <param name="across">The way from its middle to one of its sides.</param>
+    /// <param name="normal">Where it looks for the light.</param>
+    /// <param name="color">The color.</param>
+    public void AddLeaf(Vector3 root, Vector3 along, Vector3 across, Vector3 normal, Color color)
+    {
+        Vector3 middle = root + (along * 0.45f);
+
+        foreach (Vector3 corner in (ReadOnlySpan<Vector3>)[
+            root, middle + across, root + along, root, root + along, middle - across,
+            root, root + along, middle + across, root, middle - across, root + along,
+        ])
+        {
+            AddVertex(corner, normal, color);
+        }
+    }
+
     /// <summary>The corners of a flat rectangle, counterclockwise when seen from above.</summary>
     public static Vector3[] GetRectangle(Vector3 middle, Vector2 size)
     {

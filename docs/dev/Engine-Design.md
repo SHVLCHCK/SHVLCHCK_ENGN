@@ -5965,6 +5965,77 @@ The limit was 4. It was never measured on a weak card. A sea under a painted sky
 - A day always has twelve hours of light.
 - The shadows of a very fast day still crawl a little.
 
+### What step 92 settled
+
+Step 92 brings one wind, grass, swaying trees, flags, a whirlwind and a sandstorm, on 2026-12-29, as version 26.12.8.21.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| The wind, the same in C# and in shaders | `Wind` in `Shvlchck.Graphics`, and `Wind.hlsli` |
+| One mesh drawn many times | `MeshCopies`, `CopiedMesh` and `Sway` |
+| Grass | `GrassField` from a `GrassPlan`, drawn as `Grass` with a `GrassLook`, and pushed aside by `GrassPush` |
+| Flags | `Flag` |
+| Things from before that can take the wind | `SkyClouds.Wind`, `Water.Wind`, `Sea.Wind`, `ParticleCloud.UseWind` and `EffectPlayer.UseWind` |
+| The sections `wind` and `grass` in the file of an effect | `EffectWind` and `EffectGrass` in `Shvlchck.Effects` |
+| A meadow and a dry plain with a ball | `Stage/Meadow` in SFXEDTR, and `backdrops.json`, which has format 13 |
+| Examples | [The guide](../man/AI-Guide.md#wind-grass-trees-and-flags), with `WindGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **Gusts are a field that the wind carries along.** The way it has come is added up in each step, so a new speed or direction moves no gust. Only a new `GustSize` makes other gusts at once.
+- **The wind is level and the same at every height.** What bends does so more toward its top.
+- **Grass is one blade after another, with 20 bytes each.** A blade is a curve of fixed length with 4, 2 or 1 pieces, by its height in pixels. Groups of about 600 neighbors are left out when nobody sees them, and the nearest are drawn first.
+- **Blades leave one by one in the distance,** each getting narrow first, while the others get wider. Far ones take on the color of the ground, which keeps them from sparkling.
+- **Grass throws no shadow unless a game asks,** because that costs about as much as the grass.
+- **A push is only for one picture.** Eight fit in. Step 94 can add a picture of the land that remembers where grass was pressed, at the place in `Grass.vert.hlsl` where the pushes are read.
+- **A trunk and its leaves are two copied meshes** with the same foot, height and bend. Only the leaves flutter, so nothing tears apart.
+- **A section for grass holds its look and not its place.** The file does not know the ground, so planting stays in code.
+- **"wind" is the only family that can be together with "parts",** because a sandstorm is one effect and needs both. Its dust is the haze of the engine.
+- **Parts have one new value,** `circleWidening`, for circles that get wider while they rise. The funnel of the whirlwind needs it.
+- **Two new spots:** `meadow`, and `viewer` for what flies around the camera.
+- **A slider in SFXEDTR changes the wind that blows already.** A new wind for each change would make every gust jump.
+- **The meadow chooses its own sky:** dark clouds in a strong wind, and the color of the sand in a sandstorm.
+
+**What it costs**
+
+More than the same picture without it, in milliseconds on an NVIDIA RTX 4070:
+
+| What | 1280 × 720 | 1920 × 1080 | 2560 × 1440 |
+|---|---|---|---|
+| 10,000 blades | 0.02 | 0.01 | 0.03 |
+| 50,000 blades | 0.04 | 0.05 | 0.08 |
+| 200,000 blades | 0.06 | 0.06 | 0.10 |
+| 1.5 million blades | 0.15 | 0.20 | 0.31 |
+| The same with shadows of the grass | 0.47 | 0.54 | 0.66 |
+| 400 trees | 0.04 | 0.04 | 0.04 |
+| 1.5 million blades, 400 trees and a flag | 0.20 | 0.27 | 0.37 |
+
+It was never measured on a weak card. 1.5 million blades take about 0.3 seconds to make and 30 MB on the card.
+
+**Does it flicker?** Measured as in step 88, over 24 pictures in which the camera moves sideways: how much a color changes on average from one to the next, of 255, against pictures with nine times as many pixels. The second pair says how many pixels change a lot.
+
+| Picture | Ours | Nine times | Jumps | Nine times |
+|---|---|---|---|---|
+| Grass without wind | 9.375 | 8.786 | 3.1% | 2.8% |
+| Grass in the wind | 11.705 | 10.449 | 6.2% | 5.0% |
+| Grass, trees and a flag | 11.680 | 10.674 | 6.5% | 5.4% |
+
+The numbers are high because thin blades close to the camera really move. Ours are 7 to 12 percent above the finer pictures.
+
+**Other games** are the same: 48 pictures of 16 programs, from before and after, are equal byte for byte.
+
+**What it cannot do**
+
+- Hills, houses and trees do not stop the wind.
+- Grass comes up again at once where nothing pushes it. SFXEDTR only shows a short trace, made of older places of the ball.
+- A flag does not wrap around its pole and goes through things. It is a formula.
+- Copies are solid. Glass or something half see-through is drawn one by one.
+- Close to the ground, the bright, flat ground shows between the dark roots of the blades.
+- The bunches of leaves on the trees of the meadow are round and look alike from close by.
+- The waves of the sea do not follow the wind. A game chooses them.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -8599,6 +8670,8 @@ Tests check that the wind is the same in the shader and in C#, that a gust trave
 
 Done when csb can stand in the meadow on Windows and roll the ball. In your report, attach a short animated picture of gusts and one of the whirlwind, say how much grass a game can afford, name the three controls that change the most, and say what looks poor.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.21. The seven recipes are in SFXEDTR, on a meadow and on a dry plain, and the ball can be rolled through the grass with the mouse. [What step 92 settled](#what-step-92-settled) has the decisions, the numbers and the limits. csb looks at the effects later.
 
 ### Step 93: Let it rain and snow
 

@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.20.
+This covers versions 26.12.0.1 to 26.12.8.21.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.21 | One wind for the whole world, with gusts that travel over the land. Grass blade by blade on any ground, trees and bushes that sway, and flags all move in it, and so can clouds, ripples and flying things. The rules of a game ask the same wind. Many equal things are drawn with one command. SFXEDTR has 7 new effects for it, from a light breeze to a storm, a whirlwind and a sandstorm, and two new places: a meadow with a ball to roll through the grass, and a dry plain. A game that uses none of this looks as before |
 | 26.12.8.20 | A sky with a sun, a moon, stars, clouds, northern lights, shooting stars and a rainbow, for any game with depth. A time of day gives the sky, the light, the haze and the mood that belong together, and goes through a whole day and night without a jump, by itself, by hand or with the clock of the player. Fog lies on the ground and drifts, and sunlight is seen in the air between trees or behind a window. Lakes and the sea mirror the new sky. SFXEDTR has 11 new effects for it, from a clear noon to a dusty room, and two new places, a clearing in a wood and an old room. A game that uses none of this looks as before |
 | 26.12.8.19 | A new game lets players choose their own keys and buttons, on a page that its title screen and pause menu open, and a line under its field names the keys that are chosen now. An exported game has only the shaders of its own system, so a Windows program is about 18 MB smaller and its zip about 2 MB. Games that were exported before stay as they are |
 | 26.12.8.18 | Five effects look better. A hologram and a scanner are clear in front of something bright, metal breaks into twice as many plates in 2D, a broken signal has calm moments between the bad ones, and the frost on the lens has thicker needles. The glowing ball that breaks the bricks lights less of a flat backdrop. The three torches in SFXEDTR have clearer names: Torch light (2D), Torch light (3D) and Torch fire. Their files keep their names, so games need no change |

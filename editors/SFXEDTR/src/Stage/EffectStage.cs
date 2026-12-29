@@ -113,7 +113,11 @@ internal sealed class EffectStage
     /// <summary>Each place is made once, because its meshes and its mirror take memory on the graphics card.</summary>
     private readonly Dictionary<SpaceMaterialEntry, MaterialScene> materialScenes = new(ReferenceEqualityComparer.Instance);
 
-    private bool isWaterHeld;
+    /// <summary>The meadow of the place that is seen, or null. It stays when a slider changes the effect.</summary>
+    private MeadowScene? meadow;
+
+    /// <summary>Whether the water, the wind and what else belongs to the place stand still while an effect is played again.</summary>
+    private bool isPlaceHeld;
     private PlayingEffect playing;
 
     /// <summary>Where somebody moved the effect, or null while it is where the backdrop wants it.</summary>
@@ -169,13 +173,19 @@ internal sealed class EffectStage
     public float MostPaintedSoFar { get; private set; }
 
     /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
-    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMovingSky;
+    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky;
 
     /// <summary>Whether there is water, into which a click throws something and around which somebody can turn the camera.</summary>
     public bool HasWater => water is not null;
 
     /// <summary>Whether things wear a material, around which somebody can turn the camera.</summary>
     public bool HasMaterial => wearing is not null;
+
+    /// <summary>Whether there is a meadow with a ball that somebody can roll, around which they can turn the camera.</summary>
+    public bool HasMeadow => meadow is not null;
+
+    /// <summary>The meadow, or null.</summary>
+    public MeadowScene? Meadow => meadow;
 
     /// <summary>Whether the effect is a sky, under which somebody can turn the camera.</summary>
     public bool HasSky => sky is not null;
@@ -227,7 +237,7 @@ internal sealed class EffectStage
     public string? NewSound { get; private set; }
 
     /// <summary>Whether the effect can be moved. A mood or a sky is everywhere, and in water a click throws something in instead.</summary>
-    public bool CanMove => effect is not null && Figures is null && water is null;
+    public bool CanMove => effect is not null && Figures is null && water is null && Spot != EffectSpot.Viewer;
 
     /// <summary>Whether it can be raised too. A flat world has no height for it.</summary>
     public bool CanRaise => CanMove && Space is not null;
@@ -340,6 +350,8 @@ internal sealed class EffectStage
         BackdropKind.Ground => backdrops.File.Ground,
         BackdropKind.Clearing => backdrops.File.Clearing,
         BackdropKind.DustyRoom => backdrops.File.DustyRoom,
+        BackdropKind.Meadow => backdrops.File.Meadow,
+        BackdropKind.DryPlain => backdrops.File.DryPlain,
         _ => null,
     };
 
@@ -391,6 +403,13 @@ internal sealed class EffectStage
         if (file.Material is not null)
         {
             return FindMaterialBackdrops(file);
+        }
+
+        if (file.Wind is not null || file.Grass is not null || file.Spot == EffectSpot.Meadow)
+        {
+            // Sand would be strange above green grass, and grass is hard to see where hardly any grows.
+            return file.Wind?.Haze is not null ? [BackdropKind.DryPlain, BackdropKind.Meadow]
+                : file.Grass is not null ? [BackdropKind.Meadow] : [BackdropKind.Meadow, BackdropKind.DryPlain];
         }
 
         // Nobody sees a plain wall bend, or what happens to a picture of it.
@@ -449,7 +468,7 @@ internal sealed class EffectStage
         BackdropKind[] fitting =
         [
             BackdropKind.Lake, BackdropKind.Sea, BackdropKind.Clearing, BackdropKind.DustyRoom, BackdropKind.LowSun, BackdropKind.ToyWorld,
-            BackdropKind.Yard, BackdropKind.Ruins, BackdropKind.Ground,
+            BackdropKind.Yard, BackdropKind.Ruins, BackdropKind.Ground, BackdropKind.Meadow,
         ];
         return [best, .. fitting.Where(kind => kind != best)];
     }
@@ -584,9 +603,9 @@ internal sealed class EffectStage
         RestartEffect();
 
         // The water never went back, so it must not go ahead either.
-        isWaterHeld = true;
+        isPlaceHeld = true;
         CatchUp(MathF.Min(reached, MostSecondsToCatchUp));
-        isWaterHeld = false;
+        isPlaceHeld = false;
         sky?.GoTo(reachedOfSky);
     }
 
@@ -603,7 +622,7 @@ internal sealed class EffectStage
 
         if (effect is null)
         {
-            CatchUp(water is not null ? SecondsToStillOfWater : HasMovingSky ? SecondsToStillOfSky : 0f);
+            CatchUp(water is not null || meadow is not null ? SecondsToStillOfWater : HasMovingSky ? SecondsToStillOfSky : 0f);
             return;
         }
 
@@ -664,6 +683,8 @@ internal sealed class EffectStage
     {
         water?.Restart();
         wearing?.Restart();
+        meadow?.Restart();
+        LetWindBlow();
         sky?.GoTo(0.0);
         RestartEffect();
         MakeRingOfEffect();
@@ -962,6 +983,7 @@ internal sealed class EffectStage
         change = adjusted.Change is null ? null : new EffectChange(adjusted);
         SetUpWater(isNewPlace, adjusted, fitting);
         SetUpMaterial(adjusted);
+        SetUpMeadow(isNewPlace, adjusted);
 
         if (change is not null)
         {
@@ -997,6 +1019,27 @@ internal sealed class EffectStage
         }
 
         wearing.SetUp(adjusted);
+    }
+
+    private void SetUpMeadow(bool isNewPlace, EffectFile adjusted)
+    {
+        meadow = Space?.Meadow is not SpaceMeadowEntry entry ? null
+            : isNewPlace || meadow is null ? new MeadowScene(backdrops, entry) : meadow;
+        meadow?.SetUp(adjusted);
+        LetWindBlow();
+    }
+
+    /// <summary>Takes what flies along with the wind of the place, or with none.</summary>
+    private void LetWindBlow()
+    {
+        if (meadow is not null)
+        {
+            Player.UseWind(meadow.Wind);
+        }
+        else
+        {
+            Player.UseWind(Vector3.UnitX, 0f);
+        }
     }
 
     private EffectPlayer GetPlayer(BackdropKind backdrop)
@@ -1087,8 +1130,9 @@ internal sealed class EffectStage
             brightLight?.Step();
         }
 
-        if (!isWaterHeld)
+        if (!isPlaceHeld)
         {
+            meadow?.Step(stepSeconds);
             water?.Step(stepSeconds, IsCalm);
             wearing?.Step(stepSeconds);
             StepSky(stepSeconds);
@@ -1169,6 +1213,14 @@ internal sealed class EffectStage
     private void FollowPath()
     {
         const float Moment = 0.01f;
+
+        if (Spot == EffectSpot.Viewer && Space is not null)
+        {
+            AimSpaceCamera();
+            playing.MoveTo(spaceView.Eye);
+            return;
+        }
+
         Vector3 here = FindOnPath(seconds);
         Vector3 ahead = path == EffectPathKind.StandsStill ? SecondWay : FindOnPath(seconds + Moment) - here;
         playing.MoveTo(here);
@@ -1207,6 +1259,50 @@ internal sealed class EffectStage
     public bool TouchWaterInMiddle()
     {
         return water?.Touch(FindMiddleOfWater()) ?? false;
+    }
+
+    /// <summary>Holds the ball of the meadow, when it is there.</summary>
+    /// <param name="spot">The spot in the view, in pixels.</param>
+    /// <param name="view">The size of the view.</param>
+    /// <returns>Whether the ball was there.</returns>
+    public bool HoldBall(Vector2 spot, ScreenSize view)
+    {
+        bool isThere = meadow?.IsOnBall(AimSpaceCamera(), spot, view) ?? false;
+
+        if (isThere)
+        {
+            meadow!.PullBall(AimSpaceCamera(), spot, view);
+        }
+
+        return isThere;
+    }
+
+    /// <summary>Pulls the ball to a spot of the view.</summary>
+    public void PullBall(Vector2 spot, ScreenSize view)
+    {
+        meadow?.PullBall(AimSpaceCamera(), spot, view);
+    }
+
+    /// <summary>Lets the ball go, which rolls on.</summary>
+    public void LetBallGo()
+    {
+        if (meadow is not null)
+        {
+            meadow.Ball.Target = null;
+        }
+    }
+
+    /// <summary>Pushes the ball away from the camera, for somebody without a mouse.</summary>
+    public void KickBall()
+    {
+        const float Speed = 5f;
+
+        if (meadow is not null)
+        {
+            AimSpaceCamera();
+            Vector3 way = meadow.Ball.Position - spaceView.Eye;
+            meadow.Ball.Kick(Vector2.Normalize(new Vector2(way.X, way.Z)) * Speed);
+        }
     }
 
     /// <summary>Turns the camera around the water or the things that wear a material.</summary>
@@ -1367,7 +1463,7 @@ internal sealed class EffectStage
         (Vector2 aside, float? height) = Spot switch
         {
             EffectSpot.Ground when BeginsAtItsPlace => (new Vector2(PlaceOfWarnings, 0f), 0f),
-            EffectSpot.Ground or EffectSpot.House => (Vector2.Zero, 0f),
+            EffectSpot.Ground or EffectSpot.House or EffectSpot.Meadow => (Vector2.Zero, 0f),
             _ when IsWaterSpot(Spot) => (Vector2.Zero, 0f),
             EffectSpot.Post => (Vector2.Zero, props.Post.Height),
             EffectSpot.Chimney => (new Vector2(props.Chimney.X, props.Chimney.Z), (props.Chimney.Bottom ?? 0f) + props.Chimney.Height),
@@ -1512,7 +1608,11 @@ internal sealed class EffectStage
         feel.Show(frame, frame.Blend, world);
         frame.UseEffects(world);
 
-        if (sky is null)
+        if (sky is null && space is { Meadow: not null, Sky: SkyEntry usualSky } && meadow is not null)
+        {
+            meadow.UseSky(frame, spaceView.FindLight(space, getsDark: false), usualSky);
+        }
+        else if (sky is null)
         {
             spaceView.UseLight(frame, space, getsDark: brightLight?.BrightLight.Eyes is not null);
         }
@@ -1545,6 +1645,11 @@ internal sealed class EffectStage
         if (space.Material is not null)
         {
             wearing?.Draw(frame);
+        }
+
+        if (space.Meadow is not null)
+        {
+            meadow?.Draw(frame, Spot == EffectSpot.Meadow && Player.EffectCount > 0 ? FindOnPath(seconds) : null);
         }
 
         Figures?.Draw(frame, backdrops, layer: 0);

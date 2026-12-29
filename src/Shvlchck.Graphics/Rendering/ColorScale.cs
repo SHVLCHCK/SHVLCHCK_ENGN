@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -19,6 +19,12 @@ internal static class ColorScale
     public static Color ToLight(Color color)
     {
         return new Color(ToLinear(color.Red), ToLinear(color.Green), ToLinear(color.Blue), color.Alpha);
+    }
+
+    /// <summary>Gives a part of a color for the eye back.</summary>
+    public static float FromLinear(float value)
+    {
+        return value <= 0.0031308f ? MathF.Max(value, 0f) * 12.92f : (1.055f * MathF.Pow(value, 1f / 2.4f)) - 0.055f;
     }
 
     private static float ToLinear(float value)

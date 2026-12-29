@@ -258,6 +258,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The sky over the stormy sea is as sunny as over the gentle one. A sky and a sea can be used together in a game, but the editor shows one effect at a time.
 - Clouds are painted on the sky: they throw no shadows, and nobody can fly through them. Northern lights do not color the ground.
 - Fog and beams of light are not seen in mirrors, and something see-through gets the fog of what is behind it. Beams come only from the light that throws shadows, and only as far as shadows are drawn.
+- [Wind](man/AI-Guide.md#wind-grass-trees-and-flags) is level and the same at every height, and hills and houses do not stop it. When it turns fast, ripples on water far from the middle of the world slide.
+- Grass that was pushed aside stands up again at once, and at most eight things push it. Where the camera is close to the ground, the bright, flat ground is seen between the dark roots.
+- Flags are formulas and no cloth: they go through poles and walls. Leaves of trees do not fall off in a storm.
+- The waves of the sea do not get higher when the wind gets stronger.
 - When a day takes a minute, the edges of shadows crawl a little. In a day of several minutes they are calm.
 - The skies are made for bright light. Without it, beams are only close to the right brightness, and the sun is no brighter than white.
 - The sea mirrors the colors, the clouds and the sun or moon of a sky, but no stars, northern lights or rainbow. Materials without surroundings mirror only its colors.

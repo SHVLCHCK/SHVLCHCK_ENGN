@@ -26,14 +26,17 @@ internal struct WaterRipples
 
     /// <summary>Most waves run with the wind, and a few against it, so that the ripples look alive.</summary>
     private const float WidestAngle = 2.3f;
-    private const float WindAngle = 0.6f;
+
+    /// <summary>Where the wind blows to when the game gave none, in radians from +X to +Z.</summary>
+    public const float UsualWindAngle = 0.6f;
 
     private Vector4 first;
 
     /// <summary>Works out the waves at one moment.</summary>
     /// <param name="look">How large, steep and fast they are.</param>
     /// <param name="seconds">How much time went by.</param>
-    public static WaterRipples At(in WaterLookPose look, double seconds)
+    /// <param name="windAngle">Where the wind blows to, in radians from +X to +Z.</param>
+    public static WaterRipples At(in WaterLookPose look, double seconds, float windAngle = UsualWindAngle)
     {
         WaterRipples ripples = default;
 
@@ -47,7 +50,7 @@ internal struct WaterRipples
             double radiansPerUnit = Math.Tau / length;
 
             // Two chances together are more often near the middle.
-            float angle = WindAngle + ((FindChance(index, 2) + FindChance(index, 3) - 1f) * WidestAngle);
+            float angle = windAngle + ((FindChance(index, 2) + FindChance(index, 3) - 1f) * WidestAngle);
             double speed = Math.Sqrt((Gravity * radiansPerUnit) + (SkinPull * radiansPerUnit * radiansPerUnit * radiansPerUnit));
             double start = (FindChance(index, 4) * Math.Tau) - (speed * look.RippleSpeed * seconds);
             Vector2 direction = new(MathF.Cos(angle), MathF.Sin(angle));

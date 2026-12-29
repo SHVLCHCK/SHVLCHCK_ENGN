@@ -54,6 +54,8 @@ internal sealed class EffectChecker
         checker.CheckSky();
         checker.CheckWater();
         checker.CheckMaterial();
+        checker.CheckWind();
+        checker.CheckGrass();
         checker.CheckColors();
         checker.CheckOwnCurves();
         checker.CheckCurveNames();
@@ -73,12 +75,15 @@ internal sealed class EffectChecker
     {
         string[] families = [.. EffectText.SingleGroups.Prepend("parts").Where(name => json[name] is not null)];
 
-        if (families.Length != 1)
+        // The sand of a storm flies in its own wind.
+        bool isWindWithParts = families is ["parts", "wind"];
+
+        if (families.Length != 1 && !isWindWithParts)
         {
             string found = families.Length == 0
                 ? "The file does not say what the effect does"
                 : $"The file has {string.Join(" and ", families.Select(name => $"'{name}'"))}";
-            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}.");
+            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}. Only 'wind' can be together with 'parts'.");
         }
 
         if (file.Parts is { Count: 0 or > MostParts })
@@ -106,7 +111,7 @@ internal sealed class EffectChecker
             }
         }
 
-        if (file.Sky is { HasAir: false } || file.Change is not null)
+        if (file.Sky is { HasAir: false } || file.Change is not null || file.Grass is not null || file is { Wind: not null, Parts: null })
         {
             CheckUnusedMultiplier("strength", file.Strength);
         }
@@ -234,11 +239,7 @@ internal sealed class EffectChecker
             return;
         }
 
-        if (file.Views.Contains(EffectWorld.Flat))
-        {
-            AddProblem("views", "A material is only for a world with depth. Write [\"3d\"].");
-        }
-
+        CheckHasDepth("A material");
         bool hasPattern = material.Pattern is not null;
         bool isLava = material.Pattern == SurfacePattern.Lava;
         CheckNeededColor("patternColor", material.PatternColor, "pattern", hasPattern);
@@ -272,10 +273,60 @@ internal sealed class EffectChecker
 
         void CheckNeeds(string name, bool isUsed, string needed)
         {
-            if (!isUsed && json["material"]![name] is not null)
-            {
-                AddProblem($"material.{name}", $"'material.{name}' changes nothing without {needed}. Remove it, or add that.");
-            }
+            CheckValueNeeds("material", name, isUsed, needed);
+        }
+    }
+
+    private void CheckWind()
+    {
+        if (file.Wind is not WindValues wind)
+        {
+            return;
+        }
+
+        CheckHasDepth("A wind");
+        bool hasHaze = wind.Haze is not null;
+        CheckValueNeeds("wind", "hazeColor", hasHaze, "'haze'");
+        CheckValueNeeds("wind", "hazeStart", hasHaze, "'haze'");
+        CheckValueNeeds("wind", "hazeHalf", hasHaze, "'haze'");
+
+        if (hasHaze && wind.HazeColor is null)
+        {
+            AddProblem("wind.haze", "'wind.haze' needs 'hazeColor', which is the name of one of the 'colors'.");
+        }
+    }
+
+    private void CheckGrass()
+    {
+        if (file.Grass is not GrassValues grass)
+        {
+            return;
+        }
+
+        CheckHasDepth("Grass");
+        bool hasDryness = grass.Dryness is not null;
+        CheckValueNeeds("grass", "dryColor", hasDryness, "'dryness'");
+
+        if (hasDryness && grass.DryColor is null)
+        {
+            AddProblem("grass.dryness", "'grass.dryness' needs 'dryColor', which is the name of one of the 'colors'.");
+        }
+    }
+
+    private void CheckHasDepth(string what)
+    {
+        if (file.Views.Contains(EffectWorld.Flat))
+        {
+            AddProblem("views", $"{what} is only for a world with depth. Write [\"3d\"].");
+        }
+    }
+
+    /// <summary>Finds a value that changes nothing because another one is missing.</summary>
+    private void CheckValueNeeds(string group, string name, bool isUsed, string needed)
+    {
+        if (!isUsed && json[group]![name] is not null)
+        {
+            AddProblem($"{group}.{name}", $"'{group}.{name}' changes nothing without {needed}. Remove it, or add that.");
         }
     }
 
@@ -371,7 +422,8 @@ internal sealed class EffectChecker
         {
             string path = $"parts[{index}]";
 
-            if (!ids.Add(Parts[index].Id) || EffectText.ForbiddenIds.Contains(Parts[index].Id))
+            if (!ids.Add(Parts[index].Id) || EffectText.ForbiddenIds.Contains(Parts[index].Id)
+                || (file.Wind is not null && Parts[index].Id == "wind"))
             {
                 AddProblem($"{path}.id", $"'{path}.id' is \"{Parts[index].Id}\", which something else is called already. Choose another id.");
             }

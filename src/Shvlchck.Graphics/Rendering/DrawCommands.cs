@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -48,13 +48,13 @@ internal static unsafe class DrawCommands
     }
 
     /// <summary>Draws the triangles of a mesh. The caller has said where it is.</summary>
-    public static void DrawTriangles(SdlGpuRenderPass* renderPass, Mesh mesh, uint copies)
+    public static void DrawTriangles(SdlGpuRenderPass* renderPass, Mesh mesh, uint copies, uint firstCopy = 0)
     {
         SdlGpuBufferBinding vertices = new() { Buffer = mesh.VertexBuffer };
         SdlGpuBufferBinding indices = new() { Buffer = mesh.IndexBuffer };
         SdlGpu.BindVertexBuffers(renderPass, firstSlot: 0, in vertices, bindingCount: 1);
         SdlGpu.BindIndexBuffer(renderPass, in indices, SdlGpuIndexElementSize.ThirtyTwoBits);
         SdlGpu.DrawIndexedPrimitives(
-            renderPass, (uint)mesh.IndexCount, instanceCount: copies, firstIndex: 0, vertexOffset: 0, firstInstance: 0);
+            renderPass, (uint)mesh.IndexCount, instanceCount: copies, firstIndex: 0, vertexOffset: 0, firstInstance: firstCopy);
     }
 }

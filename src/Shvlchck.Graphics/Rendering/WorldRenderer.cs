@@ -41,7 +41,7 @@ internal sealed unsafe class WorldRenderer : IDisposable
         }
 
         lightRenderer ??= new LightRenderer(device, targetFormat, sampleCount);
-        lightRenderer.Prepare(commandBuffer, light, frame.CameraPose, size.AspectRatio, world);
+        lightRenderer.Prepare(commandBuffer, light, frame.CameraPose, size, world);
         return lightRenderer;
     }
 
@@ -245,21 +245,21 @@ internal sealed unsafe class WorldRenderer : IDisposable
             HazeRenderer.Push(commandBuffer, HazeUniforms.From(haze, eye, FindHorizonColor(frame)));
         }
         else if (!frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Patterns.IsEmpty || !frame.DrawList.Guises.IsEmpty
-            || !frame.DrawList.Waters.IsEmpty || !frame.DrawList.Materials.IsEmpty)
+            || !frame.DrawList.Waters.IsEmpty || !frame.DrawList.Materials.IsEmpty || frame.DrawList.HasFoliage)
         {
-            // The shaders of paintings, patterns, guises, water and materials always have a haze. This one changes nothing.
+            // The shaders of paintings, patterns, guises, water, materials and foliage always have a haze. This one changes nothing.
             HazeRenderer.Push(commandBuffer, default);
         }
     }
 
-    /// <summary>The shaders of guises, water and materials always have a light, but do not use it on a frame without one.</summary>
+    /// <summary>The shaders of guises, water, materials and foliage always have a light, but do not use it on a frame without one.</summary>
     private static void PushLight(SdlGpuCommandBuffer* commandBuffer, Frame frame, LightRenderer? light)
     {
         if (light is not null)
         {
             light.Push(commandBuffer);
         }
-        else if (!frame.DrawList.Guises.IsEmpty || !frame.DrawList.Waters.IsEmpty || !frame.DrawList.Materials.IsEmpty)
+        else if (!frame.DrawList.Guises.IsEmpty || !frame.DrawList.Waters.IsEmpty || !frame.DrawList.Materials.IsEmpty || frame.DrawList.HasFoliage)
         {
             LightRenderer.PushNothing(commandBuffer);
         }

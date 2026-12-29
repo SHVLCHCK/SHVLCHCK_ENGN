@@ -1,0 +1,97 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+#pragma clang diagnostic ignored "-Wmissing-braces"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template<typename T, size_t Num>
+struct spvUnsafeArray
+{
+    T elements[Num ? Num : 1];
+    
+    thread T& operator [] (size_t pos) thread
+    {
+        return elements[pos];
+    }
+    constexpr const thread T& operator [] (size_t pos) const thread
+    {
+        return elements[pos];
+    }
+    
+    device T& operator [] (size_t pos) device
+    {
+        return elements[pos];
+    }
+    constexpr const device T& operator [] (size_t pos) const device
+    {
+        return elements[pos];
+    }
+    
+    constexpr const constant T& operator [] (size_t pos) const constant
+    {
+        return elements[pos];
+    }
+    
+    threadgroup T& operator [] (size_t pos) threadgroup
+    {
+        return elements[pos];
+    }
+    constexpr const threadgroup T& operator [] (size_t pos) const threadgroup
+    {
+        return elements[pos];
+    }
+};
+
+struct type_Scene
+{
+    float4x4 WorldToClip;
+};
+
+struct type_Flag
+{
+    packed_float3 UpperCorner;
+    float Length;
+    float2 Direction;
+    float Height;
+    float Droop;
+    float Waving;
+    float Phase;
+    float Folds;
+    float WaveRadians;
+    float4 Tint;
+};
+
+constant spvUnsafeArray<int2, 6> _51 = spvUnsafeArray<int2, 6>({ int2(0), int2(0, 1), int2(1), int2(0), int2(1), int2(1, 0) });
+
+struct main0_out
+{
+    float4 gl_Position [[position]];
+};
+
+vertex main0_out main0(constant type_Scene& Scene [[buffer(0)]], constant type_Flag& Flag [[buffer(1)]], uint gl_VertexIndex [[vertex_id]])
+{
+    main0_out out = {};
+    int _61 = int(gl_VertexIndex / 6u);
+    int2 _68 = int2(_61 - 28 * (_61 / 28), _61 / 28) + _51[gl_VertexIndex % 6u];
+    float _70 = float(_68.y);
+    int _72 = _68.x;
+    float3 _77 = float3(Flag.Direction.x, 0.0, Flag.Direction.y);
+    float3 _79 = float3(-Flag.Direction.y, 0.0, Flag.Direction.x);
+    float3 _88;
+    _88 = float3(Flag.UpperCorner) - float3(0.0, (_70 * 0.100000001490116119384765625) * Flag.Height, 0.0);
+    for (int _91 = 0; _91 < _72; )
+    {
+        float _96 = float(_91) + 0.5;
+        float _97 = _96 * 0.0357142873108386993408203125;
+        float _101 = Flag.Droop * smoothstep(0.0, 0.20000000298023223876953125, _97);
+        float _125 = ((Flag.Waving * precise::min(_96 * 0.08928571641445159912109375, 1.0)) * sin(((Flag.WaveRadians * _97) - Flag.Phase) + (_70 * 0.080000005662441253662109375))) + ((Flag.Folds * 1.10000002384185791015625) * sin((_70 * 0.900000035762786865234375) + (_96 * 0.071428574621677398681640625)));
+        _88 += (((((_77 * cos(_125)) + (_79 * sin(_125))) * cos(_101)) - float3(0.0, sin(_101), 0.0)) * (Flag.Length * 0.0357142873108386993408203125));
+        _91++;
+        continue;
+    }
+    out.gl_Position = Scene.WorldToClip * float4(_88, 1.0);
+    return out;
+}
+

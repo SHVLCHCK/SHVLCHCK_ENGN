@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 12,
+  "formatVersion": 13,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -790,6 +790,44 @@
       { "x": 2.56, "z": 0, "width": 0.02, "height": 0.01, "depth": 8, "bottom": 0.014, "color": "#4c3626" },
       { "x": 3.2, "z": 0, "width": 0.02, "height": 0.01, "depth": 8, "bottom": 0.014, "color": "#4c3626" }
     ]
+  },
+  "meadow": {
+    "background": "#cfe2ee",
+    "lightTile": "#6d7f40",
+    "darkTile": "#66783c",
+    "size": 200,
+    "tilesPerSide": 100,
+    "camera": { "distance": 8.6, "height": 1.75, "targetHeight": 1.15, "targetX": 0, "targetZ": -0.6, "swingDegrees": 12, "swingSeconds": 60 },
+    "sun": { "turnDegrees": 140, "heightDegrees": 38, "color": "#ffe9c4", "strength": 1.7, "shade": "#a9c4e8", "shadeStrength": 0.5, "shadowDistance": 46 },
+    "sky": { "top": "#3f7dc2", "horizon": "#cfe2ee", "below": "#7f8c66", "horizonDegrees": 26 },
+    "hasBrightLight": true,
+    "effectHeight": 1,
+    "things": [],
+    "meadow": {
+      "usualWind": "effects/weather-and-sky/gusts.json", "usualGrass": "effects/nature-and-ground/meadow.json",
+      "bladesPerUnit": 230, "hillHeight": 9, "trees": 70, "treeColor": "#a5c763", "bushes": 46, "bushColor": "#a9c468",
+      "flagX": -2.7, "flagZ": -2.2, "poleHeight": 4.2, "flagColor": "#c8352c",
+      "ballX": 0.7, "ballZ": 2.4, "ballWidth": 0.7, "ballColor": "#e2662a"
+    }
+  },
+  "dryPlain": {
+    "background": "#e6dcc6",
+    "lightTile": "#6d7f40",
+    "darkTile": "#66783c",
+    "size": 200,
+    "tilesPerSide": 100,
+    "camera": { "distance": 8.6, "height": 1.75, "targetHeight": 1.15, "targetX": 0, "targetZ": -0.6, "swingDegrees": 12, "swingSeconds": 60 },
+    "sun": { "turnDegrees": 140, "heightDegrees": 44, "color": "#ffe6bc", "strength": 1.8, "shade": "#c0c8d8", "shadeStrength": 0.5, "shadowDistance": 46 },
+    "sky": { "top": "#5b8fc4", "horizon": "#e6dcc6", "below": "#b09a70", "horizonDegrees": 26 },
+    "hasBrightLight": true,
+    "effectHeight": 1,
+    "things": [],
+    "meadow": {
+      "usualWind": "effects/weather-and-sky/gusts.json", "usualGrass": "effects/nature-and-ground/dry-grass.json",
+      "bladesPerUnit": 26, "landColor": "#b99a66", "hillHeight": 7, "trees": 9, "treeColor": "#b9b877", "bushes": 34, "bushColor": "#bfae70",
+      "flagX": -2.7, "flagZ": -2.2, "poleHeight": 4.2, "flagColor": "#2c5fa8",
+      "ballX": 0.7, "ballZ": 2.4, "ballWidth": 0.7, "ballColor": "#2f8f8a"
+    }
   },
   "shop": {
     "wall": { "wall": "#7d5f4c", "light": "#4a3d44" },

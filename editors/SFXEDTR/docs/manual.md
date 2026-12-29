@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 213 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. Weather and more come with the next steps.
+The library has 220 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. Rain, snow and more come with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 213 effects: fire, smoke, explosions and fireworks, swings, shot
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials) and [skies](#skies). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), and [wind and grass](#wind-and-grass). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -291,6 +291,30 @@ Skies from noon to midnight, fog and beams of light. They are in the theme **Wea
 - **Speed** changes how fast the time, the clouds and the fog go, and **Strength** how much haze, fog and beams there are.
 - **Calm** lets stars twinkle less and makes shooting stars weaker.
 - **Styles change nothing.** Skies always look realistic.
+
+## Wind and grass
+
+Five winds, from a breeze to a sandstorm, are on the card **Wind** in the theme **Weather and sky**, and a green meadow and dry grass on the card **Grass** in **Nature and ground**. All are shown on a meadow with trees, bushes, a flag and a ball, and the sandstorm on a dry plain.
+
+<img src="../img/Meadow.png" alt="A meadow in the wind with trees, a flag and a ball in high grass, and the controls of the gusts on the right" width="720">
+
+- **Drag the ball** to roll it through the grass, which bends away and comes up again. Let it go, and it rolls on. With the keyboard, confirm the view, and the ball gets a push.
+- **Hold the mouse button beside the ball and drag** to look from another side.
+- **Changing a number does not begin the gusts again,** and Play does. Play also puts the ball back.
+
+<img src="../img/Wind.png" alt="A light breeze, gusts, a storm with dark clouds, a whirlwind with leaves, a sandstorm, and dry grass" width="720">
+
+| Effect | What changes it the most |
+|---|---|
+| Light breeze, gusts, storm | **Strength**, and then **Gusts** |
+| Whirlwind | **Dust** and **Width at the top** |
+| Sandstorm | **View** and **Sand in the air** |
+| Meadow, dry grass | **Length**, and then **Dry blades** or **Pale blades** |
+
+- **The sky belongs to the place.** It gets dark in a strong wind and takes the color of the sand. In a game, you choose the sky yourself.
+- **A wind has no parts,** except for the sandstorm. The page **Every number** has the wind below its parts.
+- **An effect that flies with the wind,** such as smoke, can be shown on the meadow only when it is made for it. The whirlwind is.
+- **Styles change nothing.** Wind and grass always look realistic.
 
 ## Water
 

@@ -1,7 +1,8 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Particles.Tests;
 
@@ -183,6 +184,49 @@ public sealed class ParticleHabitsTests
             maker.AddBurst(Sparks, Vector3.Zero, habits: habits);
             StepWith(maker, 60);
         }
+    }
+
+    [Theory]
+    [InlineData(0.5f, 3f)]
+    [InlineData(0f, 2f)]
+    [InlineData(-0.5f, 1f)]
+    [InlineData(-4f, 0f)]
+    public void ACircleGetsWiderByItsSpeed(float widening, float expected)
+    {
+        Vector3 center = new(1f, 0f, 0f);
+        ParticleCloud cloud = Add(new Particle(10f)
+        {
+            Position = new Vector3(3f, 5f, 0f),
+            Habits = new ParticleHabits { Center = center, Circling = Vector3.UnitY * 2f, CircleWidening = widening },
+        });
+
+        Step(cloud, 120);
+
+        Vector3 way = cloud.Particles[0].Position - center;
+        Assert.Equal(5f, way.Y, 0.001f);
+        Assert.Equal(expected, new Vector2(way.X, way.Z).Length(), 0.01f);
+    }
+
+    [Fact]
+    public void InTheWindOfTheWorldEachParticleFliesAsFastAsTheGustAtItsPlace()
+    {
+        Wind wind = new() { Speed = 8f, Gusts = 1f, Degrees = 30f };
+        Vector3 place = new(4f, 1f, -7f);
+        ParticleCloud cloud = Add(new Particle(10f) { Position = place, Habits = new ParticleHabits { WindShare = 0.5f } });
+        cloud.UseWind(wind);
+        wind.Step(StepSeconds);
+
+        Vector3 expected = wind.FindVelocity(place) * 0.5f;
+        cloud.Step(StepSeconds);
+
+        Assert.True(expected.Length() > 0.1f);
+        Assert.Equal(0f, Vector3.Distance(expected, (cloud.Particles[0].Position - place) / StepSeconds), 0.01f);
+
+        // An even wind takes the place of that of the world.
+        cloud.UseWind(Vector3.UnitX, 2f);
+        Vector3 before = cloud.Particles[0].Position;
+        cloud.Step(StepSeconds);
+        Assert.Equal(1f, (cloud.Particles[0].Position - before).X / StepSeconds, 0.01f);
     }
 
     private static ParticleCloud Add(Particle particle)

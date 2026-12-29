@@ -96,7 +96,7 @@ internal static unsafe class BatchDrawer
 
             DrawBatchOf(commandBuffer, renderPass, canvas, scene, batch, painter.HasShadowMap);
 
-            if (batch.Kind == DrawKind.Shimmer)
+            if (batch.Kind is DrawKind.Shimmer or DrawKind.Foliage)
             {
                 RestorePlaces(renderPass, batches[(index + 1)..], painter);
             }
@@ -105,7 +105,7 @@ internal static unsafe class BatchDrawer
         SdlGpu.EndRenderPass(renderPass);
     }
 
-    /// <summary>What bends the picture uses the same places for its pictures as what the painter gave to the graphics card.</summary>
+    /// <summary>What bends the picture and copies of meshes use the same places as what the painter gave to the graphics card, such as how sprites shine.</summary>
     private static void RestorePlaces<TPainter>(SdlGpuRenderPass* renderPass, ReadOnlySpan<DrawBatch> nextBatches, in TPainter painter)
         where TPainter : struct, IBatchPainter
     {
@@ -221,6 +221,12 @@ internal static unsafe class BatchDrawer
         if (batch.Kind is DrawKind.Guise or DrawKind.Shimmer)
         {
             scene.Guises!.Draw(commandBuffer, renderPass, canvas, scene.List.Guises[batch.First], hasShadowMap);
+            return;
+        }
+
+        if (batch.Kind == DrawKind.Foliage)
+        {
+            scene.Foliage!.Draw(commandBuffer, renderPass, scene.List.Foliage!, batch.First, hasShadowMap);
             return;
         }
 

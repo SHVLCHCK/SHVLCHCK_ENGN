@@ -27,6 +27,7 @@ public sealed class EffectPlayer
     /// <summary>Kept, because making it anew in each step would make garbage.</summary>
     private readonly ThingTest<float> moveThing;
     private Vector3 wind;
+    private Wind? windOverLand;
     private int wishCount;
     private int nextChance;
     private long stepCount;
@@ -112,6 +113,18 @@ public sealed class EffectPlayer
         NumberCheck.ThrowIfNotDirection(direction, nameof(direction));
         NumberCheck.ThrowIfBelowZero(strength, nameof(strength));
         wind = Vector3.Normalize(direction) * strength;
+        windOverLand = null;
+    }
+
+    /// <summary>
+    /// Lets the wind of the world blow from now on, with its gusts. Each particle gets the wind of its own place. It takes only what follows the wind
+    /// in its file, such as smoke.
+    /// </summary>
+    /// <param name="newWind">The wind. The game calls its <see cref="Wind.Step"/>, once in each step and before the player's.</param>
+    public void UseWind(Wind newWind)
+    {
+        ArgumentNullException.ThrowIfNull(newWind);
+        windOverLand = newWind;
     }
 
     /// <summary>Prepares the pictures for an effect. Without it, the first start of an effect in a new style takes a moment longer.</summary>
@@ -299,6 +312,12 @@ public sealed class EffectPlayer
         return found;
     }
 
+    /// <summary>Finds the wind for a particle. Most do not follow it, so nobody has to work it out for them.</summary>
+    private Vector3 FindWind(in Particle particle)
+    {
+        return windOverLand is null || particle.Habits.WindShare == 0f ? wind : windOverLand.FindVelocity(particle.Position);
+    }
+
     /// <summary>Moves one thing on. Returns whether it is still there.</summary>
     private bool MoveThing(ref EffectThing thing, float seconds)
     {
@@ -315,7 +334,7 @@ public sealed class EffectPlayer
             return false;
         }
 
-        thing.Particle = thing.Particle.Move(ownSeconds, wind);
+        thing.Particle = thing.Particle.Move(ownSeconds, FindWind(thing.Particle));
 
         if (thing.Part.FliesToEnd is float setsOutAt)
         {
@@ -1118,8 +1137,12 @@ public sealed class EffectPlayer
         // In a flat world, a circle is seen from the front.
         Vector3 axis = View == ParticleView.Flat ? Vector3.UnitZ : Vector3.UnitY;
 
+        // Only a part that has it takes numbers from the chance, so that all others fly as before.
+        float widening = (part.CircleWidening?.Choose(random) ?? 0f) * size;
+
         return new ParticleHabits
         {
+            CircleWidening = widening,
             Bounce = part.Bounce.Choose(random),
             Center = center,
             Circling = axis * float.DegreesToRadians(part.CircleDegrees.Choose(random)),

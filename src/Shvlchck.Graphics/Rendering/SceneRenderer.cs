@@ -31,6 +31,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private GuiseRenderer? guiseRenderer;
     private WaterRenderer? waterRenderer;
     private MaterialRenderer? materialRenderer;
+    private FoliageRenderer? foliageRenderer;
     private SurroundingsRenderer? surroundingsRenderer;
 
     /// <summary>What things mirror on the frame that is being drawn, or null for only the sky.</summary>
@@ -79,6 +80,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         changeRenderer?.Dispose();
         looksRenderer?.Dispose();
         surroundingsRenderer?.Dispose();
+        foliageRenderer?.Dispose();
         materialRenderer?.Dispose();
         waterRenderer?.Dispose();
         guiseRenderer?.Dispose();
@@ -145,7 +147,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
             PreparePatterns(commandBuffer, frame),
             PrepareGuises(frame, targetSize),
             PrepareWater(commandBuffer, frame),
-            PrepareMaterials(frame));
+            PrepareMaterials(frame),
+            PrepareFoliage(commandBuffer, frame));
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
         TakeSurroundings(commandBuffer, frame, world, light);
 
@@ -242,6 +245,19 @@ internal sealed unsafe class SceneRenderer : IDisposable
         return frame.DrawList.Materials.IsEmpty ? null : materialRenderer ??= new MaterialRenderer(device, targetFormat, sampleCount);
     }
 
+    /// <summary>Gives what draws copied meshes, grass and flags, or null when there are none on this frame.</summary>
+    private FoliageRenderer? PrepareFoliage(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (!frame.DrawList.HasFoliage)
+        {
+            return null;
+        }
+
+        foliageRenderer ??= new FoliageRenderer(device, targetFormat, sampleCount);
+        FoliageRenderer.Upload(commandBuffer, frame.DrawList.Foliage!);
+        return foliageRenderer;
+    }
+
     /// <summary>Takes a picture of what is around the place that the game named, if that has to be done now.</summary>
     private void TakeSurroundings(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world, LightRenderer? light)
     {
@@ -258,6 +274,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private void UseViewOfPlayer(Frame frame, in Scene world, ScreenSize size)
     {
         world.Materials?.UseView(frame, WorldView.Through(frame.CameraPose, size.AspectRatio), size, surroundings);
+        world.Foliage?.UseView(frame.CameraPose.GetWorldToClip(size.AspectRatio), frame.CameraPose.Eye, size);
     }
 
     private static GlowSearch ChooseGlowSearch(Frame frame)
@@ -350,6 +367,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         world.Paintings?.UseDistances(mirror.EmptyDistances);
         world.Patterns?.UseDistances(mirror.EmptyDistances);
         world.Materials?.UseView(frame, view, mirror.Size, surroundings);
+        world.Foliage?.UseView(view.Scene.WorldToClip, view.Eye, mirror.Size);
         worldRenderer.DrawInMirror(commandBuffer, mirror.Canvas, view, frame, world, renderer.Glows, light);
     }
 
@@ -368,6 +386,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
         distanceRenderer ??= new DistanceRenderer(device);
         WorldRenderer.PushCamera(commandBuffer, frame.CameraPose, size);
+        world.Foliage?.UseView(frame.CameraPose.GetWorldToClip(size.AspectRatio), frame.CameraPose.Eye, size);
         SdlGpuTexture* distances = distanceRenderer.Draw(commandBuffer, world, frame.CameraPose, size);
         world.Paintings?.UseDistances(distances);
         world.Patterns?.UseDistances(distances);
@@ -417,7 +436,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

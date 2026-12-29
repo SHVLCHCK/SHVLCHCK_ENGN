@@ -222,7 +222,7 @@ public sealed class Frame
     public void UseSky(Sky sky)
     {
         ArgumentNullException.ThrowIfNull(sky);
-        SkyPose = new SkyPose(sky);
+        SkyPose = new SkyPose(sky, Blend);
     }
 
     /// <summary>Fills the air with a haze, so that things far away get its color.</summary>
@@ -686,6 +686,102 @@ public sealed class Frame
         DrawList.Add(mesh);
     }
 
+    /// <summary>Draws a mesh at many places with one command.</summary>
+    /// <param name="mesh">The mesh, with its texture and its places.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when something is missing or see-through, or when one of the numbers is not possible.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the mesh, the texture or the copies were freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when something belongs to another run of the game.
+    /// </exception>
+    public void Draw(in CopiedMesh mesh)
+    {
+        if (mesh.Mesh is null || mesh.Texture is null || mesh.Copies is null)
+        {
+            throw new ArgumentException(
+                "The copied mesh has no mesh, no texture or no copies. Create it with new CopiedMesh(mesh, texture, copies).", nameof(mesh));
+        }
+
+        if (mesh.Mesh.IsSeeThrough || mesh.Texture.IsSeeThrough)
+        {
+            throw new ArgumentException(
+                "Copied meshes are always solid, but this mesh or texture has see-through parts. Draw see-through things one by one with a "
+                    + "MeshInstance.",
+                nameof(mesh));
+        }
+
+        mesh.Sway?.ThrowIfImpossible();
+        NumberCheck.ThrowIfNotPart(mesh.LightFromBehind, nameof(mesh.LightFromBehind));
+        DrawableCheck.ThrowIfUnusable(mesh.Mesh, device);
+        DrawableCheck.ThrowIfUnusable(mesh.Texture, device);
+        DrawableCheck.ThrowIfUnusable(mesh.Copies, device);
+        DrawList.Add(mesh, GetPose(mesh.Wind));
+    }
+
+    /// <summary>Draws grass.</summary>
+    /// <param name="grass">The grass.</param>
+    /// <param name="pushes">What goes through it, at most <see cref="Grass.MostPushes"/>. The frame does not keep the list.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when something is missing, when there are too many pushes, or when one of the numbers is not possible.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the field was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the field belongs to another run of the game.
+    /// </exception>
+    public void Draw(in Grass grass, ReadOnlySpan<GrassPush> pushes = default)
+    {
+        if (grass.Field is null || grass.Look is null)
+        {
+            throw new ArgumentException("The grass has no field or no look. Create it with new Grass(field, look).", nameof(grass));
+        }
+
+        if (pushes.Length > Grass.MostPushes)
+        {
+            throw new ArgumentException(
+                $"There are {pushes.Length} things that push the grass, but the most is {Grass.MostPushes}. Choose the nearest ones.", nameof(pushes));
+        }
+
+        foreach (ref readonly GrassPush push in pushes)
+        {
+            push.ThrowIfImpossible();
+        }
+
+        DrawableCheck.ThrowIfUnusable(grass.Field, device);
+        DrawList.Add(grass, GetPose(grass.Wind), pushes);
+    }
+
+    /// <summary>Draws a flag.</summary>
+    /// <param name="flag">The flag.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the texture is missing, or when one of the numbers is not possible.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the texture was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the texture belongs to another run of the game.
+    /// </exception>
+    public void Draw(in Flag flag)
+    {
+        if (flag.Texture is null)
+        {
+            throw new ArgumentException("The flag has no texture. Create it with new Flag(texture, position, size).", nameof(flag));
+        }
+
+        NumberCheck.ThrowIfNotFinite(flag.Position, nameof(flag.Position));
+        NumberCheck.ThrowIfNotAboveZero(flag.Size.X, nameof(flag.Size));
+        NumberCheck.ThrowIfNotAboveZero(flag.Size.Y, nameof(flag.Size));
+        NumberCheck.ThrowIfNotAboveZero(flag.Weight, nameof(flag.Weight));
+        NumberCheck.ThrowIfNotPart(flag.LightFromBehind, nameof(flag.LightFromBehind));
+        DrawableCheck.ThrowIfUnusable(flag.Texture, device);
+        DrawList.Add(flag, GetPose(flag.Wind));
+    }
+
     /// <summary>Draws a text in the world. It always faces the positive Z direction, like a sprite.</summary>
     /// <param name="text">The text to draw.</param>
     /// <exception cref="ArgumentException">
@@ -974,6 +1070,11 @@ public sealed class Frame
                         + "lower one, or raise effects.LastLayer.");
             }
         }
+    }
+
+    private WindPose GetPose(Wind? wind)
+    {
+        return wind?.GetPose(Blend) ?? default;
     }
 
     private CameraPose CreateScreenPose(ScreenSize screenSize)

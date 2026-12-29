@@ -547,8 +547,105 @@ morningFog.Offset += new Vector2(0.3f, 0.1f) * time.StepSeconds;
 - **It has no edges** where it meets things or the ground, and lies in every valley below `Top`. `Lumps` makes banks of it, and `Offset` lets them drift.
 - **Beams of light** are `Sunbeams`, with `frame.UseSunbeams`. They are seen where something throws a shadow into the air, so they need `UseLight`, and things such as trees or a wall with a window between the light and the camera. In the open they are only a haze toward the sun. `Dust` lets specks hang in them.
 - **Water** mirrors the new sky. A lake draws all of it. The sea has its colors, its clouds and its sun or moon, but no stars, northern lights, shooting stars or rainbow.
+- **The wind can carry the clouds.** Give `SkyClouds.Wind` [the wind of the world](#wind-grass-trees-and-flags).
 - **What they cannot do:** clouds are painted on the sky, so nobody flies through them, and they throw no shadows. Fog and beams are not seen in mirrors. Something see-through gets the fog of what is behind it. Beams come only from the light that throws shadows, not from lamps, and only as far as shadows are drawn. A day always has twelve hours of light.
 - **While the sun moves, shadows move.** The picture of the shadows turns with the sun, so their edges stay calm in a day of several minutes. In a day of one minute, they still crawl a little.
+
+### Wind, grass, trees and flags
+
+One `Wind` blows over the whole world. It has a direction, a speed and gusts that travel over the land. Everything that moves in it asks the same wind, in the picture and in the rules of the game. The library has winds and grass to begin with:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects gusts games/StarCatch
+dotnet run --project tools/Shvlchck.Cli -- effects meadow games/StarCatch
+```
+
+The parts below are from a game with a lawn, three trees and a flag, in which gusts carry a light ball:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+wind = EffectWind.Read(start.Data, "effects/gusts.json");
+grass = EffectGrass.Read(start.Data, "effects/meadow.json");
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+wind.Step(time.StepSeconds);
+
+// The rules ask the same wind that bends the grass.
+BallPosition += wind.Wind.FindVelocity(BallPosition) * (0.2f * time.StepSeconds);
+```
+
+- **`FindVelocity(place)`** gives the wind at a place now, and with a second number the wind so many seconds later. `FindSpeed` gives only how fast it is. Both count in game steps and need no picture.
+- **`Speed`** is the average in units per second: 3 is a breeze, 8 is fresh and 20 is a storm. `Gusts` is how uneven it is, from 0 to 1, and `GustSize` how far it is from one gust to the next.
+- **Direction and speed can change at any time,** and no gust jumps. Turn the wind slowly, over some seconds. A new `GustSize` makes other gusts at once, so change it only when nobody looks.
+- **`EffectWind.Share`** from 0 to 1 lets a wind come up and go to rest, together with the dust of a sandstorm.
+- **The wind is level and the same at every height.** Hills and houses do not stop it. A game that wants a calm corner uses less of it there.
+
+**Grass** grows on any mesh. The game says how many blades there are, and a `GrassLook` what they look like:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+// Blades grow only where the ground is not steep, so the sides and the bottom of this box stay bare.
+MeshData land = Lift(MeshData.CreateBox(new Vector3(HalfLawn * 2f, 1f, HalfLawn * 2f)), -0.5f);
+ground = devices.Graphics.CreateMesh(land);
+lawn = devices.Graphics.CreateGrassField(land, new GrassPlan { BladesPerUnit = 80f });
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+// Give the ground the average color of the grass, and nobody sees where the blades end.
+frame.Draw(new MeshInstance(ground!, white!) { Tint = grass!.Look.GroundColor });
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+pushes[0] = new GrassPush(BallPosition, BallRadius);
+frame.Draw(new Grass(lawn!, grass.Look) { Wind = wind!.Wind }, pushes);
+```
+
+- **`GrassPlan.FindAmount`** says for each place how much grows there, from 0 to 1, for paths and bare spots. The same `Chance` gives the same meadow in each run.
+- **Up to eight things push the grass aside.** It stands up again as soon as they are gone. For a trace, give older places of a thing with less and less `Strength`.
+- **In the distance there are fewer and wider blades,** without a jump. `FullDistance` is where that begins, and `Reach` where they end. Color the ground with `GroundColor`, and nobody sees that end.
+- **How much a game can afford:** a million blades around the camera cost under half a millisecond at 2560 by 1440 on a good graphics card. Without one, begin with 100,000. 20 bytes on the graphics card for each blade, at most 2 million in one field. Making a million takes about a quarter of a second, so do it in `Load`.
+- Grass throws no shadow unless `ThrowsShadow` is set, which costs about as much again. It always takes shadows.
+
+**Many things with one command.** `MeshCopies` holds a place, a turn, a size and a color for each copy of a mesh, and a `CopiedMesh` draws all of them. Copies far outside the picture are left out. With a `Sway` they bend in the wind:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+// A trunk and its leaves are two shapes with the same foot. Every tree is a copy of them.
+trunk = devices.Graphics.CreateMesh(Lift(MeshData.CreateBox(new Vector3(0.3f, 2.4f, 0.3f)), 1.2f));
+crown = devices.Graphics.CreateMesh(Lift(MeshData.CreateBall(1.2f), 3f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+// Both parts of a tree bend together, and only the leaves flutter.
+Sway tree = new(TreeHeight, Bend: 8f);
+frame.Draw(new CopiedMesh(trunk!, white!, trunks!) { Wind = wind.Wind, Sway = tree });
+frame.Draw(new CopiedMesh(crown!, white!, crowns!) { Wind = wind.Wind, Sway = tree with { Flutter = 0.05f } });
+```
+
+- **Give a trunk and its leaves the same foot, `Height` and `Bend`,** and they stay together. Only the leaves get `Flutter`.
+- **Without `Sway`,** copies stand still. Use them for stones, posts and fences. `Replace` changes them all, which is for now and then and not for each step.
+- Copies are always solid. Something see-through is drawn one by one.
+
+**A flag** hangs down without wind, and waves faster and flatter in a strong one:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WindGame.cs -->
+```csharp
+frame.Draw(new Flag(white!, new Vector3(-2f, 3f, 0f), new Vector2(1.5f, 1f)) { Wind = wind.Wind });
+```
+
+- **It is a formula and no simulation.** It does not wrap around its pole, touch anything or tear. `Weight` makes the cloth heavier.
+
+**The rest of the world** takes the wind when you give it: `SkyClouds.Wind`, `Water.Wind` and `Sea.Wind`, and `UseWind(wind)` of an `EffectPlayer` or a `ParticleCloud`. Without it, they keep their own numbers. The waves of the sea do not get higher in a strong wind. Choose them yourself.
+
+**A whirlwind and a sandstorm** are in the library too:
+
+- The whirlwind is an effect that a game plays and moves with `MoveTo`. It only looks like one: what it does to things is a rule of your game. Push the grass at its foot.
+- The sandstorm is a wind and an effect in one file. Read it with `EffectWind` and give its `Haze` to `frame.UseHaze`. Play it with an `EffectPlayer`, and move it to the camera in each step. Give the sky the color of the haze, because haze does not cover the sky.
 
 ### Night, lamps and glow
 
@@ -1235,7 +1332,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 213 effects in 61 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 220 effects in 63 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -1260,6 +1357,7 @@ The library has 213 effects in 61 groups. The cost is what the heaviest effect o
 | Flying magic (5) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
 | Fog and sunbeams (3) | Mist over a lake, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
 | Glass (3) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
+| Grass (2) | A meadow or dry grass that moves in the wind | No particles. Under half a millisecond for a million blades on a good graphics card | Stay down where somebody walked. The game says what pushes it |
 | Ground (4) | Gravel, grass, paving and soil, dry or wet | No particles, but every pixel of it costs | Have blades or stones that stand out at the edge |
 | Healing and strength (4) | Good and bad changes to a figure | 26 particles, 70% | Change a number of the game |
 | Heavy hit (2) | A blow that stops the game for a moment | 40 particles, 34% | Freeze a game that does not leave out its steps |
@@ -1299,6 +1397,7 @@ The library has 213 effects in 61 groups. The cost is what the heaviest effect o
 | Treasure (2) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
 | Views (5) | A look through something | One or more passes over the whole picture | Keep texts clear when its file covers them |
 | Warning areas (3) | A hit that is announced | 0 particles, 30% | Damage anybody when it fills |
+| Wind (5) | A breeze, gusts, a storm, a whirlwind and a sandstorm | Whirlwind 421 particles, 138%. Sandstorm 171 particles, 342%. The others nearly nothing | Move the things of the game. The rules ask the wind and do that |
 | Wood and stone (4) | Varnished and raw wood, dry and wet stone | No particles, but every pixel of it costs | Change the outline of a thing |
 
 ### Rewards and signs
@@ -4756,7 +4855,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
 - Vehicles that are not [cars](#cars-and-roads).
-- Waves that break on a beach, rain, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
+- Cloth that wraps around things, grass that stays down, waves that break on a beach, rain, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.

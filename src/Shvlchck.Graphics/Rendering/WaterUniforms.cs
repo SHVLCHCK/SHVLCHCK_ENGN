@@ -44,6 +44,9 @@ internal struct WaterUniforms
     public Vector2 RingsPerUnit;
     public WaterRipples Ripples;
 
+    /// <summary>What decides about the ripples when the game gave a wind.</summary>
+    public WindUniforms LandWind;
+
     /// <param name="water">The water.</param>
     /// <param name="surroundings">What it needs to know about the frame.</param>
     /// <param name="hasMirror">Whether the mirror of the frame is at its height. Without one, it mirrors only the sky.</param>
@@ -76,7 +79,8 @@ internal struct WaterUniforms
             GustStart = -Wind * (water.Seconds * look.RippleSpeed * GustSpeed / look.GustSize),
             GustsPerUnit = 1f / look.GustSize,
             GustStrength = look.Gusts,
-            Ripples = WaterRipples.At(look, water.Seconds),
+            Ripples = WaterRipples.At(look, water.Seconds, FindWindAngle(water.Wind)),
+            LandWind = water.Wind,
         };
 
         if (water.Rings is WaterRings rings)
@@ -88,6 +92,11 @@ internal struct WaterUniforms
         }
 
         return uniforms;
+    }
+
+    private static float FindWindAngle(in WindUniforms wind)
+    {
+        return wind.Velocity == Vector2.Zero ? WaterRipples.UsualWindAngle : MathF.Atan2(wind.Velocity.Y, wind.Velocity.X);
     }
 
     private static Vector3 GetColor(Color color)

@@ -19,6 +19,9 @@ internal struct PaintedSkyUniforms
     /// <summary>How far clouds move in a second on their level, which is one unit above the viewer.</summary>
     private const float CloudSpeed = 0.012f;
 
+    /// <summary>A wind of this speed carries clouds as fast as they are without one.</summary>
+    private const float LightWind = 4f;
+
     private const float RadiansPerDegree = MathF.PI / 180f;
 
     public SkyUniforms Colors;
@@ -61,7 +64,9 @@ internal struct PaintedSkyUniforms
     public FourVectors ShootingStarTails;
 
     /// <summary>Gives everything that a sky has besides its colors, or null when it has nothing else.</summary>
-    public static PaintedSkyUniforms? From(Sky sky)
+    /// <param name="sky">The sky.</param>
+    /// <param name="blend">How far the picture is between the last two steps, for clouds in a wind.</param>
+    public static PaintedSkyUniforms? From(Sky sky, float blend)
     {
         bool isPainted = sky.Sun is not null || sky.Moon is not null || sky.Stars is not null || sky.Clouds is not null
             || sky.NorthernLights is not null || sky.ShootingStars is not null;
@@ -75,7 +80,7 @@ internal struct PaintedSkyUniforms
         uniforms.AddSun(sky.Sun, sky.Rainbow);
         uniforms.AddMoon(sky.Moon);
         uniforms.AddStars(sky.Stars, sky.Seconds);
-        uniforms.AddClouds(sky.Clouds, sky.Seconds, sky.Sun, sky.Moon);
+        uniforms.AddClouds(sky.Clouds, sky.Seconds, blend, sky.Sun, sky.Moon);
         uniforms.AddNorthernLights(sky.NorthernLights, sky.Seconds);
         uniforms.AddShootingStars(sky.ShootingStars, sky.Seconds);
         return uniforms;
@@ -139,7 +144,7 @@ internal struct PaintedSkyUniforms
         TwinkleTurns = seconds % TwinkleRound / TwinkleRound;
     }
 
-    private void AddClouds(SkyClouds? clouds, float seconds, SkySun? sun, SkyMoon? moon)
+    private void AddClouds(SkyClouds? clouds, float seconds, float blend, SkySun? sun, SkyMoon? moon)
     {
         if (clouds is null)
         {
@@ -147,6 +152,12 @@ internal struct PaintedSkyUniforms
         }
 
         Vector2 moved = FindLevelDirection(clouds.WindDegrees) * (seconds * clouds.Speed * CloudSpeed);
+
+        if (clouds.Wind is not null)
+        {
+            moved = clouds.Wind.GetPose(blend).Carried * (clouds.Speed * CloudSpeed / LightWind);
+        }
+
         CloudCover = clouds.Cover;
         CloudSoftness = clouds.Softness;
         CloudThickness = clouds.Thickness;

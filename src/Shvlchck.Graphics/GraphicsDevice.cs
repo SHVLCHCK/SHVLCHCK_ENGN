@@ -21,6 +21,9 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     private readonly HashSet<Texture> textures = [];
     private readonly HashSet<Mesh> meshes = [];
+
+    /// <summary>Everything else that a game can free.</summary>
+    private readonly HashSet<ICardMemory> cardMemories = [];
     private readonly List<EyeMemory> eyeMemories = [];
     private readonly List<SurroundingsMemory> surroundingsMemories = [];
     private readonly SdlGpuSampler* smoothSampler;
@@ -208,26 +211,59 @@ public sealed unsafe class GraphicsDevice : IDisposable
         GpuMeshVertex[] vertices = new GpuMeshVertex[data.Vertices.Length];
         Vector3[] normals = MeshNormals.Find(data);
         bool isSeeThrough = false;
+        float reach = 0f;
 
         for (int index = 0; index < vertices.Length; index++)
         {
+            reach = MathF.Max(reach, data.Vertices[index].Position.Length());
             vertices[index] = GpuMeshVertex.From(data.Vertices[index], normals[index]);
             isSeeThrough |= vertices[index].Color.Alpha < byte.MaxValue;
         }
 
         if (!hasCard)
         {
-            return new Mesh(this, null, null, data.Indices.Length, isSeeThrough, LevelArea.Find(data));
+            return new Mesh(this, null, null, data.Indices.Length, isSeeThrough, LevelArea.Find(data)) { Reach = reach };
         }
 
         SdlGpuBuffer* vertexBuffer = CreateBuffer(SdlGpuBufferUsages.Vertex, vertices.Length * sizeof(GpuMeshVertex));
         SdlGpuBuffer* indexBuffer = CreateBuffer(SdlGpuBufferUsages.Index, data.Indices.Length * sizeof(int));
-        Mesh mesh = new(this, vertexBuffer, indexBuffer, data.Indices.Length, isSeeThrough, LevelArea.Find(data));
+        Mesh mesh = new(this, vertexBuffer, indexBuffer, data.Indices.Length, isSeeThrough, LevelArea.Find(data)) { Reach = reach };
         meshes.Add(mesh);
 
         GpuUpload.ToBuffer(this, vertexBuffer, MemoryMarshal.AsBytes<GpuMeshVertex>(vertices));
         GpuUpload.ToBuffer(this, indexBuffer, MemoryMarshal.AsBytes(data.Indices));
         return mesh;
+    }
+
+    /// <summary>Keeps the places of many copies of a mesh, so that one command draws them all. Draw them with a <see cref="CopiedMesh"/>.</summary>
+    /// <param name="copies">Where they are and how each one looks, at most <see cref="MeshCopies.MostCopies"/>. The order makes no difference.</param>
+    /// <returns>The copies. They stay on the graphics card until the game ends or their <see cref="MeshCopies.Dispose"/> frees them.</returns>
+    /// <exception cref="ArgumentException">Thrown when there are too many, or when one of their numbers is not possible.</exception>
+    public MeshCopies CreateMeshCopies(ReadOnlySpan<MeshCopy> copies)
+    {
+        ObjectDisposedException.ThrowIf(isDisposed, this);
+        MeshCopies created = new(this, copies);
+        cardMemories.Add(created);
+        return created;
+    }
+
+    /// <summary>Puts grass on the ground. Draw it with a <see cref="Grass"/>.</summary>
+    /// <param name="ground">The shape of the ground, in units of the world. Grass grows only on sides that face up.</param>
+    /// <param name="plan">How much grass grows where. The same plan on the same ground always gives the same blades.</param>
+    /// <returns>The places of the blades.</returns>
+    /// <exception cref="ArgumentException">Thrown when one of the numbers is not possible, or when there would be too many blades.</exception>
+    /// <exception cref="ShvlchckException">Thrown when the memory of the graphics card is full.</exception>
+    public GrassField CreateGrassField(MeshData ground, GrassPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(ground);
+        ArgumentNullException.ThrowIfNull(plan);
+        ObjectDisposedException.ThrowIf(isDisposed, this);
+        plan.ThrowIfImpossible();
+        (GrassBlade[] blades, CopyGroup[] groups) = GrassScatterer.Scatter(ground, plan);
+        GrassField field = new(this, blades, groups, hasCard);
+        cardMemories.Add(field);
+        field.Fill(blades);
+        return field;
     }
 
     /// <summary>The engine calls this when the game ends. It is hidden from games, which must not call it.</summary>
@@ -262,6 +298,11 @@ public sealed unsafe class GraphicsDevice : IDisposable
             ReleaseBuffers(mesh);
         }
 
+        foreach (ICardMemory memory in cardMemories)
+        {
+            memory.Release();
+        }
+
         SdlGpu.ReleaseSampler(Handle, smoothSampler);
         SdlGpu.ReleaseSampler(Handle, pixelatedSampler);
         SdlGpu.ReleaseSampler(Handle, smoothCopiesSampler);
@@ -291,6 +332,17 @@ public sealed unsafe class GraphicsDevice : IDisposable
         if (meshes.Remove(mesh) && Handle != null)
         {
             ReleaseBuffers(mesh);
+        }
+    }
+
+    /// <summary>Frees copies or grass before the game ends. SDL waits until the graphics card has finished with them.</summary>
+    internal void Free(ICardMemory memory)
+    {
+        FreedCount++;
+
+        if (cardMemories.Remove(memory) && Handle != null)
+        {
+            memory.Release();
         }
     }
 

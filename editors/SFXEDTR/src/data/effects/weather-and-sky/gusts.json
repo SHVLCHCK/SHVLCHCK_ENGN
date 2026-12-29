@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Gusts",
+  "about": "Waves of wind run over the grass, with calm moments between them.",
+  "theme": "weatherAndSky",
+  "group": "Wind",
+  "tags": ["waves", "fresh", "autumn", "meadow", "grass"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How fast the wind blows.", "most": 2, "changes": ["wind.speed"] },
+    { "name": "Gusts", "about": "How uneven the wind is.", "most": 1.1, "changes": ["wind.gusts"] },
+    { "name": "Size of the gusts", "about": "How far it is from one gust to the next.", "most": 3, "changes": ["wind.gustSize"] },
+    { "name": "Direction", "about": "Where the wind blows to. In the middle it is left, and at both ends right.", "most": 2, "changes": ["wind.degrees"] }
+  ],
+  "wind": {
+    "speed": 8, "degrees": 180, "gusts": 0.9, "gustSize": 17
+  }
+}

@@ -29,6 +29,13 @@ public readonly record struct Water(Mesh Mesh, WaterLook Look)
     /// <summary>Gets the river whose <see cref="River.CreateSurface"/> made the mesh, or null for still water. The ripples and foam flow along it.</summary>
     public River? River { get; init; }
 
+    /// <summary>
+    /// Gets the wind, or null when the <see cref="Look"/> alone decides. The ripples run with it, and its gusts take the place of the
+    /// <see cref="WaterLook.Gusts"/>. They are as strong as the look says in a wind of 8 units each second, and the water is flat without wind.
+    /// </summary>
+    /// <remarks>Turn the wind slowly, because ripples that are far from the middle of the world move sideways then.</remarks>
+    public Wind? Wind { get; init; }
+
     /// <summary>Gets the draw layer. The water shows what is on its layer and on those below.</summary>
     public int Layer { get; init; }
 }

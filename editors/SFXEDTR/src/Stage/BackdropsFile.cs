@@ -71,6 +71,12 @@ internal enum BackdropKind
 
     /// <summary>An old room with two windows, for beams of light with dust.</summary>
     DustyRoom,
+
+    /// <summary>A meadow with trees, bushes, a flag and a ball that rolls.</summary>
+    Meadow,
+
+    /// <summary>A dry plain with hardly any grass.</summary>
+    DryPlain,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -79,7 +85,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 12, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 13, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -170,6 +176,12 @@ internal sealed record BackdropsFile
 
     [DataValue("An old room with two windows on its left side.")]
     public required SpaceEntry DustyRoom { get; init; }
+
+    [DataValue("A meadow in the wind, with trees, bushes, a flag and a ball.")]
+    public required SpaceEntry Meadow { get; init; }
+
+    [DataValue("The same on a dry plain with hardly any grass.")]
+    public required SpaceEntry DryPlain { get; init; }
 
     [DataValue("What is in the shop.")]
     public required ShopEntry Shop { get; init; }
@@ -563,6 +575,64 @@ internal sealed record SpaceEntry
 
     [DataValue("What wears the material of the effect. Without it, nothing does.")]
     public SpaceMaterialEntry? Material { get; init; }
+
+    [DataValue("Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.")]
+    public SpaceMeadowEntry? Meadow { get; init; }
+}
+
+/// <summary>Land with grass, trees, bushes, a flag and a ball, over which the wind blows.</summary>
+internal sealed record SpaceMeadowEntry
+{
+    [DataValue("The wind of the library that blows while somebody looks at an effect that brings none, such as grass.")]
+    public required string UsualWind { get; init; }
+
+    [DataValue("The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.")]
+    public required string UsualGrass { get; init; }
+
+    [DataValue("How many blades of grass there are on each square unit in the middle. 0 is no grass.", Minimum = 0, Maximum = 1000)]
+    public required float BladesPerUnit { get; init; }
+
+    [DataValue("The color of the ground. Without it, it has the average color of the grass.")]
+    public Color? LandColor { get; init; }
+
+    [DataValue("How high the hills around the middle are.", Minimum = 0, Maximum = 100)]
+    public required float HillHeight { get; init; }
+
+    [DataValue("How many trees there are.", Minimum = 0, Maximum = 1000)]
+    public required int Trees { get; init; }
+
+    [DataValue("The color of their leaves.")]
+    public required Color TreeColor { get; init; }
+
+    [DataValue("How many bushes there are.", Minimum = 0, Maximum = 1000)]
+    public required int Bushes { get; init; }
+
+    [DataValue("The color of the bushes.")]
+    public required Color BushColor { get; init; }
+
+    [DataValue("How far the pole of the flag is to the right.")]
+    public required float FlagX { get; init; }
+
+    [DataValue("How far it is to the front.")]
+    public required float FlagZ { get; init; }
+
+    [DataValue("How high the pole is.", Minimum = 0.5, Maximum = 50)]
+    public required float PoleHeight { get; init; }
+
+    [DataValue("The color of the flag beside white.")]
+    public required Color FlagColor { get; init; }
+
+    [DataValue("How far the ball is to the right at first.")]
+    public required float BallX { get; init; }
+
+    [DataValue("How far it is to the front at first.")]
+    public required float BallZ { get; init; }
+
+    [DataValue("How wide the ball is.", Minimum = 0.05, Maximum = 5)]
+    public required float BallWidth { get; init; }
+
+    [DataValue("The color of the ball beside white.")]
+    public required Color BallColor { get; init; }
 }
 
 /// <summary>What wears a material in a place with depth, and what it mirrors.</summary>

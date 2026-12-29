@@ -339,6 +339,11 @@ internal static class PartChecker
             addProblem($"{path}.bounce", $"'{path}.bounce' needs a ground. Say with 'groundBelow' how far below the effect it is.");
         }
 
+        if (part.CircleWidening is not null && part.CircleDegrees is null)
+        {
+            addProblem($"{path}.circleWidening", $"'{path}.circleWidening' changes nothing without 'circleDegrees'. Add that, or remove it.");
+        }
+
         if (part.BurstAfter is not null && part.BurstInto is null)
         {
             addProblem($"{path}.burstAfter", $"'{path}.burstAfter' needs 'burstInto', which says into what they burst.");

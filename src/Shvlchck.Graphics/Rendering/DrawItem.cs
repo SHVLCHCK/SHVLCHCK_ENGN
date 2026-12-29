@@ -36,6 +36,9 @@ internal enum DrawKind : byte
 
     /// <summary>A mesh of glass, which shows the bent picture behind it.</summary>
     Glass,
+
+    /// <summary>Many copies of a mesh, a meadow or a flag. All of them are solid.</summary>
+    Foliage,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>

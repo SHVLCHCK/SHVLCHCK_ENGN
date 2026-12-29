@@ -82,7 +82,7 @@ internal sealed class DrawPlan
 
             ulong key = item.Kind switch
             {
-                DrawKind.SolidMesh => SortEntry.CreateSolidKey(item.Layer),
+                DrawKind.SolidMesh or DrawKind.Foliage => SortEntry.CreateSolidKey(item.Layer),
                 DrawKind.SeeThroughMesh or DrawKind.Glass => CreateMeshKey(list, list.Meshes[item.Index], camera),
                 DrawKind.Water => SortEntry.CreateWaterKey(item.Layer),
                 DrawKind.Bend or DrawKind.Shimmer => SortEntry.CreateBendKey(item.Layer),
@@ -185,7 +185,7 @@ internal sealed class DrawPlan
             bool clearsDepth = isDepthUsed && item.Layer != currentLayer;
             bool isNewLayer = item.Layer != currentLayer;
             currentLayer = item.Layer;
-            isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind is DrawKind.SolidMesh or DrawKind.Water or DrawKind.Glass
+            isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind is DrawKind.SolidMesh or DrawKind.Water or DrawKind.Glass or DrawKind.Foliage
                 || (item.Kind == DrawKind.Guise && list.Guises[item.Index].IsSolid);
 
             if (item.Kind is DrawKind.Bend or DrawKind.Shimmer)
@@ -276,7 +276,7 @@ internal sealed class DrawPlan
 
     private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
     {
-        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water or DrawKind.Glass)
+        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water or DrawKind.Glass or DrawKind.Foliage)
         {
             return;
         }

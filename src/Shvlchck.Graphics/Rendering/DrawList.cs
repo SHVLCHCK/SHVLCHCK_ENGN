@@ -20,6 +20,9 @@ internal sealed class DrawList
     private readonly List<GuiseInstance> guises = [];
     private readonly List<WaterInstance> waters = [];
 
+    /// <summary>Is there only from the first thing in it, so that other games do not have it.</summary>
+    private FoliageList? foliage;
+
     /// <summary>Stays empty until a mesh has a material, so that other games do not fill it.</summary>
     private readonly List<MaterialUniforms> materials = [];
 
@@ -48,6 +51,12 @@ internal sealed class DrawList
     public ReadOnlySpan<GuiseInstance> Guises => CollectionsMarshal.AsSpan(guises);
 
     public ReadOnlySpan<WaterInstance> Waters => CollectionsMarshal.AsSpan(waters);
+
+    /// <summary>The copied meshes, meadows and flags, or null when there never were any.</summary>
+    public FoliageList? Foliage => foliage;
+
+    /// <summary>True when there are copied meshes, meadows or flags on this frame.</summary>
+    public bool HasFoliage => foliage is not null && !foliage.Items.IsEmpty;
 
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
@@ -145,6 +154,21 @@ internal sealed class DrawList
         waters.Add(water);
     }
 
+    public void Add(in CopiedMesh mesh, in WindPose wind)
+    {
+        AddFoliage(mesh.Layer).Add(mesh, wind);
+    }
+
+    public void Add(in Grass grass, in WindPose wind, ReadOnlySpan<GrassPush> pushes)
+    {
+        AddFoliage(grass.Layer).Add(grass, wind, pushes);
+    }
+
+    public void Add(in Flag flag, in WindPose wind)
+    {
+        AddFoliage(flag.Layer).Add(flag, wind);
+    }
+
     /// <summary>Whether something in the list shows a texture.</summary>
     public bool Uses(Texture texture)
     {
@@ -180,7 +204,7 @@ internal sealed class DrawList
             }
         }
 
-        return false;
+        return foliage?.Uses(texture) == true;
     }
 
     public void Clear()
@@ -196,6 +220,7 @@ internal sealed class DrawList
         patterns.Clear();
         guises.Clear();
         waters.Clear();
+        foliage?.Clear();
         glows.Clear();
         materials.Clear();
         HasGlass = false;
@@ -204,6 +229,14 @@ internal sealed class DrawList
         HasLitSprites = false;
         HasLitPaintings = false;
         HasSoftPaintings = false;
+    }
+
+    /// <summary>Remembers where the next thing comes in the order, and gives the list for it.</summary>
+    private FoliageList AddFoliage(int layer)
+    {
+        foliage ??= new FoliageList();
+        items.Add(new DrawItem(DrawKind.Foliage, foliage.Items.Length, layer));
+        return foliage;
     }
 
     /// <summary>Copies the material of the next mesh. The first one that has any also needs an entry for each mesh before it.</summary>

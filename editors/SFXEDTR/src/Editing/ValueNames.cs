@@ -133,6 +133,15 @@ internal static partial class ValueNames
         ["hazeHalf"] = "Haze: half hidden",
         ["beamReach"] = "Beams reach",
         ["beamDust"] = "Dust",
+        ["gustSize"] = "Between gusts",
+        ["hazeColor"] = "Color of the dust",
+        ["rootColor"] = "Color at the ground",
+        ["tipColor"] = "Color of the tips",
+        ["dryColor"] = "Color of dry ones",
+        ["dryness"] = "How many are dry",
+        ["heightDifference"] = "Shorter ones",
+        ["fullDistance"] = "All blades up to",
+        ["circleWidening"] = "Circle gets wider",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>

@@ -35,6 +35,21 @@ public sealed class EffectLibraryTests
     {
         EffectFile file = data.Read(name, EffectFile.Format);
 
+        if (file.Wind is not null)
+        {
+            Assert.Equal(file.Name, EffectWind.Read(data, name).Name);
+        }
+
+        if (file.Grass is not null)
+        {
+            Assert.Equal(file.Name, EffectGrass.Read(data, name).Name);
+        }
+
+        if (file.Parts is null && (file.Wind is not null || file.Grass is not null))
+        {
+            return;
+        }
+
         if (file.Mood is not null)
         {
             EffectMood.Read(data, name).Apply(new WorldEffects());

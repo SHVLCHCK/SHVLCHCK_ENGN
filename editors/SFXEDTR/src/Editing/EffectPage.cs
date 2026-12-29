@@ -379,6 +379,8 @@ internal sealed class EffectPage
             BackdropKind.Ground => "Open ground",
             BackdropKind.Clearing => "Clearing in a wood",
             BackdropKind.DustyRoom => "Old room",
+            BackdropKind.Meadow => "Meadow",
+            BackdropKind.DryPlain => "Dry plain",
             _ => "3D floor",
         };
     }

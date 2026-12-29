@@ -29,6 +29,9 @@ internal sealed class SpaceView
     /// <summary>The camera as it was aimed last.</summary>
     public Camera Camera => camera;
 
+    /// <summary>Where the camera was when it was aimed last.</summary>
+    public Vector3 Eye { get; private set; }
+
     /// <summary>Whether the camera stands still, such as while somebody drags something in the picture.</summary>
     public bool IsCameraHeld { get; set; }
 
@@ -70,8 +73,8 @@ internal sealed class SpaceView
         float degrees = (entry.StartDegrees ?? 0f) + ((entry.TurnDegreesPerSecond ?? 0f) * moment) + swing + ownTurn;
         (float sine, float cosine) = MathF.SinCos(float.DegreesToRadians(degrees));
         Vector3 spot = new(entry.TargetX ?? 0f, 0f, entry.TargetZ ?? 0f);
-        camera.LookFrom(
-            spot + new Vector3(sine * entry.Distance, entry.Height, cosine * entry.Distance), spot with { Y = entry.TargetHeight });
+        Eye = spot + new Vector3(sine * entry.Distance, entry.Height, cosine * entry.Distance);
+        camera.LookFrom(Eye, spot with { Y = entry.TargetHeight });
     }
 
     /// <summary>Finds how low the camera is at a moment, when it goes down and up again.</summary>
@@ -124,6 +127,23 @@ internal sealed class SpaceView
     /// <param name="getsDark">Whether its light goes on and off, for eyes that get used to it.</param>
     public void UseLight(Frame frame, SpaceEntry place, bool getsDark)
     {
+        frame.UseLight(FindLight(place, getsDark));
+
+        if (place.Sky is SkyEntry entry)
+        {
+            sky.TopColor = entry.Top;
+            sky.HorizonColor = entry.Horizon;
+            sky.GroundColor = entry.Below;
+            sky.HorizonDegrees = entry.HorizonDegrees;
+            frame.UseSky(sky);
+        }
+    }
+
+    /// <summary>Gives the light of a place itself, without using it.</summary>
+    /// <param name="place">The place.</param>
+    /// <param name="getsDark">Whether its light goes on and off, for eyes that get used to it.</param>
+    public Light FindLight(SpaceEntry place, bool getsDark)
+    {
         SunEntry sun = place.Sun;
         float share = getsDark && place.Darkness is DarknessEntry darkness ? FindLight(darkness, seconds) : 1f;
         (float height, float length) = MathF.SinCos(float.DegreesToRadians(sun.HeightDegrees));
@@ -134,16 +154,7 @@ internal sealed class SpaceView
         light.AmbientColor = sun.Shade;
         light.AmbientStrength = sun.ShadeStrength * share;
         light.ShadowDistance = sun.ShadowDistance;
-        frame.UseLight(light);
-
-        if (place.Sky is SkyEntry entry)
-        {
-            sky.TopColor = entry.Top;
-            sky.HorizonColor = entry.Horizon;
-            sky.GroundColor = entry.Below;
-            sky.HorizonDegrees = entry.HorizonDegrees;
-            frame.UseSky(sky);
-        }
+        return light;
     }
 
     /// <summary>Gives by how much the light of a place is multiplied at a moment.</summary>

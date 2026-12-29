@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Whirlwind",
+  "about": "A small whirlwind that carries leaves and dust around itself and up.",
+  "theme": "weatherAndSky",
+  "group": "Wind",
+  "tags": ["tornado", "dust devil", "leaves", "spin", "twister"],
+  "views": ["3d"],
+  "spot": "meadow",
+  "height": 5,
+  "style": "realistic",
+  "colors": { "dust": "#d8c6a2", "dark": "#bfa980", "red": "#b8562a", "yellow": "#d3a040" },
+  "controls": [
+    { "name": "Leaves", "about": "How many leaves fly in it.", "most": 3, "changes": ["leaves.perSecond"] },
+    { "name": "Dust", "about": "How much dust it carries.", "most": 2.5, "changes": ["dust.perSecond", "skirt.perSecond"] },
+    { "name": "Turning", "about": "How fast it turns.", "most": 2, "changes": ["leaves.circleDegrees", "dust.circleDegrees", "skirt.circleDegrees"] },
+    { "name": "Width at the top", "about": "How far it opens.", "most": 2.5, "changes": ["leaves.circleWidening", "dust.circleWidening"] }
+  ],
+  "parts": [
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "otherColor": "dark", "perSecond": 110, "life": [2.2, 2.9],
+      "size": ["grow", 0.65, 1.25], "opacity": ["comeAndGo", 0.3, 0.5], "spread": 0.16, "hollow": 0.6, "rising": [1.5, 1.8],
+      "circleDegrees": [320, 440], "circleWidening": [0.22, 0.32], "turnDegrees": [-60, 60], "movesAlong": true
+    },
+    {
+      "id": "skirt", "kind": "puffs", "color": "dust", "perSecond": 30, "life": [0.9, 1.5], "size": ["grow", 0.6, 1.1],
+      "opacity": ["comeAndGo", 0.25, 0.42], "up": 0.12, "spread": 0.5, "hollow": 0.8, "rising": [0.1, 0.3],
+      "circleDegrees": [200, 320], "circleWidening": [0.4, 0.8]
+    },
+    {
+      "id": "leaves", "kind": "particles", "picture": "leaf", "color": "red", "otherColor": "yellow", "perSecond": 30,
+      "life": [2.4, 3.6], "size": [0.1, 0.19], "opacity": "comeAndGo", "spread": 0.7, "hollow": 0.6, "rising": [0.7, 1.6],
+      "circleDegrees": [240, 460], "circleWidening": [0.18, 0.5], "turnDegrees": [-420, 420], "movesAlong": true,
+      "isLit": true
+    }
+  ]
+}

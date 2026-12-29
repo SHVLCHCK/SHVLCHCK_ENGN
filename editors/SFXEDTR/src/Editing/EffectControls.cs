@@ -146,6 +146,12 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         {
             screen.Note("Add a part on the left. Its numbers are then here.");
         }
+
+        if (numbers.Length > 0)
+        {
+            screen.Heading("Its wind");
+            ShowNumbers(screen, input, document, style);
+        }
     }
 
     private void Read(string text, ArtStyleName style)
@@ -159,14 +165,24 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         shownStyle = style;
         file = EffectDocument.Read(text);
         colors = [.. file.Colors.Select(color => new ColorRow(color.Key, ValueNames.MakeReadable(color.Key), color.Value))];
-        numbers = file.Parts is null ? [.. EffectNumber.List(text, style).Select(number => new NumberRow(number, file, canRemove: false))] : [];
+
+        // Parts show their numbers themselves, but the wind in which they fly does not belong to one of them.
+        numbers = [.. EffectNumber.List(text, style)
+            .Where(number => file.Parts is null || number.Id == "wind")
+            .Select(number => new NumberRow(number, file, canRemove: false))];
     }
 
     private void ShowMultipliers(ToolScreen screen, EffectDocument document)
     {
         screen.Heading("The whole effect");
 
-        if (file!.Material is MaterialValues material)
+        if (file!.Parts is null && (file.Wind is not null || file.Grass is not null))
+        {
+            screen.Note("Only its own controls, its colors and its numbers change it.");
+            return;
+        }
+
+        if (file.Material is MaterialValues material)
         {
             ShowMultipliersOfMaterial(screen, document, material);
             return;

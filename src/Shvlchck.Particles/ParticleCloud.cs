@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -20,6 +20,7 @@ public sealed class ParticleCloud
     private Particle[]? bursting;
     private int burstingCount;
     private Vector3 wind;
+    private Wind? windOverLand;
 
     /// <summary>Makes an empty cloud.</summary>
     /// <param name="mostAtOnce">The most particles at once. When there are that many, no new ones appear.</param>
@@ -60,6 +61,18 @@ public sealed class ParticleCloud
         NumberCheck.ThrowIfNotDirection(direction, nameof(direction));
         NumberCheck.ThrowIfBelowZero(strength, nameof(strength));
         wind = Vector3.Normalize(direction) * strength;
+        windOverLand = null;
+    }
+
+    /// <summary>
+    /// Lets the wind of the world blow from now on, with its gusts. Each particle gets the wind of its own place. It takes only those with a
+    /// <see cref="ParticleHabits.WindShare"/>.
+    /// </summary>
+    /// <param name="newWind">The wind. The game calls its <see cref="Wind.Step"/>, once in each step and before the cloud's.</param>
+    public void UseWind(Wind newWind)
+    {
+        ArgumentNullException.ThrowIfNull(newWind);
+        windOverLand = newWind;
     }
 
     /// <summary>Gives the place for a particle in <see cref="ParticleView.FromAbove"/>.</summary>
@@ -130,12 +143,18 @@ public sealed class ParticleCloud
 
             if (particle.Age + seconds < particle.Seconds)
             {
-                particles[kept] = particle.Move(seconds, wind);
+                particles[kept] = particle.Move(seconds, FindWind(particle));
                 kept++;
             }
         }
 
         Count = kept;
+    }
+
+    /// <summary>Finds the wind for a particle. Most do not follow it, so nobody has to work it out for them.</summary>
+    private Vector3 FindWind(in Particle particle)
+    {
+        return windOverLand is null || particle.Habits.WindShare == 0f ? wind : windOverLand.FindVelocity(particle.Position);
     }
 
     /// <summary>Draws all of them on one layer.</summary>

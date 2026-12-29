@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 12
+      "const": 13
     },
     "viewHeight": {
       "description": "How much of a flat world is seen from top to bottom, in units.",
@@ -1061,6 +1061,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1888,6 +2008,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -2719,6 +2959,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -3546,6 +3906,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -4457,6 +4937,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -5284,6 +5884,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -6115,6 +6835,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -6942,6 +7782,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -7773,6 +8733,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -8600,6 +9680,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -9431,6 +10631,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -10258,6 +11578,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -11089,6 +12529,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -11916,6 +13476,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -12747,6 +14427,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -13574,6 +15374,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -14405,6 +16325,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -15232,6 +17272,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -16063,6 +18223,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -16890,6 +19170,126 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -17721,6 +20121,126 @@
             "roomHeight"
           ],
           "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -18548,6 +21068,2024 @@
             "mirrorPlace",
             "roomSize",
             "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "background",
+        "lightTile",
+        "darkTile",
+        "size",
+        "tilesPerSide",
+        "camera",
+        "sun",
+        "effectHeight",
+        "things"
+      ],
+      "additionalProperties": false
+    },
+    "meadow": {
+      "description": "A meadow in the wind, with trees, bushes, a flag and a ball.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "The color behind everything, when neither the place nor the effect brings a sky.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "lightTile": {
+          "description": "The color of every other tile.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "darkTile": {
+          "description": "The color of the tiles between them.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "size": {
+          "description": "How long each side is.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "tilesPerSide": {
+          "description": "How many tiles each side has.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 512
+        },
+        "camera": {
+          "description": "From where it is seen.",
+          "type": "object",
+          "properties": {
+            "distance": {
+              "description": "How far the camera is from the spot, along the floor.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high the camera is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "targetHeight": {
+              "description": "How high the spot is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "targetX": {
+              "description": "How far the spot is to the right of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "targetZ": {
+              "description": "How far the spot is in front of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "startDegrees": {
+              "description": "Where the camera starts, in degrees around the spot. Without it, it starts in front.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "turnDegreesPerSecond": {
+              "description": "How far it turns around the spot in one second. Without it, it does not go around.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "swingDegrees": {
+              "description": "How far it swings to each side. Without it, it does not swing.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180
+            },
+            "swingSeconds": {
+              "description": "How long it takes to swing to both sides and back. Without it, this is 20 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "lowHeight": {
+              "description": "How low the camera gets when it goes down and up again. Without it, it stays at its height.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 100
+            },
+            "lowDistance": {
+              "description": "How far it is from the spot when it is that low. Without it, the distance stays the same.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "lowSeconds": {
+              "description": "How long it takes to go down and up again. Without it, this is 40 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            }
+          },
+          "required": [
+            "distance",
+            "height",
+            "targetHeight"
+          ],
+          "additionalProperties": false
+        },
+        "skyCamera": {
+          "description": "From where it is seen when the effect is a sky with a sun, clouds or more. Without it, that is the same.",
+          "type": "object",
+          "properties": {
+            "distance": {
+              "description": "How far the camera is from the spot, along the floor.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high the camera is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "targetHeight": {
+              "description": "How high the spot is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "targetX": {
+              "description": "How far the spot is to the right of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "targetZ": {
+              "description": "How far the spot is in front of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "startDegrees": {
+              "description": "Where the camera starts, in degrees around the spot. Without it, it starts in front.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "turnDegreesPerSecond": {
+              "description": "How far it turns around the spot in one second. Without it, it does not go around.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "swingDegrees": {
+              "description": "How far it swings to each side. Without it, it does not swing.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180
+            },
+            "swingSeconds": {
+              "description": "How long it takes to swing to both sides and back. Without it, this is 20 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "lowHeight": {
+              "description": "How low the camera gets when it goes down and up again. Without it, it stays at its height.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 100
+            },
+            "lowDistance": {
+              "description": "How far it is from the spot when it is that low. Without it, the distance stays the same.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "lowSeconds": {
+              "description": "How long it takes to go down and up again. Without it, this is 40 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            }
+          },
+          "required": [
+            "distance",
+            "height",
+            "targetHeight"
+          ],
+          "additionalProperties": false
+        },
+        "sun": {
+          "description": "Its light, when the effect brings no sky.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "sky": {
+          "description": "Its sky, when the effect brings none.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "hasBrightLight": {
+          "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
+          "type": "boolean"
+        },
+        "darkness": {
+          "description": "For how long it is bright and dark, for effects with eyes that get used to it.",
+          "type": "object",
+          "properties": {
+            "brightSeconds": {
+              "description": "How long it is bright, in seconds.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 600
+            },
+            "darkSeconds": {
+              "description": "How long it is dark, in seconds.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 600
+            },
+            "brightLight": {
+              "description": "By how much its light is multiplied while it is bright.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "darkLight": {
+              "description": "By how much its light is multiplied while it is dark.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "brightSeconds",
+            "darkSeconds",
+            "brightLight",
+            "darkLight"
+          ],
+          "additionalProperties": false
+        },
+        "effectHeight": {
+          "description": "How high above the floor the effect is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "things": {
+          "description": "What stands on the floor.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "What it is. Without it, it is a box.",
+                "enum": [
+                  "box",
+                  "ball",
+                  "cone",
+                  "house",
+                  "tree",
+                  "townHouse",
+                  "streetLamp",
+                  "car",
+                  "leafyTree"
+                ]
+              },
+              "x": {
+                "description": "How far it is to the right.",
+                "type": "number"
+              },
+              "z": {
+                "description": "How far it is to the front.",
+                "type": "number"
+              },
+              "bottom": {
+                "description": "How far above the floor it begins. Without it, it stands on the floor.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "width": {
+                "description": "How wide it is.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "height": {
+                "description": "How high it is.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "depth": {
+                "description": "How deep it is. Without it, it is as deep as wide.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "turnDegrees": {
+                "description": "How far it is turned, in degrees. Without it, it stands straight.",
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "color": {
+                "description": "Its color, or that of the walls of a house and of the leaves of a tree.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "lightColor": {
+                "description": "The color of the light in the windows of a town house and of the bulb of a street lamp. Without it, all windows are dark.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "roofColor": {
+                "description": "The color of the roof of a house. Without it, the roof has the color of the walls.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "ownLight": {
+                "description": "How much light it gives off by itself, or its windows, bulbs and tail lights, where light can be brighter than white. Glowing metal has about 5. Without it, it gives off none.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "width",
+              "height",
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lamps": {
+          "description": "Its lamps. Without them, only the sun shines.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "description": "Where it is.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How far it is to the right.",
+                    "type": "number"
+                  },
+                  "z": {
+                    "description": "How far it is to the front.",
+                    "type": "number"
+                  },
+                  "height": {
+                    "description": "How high above the floor it is. Without it, it is on the floor.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "target": {
+                "description": "The spot at which it points. Without it, it shines straight down.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How far it is to the right.",
+                    "type": "number"
+                  },
+                  "z": {
+                    "description": "How far it is to the front.",
+                    "type": "number"
+                  },
+                  "height": {
+                    "description": "How high above the floor it is. Without it, it is on the floor.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "color": {
+                "description": "Its color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "strength": {
+                "description": "How strong it is.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "reach": {
+                "description": "How far it reaches.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000
+              },
+              "coneDegrees": {
+                "description": "How wide its cone is, in degrees.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
+              "coneSoftness": {
+                "description": "Which part of the cone gets softly darker toward its edge.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "place",
+              "color",
+              "strength",
+              "reach",
+              "coneDegrees",
+              "coneSoftness"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lampsMakeRoom": {
+          "description": "Whether its lamps are off while an effect brings cones of light of its own.",
+          "type": "boolean"
+        },
+        "figure": {
+          "description": "Where the figure stands. Without it, there is none.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right.",
+              "type": "number"
+            },
+            "z": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the floor it is. Without it, it is on the floor.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "road": {
+          "description": "A wet road along the middle, in which the street is mirrored. Without it, there is only the floor.",
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "How wide it is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "color": {
+              "description": "The color of its stones when they are dry.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "gapColor": {
+              "description": "The color of the gaps between them.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "stoneSize": {
+              "description": "How long a stone is along the road, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 10
+            },
+            "wetness": {
+              "description": "How wet it is. 0 is a dry road, and 1 has puddles in the low places.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "streetWidth": {
+              "description": "How far it is from the houses on one side to those on the other. What the road mirrors is put together again in there.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "streetHeight": {
+              "description": "How high the houses are.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "width",
+            "color",
+            "gapColor",
+            "stoneSize",
+            "wetness",
+            "streetWidth",
+            "streetHeight"
+          ],
+          "additionalProperties": false
+        },
+        "water": {
+          "description": "Its water, which also brings the ground around and below it instead of the floor. Without it, there is no water.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "Which ground it is in.",
+              "enum": [
+                "lake",
+                "pool",
+                "puddles",
+                "sea",
+                "river"
+              ]
+            },
+            "height": {
+              "description": "How high its surface is. The water of a lake, a sea and a river is always at 0, and that of the others below it. A river comes from higher places.",
+              "type": "number",
+              "minimum": -10,
+              "maximum": 0
+            },
+            "ringCellSize": {
+              "description": "How large the cells are in which rings run.",
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 10
+            },
+            "touchRadius": {
+              "description": "How wide something is that a click throws into the water, from its middle to its edge.",
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 10
+            },
+            "touchDepth": {
+              "description": "How far it pushes the water down.",
+              "type": "number",
+              "minimum": 0.0001,
+              "maximum": 10
+            },
+            "usualWater": {
+              "description": "The water of the library that is there while somebody looks at an effect that is no water, such as a splash.",
+              "type": "string"
+            },
+            "splash": {
+              "description": "The effect of the library where a ball falls into the water. Without it, there is only a ring.",
+              "type": "string"
+            },
+            "waterfall": {
+              "description": "The effect of the library where the river falls. Without it, nothing is seen there.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "shape",
+            "height",
+            "ringCellSize",
+            "touchRadius",
+            "touchDepth",
+            "usualWater"
+          ],
+          "additionalProperties": false
+        },
+        "material": {
+          "description": "What wears the material of the effect. Without it, nothing does.",
+          "type": "object",
+          "properties": {
+            "isOnFloor": {
+              "description": "Whether the whole floor wears it. Without it, the floor has its tiles.",
+              "type": "boolean"
+            },
+            "floorSize": {
+              "description": "How long each side of a floor is that wears it.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4000
+            },
+            "things": {
+              "description": "The things that wear it.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "isBall": {
+                    "description": "Whether it is a ball. Without it, it is a block with round edges.",
+                    "type": "boolean"
+                  },
+                  "x": {
+                    "description": "How far it is to the right.",
+                    "type": "number"
+                  },
+                  "z": {
+                    "description": "How far it is to the front.",
+                    "type": "number"
+                  },
+                  "bottom": {
+                    "description": "How far above the floor it begins.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "height": {
+                    "description": "How high it is.",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "depth": {
+                    "description": "How deep it is. Without it, it is as deep as wide.",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "turnDegrees": {
+                    "description": "How far it is turned at first, in degrees. Without it, it stands straight.",
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  }
+                },
+                "required": [
+                  "x",
+                  "z",
+                  "bottom",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "turnSeconds": {
+              "description": "How long the things take to turn around once, in seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "mirrorPlace": {
+              "description": "Where the picture is taken that the things mirror.",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far it is to the right.",
+                  "type": "number"
+                },
+                "z": {
+                  "description": "How far it is to the front.",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "How high above the floor it is. Without it, it is on the floor.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "x",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "roomSize": {
+              "description": "How wide and deep the room around the middle is, in which that picture is put together again.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4000
+            },
+            "roomHeight": {
+              "description": "How high that room is.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4000
+            }
+          },
+          "required": [
+            "floorSize",
+            "things",
+            "turnSeconds",
+            "mirrorPlace",
+            "roomSize",
+            "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "background",
+        "lightTile",
+        "darkTile",
+        "size",
+        "tilesPerSide",
+        "camera",
+        "sun",
+        "effectHeight",
+        "things"
+      ],
+      "additionalProperties": false
+    },
+    "dryPlain": {
+      "description": "The same on a dry plain with hardly any grass.",
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "The color behind everything, when neither the place nor the effect brings a sky.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "lightTile": {
+          "description": "The color of every other tile.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "darkTile": {
+          "description": "The color of the tiles between them.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "size": {
+          "description": "How long each side is.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "tilesPerSide": {
+          "description": "How many tiles each side has.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 512
+        },
+        "camera": {
+          "description": "From where it is seen.",
+          "type": "object",
+          "properties": {
+            "distance": {
+              "description": "How far the camera is from the spot, along the floor.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high the camera is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "targetHeight": {
+              "description": "How high the spot is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "targetX": {
+              "description": "How far the spot is to the right of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "targetZ": {
+              "description": "How far the spot is in front of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "startDegrees": {
+              "description": "Where the camera starts, in degrees around the spot. Without it, it starts in front.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "turnDegreesPerSecond": {
+              "description": "How far it turns around the spot in one second. Without it, it does not go around.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "swingDegrees": {
+              "description": "How far it swings to each side. Without it, it does not swing.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180
+            },
+            "swingSeconds": {
+              "description": "How long it takes to swing to both sides and back. Without it, this is 20 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "lowHeight": {
+              "description": "How low the camera gets when it goes down and up again. Without it, it stays at its height.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 100
+            },
+            "lowDistance": {
+              "description": "How far it is from the spot when it is that low. Without it, the distance stays the same.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "lowSeconds": {
+              "description": "How long it takes to go down and up again. Without it, this is 40 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            }
+          },
+          "required": [
+            "distance",
+            "height",
+            "targetHeight"
+          ],
+          "additionalProperties": false
+        },
+        "skyCamera": {
+          "description": "From where it is seen when the effect is a sky with a sun, clouds or more. Without it, that is the same.",
+          "type": "object",
+          "properties": {
+            "distance": {
+              "description": "How far the camera is from the spot, along the floor.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "height": {
+              "description": "How high the camera is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "targetHeight": {
+              "description": "How high the spot is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "targetX": {
+              "description": "How far the spot is to the right of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "targetZ": {
+              "description": "How far the spot is in front of the middle. Without it, it is not.",
+              "type": "number"
+            },
+            "startDegrees": {
+              "description": "Where the camera starts, in degrees around the spot. Without it, it starts in front.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "turnDegreesPerSecond": {
+              "description": "How far it turns around the spot in one second. Without it, it does not go around.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "swingDegrees": {
+              "description": "How far it swings to each side. Without it, it does not swing.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 180
+            },
+            "swingSeconds": {
+              "description": "How long it takes to swing to both sides and back. Without it, this is 20 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "lowHeight": {
+              "description": "How low the camera gets when it goes down and up again. Without it, it stays at its height.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 100
+            },
+            "lowDistance": {
+              "description": "How far it is from the spot when it is that low. Without it, the distance stays the same.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "lowSeconds": {
+              "description": "How long it takes to go down and up again. Without it, this is 40 seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            }
+          },
+          "required": [
+            "distance",
+            "height",
+            "targetHeight"
+          ],
+          "additionalProperties": false
+        },
+        "sun": {
+          "description": "Its light, when the effect brings no sky.",
+          "type": "object",
+          "properties": {
+            "turnDegrees": {
+              "description": "Where the light comes from, in degrees around the middle. 0 is from the front, and 180 from behind.",
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            },
+            "heightDegrees": {
+              "description": "How high it stands, in degrees.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 90
+            },
+            "color": {
+              "description": "Its color.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "strength": {
+              "description": "How strong it is.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shade": {
+              "description": "The color in the shade.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "shadeStrength": {
+              "description": "How much light there is in the shade.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shadowDistance": {
+              "description": "How far from the camera shadows are seen. Without it, the engine chooses.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "turnDegrees",
+            "heightDegrees",
+            "color",
+            "strength",
+            "shade",
+            "shadeStrength"
+          ],
+          "additionalProperties": false
+        },
+        "sky": {
+          "description": "Its sky, when the effect brings none.",
+          "type": "object",
+          "properties": {
+            "top": {
+              "description": "The color straight up.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizon": {
+              "description": "The color at the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "below": {
+              "description": "The color below the horizon.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "horizonDegrees": {
+              "description": "How high the color of the horizon reaches, in degrees.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 90
+            }
+          },
+          "required": [
+            "top",
+            "horizon",
+            "below",
+            "horizonDegrees"
+          ],
+          "additionalProperties": false
+        },
+        "hasBrightLight": {
+          "description": "Whether light can always be brighter than white here, and not only for an effect that is made for it.",
+          "type": "boolean"
+        },
+        "darkness": {
+          "description": "For how long it is bright and dark, for effects with eyes that get used to it.",
+          "type": "object",
+          "properties": {
+            "brightSeconds": {
+              "description": "How long it is bright, in seconds.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 600
+            },
+            "darkSeconds": {
+              "description": "How long it is dark, in seconds.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 600
+            },
+            "brightLight": {
+              "description": "By how much its light is multiplied while it is bright.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "darkLight": {
+              "description": "By how much its light is multiplied while it is dark.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "brightSeconds",
+            "darkSeconds",
+            "brightLight",
+            "darkLight"
+          ],
+          "additionalProperties": false
+        },
+        "effectHeight": {
+          "description": "How high above the floor the effect is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "things": {
+          "description": "What stands on the floor.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "description": "What it is. Without it, it is a box.",
+                "enum": [
+                  "box",
+                  "ball",
+                  "cone",
+                  "house",
+                  "tree",
+                  "townHouse",
+                  "streetLamp",
+                  "car",
+                  "leafyTree"
+                ]
+              },
+              "x": {
+                "description": "How far it is to the right.",
+                "type": "number"
+              },
+              "z": {
+                "description": "How far it is to the front.",
+                "type": "number"
+              },
+              "bottom": {
+                "description": "How far above the floor it begins. Without it, it stands on the floor.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "width": {
+                "description": "How wide it is.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "height": {
+                "description": "How high it is.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "depth": {
+                "description": "How deep it is. Without it, it is as deep as wide.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 200
+              },
+              "turnDegrees": {
+                "description": "How far it is turned, in degrees. Without it, it stands straight.",
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "color": {
+                "description": "Its color, or that of the walls of a house and of the leaves of a tree.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "lightColor": {
+                "description": "The color of the light in the windows of a town house and of the bulb of a street lamp. Without it, all windows are dark.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "roofColor": {
+                "description": "The color of the roof of a house. Without it, the roof has the color of the walls.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "ownLight": {
+                "description": "How much light it gives off by itself, or its windows, bulbs and tail lights, where light can be brighter than white. Glowing metal has about 5. Without it, it gives off none.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "x",
+              "z",
+              "width",
+              "height",
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lamps": {
+          "description": "Its lamps. Without them, only the sun shines.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "description": "Where it is.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How far it is to the right.",
+                    "type": "number"
+                  },
+                  "z": {
+                    "description": "How far it is to the front.",
+                    "type": "number"
+                  },
+                  "height": {
+                    "description": "How high above the floor it is. Without it, it is on the floor.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "target": {
+                "description": "The spot at which it points. Without it, it shines straight down.",
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "description": "How far it is to the right.",
+                    "type": "number"
+                  },
+                  "z": {
+                    "description": "How far it is to the front.",
+                    "type": "number"
+                  },
+                  "height": {
+                    "description": "How high above the floor it is. Without it, it is on the floor.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "x",
+                  "z"
+                ],
+                "additionalProperties": false
+              },
+              "color": {
+                "description": "Its color.",
+                "type": "string",
+                "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+                "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+                "format": "color-hex"
+              },
+              "strength": {
+                "description": "How strong it is.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "reach": {
+                "description": "How far it reaches.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000
+              },
+              "coneDegrees": {
+                "description": "How wide its cone is, in degrees.",
+                "type": "number",
+                "minimum": 1,
+                "maximum": 180
+              },
+              "coneSoftness": {
+                "description": "Which part of the cone gets softly darker toward its edge.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "place",
+              "color",
+              "strength",
+              "reach",
+              "coneDegrees",
+              "coneSoftness"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lampsMakeRoom": {
+          "description": "Whether its lamps are off while an effect brings cones of light of its own.",
+          "type": "boolean"
+        },
+        "figure": {
+          "description": "Where the figure stands. Without it, there is none.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right.",
+              "type": "number"
+            },
+            "z": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the floor it is. Without it, it is on the floor.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "x",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "road": {
+          "description": "A wet road along the middle, in which the street is mirrored. Without it, there is only the floor.",
+          "type": "object",
+          "properties": {
+            "width": {
+              "description": "How wide it is.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 100
+            },
+            "color": {
+              "description": "The color of its stones when they are dry.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "gapColor": {
+              "description": "The color of the gaps between them.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "stoneSize": {
+              "description": "How long a stone is along the road, in units.",
+              "type": "number",
+              "minimum": 0.01,
+              "maximum": 10
+            },
+            "wetness": {
+              "description": "How wet it is. 0 is a dry road, and 1 has puddles in the low places.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "streetWidth": {
+              "description": "How far it is from the houses on one side to those on the other. What the road mirrors is put together again in there.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            },
+            "streetHeight": {
+              "description": "How high the houses are.",
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1000
+            }
+          },
+          "required": [
+            "width",
+            "color",
+            "gapColor",
+            "stoneSize",
+            "wetness",
+            "streetWidth",
+            "streetHeight"
+          ],
+          "additionalProperties": false
+        },
+        "water": {
+          "description": "Its water, which also brings the ground around and below it instead of the floor. Without it, there is no water.",
+          "type": "object",
+          "properties": {
+            "shape": {
+              "description": "Which ground it is in.",
+              "enum": [
+                "lake",
+                "pool",
+                "puddles",
+                "sea",
+                "river"
+              ]
+            },
+            "height": {
+              "description": "How high its surface is. The water of a lake, a sea and a river is always at 0, and that of the others below it. A river comes from higher places.",
+              "type": "number",
+              "minimum": -10,
+              "maximum": 0
+            },
+            "ringCellSize": {
+              "description": "How large the cells are in which rings run.",
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 10
+            },
+            "touchRadius": {
+              "description": "How wide something is that a click throws into the water, from its middle to its edge.",
+              "type": "number",
+              "minimum": 0.001,
+              "maximum": 10
+            },
+            "touchDepth": {
+              "description": "How far it pushes the water down.",
+              "type": "number",
+              "minimum": 0.0001,
+              "maximum": 10
+            },
+            "usualWater": {
+              "description": "The water of the library that is there while somebody looks at an effect that is no water, such as a splash.",
+              "type": "string"
+            },
+            "splash": {
+              "description": "The effect of the library where a ball falls into the water. Without it, there is only a ring.",
+              "type": "string"
+            },
+            "waterfall": {
+              "description": "The effect of the library where the river falls. Without it, nothing is seen there.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "shape",
+            "height",
+            "ringCellSize",
+            "touchRadius",
+            "touchDepth",
+            "usualWater"
+          ],
+          "additionalProperties": false
+        },
+        "material": {
+          "description": "What wears the material of the effect. Without it, nothing does.",
+          "type": "object",
+          "properties": {
+            "isOnFloor": {
+              "description": "Whether the whole floor wears it. Without it, the floor has its tiles.",
+              "type": "boolean"
+            },
+            "floorSize": {
+              "description": "How long each side of a floor is that wears it.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4000
+            },
+            "things": {
+              "description": "The things that wear it.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "isBall": {
+                    "description": "Whether it is a ball. Without it, it is a block with round edges.",
+                    "type": "boolean"
+                  },
+                  "x": {
+                    "description": "How far it is to the right.",
+                    "type": "number"
+                  },
+                  "z": {
+                    "description": "How far it is to the front.",
+                    "type": "number"
+                  },
+                  "bottom": {
+                    "description": "How far above the floor it begins.",
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "width": {
+                    "description": "How wide it is.",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "height": {
+                    "description": "How high it is.",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "depth": {
+                    "description": "How deep it is. Without it, it is as deep as wide.",
+                    "type": "number",
+                    "minimum": 0.01,
+                    "maximum": 100
+                  },
+                  "turnDegrees": {
+                    "description": "How far it is turned at first, in degrees. Without it, it stands straight.",
+                    "type": "number",
+                    "minimum": -360,
+                    "maximum": 360
+                  }
+                },
+                "required": [
+                  "x",
+                  "z",
+                  "bottom",
+                  "width",
+                  "height"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "turnSeconds": {
+              "description": "How long the things take to turn around once, in seconds.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 600
+            },
+            "mirrorPlace": {
+              "description": "Where the picture is taken that the things mirror.",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far it is to the right.",
+                  "type": "number"
+                },
+                "z": {
+                  "description": "How far it is to the front.",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "How high above the floor it is. Without it, it is on the floor.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "x",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "roomSize": {
+              "description": "How wide and deep the room around the middle is, in which that picture is put together again.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4000
+            },
+            "roomHeight": {
+              "description": "How high that room is.",
+              "type": "number",
+              "minimum": 1,
+              "maximum": 4000
+            }
+          },
+          "required": [
+            "floorSize",
+            "things",
+            "turnSeconds",
+            "mirrorPlace",
+            "roomSize",
+            "roomHeight"
+          ],
+          "additionalProperties": false
+        },
+        "meadow": {
+          "description": "Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.",
+          "type": "object",
+          "properties": {
+            "usualWind": {
+              "description": "The wind of the library that blows while somebody looks at an effect that brings none, such as grass.",
+              "type": "string"
+            },
+            "usualGrass": {
+              "description": "The grass of the library that grows while somebody looks at an effect that brings none, such as a wind.",
+              "type": "string"
+            },
+            "bladesPerUnit": {
+              "description": "How many blades of grass there are on each square unit in the middle. 0 is no grass.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "landColor": {
+              "description": "The color of the ground. Without it, it has the average color of the grass.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "hillHeight": {
+              "description": "How high the hills around the middle are.",
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "trees": {
+              "description": "How many trees there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "treeColor": {
+              "description": "The color of their leaves.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "bushes": {
+              "description": "How many bushes there are.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bushColor": {
+              "description": "The color of the bushes.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "flagX": {
+              "description": "How far the pole of the flag is to the right.",
+              "type": "number"
+            },
+            "flagZ": {
+              "description": "How far it is to the front.",
+              "type": "number"
+            },
+            "poleHeight": {
+              "description": "How high the pole is.",
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 50
+            },
+            "flagColor": {
+              "description": "The color of the flag beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            },
+            "ballX": {
+              "description": "How far the ball is to the right at first.",
+              "type": "number"
+            },
+            "ballZ": {
+              "description": "How far it is to the front at first.",
+              "type": "number"
+            },
+            "ballWidth": {
+              "description": "How wide the ball is.",
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 5
+            },
+            "ballColor": {
+              "description": "The color of the ball beside white.",
+              "type": "string",
+              "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+              "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+              "format": "color-hex"
+            }
+          },
+          "required": [
+            "usualWind",
+            "usualGrass",
+            "bladesPerUnit",
+            "hillHeight",
+            "trees",
+            "treeColor",
+            "bushes",
+            "bushColor",
+            "flagX",
+            "flagZ",
+            "poleHeight",
+            "flagColor",
+            "ballX",
+            "ballZ",
+            "ballWidth",
+            "ballColor"
           ],
           "additionalProperties": false
         }
@@ -19533,6 +24071,8 @@
     "ground",
     "clearing",
     "dustyRoom",
+    "meadow",
+    "dryPlain",
     "shop",
     "props",
     "training",

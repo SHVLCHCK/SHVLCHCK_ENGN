@@ -319,6 +319,8 @@ To add a pattern, write its formula in `MaterialPatterns.hlsli` with the average
 
 A sky with only colors has the shader `Sky`. With a sun, clouds or anything else it has `PaintedSky` or `BrightPaintedSky`. `SkyLights.hlsli` has the sun, the moon, the stars, the northern lights and the rainbow, and `SkyClouds.hlsli` the clouds, which the sea reads from a small picture that `SkyMap` draws. `TimeOfDay` works out the numbers of a moment, and `DayColors` has the colors for each height of the sun: change a color there. `AirRenderer` draws fog and beams after the world: `AirSamples` walks along each way of sight at half size and reads the picture of the shadows, `AirBlur` takes the grain away, and `AirResult` makes it large again without edges. `PaintedSkyUniforms` and `AirUniforms` have tests for their sizes.
 
+The wind is in `Rendering/WindState.cs` for C# and in `Wind.hlsli` for shaders. Change both together: `FoliageTests` compares them. `FoliageRenderer` draws copies of a mesh, grass and flags. Each has a vertex shader for its color and one that ends in `Place` for shadows and distances, because Direct3D 12 joins two shaders only when what the second one leaves out comes last. `CopySorter` puts copies into groups of neighbors, and `ViewLimits` leaves out the groups that nobody sees. `GrassScatterer` puts blades on a ground, and `Grass.vert.hlsl` bends them.
+
 `src/Shvlchck.Floating` lets bodies of the physics float. It is a library of its own, because it needs the physics and the water, and neither needs the other:
 
 ```sh

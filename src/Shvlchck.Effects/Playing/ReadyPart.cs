@@ -209,6 +209,9 @@ internal sealed class ReadyFlying(FlyingPart part, IReadOnlyList<EffectPart> par
 
     public ReadyAmount CircleDegrees { get; } = ReadyPart.Prepare(part.CircleDegrees, 0f, file);
 
+    /// <summary>How fast the circle gets wider, or null for always the same.</summary>
+    public ReadyAmount? CircleWidening { get; } = part.CircleWidening is null ? null : ReadyPart.Prepare(part.CircleWidening, 0f, file);
+
     public ReadyAmount Pull { get; } = ReadyPart.Prepare(part.Pull, 0f, file);
 
     public ReadyAmount TurnDegrees { get; } = ReadyPart.Prepare(part.TurnDegrees, 0f, file);

@@ -20,6 +20,13 @@ public readonly record struct Sea(SeaWaves Waves, WaterLook Look)
     /// <summary>Gets the rings on the water, or null for none.</summary>
     public WaterRings? Rings { get; init; }
 
+    /// <summary>
+    /// Gets the wind, or null when the <see cref="Look"/> alone decides. The ripples run with it, and its gusts take the place of the
+    /// <see cref="WaterLook.Gusts"/>. They are as strong as the look says in a wind of 8 units each second, and the water is flat without wind.
+    /// </summary>
+    /// <remarks>Turn the wind slowly, because ripples that are far from the middle of the world move sideways then. The large waves stay as they are.</remarks>
+    public Wind? Wind { get; init; }
+
     /// <summary>Gets the draw layer. The water shows what is on its layer and on those below.</summary>
     public int Layer { get; init; }
 }

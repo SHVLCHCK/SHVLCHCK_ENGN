@@ -1,6 +1,7 @@
 // 261229_code
 // 261229_documentation
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -36,6 +37,7 @@ internal sealed unsafe class LightRenderer : IDisposable
     private bool hasGuises;
     private bool hasWater;
     private bool hasMaterials;
+    private bool hasFoliage;
     private float aspectRatio = 1f;
 
     /// <param name="device">The device to draw with.</param>
@@ -95,14 +97,15 @@ internal sealed unsafe class LightRenderer : IDisposable
 
     /// <summary>Draws the shadow map and chooses the lamps. Do this before drawing the picture starts.</summary>
     public void Prepare(
-        SdlGpuCommandBuffer* commandBuffer, in LightPose light, in CameraPose camera, float newAspectRatio, in Scene scene)
+        SdlGpuCommandBuffer* commandBuffer, in LightPose light, in CameraPose camera, ScreenSize size, in Scene scene)
     {
         PrepareLitSprites(commandBuffer, scene);
         hasLitPaintings = scene.List.HasLitPaintings;
         hasGuises = !scene.List.Guises.IsEmpty;
         hasWater = !scene.List.Waters.IsEmpty;
         hasMaterials = !scene.List.Materials.IsEmpty;
-        aspectRatio = newAspectRatio;
+        hasFoliage = scene.List.HasFoliage;
+        aspectRatio = size.AspectRatio;
         ShadowPose shadow = new(light, camera, ShadowMap.Size);
         DrawCommands.PushScene(commandBuffer, SceneUniforms.ForShadows(shadow));
         SdlGpuRenderPass* renderPass = shadowMap.BeginPass(commandBuffer);
@@ -112,6 +115,7 @@ internal sealed unsafe class LightRenderer : IDisposable
             DrawMeshShadows(commandBuffer, renderPass, scene);
             DrawSpriteShadows(renderPass, scene);
             scene.Guises?.DrawShadows(commandBuffer, renderPass, scene.List.Guises);
+            scene.Foliage?.DrawShadows(commandBuffer, renderPass, scene.List.Foliage!, shadow.WorldToShadow, camera, size);
         }
 
         SdlGpu.EndRenderPass(renderPass);
@@ -136,9 +140,10 @@ internal sealed unsafe class LightRenderer : IDisposable
     {
         LampLightUniforms pushed = uniforms;
 
-        // The shaders for meshes without lamps read only the start. Lit sprites, paintings, guises, water and materials have only one shader,
-        // which always reads all of it.
-        int length = HasLamps || hasLitSprites || hasLitPaintings || hasGuises || hasWater || hasMaterials ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
+        // The shaders for meshes without lamps read only the start. Lit sprites, paintings, guises, water, materials and foliage have only
+        // one shader, which always reads all of it.
+        bool readsLamps = HasLamps || hasLitSprites || hasLitPaintings || hasGuises || hasWater || hasMaterials || hasFoliage;
+        int length = readsLamps ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
         SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &pushed, (uint)length);
 
         if (hasLitPaintings)

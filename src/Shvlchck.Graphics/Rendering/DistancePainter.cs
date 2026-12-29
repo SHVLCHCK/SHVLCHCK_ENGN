@@ -27,6 +27,7 @@ internal readonly unsafe struct DistancePainter(SdlGpuPipeline* sprites, SdlGpuP
         {
             DrawKind.Sprite => sprites,
             DrawKind.SolidMesh => solidMeshes,
+            DrawKind.Foliage => scene.Foliage!.GetPipeline(scene.List.Foliage!.Items[batch.First].Kind, FoliagePass.Distances),
             _ => null,
         };
     }

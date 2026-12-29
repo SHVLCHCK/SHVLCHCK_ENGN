@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Graphics.Sdl3;
 
@@ -11,6 +11,9 @@ internal static unsafe class PipelineFactory
     /// <summary>Where a pipeline for glowing sprites expects how each one shines.</summary>
     public const uint GlowBufferSlot = 1;
 
+    /// <summary>Where a pipeline for copied meshes expects the places of the copies.</summary>
+    public const uint CopyBufferSlot = 1;
+
     private static readonly SdlGpuVertexAttribute[] SpriteAttributes =
     [
         Attribute<SpriteInstance>(0, nameof(SpriteInstance.Center), SdlGpuVertexElementFormat.Float3),
@@ -19,6 +22,14 @@ internal static unsafe class PipelineFactory
         Attribute<SpriteInstance>(3, nameof(SpriteInstance.TextureArea), SdlGpuVertexElementFormat.Float4),
         Attribute<SpriteInstance>(4, nameof(SpriteInstance.Tint), SdlGpuVertexElementFormat.NormalizedByte4),
         Attribute<SpriteInstance>(5, nameof(SpriteInstance.Facing), SdlGpuVertexElementFormat.UnsignedInteger1),
+    ];
+
+    private static readonly SdlGpuVertexAttribute[] MeshAttributes =
+    [
+        Attribute<GpuMeshVertex>(0, nameof(GpuMeshVertex.Position), SdlGpuVertexElementFormat.Float3),
+        Attribute<GpuMeshVertex>(1, nameof(GpuMeshVertex.TextureCoordinates), SdlGpuVertexElementFormat.Float2),
+        Attribute<GpuMeshVertex>(2, nameof(GpuMeshVertex.Color), SdlGpuVertexElementFormat.NormalizedByte4),
+        Attribute<GpuMeshVertex>(3, nameof(GpuMeshVertex.Normal), SdlGpuVertexElementFormat.Float3),
     ];
 
     /// <summary>Makes a pipeline for a buffer of <see cref="SpriteInstance"/>.</summary>
@@ -35,22 +46,47 @@ internal static unsafe class PipelineFactory
     /// <summary>Makes a pipeline for a buffer of <see cref="GpuMeshVertex"/>.</summary>
     public static SdlGpuPipeline* CreateForMeshes(GraphicsDevice device, in PipelineSettings settings)
     {
-        SdlGpuVertexBufferDescription buffer = new()
-        {
-            Pitch = (uint)sizeof(GpuMeshVertex),
-            InputRate = SdlGpuVertexInputRate.Vertex,
-        };
+        // A shader does not have to read all of the attributes.
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleList, [DescribeMeshVertices()], MeshAttributes);
+    }
 
-        // A shader does not have to read all of them.
+    /// <summary>Makes a pipeline for a buffer of <see cref="GpuMeshVertex"/> and one of <see cref="GpuMeshCopy"/>.</summary>
+    public static SdlGpuPipeline* CreateForCopiedMeshes(GraphicsDevice device, in PipelineSettings settings)
+    {
         ReadOnlySpan<SdlGpuVertexAttribute> attributes =
         [
-            Attribute<GpuMeshVertex>(0, nameof(GpuMeshVertex.Position), SdlGpuVertexElementFormat.Float3),
-            Attribute<GpuMeshVertex>(1, nameof(GpuMeshVertex.TextureCoordinates), SdlGpuVertexElementFormat.Float2),
-            Attribute<GpuMeshVertex>(2, nameof(GpuMeshVertex.Color), SdlGpuVertexElementFormat.NormalizedByte4),
-            Attribute<GpuMeshVertex>(3, nameof(GpuMeshVertex.Normal), SdlGpuVertexElementFormat.Float3),
+            .. MeshAttributes,
+            Attribute<GpuMeshCopy>(4, nameof(GpuMeshCopy.Position), SdlGpuVertexElementFormat.Float3, CopyBufferSlot),
+            Attribute<GpuMeshCopy>(5, nameof(GpuMeshCopy.Rotation), SdlGpuVertexElementFormat.Float4, CopyBufferSlot),
+            Attribute<GpuMeshCopy>(6, nameof(GpuMeshCopy.Scale), SdlGpuVertexElementFormat.Float3, CopyBufferSlot),
+            Attribute<GpuMeshCopy>(7, nameof(GpuMeshCopy.Tint), SdlGpuVertexElementFormat.NormalizedByte4, CopyBufferSlot),
         ];
 
-        return Create(device, settings, SdlGpuPrimitiveType.TriangleList, [buffer], attributes);
+        return Create(
+            device,
+            settings,
+            SdlGpuPrimitiveType.TriangleList,
+            [DescribeMeshVertices(), DescribeInstances<GpuMeshCopy>(slot: CopyBufferSlot)],
+            attributes);
+    }
+
+    /// <summary>Makes a pipeline for a buffer of <see cref="GrassBlade"/>. The shader makes the corners of each blade.</summary>
+    public static SdlGpuPipeline* CreateForGrass(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<GrassBlade>(0, nameof(GrassBlade.Position), SdlGpuVertexElementFormat.Float3),
+            Attribute<GrassBlade>(1, nameof(GrassBlade.Chances), SdlGpuVertexElementFormat.NormalizedByte4),
+            Attribute<GrassBlade>(2, nameof(GrassBlade.GroundAndOrder), SdlGpuVertexElementFormat.NormalizedByte4),
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<GrassBlade>(slot: 0)], attributes);
+    }
+
+    /// <summary>Makes a pipeline for the cloth of a flag. The shader makes its triangles.</summary>
+    public static SdlGpuPipeline* CreateForFlags(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleList, [], []);
     }
 
     /// <summary>Makes a pipeline for a buffer of <see cref="SpriteInstance"/> and one of <see cref="Glow"/>.</summary>
@@ -236,6 +272,15 @@ internal static unsafe class PipelineFactory
         }
     }
 
+    private static SdlGpuVertexBufferDescription DescribeMeshVertices()
+    {
+        return new SdlGpuVertexBufferDescription
+        {
+            Pitch = (uint)sizeof(GpuMeshVertex),
+            InputRate = SdlGpuVertexInputRate.Vertex,
+        };
+    }
+
     /// <summary>One entry of such a buffer is a whole sprite or lamp, and the shader makes its four corners.</summary>
     private static SdlGpuVertexBufferDescription DescribeInstances<TInstance>(uint slot)
         where TInstance : unmanaged
@@ -254,12 +299,13 @@ internal static unsafe class PipelineFactory
     }
 
     private static SdlGpuVertexAttribute Attribute<TBuffer>(
-        uint location, string fieldName, SdlGpuVertexElementFormat format)
+        uint location, string fieldName, SdlGpuVertexElementFormat format, uint bufferSlot = 0)
         where TBuffer : unmanaged
     {
         return new SdlGpuVertexAttribute
         {
             Location = location,
+            BufferSlot = bufferSlot,
             Format = format,
             Offset = (uint)Marshal.OffsetOf<TBuffer>(fieldName),
         };

@@ -181,6 +181,10 @@ public abstract record FlyingPart : EffectPart
     [DataValue("How far they circle around the place each second, in degrees. In 3D and seen from above, they circle along the ground.", Minimum = -3600, Maximum = 3600)]
     public Amount? CircleDegrees { get; init; }
 
+    /// <summary>Gets how fast their circle gets wider, or null for not at all.</summary>
+    [DataValue("How fast the circle gets wider in which they fly around the place, in units each second, such as for a whirlwind that opens toward the top. Below 0 it gets narrower. It needs 'circleDegrees'.", Minimum = -1000, Maximum = 1000)]
+    public Amount? CircleWidening { get; init; }
+
     /// <summary>Gets how strongly they are pulled to the effect's place, or null for not at all.</summary>
     [DataValue("How strongly they are pulled to the place: how much faster they fly there each second. Below 0 they are pushed away.", Minimum = -1000, Maximum = 1000)]
     public Amount? Pull { get; init; }

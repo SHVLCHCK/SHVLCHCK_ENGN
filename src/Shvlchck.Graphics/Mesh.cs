@@ -35,6 +35,9 @@ public sealed unsafe class Mesh : IDisposable
     /// <summary>True when at least one vertex has a color that is not solid.</summary>
     internal bool IsSeeThrough { get; }
 
+    /// <summary>How far the farthest corner is from the center.</summary>
+    internal float Reach { get; init; }
+
     /// <summary>Where a flat and level mesh is, or null for any other shape. Only such a mesh can be water.</summary>
     internal LevelArea? LevelArea { get; }
 

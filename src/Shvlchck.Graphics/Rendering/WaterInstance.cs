@@ -22,6 +22,9 @@ internal readonly record struct WaterInstance(
     /// <summary>Gets how fast a river is, or null for other water. It was that fast when the game drew it.</summary>
     public float? RiverSpeed { get; init; }
 
+    /// <summary>Gets the wind, which is not there when the game gave none.</summary>
+    public WindUniforms Wind { get; init; }
+
     public float FlowSpeed => RiverSpeed ?? 0f;
 
     /// <summary>What decides about the shader.</summary>
@@ -58,6 +61,7 @@ internal readonly record struct WaterInstance(
             water.Layer)
         {
             RiverSpeed = water.River?.Speed,
+            Wind = water.Wind?.GetPose(blend).Uniforms ?? default,
         };
     }
 
@@ -88,6 +92,7 @@ internal readonly record struct WaterInstance(
             sea.Layer)
         {
             Waves = sea.Waves,
+            Wind = sea.Wind?.GetPose(blend).Uniforms ?? default,
         };
     }
 

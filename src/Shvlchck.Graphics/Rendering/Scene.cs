@@ -12,6 +12,7 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Guises">What draws things in a guise, or null when there are none.</param>
 /// <param name="Water">What draws water, or null when there is none.</param>
 /// <param name="Materials">What draws meshes with a material, or null when there are none.</param>
+/// <param name="Foliage">What draws copied meshes, grass and flags, or null when there are none.</param>
 internal readonly record struct Scene(
     DrawList List,
     DrawPlan Plan,
@@ -21,4 +22,5 @@ internal readonly record struct Scene(
     PatternRenderer? Patterns,
     GuiseRenderer? Guises,
     WaterRenderer? Water,
-    MaterialRenderer? Materials);
+    MaterialRenderer? Materials,
+    FoliageRenderer? Foliage);
