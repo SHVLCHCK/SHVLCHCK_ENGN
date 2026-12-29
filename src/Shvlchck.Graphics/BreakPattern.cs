@@ -69,8 +69,8 @@ public sealed class BreakPattern
         Hit = Vector2.Clamp(hit, -size / 2f, size / 2f);
         Chance = chance;
         Raggedness = BreakSeeds.FindRaggedness(material) * MathF.Min(size.X, size.Y);
-        HeightWeight = BreakSeeds.FindHeightWeight(material);
-        Count = BreakSeeds.Place(seeds, material, size, Hit, chance, mostPieces);
+        HeightWeight = BreakSeeds.FindHeightWeight(material, isSolid: false);
+        Count = BreakSeeds.Place(seeds, material, size, Hit, chance, mostPieces, isSolid: false);
 
         for (int index = 0; index < Count; index++)
         {

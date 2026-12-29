@@ -29,6 +29,8 @@ cbuffer Looks : register(b0, space3)
 
 static const int TapCount = 8;
 static const float ChangesInOneSecond = 6.0; // Two changes make a flash, and more than three of those in one second are bad for some people.
+// A broken signal over many small lights is restless enough with fewer.
+static const float SignalChangesInOneSecond = 4.0;
 static const float FilmPicturesInOneSecond = 12.0;
 
 // What the way back from the screen to the lens has found out so far.
@@ -89,17 +91,17 @@ Break FindBreak(float2 at)
     }
 
     int chance = FindChanceNumber();
-    int moment = int(floor(Moment.y * ChangesInOneSecond));
+    int moment = int(floor(Moment.y * SignalChangesInOneSecond));
 
-    // The signal is bad for a moment and then better again.
-    float bad = Signal.x * lerp(0.35, 1.0, smoothstep(0.35, 0.8, FindChanceAt(int3(moment / 2, chance, 3))));
+    // The signal is bad for a moment and then better again, so that the eyes can rest.
+    float bad = Signal.x * lerp(0.3, 1.0, smoothstep(0.45, 0.8, FindChanceAt(int3(moment / 3, chance, 3))));
     float wave = FindSoftLumps(float2(Moment.y * 0.8, 0.5), chance);
     int row = int(floor((at.y + (wave * 0.4)) * 13.0));
     int thinRow = int(floor(at.y * 74.0));
     float3 dice = FindThreeChancesAt(int3(row, moment, chance));
     float3 thinDice = FindThreeChancesAt(int3(thinRow, moment, chance + 7));
-    found.Slip = (dice.x > 1.0 - (0.4 * bad) ? dice.y - 0.5 : 0.0) * 0.22;
-    found.Slip += (thinDice.x > 1.0 - (0.22 * bad) ? thinDice.y - 0.5 : 0.0) * 0.09;
+    found.Slip = (dice.x > 1.0 - (0.34 * bad) ? dice.y - 0.5 : 0.0) * 0.22;
+    found.Slip += (thinDice.x > 1.0 - (0.09 * bad) ? thinDice.y - 0.5 : 0.0) * 0.09;
     found.Slip *= bad * Signal.y;
 
     int2 block = int2(floor(float2(at.x * Moment.x * 6.0, at.y * 15.0)));
@@ -215,18 +217,18 @@ float FindNeedles(float2 place, int chance)
     for (int number = 0; number < 6; number++)
     {
         int way = number % 3;
-        float fine = number < 3 ? 1.0 : 2.7;
+        float fine = number < 3 ? 1.0 : 2.4;
         float angle = (way * 1.0472) + 0.35;
         float2 along = float2(cos(angle), sin(angle));
         float2 turned = float2(dot(bent, along), dot(bent, float2(-along.y, along.x)));
-        float rows = turned.y * 6.5 * fine;
+        float rows = turned.y * 4.6 * fine;
         int row = int(floor(rows));
         float3 dice = FindThreeChancesAt(int3(row, number, chance));
         float away = abs(frac(rows) - 0.2 - (0.6 * dice.x));
 
         // Along its row, a needle comes and goes, and it gets thin to its ends.
         float length_ = FindSoftLumps(float2((turned.x * 2.4 * fine) + (dice.y * 40.0), row * 3.7), chance + 20 + number);
-        float thick = 0.02 + (0.2 * saturate((length_ - 0.35) * 1.8));
+        float thick = 0.04 + (0.36 * saturate((length_ - 0.35) * 1.8));
         float needle = saturate(1.0 - (away / thick)) * smoothstep(0.35, 0.5, length_);
         needles = max(needles, needle * (number < 3 ? 1.0 : 0.6));
     }

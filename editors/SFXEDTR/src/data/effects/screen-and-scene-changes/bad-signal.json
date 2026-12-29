@@ -15,5 +15,5 @@
     { "name": "Colors", "about": "How far the colors come apart.", "most": 2, "changes": ["screen.fringes"] },
     { "name": "Blocks", "about": "How many blocks are wrong.", "most": 2, "changes": ["screen.blocks"] }
   ],
-  "screen": { "form": "signal", "strength": 1, "growSeconds": 0.15, "slip": 0.45, "fringes": 0.5, "blocks": 0.5 }
+  "screen": { "form": "signal", "strength": 1, "growSeconds": 0.15, "slip": 0.4, "fringes": 0.4, "blocks": 0.4 }
 }

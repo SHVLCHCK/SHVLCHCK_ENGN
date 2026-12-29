@@ -5551,12 +5551,17 @@ The most expensive ones alone are the frost and the old film, with up to 0.7 ms 
 
 - A mesh with holes or dents cannot be cut into pieces.
 - Every exported game grows by about 8 MB, also one that uses none of this. The new shaders are in each program, and most of it are those for a Mac, which a Windows program does not need.
-- A hologram and a scanner are pale in front of something bright.
-- In 2D, metal breaks into only a few plates.
-- A broken signal over a dark street with many lit windows is so restless that little can be recognized.
 - A change shows only the moment at which it started of the old picture. That picture does not go on moving.
 - Nobody has heard the sounds. They are made by an AI model that cannot hear.
 - Nothing was tried on a Mac or on a weak graphics card. The download is still version 26.12.8.4.
+
+**Improved on 2026-12-29,** in version 26.12.8.18, after csb had seen the list of what looked weak:
+
+- Less of the backdrop is seen through a hologram and a scanned figure, and their lamps are smaller.
+- Metal breaks into eight plates in 2D. Solid ones stay as they were.
+- A broken signal changes at most four times in one second, and has calm moments. Fewer thin rows slip.
+- The needles of the frost are fewer and about twice as thick.
+- The glowing ball lights about half as far on a flat backdrop.
 
 **For the later steps**
 
@@ -5584,7 +5589,7 @@ Step 87 brought rewards and signs, and the first full version of SFXEDTR, on 202
 - **The game counts at once, and the coin only flies.** An effect never changes the game.
 - **A bar that follows late is no effect.** It is a line of `BlendedValue`, and the guide shows it.
 - **Every effect was looked at in all three styles.** The words, the rings and the confetti read well in all. These read less well, and are kept: the candle and the gem are only a small shape in pixel art, and the light of soft pulsing is a flat circle in cartoon and pixel art, weaker there than in the realistic style.
-- **No effect was merged or removed,** because csb has not tried the effects of steps 84 to 86 yet. These are near copies, for csb to decide: `burning-torch`, `torch` and `flickering-torch`, `warning-circle` and `warning-runes`, `blue-night` and `mill-battle`, and `heavy-hit` and `ground-slam`.
+- **No effect was merged or removed,** because csb has not tried the effects of steps 84 to 86 yet. These are near copies, for csb to decide: `warning-circle` and `warning-runes`, `blue-night` and `mill-battle`, and `heavy-hit` and `ground-slam`. The three torches (`burning-torch`, `torch` and `flickering-torch`) stay, as csb decided on 2026-12-29, and are now called Torch fire, Torch light (2D) and Torch light (3D).
 - **The four rules for effects still match.** Adding effects later was walked through with an EMP blast, and its prompt now says that a look of the whole picture is a file of its own.
 
 **Measured** in the editor at 1600 by 900, on csb's computer. The cost is what the editor shows under the view: the most particles in the air at once, and how much of the view they painted.

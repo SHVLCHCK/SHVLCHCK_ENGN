@@ -314,9 +314,9 @@ public sealed class EffectPageTests : IDisposable
         Open(TorchName);
         CopyToFirstGame();
         string copy = Path.Combine(games.Folder, "games/First/src/data/effects/torch.json");
-        Assert.Equal("Torch", Effect.Read(GameData.OpenFolder(Path.Combine(games.Folder, "games/First/src/data")), "effects/torch.json").Name);
+        Assert.Equal("Torch light (2D)", Effect.Read(GameData.OpenFolder(Path.Combine(games.Folder, "games/First/src/data")), "effects/torch.json").Name);
 
-        File.WriteAllText(copy, File.ReadAllText(copy).Replace("\"Torch\"", "\"Other torch\""));
+        File.WriteAllText(copy, File.ReadAllText(copy).Replace("\"Torch light (2D)\"", "\"Other torch\""));
         editor.Play("press reload\nwait 1 step");
         CopyToFirstGame();
         Assert.True(Page.Copies.IsAsking);
@@ -357,7 +357,7 @@ public sealed class EffectPageTests : IDisposable
         Open(TorchName);
         ChangeSize();
         string mine = Document.History.Current;
-        string theirs = File.ReadAllText(PathTo(TorchName)).Replace("\"Torch\"", "\"Wild torch\"");
+        string theirs = File.ReadAllText(PathTo(TorchName)).Replace("\"Torch light (2D)\"", "\"Wild torch\"");
         File.WriteAllText(PathTo(TorchName), theirs);
 
         editor.Play("press reload\nwait 1 step");

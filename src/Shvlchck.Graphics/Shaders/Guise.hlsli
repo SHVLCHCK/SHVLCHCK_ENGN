@@ -235,9 +235,9 @@ void TurnIntoLight(SilhouetteCorner input, GuisePlace place, inout Guised guised
 #endif
     float unsteady = 0.92 + (0.08 * FindChanceOf(int3(floor(seconds * ChangesInOneSecond), Repeats.z * 311.0, 5)));
     float height = saturate((0.25 + (brightness * 0.95) + (rim * 0.6)) * (0.62 + (0.38 * line_)) * unsteady);
-    guised.Shine = lerp(EdgeColor.rgb * (0.35 + (0.65 * height)), HotColor.rgb, saturate((band * 0.7) + max((height - 0.72) * 1.8, 0.0)));
+    guised.Shine = lerp(EdgeColor.rgb * (0.4 + (0.65 * height)), HotColor.rgb, saturate((band * 0.7) + max((height - 0.72) * 1.8, 0.0)));
     guised.ShareOfShine = strength;
-    guised.Share = lerp(1.0, saturate(0.34 + (height * 0.5) + (band * 0.3) + (rim * 0.3)), strength);
+    guised.Share = lerp(1.0, saturate(0.6 + (height * 0.45) + (band * 0.3) + (rim * 0.3)), strength);
 }
 
 void ShowInLight(GuisePlace place, inout Guised guised)
@@ -265,14 +265,14 @@ void Scan(GuisePlace place, inout Guised guised)
     float age = (Look.w * (1.0 + Tail)) - FindWhenItGoes(place);
     float rest = age > 0.0 ? saturate(1.0 - (age / Tail)) : 0.0;
     bool hasHardEdges = place.Pattern.HasHardEdges;
-    float seen = hasHardEdges ? step(0.35, rest) : smoothstep(0.0, 0.75, rest);
+    float seen = hasHardEdges ? step(0.35, rest) : smoothstep(0.0, 0.5, rest);
     float front = age > 0.0 ? saturate(1.0 - (age / width)) : 0.0;
     front = hasHardEdges ? step(0.1, front) : front;
 
     // Behind the line, a net of light shows the shape for a moment.
     float net = Start.z > 0.0 ? step(0.7, frac(place.At.y / Start.z * 0.25)) : smoothstep(0.78, 0.95, frac(place.OnFigure.y * 9.0));
     guised.Shine = lerp(EdgeColor.rgb, HotColor.rgb, front);
-    guised.ShareOfShine = max(front, max(net * 0.55, 0.3) * step(0.0001, rest)) * Look.z;
+    guised.ShareOfShine = max(front, max(net * 0.85, 0.55) * step(0.0001, rest)) * Look.z;
     guised.Share = lerp(1.0, max(seen, front), Look.z);
 }
 

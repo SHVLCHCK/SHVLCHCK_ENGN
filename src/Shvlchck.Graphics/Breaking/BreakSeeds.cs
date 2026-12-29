@@ -30,22 +30,23 @@ internal static class BreakSeeds
         };
     }
 
-    /// <summary>Gives how much a way up counts. Plates of metal are long.</summary>
-    public static float FindHeightWeight(BreakMaterial material)
+    /// <summary>Gives how much a way up counts. Plates of metal are long, and most of all solid ones, which are fewer.</summary>
+    public static float FindHeightWeight(BreakMaterial material, bool isSolid)
     {
-        return material == BreakMaterial.Metal ? 0.4f : 1f;
+        return material != BreakMaterial.Metal ? 1f : isSolid ? 0.4f : 0.6f;
     }
 
-    /// <summary>Fills the list with the middles for something flat.</summary>
+    /// <summary>Fills the list with the middles for something flat, or for something solid that breaks all the way through.</summary>
     /// <returns>How many there are.</returns>
-    public static int Place(Span<Vector2> seeds, BreakMaterial material, Vector2 size, Vector2 hit, float chance, int mostPieces)
+    public static int Place(Span<Vector2> seeds, BreakMaterial material, Vector2 size, Vector2 hit, float chance, int mostPieces, bool isSolid)
     {
         BreakChance dice = new(chance);
 
         return material switch
         {
             BreakMaterial.Glass => PlaceAroundHit(seeds, size, hit, ref dice, mostPieces),
-            BreakMaterial.Metal => PlaceInRows(seeds, size, ref dice, Math.Clamp(mostPieces / 3, 2, 9), widthForHeight: 0.4f),
+            BreakMaterial.Metal when isSolid => PlaceInRows(seeds, size, ref dice, Math.Clamp(mostPieces / 3, 2, 9), widthForHeight: 0.4f),
+            BreakMaterial.Metal => PlaceInRows(seeds, size, ref dice, Math.Clamp(mostPieces * 2 / 3, 2, mostPieces), widthForHeight: 1.3f),
             BreakMaterial.Clay => PlaceInRows(seeds, size, ref dice, Math.Clamp(mostPieces * 2 / 3, 2, mostPieces), widthForHeight: 1f),
             _ => PlaceInRows(seeds, size, ref dice, mostPieces, widthForHeight: 1f),
         };

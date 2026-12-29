@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Torch",
+  "name": "Torch light (2D)",
   "about": "A small open flame with an uneasy light and rising sparks.",
   "theme": "lightAndMoods",
   "group": "Lamps and glow",

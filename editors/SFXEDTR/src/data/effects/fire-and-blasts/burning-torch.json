@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Burning torch",
+  "name": "Torch fire",
   "about": "A strong flame on a stick, with a tail of smoke and a few sparks.",
   "theme": "fireAndBlasts",
   "group": "Fire",

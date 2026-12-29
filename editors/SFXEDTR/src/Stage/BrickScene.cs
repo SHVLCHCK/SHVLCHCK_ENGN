@@ -222,7 +222,8 @@ internal sealed class BrickScene(BrickWall wall, TrainingGround ground) : IEffec
         const float CoreShare = 0.62f;
         const float Brightness = 1.8f;
         const float LampHeight = 0.35f;
-        const float FlatLampShare = 0.5f; // A flat backdrop is lit all over, where a wall in space is farther away.
+        const float FlatLampShare = 0.35f; // A flat backdrop is lit all over, where a wall in space is farther away.
+        const float FlatReachShare = 0.55f;
         BricksEntry entry = wall.Entry;
         Vector3 place = new(ball, 0f);
         Painting glow = new(PaintingPattern.Glow, new Vector2(entry.BallSize * HaloSize))
@@ -240,7 +241,7 @@ internal sealed class BrickScene(BrickWall wall, TrainingGround ground) : IEffec
 
         if (frame.CanShowLamps)
         {
-            frame.Draw(new Lamp(entry.BallLightReach)
+            frame.Draw(new Lamp(frame.IsInSpace ? entry.BallLightReach : entry.BallLightReach * FlatReachShare)
             {
                 Position = place + new Vector3(0f, 0f, frame.IsInSpace ? LampHeight : 0f),
                 Color = entry.BallColor,

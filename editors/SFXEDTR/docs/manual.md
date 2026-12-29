@@ -364,7 +364,7 @@ Without a mouse, go to the handles with the Tab key. The arrow keys move one, Pa
 | Effect | What to try |
 |---|---|
 | Street lamp | **Brightness** changes it the most. **Broken lamp** makes it flicker |
-| Flickering torch | **Reach** decides whether it lights one person or the whole street |
+| Torch light (3D) | **Reach** decides whether it lights one person or the whole street |
 | Stage lights | **Width** goes from three narrow spots to a stage that is lit everywhere. Where the three lights meet, their colors add up |
 
 A lamp throws no shadows, so its light goes through houses and people.

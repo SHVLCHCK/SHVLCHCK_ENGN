@@ -335,6 +335,29 @@ public sealed class GuiseDrawingTests(GraphicsCard graphicsCard) : DrawingTest(g
         return device.CreateTexture(image, filter);
     }
 
+    /// <summary>In a bright yard, a figure of light is lost when too much of the yard is seen through it.</summary>
+    [Theory]
+    [InlineData(GuiseForm.Hologram, 0.6f)]
+    [InlineData(GuiseForm.Scanned, 0.08f)] // Only a band of it is seen at a time.
+    public void AThingOfLightIsClearInFrontOfSomethingBright(GuiseForm form, float leastShare)
+    {
+        const float LeastDifference = 0.65f;
+        StartFrame();
+        Frame.Clear(Color.White);
+        DrawThing(
+            CreateGuise(form) with { Share = 0.7f, Way = GuiseWay.FromSide, Roughness = 0f, Color = new Color(0.12f, 0.6f, 0.9f), HotColor = new Color(0.12f, 0.6f, 0.9f) },
+            isMesh: false);
+        Image picture = Draw();
+        int clear = 0;
+
+        for (int index = 0; index < Size * Size; index++)
+        {
+            clear += picture.GetPixel(index % Size, index / Size).Red < 1f - LeastDifference ? 1 : 0;
+        }
+
+        Assert.True(clear > ThingSize * ThingSize * leastShare, $"Only {clear} pixels are clear.");
+    }
+
     private static Guise CreateGuise(GuiseForm form)
     {
         return new Guise(form)

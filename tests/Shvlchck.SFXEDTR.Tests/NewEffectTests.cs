@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
@@ -143,7 +143,7 @@ public sealed class NewEffectTests : IDisposable
 
         Assert.Equal(TorchName, hand.Document.Name);
         Assert.Equal(torch, hand.Document.History.Current);
-        Assert.Equal(["Tiny spark", "Torch"], Page.UnsavedNames.Order());
+        Assert.Equal(["Tiny spark", "Torch light (2D)"], Page.UnsavedNames.Order());
         hand.Click("Undo");
         Assert.Equal(hand.Document.SavedText, hand.Document.History.Current);
         editor.Game.Open(Page.Unsaved.First(effect => effect.File.Name == "Tiny spark"));
@@ -176,7 +176,7 @@ public sealed class NewEffectTests : IDisposable
         Restart();
         hand.Play("press key enter\nwait 3 steps");
 
-        Assert.Equal(["Tiny spark", "Torch"], Page.UnsavedNames.Order());
+        Assert.Equal(["Tiny spark", "Torch light (2D)"], Page.UnsavedNames.Order());
     }
 
     [Theory]

@@ -275,8 +275,6 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - An outline shows through walls only in a game with depth.
 - [A beam](man/AI-Guide.md#cast-a-spell) goes through everything, unless the game says that it ends sooner. A figure that burns and is of stone at the same time shows mostly the fire.
 - [A mesh that breaks](man/AI-Guide.md#break-dissolve-and-change-the-picture) must be closed and have no holes or dents. A game makes its pieces while it loads.
-- A hologram and a scanner are pale in front of something bright. In 2D, metal breaks into only a few plates.
-- A broken signal over a picture with many small lights is very restless. Lower its strength there.
 - During a change of scenes, the old picture stands still.
 - An exported game has the shaders of all looks and changes for Windows and Mac, about 8 MB, also when it uses none.
 - A key that is pressed for the first time while a hit freezes the game is lost, unless the game remembers it.

@@ -229,6 +229,15 @@ public sealed class BreakingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
         Assert.Contains("closed mesh", exception.Message);
     }
 
+    /// <summary>A long brick in 2D once had only four of them, which looked like nothing much.</summary>
+    [Fact]
+    public void MetalBreaksIntoManyPlates()
+    {
+        BreakPattern pattern = new();
+        pattern.Break(BreakMaterial.Metal, new Vector2(1.1f, 0.5f), Vector2.Zero, chance: 0.35f, mostPieces: 14);
+        Assert.InRange(pattern.Count, 8, 14);
+    }
+
     private static BreakPattern CreatePattern(BreakMaterial material)
     {
         BreakPattern pattern = new();

@@ -39,7 +39,7 @@ internal sealed record SolidSeeds(Vector3[] Places, Vector3 Weights)
         Span<Vector2> flat = stackalloc Vector2[BreakPattern.MostPieces];
         Vector2 flatSize = new(size[right], size[up]);
         Vector2 flatHit = Vector2.Clamp(new Vector2(hit[right] - middle[right], hit[up] - middle[up]), -flatSize / 2f, flatSize / 2f);
-        int count = BreakSeeds.Place(flat, material, flatSize, flatHit, chance, mostPieces);
+        int count = BreakSeeds.Place(flat, material, flatSize, flatHit, chance, mostPieces, isSolid: true);
         BreakChance dice = new(chance + 1f);
         Vector3[] places = new Vector3[count];
 
@@ -55,7 +55,7 @@ internal sealed record SolidSeeds(Vector3[] Places, Vector3 Weights)
         }
 
         Vector3 weights = Vector3.One;
-        float heightWeight = BreakSeeds.FindHeightWeight(material);
+        float heightWeight = BreakSeeds.FindHeightWeight(material, isSolid: true);
         weights[up] = heightWeight * heightWeight;
         return new SolidSeeds(places, weights);
     }

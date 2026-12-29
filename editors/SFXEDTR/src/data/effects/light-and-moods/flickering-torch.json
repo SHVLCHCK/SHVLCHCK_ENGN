@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../../schemas/effect.schema.json",
   "formatVersion": 1,
-  "name": "Flickering torch",
+  "name": "Torch light (3D)",
   "about": "An open flame that throws an uneasy light on everything around it.",
   "theme": "lightAndMoods",
   "group": "Lamps in 3D",
