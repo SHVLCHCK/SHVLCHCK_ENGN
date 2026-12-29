@@ -11,6 +11,7 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Patterns">What draws mixed patterns, or null when there are none.</param>
 /// <param name="Guises">What draws things in a guise, or null when there are none.</param>
 /// <param name="Water">What draws water, or null when there is none.</param>
+/// <param name="Materials">What draws meshes with a material, or null when there are none.</param>
 internal readonly record struct Scene(
     DrawList List,
     DrawPlan Plan,
@@ -19,4 +20,5 @@ internal readonly record struct Scene(
     SilhouetteRenderer? Silhouettes,
     PatternRenderer? Patterns,
     GuiseRenderer? Guises,
-    WaterRenderer? Water);
+    WaterRenderer? Water,
+    MaterialRenderer? Materials);

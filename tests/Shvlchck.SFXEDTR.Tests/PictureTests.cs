@@ -10,6 +10,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.SFXEDTR.Tests;
 
 /// <summary>Looks of the whole picture and ways from one picture to the next, in the editor.</summary>
+[Collection(GraphicsCardTests.CollectionName)]
 public sealed class PictureTests : IDisposable
 {
     private const string Folder = "effects/screen-and-scene-changes/";

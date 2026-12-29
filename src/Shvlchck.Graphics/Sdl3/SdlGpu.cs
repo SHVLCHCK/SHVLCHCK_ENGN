@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 using Shvlchck.Platform.Sdl3;
 
@@ -181,6 +181,10 @@ internal static unsafe partial class SdlGpu
         uint height,
         uint depth,
         [MarshalAs(UnmanagedType.U1)] bool cycle);
+
+    /// <summary>Fills all smaller copies of a texture from its largest one. Only allowed between passes.</summary>
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_GenerateMipmapsForGPUTexture")]
+    public static partial void GenerateMipmaps(SdlGpuCommandBuffer* commandBuffer, SdlGpuTexture* texture);
 
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_EndGPUCopyPass")]
     public static partial void EndCopyPass(SdlGpuCopyPass* copyPass);

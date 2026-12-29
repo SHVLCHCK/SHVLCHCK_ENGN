@@ -4483,7 +4483,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 3 have full step texts, and the others an outline. Steps 78 to 89 are done: the library has 185 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, and things that float on them.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 3 have full step texts, and the others an outline. Steps 78 to 90 are done: the library has 202 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, things that float on them, and things made of metal, glass, wood and stone.
 
 ### What csb decided about SFXEDTR
 
@@ -5205,7 +5205,7 @@ Step 81 gave worlds with depth lamps on 2026-12-28, as version 26.12.8.3. [Lamps
 
 - **Dragging follows the ground below the lamp,** and not the lamp itself. A plane at the height of the lamp can be level with the eye, and then a small move would throw the lamp far away. The camera stands still while somebody drags.
 - **The place of a lamp is not saved,** because in a game the code says where an effect starts.
-- **The wet road is a trick of the backdrop:** the lit windows are drawn once more below a road that lets a little through. Real mirrors come in step 90. The lamp of an effect is not mirrored yet.
+- **The wet road is a trick of the backdrop:** the lit windows are drawn once more below a road that lets a little through. Step 90 replaced it with a real one. The lamp of an effect is not mirrored yet.
 - **In pixel art, the shock wave is less than half as strong.** csb found that it bent people too much.
 
 **What it costs,** in milliseconds on csb's PC (GeForce RTX 4070), for a 3D world with 400 boxes, shadows and a sky. The second number is with smooth edges. Each lamp reaches everything that one sees:
@@ -5783,6 +5783,97 @@ Ours changes about as much. A sea and rapids move a lot by themselves, so the nu
 - The sky over the stormy sea is sunny. Weather comes in round 4.
 - As in step 88, there is no haze under water, and water looks realistic in every art style.
 
+### What step 90 settled
+
+Step 90 brings materials for things and for the ground, on 2026-12-29, as version 26.12.8.17.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| A material, with its eleven patterns | `Material` and `MaterialPattern` in `Shvlchck.Graphics`, given to a `MeshInstance` |
+| The picture of what is around, which things mirror | `Surroundings`, with `Frame.UseSurroundings` |
+| Light, patterns, wetness and glass | `MaterialLight.hlsli`, `MaterialPatterns.hlsli`, `MaterialSurface.hlsli`, `MirroredSurroundings.hlsli` and `Glass.frag.hlsl` |
+| The family `material` in the file of an effect | `MaterialValues` and `EffectSurface` in `Shvlchck.Effects`, and the spots `thing` and `floor` |
+| The workbench, the open ground, the block with round edges, and the wet road | `Stage/Materials` in `editors/SFXEDTR/src` |
+| Examples | [The guide](../man/AI-Guide.md#metal-glass-wood-and-ground), with `YardGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **A material is only numbers.** It needs no texture, but the texture and the tint of a mesh change its color.
+- **A surface gives back no more light than it gets.** Tests check it with a white ball in even light, for seven kinds of surface.
+- **The surroundings are six pictures from one place,** drawn by the same painters as the picture itself. Softer copies are for rough things. A game says when they are taken, because nobody else knows when something changed.
+- **A room puts mirrored things in their place.** Without one, everything counts as far away, and a floor would mirror the same thing everywhere.
+- **Patterns are worked out in the space of the thing,** and those of a floor in the world. So there are no seams, and a piece of ground goes on in the next one.
+- **Every pattern knows its average.** What is smaller than a pixel becomes its average color and a rougher surface. A test compares the color near and far.
+- **Wetness is one number for every material.** It makes it darker and smoother, and fills low places with water. Step 93 can change it for rain.
+- **Glass is drawn like water, after what is behind it,** and each pane sees the ones that were drawn before it. Its thickness is one number that the game gives, and from the curve of the surface the shader guesses whether it is a ball or a pane.
+- **Lava is a pattern that moves.** It has a crust, and lights nothing. The workbench puts a lamp beside whatever glows.
+- **Materials of the ground are never glass,** and SFXEDTR does not offer the ground for it.
+- **The street has a real wet road.** The trick of step 81 was compared with paving, gravel and soil in the same place. The trick showed hard, floating pictures of the windows. The paving stones look wet, break the light of the windows up, and shine in the light of a fire. So they stayed, and the trick is gone.
+- **Smaller copies of a texture** were there already, since step 67: `CreateTexture` makes them only when a game asks.
+- **The class is called `EffectSurface`,** because `EffectMaterial` is the list of what a hit can land on.
+- **`backdrops.json` has format 11,** for the four places and the new road.
+
+**A mistake that was found:** with smooth edges, all but the nearest of several panes showed the picture before this one. The picture behind now alternates between two textures.
+
+**What it costs**
+
+In milliseconds for the whole picture at 1920 × 1080 on an NVIDIA card. The same thing without a material takes 0.19. Things fill about half of the picture:
+
+| Thing | Cost | Ground | Cost |
+|---|---|---|---|
+| Polished metal | 0.26 | Plain | 0.20 |
+| Hammered metal | 0.57 | Grass | 1.46 |
+| Brushed, scratched metal | 0.70 | Stone | 1.60 |
+| Clear glass | 0.46 | Paving | 1.86 |
+| Frosted glass | 1.37 | Gravel | 1.91 |
+| Stone, varnished wood | 0.97, 1.06 | Soil | 1.98 |
+| Glowing cracks, lava | 2.23, 3.04 | | |
+
+With 1, 8 and 32 lamps:
+
+| Thing | 1 | 8 | 32 |
+|---|---|---|---|
+| Without a material | 0.19 | 0.23 | 0.37 |
+| Gold | 0.30 | 0.39 | 0.74 |
+| Varnished wood | 1.09 | 1.18 | 1.67 |
+| Floor of paving | 1.91 | 2.00 | 2.41 |
+
+**Taking the surroundings** of a small world costs this much more:
+
+| Size of each side | At once | Spread: the first six pictures | Spread: the last one |
+|---|---|---|---|
+| 128 | 0.65 | 0.03 each | 0.47 |
+| 256, as usual | 0.75 | 0.03 each | 0.59 |
+| 512 | 1.03 | 0.03 each | 0.86 |
+
+The world is drawn six times for it, so a large one costs more. It was never measured on a weak card.
+
+**Does it flicker?** Measured as in step 88, with 24 pictures while the camera moves over the floor: how much a color changes on average from one to the next, of 255, against pictures with nine times as many pixels.
+
+| Floor | Ours | Nine times |
+|---|---|---|
+| Plain | 1.21 | 1.21 |
+| Gravel | 11.66 | 12.35 |
+| Grass | 8.42 | 7.89 |
+| Paving | 7.90 | 8.24 |
+| Soil | 7.41 | 7.53 |
+| Stone | 5.11 | 5.11 |
+
+Ours changes about as much. Grass has a few more pixels that jump: 4.6 percent against 3.1.
+
+**Other games** are the same: 48 pictures of 16 programs, from before and after, are equal byte for byte.
+
+**What it cannot do**
+
+- Things mirror neither each other as they move nor themselves, and see their surroundings from one place.
+- Glass shows neither its back nor what is inside it, throws no shadow and no spot of light, and is not seen in water or in the surroundings. It shows only what is on the picture or in the surroundings, and needs a perspective camera.
+- Bumps do not change the outline of a thing. Grass has no blades that stand up.
+- Frosted glass has fine grain from close by, and looks a little like plastic. So does dry, scratched metal in the shade. Soil on a small ball looks a little like coffee beans.
+- The shaders are large, so the first thing with a material may stop a game for a moment. On a Mac, this was never tried.
+- Materials look realistic in every art style, and there are none in a flat game.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5970,7 +6061,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [87b. Choose your keys](#step-87b-choose-your-keys) | Done, csb tries it | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
 | [88. Fill the lake](#step-88-fill-the-lake) | Done, csb judges the water | A lake that mirrors its shore, a pond, a pool and puddles, and rings that bounce off the shore. csb says whether it looks like water | Opus 5.6 | high | WickedEngine, three.js, DOOM-3-BFG |
 | [89. Raise the waves](#step-89-raise-the-waves) | Done, csb judges the water | A river, a waterfall and the sea, and things that float. csb judges the water again | Opus 5.6 | high | raylib, WickedEngine, pixelfx |
-| [90. Polish metal, glass and wood](#step-90-polish-metal-glass-and-wood) | Waiting | Metal, glass, wood, stone, lava and patterns for the ground. csb tweaks round 3 | Opus 5.6 | high | raylib, WickedEngine |
+| [90. Polish metal, glass and wood](#step-90-polish-metal-glass-and-wood) | Done, csb tweaks round 3 | Metal, glass, wood, stone, lava and patterns for the ground. csb tweaks round 3 | Opus 5.6 | high | raylib, WickedEngine |
 | [91 to 100. Sky and weather, sound, the timeline, and a detailed manual](#sfxedtr-rounds-4-to-6-outline) | Outline | Rounds 4 to 6 of SFXEDTR | | | |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -8343,6 +8434,8 @@ Done when csb can look at every material on Windows. In your report, show all of
 
 This is the last step of round 3. csb will tweak the lake, the river, the sea and the materials with you in this thread. Commit only the recipes that csb likes, and leave the thread open until csb is happy. Round 4 waits for csb's word. Before it begins, its full step texts are written, with what round 3 settled.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.17. The 17 recipes are in SFXEDTR, on a workbench in the sun, under a lamp and at night, and on an open ground. [What step 90 settled](#what-step-90-settled) has the decisions, the numbers and the limits. csb was asleep, so all recipes that seemed good enough were committed, and csb chooses later. Round 3 is built, and csb has seen nothing of it yet.
 
 ### SFXEDTR, rounds 4 to 6: outline
 

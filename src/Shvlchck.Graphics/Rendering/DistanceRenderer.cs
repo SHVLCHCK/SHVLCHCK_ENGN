@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -48,6 +48,25 @@ internal sealed unsafe class DistanceRenderer : IDisposable
             SamplerCount = 0,
             HidesBacks = true,
         });
+    }
+
+    /// <summary>Makes distances without anything solid, for a view for which nobody works them out. Soft edges of smoke then do not show there.</summary>
+    /// <param name="commandBuffer">Where the commands go.</param>
+    /// <param name="distances">The picture to fill.</param>
+    /// <param name="size">Its size.</param>
+    public static void FillWithNothing(SdlGpuCommandBuffer* commandBuffer, ResizableTexture distances, ScreenSize size)
+    {
+        distances.Resize(size);
+        SdlGpuColorTargetInfo target = new()
+        {
+            Texture = distances.Handle,
+            ClearColor = SdlFColor.FromPremultiplied(new Color(Nothing, 0f, 0f)),
+            LoadOperation = SdlGpuLoadOperation.Clear,
+            StoreOperation = SdlGpuStoreOperation.Store,
+        };
+        SdlGpuRenderPass* renderPass = SdlGpu.BeginRenderPass(commandBuffer, in target, colorTargetCount: 1, null);
+        SdlGpuError.ThrowIfNull(renderPass, "Could not start drawing distances.");
+        SdlGpu.EndRenderPass(renderPass);
     }
 
     /// <summary>Draws the distances. Give the camera to the shaders first.</summary>

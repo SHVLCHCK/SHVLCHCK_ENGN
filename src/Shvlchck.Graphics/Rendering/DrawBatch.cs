@@ -19,8 +19,8 @@ internal record struct DrawBatch(DrawKind Kind, int First, int Count, bool Clear
     public bool IsOnSurface { get; init; }
 
     /// <summary>
-    /// True for water or something that bends the picture, when it is the first one after other things. The next ones of the same kind can use
-    /// the same picture.
+    /// True for glass, and for water or something that bends the picture when it is the first one after other things. The next ones of the same
+    /// kind can use the same picture.
     /// </summary>
     public bool NeedsPictureBehind { get; init; }
 }

@@ -109,6 +109,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 87b | [A page on which players choose their keys](man/AI-Guide.md#let-players-choose-their-keys), for any game |
 | 88 | [Water that mirrors the world](man/AI-Guide.md#water-that-mirrors-the-world), with rings, for any game with depth |
 | 89 | [The sea, rivers, waterfalls and splashes, and things that float](man/AI-Guide.md#waves-rivers-and-things-that-float), for any game with depth |
+| 90 | [Metal, glass, wood, stone and ground](man/AI-Guide.md#metal-glass-wood-and-ground) that mirror what is around them, for any game with depth |
 
 All of it was made and tried on Windows.
 
@@ -118,9 +119,9 @@ SFXEDTR has begun. After it come two games: FixinRunPong, and then Not Sett in S
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. You can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 185 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
+Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 202 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
 
-The second round is built: an effect can be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, scene changes and rewards. The third round has begun with [water](../editors/SFXEDTR/docs/manual.md#water): a lake, a pond, a pool and puddles, the sea, rivers with a waterfall, splashes, and things that float.
+The second round is built: an effect can be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, scene changes and rewards. The third round is built too: [water](../editors/SFXEDTR/docs/manual.md#water), with a lake, a pond, a pool and puddles, the sea, rivers with a waterfall, splashes, and things that float, and [materials](../editors/SFXEDTR/docs/manual.md#materials), such as metal, glass, wood, stone, lava and grass.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 

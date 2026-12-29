@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -12,7 +12,16 @@ internal sealed unsafe class CanvasPicture : IDisposable
     private readonly ResizableTexture? samples;
 
     /// <summary>The picture for shaders that read what is behind them. It has no memory until one does.</summary>
-    private readonly ResizableTexture behind;
+    private ResizableTexture behind;
+
+    /// <summary>
+    /// Where the samples are mixed while a pass still reads <see cref="behind"/>, such as for the second of two panes of glass. A pass never
+    /// reads what it writes. It has no memory until two things on one frame need it.
+    /// </summary>
+    private ResizableTexture nextBehind;
+
+    private bool isBehindRead;
+    private bool isNextBehindNewer;
 
     private SdlGpuTexture* target;
     private ScreenSize size;
@@ -23,6 +32,7 @@ internal sealed unsafe class CanvasPicture : IDisposable
             ? null
             : new ResizableTexture(device, format, SdlGpuTextureUsages.ColorTarget, sampleCount);
         behind = ResizableTexture.CreatePicture(device, format);
+        nextBehind = ResizableTexture.CreatePicture(device, format);
     }
 
     /// <summary>The picture at the end of the last pass that ended with <see cref="PassEnd.PictureBehind"/>.</summary>
@@ -38,6 +48,7 @@ internal sealed unsafe class CanvasPicture : IDisposable
     /// <summary>Describes the first pass, which starts with nothing but the background.</summary>
     public SdlGpuColorTargetInfo StartWith(Color background, PassEnd end)
     {
+        isBehindRead = false;
         SdlGpuColorTargetInfo colorTarget = Create(end);
         colorTarget.ClearColor = SdlFColor.FromPremultiplied(background);
         colorTarget.LoadOperation = SdlGpuLoadOperation.Clear;
@@ -63,6 +74,13 @@ internal sealed unsafe class CanvasPicture : IDisposable
     {
         if (samples is not null)
         {
+            if (isNextBehindNewer)
+            {
+                (behind, nextBehind) = (nextBehind, behind);
+                isNextBehindNewer = false;
+            }
+
+            isBehindRead = true;
             return;
         }
 
@@ -77,6 +95,7 @@ internal sealed unsafe class CanvasPicture : IDisposable
     public void Dispose()
     {
         behind.Dispose();
+        nextBehind.Dispose();
         samples?.Dispose();
     }
 
@@ -101,16 +120,18 @@ internal sealed unsafe class CanvasPicture : IDisposable
         };
     }
 
-    /// <summary>Describes a pass that keeps its samples and also mixes them. Earlier things on the same frame may read the old mix.</summary>
+    /// <summary>Describes a pass that keeps its samples and also mixes them. Things in the same pass may still read the old mix.</summary>
     private SdlGpuColorTargetInfo MixForReading(SdlGpuTexture* sampledTexture)
     {
-        behind.Resize(size);
+        ResizableTexture mix = isBehindRead ? nextBehind : behind;
+        isNextBehindNewer = isBehindRead;
+        mix.Resize(size);
 
         return new SdlGpuColorTargetInfo
         {
             Texture = sampledTexture,
             StoreOperation = SdlGpuStoreOperation.ResolveAndStore,
-            ResolveTexture = behind.Handle,
+            ResolveTexture = mix.Handle,
             CycleResolveTexture = 1,
         };
     }

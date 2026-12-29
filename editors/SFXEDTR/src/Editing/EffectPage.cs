@@ -36,7 +36,7 @@ internal sealed class EffectPage
     private readonly EffectControls controls;
     private readonly Variations variations;
     private readonly PlaceGrip placeGrip = new();
-    private readonly WaterGrip waterGrip = new();
+    private readonly ViewGrip viewGrip = new();
     private readonly string[] redrawNames;
     private readonly Dictionary<string, EffectDocument> documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Sound> sounds = new(StringComparer.Ordinal);
@@ -373,6 +373,10 @@ internal sealed class EffectPage
             BackdropKind.Puddles => "Yard with puddles",
             BackdropKind.Sea => "Open sea",
             BackdropKind.River => "River",
+            BackdropKind.Workbench => "Workbench in the sun",
+            BackdropKind.WorkbenchLamp => "Workbench under a lamp",
+            BackdropKind.WorkbenchNight => "Workbench at night",
+            BackdropKind.Ground => "Open ground",
             _ => "3D floor",
         };
     }
@@ -785,7 +789,7 @@ internal sealed class EffectPage
 
         placeGrip.Show(screen, input, Stage, area);
         HitWithClick(screen, input, area);
-        waterGrip.Show(screen, input, Stage, area);
+        viewGrip.Show(screen, input, Stage, area);
 
         if (Stage.HasParts)
         {

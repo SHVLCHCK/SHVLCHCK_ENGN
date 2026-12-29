@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Scratched metal",
+  "about": "Old steel that was used for years, with scratches in all directions.",
+  "theme": "materials",
+  "group": "Metal",
+  "tags": ["steel", "old", "used", "worn", "tool", "scratch"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "metal": "#cccccf", "scratches": "#8a8a8c" },
+  "controls": [
+    { "name": "Rough", "about": "How rough it is between the scratches.", "changes": ["material.roughness"] },
+    { "name": "Scratches", "about": "How deep the scratches are.", "changes": ["material.bumps", "material.patternStrength"] },
+    { "name": "Scratch size", "about": "How long the scratches are.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "metal", "roughness": 0.25, "metalness": 1, "pattern": "scratches", "patternColor": "scratches", "patternSize": 0.3, "bumps": 1, "patternStrength": 1 }
+}

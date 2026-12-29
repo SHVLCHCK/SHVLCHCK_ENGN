@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Gold",
+  "about": "Gold that was worn for some time, so that it mirrors softly.",
+  "theme": "materials",
+  "group": "Metal",
+  "tags": ["treasure", "ring", "crown", "jewelry", "coin", "yellow"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "gold": "#ffd673" },
+  "controls": [
+    { "name": "Rough", "about": "How rough it is. 0 is freshly polished.", "most": 4, "changes": ["material.roughness"] },
+    { "name": "Hammered", "about": "How deep the marks of the hammer are.", "most": 10, "changes": ["material.bumps"] },
+    { "name": "Mark size", "about": "How large the marks of the hammer are.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "gold", "roughness": 0.2, "metalness": 1, "patternSize": 0.09, "bumps": 0.12 }
+}

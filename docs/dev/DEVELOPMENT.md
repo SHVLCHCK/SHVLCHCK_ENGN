@@ -313,6 +313,10 @@ Water is drawn by `Water.frag.hlsl`, and `WaterRenderer` in `src/Shvlchck.Graphi
 
 The sea and rivers have shaders of their own, `Sea`, `River` and `PatternedWater`, which compile `Water.frag.hlsl` with more switched on, so that a lake costs nothing for them. `SeaShape.hlsli` and `SeaWaves` work out the same waves from the same numbers, and a test compares the picture with C#: change both together. The number of waves is in both. `River` builds the mesh of a river, with the speed and the direction of the water at each corner. `MovingWater.hlsli` carries the ripples along, `Foam.hlsli` draws foam, and `LightPatterns.hlsli` the net of light on the ground.
 
+Things with a `Material` have shaders of their own, `Material`, `BrightMaterial` and `BrightGlowingMaterial`, and glass has `Glass` and `BrightGlass`. A thing without a material never uses them. `MaterialRenderer` gives them the numbers, in `MaterialUniforms` and `MaterialViewUniforms`, whose sizes a test checks. `MaterialSurface.hlsli` puts them together: `MaterialPatterns.hlsli` has the patterns, `MaterialLight.hlsli` how the surface gives back light, and `MirroredSurroundings.hlsli` what it mirrors. `SurroundingsRenderer` draws the six sides of the surroundings with the same painters as the picture itself, `SwapSides` turns them the right way around, and `SoftenSurroundings` makes the soft copies for rough things.
+
+To add a pattern, write its formula in `MaterialPatterns.hlsli` with the average that it becomes far away, and add its name to `MaterialPattern` in `src/Shvlchck.Graphics` and to `SurfacePattern` in `src/Shvlchck.Effects/Files/MaterialValues.cs`. Tests compare the two lists, and the average near and far.
+
 `src/Shvlchck.Floating` lets bodies of the physics float. It is a library of its own, because it needs the physics and the water, and neither needs the other:
 
 ```sh

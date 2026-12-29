@@ -22,7 +22,7 @@ public sealed record EffectFile
     public static DataFormat<EffectFile> Format { get; } = new(
         "effect",
         version: 1,
-        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes or water that it can use. SFXEDTR changes it.",
+        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water or material that it can use. SFXEDTR changes it.",
         EffectsJson.Default.EffectFile);
 
     /// <summary>Gets the name that people read.</summary>
@@ -50,7 +50,7 @@ public sealed record EffectFile
     public required IReadOnlyList<EffectWorld> Views { get; init; }
 
     /// <summary>Gets where a game puts it, or null for anywhere in the air.</summary>
-    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
+    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, 'thing' on things that wear a material, 'floor' on all of the ground, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
     public EffectSpot? Spot { get; init; }
 
     /// <summary>Gets the weapon with which SFXEDTR shows it, or null for the sword.</summary>
@@ -94,7 +94,7 @@ public sealed record EffectFile
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, Amount>>? Styles { get; init; }
 
     /// <summary>Gets what it is made of, or null for the other families.</summary>
-    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change or water.")]
+    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water or material.")]
     public IReadOnlyList<EffectPart>? Parts { get; init; }
 
     /// <summary>Gets the light and colors of a whole flat or deep world, or null.</summary>
@@ -125,6 +125,10 @@ public sealed record EffectFile
     [DataValue("What the water of a world with depth looks like, such as a lake or a puddle.")]
     public WaterValues? Water { get; init; }
 
+    /// <summary>Gets what things are made of in a world with depth, or null.</summary>
+    [DataValue("What things of a world with depth are made of, such as gold, glass or a lawn.")]
+    public MaterialValues? Material { get; init; }
+
     /// <summary>Gives every place that uses a color, as a path in the file, with the name of the color.</summary>
     internal IEnumerable<(string Path, string Color)> FindColorNames()
     {
@@ -134,7 +138,8 @@ public sealed record EffectFile
             .Concat((Sky?.GetColorNames() ?? []).Select(name => ($"sky.{name.ValueName}", name.Color)))
             .Concat((Screen?.GetColorNames() ?? []).Select(name => ($"screen.{name.ValueName}", name.Color)))
             .Concat((Change?.GetColorNames() ?? []).Select(name => ($"change.{name.ValueName}", name.Color)))
-            .Concat((Water?.GetColorNames() ?? []).Select(name => ($"water.{name.ValueName}", name.Color)));
+            .Concat((Water?.GetColorNames() ?? []).Select(name => ($"water.{name.ValueName}", name.Color)))
+            .Concat((Material?.GetColorNames() ?? []).Select(name => ($"material.{name.ValueName}", name.Color)));
 
         foreach ((string path, string? color) in names)
         {
@@ -215,6 +220,12 @@ public enum EffectSpot
 
     /// <summary>Along the edge over which a river falls, with the water below it.</summary>
     Waterfall,
+
+    /// <summary>On things that wear a material, such as a bottle or a chest.</summary>
+    Thing,
+
+    /// <summary>On all of the ground, such as a lawn. The pattern of a material then goes on from one piece of the ground to the next.</summary>
+    Floor,
 }
 
 /// <summary>A weapon with which SFXEDTR shows an effect. A game can have others.</summary>
@@ -283,6 +294,9 @@ public enum EffectTheme
     /// <summary>Grass, wind, leaves, footprints and fog.</summary>
     NatureAndGround,
 
+    /// <summary>Metal, glass, wood, stone and what the ground is made of.</summary>
+    Materials,
+
     /// <summary>Weather, fire, steps and rooms that are only heard.</summary>
     Sounds,
 }
@@ -334,7 +348,7 @@ public sealed record EffectControl
     public float? Most { get; init; }
 
     /// <summary>Gets the values that it multiplies.</summary>
-    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds or water.clearDistance.")]
+    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance or material.roughness.")]
     public required IReadOnlyList<string> Changes { get; init; }
 }
 

@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Globalization;
 using Shvlchck.Core;
@@ -41,7 +41,8 @@ internal sealed class ControlsPage
     private static readonly string[] ThemeNames =
     [
         "Fire and blasts", "Hits", "Magic and energy", "Breaking and changing", "Rewards and signs", "Screen and scene changes",
-        "Light and moods", "Water", "Weather and sky", "Nature and ground", "Sounds",
+        "Light and moods", "Water", "Weather and sky", "Nature and ground",
+        "Materials", "Sounds",
     ];
 
     private static readonly string[] TabNames = ["Fire", "Smoke", "Light"];

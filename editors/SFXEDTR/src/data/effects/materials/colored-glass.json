@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Colored glass",
+  "about": "Glass in one color, such as a church window or a bottle.",
+  "theme": "materials",
+  "group": "Glass",
+  "tags": ["blue", "window", "bottle", "church", "potion"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "glass": "#4d8cf2" },
+  "controls": [
+    { "name": "Thick", "about": "How thick the glass is, which moves what is behind it to the side.", "most": 2, "changes": ["material.thickness"] },
+    { "name": "Bending", "about": "How strongly it bends what is behind it.", "most": 3, "changes": ["material.bending"] },
+    { "name": "Clear", "about": "How clear it is. Less looks as if there was milk in it.", "most": 1, "changes": ["material.clearness"] }
+  ],
+  "material": { "color": "glass", "roughness": 0, "clearness": 1, "thickness": 1, "bending": 1 }
+}

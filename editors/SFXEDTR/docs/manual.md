@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 185 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes. Weather and more come with the next steps.
+The library has 202 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. Weather and more come with the next steps.
 
 ## Start the editor
 
@@ -316,6 +316,39 @@ A small and a large one, for something that falls into water. They are shown on 
 - **Calm** makes the glitter and the net of light weaker. Waves stay as high as they are, because things float on them.
 - **Water has no parts.** The page **Every number** has all of its numbers. To make a new one, open one and press **Save as a new one**.
 - **Styles change nothing.** Water always looks realistic. In a flat game there is none yet.
+
+## Materials
+
+What things are made of: metal, glass, wood, stone, lava, and four kinds of ground. They are in the theme **Materials**.
+
+<img src="../img/Materials.png" alt="A ball, a block and a bar of polished metal, brushed metal, gold, clear glass, varnished wood, raw wood, wet stone and lava" width="720">
+
+A ball, a block and a bar on a workbench wear the material and turn slowly. **Backdrop** has four places: the bench in the sun, under a lamp and at night, and an open ground. Gravel, grass, paving and soil are shown on the ground first, and glass is never a floor.
+
+<img src="../img/Ground.png" alt="Gravel, grass, paving and soil from close by to the horizon" width="720">
+
+- **Hold the mouse button and drag** to look from another side.
+- **Things mirror the place** where they are, and not each other.
+
+| Effect | What changes it the most |
+|---|---|
+| Polished metal | **Metal** and **Rough** |
+| Gold, brushed metal | **Rough** |
+| Scratched metal | **Scratches** |
+| Clear and colored glass | **Clear**, and then **Bending** and **Thick** |
+| Frosted glass | **Clear** and **Rough** |
+| Polished wood | **Grain** and **Varnish** |
+| Raw wood, wet stone | **Wet** |
+| Dry stone | **Bumps** and **Spots** |
+| Gravel | **Contrast** and **Piece size** |
+| Grass | **Wet** and **Bumps** |
+| Paving, soil | **Wet** and **Piece size** |
+| Glowing cracks, lava | **Glow** |
+
+- **Size** changes the size of the pattern, **Strength** how much it is seen, and **Speed** only how fast lava flows.
+- **Lava lights nothing by itself.** The bench has a lamp beside it. In a game, the game places one.
+- **A material has no parts.** The page **Every number** has all of its numbers, and how wet it is can be set for each. To make a new one, open one and press **Save as a new one**.
+- **Styles change nothing.** Materials always look realistic, and there are none in a flat game.
 
 ## Move an effect or a lamp
 

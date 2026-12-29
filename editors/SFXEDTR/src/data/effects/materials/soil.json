@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Soil",
+  "about": "Dark earth with crumbs and a few small stones, such as a field.",
+  "theme": "materials",
+  "group": "Ground",
+  "tags": ["earth", "field", "dirt", "mud", "brown", "ground"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "floor",
+  "colors": { "earth": "#5c402b", "stones": "#857361" },
+  "controls": [
+    { "name": "Wet", "about": "How wet it is, from dry to as after a long rain.", "value": 0, "most": 1, "changes": ["material.wetness"] },
+    { "name": "Bumps", "about": "How deep the bumps are.", "changes": ["material.bumps"] },
+    { "name": "Contrast", "about": "How strongly its colors differ.", "most": 1, "changes": ["material.patternStrength"] },
+    { "name": "Piece size", "about": "How large its pieces are.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "earth", "roughness": 0.95, "pattern": "soil", "patternColor": "stones", "patternSize": 0.12, "bumps": 1, "wetness": 1, "patternStrength": 1 }
+}

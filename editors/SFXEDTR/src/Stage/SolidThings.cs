@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -30,28 +30,6 @@ internal sealed class SolidThings
         roof = graphics.CreateMesh(CreateRoof());
     }
 
-    /// <summary>Draws a road whose upper side is at height 0. What is mirrored in it shines through its puddles.</summary>
-    /// <param name="frame">The picture.</param>
-    /// <param name="puddles">A picture for one square piece of the road, which is see-through where it mirrors.</param>
-    /// <param name="road">The road.</param>
-    /// <param name="length">How long it is.</param>
-    /// <param name="layer">The layer.</param>
-    public void DrawRoad(Frame frame, Texture puddles, RoadEntry road, float length, int layer)
-    {
-        const float Thickness = 0.01f;
-        int pieces = (int)MathF.Ceiling(length / road.Width);
-
-        for (int piece = 0; piece < pieces; piece++)
-        {
-            frame.Draw(new MeshInstance(box, puddles)
-            {
-                Position = new Vector3(0f, -Thickness / 2f, (piece - ((pieces - 1) / 2f)) * road.Width),
-                Scale = new Vector3(road.Width, Thickness, road.Width),
-                Layer = layer,
-            });
-        }
-    }
-
     /// <summary>Draws a floor whose upper side is at height 0.</summary>
     public void DrawFloor(Frame frame, Texture tiles, float size)
     {
@@ -66,12 +44,9 @@ internal sealed class SolidThings
     /// <summary>Draws a thing.</summary>
     /// <param name="frame">The picture.</param>
     /// <param name="thing">The thing.</param>
-    /// <param name="mirrorLayer">
-    /// The layer for what a wet road mirrors: only what shines by itself, upside down below the ground. Null draws the thing itself.
-    /// </param>
-    public void Draw(Frame frame, SolidEntry thing, int? mirrorLayer = null)
+    public void Draw(Frame frame, SolidEntry thing)
     {
-        Placement place = new(thing, mirrorLayer);
+        Placement place = new(thing);
 
         switch (thing.Shape ?? SolidShape.Box)
         {
@@ -194,16 +169,6 @@ internal sealed class SolidThings
     {
         Vector3 position = place.Middle + Vector3.Transform(offset * place.Size, place.Rotation);
 
-        if (place.MirrorLayer is not null)
-        {
-            if (ownLight == 0f)
-            {
-                return;
-            }
-
-            position.Y = -position.Y;
-        }
-
         frame.Draw(new MeshInstance(mesh, white)
         {
             Position = position,
@@ -211,7 +176,6 @@ internal sealed class SolidThings
             Scale = size * place.Size,
             Tint = color,
             OwnLight = ownLight,
-            Layer = place.MirrorLayer ?? 0,
         });
     }
 
@@ -279,16 +243,12 @@ internal sealed class SolidThings
     /// <summary>Where a thing is, from its entry.</summary>
     private readonly record struct Placement
     {
-        public Placement(SolidEntry thing, int? mirrorLayer)
+        public Placement(SolidEntry thing)
         {
-            MirrorLayer = mirrorLayer;
             Size = new Vector3(thing.Width, thing.Height, thing.Depth ?? thing.Width);
             Middle = new Vector3(thing.X, (thing.Bottom ?? 0f) + (thing.Height / 2f), thing.Z);
             Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, float.DegreesToRadians(thing.TurnDegrees ?? 0f));
         }
-
-        /// <summary>The layer for the mirrored lights of the thing, or null for the thing itself.</summary>
-        public int? MirrorLayer { get; }
 
         public Vector3 Middle { get; }
 

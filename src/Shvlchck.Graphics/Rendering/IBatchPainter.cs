@@ -13,8 +13,14 @@ internal unsafe interface IBatchPainter
     /// <summary>Whether <see cref="StartPass"/> gave a shadow map to the graphics card.</summary>
     bool HasShadowMap { get; }
 
-    /// <summary>Whether water is drawn with its mirror and its colors. Otherwise it only hides what is behind it, or is left out.</summary>
-    bool ShowsWater { get; }
+    /// <summary>
+    /// Whether water and glass are drawn with the picture behind them. Otherwise water only hides what is behind it or is left out, and glass is
+    /// always left out.
+    /// </summary>
+    bool ShowsPictureBehind { get; }
+
+    /// <summary>Whether a mesh with a material is drawn by its own shaders. Otherwise only its shape counts.</summary>
+    bool ShowsMaterials { get; }
 
     /// <summary>Gives the graphics card what all things of a pass share. Each new pass needs this again.</summary>
     void StartPass(SdlGpuRenderPass* renderPass);

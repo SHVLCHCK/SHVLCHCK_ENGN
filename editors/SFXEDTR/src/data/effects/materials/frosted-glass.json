@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Frosted glass",
+  "about": "Glass with a rough surface, such as the door of a bathroom.",
+  "theme": "materials",
+  "group": "Glass",
+  "tags": ["milk", "door", "bathroom", "ice", "blurry"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "glass": "#e6f7f2" },
+  "controls": [
+    { "name": "Rough", "about": "How rough it is, which blurs what is behind it.", "changes": ["material.roughness"] },
+    { "name": "Clear", "about": "How clear it is. Less looks as if there was milk in it.", "most": 1, "changes": ["material.clearness"] },
+    { "name": "Bending", "about": "How strongly it bends what is behind it.", "most": 3, "changes": ["material.bending"] }
+  ],
+  "material": { "color": "glass", "roughness": 0.4, "clearness": 0.95, "thickness": 1, "bending": 1 }
+}

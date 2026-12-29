@@ -248,7 +248,11 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Special effects
 
-- Weather, materials and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- Weather and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- Things with a material mirror a picture that was taken once. They do not mirror each other or themselves as they move, and not at the exact place unless the game says how large the room is.
+- Glass shows neither its back nor what is inside it, throws no shadow and no spot of light, and is not seen in water or in other mirrors. What is behind it but outside the picture cannot be seen through it.
+- Frosted glass has fine grain from close by. Soil on a small ball looks a little like coffee beans, and stones, gravel and grass are only a surface: the outline of a thing stays smooth.
+- The shaders of materials with patterns are large. The first time that something with a material is drawn, a game may stop for a moment. On a Mac, this was never tried.
 - Large waves mirror only the sky, and not the boat on them. Waves do not break on a beach, and what floats makes no waves of its own.
 - The foam of a sea and of rapids looks a little like threads from close by. A waterfall is one flat band, and is made for the size of the one in SFXEDTR.
 - The sky over the stormy sea is as sunny as over the gentle one. Skies for weather come with a later step.

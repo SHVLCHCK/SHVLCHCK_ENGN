@@ -33,6 +33,9 @@ internal enum DrawKind : byte
 
     /// <summary>The surface of water, which mirrors the world and shows what is below it.</summary>
     Water,
+
+    /// <summary>A mesh of glass, which shows the bent picture behind it.</summary>
+    Glass,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>

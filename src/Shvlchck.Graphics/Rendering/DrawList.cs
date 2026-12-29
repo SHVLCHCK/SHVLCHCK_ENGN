@@ -20,6 +20,9 @@ internal sealed class DrawList
     private readonly List<GuiseInstance> guises = [];
     private readonly List<WaterInstance> waters = [];
 
+    /// <summary>Stays empty until a mesh has a material, so that other games do not fill it.</summary>
+    private readonly List<MaterialUniforms> materials = [];
+
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
     private readonly List<Glow> glows = [];
 
@@ -48,6 +51,12 @@ internal sealed class DrawList
 
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
+
+    /// <summary>What each mesh in <see cref="Meshes"/> is made of, or nothing when none of them has a material.</summary>
+    public ReadOnlySpan<MaterialUniforms> Materials => CollectionsMarshal.AsSpan(materials);
+
+    /// <summary>True when at least one mesh is glass, for which somebody has to find the distances.</summary>
+    public bool HasGlass { get; private set; }
 
     /// <summary>True when something bends the picture behind it. Water does that by itself.</summary>
     public bool BendsPicture { get; private set; }
@@ -78,8 +87,12 @@ internal sealed class DrawList
 
     public void Add(in MeshInstance mesh)
     {
+        AddMaterial(mesh);
+        bool isGlass = mesh.Material is not null && materials[^1].IsGlass;
         bool isSeeThrough = mesh.Mesh.IsSeeThrough || mesh.Texture.IsSeeThrough || mesh.Tint.Alpha < 1f;
-        items.Add(new DrawItem(isSeeThrough ? DrawKind.SeeThroughMesh : DrawKind.SolidMesh, meshes.Count, mesh.Layer));
+        DrawKind kind = isGlass ? DrawKind.Glass : isSeeThrough ? DrawKind.SeeThroughMesh : DrawKind.SolidMesh;
+        HasGlass |= isGlass;
+        items.Add(new DrawItem(kind, meshes.Count, mesh.Layer));
         meshes.Add(mesh);
     }
 
@@ -184,11 +197,35 @@ internal sealed class DrawList
         guises.Clear();
         waters.Clear();
         glows.Clear();
+        materials.Clear();
+        HasGlass = false;
         BendsPicture = false;
         HasUprightSprites = false;
         HasLitSprites = false;
         HasLitPaintings = false;
         HasSoftPaintings = false;
+    }
+
+    /// <summary>Copies the material of the next mesh. The first one that has any also needs an entry for each mesh before it.</summary>
+    private void AddMaterial(in MeshInstance mesh)
+    {
+        if (mesh.Material is not Material material)
+        {
+            if (materials.Count > 0)
+            {
+                materials.Add(default);
+            }
+
+            return;
+        }
+
+        if (materials.Count == 0)
+        {
+            CollectionsMarshal.SetCount(materials, meshes.Count);
+            CollectionsMarshal.AsSpan(materials).Clear();
+        }
+
+        materials.Add(MaterialUniforms.From(material, mesh));
     }
 
     /// <summary>Remembers how the next sprite shines. The first one that does also needs an entry for each sprite before it.</summary>

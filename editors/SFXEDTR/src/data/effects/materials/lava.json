@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Lava",
+  "about": "Hot rock with a dark crust that slowly moves. Put a lamp beside it, because it lights nothing itself.",
+  "theme": "materials",
+  "group": "Lava",
+  "tags": ["volcano", "fire", "hot", "magma", "crust", "glow"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "crust": "#1f1a1a", "ash": "#332926", "fire": "#ff6614" },
+  "controls": [
+    { "name": "Glow", "about": "How strongly the cracks glow.", "most": 3, "changes": ["material.glowStrength"] },
+    { "name": "Flow", "about": "How fast it moves. 0 stands still.", "most": 5, "changes": ["material.flowSpeed"] },
+    { "name": "Crust size", "about": "How large the pieces of the crust are.", "changes": ["material.patternSize"] }
+  ],
+  "material": { "color": "crust", "roughness": 0.75, "pattern": "lava", "patternColor": "ash", "patternSize": 0.4, "bumps": 1, "glowColor": "fire", "glowStrength": 12, "flowSpeed": 1 }
+}

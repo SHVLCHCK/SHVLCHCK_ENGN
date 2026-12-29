@@ -14,7 +14,9 @@ internal readonly unsafe record struct ColorPainter(
 {
     public bool HasShadowMap => Light is not null;
 
-    public bool ShowsWater => true;
+    public bool ShowsPictureBehind => true;
+
+    public bool ShowsMaterials => true;
 
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
@@ -56,6 +58,12 @@ internal readonly unsafe record struct ColorPainter(
         }
 
         MeshInstance mesh = scene.List.Meshes[batch.First];
+
+        if (mesh.Material is not null)
+        {
+            return scene.Materials!.GetPipeline(MaterialRenderer.FindLook(batch.Kind), isBright: false);
+        }
+
         bool isSolid = batch.Kind == DrawKind.SolidMesh;
         HazeRenderer? meshHaze = mesh.HasHaze ? Haze : null;
 

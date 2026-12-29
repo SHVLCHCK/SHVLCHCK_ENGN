@@ -83,7 +83,7 @@ internal sealed class DrawPlan
             ulong key = item.Kind switch
             {
                 DrawKind.SolidMesh => SortEntry.CreateSolidKey(item.Layer),
-                DrawKind.SeeThroughMesh => CreateMeshKey(list, list.Meshes[item.Index], camera),
+                DrawKind.SeeThroughMesh or DrawKind.Glass => CreateMeshKey(list, list.Meshes[item.Index], camera),
                 DrawKind.Water => SortEntry.CreateWaterKey(item.Layer),
                 DrawKind.Bend or DrawKind.Shimmer => SortEntry.CreateBendKey(item.Layer),
                 DrawKind.Guise => CreateGuiseKey(list, list.Guises[item.Index], camera),
@@ -185,7 +185,7 @@ internal sealed class DrawPlan
             bool clearsDepth = isDepthUsed && item.Layer != currentLayer;
             bool isNewLayer = item.Layer != currentLayer;
             currentLayer = item.Layer;
-            isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind is DrawKind.SolidMesh or DrawKind.Water
+            isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind is DrawKind.SolidMesh or DrawKind.Water or DrawKind.Glass
                 || (item.Kind == DrawKind.Guise && list.Guises[item.Index].IsSolid);
 
             if (item.Kind is DrawKind.Bend or DrawKind.Shimmer)
@@ -198,6 +198,12 @@ internal sealed class DrawPlan
             {
                 bool isFirstWater = isNewLayer || batches.Count == 0 || batches[^1].Kind != DrawKind.Water;
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = isFirstWater });
+                batchTexture = null;
+            }
+            else if (item.Kind == DrawKind.Glass)
+            {
+                // The next pane shows this one too, so each of them needs the picture again.
+                batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = true });
                 batchTexture = null;
             }
             else if (item.Kind is DrawKind.Painting or DrawKind.Pattern)
@@ -270,7 +276,7 @@ internal sealed class DrawPlan
 
     private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
     {
-        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water)
+        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water or DrawKind.Glass)
         {
             return;
         }
@@ -303,10 +309,15 @@ internal sealed class DrawPlan
                 HasHalo |= list.Glows[item.Index].Halo > 0f;
             }
         }
-        else if (glowSearch == GlowSearch.SpritesAndMeshes && list.Meshes[item.Index].OwnLight > 0f)
+        else if (glowSearch == GlowSearch.SpritesAndMeshes && ShinesAsMesh(list, item.Index))
         {
             firstBatchWithGlow ??= firstBatchOfLayer;
         }
+    }
+
+    private static bool ShinesAsMesh(DrawList list, int index)
+    {
+        return list.Meshes[index].OwnLight > 0f || (!list.Materials.IsEmpty && list.Materials[index].Shines);
     }
 
     private void RememberPaintedGlow(float heat, float halo)

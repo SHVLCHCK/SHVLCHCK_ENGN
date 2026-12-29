@@ -50,6 +50,9 @@ public sealed class StageTests
     [InlineData("water/waterfall", nameof(BackdropKind.River))]
     [InlineData("water/small-splash", nameof(BackdropKind.Pool))]
     [InlineData("water/large-splash", nameof(BackdropKind.Lake))]
+    [InlineData("materials/gold", nameof(BackdropKind.Workbench))]
+    [InlineData("materials/clear-glass", nameof(BackdropKind.Workbench))]
+    [InlineData("materials/gravel", nameof(BackdropKind.Ground))]
     public void AnEffectIsShownWhereItIsSeenBest(string name, string backdrop)
     {
         Assert.Equal(backdrop, FindBackdrops(name)[0].ToString());
@@ -63,31 +66,12 @@ public sealed class StageTests
             string name = Path.GetRelativePath(Path.Combine(LibraryFolder, "effects"), path).Replace('\\', '/')[..^".json".Length];
             EffectFile file = Library.Read($"effects/{name}.json", EffectFile.Format);
 
-            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, and water needs ground around it.
-            bool isFor3D = file.Water is null && file.Theme != EffectTheme.Water && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
+            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, water needs ground around it, and a material has to be worn.
+            bool isFor3D = file.Water is null && file.Material is null && file.Theme != EffectTheme.Water && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Street));
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Stage));
-        }
-    }
-
-    [Fact]
-    public void TheRoadMirrorsMoreInItsPuddlesAndItsPiecesFitTogether()
-    {
-        const int Pixels = 64;
-        RoadEntry road = new() { Width = 6f, Color = new Color(0.4f, 0.4f, 0.4f), PuddleShine = 0.5f, WetShine = 0.1f, PuddleSize = 1.5f };
-
-        Image picture = RoadPicture.Paint(road, Pixels);
-
-        float[] shines = [.. Enumerable.Range(0, Pixels * Pixels).Select(index => 1f - picture.GetPixel(index % Pixels, index / Pixels).Alpha)];
-        Assert.Equal(0.1f, shines.Min(), 0.01f);
-        Assert.Equal(0.5f, shines.Max(), 0.01f);
-
-        for (int line = 0; line < Pixels; line++)
-        {
-            Assert.Equal(picture.GetPixel(Pixels - 1, line).Alpha, picture.GetPixel(0, line).Alpha, 0.12f);
-            Assert.Equal(picture.GetPixel(line, Pixels - 1).Alpha, picture.GetPixel(line, 0).Alpha, 0.12f);
         }
     }
 

@@ -14,7 +14,9 @@ internal readonly unsafe record struct BrightPainter(
 {
     public bool HasShadowMap => Light is not null;
 
-    public bool ShowsWater => true;
+    public bool ShowsPictureBehind => true;
+
+    public bool ShowsMaterials => true;
 
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
@@ -54,9 +56,16 @@ internal readonly unsafe record struct BrightPainter(
             return batch.IsLit && Light is not null ? Pipelines.LitSprites : Pipelines.Sprites;
         }
 
+        ref readonly MeshInstance mesh = ref scene.List.Meshes[batch.First];
+
+        if (mesh.Material is not null)
+        {
+            return scene.Materials!.GetPipeline(MaterialRenderer.FindLook(batch.Kind), isBright: true);
+        }
+
         bool isSolid = batch.Kind == DrawKind.SolidMesh;
 
-        if (Light is not null && scene.List.Meshes[batch.First].IsLit)
+        if (Light is not null && mesh.IsLit)
         {
             BrightLitMeshes meshes = Light.HasLamps ? Pipelines.MeshesWithLamps : Pipelines.MeshesWithoutLamps;
             return isSolid ? meshes.Solid : meshes.SeeThrough;

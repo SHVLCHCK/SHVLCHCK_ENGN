@@ -95,6 +95,28 @@ internal sealed unsafe class WorldRenderer : IDisposable
         DrawBrightView(commandBuffer, canvas, view, frame, world, light, brightPainter);
     }
 
+    /// <summary>Draws what is seen from a place for things that mirror it, always in bright light.</summary>
+    /// <param name="commandBuffer">Where the commands go.</param>
+    /// <param name="canvas">Where it is drawn. Its pixels must be able to be brighter than white.</param>
+    /// <param name="view">What is seen.</param>
+    /// <param name="frame">The frame.</param>
+    /// <param name="world">The world.</param>
+    /// <param name="glows">How each sprite shines.</param>
+    /// <param name="light">What <see cref="PrepareLight"/> gave.</param>
+    public void DrawAround(
+        SdlGpuCommandBuffer* commandBuffer,
+        Canvas canvas,
+        in WorldView view,
+        Frame frame,
+        in Scene world,
+        GlowBuffer glows,
+        LightRenderer? light)
+    {
+        brightPipelines ??= new BrightPipelines(device, sampleCount);
+        MirrorPainter<BrightPainter> painter = new(new BrightPainter(brightPipelines, glows, light, Bends: null));
+        DrawBrightView(commandBuffer, canvas, view, frame, world, light, painter);
+    }
+
     private void DrawView<TPainter>(
         SdlGpuCommandBuffer* commandBuffer,
         Canvas canvas,
@@ -223,21 +245,21 @@ internal sealed unsafe class WorldRenderer : IDisposable
             HazeRenderer.Push(commandBuffer, HazeUniforms.From(haze, eye, FindHorizonColor(frame)));
         }
         else if (!frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Patterns.IsEmpty || !frame.DrawList.Guises.IsEmpty
-            || !frame.DrawList.Waters.IsEmpty)
+            || !frame.DrawList.Waters.IsEmpty || !frame.DrawList.Materials.IsEmpty)
         {
-            // The shaders of paintings, patterns, guises and water always have a haze. This one changes nothing.
+            // The shaders of paintings, patterns, guises, water and materials always have a haze. This one changes nothing.
             HazeRenderer.Push(commandBuffer, default);
         }
     }
 
-    /// <summary>The shaders of guises and water always have a light, but do not use it on a frame without one.</summary>
+    /// <summary>The shaders of guises, water and materials always have a light, but do not use it on a frame without one.</summary>
     private static void PushLight(SdlGpuCommandBuffer* commandBuffer, Frame frame, LightRenderer? light)
     {
         if (light is not null)
         {
             light.Push(commandBuffer);
         }
-        else if (!frame.DrawList.Guises.IsEmpty || !frame.DrawList.Waters.IsEmpty)
+        else if (!frame.DrawList.Guises.IsEmpty || !frame.DrawList.Waters.IsEmpty || !frame.DrawList.Materials.IsEmpty)
         {
             LightRenderer.PushNothing(commandBuffer);
         }

@@ -12,6 +12,7 @@ internal sealed unsafe class SkyRenderer : IDisposable
 
     private readonly GraphicsDevice device;
     private readonly SdlGpuPipeline* pipeline;
+    private readonly bool isBright;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -20,6 +21,7 @@ internal sealed unsafe class SkyRenderer : IDisposable
     public SkyRenderer(GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount, bool isBright)
     {
         this.device = device;
+        this.isBright = isBright;
         pipeline = PipelineFactory.CreateForWholePicture(device, new PipelineSettings("Sky", isBright ? "BrightSky" : "Sky")
         {
             VertexUniformBufferCount = 1,
@@ -46,11 +48,13 @@ internal sealed unsafe class SkyRenderer : IDisposable
         SdlGpu.ReleasePipeline(device.Handle, pipeline);
     }
 
-    private static void PushColors(SdlGpuCommandBuffer* commandBuffer, in SkyPose sky, Frame frame, bool hasSun)
+    private void PushColors(SdlGpuCommandBuffer* commandBuffer, in SkyPose sky, Frame frame, bool hasSun)
     {
-        if (frame.BrightLightPose is BrightLightPose bright)
+        if (isBright)
         {
-            BrightSkyUniforms brightColors = BrightSkyUniforms.From(sky, bright, hasSun ? frame.LightPose : null);
+            // Without a bright light on the frame, only the surroundings are drawn like this, and they never show the sun.
+            BrightSkyUniforms brightColors = BrightSkyUniforms.From(
+                sky, frame.BrightLightPose ?? default, hasSun ? frame.LightPose : null);
             SdlGpu.PushFragmentUniformData(commandBuffer, UniformSlot, &brightColors, (uint)sizeof(BrightSkyUniforms));
             return;
         }

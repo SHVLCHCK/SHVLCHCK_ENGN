@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -22,6 +22,7 @@ public sealed unsafe class GraphicsDevice : IDisposable
     private readonly HashSet<Texture> textures = [];
     private readonly HashSet<Mesh> meshes = [];
     private readonly List<EyeMemory> eyeMemories = [];
+    private readonly List<SurroundingsMemory> surroundingsMemories = [];
     private readonly SdlGpuSampler* smoothSampler;
     private readonly SdlGpuSampler* pixelatedSampler;
     private readonly SdlGpuSampler* smoothCopiesSampler;
@@ -33,6 +34,9 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     /// <summary>Draws every <see cref="DrawnPicture"/>, or null before the first one.</summary>
     private SceneRenderer? pictureRenderer;
+
+    /// <summary>One white pixel, or null before something needs it.</summary>
+    private Texture? white;
 
     private bool isDisposed;
 
@@ -64,6 +68,9 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
     /// <summary>The SDL device, or null after the device is disposed. A device that only pretends never has one.</summary>
     internal SdlGpuDevice* Handle { get; private set; }
+
+    /// <summary>A texture for things that have only the color of their material.</summary>
+    internal Texture White => white ??= CreateWhite();
 
     /// <summary>How many textures and meshes the game has freed. A frame compares it to notice that one was freed too early.</summary>
     internal int FreedCount { get; private set; }
@@ -175,6 +182,18 @@ public sealed unsafe class GraphicsDevice : IDisposable
         return eyes.Memory;
     }
 
+    /// <summary>Gives the picture of what is around a place. It stays on the graphics card until the game ends.</summary>
+    internal SurroundingsMemory GetSurroundingsMemory(Surroundings surroundings)
+    {
+        if (surroundings.Memory?.Device != this)
+        {
+            surroundings.Memory = new SurroundingsMemory(this);
+            surroundingsMemories.Add(surroundings.Memory);
+        }
+
+        return surroundings.Memory;
+    }
+
     /// <summary>Copies a shape to the graphics card, so that it can be drawn.</summary>
     /// <param name="data">The shape.</param>
     /// <returns>The mesh.</returns>
@@ -224,6 +243,11 @@ public sealed unsafe class GraphicsDevice : IDisposable
         pictureRenderer?.Dispose();
 
         foreach (EyeMemory memory in eyeMemories)
+        {
+            memory.Dispose();
+        }
+
+        foreach (SurroundingsMemory memory in surroundingsMemories)
         {
             memory.Dispose();
         }
@@ -310,6 +334,13 @@ public sealed unsafe class GraphicsDevice : IDisposable
     internal SdlGpuSampler* GetPictureSampler()
     {
         return pictureSampler;
+    }
+
+    private Texture CreateWhite()
+    {
+        Image pixel = new(1, 1);
+        pixel.SetPixel(0, 0, Color.White);
+        return CreateTexture(pixel);
     }
 
     private static bool IsSeeThrough(Image image)

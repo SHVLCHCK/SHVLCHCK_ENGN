@@ -77,6 +77,12 @@ public sealed class EffectLibraryTests
             return;
         }
 
+        if (file.Material is not null)
+        {
+            Assert.Equal(file.Name, EffectSurface.Read(data, name).Name);
+            return;
+        }
+
         foreach (ArtStyleName style in Enum.GetValues<ArtStyleName>())
         {
             Effect effect = Effect.Read(data, name, ArtStyle.Get(style));

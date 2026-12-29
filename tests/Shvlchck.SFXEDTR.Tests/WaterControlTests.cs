@@ -9,6 +9,7 @@ using Shvlchck.Graphics;
 namespace Shvlchck.SFXEDTR.Tests;
 
 /// <summary>The simple controls of water, as somebody sees them who has just opened it.</summary>
+[Collection(GraphicsCardTests.CollectionName)]
 public sealed class WaterControlTests : IDisposable
 {
     private const string Folder = "effects/water/";

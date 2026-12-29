@@ -93,6 +93,7 @@ internal static class EffectFamilies
             { Screen: not null } => ("a look of the screen", nameof(EffectScreen)),
             { Change: not null } => ("a change of scenes", nameof(EffectChange)),
             { Water: not null } => ("water", nameof(EffectWater)),
+            { Material: not null } => ("a material", nameof(EffectSurface)),
             _ => ("an effect made of parts", nameof(Effect)),
         };
         return new ShvlchckException(

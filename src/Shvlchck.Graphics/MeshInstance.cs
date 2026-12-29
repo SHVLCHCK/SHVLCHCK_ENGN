@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -10,6 +10,24 @@ namespace Shvlchck.Graphics;
 /// <param name="Texture">The picture on the shape.</param>
 public readonly record struct MeshInstance(Mesh Mesh, Texture Texture)
 {
+    /// <summary>Creates a mesh that has only the color of its material, without a texture.</summary>
+    /// <param name="mesh">The shape.</param>
+    /// <param name="material">What it is made of.</param>
+    /// <exception cref="ArgumentNullException">Thrown when one of the two is missing.</exception>
+    public MeshInstance(Mesh mesh, Material material)
+        : this(mesh ?? throw new ArgumentNullException(nameof(mesh)), mesh.Device.White)
+    {
+        ArgumentNullException.ThrowIfNull(material);
+        Material = material;
+    }
+
+    /// <summary>Gets what the mesh is made of, or null for a dull thing with the colors of its texture.</summary>
+    /// <remarks>
+    /// A <see cref="Silhouette"/> and a <see cref="Guise"/> show only the texture. A mesh without a material is drawn exactly as before there were
+    /// any.
+    /// </remarks>
+    public Material? Material { get; init; }
+
     /// <summary>Gets where the center of the mesh is. X points right, Y points up and Z points toward the viewer.</summary>
     public Vector3 Position { get; init; }
 

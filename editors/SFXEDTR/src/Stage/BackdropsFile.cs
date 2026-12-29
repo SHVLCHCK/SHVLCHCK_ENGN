@@ -53,6 +53,18 @@ internal enum BackdropKind
 
     /// <summary>A river with rocks, a small waterfall and logs that float.</summary>
     River,
+
+    /// <summary>A bench in a garden with things that wear a material.</summary>
+    Workbench,
+
+    /// <summary>The same things in a dark room under a lamp.</summary>
+    WorkbenchLamp,
+
+    /// <summary>The bench in the garden at night.</summary>
+    WorkbenchNight,
+
+    /// <summary>Open ground up to the horizon, which wears a material.</summary>
+    Ground,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -61,7 +73,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 10, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 11, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -134,6 +146,18 @@ internal sealed record BackdropsFile
 
     [DataValue("A river with rocks, a small waterfall and logs that float.")]
     public required SpaceEntry River { get; init; }
+
+    [DataValue("A bench in a garden in the sun, for materials.")]
+    public required SpaceEntry Workbench { get; init; }
+
+    [DataValue("The same in a dark room under a lamp.")]
+    public required SpaceEntry WorkbenchLamp { get; init; }
+
+    [DataValue("The bench in the garden at night.")]
+    public required SpaceEntry WorkbenchNight { get; init; }
+
+    [DataValue("Open ground up to the horizon, for materials of the ground.")]
+    public required SpaceEntry Ground { get; init; }
 
     [DataValue("What is in the shop.")]
     public required ShopEntry Shop { get; init; }
@@ -516,11 +540,67 @@ internal sealed record SpaceEntry
     [DataValue("Where the figure stands. Without it, there is none.")]
     public FloorSpotEntry? Figure { get; init; }
 
-    [DataValue("A wet road along the middle, in which everything is mirrored that shines by itself. Without it, there is only the floor.")]
+    [DataValue("A wet road along the middle, in which the street is mirrored. Without it, there is only the floor.")]
     public RoadEntry? Road { get; init; }
 
     [DataValue("Its water, which also brings the ground around and below it instead of the floor. Without it, there is no water.")]
     public SpaceWaterEntry? Water { get; init; }
+
+    [DataValue("What wears the material of the effect. Without it, nothing does.")]
+    public SpaceMaterialEntry? Material { get; init; }
+}
+
+/// <summary>What wears a material in a place with depth, and what it mirrors.</summary>
+internal sealed record SpaceMaterialEntry
+{
+    [DataValue("Whether the whole floor wears it. Without it, the floor has its tiles.")]
+    public bool? IsOnFloor { get; init; }
+
+    [DataValue("How long each side of a floor is that wears it.", Minimum = 1, Maximum = 4000)]
+    public required float FloorSize { get; init; }
+
+    [DataValue("The things that wear it.")]
+    public required IReadOnlyList<WornThingEntry> Things { get; init; }
+
+    [DataValue("How long the things take to turn around once, in seconds.", Minimum = 1, Maximum = 600)]
+    public required float TurnSeconds { get; init; }
+
+    [DataValue("Where the picture is taken that the things mirror.")]
+    public required FloorSpotEntry MirrorPlace { get; init; }
+
+    [DataValue("How wide and deep the room around the middle is, in which that picture is put together again.", Minimum = 1, Maximum = 4000)]
+    public required float RoomSize { get; init; }
+
+    [DataValue("How high that room is.", Minimum = 1, Maximum = 4000)]
+    public required float RoomHeight { get; init; }
+}
+
+/// <summary>A ball or a block that wears a material.</summary>
+internal sealed record WornThingEntry
+{
+    [DataValue("Whether it is a ball. Without it, it is a block with round edges.")]
+    public bool? IsBall { get; init; }
+
+    [DataValue("How far it is to the right.")]
+    public required float X { get; init; }
+
+    [DataValue("How far it is to the front.")]
+    public required float Z { get; init; }
+
+    [DataValue("How far above the floor it begins.", Minimum = 0, Maximum = 100)]
+    public required float Bottom { get; init; }
+
+    [DataValue("How wide it is.", Minimum = 0.01, Maximum = 100)]
+    public required float Width { get; init; }
+
+    [DataValue("How high it is.", Minimum = 0.01, Maximum = 100)]
+    public required float Height { get; init; }
+
+    [DataValue("How deep it is. Without it, it is as deep as wide.", Minimum = 0.01, Maximum = 100)]
+    public float? Depth { get; init; }
+
+    [DataValue("How far it is turned at first, in degrees. Without it, it stands straight.", Minimum = -360, Maximum = 360)]
+    public float? TurnDegrees { get; init; }
 }
 
 /// <summary>Which ground the water of a place is in. The program builds each of them.</summary>
@@ -600,23 +680,29 @@ internal sealed record SpaceLampEntry
     public required float ConeSoftness { get; init; }
 }
 
-/// <summary>A wet road that goes away from the camera.</summary>
+/// <summary>A wet road of cut stones that goes away from the camera.</summary>
 internal sealed record RoadEntry
 {
     [DataValue("How wide it is.", Minimum = 0.1, Maximum = 100)]
     public required float Width { get; init; }
 
-    [DataValue("Its color.")]
+    [DataValue("The color of its stones when they are dry.")]
     public required Color Color { get; init; }
 
-    [DataValue("How much its puddles mirror. 0 is a dry road, and 1 is a mirror.", Minimum = 0, Maximum = 1)]
-    public required float PuddleShine { get; init; }
+    [DataValue("The color of the gaps between them.")]
+    public required Color GapColor { get; init; }
 
-    [DataValue("How much the rest of it mirrors.", Minimum = 0, Maximum = 1)]
-    public required float WetShine { get; init; }
+    [DataValue("How long a stone is along the road, in units.", Minimum = 0.01, Maximum = 10)]
+    public required float StoneSize { get; init; }
 
-    [DataValue("How large the puddles are, in units of the world.", Minimum = 0.1, Maximum = 100)]
-    public required float PuddleSize { get; init; }
+    [DataValue("How wet it is. 0 is a dry road, and 1 has puddles in the low places.", Minimum = 0, Maximum = 1)]
+    public required float Wetness { get; init; }
+
+    [DataValue("How far it is from the houses on one side to those on the other. What the road mirrors is put together again in there.", Minimum = 0.1, Maximum = 1000)]
+    public required float StreetWidth { get; init; }
+
+    [DataValue("How high the houses are.", Minimum = 0.1, Maximum = 1000)]
+    public required float StreetHeight { get; init; }
 }
 
 /// <summary>A camera that goes around a spot.</summary>

@@ -5,7 +5,7 @@ using Shvlchck.Graphics.Sdl3;
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>
-/// Draws the world in a mirror as another painter does. It leaves out water, and what needs the finished picture or the distances of the
+/// Draws the world in a mirror as another painter does. It leaves out water and glass, and what needs the finished picture or the distances of the
 /// player's view.
 /// </summary>
 /// <typeparam name="TPainter">The other painter.</typeparam>
@@ -15,7 +15,9 @@ internal readonly unsafe struct MirrorPainter<TPainter>(TPainter painter) : IBat
 {
     public BendRenderer? Bends => null;
 
-    public bool ShowsWater => false;
+    public bool ShowsPictureBehind => false;
+
+    public bool ShowsMaterials => painter.ShowsMaterials;
 
     public bool HasShadowMap => painter.HasShadowMap;
 
@@ -26,7 +28,7 @@ internal readonly unsafe struct MirrorPainter<TPainter>(TPainter painter) : IBat
 
     public SdlGpuPipeline* GetPipeline(in DrawBatch batch, in Scene scene)
     {
-        bool isLeftOut = batch.IsOnSurface || batch.Kind is DrawKind.Water or DrawKind.Bend or DrawKind.Shimmer
+        bool isLeftOut = batch.IsOnSurface || batch.Kind is DrawKind.Water or DrawKind.Glass or DrawKind.Bend or DrawKind.Shimmer
             || (batch.Kind == DrawKind.Silhouette && scene.List.Silhouettes[batch.First].ShowsOnlyWhatIsHidden);
         return isLeftOut ? null : painter.GetPipeline(batch, scene);
     }

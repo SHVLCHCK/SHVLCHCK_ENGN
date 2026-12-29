@@ -85,6 +85,9 @@ public sealed class Frame
     /// <summary>What happens to the colors of the world, or null when they stay as they are.</summary>
     internal EffectsPose? EffectsPose { get; private set; }
 
+    /// <summary>What things with a material mirror, or null for only the sky.</summary>
+    internal Surroundings? Surroundings { get; private set; }
+
     /// <summary>The light that can be brighter than white, or null for plain colors.</summary>
     internal BrightLightPose? BrightLightPose { get; private set; }
 
@@ -249,6 +252,18 @@ public sealed class Frame
     {
         ArgumentNullException.ThrowIfNull(brightLight);
         BrightLightPose = new BrightLightPose(brightLight);
+    }
+
+    /// <summary>Lets things with a <see cref="Material"/> mirror what is around them. Without this call, they mirror only the sky.</summary>
+    /// <remarks>
+    /// One picture of the surroundings counts for the whole picture. If a game calls this again, the last one counts.<br/>
+    /// The engine takes the picture on the first frame that has something with a material, from everything that the game draws on it.
+    /// </remarks>
+    /// <param name="surroundings">Where the picture is taken, and when.</param>
+    public void UseSurroundings(Surroundings surroundings)
+    {
+        ArgumentNullException.ThrowIfNull(surroundings);
+        Surroundings = surroundings;
     }
 
     /// <summary>Blurs the world far away from the camera. It needs a perspective camera, because nothing is far from a flat one.</summary>
@@ -733,6 +748,7 @@ public sealed class Frame
         HazePose = null;
         EffectsPose = null;
         BrightLightPose = null;
+        Surroundings = null;
         backgroundBlurPose = null;
         VisibleLooks = null;
         VisibleChange = null;
@@ -744,7 +760,7 @@ public sealed class Frame
 
     /// <summary>Notices mistakes that show only when the whole picture is known. The engine asks after the game has drawn.</summary>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when the picture has lamps that cannot shine, something that cannot bend it, or water that cannot be drawn.
+    /// Thrown when the picture has lamps that cannot shine, something that cannot bend it, or water or glass that cannot be drawn.
     /// </exception>
     /// <exception cref="ObjectDisposedException">
     /// Thrown when something on this picture no longer exists.
@@ -755,6 +771,7 @@ public sealed class Frame
         ThrowIfLampsCannotShine();
         ThrowIfBendsAreAboveEffects();
         ThrowIfWaterCannotBeDrawn();
+        ThrowIfGlassCannotBeDrawn();
     }
 
     /// <summary>Notices a texture or mesh that was drawn on this picture and then freed.</summary>
@@ -888,6 +905,33 @@ public sealed class Frame
                 throw new InvalidOperationException(
                     $"This picture has water on layer {water.Layer}, but the effects end at layer {EffectsPose?.LastLayer}. Draw it on that "
                         + "layer or a lower one, or raise effects.LastLayer.");
+            }
+        }
+    }
+
+    private void ThrowIfGlassCannotBeDrawn()
+    {
+        if (!DrawList.HasGlass)
+        {
+            return;
+        }
+
+        if (!IsInSpace)
+        {
+            throw new InvalidOperationException(
+                "This picture has glass, but its camera is flat. A material with a Clearness needs CameraView.Perspective. In a flat world, make "
+                    + "the mesh see-through with an alpha in its Tint, and leave Clearness at 0.");
+        }
+
+        for (int index = 0; index < DrawList.Meshes.Length; index++)
+        {
+            int layer = DrawList.Meshes[index].Layer;
+
+            if (DrawList.Materials[index].IsGlass && layer > EffectsPose?.LastLayer)
+            {
+                throw new InvalidOperationException(
+                    $"This picture has glass on layer {layer}, but the effects end at layer {EffectsPose?.LastLayer}. Draw it on that layer or a "
+                        + "lower one, or raise effects.LastLayer.");
             }
         }
     }

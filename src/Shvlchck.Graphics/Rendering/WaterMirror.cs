@@ -1,6 +1,5 @@
 // 261229_code
 // 261229_documentation
-using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -10,9 +9,6 @@ namespace Shvlchck.Graphics.Rendering;
 /// <remarks>It exists only from the first frame on which water mirrors the world, so that other games do not pay for it.</remarks>
 internal sealed unsafe class WaterMirror : IDisposable
 {
-    /// <summary>Where there is nothing. It is far more than any world has.</summary>
-    private const float Nothing = 1e30f;
-
     private readonly ResizableTexture picture;
     private readonly ResizableTexture emptyDistances;
 
@@ -49,18 +45,7 @@ internal sealed unsafe class WaterMirror : IDisposable
         Size = new ScreenSize(FindLength(pictureSize.Width, share), FindLength(pictureSize.Height, share));
         picture.Resize(Size);
         Canvas.Prepare(picture.Handle, Size);
-        emptyDistances.Resize(Size);
-
-        SdlGpuColorTargetInfo target = new()
-        {
-            Texture = emptyDistances.Handle,
-            ClearColor = SdlFColor.FromPremultiplied(new Color(Nothing, 0f, 0f)),
-            LoadOperation = SdlGpuLoadOperation.Clear,
-            StoreOperation = SdlGpuStoreOperation.Store,
-        };
-        SdlGpuRenderPass* renderPass = SdlGpu.BeginRenderPass(commandBuffer, in target, colorTargetCount: 1, null);
-        SdlGpuError.ThrowIfNull(renderPass, "Could not start drawing the mirror of water.");
-        SdlGpu.EndRenderPass(renderPass);
+        DistanceRenderer.FillWithNothing(commandBuffer, emptyDistances, Size);
     }
 
     public void Dispose()

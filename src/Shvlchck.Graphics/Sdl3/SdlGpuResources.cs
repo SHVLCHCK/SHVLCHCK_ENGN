@@ -23,6 +23,15 @@ internal enum SdlGpuTextureFormat
     DepthFloat32 = 60,
 }
 
+/// <summary>The SDL_GPUTextureType values that the engine uses.</summary>
+internal enum SdlGpuTextureType
+{
+    Flat = 0,
+
+    /// <summary>Six sides of the same size, which a shader reads with a direction.</summary>
+    Cube = 3,
+}
+
 /// <summary>SDL_GPUTextureUsageFlags.</summary>
 [Flags]
 internal enum SdlGpuTextureUsages : uint
@@ -80,8 +89,7 @@ internal enum SdlGpuSamplerAddressMode
 [StructLayout(LayoutKind.Sequential)]
 internal struct SdlGpuTextureCreateInfo
 {
-    /// <summary>SDL_GPUTextureType, where 0 is an ordinary flat texture.</summary>
-    public int Type;
+    public SdlGpuTextureType Type;
 
     public SdlGpuTextureFormat Format;
     public SdlGpuTextureUsages Usage;

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "effect",
-  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes or water that it can use. SFXEDTR changes it.",
+  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water or material that it can use. SFXEDTR changes it.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -37,6 +37,7 @@
         "water",
         "weatherAndSky",
         "natureAndGround",
+        "materials",
         "sounds"
       ]
     },
@@ -64,7 +65,7 @@
       }
     },
     "spot": {
-      "description": "Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.",
+      "description": "Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, 'thing' on things that wear a material, 'floor' on all of the ground, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.",
       "enum": [
         "air",
         "ground",
@@ -87,7 +88,9 @@
         "puddles",
         "sea",
         "river",
-        "waterfall"
+        "waterfall",
+        "thing",
+        "floor"
       ]
     },
     "weapon": {
@@ -177,7 +180,7 @@
             "maximum": 10
           },
           "changes": {
-            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds or water.clearDistance.",
+            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance or material.roughness.",
             "type": "array",
             "items": {
               "type": "string"
@@ -266,7 +269,7 @@
       }
     },
     "parts": {
-      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change or water.",
+      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water or material.",
       "type": "array",
       "items": {
         "x-kind": "kind",
@@ -5637,6 +5640,116 @@
         "deepColor",
         "clearDistance",
         "rippleStrength"
+      ],
+      "additionalProperties": false
+    },
+    "material": {
+      "description": "What things of a world with depth are made of, such as gold, glass or a lawn.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The name of its color. For metal, it is the color of what the metal mirrors, and for glass the color of the light that comes through.",
+          "type": "string"
+        },
+        "roughness": {
+          "description": "How rough the surface is. 0 is a mirror, 0.3 is satin and 1 is chalk.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "metalness": {
+          "description": "How much of it is metal. Real things have 0 or 1, and metal under dust something between. Without it, it is no metal.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "coat": {
+          "description": "How much of it has a clear, smooth coat, such as the varnish on wood or the paint of a car. Without it, there is none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pattern": {
+          "description": "What covers it: 'wood' with rings and fibers, 'scratches', 'brushed' metal, 'stone', 'cracks' that can glow, 'lava' that moves, or 'gravel', 'grass', 'paving' and 'soil' for the ground. It is worked out while it is drawn, so it has no seams. Without it, there is one color.",
+          "enum": [
+            "wood",
+            "scratches",
+            "brushed",
+            "stone",
+            "cracks",
+            "gravel",
+            "grass",
+            "paving",
+            "soil",
+            "lava"
+          ]
+        },
+        "patternColor": {
+          "description": "The name of the second color of the pattern, such as the dark rings of wood or the gaps between paving stones. It is needed with 'pattern'.",
+          "type": "string"
+        },
+        "patternStrength": {
+          "description": "How strongly the colors of the pattern differ. Without it, this is 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "patternSize": {
+          "description": "How large the pattern is, in units: a ring of wood, a scratch, a pebble, the height of a row of stones, a plate between cracks, or a bump. Without it, this is 0.1.",
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000
+        },
+        "bumps": {
+          "description": "How deep the bumps of the pattern are. 1 is usual. Without a pattern, they make the surface uneven, such as hammered metal. Without it, it is smooth.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "wetness": {
+          "description": "How wet it is. Wet things are darker and smoother, and water stands in the low places of the ground. A game can change it, such as when it rains. Without it, it is dry.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "glowColor": {
+          "description": "The name of the color in which it shines by itself. With 'cracks' and 'lava', only the cracks do. It is needed with 'glowStrength'.",
+          "type": "string"
+        },
+        "glowStrength": {
+          "description": "How strongly it shines by itself. 1 has its color even in the dark, and more needs a game with bright light. It lights nothing else, so put a lamp beside it. Without it, it does not shine.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "flowSpeed": {
+          "description": "How fast lava moves. 1 is slow, as real lava with a crust. Without it, this is 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "clearness": {
+          "description": "How clear it is: 1 is glass, and less looks as if there was milk in it. Without it, nobody sees through.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "thickness": {
+          "description": "How thick the glass is, in units. A solid ball is as thick as it is wide, and a bottle only as its wall. Without it, this is 0.1.",
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 1000
+        },
+        "bending": {
+          "description": "How strongly glass bends what is behind it. 0 is not at all, 1 is glass, and 3 is diamond. Without it, this is 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "color",
+        "roughness"
       ],
       "additionalProperties": false
     }

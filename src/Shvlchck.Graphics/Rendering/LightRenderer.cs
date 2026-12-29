@@ -1,5 +1,6 @@
 // 261229_code
 // 261229_documentation
+using System.Numerics;
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -34,6 +35,8 @@ internal sealed unsafe class LightRenderer : IDisposable
     private bool hasLitPaintings;
     private bool hasGuises;
     private bool hasWater;
+    private bool hasMaterials;
+    private float aspectRatio = 1f;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -86,12 +89,14 @@ internal sealed unsafe class LightRenderer : IDisposable
 
     /// <summary>Draws the shadow map and chooses the lamps. Do this before drawing the picture starts.</summary>
     public void Prepare(
-        SdlGpuCommandBuffer* commandBuffer, in LightPose light, in CameraPose camera, float aspectRatio, in Scene scene)
+        SdlGpuCommandBuffer* commandBuffer, in LightPose light, in CameraPose camera, float newAspectRatio, in Scene scene)
     {
         PrepareLitSprites(commandBuffer, scene);
         hasLitPaintings = scene.List.HasLitPaintings;
         hasGuises = !scene.List.Guises.IsEmpty;
         hasWater = !scene.List.Waters.IsEmpty;
+        hasMaterials = !scene.List.Materials.IsEmpty;
+        aspectRatio = newAspectRatio;
         ShadowPose shadow = new(light, camera, ShadowMap.Size);
         DrawCommands.PushScene(commandBuffer, SceneUniforms.ForShadows(shadow));
         SdlGpuRenderPass* renderPass = shadowMap.BeginPass(commandBuffer);
@@ -105,7 +110,19 @@ internal sealed unsafe class LightRenderer : IDisposable
 
         SdlGpu.EndRenderPass(renderPass);
         uniforms.Light = LightUniforms.From(light, shadow);
-        ChooseLamps(scene.List.Lamps, camera, aspectRatio);
+        ChooseLamps(scene.List.Lamps, camera);
+    }
+
+    /// <summary>Chooses the lamps that matter most around a place, for a view to all sides. <see cref="ChooseLamps"/> undoes it.</summary>
+    public void ChooseLampsAround(Vector3 place, ReadOnlySpan<Lamp> lamps)
+    {
+        UseLamps(lampChooser.ChooseAround(lamps, place, uniforms.Lamps));
+    }
+
+    /// <summary>Chooses the lamps for what the camera shows. The lamps of a flat view shine on the finished picture and not on the things in it.</summary>
+    public void ChooseLamps(ReadOnlySpan<Lamp> lamps, in CameraPose camera)
+    {
+        UseLamps(camera.Eye is null ? 0 : lampChooser.Choose(lamps, camera, aspectRatio, uniforms.Lamps));
     }
 
     /// <summary>Gives the light of the last <see cref="Prepare"/> to the shaders.</summary>
@@ -113,9 +130,9 @@ internal sealed unsafe class LightRenderer : IDisposable
     {
         LampLightUniforms pushed = uniforms;
 
-        // The shaders for meshes without lamps read only the start. Lit sprites, paintings, guises and water have only one shader, which always
-        // reads all of it.
-        int length = HasLamps || hasLitSprites || hasLitPaintings || hasGuises || hasWater ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
+        // The shaders for meshes without lamps read only the start. Lit sprites, paintings, guises, water and materials have only one shader,
+        // which always reads all of it.
+        int length = HasLamps || hasLitSprites || hasLitPaintings || hasGuises || hasWater || hasMaterials ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
         SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &pushed, (uint)length);
 
         if (hasLitPaintings)
@@ -183,10 +200,8 @@ internal sealed unsafe class LightRenderer : IDisposable
         }
     }
 
-    /// <summary>The lamps of a flat view shine on the finished picture and not on the things in it.</summary>
-    private void ChooseLamps(ReadOnlySpan<Lamp> lamps, in CameraPose camera, float aspectRatio)
+    private void UseLamps(int count)
     {
-        int count = camera.Eye is null || lamps.IsEmpty ? 0 : lampChooser.Choose(lamps, camera, aspectRatio, uniforms.Lamps);
         uniforms.LampCount = count;
         HasLamps = count > 0;
     }

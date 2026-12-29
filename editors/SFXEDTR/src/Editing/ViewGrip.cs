@@ -7,8 +7,8 @@ using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
-/// <summary>Lets somebody click on water to make rings or to throw in a ball, and drag to look at it from another side.</summary>
-internal sealed class WaterGrip
+/// <summary>Lets somebody drag to look at water or a material from another side, and click on water to make rings or to throw in a ball.</summary>
+internal sealed class ViewGrip
 {
     /// <summary>How far the mouse can go while it is held and still make a ring, because nobody holds it quite still.</summary>
     private const float LongestClick = 5f;
@@ -21,7 +21,7 @@ internal sealed class WaterGrip
     /// <summary>Uses the mouse. Call it in the area of the view, after its picture.</summary>
     public void Show(ToolScreen screen, InputState input, EffectStage stage, ScreenArea area)
     {
-        if (!stage.HasWater || area.IsEmpty)
+        if (!(stage.HasWater || stage.HasMaterial) || area.IsEmpty)
         {
             wasHeld = false;
             isDragging = false;
@@ -29,7 +29,8 @@ internal sealed class WaterGrip
         }
 
         OwnControl control = screen.AddOwnControl("water", 0f, 0f);
-        screen.Hint(stage.HasBalls
+        screen.Hint(!stage.HasWater ? "Hold the mouse button and drag to look from another side."
+            : stage.HasBalls
             ? "Click on the water to drop a ball that floats. Hold the mouse button and drag to look from another side."
             : "Click on the water to make rings. Hold the mouse button and drag to look from another side.");
         Vector2 mouse = input.MousePosition ?? lastMouse;
@@ -54,7 +55,7 @@ internal sealed class WaterGrip
         lastMouse = mouse;
         wasHeld = control.IsHeld;
 
-        if (!control.WasClicked)
+        if (!control.WasClicked || !stage.HasWater)
         {
             return;
         }

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Clear glass",
+  "about": "Solid glass that turns around what is behind it.",
+  "theme": "materials",
+  "group": "Glass",
+  "tags": ["window", "bottle", "crystal", "ball", "see", "through"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "glass": "#f2faf7" },
+  "controls": [
+    { "name": "Bending", "about": "How strongly it bends what is behind it. 0 is a soap bubble.", "most": 3, "changes": ["material.bending"] },
+    { "name": "Thick", "about": "How thick the glass is, which moves what is behind it to the side.", "most": 2, "changes": ["material.thickness"] },
+    { "name": "Clear", "about": "How clear it is. Less looks as if there was milk in it.", "most": 1, "changes": ["material.clearness"] }
+  ],
+  "material": { "color": "glass", "roughness": 0, "clearness": 1, "thickness": 1, "bending": 1 }
+}

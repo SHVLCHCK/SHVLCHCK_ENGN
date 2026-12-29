@@ -16,14 +16,6 @@ internal sealed class Backdrops
     private const int PathLayer = -9;
     private const int ThingsLayer = -1;
 
-    /// <summary>
-    /// A wet road and what it mirrors are below everything else. A see-through road between see-through effects would cover some of them.
-    /// </summary>
-    private const int RoadLayer = -1;
-
-    /// <summary>How many pixels each side of the picture of a road has.</summary>
-    private const int RoadPixels = 256;
-
     /// <summary>A wall is larger than any view, so that shaking never shows its end.</summary>
     private const float WallSize = 400f;
 
@@ -40,7 +32,7 @@ internal sealed class Backdrops
     private readonly AnimationPlayer figure;
     private readonly SolidThings solids;
     private readonly Dictionary<SpaceEntry, Texture> tiles = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<RoadEntry, Texture> roads = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<RoadEntry, StreetRoad> roads = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The places with water. Each has many corners, so it is made when somebody sees it first.</summary>
     private readonly Dictionary<SpaceWaterEntry, WaterPlace> waterPlaces = new(ReferenceEqualityComparer.Instance);
@@ -69,13 +61,14 @@ internal sealed class Backdrops
         Bricks = new BrickWall(file.Bricks, (int)file.Place.PixelsPerUnit, graphics);
         Shop = new ShopPictures(file.Shop, data, graphics, () => Training.Words);
 
-        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins, file.BrickHall, file.ShopRoom])
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins, file.BrickHall, file.ShopRoom,
+            file.Workbench, file.WorkbenchLamp, file.WorkbenchNight])
         {
             tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));
 
             if (space.Road is RoadEntry road)
             {
-                roads.Add(road, graphics.CreateTexture(RoadPicture.Paint(road, RoadPixels)));
+                roads.Add(road, new StreetRoad(road, space.Size, graphics));
             }
         }
 
@@ -105,6 +98,12 @@ internal sealed class Backdrops
         }
 
         return place;
+    }
+
+    /// <summary>Gives the wet road of a place, or null when it has none.</summary>
+    public StreetRoad? FindRoad(SpaceEntry? space)
+    {
+        return space?.Road is RoadEntry road ? roads[road] : null;
     }
 
     /// <summary>Reads water of the library, or gives null when its file is not there or has a mistake.</summary>
@@ -291,17 +290,14 @@ internal sealed class Backdrops
     /// <summary>Draws a floor with everything on it.</summary>
     /// <param name="frame">The picture.</param>
     /// <param name="space">The place.</param>
-    /// <param name="isBlurred">
-    /// Whether the background is blurred. A see-through road has no distance for that, so it is a dry floor then.
-    /// </param>
     /// <param name="hasLamps">Whether the lamps of the place are on.</param>
-    public void DrawSpace(Frame frame, SpaceEntry space, bool isBlurred, bool hasLamps)
+    public void DrawSpace(Frame frame, SpaceEntry space, bool hasLamps)
     {
-        if (space.Road is RoadEntry road && !isBlurred)
+        if (space.Road is RoadEntry road)
         {
-            DrawRoad(frame, space, road);
+            roads[road].Draw(frame);
         }
-        else if (space.Water is null)
+        else if (space.Water is null && !(space.Material?.IsOnFloor ?? false))
         {
             solids.DrawFloor(frame, tiles[space], space.Size);
         }
@@ -325,16 +321,6 @@ internal sealed class Backdrops
                 frame.Draw(CreateLamp(lamp));
             }
         }
-    }
-
-    private void DrawRoad(Frame frame, SpaceEntry space, RoadEntry road)
-    {
-        foreach (SolidEntry thing in space.Things)
-        {
-            solids.Draw(frame, thing, RoadLayer);
-        }
-
-        solids.DrawRoad(frame, roads[road], road, space.Size, RoadLayer);
     }
 
     private static Lamp CreateLamp(SpaceLampEntry lamp)

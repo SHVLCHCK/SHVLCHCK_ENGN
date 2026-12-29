@@ -13,7 +13,10 @@ internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, Glow
 {
     public bool HasShadowMap => false;
 
-    public bool ShowsWater => false;
+    public bool ShowsPictureBehind => false;
+
+    /// <summary>Without bright light, no mesh shines on these pictures.</summary>
+    public bool ShowsMaterials => PaintingPass == PaintingPass.WhatShinesBrightly;
 
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
@@ -22,8 +25,16 @@ internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, Glow
 
     public SdlGpuPipeline* GetPipeline(in DrawBatch batch, in Scene scene)
     {
+        if (batch.Kind is DrawKind.SolidMesh or DrawKind.SeeThroughMesh && ShowsMaterials
+            && scene.List.Meshes[batch.First].Material is not null)
+        {
+            MaterialLook look = batch.Kind == DrawKind.SolidMesh ? MaterialLook.Glow : MaterialLook.FaintGlow;
+            return scene.Materials!.GetPipeline(look, isBright: true);
+        }
+
         return batch.Kind switch
         {
+            DrawKind.Glass => null,
             DrawKind.Sprite => Pipelines.Sprites,
             DrawKind.Water when scene.List.Waters[batch.First].Kind == WaterKind.Sea
                 => scene.Water!.GetPipelineThatHides(PaintingPass == PaintingPass.WhatShinesBrightly),

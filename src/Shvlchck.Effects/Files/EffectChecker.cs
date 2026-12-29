@@ -52,6 +52,7 @@ internal sealed class EffectChecker
         EffectChecker checker = new(contents, displayName);
         checker.CheckFamily();
         checker.CheckWater();
+        checker.CheckMaterial();
         checker.CheckColors();
         checker.CheckOwnCurves();
         checker.CheckCurveNames();
@@ -94,7 +95,7 @@ internal sealed class EffectChecker
             AddProblem("views", "'views' is empty. Write \"2d\", \"3d\" or both.");
         }
 
-        if (file.Parts is null && file.Water is null)
+        if (file.Parts is null && file.Water is null && file.Material is null)
         {
             CheckUnusedMultiplier("size", file.Size);
             CheckUnusedMultiplier("speed", file.Speed);
@@ -169,6 +170,59 @@ internal sealed class EffectChecker
         foreach (string name in needFoam.Where(name => json["water"]![name] is not null))
         {
             AddProblem($"water.{name}", $"'water.{name}' changes nothing in still water. Remove it, or add 'waveHeight' for a sea or 'flowSpeed' for a river.");
+        }
+    }
+
+    /// <summary>Finds values of a material that change nothing, because another one is missing.</summary>
+    private void CheckMaterial()
+    {
+        if (file.Material is not MaterialValues material)
+        {
+            return;
+        }
+
+        if (file.Views.Contains(EffectWorld.Flat))
+        {
+            AddProblem("views", "A material is only for a world with depth. Write [\"3d\"].");
+        }
+
+        bool hasPattern = material.Pattern is not null;
+        bool isLava = material.Pattern == SurfacePattern.Lava;
+        CheckNeededColor("patternColor", material.PatternColor, "pattern", hasPattern);
+        CheckNeededColor("glowColor", material.GlowColor, "glowStrength", material.GlowStrength is not null);
+        CheckNeeds("patternStrength", hasPattern, "'pattern'");
+        CheckNeeds("patternSize", material.HasPatternSize, "'pattern' or 'bumps'");
+        CheckNeeds("flowSpeed", isLava, "the pattern \"lava\"");
+        CheckNeeds("thickness", material.Clearness is not null, "'clearness'");
+        CheckNeeds("bending", material.Clearness is not null, "'clearness'");
+
+        if (!material.HasPatternSize)
+        {
+            CheckUnusedMultiplier("size", file.Size);
+            CheckUnusedMultiplier("strength", file.Strength);
+        }
+
+        if (!isLava)
+        {
+            CheckUnusedMultiplier("speed", file.Speed);
+        }
+
+        void CheckNeededColor(string name, string? color, string user, bool isUsed)
+        {
+            CheckNeeds(name, isUsed, $"'{user}'");
+
+            if (isUsed && color is null)
+            {
+                AddProblem($"material.{user}", $"'material.{user}' needs '{name}', which is the name of one of the 'colors'.");
+            }
+        }
+
+        void CheckNeeds(string name, bool isUsed, string needed)
+        {
+            if (!isUsed && json["material"]![name] is not null)
+            {
+                AddProblem($"material.{name}", $"'material.{name}' changes nothing without {needed}. Remove it, or add that.");
+            }
         }
     }
 

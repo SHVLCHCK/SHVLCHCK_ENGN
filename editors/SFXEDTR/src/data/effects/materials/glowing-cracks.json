@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Glowing cracks",
+  "about": "Dark plates of rock that break apart, with fire between them.",
+  "theme": "materials",
+  "group": "Lava",
+  "tags": ["magic", "golem", "fire", "break", "stone", "hot"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "thing",
+  "colors": { "stone": "#4d4a4d", "spots": "#333033", "fire": "#ff7319" },
+  "controls": [
+    { "name": "Glow", "about": "How strongly the cracks glow. 0 is cold.", "most": 3, "changes": ["material.glowStrength"] },
+    { "name": "Plate size", "about": "How large the plates between the cracks are.", "changes": ["material.patternSize"] },
+    { "name": "Bumps", "about": "How deep the cracks are.", "changes": ["material.bumps"] }
+  ],
+  "material": { "color": "stone", "roughness": 0.8, "pattern": "cracks", "patternColor": "spots", "patternSize": 0.3, "bumps": 1, "glowColor": "fire", "glowStrength": 6 }
+}

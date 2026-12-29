@@ -855,6 +855,89 @@ effects.Start(waterfall, new Vector3(0f, 0.2f, -4f)).PointAlong(Vector3.UnitZ);
 - **What floats is the same in each run,** when the game steps everything in the same order. It makes no garbage. 50 crates on a stormy sea take 1.2 milliseconds in each step on a fast PC.
 - **What it cannot do:** water does not lift or stop somebody who walks, a boat does not keep water out of its inside, things that float make no waves, and waves do not break on a beach.
 
+### Metal, glass, wood and ground
+
+In a world with depth, a thing can be made of something. It then shines in the sun and in the light of lamps, and mirrors what is around it. The library has 17 materials, and this copies one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects gold games/StarCatch
+```
+
+The parts below are from a game with a yard of paving stones that gets wet, a golden ball, a ball of glass and lava. A material is read once, and many things can wear it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+gold = EffectSurface.Read(start.Data, "effects/gold.json");
+glass = EffectSurface.Read(start.Data, "effects/clear-glass.json");
+paving = EffectSurface.Read(start.Data, "effects/paving.json");
+lava = EffectSurface.Read(start.Data, "effects/lava.json");
+```
+
+Give it to a mesh in place of a texture:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+frame.Draw(new MeshInstance(ball!, gold!.Material) { Position = new Vector3(-1.2f, 0.5f, 0f) });
+```
+
+**What it mirrors** is a picture that the engine takes at a place of the game, from what the game draws anyway. Say where, and use it in every `Draw`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+private readonly Surroundings surroundings = new() { Place = new Vector3(0f, 1f, 0f) };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+frame.UseSurroundings(surroundings);
+```
+
+- **It is taken once,** on the first picture with it, and costs nothing after that. After a door opened or the night came, call `TakeAgain`. For the next room, change `Place` too.
+- **Without it, things mirror only the sky.** Metal has no color but what it mirrors, so without a sky and surroundings it is nearly black.
+- **`SetRoom`** says where the walls and the floor are, so that a floor and large things mirror each thing at the right place:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+// The floor mirrors what is around it at the right place, when it knows how large the yard is.
+surroundings.SetRoom(new Vector3(-20f, 0f, -20f), new Vector3(20f, 12f, 20f));
+```
+
+- **Taking it again while the game runs** takes less than a millisecond on a fast PC. `IsSpread` spreads it over seven pictures.
+- **What moves is not seen in it,** and things do not mirror each other or themselves. Water, glass and what is on the screen are not in it either.
+
+**Glass** shows what is behind it, bent and in its color. It needs a perspective camera, and has to know how thick it is:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+// A solid ball of glass is as thick as it is wide.
+glass.Material.Thickness = BallSize;
+```
+
+- **Several panes** show the ones behind them. They are drawn from far to near, as other see-through things on the same `Layer`.
+- **What glass cannot do:** it shows neither its back nor what is inside it, throws no shadow, and is not seen in water. It can only show what is on the picture, or in the surroundings.
+
+**Anything can be wet.** `Wetness` goes from 0 to 1, and can change in every step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+float change = time.StepSeconds / SecondsUntilWet * (input.IsDown("rain") ? 1f : -1f);
+paving!.Material.Wetness = Math.Clamp(paving.Material.Wetness + change, 0f, 1f);
+```
+
+**Lava** moves only when the game steps it, and lights nothing by itself. Put a [lamp](#lamps-in-a-world-with-depth) beside it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/YardGame.cs -->
+```csharp
+lava!.Step(time.StepSeconds);
+```
+
+- **For a material of your own,** make a `Material` with a color, `Roughness`, `Metalness`, `Coat` for varnish, `Bumps`, a glow and a `MaterialPattern`, or change a copy in SFXEDTR.
+- **`PatternSize` is in units of the world:** a ring of wood, a pebble, or the height of a row of paving stones. It stays the same when the thing is scaled.
+- **Ground goes on from one piece to the next.** The materials for a floor, gravel, grass, paving and soil, stay in their place in the world. For anything else, set `IsPatternInWorld`.
+- **Patterns cost,** because the graphics card works them out for each pixel. A plain material costs little more than a texture, and a floor of gravel that fills half of a full HD picture about 2 milliseconds on a fast card. Lava is the most expensive.
+- **A texture that is seen from far away** can also get smaller copies, with `smallerCopies` of `CreateTexture`. No material needs that.
+- **A thing without a material is drawn as before.** Materials always look realistic, in every art style.
+
 ### Particles and shaking
 
 `Shvlchck.Particles` lets many little pictures fly: dust, sparks, smoke, leaves or fireflies. It works in 2D and 3D, and needs a line in the `.csproj` file:
@@ -1001,7 +1084,7 @@ frame.Draw(new Ribbon(), points[..tail.Count]);
 
 ### Play an effect from the library
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes and water. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water and materials. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects
@@ -1087,6 +1170,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A sky with haze and sun is read with `EffectSky.Read` and used with `Use(frame)`.
 - **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
 - **[Water](#water-that-mirrors-the-world)** is read with `EffectWater.Read`. It has a `Step` for `Update`, and `Draw` for each area.
+- **[Materials](#metal-glass-wood-and-ground)** are read with `EffectSurface.Read`. Give their `Material` to a mesh. Only lava needs a `Step`.
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
 - **Connect `IsCalm` to a setting** that players can find.
 - **To change an effect or build one from parts,** use SFXEDTR, or change your copy. `"isOff": true` leaves a part out. `check` finds mistakes. The library never changes your copy.
@@ -1094,7 +1178,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 185 effects in 53 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 202 effects in 58 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -1117,6 +1201,8 @@ The library has 185 effects in 53 groups. The cost is what the heaviest effect o
 | Fire (4) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
 | Fireworks (4) | Parties and finales | 541 particles, 5% | Light a world by day |
 | Flying magic (5) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
+| Glass (3) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
+| Ground (4) | Gravel, grass, paving and soil, dry or wet | No particles, but every pixel of it costs | Have blades or stones that stand out at the edge |
 | Healing and strength (4) | Good and bad changes to a figure | 26 particles, 70% | Change a number of the game |
 | Heavy hit (2) | A blow that stops the game for a moment | 40 particles, 34% | Freeze a game that does not leave out its steps |
 | Hidden things (3) | What one should not or only barely see | 10 particles, 0% | Hide a thing from the rules, only from the eye |
@@ -1126,9 +1212,11 @@ The library has 185 effects in 53 groups. The cost is what the heaviest effect o
 | Lake (5) | A lake, a pond, a pool, puddles and light on the ground under water, in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera |
 | Lamps and glow (4) | Small lights in a flat world | 35 particles, 4% | Cast shadows |
 | Lamps in 3D (3) | Lamps that light a world with depth | 170 particles, 14% | Light a flat picture |
+| Lava (2) | Lava that moves, and a crust with glowing cracks | No particles, but it is the most expensive material | Light anything. The game puts a lamp beside it |
 | Lightning (4) | A strike between places | 29 particles, 118% | Pick who is hit |
 | Magic circles (3) | A mark on the ground for a spell | 57 particles, 72% | Lie on a wall in 3D |
 | Marks (3) | What stays after a hit | 55 particles, 2% | Move along with a thing, and more than 64 at once unless the game asks for more |
+| Metal (4) | Polished, brushed and scratched metal, and gold | No particles | Mirror what moves |
 | Moods (7) | The light of a time of day | Nearly nothing | Replace the lamps of the game |
 | Numbers and words (4) | Damage, healing and words | 43 particles, 15% | Draw anything but numbers and short words, and need a font |
 | Old screens (3) | A look of an old picture | One or more passes over the whole picture | Leave texts alone when its file covers them |
@@ -1151,6 +1239,7 @@ The library has 185 effects in 53 groups. The cost is what the heaviest effect o
 | Treasure (2) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
 | Views (5) | A look through something | One or more passes over the whole picture | Keep texts clear when its file covers them |
 | Warning areas (3) | A hit that is announced | 0 particles, 30% | Damage anybody when it fills |
+| Wood and stone (4) | Varnished and raw wood, dry and wet stone | No particles, but every pixel of it costs | Change the outline of a thing |
 
 ### Rewards and signs
 
@@ -4562,6 +4651,8 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
 | A lamp stops the game with an error | Call `UseEffects` in every picture with lamps when the camera is flat, and `UseLight` when it shows depth. A lamp with a `Direction` needs a camera that shows depth |
 | Water stops the game with an error | Its camera is flat. Water needs `CameraView.Perspective` |
+| Something of metal is nearly black | It has nothing to mirror. Give the picture a sky with `UseSky`, and use `UseSurroundings` |
+| Glass stops the game with an error | Its camera is flat. Glass needs `CameraView.Perspective` |
 | Water cannot be seen at all | The corners of its mesh run the wrong way around, or do not have the same Y. Seen from above, they run counterclockwise |
 | Marks, bars or letters are too dark at night | Give them a `Glow`, put them above `LastLayer`, or use `DrawOnScreen` |
 | A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
@@ -4603,7 +4694,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
 - Vehicles that are not [cars](#cars-and-roads).
 - Waves that break on a beach, and rain. There are [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
-- More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, model files such as glTF, and shaders made by a game.
+- More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.
 - Hiding the mouse pointer, and several players with gamepads of their own.

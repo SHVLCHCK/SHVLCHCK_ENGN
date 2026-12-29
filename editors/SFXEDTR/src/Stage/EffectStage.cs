@@ -105,6 +105,13 @@ internal sealed class EffectStage
 
     /// <summary>The water of the place that is seen, or null. It stays when a slider changes the effect.</summary>
     private WaterScene? water;
+
+    /// <summary>What wears a material in the place that is seen, or null.</summary>
+    private MaterialScene? wearing;
+
+    /// <summary>Each place is made once, because its meshes and its mirror take memory on the graphics card.</summary>
+    private readonly Dictionary<SpaceMaterialEntry, MaterialScene> materialScenes = new(ReferenceEqualityComparer.Instance);
+
     private bool isWaterHeld;
     private PlayingEffect playing;
 
@@ -161,10 +168,16 @@ internal sealed class EffectStage
     public float MostPaintedSoFar { get; private set; }
 
     /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
-    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater;
+    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial;
 
     /// <summary>Whether there is water, into which a click throws something and around which somebody can turn the camera.</summary>
     public bool HasWater => water is not null;
+
+    /// <summary>Whether things wear a material, around which somebody can turn the camera.</summary>
+    public bool HasMaterial => wearing is not null;
+
+    /// <summary>The material that the things wear, or null when the effect is none.</summary>
+    public EffectSurface? Surface => wearing?.Surface;
 
     /// <summary>Whether a click throws a ball into the water that floats. Otherwise it makes a ring.</summary>
     public bool HasBalls => water?.HasBalls ?? false;
@@ -291,7 +304,9 @@ internal sealed class EffectStage
     private EffectPlayer Player { get; set; }
 
     /// <summary>The place with depth that is seen, or null for a flat backdrop.</summary>
-    private SpaceEntry? Space => Backdrop switch
+    private SpaceEntry? Space => FindSpace(Backdrop);
+
+    private SpaceEntry? FindSpace(BackdropKind? kind) => kind switch
     {
         BackdropKind.Floor => backdrops.File.Floor,
         BackdropKind.Workshop => backdrops.File.Workshop,
@@ -309,6 +324,10 @@ internal sealed class EffectStage
         BackdropKind.Puddles => backdrops.File.Puddles,
         BackdropKind.Sea => backdrops.File.Sea,
         BackdropKind.River => backdrops.File.River,
+        BackdropKind.Workbench => backdrops.File.Workbench,
+        BackdropKind.WorkbenchLamp => backdrops.File.WorkbenchLamp,
+        BackdropKind.WorkbenchNight => backdrops.File.WorkbenchNight,
+        BackdropKind.Ground => backdrops.File.Ground,
         _ => null,
     };
 
@@ -352,6 +371,11 @@ internal sealed class EffectStage
             return FindWaterBackdrops(file);
         }
 
+        if (file.Material is not null)
+        {
+            return FindMaterialBackdrops(file);
+        }
+
         // Nobody sees a plain wall bend, or what happens to a picture of it.
         IEnumerable<BackdropKind> walls = Bends(file) || file.Screen is not null || file.Change is not null ? [] : [BackdropKind.Dark, BackdropKind.Bright];
         IEnumerable<BackdropKind> flat = file.Views.Contains(EffectWorld.Flat) ? [.. walls, BackdropKind.Place] : [];
@@ -392,6 +416,15 @@ internal sealed class EffectStage
         BackdropKind[] flat = file.Views.Contains(EffectWorld.Flat) ? [BackdropKind.Dark, BackdropKind.Bright, BackdropKind.Place] : [];
         BackdropKind[] waters = [BackdropKind.Lake, BackdropKind.Pool, BackdropKind.Puddles, .. moving, .. flat];
         return [best, .. waters.Where(kind => kind != best)];
+    }
+
+    /// <summary>Nothing is below a floor of glass, so glass is only on the bench.</summary>
+    private static IReadOnlyList<BackdropKind> FindMaterialBackdrops(EffectFile file)
+    {
+        BackdropKind[] benches = [BackdropKind.Workbench, BackdropKind.WorkbenchLamp, BackdropKind.WorkbenchNight];
+        return file.Material!.Clearness > 0f ? benches
+            : file.Spot == EffectSpot.Floor ? [BackdropKind.Ground, .. benches]
+            : [.. benches, BackdropKind.Ground];
     }
 
     private static bool IsWaterSpot(EffectSpot? spot)
@@ -592,6 +625,7 @@ internal sealed class EffectStage
     public void Restart()
     {
         water?.Restart();
+        wearing?.Restart();
         RestartEffect();
         MakeRingOfEffect();
     }
@@ -774,12 +808,36 @@ internal sealed class EffectStage
     /// <param name="blend">How far the moment is between the last two steps.</param>
     public void DrawInto(DrawnPicture picture, float blend = 1f)
     {
+        TakeMirrorOfRoad(Backdrop);
+
         if (IsChange)
         {
+            TakeMirrorOfRoad(ChangesFrom);
             changeShow.Prepare(new ScreenSize(picture.Texture.Width, picture.Texture.Height), Chance, drawBefore);
         }
 
         picture.Draw(draw, blend);
+    }
+
+    /// <summary>Takes what a wet road mirrors. It has to be done before the picture of the effect is begun.</summary>
+    private void TakeMirrorOfRoad(BackdropKind? place)
+    {
+        if (FindSpace(place) is SpaceEntry space && backdrops.FindRoad(space) is StreetRoad { IsMirrorTaken: false } road)
+        {
+            road.TakeMirror(CreateDrawing(space));
+        }
+    }
+
+    /// <summary>Gives what draws a place without an effect.</summary>
+    private Action<Frame> CreateDrawing(SpaceEntry space)
+    {
+        return frame =>
+        {
+            frame.UseCamera(new Camera { View = CameraView.Perspective });
+            frame.UseBrightLight(usualBrightLight);
+            spaceView.UseLight(frame, space, getsDark: false);
+            backdrops.DrawSpace(frame, space, hasLamps: true);
+        };
     }
 
     /// <summary>Draws the effect in front of its backdrop. For a change, call <see cref="DrawInto"/>.</summary>
@@ -864,6 +922,7 @@ internal sealed class EffectStage
         screen = adjusted.Screen is null ? null : new EffectScreen(adjusted);
         change = adjusted.Change is null ? null : new EffectChange(adjusted);
         SetUpWater(isNewPlace, adjusted, fitting);
+        SetUpMaterial(adjusted);
 
         if (change is not null)
         {
@@ -882,6 +941,23 @@ internal sealed class EffectStage
 
         water = isNewPlace || water is null ? new WaterScene(backdrops, entry, graphics) : water;
         water.SetUp(adjusted, effect, style);
+    }
+
+    private void SetUpMaterial(EffectFile adjusted)
+    {
+        if (Space?.Material is not SpaceMaterialEntry entry)
+        {
+            wearing = null;
+            return;
+        }
+
+        if (!materialScenes.TryGetValue(entry, out wearing))
+        {
+            wearing = new MaterialScene(entry, graphics);
+            materialScenes.Add(entry, wearing);
+        }
+
+        wearing.SetUp(adjusted);
     }
 
     private EffectPlayer GetPlayer(BackdropKind backdrop)
@@ -975,6 +1051,7 @@ internal sealed class EffectStage
         if (!isWaterHeld)
         {
             water?.Step(stepSeconds, IsCalm);
+            wearing?.Step(stepSeconds);
         }
 
         if (screen is not null)
@@ -1083,7 +1160,7 @@ internal sealed class EffectStage
         return water?.Touch(FindMiddleOfWater()) ?? false;
     }
 
-    /// <summary>Turns the camera around the water.</summary>
+    /// <summary>Turns the camera around the water or the things that wear a material.</summary>
     /// <param name="way">How far the mouse went, in pixels.</param>
     /// <param name="view">The size of the view.</param>
     public void TurnCamera(Vector2 way, ScreenSize view)
@@ -1179,7 +1256,8 @@ internal sealed class EffectStage
     /// <summary>How much of the width must be seen, so that a weapon that shoots far fits into a narrow view, or null when there is none.</summary>
     private float? WidthOfTraining => Figures?.Width + RoomBesideTraining;
 
-    private Camera AimSpaceCamera(float blend = 1f)
+    /// <summary>Gives the camera of the place that is seen.</summary>
+    internal Camera AimSpaceCamera(float blend = 1f)
     {
         if (Space is SpaceEntry space)
         {
@@ -1397,7 +1475,7 @@ internal sealed class EffectStage
         }
 
         blur?.Use(frame);
-        backdrops.DrawSpace(frame, space, isBlurred: blur is not null, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0));
+        backdrops.DrawSpace(frame, space, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0));
         backdrops.DrawSolidProps(frame, Spot);
 
         // While a change shows two places, the water belongs only to the one that was chosen.
@@ -1405,6 +1483,11 @@ internal sealed class EffectStage
         {
             water?.DrawGround(frame);
             water?.Draw(frame);
+        }
+
+        if (space.Material is not null)
+        {
+            wearing?.Draw(frame);
         }
 
         Figures?.Draw(frame, backdrops, layer: 0);

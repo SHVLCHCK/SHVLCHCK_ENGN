@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -29,7 +29,46 @@ internal sealed class LampChooser
     /// <returns>How many places are used.</returns>
     public int Choose(ReadOnlySpan<Lamp> lamps, in CameraPose camera, float aspectRatio, Span<LampLight> places)
     {
-        float limit = MeasureAll(lamps, camera, aspectRatio);
+        if (lamps.IsEmpty)
+        {
+            return 0;
+        }
+
+        (Vector3 toRight, Vector3 toTop) = camera.GetWaysToEdges(aspectRatio);
+        Vector2 slopes = new(toRight.Length(), toTop.Length());
+        StartMeasuring(lamps.Length);
+
+        for (int index = 0; index < lamps.Length; index++)
+        {
+            importances[index] = Measure(lamps[index], camera.Eye!.Value) * FindShareInView(lamps[index], camera, slopes);
+            Remember(importances[index]);
+        }
+
+        return FillPlaces(lamps, places);
+    }
+
+    /// <summary>Fills the places for a view from one place to all sides.</summary>
+    /// <param name="lamps">All lamps that the game drew.</param>
+    /// <param name="viewer">Where that is.</param>
+    /// <param name="places">The places.</param>
+    /// <returns>How many places are used.</returns>
+    public int ChooseAround(ReadOnlySpan<Lamp> lamps, Vector3 viewer, Span<LampLight> places)
+    {
+        StartMeasuring(lamps.Length);
+
+        for (int index = 0; index < lamps.Length; index++)
+        {
+            importances[index] = Measure(lamps[index], viewer);
+            Remember(importances[index]);
+        }
+
+        return FillPlaces(lamps, places);
+    }
+
+    /// <summary>Gives a place to each lamp that matters more than the first one without a place.</summary>
+    private int FillPlaces(ReadOnlySpan<Lamp> lamps, Span<LampLight> places)
+    {
+        float limit = highest[^1];
         int count = 0;
 
         for (int index = 0; index < lamps.Length; index++)
@@ -59,20 +98,25 @@ internal sealed class LampChooser
         return limit == 0f ? 1f : MathF.Min(((importance / limit) - 1f) / FadeShare, 1f);
     }
 
-    /// <summary>Finds how much a lamp matters for a picture: how bright it is, how large its light looks, and how much of it is in view.</summary>
-    private static float Measure(in Lamp lamp, in CameraPose camera, Vector2 slopes)
+    /// <summary>Finds how much a lamp matters for a viewer: how bright it is, and how large its light looks.</summary>
+    private static float Measure(in Lamp lamp, Vector3 viewer)
+    {
+        Vector3 fromEye = lamp.Position - viewer;
+        float brightness = Vector3.Dot(ColorScale.ToLinear(lamp.Color), EyeWeights) * lamp.Strength;
+        return brightness * (lamp.Reach / (lamp.Reach + fromEye.Length()));
+    }
+
+    /// <summary>Finds how much of the light of a lamp is in view, from 0 to 1.</summary>
+    private static float FindShareInView(in Lamp lamp, in CameraPose camera, Vector2 slopes)
     {
         Vector3 fromEye = lamp.Position - camera.Eye!.Value;
-        float brightness = Vector3.Dot(ColorScale.ToLinear(lamp.Color), EyeWeights) * lamp.Strength;
-        float lookOfSize = lamp.Reach / (lamp.Reach + fromEye.Length());
 
         // How far the middle of the lamp is inside the nearest edge of the view, or outside when it is below 0.
         float ahead = Vector3.Dot(fromEye, camera.Forward);
         float inside = MathF.Min(
             FindWayToEdge(ahead, Vector3.Dot(fromEye, camera.Right), slopes.X),
             FindWayToEdge(ahead, Vector3.Dot(fromEye, camera.Up), slopes.Y));
-        float inView = Math.Clamp((inside + lamp.Reach) / lamp.Reach, 0f, 1f);
-        return brightness * lookOfSize * inView;
+        return Math.Clamp((inside + lamp.Reach) / lamp.Reach, 0f, 1f);
     }
 
     private static float FindWayToEdge(float ahead, float aside, float slope)
@@ -80,25 +124,14 @@ internal sealed class LampChooser
         return ((ahead * slope) - MathF.Abs(aside)) / MathF.Sqrt(1f + (slope * slope));
     }
 
-    /// <summary>Measures every lamp, and gives how much the first one without a place matters, or 0 when all have one.</summary>
-    private float MeasureAll(ReadOnlySpan<Lamp> lamps, in CameraPose camera, float aspectRatio)
+    private void StartMeasuring(int lampCount)
     {
-        if (importances.Length < lamps.Length)
+        if (importances.Length < lampCount)
         {
-            importances = new float[Math.Max(lamps.Length, importances.Length * 2)];
+            importances = new float[Math.Max(lampCount, importances.Length * 2)];
         }
 
-        (Vector3 toRight, Vector3 toTop) = camera.GetWaysToEdges(aspectRatio);
-        Vector2 slopes = new(toRight.Length(), toTop.Length());
         Array.Clear(highest);
-
-        for (int index = 0; index < lamps.Length; index++)
-        {
-            importances[index] = Measure(lamps[index], camera, slopes);
-            Remember(importances[index]);
-        }
-
-        return highest[^1];
     }
 
     /// <summary>Puts a number where it belongs among the highest ones, and drops the lowest.</summary>

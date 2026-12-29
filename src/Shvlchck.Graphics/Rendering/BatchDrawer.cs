@@ -88,6 +88,12 @@ internal static unsafe class BatchDrawer
                 continue;
             }
 
+            if (painter.ShowsMaterials && IsMeshWithMaterial(batch, scene))
+            {
+                scene.Materials!.Draw(commandBuffer, renderPass, canvas, scene.List, batch.First, painter.HasShadowMap);
+                continue;
+            }
+
             DrawBatchOf(commandBuffer, renderPass, canvas, scene, batch, painter.HasShadowMap);
 
             if (batch.Kind == DrawKind.Shimmer)
@@ -118,7 +124,14 @@ internal static unsafe class BatchDrawer
     private static bool ReadsPictureBehind<TPainter>(in DrawBatch batch, in TPainter painter)
         where TPainter : struct, IBatchPainter
     {
-        return batch.NeedsPictureBehind && (batch.Kind == DrawKind.Water ? painter.ShowsWater : painter.Bends is not null);
+        return batch.NeedsPictureBehind
+            && (batch.Kind is DrawKind.Water or DrawKind.Glass ? painter.ShowsPictureBehind : painter.Bends is not null);
+    }
+
+    private static bool IsMeshWithMaterial(in DrawBatch batch, in Scene scene)
+    {
+        return batch.Kind is DrawKind.SolidMesh or DrawKind.SeeThroughMesh or DrawKind.Glass
+            && scene.List.Meshes[batch.First].Material is not null;
     }
 
     /// <summary>Looks for the next thing that needs a new pass.</summary>
@@ -163,7 +176,7 @@ internal static unsafe class BatchDrawer
     {
         WaterRenderer water = scene.Water!;
 
-        if (painter.ShowsWater)
+        if (painter.ShowsPictureBehind)
         {
             water.Draw(commandBuffer, renderPass, canvas, scene.List, batch.First, painter.HasShadowMap);
             return;

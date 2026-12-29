@@ -166,7 +166,13 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
     {
         screen.Heading("The whole effect");
 
-        bool isWater = file!.Water is not null;
+        if (file!.Material is MaterialValues material)
+        {
+            ShowMultipliersOfMaterial(screen, document, material);
+            return;
+        }
+
+        bool isWater = file.Water is not null;
 
         if (file.Parts is not null || isWater)
         {
@@ -180,6 +186,25 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         {
             ShowMultiplier(
                 screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, isWater ? "How steep the ripples are. 0 is water like glass." : "How much of everything there is. 0 is none.");
+        }
+    }
+
+    private void ShowMultipliersOfMaterial(ToolScreen screen, EffectDocument document, MaterialValues material)
+    {
+        if (material.HasPatternSize)
+        {
+            ShowMultiplier(screen, document, "Size", "size", file!.Size ?? 1f, LeastMultiplier, "How large the pattern or the bumps are.");
+            ShowMultiplier(screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, "How deep the bumps are, and how strongly the colors of the pattern differ.");
+        }
+
+        if (material.Pattern == SurfacePattern.Lava)
+        {
+            ShowMultiplier(screen, document, "Speed", "speed", file!.Speed ?? 1f, 0f, "How fast it moves.");
+        }
+
+        if (!material.HasPatternSize)
+        {
+            screen.Note("It has one color and no pattern, so only its own controls change it.");
         }
     }
 
