@@ -20,7 +20,7 @@ public sealed class PartCheckerTests
     [InlineData(Puff, "\"bounce\": 0.5", "'parts[0].bounce' needs a ground.")]
     [InlineData(Puff, "\"burstAfter\": 0.5", "'parts[0].burstAfter' needs 'burstInto'")]
     [InlineData(Shape, "\"form\": \"star\", \"ringWidth\": 0.2", "'parts[0].ringWidth' is only for a ring.")]
-    [InlineData(Shape, "\"form\": \"glow\", \"rays\": 5", "'parts[0].rays' is only for a star.")]
+    [InlineData(Shape, "\"form\": \"glow\", \"rays\": 5", "'parts[0].rays' is only for a star or lines.")]
     public void AValueThatNeedsAnotherIsFound(string part, string more, string message)
     {
         Assert.StartsWith(message, EffectSamples.FindMistake(EffectSamples.Write(part.Replace("MORE", more))));

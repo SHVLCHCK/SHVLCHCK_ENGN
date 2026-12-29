@@ -25,6 +25,8 @@ public sealed class Frame
     /// <summary>What the camera shows without shaking.</summary>
     private CameraPose calmPose;
     private Vector2 shakeOffset;
+    private float zoom = 1f;
+    private Vector3 zoomTarget;
     private BackgroundBlurPose? backgroundBlurPose;
 
     /// <param name="device">The only device whose textures and meshes can be drawn. Tests without one use null.</param>
@@ -62,7 +64,14 @@ public sealed class Frame
     /// <summary>The color behind everything else.</summary>
     internal Color BackgroundColor { get; private set; }
 
-    internal CameraPose CameraPose => shakeOffset == Vector2.Zero ? calmPose : calmPose.Move(shakeOffset);
+    internal CameraPose CameraPose
+    {
+        get
+        {
+            CameraPose pose = shakeOffset == Vector2.Zero ? calmPose : calmPose.Move(shakeOffset);
+            return zoom == 1f ? pose : pose.Zoom(zoom, zoomTarget);
+        }
+    }
 
     /// <summary>The light on the things of the world, or null when they have their own colors.</summary>
     internal LightPose? LightPose { get; private set; }
@@ -127,6 +136,45 @@ public sealed class Frame
     {
         NumberCheck.ThrowIfNotFinite(offset, nameof(offset));
         shakeOffset = offset;
+    }
+
+    /// <summary>Shows the world a little larger for a moment, such as when something heavy hits. Use it as <see cref="ShakeView"/>.</summary>
+    /// <remarks>
+    /// It changes only what is seen, as <see cref="ShakeView"/>. Pixel art stays as it is, because its pixels must have a whole size and would
+    /// jump to twice as large.<br/>
+    /// One zoom counts for the whole picture. If a game calls this again, the last one counts.
+    /// </remarks>
+    /// <param name="factor">How much larger. 1 changes nothing, and 1.05 is a lot for a hit.</param>
+    /// <param name="toward">The place that stays where it is on the picture.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the factor is not above 0, or the place is not made of ordinary numbers.
+    /// </exception>
+    public void ZoomView(float factor, Vector3 toward)
+    {
+        NumberCheck.ThrowIfNotAboveZero(factor, nameof(factor));
+        NumberCheck.ThrowIfNotFinite(toward, nameof(toward));
+        zoom = factor;
+        zoomTarget = toward;
+    }
+
+    /// <summary>Finds where a place of the world is on the picture, such as for a word above a figure.</summary>
+    /// <remarks>Call <see cref="UseCamera"/> before. A view that shakes makes no difference, so that a word stays easy to read.</remarks>
+    /// <param name="position">The place in the world.</param>
+    /// <returns>The place in pixels for <see cref="DrawOnScreen(in Sprite)"/>, or null when it is behind the camera.</returns>
+    public Vector2? FindOnScreen(Vector3 position)
+    {
+        NumberCheck.ThrowIfNotFinite(position, nameof(position));
+        return calmPose.FindOnPicture(position, ScreenSize);
+    }
+
+    /// <summary>Finds how many pixels one unit of the world is wide on the picture, as far away as a place.</summary>
+    /// <remarks>Call <see cref="UseCamera"/> before.</remarks>
+    /// <param name="position">The place in the world.</param>
+    /// <returns>The number of pixels.</returns>
+    public float FindPixelsPerUnit(Vector3 position)
+    {
+        NumberCheck.ThrowIfNotFinite(position, nameof(position));
+        return ScreenSize.Height / calmPose.GetViewHeightAt(position);
     }
 
     /// <summary>Chooses the light on this picture's meshes and lit sprites. Without this call everything has its own colors.</summary>
@@ -230,7 +278,86 @@ public sealed class Frame
     public void Draw(in Painting painting)
     {
         painting.ThrowIfImpossible();
+
+        if (PaintingInstance.IsOnSurface(painting, calmPose))
+        {
+            // The view can be a little larger than without zooming, and never much smaller, so the calm one is good enough for the corners.
+            DrawList.Add(PaintingInstance.OnSurface(painting, calmPose), painting.Layer, painting.IsLit, isOnSurface: true);
+            return;
+        }
+
         DrawList.Add(PaintingInstance.From(painting, calmPose), painting.Layer, painting.IsLit);
+    }
+
+    /// <summary>Draws a band between two ways, such as the light behind a sword, from its handle to its tip.</summary>
+    /// <remarks>
+    /// It is brightest at the outer way and fades toward the inner one. A way needs at least two places. Pixel art in a flat world stays on whole
+    /// pixels. The frame does not keep the list.
+    /// </remarks>
+    /// <param name="ribbon">How it looks.</param>
+    /// <param name="edges">Both ways, from one end to the other.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible.
+    /// </exception>
+    public void Draw(in Ribbon ribbon, ReadOnlySpan<RibbonEdge> edges)
+    {
+        ribbon.ThrowIfImpossible();
+
+        foreach (ref readonly RibbonEdge edge in edges)
+        {
+            edge.ThrowIfImpossible();
+        }
+
+        RibbonBuilder.Add(ribbon, edges, calmPose, DrawList);
+    }
+
+    /// <summary>Draws the shape of a sprite in one color, or an edge around it. The sprite itself is not drawn.</summary>
+    /// <param name="silhouette">The color, and what of the shape to draw.</param>
+    /// <param name="sprite">The sprite. Less alpha in its tint makes the shape fainter too.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible, or for the same reasons as when the sprite is drawn.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the texture was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the texture belongs to another run of the game.
+    /// </exception>
+    public void Draw(in Silhouette silhouette, in Sprite sprite)
+    {
+        silhouette.ThrowIfImpossible();
+        SpriteInstance instance = SpriteInstance.Create(sprite);
+        DrawableCheck.ThrowIfUnusable(sprite.Sheet.Texture, device);
+        Silhouette look = Fit(silhouette, sprite.Position, sprite.Tint.Alpha);
+
+        if (sprite.Sheet.Texture.Filter == TextureFilter.Pixelated && sprite.Sheet.PixelsPerUnit > 0f)
+        {
+            float pixel = MathF.Abs(instance.Size.X) / MathF.Max((sprite.Region?.Width ?? sprite.Sheet.Texture.Width), 1);
+            look = look with { Width = pixel > 0f ? MathF.Max(MathF.Round(silhouette.Width / pixel), 1f) * pixel : look.Width };
+        }
+
+        DrawList.Add(new SilhouetteInstance(look, sprite.Sheet.Texture, sprite.Layer) { Sprite = instance });
+    }
+
+    /// <summary>Draws the shape of a mesh in one color, or an edge around it. The mesh itself is not drawn.</summary>
+    /// <param name="silhouette">The color, and what of the shape to draw.</param>
+    /// <param name="mesh">The mesh. Less alpha in its tint makes the shape fainter too.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible, or for the same reasons as when the mesh is drawn.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the mesh or texture was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the mesh or texture belongs to another run of the game.
+    /// </exception>
+    public void Draw(in Silhouette silhouette, in MeshInstance mesh)
+    {
+        silhouette.ThrowIfImpossible();
+        DrawableCheck.ThrowIfWrong(mesh);
+        DrawableCheck.ThrowIfUnusable(mesh.Mesh, device);
+        DrawableCheck.ThrowIfUnusable(mesh.Texture, device);
+        DrawList.Add(new SilhouetteInstance(Fit(silhouette, mesh.Position, mesh.Tint.Alpha), mesh.Texture, mesh.Layer) { IsMesh = true, Mesh = mesh });
     }
 
     /// <summary>Draws a band along a way, such as the light behind something fast.</summary>
@@ -401,6 +528,7 @@ public sealed class Frame
         BackgroundColor = Color.Black;
         calmPose = new CameraPose(DefaultCamera, screenSize);
         shakeOffset = Vector2.Zero;
+        zoom = 1f;
         LightPose = null;
         SkyPose = null;
         HazePose = null;
@@ -489,6 +617,16 @@ public sealed class Frame
                         + "out the Direction for a lamp that shines to all sides, or draw a picture of a cone with a Glow.");
             }
         }
+    }
+
+    /// <summary>Makes an edge wide enough to be seen, and lets a shape fade along with its thing.</summary>
+    private Silhouette Fit(in Silhouette silhouette, Vector3 position, float alpha)
+    {
+        return silhouette with
+        {
+            Width = MathF.Max(silhouette.Width, 1f / FindPixelsPerUnit(position)),
+            Color = silhouette.Color with { Alpha = silhouette.Color.Alpha * alpha },
+        };
     }
 
     /// <summary>The layers above the effects are drawn straight on the window, and nothing can read that picture.</summary>

@@ -120,6 +120,12 @@ internal static unsafe class PipelineFactory
         return Create(device, settings with { HidesNothing = true }, SdlGpuPrimitiveType.TriangleStrip, [], []);
     }
 
+    /// <summary>Makes a pipeline for the shape of one sprite, whose corners the shader makes.</summary>
+    public static SdlGpuPipeline* CreateForSpriteSilhouettes(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [], []);
+    }
+
     /// <summary>Makes a pipeline for one triangle that covers the picture behind everything. The shader makes its corners.</summary>
     public static SdlGpuPipeline* CreateForWholePicture(GraphicsDevice device, in PipelineSettings settings)
     {
@@ -175,7 +181,7 @@ internal static unsafe class PipelineFactory
                     PrimitiveType = primitiveType,
                     RasterizerState = new SdlGpuRasterizerState
                     {
-                        CullMode = settings.HidesBacks ? SdlGpuCullMode.Back : SdlGpuCullMode.None,
+                        CullMode = settings.HidesBacks ? SdlGpuCullMode.Back : settings.HidesFronts ? SdlGpuCullMode.Front : SdlGpuCullMode.None,
                         EnableDepthClip = (byte)(settings.KeepsWhatIsOutOfReach ? 0 : 1),
                     },
                     MultisampleState = new SdlGpuMultisampleState { SampleCount = settings.SampleCount },
@@ -235,12 +241,12 @@ internal static unsafe class PipelineFactory
     /// <summary>Everything is hidden by solid things in front of it, but only solid things hide others.</summary>
     private static SdlGpuDepthStencilState CreateDepthState(in PipelineSettings settings)
     {
-        bool ignoresDepth = settings.IsBehindEverything || !KeepsDepth(settings);
+        bool ignoresDepth = settings.IsBehindEverything || settings.IgnoresDepth || !KeepsDepth(settings);
 
         return new SdlGpuDepthStencilState
         {
             // Nearer things have a larger depth. CameraPose explains why.
-            CompareOperation = SdlGpuCompareOperation.GreaterOrEqual,
+            CompareOperation = settings.ShowsOnlyWhatIsHidden ? SdlGpuCompareOperation.Less : SdlGpuCompareOperation.GreaterOrEqual,
             EnableDepthTest = (byte)(ignoresDepth ? 0 : 1),
             EnableDepthWrite = (byte)(settings.IsSeeThrough || settings.HidesNothing || ignoresDepth ? 0 : 1),
         };

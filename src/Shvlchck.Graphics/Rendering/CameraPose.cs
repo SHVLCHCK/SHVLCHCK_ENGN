@@ -76,6 +76,19 @@ internal readonly struct CameraPose
         origin += way;
     }
 
+    /// <summary>Copies a pose, and shows less of the world.</summary>
+    private CameraPose(in CameraPose from, float zoom, Vector3 toward)
+    {
+        this = from;
+        ViewHeight = from.ViewHeight / zoom;
+
+        // What is at that place stays there on the picture, and everything else moves away from it.
+        Vector3 way = (toward - from.Target) * (1f - (1f / zoom));
+        Vector3 aside = way - (Forward * Vector3.Dot(way, Forward));
+        Target += aside;
+        origin += aside;
+    }
+
     /// <summary>What puts the view and its sprites on whole pixels, or null when the view is not drawn as pixel art.</summary>
     public PixelArtGrid? Grid { get; }
 
@@ -108,6 +121,14 @@ internal readonly struct CameraPose
     public CameraPose Move(Vector2 offset)
     {
         return new CameraPose(this, offset);
+    }
+
+    /// <summary>Gives a view that shows everything larger. Pixel art stays as it is, because its pixels could only get twice as large at once.</summary>
+    /// <param name="zoom">How much larger it is. 1 changes nothing.</param>
+    /// <param name="toward">The place that stays where it is on the picture. In a perspective view, this is exact as far away as the target.</param>
+    public CameraPose Zoom(float zoom, Vector3 toward)
+    {
+        return Grid is null ? new CameraPose(this, zoom, toward) : this;
     }
 
     /// <summary>Gives the matrix that places the world on the picture, for multiplying with a row vector on the left.</summary>
@@ -148,6 +169,19 @@ internal readonly struct CameraPose
     public float GetViewHeightAt(Vector3 position)
     {
         return isFlat ? ViewHeight : ViewHeight * MathF.Max(GetDistance(position), NearestDistance) / targetDistance;
+    }
+
+    /// <summary>Gives where a point is on the picture, or null when it is not in front of the viewer.</summary>
+    /// <param name="position">The point.</param>
+    /// <param name="screen">The size of the picture.</param>
+    /// <returns>The place in pixels from the top left corner.</returns>
+    public Vector2? FindOnPicture(Vector3 position, ScreenSize screen)
+    {
+        Vector4 clip = Vector4.Transform(new Vector4(position, 1f), GetWorldToClip(screen.AspectRatio));
+
+        return clip.W > NearestDistance
+            ? new Vector2((clip.X / clip.W) + 1f, 1f - (clip.Y / clip.W)) / 2f * new Vector2(screen.Width, screen.Height)
+            : null;
     }
 
     /// <summary>Gives how far along the middle of the view a sprite's plane is.</summary>

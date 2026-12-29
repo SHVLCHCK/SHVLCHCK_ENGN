@@ -4,7 +4,7 @@ using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
 
-/// <summary>Draws clouds, glows, rings, stars and bands, which the graphics card paints with formulas.</summary>
+/// <summary>Draws clouds, glows, marks, bands and more, which the graphics card paints with formulas.</summary>
 /// <remarks>It exists only from the first frame with something painted, so that other games do not pay for it.</remarks>
 internal sealed unsafe class PaintingRenderer : IDisposable
 {
@@ -20,8 +20,11 @@ internal sealed unsafe class PaintingRenderer : IDisposable
     private readonly Texture lumps;
     private readonly InstanceBuffer<PaintingInstance> buffer;
 
-    /// <summary>One for each <see cref="PaintingPass"/>, first without light and then with it. Each exists only when it is needed.</summary>
-    private readonly SdlGpuPipeline*[] pipelines = new SdlGpuPipeline*[8];
+    /// <summary>
+    /// One for each <see cref="PaintingPass"/>, first without light and then with it, and then the same for marks on surfaces. Each exists only
+    /// when it is needed.
+    /// </summary>
+    private readonly SdlGpuPipeline*[] pipelines = new SdlGpuPipeline*[16];
     private SdlGpuTexture* distances;
 
     /// <param name="device">The device to draw with.</param>
@@ -61,13 +64,14 @@ internal sealed unsafe class PaintingRenderer : IDisposable
     /// <summary>Gives the way to draw in a pass.</summary>
     /// <param name="pass">What the pass draws.</param>
     /// <param name="isLit">Whether the things take the light of the world.</param>
-    public SdlGpuPipeline* GetPipeline(PaintingPass pass, bool isLit)
+    /// <param name="isOnSurface">Whether they are marks that lie on what is solid there.</param>
+    public SdlGpuPipeline* GetPipeline(PaintingPass pass, bool isLit, bool isOnSurface)
     {
-        ref SdlGpuPipeline* pipeline = ref pipelines[(int)pass + (isLit ? 4 : 0)];
+        ref SdlGpuPipeline* pipeline = ref pipelines[(int)pass + (isLit ? 4 : 0) + (isOnSurface ? 8 : 0)];
 
         if (pipeline == null)
         {
-            pipeline = CreatePipeline(pass, isLit);
+            pipeline = CreatePipeline(pass, isLit, isOnSurface);
         }
 
         return pipeline;
@@ -95,6 +99,19 @@ internal sealed unsafe class PaintingRenderer : IDisposable
             renderPass, CornersPerPainting, (uint)batch.Count, firstVertex: 0, firstInstance: (uint)batch.First);
     }
 
+    /// <summary>Gives the kind of pixels in the picture of a pass.</summary>
+    /// <param name="pass">The pass.</param>
+    /// <param name="targetFormat">The kind of pixels in the player's picture.</param>
+    public static SdlGpuTextureFormat FindFormat(PaintingPass pass, SdlGpuTextureFormat targetFormat)
+    {
+        return pass switch
+        {
+            PaintingPass.Colors => targetFormat,
+            PaintingPass.WhatShines => SdlGpuTextureFormat.Rgba8,
+            _ => LampRenderer.LightFormat,
+        };
+    }
+
     public void Dispose()
     {
         foreach (SdlGpuPipeline* pipeline in pipelines)
@@ -106,37 +123,36 @@ internal sealed unsafe class PaintingRenderer : IDisposable
         lumps.Dispose();
     }
 
-    private SdlGpuPipeline* CreatePipeline(PaintingPass pass, bool isLit)
+    private SdlGpuPipeline* CreatePipeline(PaintingPass pass, bool isLit, bool isOnSurface)
     {
+        string name = isOnSurface ? "SurfacePainting" : "Painting";
         string light = isLit ? "Lit" : string.Empty;
         string fragmentShader = pass switch
         {
-            PaintingPass.Colors => light + "Painting",
-            PaintingPass.BrightLight => "Bright" + light + "Painting",
-            PaintingPass.WhatShines => "GlowingPainting",
-            _ => "BrightGlowingPainting",
+            PaintingPass.Colors => light + name,
+            PaintingPass.BrightLight => "Bright" + light + name,
+            PaintingPass.WhatShines => "Glowing" + name,
+            _ => "BrightGlowing" + name,
         };
 
-        return PipelineFactory.CreateForPaintings(device, new PipelineSettings(light + "Painting", fragmentShader)
+        return PipelineFactory.CreateForPaintings(device, new PipelineSettings(isOnSurface ? name : light + name, fragmentShader)
         {
             VertexUniformBufferCount = isLit ? LightRenderer.LampsForCornersSlot + 1 : 1,
             FragmentUniformBufferCount = HazeRenderer.UniformBufferCount,
             SamplerCount = DistancesSlot + 1,
-            ColorFormat = pass switch
-            {
-                PaintingPass.Colors => targetFormat,
-                PaintingPass.WhatShines => SdlGpuTextureFormat.Rgba8,
-                _ => LampRenderer.LightFormat,
-            },
+            ColorFormat = FindFormat(pass, targetFormat),
             HasSecondPicture = pass is PaintingPass.WhatShines or PaintingPass.WhatShinesBrightly,
             DepthFormat = Canvas.DepthFormat,
             SampleCount = sampleCount,
             IsSeeThrough = true,
+
+            // The shader looks up what is solid behind a mark, wherever the corners are.
+            IgnoresDepth = isOnSurface,
         });
     }
 }
 
-/// <summary>What a pass draws, for <see cref="PaintingRenderer.GetPipeline"/>.</summary>
+/// <summary>What a pass draws, for <see cref="PaintingRenderer.GetPipeline"/> and <see cref="SilhouetteRenderer.GetPipeline"/>.</summary>
 internal enum PaintingPass
 {
     /// <summary>The world in its colors.</summary>

@@ -24,7 +24,12 @@ internal readonly unsafe record struct BrightPainter(
     {
         if (batch.Kind == DrawKind.Painting)
         {
-            return scene.Paintings!.GetPipeline(PaintingPass.BrightLight, batch.IsLit && Light is not null);
+            return scene.Paintings!.GetPipeline(PaintingPass.BrightLight, batch.IsLit && Light is not null, batch.IsOnSurface);
+        }
+
+        if (batch.Kind == DrawKind.Silhouette)
+        {
+            return scene.Silhouettes!.GetPipeline(PaintingPass.BrightLight, scene.List.Silhouettes[batch.First]);
         }
 
         if (batch.Kind == DrawKind.Sprite)

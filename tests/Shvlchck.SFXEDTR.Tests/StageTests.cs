@@ -45,7 +45,10 @@ public sealed class StageTests
         foreach (string path in Directory.EnumerateFiles(Path.Combine(LibraryFolder, "effects"), "*.json", SearchOption.AllDirectories))
         {
             string name = Path.GetRelativePath(Path.Combine(LibraryFolder, "effects"), path).Replace('\\', '/')[..^".json".Length];
-            bool isFor3D = Library.Read($"effects/{name}.json", EffectFile.Format).Views.Contains(EffectWorld.Space);
+            EffectFile file = Library.Read($"effects/{name}.json", EffectFile.Format);
+
+            // A figure with a post has no room there.
+            bool isFor3D = file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file);
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Street));

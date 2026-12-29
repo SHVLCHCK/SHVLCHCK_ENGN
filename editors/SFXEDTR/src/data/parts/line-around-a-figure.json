@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Line around a figure",
+  "about": "A bright line around the figure.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "line": "#ffd24a" },
+  "parts": [
+    { "id": "outline", "kind": "look", "form": "outline", "color": "line", "seconds": 1.5 }
+  ]
+}

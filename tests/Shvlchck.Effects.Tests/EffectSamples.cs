@@ -1,6 +1,9 @@
 // 261228_code
 // 261228_documentation
 using System.Text;
+using Shvlchck.Core;
+using Shvlchck.Graphics;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Effects.Tests;
 
@@ -42,6 +45,14 @@ internal static class EffectSamples
         byte[] contents = Encoding.UTF8.GetBytes(Write(parts, more));
         Assert.Empty(EffectChecker.Check(contents, "test.json", otherFiles: null));
         return new Effect(EffectReader.Read(contents, "test.json", usedStyle.Name), usedStyle);
+    }
+
+    /// <summary>Loads a font for effects with words.</summary>
+    public static Font LoadFont(GraphicsDevice graphics)
+    {
+        const int LineHeight = 24;
+        GameData library = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data"));
+        return Font.LoadTrueType(library, "fonts/roboto-bold.ttf", LineHeight, graphics);
     }
 
     /// <summary>Gives the only mistake in a file.</summary>

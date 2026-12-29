@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 4,
+  "formatVersion": 5,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -263,9 +263,62 @@
       { "x": -3.4, "z": -1.3, "width": 0.9, "height": 0.6, "depth": 0.7, "turnDegrees": -25, "color": "#6d6e74" }
     ]
   },
+  "yard": {
+    "background": "#a9c4d6",
+    "lightTile": "#8ba168",
+    "darkTile": "#839a61",
+    "size": 200,
+    "tilesPerSide": 200,
+    "camera": { "distance": 4.7, "height": 1.7, "targetHeight": 1.05, "startDegrees": -14, "swingDegrees": 10, "swingSeconds": 26 },
+    "sun": { "turnDegrees": -38, "heightDegrees": 44, "color": "#fff0d6", "strength": 0.85, "shade": "#bcd0ea", "shadeStrength": 0.42, "shadowDistance": 30 },
+    "sky": { "top": "#5b8fc4", "horizon": "#d3e2ea", "below": "#7c9159", "horizonDegrees": 18 },
+    "effectHeight": 1,
+    "things": [
+      { "x": -7, "z": -3.6, "width": 0.18, "height": 1.2, "color": "#7b5a3e" },
+      { "x": -5, "z": -3.6, "width": 0.18, "height": 1.2, "color": "#7b5a3e" },
+      { "x": -3, "z": -3.6, "width": 0.18, "height": 1.2, "color": "#7b5a3e" },
+      { "x": -1, "z": -3.6, "width": 0.18, "height": 1.2, "color": "#7b5a3e" },
+      { "x": 1, "z": -3.6, "width": 0.18, "height": 1.2, "color": "#7b5a3e" },
+      { "x": 3, "z": -3.6, "width": 0.18, "height": 1.2, "color": "#7b5a3e" },
+      { "x": 5, "z": -3.6, "width": 0.18, "height": 1.2, "color": "#7b5a3e" },
+      { "x": 7, "z": -3.6, "width": 0.18, "height": 1.2, "color": "#7b5a3e" },
+      { "x": 0, "z": -3.6, "width": 14.2, "height": 0.12, "depth": 0.07, "bottom": 0.85, "turnDegrees": 0, "color": "#8a6848" },
+      { "x": 0, "z": -3.6, "width": 14.2, "height": 0.12, "depth": 0.07, "bottom": 0.4, "turnDegrees": 0, "color": "#8a6848" },
+      { "shape": "tree", "x": -6.4, "z": -7, "width": 2.6, "height": 5, "color": "#4c7a3c" },
+      { "shape": "tree", "x": 4.4, "z": -8.5, "width": 2.8, "height": 5.6, "color": "#44703a" },
+      { "shape": "tree", "x": 10, "z": -10, "width": 3, "height": 6, "color": "#4c7a3c" },
+      { "shape": "house", "x": -1.6, "z": -13, "width": 6, "height": 4.6, "depth": 4, "turnDegrees": 16, "color": "#d8c7a4", "roofColor": "#8c4a38" },
+      { "x": 3.6, "z": -2.6, "width": 0.8, "height": 0.8, "turnDegrees": 20, "color": "#8b6a48" },
+      { "x": 4.3, "z": -2.9, "width": 0.7, "height": 0.7, "turnDegrees": -12, "color": "#7f6042" }
+    ]
+  },
   "props": {
     "post": { "x": 0, "z": 0, "width": 0.13, "height": 0.9, "color": "#cdb48c" },
     "house": { "shape": "house", "x": 0, "z": -1.95, "width": 4.2, "height": 3.8, "depth": 3, "color": "#b9a184", "roofColor": "#7c4436" },
     "chimney": { "x": 1.15, "z": -1.95, "bottom": 2.6, "width": 0.5, "height": 1.7, "color": "#7d6a62" }
+  },
+  "training": {
+    "postWidth": 0.34,
+    "postHeight": 1.5,
+    "viewHeight": 4.6,
+    "wall": { "x": 0.2, "z": 0.7, "width": 1.1, "height": 2.3, "depth": 0.3, "color": "#9a8a78" },
+    "materials": [
+      { "name": "Wood", "color": "#a97c50", "topColor": "#d8b483", "sparks": "effects/hits/splinters.json" },
+      { "name": "Stone", "color": "#8d8f96", "topColor": "#b4b6bc", "sparks": "effects/hits/stone-chips.json" },
+      { "name": "Metal", "color": "#5f6b80", "topColor": "#a8b4c8", "sparks": "effects/hits/metal-hit.json" },
+      { "name": "Earth", "color": "#6f4e34", "topColor": "#86613f", "sparks": "effects/hits/earth-hit.json" },
+      { "name": "Water", "color": "#3f86b8", "topColor": "#8cc8e6", "sparks": "effects/hits/water-splash.json" }
+    ],
+    "weapons": [
+      { "weapon": "sword", "motion": "sword", "reach": 1.42, "beginsAt": 11, "endsAt": 21, "hitsAt": [18], "effect": "effects/hits/sword.json", "showsMaterial": true, "sparksSize": 1.2, "hits": [] },
+      { "weapon": "axe", "motion": "axe", "reach": 1.62, "beginsAt": 20, "endsAt": 28, "hitsAt": [26], "effect": "effects/hits/heavy-axe.json", "showsMaterial": true, "sparksSize": 1.35, "hits": ["effects/hits/freeze-and-zoom.json"] },
+      { "weapon": "doubleCut", "motion": "double-cut", "reach": 1.42, "beginsAt": 10, "endsAt": 31, "hitsAt": [16, 28], "effect": "effects/hits/double-cut.json", "showsMaterial": true, "sparksSize": 1.2, "hits": [] },
+      { "weapon": "claws", "motion": "claws", "reach": 1.12, "beginsAt": 9, "endsAt": 17, "hitsAt": [14], "effect": "effects/hits/claws.json", "showsMaterial": true, "sparksSize": 0.8, "hits": [] },
+      { "weapon": "whip", "motion": "whip", "reach": 2.8, "beginsAt": 15, "endsAt": 32, "hitsAt": [24], "effect": "effects/hits/whip.json", "showsMaterial": true, "sparksSize": 0.7, "hits": [] },
+      { "weapon": "shovel", "motion": "shovel", "reach": 3.2, "beginsAt": 16, "endsAt": 20, "hitsAt": [17], "effect": "effects/hits/flying-soil.json", "shot": "effects/hits/running-mound.json", "shotSpeed": 6, "shotOnGround": true, "hits": ["effects/hits/burst-from-the-ground.json"] },
+      { "weapon": "pistol", "motion": "pistol", "reach": 3.4, "beginsAt": 12, "endsAt": 12, "hitsAt": [12], "effect": "effects/hits/pistol-shot.json", "shot": "effects/hits/bright-trail.json", "shotSpeed": 32, "showsMaterial": true, "sparksSize": 0.6, "hits": ["effects/hits/ricochet.json"] },
+      { "weapon": "shotgun", "motion": "shotgun", "reach": 3.2, "beginsAt": 14, "endsAt": 14, "hitsAt": [14], "effect": "effects/hits/shotgun-shot.json", "shot": "effects/hits/bright-trail.json", "shotSpeed": 32, "showsMaterial": true, "hits": [] },
+      { "weapon": "cannon", "motion": "cannon", "reach": 3.8, "beginsAt": 16, "endsAt": 16, "hitsAt": [16], "effect": "effects/hits/cannon-shot.json", "shot": "effects/hits/flying-shell.json", "shotSpeed": 15, "showsMaterial": true, "sparksSize": 1.3, "hits": ["effects/hits/shell-hit.json"] }
+    ]
   }
 }

@@ -24,7 +24,8 @@ internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, Glow
         {
             DrawKind.Sprite => Pipelines.Sprites,
             DrawKind.SolidMesh => Pipelines.SolidMeshes,
-            DrawKind.Painting => scene.Paintings!.GetPipeline(PaintingPass, isLit: false),
+            DrawKind.Painting => scene.Paintings!.GetPipeline(PaintingPass, isLit: false, batch.IsOnSurface),
+            DrawKind.Silhouette => scene.Silhouettes!.GetPipeline(PaintingPass, scene.List.Silhouettes[batch.First]),
             _ => Pipelines.SeeThroughMeshes,
         };
     }

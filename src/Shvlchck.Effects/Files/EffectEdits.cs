@@ -55,6 +55,18 @@ internal static class EffectEdits
             text, ["spot"], JsonSerializer.Serialize(spot, EffectsJson.Default.EffectSpot), before: JsonTextPatch.Find(text, "height") is null ? "colors" : "height");
     }
 
+    /// <summary>Sets the weapon with which it is shown. The sword is what counts without it, so then it is not written.</summary>
+    public static string SetWeapon(string text, EffectWeapon weapon)
+    {
+        if (weapon == EffectWeapon.Sword)
+        {
+            return JsonTextPatch.Find(text, "weapon") is null ? text : JsonTextPatch.Remove(text, "weapon");
+        }
+
+        return JsonTextPatch.Set(
+            text, ["weapon"], JsonSerializer.Serialize(weapon, EffectsJson.Default.EffectWeapon), before: JsonTextPatch.Find(text, "height") is null ? "colors" : "height");
+    }
+
     /// <summary>Sets how high all of it is, or takes that away.</summary>
     public static string SetHeight(string text, float? height)
     {

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Flash on a figure",
+  "about": "The figure is white for a moment.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "flash": "#ffffff" },
+  "parts": [
+    { "id": "whiteFigure", "kind": "look", "form": "flash", "color": "flash", "opacity": ["burn", 0.9], "seconds": 0.16 }
+  ]
+}

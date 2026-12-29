@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ricochet",
+  "about": "A bullet jumps off in a bright line with a few sparks.",
+  "theme": "hits",
+  "group": "Bullets",
+  "tags": ["bounce", "deflect", "armor", "gun", "miss"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "weapon": "pistol",
+  "colors": { "hot": "#fff6cc", "gold": "#ffb040", "dark": "#8a3c10" },
+  "controls": [
+    { "name": "Speed", "about": "How fast it flies away.", "most": 2.5, "changes": ["bullet.forwardSpeed", "bullet.upwardSpeed"] },
+    { "name": "Sparks", "about": "How many sparks fly.", "most": 4, "changes": ["sparks.count"] }
+  ],
+  "parts": [
+    {
+      "id": "bullet", "kind": "particles", "picture": "disk", "color": "hot", "endColor": "gold", "count": 1, "life": 0.4,
+      "size": ["shrink", 0.06], "forwardSpeed": [7, 11], "upwardSpeed": [4, 9], "sidewaysSpeed": [0, 2], "shine": 4, "halo": 0.5
+    },
+    {
+      "id": "tail", "kind": "ribbon", "behind": "bullet", "color": "gold", "endColor": "dark", "hotColor": "hot",
+      "width": ["shrink", 0.06], "life": 0.12, "shine": 2.6, "halo": 0.3
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "disk", "color": "hot", "endColor": "gold", "count": [6, 9],
+      "life": [0.15, 0.4], "size": ["shrink", 0.02, 0.045], "forwardSpeed": [0.5, 3], "outwardSpeed": [0.8, 3.4], "gravity": 9,
+      "shine": 3, "halo": 0.4
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/ricochet.wav", "volume": 0.6, "pitch": [0.9, 1.15] }
+  ]
+}

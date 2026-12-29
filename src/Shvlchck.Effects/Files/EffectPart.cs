@@ -16,6 +16,9 @@ namespace Shvlchck.Effects;
 [JsonDerivedType(typeof(FeelPart), "feel")]
 [JsonDerivedType(typeof(SoundPart), "sound")]
 [JsonDerivedType(typeof(BendPart), "bend")]
+[JsonDerivedType(typeof(WordPart), "word")]
+[JsonDerivedType(typeof(MarkPart), "mark")]
+[JsonDerivedType(typeof(LookPart), "look")]
 public abstract record EffectPart
 {
     internal const string KindName = "kind";
@@ -49,7 +52,7 @@ public abstract record EffectPart
     public float? Up { get; init; }
 
     /// <summary>Gets how important it is when very many effects run at once, or null for the usual importance of its kind.</summary>
-    [DataValue("What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps and bends are low, particles, pieces and ribbons are medium, and shapes are high.")]
+    [DataValue("What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.")]
     public PartImportance? Importance { get; init; }
 
     /// <summary>Gets whether it is switched off, or null for no.</summary>
@@ -294,7 +297,8 @@ public sealed record LampPart : EffectPart
     }
 }
 
-/// <summary>What the player feels: the view shakes, or a color flashes over the picture. The game does both when the effect asks for it.</summary>
+/// <summary>What the player feels, such as a view that shakes, or a game that stands still for a moment. The game does it when the effect asks for it.</summary>
+/// <remarks><see cref="EffectFeel"/> does all of it for a game.</remarks>
 public sealed record FeelPart : EffectPart
 {
     internal override PartImportance UsualImportance => PartImportance.High;
@@ -312,8 +316,24 @@ public sealed record FeelPart : EffectPart
     public string? Color { get; init; }
 
     /// <summary>Gets how long it takes, in seconds.</summary>
-    [DataValue("How long it takes, in seconds.", Minimum = 0.01, Maximum = 60)]
+    [DataValue("How long it takes, in seconds. A freeze has a time of its own.", Minimum = 0.01, Maximum = 60)]
     public required float Seconds { get; init; }
+
+    /// <summary>Gets for how long the game stands still, in seconds, or null for not at all.</summary>
+    [DataValue("For how long the figures of the game stand still, in seconds, such as 0.08 for a heavy hit. Only the effects go on then. A hit feels stronger when the shake starts after it.", Minimum = 0, Maximum = 0.5)]
+    public Amount? Freeze { get; init; }
+
+    /// <summary>Gets how much larger the view gets at first, or null for not at all.</summary>
+    [DataValue("How much larger the view gets at first, such as 0.05. It goes back until 'seconds' are over. Pixel art stays as it is, and so does the view for players who want calm effects.", Minimum = 0, Maximum = 0.5)]
+    public Amount? Zoom { get; init; }
+
+    /// <summary>Gets how much of the picture is only black and white, or null for nothing.</summary>
+    [DataValue("How much of the picture is only black and white with hard edges until 'seconds' are over. 1 is all of it. It counts as a flash, and players who want calm effects never see it. Keep 'seconds' short, such as 0.08.", Minimum = 0, Maximum = 1)]
+    public Amount? BlackAndWhite { get; init; }
+
+    /// <summary>Gets whether black and white change places, or null for no.</summary>
+    [DataValue("Whether black and white change places, so that what is bright gets black. It needs 'blackAndWhite'.")]
+    public bool? IsSwapped { get; init; }
 
     internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
     {

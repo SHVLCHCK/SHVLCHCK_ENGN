@@ -41,7 +41,7 @@ cbuffer Effects : register(b0, space3)
     float Contrast;
     float DarkCorners;
     float HasSoftLight; // 1 when lamps in space shine, whose light is soft and shows rings as well.
-    float Unused;
+    float BlackAndWhite; // How much of the picture is only black and white. Below 0, both are swapped.
 };
 
 #endif
@@ -62,7 +62,8 @@ float FindPatternOffset(uint2 pixel)
     return (((order + 0.5) / 64.0) - 0.5) / 255.0;
 }
 
-float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position) : SV_Target0
+// Gives the finished color of the world at one place of the picture, and how much of its light is uneven.
+float4 FindFinishedColor(float2 textureCoordinates, out float3 unevenLight)
 {
 #ifdef HAS_BRIGHT_LIGHT
     float3 lamps = Lamps.Sample(LampsSampler, textureCoordinates).rgb;
@@ -72,7 +73,7 @@ float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position
     float alpha = World.Sample(WorldSampler, textureCoordinates).a;
     float3 light = (FindLightInWorld(textureCoordinates, lamps) * brightness) + halo + glare;
     float3 color = FromLinear(ShowOnScreen(light, WhiteFrom));
-    float3 unevenLight = lamps + halo + max(glare - LeastGlare, 0.0) + HasSoftLight;
+    unevenLight = lamps + halo + max(glare - LeastGlare, 0.0) + HasSoftLight;
 #else
     float4 world = World.Sample(WorldSampler, textureCoordinates);
     float3 ownColor = OwnColors.Sample(OwnColorsSampler, textureCoordinates).rgb;
@@ -84,12 +85,45 @@ float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position
     float3 color = FromLinear(saturate(surface * (LightEverywhere + lamps))) + ownColor;
     color = FromLinear(saturate(ToLinear(color) + halo));
     float alpha = world.a;
-    float3 unevenLight = lamps + halo + HasSoftLight;
+    unevenLight = lamps + halo + HasSoftLight;
 #endif
 
     color *= MoodTint;
     color = lerp(dot(color, EyeWeights).xxx, color, Colorfulness);
     color = saturate(((color - 0.5) * Contrast) + 0.5);
+
+    return float4(color, alpha);
+}
+
+// Gives how bright the picture is on the whole, from a few places all over it.
+float FindUsualLight()
+{
+    const int PlacesAcross = 4;
+    float sum = 0.0;
+
+    for (int index = 0; index < PlacesAcross * PlacesAcross; index++)
+    {
+        float2 place = (float2(index % PlacesAcross, index / PlacesAcross) + 0.5) / float(PlacesAcross);
+        float3 unused;
+        sum += dot(FindFinishedColor(place, unused).rgb, EyeWeights);
+    }
+
+    return sum / float(PlacesAcross * PlacesAcross);
+}
+
+// Gives white where a color is brighter than the picture usually is, and black elsewhere. Only the width of a pixel lies between them.
+float3 MakeBlackAndWhite(float3 color)
+{
+    float light = dot(color, EyeWeights) - clamp(FindUsualLight(), 0.06, 0.8);
+    float white = saturate((light / max(fwidth(light), 0.004)) + 0.5);
+    return BlackAndWhite < 0.0 ? 1.0 - white : white;
+}
+
+float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position) : SV_Target0
+{
+    float3 unevenLight;
+    float4 finished = FindFinishedColor(textureCoordinates, unevenLight);
+    float3 color = finished.rgb;
 
     // The middle of the picture is 0 and each corner is 1.
     float fromMiddle = length((textureCoordinates * 2.0) - 1.0) / sqrt(2.0);
@@ -99,5 +133,11 @@ float4 main(float2 textureCoordinates : TEXCOORD0, float4 position : SV_Position
     // Where the light is even, colors stay exactly as they are.
     bool isEven = !any(unevenLight) && corner == 0.0;
     color += isEven ? 0.0 : FindPatternOffset(uint2(position.xy));
-    return float4(color, alpha);
+
+    if (BlackAndWhite != 0.0)
+    {
+        color = lerp(color, MakeBlackAndWhite(color), abs(BlackAndWhite));
+    }
+
+    return float4(color, finished.a);
 }

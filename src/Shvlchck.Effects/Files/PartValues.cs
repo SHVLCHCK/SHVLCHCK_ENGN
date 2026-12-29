@@ -79,7 +79,53 @@ internal static class PartValues
         ["pitch"] = "[0.92, 1.08]",
         ["repeatAfter"] = "[2, 3]",
         ["waveLength"] = "0.8",
+        ["freeze"] = "0.08",
+        ["zoom"] = "0.05",
+        ["blackAndWhite"] = "1",
+        ["isSwapped"] = "true",
+        ["isSwing"] = "true",
+        ["full"] = "\"grow\"",
+        ["openDegrees"] = "60",
+        ["text"] = "\"Miss\"",
+        ["onWall"] = "true",
+        ["depth"] = "0.5",
+        ["lineWidth"] = "0.1",
+        ["throughWalls"] = "true",
+        ["copies"] = "3",
+        ["gap"] = "0.05",
     };
+
+    /// <summary>With what the values of a mark begin that have a curve in other parts.</summary>
+    private static readonly Dictionary<string, string> StartsOfMarks = new(StringComparer.Ordinal)
+    {
+        ["heat"] = "0.6",
+        ["opacity"] = "0.8",
+    };
+
+    /// <summary>The values of which a part that is felt needs at least one.</summary>
+    private static readonly string[] Feelings = ["shake", "flash", "freeze", "zoom", "blackAndWhite"];
+
+    /// <summary>The values that only some forms can have. A value can be there several times, for parts of different kinds.</summary>
+    private static readonly (string Name, string[] Forms)[] FormsOfValues =
+    [
+        ("ringWidth", ["ring"]),
+        ("rays", ["star", "lines", "crack"]),
+        ("waveLength", ["heat"]),
+        ("full", ["circle", "slice", "strip"]),
+        ("openDegrees", ["slice"]),
+        ("lineWidth", ["outline"]),
+        ("throughWalls", ["outline"]),
+        ("copies", ["copies"]),
+        ("gap", ["copies"]),
+    ];
+
+    /// <summary>The same for marks alone, because other parts have these values in all forms.</summary>
+    private static readonly (string Name, string[] Forms)[] FormsOfMarkValues =
+    [
+        ("heat", ["scorch"]),
+        ("glowColor", ["scorch"]),
+        ("ragged", ["scorch", "hole"]),
+    ];
 
     /// <summary>What a value needs beside it, for all kinds of parts. A shorter list of kinds would only repeat the file format.</summary>
     private static readonly (string Name, string Needed)[] Needs =
@@ -94,6 +140,7 @@ internal static class PartValues
         ("aimDegrees", "coneDegrees"),
         ("burstAfter", "burstInto"),
         ("color", "flash"),
+        ("isSwapped", "blackAndWhite"),
     ];
 
     /// <summary>Values that are changed in another way than by adding and removing: who a part is, when it begins and how many things it has.</summary>
@@ -124,12 +171,10 @@ internal static class PartValues
         return name switch
         {
             "seconds" => !isFlying,
-            "ringWidth" => form == "ring",
-            "rays" => form == "star",
-            "waveLength" => form == "heat",
+            "isSwing" => part["behind"] is null,
             "burstAfter" => part["burstInto"] is not null,
             "repeatAfter" => !isBurstTarget,
-            _ => true,
+            _ => form is null || FitsForm(part, name, form),
         };
     }
 
@@ -144,8 +189,7 @@ internal static class PartValues
         return name switch
         {
             "seconds" => !IsFlying(part) && !isBurstTarget,
-            "shake" => part["flash"] is not null,
-            "flash" => part["shake"] is not null,
+            _ when Feelings.Contains(name) => Feelings.Any(other => other != name && part[other] is not null),
             _ => true,
         };
     }
@@ -181,8 +225,13 @@ internal static class PartValues
     /// <summary>Gives the values that only fit another form, such as the rays of a star.</summary>
     public static IEnumerable<string> FindUnfit(JsonObject part, string form)
     {
-        (string Name, string Form)[] owners = [("ringWidth", "ring"), ("rays", "star"), ("waveLength", "heat")];
-        return owners.Where(owner => owner.Form != form && part[owner.Name] is not null).Select(owner => owner.Name);
+        return part.Select(value => value.Key).Where(name => !FitsForm(part, name, form));
+    }
+
+    private static bool FitsForm(JsonObject part, string name, string form)
+    {
+        bool isMark = GetText(part, EffectPart.KindName) == "mark";
+        return FormsOfValues.Concat(isMark ? FormsOfMarkValues : []).All(owner => owner.Name != name || owner.Forms.Contains(form));
     }
 
     /// <summary>Gives with what a value begins, as JSON.</summary>
@@ -194,6 +243,11 @@ internal static class PartValues
             // Half of the shortest life is always in time.
             float life = part["life"] is JsonArray range ? range[0]!.GetValue<float>() : part["life"]!.GetValue<float>();
             return EffectEdits.Write(life / 2f);
+        }
+
+        if (GetText(part, EffectPart.KindName) == "mark" && StartsOfMarks.TryGetValue(name, out string? startOfMark))
+        {
+            return startOfMark;
         }
 
         return Starts.TryGetValue(name, out string? start)

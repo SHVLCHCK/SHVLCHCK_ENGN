@@ -29,21 +29,25 @@ public sealed class EffectPlayer
     private Vector3 wind;
     private int wishCount;
     private int nextChance;
+    private long stepCount;
 
     /// <summary>Gets ready to play effects.</summary>
     /// <param name="graphics">The connection to the graphics card, which the game gets when it loads.</param>
     /// <param name="view">From where the game shows its world.</param>
     /// <param name="mostThings">The most particles, puffs and pieces of all effects at once.</param>
     /// <param name="mostEffects">The most effects at once.</param>
+    /// <param name="mostMarks">The most marks at once, such as burned ground. After that, the oldest ones fade.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is below 1.
     /// </exception>
-    public EffectPlayer(GraphicsDevice graphics, ParticleView view, int mostThings = 1000, int mostEffects = 32)
+    public EffectPlayer(GraphicsDevice graphics, ParticleView view, int mostThings = 1000, int mostEffects = 32, int mostMarks = 64)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentOutOfRangeException.ThrowIfLessThan(mostThings, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(mostEffects, 1);
-        state = new EffectState(view, mostThings, mostEffects);
+        ArgumentOutOfRangeException.ThrowIfLessThan(mostMarks, 1);
+        MostMarks = mostMarks;
+        state = new EffectState(view, mostThings, mostEffects, mostMarks);
         drawer = new EffectDrawer(state, graphics);
         moveThing = MoveThing;
     }
@@ -51,7 +55,22 @@ public sealed class EffectPlayer
     /// <summary>Gets from where the game shows its world.</summary>
     public ParticleView View => state.View;
 
-    /// <summary>Gets or sets whether effects are calm: lamps do not flicker, and flashes and shaking keep only <see cref="CalmShare"/> of their strength.</summary>
+    /// <summary>Gets the most marks at once. When there are more, the oldest ones fade first.</summary>
+    public int MostMarks { get; }
+
+    /// <summary>Gets how many marks are on the ground and the walls now, also those that fade.</summary>
+    public int MarkCount => state.Marks.Marks.Length;
+
+    /// <summary>Gets how many words are flying now.</summary>
+    public int WordCount => state.Words.Words.Length;
+
+    /// <summary>Gets or sets the font for the words of effects, such as the damage of a hit. The game loads it and frees it.</summary>
+    public Font? WordFont { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether effects are calm: lamps do not flicker, flashes and shaking keep only <see cref="CalmShare"/> of their strength, and the
+    /// view neither zooms nor gets black and white.
+    /// </summary>
     /// <remarks>Connect it to a setting that players can find. For everybody, the view never flashes more than three times in one second.</remarks>
     public bool IsCalm
     {
@@ -115,10 +134,20 @@ public sealed class EffectPlayer
     /// <exception cref="ArgumentException">
     /// Thrown when the place is not made of ordinary numbers.
     /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the effect has words, and <see cref="WordFont"/> is not set.
+    /// </exception>
     public PlayingEffect Start(Effect effect, Vector3 place, int? chance = null)
     {
         ArgumentNullException.ThrowIfNull(effect);
         NumberCheck.ThrowIfNotFinite(place, nameof(place));
+
+        if (effect.HasWords && WordFont is null)
+        {
+            throw new InvalidOperationException(
+                $"The effect \"{effect.Name}\" has words, but the player has no font. Load one with Font.Load, and set {nameof(WordFont)} of the player.");
+        }
+
         drawer.Prepare(effect);
         int index = FindFreeSlot(effect.Importance);
 
@@ -139,11 +168,15 @@ public sealed class EffectPlayer
     {
         NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
         wishCount = 0;
+        stepCount++;
         flashes.Step(seconds);
+        state.Marks.Step(seconds);
+        state.Words.Step(seconds);
 
         for (int index = 0; index < state.Slots.Length; index++)
         {
             state.Slots[index].GoOn(seconds);
+            state.Slots[index].Figure?.BeginStep(stepCount, seconds);
             StepOwnRibbons(index);
         }
 
@@ -162,8 +195,11 @@ public sealed class EffectPlayer
     {
         foreach (PlayingSlot slot in state.Slots)
         {
-            slot.Effect = null;
+            Free(slot);
         }
+
+        ClearMarks();
+        state.Words.Clear();
 
         state.Things.Clear();
         state.Moments.Clear();
@@ -173,7 +209,13 @@ public sealed class EffectPlayer
         wishCount = 0;
     }
 
-    /// <summary>Draws all effects on one layer.</summary>
+    /// <summary>Removes all marks from the ground and the walls, such as when a new round begins. Everything else goes on.</summary>
+    public void ClearMarks()
+    {
+        state.Marks.Clear();
+    }
+
+    /// <summary>Draws all effects on one layer. Words are on the screen, on the layer with the same number there.</summary>
     /// <remarks>
     /// Their lamps shine only when the game called <see cref="Frame.UseEffects"/> before in a flat world, or <see cref="Frame.UseLight"/> in one
     /// with depth. Particles that are brighter than white are only white, unless the game called <see cref="Frame.UseBrightLight"/> before.
@@ -184,7 +226,7 @@ public sealed class EffectPlayer
     public void Draw(Frame frame, float blend, int layer = 0)
     {
         ArgumentNullException.ThrowIfNull(frame);
-        drawer.Draw(frame, blend, layer);
+        drawer.Draw(frame, WordFont, blend, layer);
     }
 
     /// <summary>
@@ -203,13 +245,25 @@ public sealed class EffectPlayer
         return slot.Effect is not null && slot.Number == number ? slot : null;
     }
 
+    internal string GetText(int number)
+    {
+        return state.Words.GetText(number);
+    }
+
     internal void Stop(int index)
     {
         state.Things.KeepOnly(static (ref EffectThing thing, int slot) => thing.Slot != slot, index);
         state.Moments.RemoveSlot(index);
         state.Trails.RemoveSlot(index);
-        state.Slots[index].Effect = null;
+        Free(state.Slots[index]);
         EffectCount--;
+    }
+
+    private static void Free(PlayingSlot slot)
+    {
+        slot.Effect = null;
+        slot.Figure?.Clear();
+        slot.Figure = null;
     }
 
     /// <summary>Gives a free place for an effect, or that of the least important one that is mostly over.</summary>
@@ -266,7 +320,8 @@ public sealed class EffectPlayer
 
         if (slot.HasSmoothPictures || slot.ShowsNewPicture)
         {
-            state.Trails.Follow(thing.Trail, thing.Particle.Position + (thing.MovesAlong ? slot.Place : Vector3.Zero), slot.Seconds);
+            Vector3 place = thing.Particle.Position + (thing.MovesAlong ? slot.Place : Vector3.Zero);
+            state.Trails.Follow(thing.Trail, place, place, slot.Seconds);
         }
 
         return true;
@@ -327,6 +382,14 @@ public sealed class EffectPlayer
                 AddThing(moment.Slot, slot, moment.Part, flying, moment.Place);
             }
         }
+        else if (part.Word is ReadyWord word)
+        {
+            AddWord(slot, moment.Part, word, moment.Place);
+        }
+        else if (part.Mark is ReadyMark mark)
+        {
+            AddMark(slot, moment.Part, mark, moment.Place);
+        }
         else
         {
             Wish(slot, moment.Part, moment.Place);
@@ -365,7 +428,8 @@ public sealed class EffectPlayer
             }
             else if (slot.HasSmoothPictures || slot.ShowsNewPicture)
             {
-                state.Trails.Follow(trail, slot.GetPlace(effect.Parts[part], blend: 1f), slot.Seconds);
+                Vector3 place = slot.GetPlace(effect.Parts[part], blend: 1f);
+                state.Trails.Follow(trail, place, slot.Handle ?? place, slot.Seconds);
             }
         }
 
@@ -395,6 +459,7 @@ public sealed class EffectPlayer
         else
         {
             slot.Effect = null;
+            slot.Figure = null;
         }
     }
 
@@ -442,7 +507,92 @@ public sealed class EffectPlayer
             return StepRibbon(slotIndex, slot, partIndex, ribbon, isNew);
         }
 
-        return StepWish(slot, partIndex, isNew);
+        if (part.Word is ReadyWord word)
+        {
+            if (isNew)
+            {
+                AddWord(slot, partIndex, word, burstPlace: null);
+            }
+
+            return slot.Seconds < progress.Begin + word.Seconds;
+        }
+
+        if (part.Mark is ReadyMark mark)
+        {
+            if (isNew)
+            {
+                AddMark(slot, partIndex, mark, burstPlace: null);
+            }
+
+            return false;
+        }
+
+        return part.Look is ReadyLook look ? StepLook(slot, partIndex, look) : StepWish(slot, partIndex, isNew);
+    }
+
+    /// <summary>Lets a word fly that the game or the file gave. It goes on by itself.</summary>
+    private void AddWord(PlayingSlot slot, int partIndex, ReadyWord word, Vector3? burstPlace)
+    {
+        if ((slot.Said ?? word.Text) is not string text)
+        {
+            return;
+        }
+
+        RandomNumbers random = slot.Progress[partIndex].Random;
+        float size = slot.TotalSize;
+        float side = random.NextFloat() < 0.5f ? -1f : 1f;
+        Vector3 place = FindBegin(slot, partIndex, burstPlace);
+        state.Words.Add(new EffectWord
+        {
+            Part = word,
+            Text = text,
+            Place = place,
+            PreviousPlace = place,
+            Velocity = new Vector3(side * word.SidewaysSpeed.Choose(random), word.UpwardSpeed.Choose(random), 0f) * size,
+            Gravity = word.Gravity.Choose(random) * size,
+            Size = word.Size.Choose(random) * size,
+            Opacity = word.Opacity.Choose(random),
+            Speed = slot.TotalSpeed,
+        });
+    }
+
+    /// <summary>Leaves a mark on the ground or a wall. It stays when the effect is over.</summary>
+    private void AddMark(PlayingSlot slot, int partIndex, ReadyMark mark, Vector3? burstPlace)
+    {
+        RandomNumbers random = slot.Progress[partIndex].Random;
+        state.Marks.Add(new EffectMark
+        {
+            Part = mark,
+            Style = slot.Effect!.Style,
+            Place = FindBegin(slot, partIndex, burstPlace),
+            Direction = mark.IsOnWall ? slot.Direction : Vector3.UnitY,
+            Size = mark.Size.Choose(random) * slot.TotalSize,
+            Opacity = Math.Clamp(mark.Opacity.Choose(random) * slot.TotalStrength, 0f, 1f),
+            Turned = random.NextFloat() * MathF.Tau,
+            Chance = random.NextFloat(),
+        });
+    }
+
+    private static Vector3 FindBegin(PlayingSlot slot, int partIndex, Vector3? burstPlace)
+    {
+        ReadyPart part = slot.Effect!.Parts[partIndex];
+        return burstPlace is Vector3 burst ? burst + slot.GetOffset(part) : slot.GetPlace(part, blend: 1f);
+    }
+
+    /// <summary>Changes the figure for this step. Returns whether it goes on.</summary>
+    private static bool StepLook(PlayingSlot slot, int partIndex, ReadyLook look)
+    {
+        ref readonly PartProgress progress = ref slot.Progress[partIndex];
+        float share = (slot.Seconds - progress.Begin) / look.Seconds;
+
+        if (share >= 1f || slot.IsEnding)
+        {
+            return false;
+        }
+
+        float opacity = Math.Clamp(progress.Number * look.Opacity.GetFactor(share), 0f, 1f);
+        slot.Figure?.Add(look, StyleSteps.Up(opacity, slot.Effect!.Style.ColorSteps));
+        return true;
     }
 
     /// <summary>Begins the band behind an effect. Returns whether it goes on.</summary>
@@ -463,7 +613,11 @@ public sealed class EffectPlayer
     {
         float width = ribbon.Width.Choose(random) * slot.TotalSize;
         float opacity = ribbon.Opacity.Choose(random);
-        return state.Trails.Begin(slotIndex, ribbon, width, opacity, place, slot.Seconds);
+
+        // A swing covers a part of the weapon, which does not depend on how large the effect is.
+        width = ribbon.IsSwing ? width / slot.TotalSize : width;
+        Vector3 handle = ribbon.IsSwing ? slot.Handle ?? place : place;
+        return state.Trails.Begin(slotIndex, ribbon, width, opacity, place, handle, slot.Seconds);
     }
 
     /// <summary>Asks the game for something, once or again and again. Returns whether more will come.</summary>
@@ -511,6 +665,8 @@ public sealed class EffectPlayer
             {
                 AddWish(wish with { Kind = EffectWishKind.Flash, Strength = flash, Seconds = seconds, Color = part.FlashColor });
             }
+
+            WishForMoment(slot, partIndex, wish with { Seconds = seconds });
         }
         else if (part.Part is SoundPart sound)
         {
@@ -521,6 +677,41 @@ public sealed class EffectPlayer
                 Volume = MathF.Min(part.Volume.Choose(random) * slot.TotalStrength, 1f),
                 Pitch = part.Pitch.Choose(random),
             });
+        }
+    }
+
+    /// <summary>Asks for a freeze, a zoom and a moment in black and white.</summary>
+    /// <param name="slot">The effect.</param>
+    /// <param name="partIndex">The place of the part.</param>
+    /// <param name="wish">A wish that has the place and the seconds already.</param>
+    private void WishForMoment(PlayingSlot slot, int partIndex, in EffectWish wish)
+    {
+        ReadyPart part = slot.Effect!.Parts[partIndex];
+        RandomNumbers random = slot.Progress[partIndex].MoreRandom;
+        float freeze = part.Freeze.Choose(random);
+        float zoom = part.Zoom.Choose(random) * slot.TotalStrength;
+        float blackAndWhite = MathF.Min(part.BlackAndWhite.Choose(random) * slot.TotalStrength, 1f);
+
+        // A freeze changes how the game goes on, so a setting that only changes the picture must not change it.
+        if (freeze > 0f)
+        {
+            AddWish(wish with { Kind = EffectWishKind.Freeze, Seconds = freeze });
+        }
+
+        if (IsCalm)
+        {
+            return;
+        }
+
+        if (zoom > 0f)
+        {
+            AddWish(wish with { Kind = EffectWishKind.Zoom, Strength = zoom, Place = state.ToPicture(wish.Place) });
+        }
+
+        if (blackAndWhite > 0f && flashes.TryBegin(part.FlashMoments))
+        {
+            bool isSwapped = ((FeelPart)part.Part).IsSwapped ?? false;
+            AddWish(wish with { Kind = EffectWishKind.BlackAndWhite, Strength = blackAndWhite, IsSwapped = isSwapped });
         }
     }
 

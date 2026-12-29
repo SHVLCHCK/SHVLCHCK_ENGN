@@ -14,10 +14,11 @@ internal sealed class EffectState
     /// <summary>So many lamps, shapes and other parts can begin at once where something bursts.</summary>
     private const int MostMoments = 256;
 
-    public EffectState(ParticleView view, int mostThings, int mostEffects)
+    public EffectState(ParticleView view, int mostThings, int mostEffects, int mostMarks)
     {
         View = view;
         Slots = [.. Enumerable.Range(0, mostEffects).Select(_ => new PlayingSlot())];
+        Marks = new MarkStore(mostMarks);
         Trails = new RibbonTrails(mostThings, mostEffects);
         Things = new ThingStore(mostThings, mostEffects, Trails);
     }
@@ -31,6 +32,10 @@ internal sealed class EffectState
     public MomentStore Moments { get; } = new(MostMoments);
 
     public RibbonTrails Trails { get; }
+
+    public WordStore Words { get; } = new();
+
+    public MarkStore Marks { get; }
 
     public bool IsCalm { get; set; }
 

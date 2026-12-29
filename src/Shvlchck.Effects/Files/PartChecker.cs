@@ -39,8 +39,46 @@ internal static class PartChecker
                 addProblem(path, $"'{path}' needs either 'count' for a certain number, or 'perSecond' for a stream, and not both.");
                 break;
 
-            case FeelPart { Shake: null, Flash: null }:
-                addProblem(path, $"'{path}' has neither 'shake' nor 'flash', so nobody feels it. Add one of them.");
+            case FeelPart { Shake: null, Flash: null, Freeze: null, Zoom: null, BlackAndWhite: null }:
+                addProblem(path, $"'{path}' has none of 'shake', 'flash', 'freeze', 'zoom' and 'blackAndWhite', so nobody feels it. Add one of them.");
+                break;
+
+            case FeelPart { BlackAndWhite: null, IsSwapped: not null }:
+                addProblem($"{path}.isSwapped", $"'{path}.isSwapped' is only for black and white. Remove it, or add 'blackAndWhite'.");
+                break;
+
+            case WordPart { Text: string text } when string.IsNullOrWhiteSpace(text) || text.Length > WordPart.MostCharacters:
+                addProblem(
+                    $"{path}.text",
+                    $"'{path}.text' has {text.Length} letters. It needs from 1 to {WordPart.MostCharacters}, because it is gone after a moment. Write a short word.");
+                break;
+
+            case MarkPart mark when FindValueOfOtherMark(mark) is (string value, string form):
+                addProblem($"{path}.{value}", $"'{path}.{value}' is only for a {form}. Remove it, or change 'form'.");
+                break;
+
+            case MarkPart { Heat: null } mark when mark.GlowColor is not null:
+                addProblem($"{path}.glowColor", $"'{path}.glowColor' is only for a scorch that still glows. Remove it, or add 'heat'.");
+                break;
+
+            case MarkPart { Heat: not null, GlowColor: null }:
+                addProblem($"{path}.heat", $"'{path}.heat' needs a color for the embers. Add 'glowColor'.");
+                break;
+
+            case LookPart look when FindValueOfOtherLook(look) is (string value, string form):
+                addProblem($"{path}.{value}", $"'{path}.{value}' is only for {form}. Remove it, or change 'form'.");
+                break;
+
+            case ShapePart { Form: not (ShapeForm.Circle or ShapeForm.Slice or ShapeForm.Strip), Full: not null }:
+                addProblem($"{path}.full", $"'{path}.full' is only for a circle, a slice or a strip. Remove it, or change 'form'.");
+                break;
+
+            case ShapePart { Form: not ShapeForm.Slice, OpenDegrees: not null }:
+                addProblem($"{path}.openDegrees", $"'{path}.openDegrees' is only for a slice. Remove it, or change 'form'.");
+                break;
+
+            case RibbonPart { Behind: not null, IsSwing: true }:
+                addProblem($"{path}.isSwing", $"'{path}.isSwing' is only for a ribbon behind the effect itself. Remove it, or 'behind'.");
                 break;
 
             case FeelPart { Flash: null, Color: not null }:
@@ -67,8 +105,8 @@ internal static class PartChecker
                 addProblem($"{path}.ringWidth", $"'{path}.ringWidth' is only for a ring. Remove it, or change 'form'.");
                 break;
 
-            case ShapePart { Form: not ShapeForm.Star, Rays: not null }:
-                addProblem($"{path}.rays", $"'{path}.rays' is only for a star. Remove it, or change 'form'.");
+            case ShapePart { Form: not (ShapeForm.Star or ShapeForm.Lines), Rays: not null }:
+                addProblem($"{path}.rays", $"'{path}.rays' is only for a star or lines. Remove it, or change 'form'.");
                 break;
 
             case PuffsPart { Heat: not null, GlowColor: null }:
@@ -80,6 +118,31 @@ internal static class PartChecker
                 addProblem($"{path}.{color}", $"'{path}.{color}' is only for fire, and this is smoke. Add 'heat', or remove it.");
                 break;
         }
+    }
+
+    /// <summary>Gives a value that only another form of a mark can have, with that form, or null when all fit.</summary>
+    private static (string Value, string Form)? FindValueOfOtherMark(MarkPart mark)
+    {
+        return mark switch
+        {
+            { Form: not MarkForm.Scorch, Heat: not null } => ("heat", "scorch"),
+            { Form: not MarkForm.Scorch, GlowColor: not null } => ("glowColor", "scorch"),
+            { Form: not MarkForm.Crack, Rays: not null } => ("rays", "crack"),
+            { Form: MarkForm.Crack, Ragged: not null } => ("ragged", "scorch or a hole"),
+            _ => null,
+        };
+    }
+
+    private static (string Value, string Form)? FindValueOfOtherLook(LookPart look)
+    {
+        return look switch
+        {
+            { Form: not LookForm.Outline, LineWidth: not null } => ("lineWidth", "an outline"),
+            { Form: not LookForm.Outline, ThroughWalls: not null } => ("throughWalls", "an outline"),
+            { Form: not LookForm.Copies, Copies: not null } => ("copies", "copies"),
+            { Form: not LookForm.Copies, Gap: not null } => ("gap", "copies"),
+            _ => null,
+        };
     }
 
     /// <summary>Gives the name of a value that only a cone needs, or null when the lamp has none.</summary>

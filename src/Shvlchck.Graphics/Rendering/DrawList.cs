@@ -15,6 +15,7 @@ internal sealed class DrawList
     private readonly List<Lamp> lamps = [];
     private readonly List<Bend> bends = [];
     private readonly List<PaintingInstance> paintings = [];
+    private readonly List<SilhouetteInstance> silhouettes = [];
 
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
     private readonly List<Glow> glows = [];
@@ -33,6 +34,8 @@ internal sealed class DrawList
     public ReadOnlySpan<Bend> Bends => CollectionsMarshal.AsSpan(bends);
 
     public ReadOnlySpan<PaintingInstance> Paintings => CollectionsMarshal.AsSpan(paintings);
+
+    public ReadOnlySpan<SilhouetteInstance> Silhouettes => CollectionsMarshal.AsSpan(silhouettes);
 
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
@@ -77,12 +80,18 @@ internal sealed class DrawList
         bends.Add(bend);
     }
 
-    public void Add(in PaintingInstance painting, int layer, bool isLit)
+    public void Add(in PaintingInstance painting, int layer, bool isLit, bool isOnSurface = false)
     {
         HasLitPaintings |= isLit;
         HasSoftPaintings |= painting.IsSoft;
-        items.Add(new DrawItem(DrawKind.Painting, paintings.Count, layer, isLit));
+        items.Add(new DrawItem(DrawKind.Painting, paintings.Count, layer, isLit, isOnSurface));
         paintings.Add(painting);
+    }
+
+    public void Add(in SilhouetteInstance silhouette)
+    {
+        items.Add(new DrawItem(DrawKind.Silhouette, silhouettes.Count, silhouette.Layer));
+        silhouettes.Add(silhouette);
     }
 
     /// <summary>Whether something in the list shows a texture.</summary>
@@ -104,6 +113,14 @@ internal sealed class DrawList
             }
         }
 
+        foreach (ref readonly SilhouetteInstance silhouette in Silhouettes)
+        {
+            if (silhouette.Texture == texture)
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -116,6 +133,7 @@ internal sealed class DrawList
         lamps.Clear();
         bends.Clear();
         paintings.Clear();
+        silhouettes.Clear();
         glows.Clear();
         HasUprightSprites = false;
         HasLitSprites = false;

@@ -2,8 +2,10 @@
 
 struct PaintingCorner
 {
-    // Inside the pattern: from -1 to 1 to the right and up. A band goes from 0 to 1 along its way instead.
+#ifndef ON_SURFACE
+    // Inside the pattern: from -1 to 1 to the right and up. A band goes from 0 to 1 along its way instead. On a surface, each pixel finds it.
     float2 Place : TEXCOORD0;
+#endif
     float3 WorldPosition : TEXCOORD1;
     float DistanceFromCamera : TEXCOORD2; // Straight along the view, or 0 for a flat one.
 
@@ -17,7 +19,10 @@ struct PaintingCorner
     nointerpolation float4 GlowColor : TEXCOORD9;
     nointerpolation float4 HotColor : TEXCOORD10;
     nointerpolation float Turned : TEXCOORD11; // How far the pattern is turned, in radians.
-#ifdef HAS_LIGHT
+#ifdef ON_SURFACE
+    nointerpolation float3 Eye : TEXCOORD12; // Where the viewer is.
+    nointerpolation float4 Surface : TEXCOORD13; // Which way the surface looks, and how far the mark is turned on it.
+#elif defined(HAS_LIGHT)
     float3 LampLight : TEXCOORD12;
     nointerpolation float3 Right : TEXCOORD13;
     nointerpolation float3 Up : TEXCOORD14;

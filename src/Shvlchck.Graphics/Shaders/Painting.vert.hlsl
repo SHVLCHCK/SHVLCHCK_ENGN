@@ -73,6 +73,23 @@ float3 FindLampLight(float3 position, float3 right, float3 up, float2 corner)
 
 #endif
 
+#ifdef ON_SURFACE
+
+// Gives where the viewer of a perspective view is: the one place that is on all lines of sight.
+float3 FindEye()
+{
+    float4 right = WorldToClip[0];
+    float4 up = WorldToClip[1];
+    float4 forward = WorldToClip[3];
+    float3 upByForward = cross(up.xyz, forward.xyz);
+    float3 sum = (right.w * upByForward) + (up.w * cross(forward.xyz, right.xyz)) + (forward.w * cross(right.xyz, up.xyz));
+    return -sum / dot(right.xyz, upByForward);
+}
+
+#endif
+
+static const int LinesInFront = 12;
+
 PaintingCorner main(PaintingInput input)
 {
     // The four corners in the order of a triangle strip: bottom left, bottom right, top left, top right.
@@ -82,13 +99,23 @@ PaintingCorner main(PaintingInput input)
     float3 position = side.y == 0 ? bottom : top;
 
     PaintingCorner output;
+#ifndef ON_SURFACE
     output.Place = lerp(input.Area.xy, input.Area.zw, float2(side));
+#endif
     output.WorldPosition = position;
     output.Position = mul(WorldToClip, float4(position, 1.0));
 
     // With a perspective view, this is the distance straight along the view. With a flat one, it is always 1.
     output.DistanceFromCamera = output.Position.w;
     output.Numbers = float4(input.BottomLeft.w, input.BottomRight.w, input.TopLeft.w, input.TopRight.w);
+
+    // Lines around the picture lie in front of everything, or the ground would hide half of them. So nothing makes them soft either.
+    if ((int)input.BottomLeft.w == LinesInFront)
+    {
+        output.Position.z = output.Position.w * 0.99999;
+        output.Numbers.w = 0.0;
+    }
+
     output.Blocks = input.Blocks;
     output.BlockStart = input.BlockStart;
     output.Look = input.Look;
@@ -97,7 +124,10 @@ PaintingCorner main(PaintingInput input)
     output.GlowColor = input.GlowColor;
     output.HotColor = input.HotColor;
     output.Turned = input.Turned;
-#ifdef HAS_LIGHT
+#ifdef ON_SURFACE
+    output.Eye = FindEye();
+    output.Surface = input.Area;
+#elif defined(HAS_LIGHT)
     // A band can have a side without a length, which has no direction.
     float3 across = (input.BottomRight.xyz + input.TopRight.xyz) - (input.BottomLeft.xyz + input.TopLeft.xyz);
     float3 upward = (input.TopLeft.xyz + input.TopRight.xyz) - (input.BottomLeft.xyz + input.BottomRight.xyz);

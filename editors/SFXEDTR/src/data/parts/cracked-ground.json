@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Cracked ground",
+  "about": "Cracks stay in the ground.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "dark": "#1e1712", "rim": "#c8b594" },
+  "parts": [
+    { "id": "crack", "kind": "mark", "form": "crack", "color": "dark", "hotColor": "rim", "size": 2.6, "seconds": 12 }
+  ]
+}

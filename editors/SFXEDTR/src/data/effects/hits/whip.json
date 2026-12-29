@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Whip",
+  "about": "A thin line races along behind the end of a whip and cracks.",
+  "theme": "hits",
+  "group": "Swings",
+  "tags": ["lash", "crack", "melee", "rope"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "weapon",
+  "weapon": "whip",
+  "colors": { "line": "#ffe6b8", "deep": "#8a5a30", "edge": "#ffffff" },
+  "controls": [
+    { "name": "Length", "about": "For how long the line stays.", "most": 3, "changes": ["line.life"] },
+    { "name": "Width", "about": "How thick the line is.", "most": 3, "changes": ["line.width"] }
+  ],
+  "styles": {
+    "cartoon": { "line.width": ["shrink", 0.13] }
+  },
+  "parts": [
+    {
+      "id": "line", "kind": "ribbon", "color": "line", "endColor": "deep", "hotColor": "edge", "width": ["shrink", 0.09],
+      "opacity": ["lateFade", 0.9], "life": 0.15, "shine": 1.4, "halo": 0.3
+    },
+    { "id": "sound", "kind": "sound", "start": 0.1, "file": "sounds/whip-crack.wav", "volume": 0.9, "pitch": [0.95, 1.08] }
+  ]
+}

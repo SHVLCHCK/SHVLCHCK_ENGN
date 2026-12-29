@@ -24,6 +24,12 @@ internal sealed class ReadyPart
         Bend = part is BendPart bend ? new ReadyBend(bend, file) : null;
         Shape = part is ShapePart shape ? new ReadyShape(shape, file) : null;
         Ribbon = part is RibbonPart { Behind: null } ribbon ? new ReadyRibbon(ribbon, file) : null;
+        Word = part is WordPart word ? new ReadyWord(word, file) : null;
+        Mark = part is MarkPart mark ? new ReadyMark(mark, file) : null;
+        Look = part is LookPart look ? new ReadyLook(look, file) : null;
+        Freeze = Prepare((part as FeelPart)?.Freeze, 0f, file);
+        Zoom = Prepare((part as FeelPart)?.Zoom, 0f, file);
+        BlackAndWhite = Prepare((part as FeelPart)?.BlackAndWhite, 0f, file);
         Shake = Prepare((part as FeelPart)?.Shake, 0f, file);
         Flash = Prepare((part as FeelPart)?.Flash, 0f, file);
         FlashColor = part is FeelPart { Color: string color } ? file.Colors[color] : Color.White;
@@ -68,6 +74,18 @@ internal sealed class ReadyPart
 
     /// <summary>The band behind the effect itself.</summary>
     public ReadyRibbon? Ribbon { get; }
+
+    public ReadyWord? Word { get; }
+
+    public ReadyMark? Mark { get; }
+
+    public ReadyLook? Look { get; }
+
+    public ReadyAmount Freeze { get; }
+
+    public ReadyAmount Zoom { get; }
+
+    public ReadyAmount BlackAndWhite { get; }
 
     public ReadyAmount Shake { get; }
 
@@ -217,11 +235,17 @@ internal sealed class ReadyShape(ShapePart part, EffectFile file)
 {
     private const float UsualRingWidth = 0.25f;
     private const int UsualRays = 4;
+    private const int UsualLines = 60;
+    private const float UsualOpening = 90f;
 
     public Graphics.PaintingPattern Pattern { get; } = part.Form switch
     {
         ShapeForm.Ring => Graphics.PaintingPattern.Ring,
         ShapeForm.Star => Graphics.PaintingPattern.Star,
+        ShapeForm.Circle => Graphics.PaintingPattern.Circle,
+        ShapeForm.Slice => Graphics.PaintingPattern.Slice,
+        ShapeForm.Strip => Graphics.PaintingPattern.Strip,
+        ShapeForm.Lines => Graphics.PaintingPattern.Lines,
         _ => Graphics.PaintingPattern.Glow,
     };
 
@@ -241,8 +265,27 @@ internal sealed class ReadyShape(ShapePart part, EffectFile file)
 
     public float? HeightForWidth { get; } = part.HeightForWidth;
 
-    /// <summary>The one number that each pattern has for itself.</summary>
-    public float Detail { get; } = part.Form == ShapeForm.Star ? part.Rays ?? UsualRays : part.RingWidth ?? UsualRingWidth;
+    /// <summary>The one number that each pattern has for itself. For an area that warns, <see cref="Full"/> counts instead.</summary>
+    public float Detail { get; } = part.Form switch
+    {
+        ShapeForm.Star => part.Rays ?? UsualRays,
+        ShapeForm.Lines => part.Rays ?? UsualLines,
+        _ => part.RingWidth ?? UsualRingWidth,
+    };
+
+    /// <summary>Whether it is an area that warns of a hit, which fills up.</summary>
+    public bool IsArea { get; } = part.Form is ShapeForm.Circle or ShapeForm.Slice or ShapeForm.Strip;
+
+    /// <summary>Whether it points in the direction of the effect.</summary>
+    public bool HasDirection { get; } = part.Form is ShapeForm.Slice or ShapeForm.Strip;
+
+    /// <summary>Whether it covers what is behind it, so that it can be seen over everything. Light does not.</summary>
+    public bool IsSolid { get; } = part.Form is not (ShapeForm.Glow or ShapeForm.Ring or ShapeForm.Star);
+
+    public ReadyAmount Full { get; } = ReadyPart.Prepare(part.Full, 1f, file, usualCurve: "grow");
+
+    /// <summary>How wide a slice is open, in radians.</summary>
+    public float Opening { get; } = float.DegreesToRadians(part.OpenDegrees ?? UsualOpening);
 
     public ReadyAmount TurnedDegrees { get; } = ReadyPart.Prepare(part.TurnedDegrees, 0f, file);
 
@@ -262,6 +305,9 @@ internal sealed class ReadyRibbon(RibbonPart part, EffectFile file)
 
     /// <summary>The color of the middle. Without one, nothing of it is seen.</summary>
     public Color HotColor { get; } = part.HotColor is null ? Color.White with { Alpha = 0f } : file.Colors[part.HotColor];
+
+    /// <summary>Whether it lies between the handle and the tip of something that swings.</summary>
+    public bool IsSwing { get; } = part.IsSwing ?? false;
 
     public ReadyAmount Width { get; } = ReadyPart.Prepare(part.Width, 1f, file);
 

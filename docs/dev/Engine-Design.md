@@ -4593,16 +4593,16 @@ All four are in one library, and their files begin in the same way.
 |---|---|---|
 | `particles` | Many small things that fly, fall, float, circle, bounce or burst into others | There (60c and 82) |
 | `lamp` | Light on the surroundings, to all sides or as a cone | There, in 2D (60b) and 3D (81) |
-| `feel` | Shake and flash. Later a short freeze and a small zoom | Shake and flash are there. The rest in 84 |
+| `feel` | Shake, flash, a short freeze, a small zoom, and a moment in black and white | There (79 and 84) |
 | `sound` | A sound with its own start | There, for sounds that are files |
 | `bend` | Bends the picture behind it: heat, a shock wave | There (80) |
 | `puffs` | Soft, rolling clouds for fire, smoke and steam | There (82) |
-| `ribbon` | A band behind something that moves | There (82) |
+| `ribbon` | A band behind something that moves, or the crescent of a swing between the handle and the tip of a weapon | There (82 and 84) |
 | `pieces` | Small solid shapes, or pieces of pixel art | There (82) |
-| `shape` | A painted pattern that faces the camera, lies on the ground or covers a ball | Glow, ring and star are there (82). Most patterns in 85 |
-| `mark` | Something that stays on the ground for a while | 84 |
-| `word` | A number or word that pops up and flies | 84 |
-| `look` | Changes a figure or thing | White flash and outline in 84, tints in 85, dissolving in 86 |
+| `shape` | A painted pattern that faces the camera, lies on the ground or covers a ball | Glow, ring and star are there (82), and warning areas and speed lines (84). Most patterns in 85 |
+| `mark` | Something that stays on the ground or a wall for a while | There (84) |
+| `word` | A number or word that pops up and flies | There (84) |
+| `look` | Changes a figure or thing | Flash, outline and copies are there (84). Tints in 85, dissolving in 86 |
 | `beam` | A line between two points, straight or as lightning | 85 |
 
 These are 13 kinds. OpenVFX was measured for this: a few ways of drawing cover its 7,295 effects, but 85% of them also have a painted picture of their own. So **the kinds of parts stay few, and the patterns are what grows.** Every round adds some.
@@ -5363,6 +5363,52 @@ csb asked on 2026-12-28 whether an exported game says which version of the engin
 
 The Mac information file is tested, but nobody has built an app with it on a Mac.
 
+### What step 84 settled
+
+Step 84 brought hits, swings and shots on 2026-12-28, as version 26.12.8.9.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| Kinds of parts `word`, `mark` and `look`, and more for `feel`, `ribbon` and `shape` | `Shvlchck.Effects/Files`, and the schema |
+| Everything that a game does for a hit: `EffectFeel`, `FigureLook`, `PlayingEffect.Swing`, `Say` and `ShowOn` | `Shvlchck.Effects/Playing` |
+| Paintings that lie on what is there, silhouettes, a picture in black and white, and a view that zooms | `Painting.SurfaceReach`, `Silhouette`, `WorldEffects.BlackAndWhite` and `Frame.ZoomView` in `Shvlchck.Graphics` |
+| 38 effects in 11 groups, and 13 ready parts | `editors/SFXEDTR/src/data` |
+| 16 sounds, made from descriptions | `editors/SFXEDTR/src/sounds` |
+| The training yard, with nine weapons and five materials | `TrainingGround` and `TrainingScene` in `editors/SFXEDTR/src/Stage`, and the figure in `editors/SFXEDTR/art` |
+| A game to copy from | `HitGame` in `tests/Shvlchck.Samples.Tests/Guide`, and [the guide](../man/AI-Guide.md#make-a-hit-feel-strong) |
+
+**Decisions**
+
+- **The freeze belongs to the game.** The game leaves out its own step while `EffectFeel.IsFrozen` is true, and steps the effects as always. It is counted in steps, so a recording plays the same again. Calm effects do not change it, because the same recording must fit both. `CanFreeze` leaves it out for a game.
+- **A swing is one band between two points.** The game gives the handle and the tip in each step, and the way between two steps is round, so four steps are enough for a smooth crescent.
+- **A mark in 3D is painted by the graphics card on what it finds there,** from the distances of the picture. Nothing lies above the ground, so nothing flickers, and beyond an edge there is nothing to paint on.
+- **A mark outlives its effect.** The player of the effects keeps 64 of them unless the game says otherwise, and the oldest fade first.
+- **Words are drawn on the screen and not in the world.** So they stay the same size and sharp, have an edge, move aside for each other and stay inside the picture. There are at most 48.
+- **A look needs the game to draw the figure through it.** `FigureLook` takes a sprite, a mesh or several. Without an effect, it draws the same as `frame.Draw`, byte for byte.
+- **Black and white is a flash.** It counts for the limit of three in one second, and calm effects leave it out, and the zoom too.
+- **A warning is read by its edge and its moving front,** and not by its color.
+- **What flies off is an effect of its own.** A swing does not know what it hits. The game, or the training yard, starts the sparks that fit.
+
+**Measured** at 1920 by 1080 on csb's computer, with 100 hits in the same step, which are 225 effects and 3,176 particles and pieces: a step takes 0.4 ms on average and 4.7 ms at most, and preparing the picture 0.7 ms and at most 3.8 ms. Playing makes no garbage. How long the graphics card needs cannot be measured alone. A whole picture took up to 3 ms longer than without the hits.
+
+**What it cannot do**
+
+- A mark in 3D needs a camera with a perspective view, and ground of solid meshes. Things that one can see through get none. It also colors another solid thing within its reach that faces the same way, and does not move along with what it lies on.
+- In 2D, a mark is a picture that lies there. It does not know where a wall ends.
+- An outline through walls works only in a world with depth.
+- Speed lines are in front of solid things. Something that one can see through can still be drawn over them.
+- A key that is pressed for the first time during a freeze is lost, unless the game remembers it.
+- The sounds are made by an AI model that cannot hear.
+- The download is still version 26.12.8.4.
+
+**For the later steps**
+
+- **Step 84b** can let a gamepad vibrate where `EffectFeel` handles the other wishes.
+- **Step 85** can put its tints into `look`, which has a `form` for this. The places `Weapon`, `Shot`, `Hit` and `Figure` of `EffectSpot` say where an effect belongs.
+- **Step 86** can use `Silhouette` for things that dissolve, and the black and white of the last pass for other looks of the whole picture.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5542,8 +5588,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [82. Light the fire and the fireworks](#step-82-light-the-fire-and-the-fireworks) | Done, csb tweaks | Fire, smoke, blasts and fireworks, and the first version of SFXEDTR. csb tweaks them | Opus 5.6 | high | WickedEngine, Nez, OpenVFX, pixelfx, 00GameDevs-VFX-Library |
 | [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Done | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
 | [83. Build with parts](#step-83-build-with-parts) | Done | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
-| [84. Strike](#step-84-strike) | Next | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
-| [84b. Feel the hits](#step-84b-feel-the-hits) | Waiting | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
+| [84. Strike](#step-84-strike) | Done | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
+| [84b. Feel the hits](#step-84b-feel-the-hits) | Next | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
 | [85. Cast the magic](#step-85-cast-the-magic) | Waiting | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
 | [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Waiting | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
 | [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Waiting | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
@@ -7672,6 +7718,8 @@ Done when csb can build an effect from nothing on Windows without touching a fil
 ### Step 84: Strike
 
 **Model:** `claude-opus-5-6`, because it adds three kinds of parts to a format that games keep · **Effort:** medium, because each one is small and its result can be seen at once
+
+**Result:** done on 2026-12-28 as version 26.12.8.9. All nine weapons hit the post in the training yard, and 38 effects are new. [What step 84 settled](#what-step-84-settled) has the decisions, the measurements and the limits. csb has not tried it yet.
 
 ```text
 Do step 84 of the SHVLCHCK game engine: hits, swings, shots and everything that makes them feel strong.

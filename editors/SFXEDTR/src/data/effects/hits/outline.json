@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Outline",
+  "about": "A bright line around a figure or thing, such as what somebody can pick up or has chosen.",
+  "theme": "hits",
+  "group": "Hit on a figure",
+  "tags": ["border", "select", "highlight", "target", "edge"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "line": "#ffd24a" },
+  "controls": [
+    { "name": "Strength", "about": "How solid the line is.", "most": 1.1, "changes": ["line.opacity"] }
+  ],
+  "styles": {
+    "cartoon": { "line.lineWidth": 0.09 }
+  },
+  "parts": [
+    { "id": "line", "kind": "look", "form": "outline", "color": "line", "opacity": ["comeAndGo", 0.9], "seconds": 1.6, "lineWidth": 0.06 }
+  ]
+}

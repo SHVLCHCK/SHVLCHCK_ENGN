@@ -27,6 +27,24 @@ static const float UsualShade = 0.62;
 // Something that nearly touches the camera would fill the whole picture, so it goes away before.
 static const float FadeAtCamera = 0.7;
 
+#ifdef ON_SURFACE
+
+// Where the pixel is in the pattern, and the two directions of the surface. MoveToSurface finds them first of all.
+static float2 PlaceOnSurface;
+static float3 RightOnSurface;
+static float3 UpOnSurface;
+
+#endif
+
+float2 GetPlace(PaintingCorner input)
+{
+#ifdef ON_SURFACE
+    return PlaceOnSurface;
+#else
+    return input.Place;
+#endif
+}
+
 // Gives the place in the pattern to look at. In pixel art, everything in one pixel of the art looks at its middle.
 PaintingPlace FindPlace(PaintingCorner input)
 {
@@ -34,12 +52,12 @@ PaintingPlace FindPlace(PaintingCorner input)
     float blockSize = input.Blocks.z;
 
     PaintingPlace place;
-    place.Point = input.Place;
+    place.Point = GetPlace(input);
     place.Block = 0;
 
     if (blockSize > 0.0)
     {
-        float2 block = floor(((input.Place * halfSize) - input.BlockStart.xy) / blockSize);
+        float2 block = floor(((place.Point * halfSize) - input.BlockStart.xy) / blockSize);
         place.Point = (((block + 0.5) * blockSize) + input.BlockStart.xy) / halfSize;
         place.Block = int2(block + input.BlockStart.zw);
     }
@@ -51,6 +69,61 @@ PaintingPlace FindPlace(PaintingCorner input)
 
     return place;
 }
+
+#ifdef ON_SURFACE
+
+// Gives the way to the right and up on a surface, in the same way as a painting that lies on the ground or stands upright.
+void FindDirectionsOnSurface(float3 normal, out float3 right, out float3 up)
+{
+    right = normalize(cross(abs(normal.y) < 0.9 ? float3(0.0, 1.0, 0.0) : float3(0.0, 0.0, -1.0), normal));
+    up = cross(normal, right);
+}
+
+// Gives the solid place behind a pixel near this one. A painting on a surface has all its corners equally far away, so one pixel more is
+// always the same step on it.
+float3 FindSolidPlace(PaintingCorner input, float2 pixelsAside)
+{
+    float2 pictureSize;
+    Distances.GetDimensions(pictureSize.x, pictureSize.y);
+    float away = Distances.SampleLevel(DistancesSampler, (input.Position.xy + pixelsAside) / pictureSize, 0.0);
+    float3 onPainting = input.WorldPosition + (ddx(input.WorldPosition) * pixelsAside.x) + (ddy(input.WorldPosition) * pixelsAside.y);
+    return input.Eye + ((onPainting - input.Eye) * (away / input.DistanceFromCamera));
+}
+
+// Gives the step to the next pixel along a surface. At the edge of something, only one of the two neighbors lies on it.
+float3 FindStep(PaintingCorner input, float3 place, float2 pixelsAside)
+{
+    float3 after = FindSolidPlace(input, pixelsAside) - place;
+    float3 before = place - FindSolidPlace(input, -pixelsAside);
+    return dot(after, after) < dot(before, before) ? after : before;
+}
+
+// Moves the pixel from the painting to the solid place behind it. Gives how much of the mark is there: nothing where that place is too far
+// above or below the surface, or looks another way. So a mark never hangs over an edge.
+float MoveToSurface(inout PaintingCorner input)
+{
+    float3 place = FindSolidPlace(input, float2(0.0, 0.0));
+    float3 fromCenter = place - input.BlockStart.xyz;
+    float3 normal = input.Surface.xyz;
+    float away = abs(dot(fromCenter, normal)) / input.Numbers.w;
+
+    float3 looks = cross(FindStep(input, place, float2(1.0, 0.0)), FindStep(input, place, float2(0.0, 1.0)));
+    looks = normalize(looks) * (dot(looks, input.Eye - place) < 0.0 ? -1.0 : 1.0);
+
+    float3 right;
+    float3 up;
+    FindDirectionsOnSurface(normal, right, up);
+    PlaceOnSurface = Turn(float2(dot(fromCenter, right), dot(fromCenter, up)), -input.Surface.w) / input.Blocks.xy;
+    input.WorldPosition = place;
+    input.BlockStart = 0.0;
+    RightOnSurface = right;
+    UpOnSurface = up;
+
+    bool isInside = all(abs(PlaceOnSurface) < 1.0);
+    return isInside ? (1.0 - smoothstep(0.7, 1.0, away)) * smoothstep(0.45, 0.65, dot(looks, normal)) : 0.0;
+}
+
+#endif
 
 // Gives how much of it is left where it meets something solid, and close to the camera.
 float FindSoftness(PaintingCorner input)
@@ -74,12 +147,26 @@ float FindSoftness(PaintingCorner input)
 // Gives the light on a cloud, on the linear scale.
 float3 FindLight(PaintingCorner input, PaintedPixel pixel)
 {
-    float3 toward = cross(input.Right, input.Up);
-    float3 normal = (input.Right * pixel.Normal.x) + (input.Up * pixel.Normal.y) + (toward * pixel.Normal.z);
+#ifdef ON_SURFACE
+    float3 right = RightOnSurface;
+    float3 up = UpOnSurface;
+#else
+    float3 right = input.Right;
+    float3 up = input.Up;
+#endif
+    float3 toward = cross(right, up);
+    float3 normal = (right * pixel.Normal.x) + (up * pixel.Normal.y) + (toward * pixel.Normal.z);
+#ifdef ON_SURFACE
+    // It is a part of the surface, so it gets the same light.
+    float straight = saturate(dot(normal, TowardLight));
+    float shadow = FindLightThatArrives(input.WorldPosition, normal, straight);
+    return AmbientLight + (DirectLight * straight * shadow) + AddUpLamps(input.WorldPosition, normal, 0.0);
+#else
     float facing = StepLight(saturate((dot(normal, TowardLight) * 0.55) + 0.45), input);
     float arriving = FindLightThatArrives(input.WorldPosition, TowardLight, 1.0);
     float3 everywhere = AmbientLight * (0.85 + (0.3 * normal.y));
     return everywhere + (DirectLight * facing * arriving) + input.LampLight;
+#endif
 }
 
 #endif
@@ -98,9 +185,16 @@ PaintedLight main(PaintingCorner input)
 float4 main(PaintingCorner input) : SV_Target0
 #endif
 {
+#ifdef ON_SURFACE
+    float share = MoveToSurface(input);
+    clip(share - 0.002);
+#else
+    float share = FindSoftness(input);
+#endif
+
     PaintedPixel pixel = Paint(FindPlace(input), input);
     pixel.Normal.xy = Turn(pixel.Normal.xy, input.Turned);
-    float alpha = pixel.Alpha * FindSoftness(input);
+    float alpha = pixel.Alpha * share;
 
     // Most of a rectangle around something round is empty.
     clip(alpha - 0.002);

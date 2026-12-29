@@ -79,6 +79,16 @@ internal static class DrawableCheck
             ThrowIfFreed(mesh.Mesh, Remedy);
             ThrowIfFreed(mesh.Texture, Remedy);
         }
+
+        foreach (ref readonly SilhouetteInstance silhouette in list.Silhouettes)
+        {
+            ThrowIfFreed(silhouette.Texture, Remedy);
+
+            if (silhouette.IsMesh)
+            {
+                ThrowIfFreed(silhouette.Mesh.Mesh, Remedy);
+            }
+        }
     }
 
     private static void ThrowIfFreed(Texture texture, string remedy)

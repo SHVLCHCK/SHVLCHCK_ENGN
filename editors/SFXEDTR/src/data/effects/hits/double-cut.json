@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Double cut",
+  "about": "Two quick crescents, one down and one up again.",
+  "theme": "hits",
+  "group": "Swings",
+  "tags": ["slash", "cut", "combo", "swoosh", "melee"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "weapon",
+  "weapon": "doubleCut",
+  "colors": { "steel": "#a8f0e4", "deep": "#2c7f8c", "edge": "#ffffff" },
+  "controls": [
+    { "name": "Length", "about": "For how long the band stays behind the blade.", "most": 3, "changes": ["band.life", "edge.life"] },
+    { "name": "Width", "about": "How much of the blade leaves a band.", "most": 1.3, "changes": ["band.width", "edge.width"] },
+    { "name": "Light", "about": "How brightly it shines.", "most": 3, "changes": ["band.shine", "edge.shine"] }
+  ],
+  "styles": {
+    "cartoon": { "band.opacity": "lateFade", "edge.width": 0.208 },
+    "pixelArt": { "band.opacity": "lateFade" }
+  },
+  "parts": [
+    {
+      "id": "band", "kind": "ribbon", "isSwing": true, "color": "steel", "endColor": "deep", "hotColor": "edge", "width": 0.75,
+      "opacity": ["fade", 0.75], "life": 0.17, "shine": 0.5, "halo": 0.1
+    },
+    {
+      "id": "edge", "kind": "ribbon", "isSwing": true, "color": "edge", "endColor": "steel", "width": 0.13, "opacity": "quickFade",
+      "life": 0.119, "shine": 1.2, "halo": 0.35
+    },
+    { "id": "second", "kind": "sound", "start": 0.2, "file": "sounds/swish-light.wav", "volume": 0.8, "pitch": [1.2, 1.35] },
+    { "id": "sound", "kind": "sound", "file": "sounds/swish-light.wav", "volume": 0.8, "pitch": [1.05, 1.2] }
+  ]
+}

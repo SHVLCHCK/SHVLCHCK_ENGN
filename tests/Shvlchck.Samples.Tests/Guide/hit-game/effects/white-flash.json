@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "White flash",
+  "about": "The figure is white for a moment, the plainest sign that a hit counted.",
+  "theme": "hits",
+  "group": "Hit on a figure",
+  "tags": ["hurt", "damage", "blink", "flash"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "flash": "#ffffff" },
+  "controls": [
+    { "name": "Strength", "about": "How white the figure gets.", "most": 1.1, "changes": ["flash.opacity"] }
+  ],
+  "parts": [
+    { "id": "flash", "kind": "look", "form": "flash", "color": "flash", "opacity": ["burn", 0.9], "seconds": 0.16 }
+  ]
+}

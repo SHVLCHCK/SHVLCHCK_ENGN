@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>What belongs together: the things to draw, their order, and what of them is on the graphics card.</summary>
@@ -7,4 +7,6 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Plan">Their order.</param>
 /// <param name="Sprites">The sprites on the graphics card.</param>
 /// <param name="Paintings">What draws paintings, or null when there are none.</param>
-internal readonly record struct Scene(DrawList List, DrawPlan Plan, SpriteBuffer Sprites, PaintingRenderer? Paintings);
+/// <param name="Silhouettes">What draws the shapes of things in one color, or null when there are none.</param>
+internal readonly record struct Scene(
+    DrawList List, DrawPlan Plan, SpriteBuffer Sprites, PaintingRenderer? Paintings, SilhouetteRenderer? Silhouettes);

@@ -43,6 +43,7 @@ internal static class EffectTimes
     }
 
     /// <summary>Gives how long a part goes on at most, until nothing of it is left. It is infinite when only the game can end it.</summary>
+    /// <remarks>A mark belongs to the ground as soon as it is there, so the effect does not wait for it.</remarks>
     public static float GetLength(EffectPart part)
     {
         return part switch
@@ -55,6 +56,8 @@ internal static class EffectTimes
             LampPart lamp => lamp.Seconds ?? float.PositiveInfinity,
             BendPart bend => bend.Seconds ?? float.PositiveInfinity,
             FeelPart feel => feel.Seconds,
+            WordPart word => word.Seconds,
+            LookPart look => look.Seconds,
             _ => 0f,
         };
     }
@@ -134,7 +137,7 @@ internal static class EffectTimes
         {
             ShapePart { Form: ShapeForm.Glow, Seconds: float seconds, Size.To: >= SmallestFlash } shape =>
                 shape.Opacity?.Curve is string curve ? findCurve(curve)?.FindPeaks().Select(share => share * seconds) ?? [] : [0f],
-            FeelPart { Flash: Amount { To: > 0f } } => [0f],
+            FeelPart { Flash: Amount { To: > 0f } } or FeelPart { BlackAndWhite: Amount { To: > 0f } } => [0f],
             LampPart { Seconds: float seconds, Strength.Curve: string curve } =>
                 findCurve(curve)?.FindPeaks().Select(share => share * seconds) ?? [],
             LampPart { Seconds: not null } => [0f],

@@ -80,6 +80,10 @@ public sealed record RibbonPart : EffectPart
     [DataValue("How wide it is. A curve goes on from the front to the back, such as 'fade' for a point at the back.", Minimum = 0, Maximum = 1000, CanUseCurve = true)]
     public required Amount Width { get; init; }
 
+    /// <summary>Gets whether it lies between the handle and the tip of a weapon, or null for a line behind one place.</summary>
+    [DataValue("Whether it lies between the handle and the tip of a weapon, which the game gives in each step. A swing then leaves a crescent. 'width' says how much of the weapon it covers, from its tip on, and 1 is all of it.")]
+    public bool? IsSwing { get; init; }
+
     /// <summary>Gets how solid it is, or null for less and less toward the back.</summary>
     [DataValue("How solid it is. A curve goes on from the front to the back. Without it, it fades toward the back.", Minimum = 0, Maximum = 1, CanUseCurve = true)]
     public Amount? Opacity { get; init; }
@@ -107,11 +111,11 @@ public sealed record RibbonPart : EffectPart
     }
 }
 
-/// <summary>One painted pattern that shines, such as the flash or the ring of a blast.</summary>
+/// <summary>One painted pattern that shines, such as the flash or the ring of a blast, or an area that warns of a hit.</summary>
 public sealed record ShapePart : EffectPart
 {
     /// <summary>Gets the pattern.</summary>
-    [DataValue("The pattern: a soft 'glow', a 'ring' that is sharp outside, or a 'star'.")]
+    [DataValue("The pattern: a soft 'glow', a 'ring' that is sharp outside, or a 'star'. A 'circle', a 'slice' and a 'strip' warn of a hit and fill up until it comes. 'lines' run toward the middle from all sides, as in a comic.")]
     public required ShapeForm Form { get; init; }
 
     /// <summary>Gets the name of the color.</summary>
@@ -150,9 +154,17 @@ public sealed record ShapePart : EffectPart
     [DataValue("How wide the ring is, as a part of the way from its middle to its edge. Without it, this is 0.25.", Minimum = 0.01, Maximum = 1)]
     public float? RingWidth { get; init; }
 
-    /// <summary>Gets how many rays the star has, or null for 4.</summary>
-    [DataValue("How many rays the star has. Without it, there are 4.", Minimum = 2, Maximum = 32)]
+    /// <summary>Gets how many rays a star has, or how many lines there are, or null for the usual number.</summary>
+    [DataValue("How many rays the star has. Without it, there are 4. For 'lines', it is their number, which is 60 without it.", Minimum = 2, Maximum = 200)]
     public int? Rays { get; init; }
+
+    /// <summary>Gets how full an area is that warns of a hit, or null for more and more until its end.</summary>
+    [DataValue("How full a circle, a slice or a strip is. A curve goes on for 'seconds'. Without it, it fills until its end, when the hit should come.", Minimum = 0, Maximum = 1, CanUseCurve = true)]
+    public Amount? Full { get; init; }
+
+    /// <summary>Gets how wide a slice is open, in degrees, or null for 90.</summary>
+    [DataValue("How wide a slice is open, in degrees. Without it, this is 90. It points in the direction that the game gives the effect, as a strip does.", Minimum = 5, Maximum = 360)]
+    public float? OpenDegrees { get; init; }
 
     /// <summary>Gets how far it is turned, in degrees, or null for not at all.</summary>
     [DataValue("How far it is turned at first, in degrees, such as [0, 360] for any way.", Minimum = -360, Maximum = 360)]
@@ -179,7 +191,7 @@ public sealed record ShapePart : EffectPart
 
     internal override IEnumerable<(string ValueName, Amount? Amount)> GetCurvedAmounts()
     {
-        return [("size", Size), ("opacity", Opacity), ("wear", Wear)];
+        return [("size", Size), ("opacity", Opacity), ("wear", Wear), ("full", Full)];
     }
 }
 
@@ -212,4 +224,16 @@ public enum ShapeForm
 
     /// <summary>A star with thin rays.</summary>
     Star,
+
+    /// <summary>A circle that fills from its middle.</summary>
+    Circle,
+
+    /// <summary>A piece of a circle that fills from its corner, which is at the place.</summary>
+    Slice,
+
+    /// <summary>A strip that begins at the place and fills to its other end.</summary>
+    Strip,
+
+    /// <summary>Lines from all sides toward the middle, which stays free.</summary>
+    Lines,
 }

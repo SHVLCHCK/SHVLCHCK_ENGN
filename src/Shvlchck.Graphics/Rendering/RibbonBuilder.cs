@@ -66,6 +66,40 @@ internal static class RibbonBuilder
         }
     }
 
+    /// <summary>Adds the pieces of a band between two ways to a list.</summary>
+    /// <param name="ribbon">How it looks.</param>
+    /// <param name="edges">Both ways.</param>
+    /// <param name="camera">The camera, which decides whether pixels of the art are in straight rows.</param>
+    /// <param name="list">Where the pieces go.</param>
+    public static void Add(in Ribbon ribbon, ReadOnlySpan<RibbonEdge> edges, in CameraPose camera, DrawList list)
+    {
+        PaintingInstance look = CreateLook(ribbon);
+        look.BottomLeft.W = PaintingInstance.BladePattern;
+        PieceMaker pieces = new(look, ribbon.Layer, list);
+        float pixelSize = camera.Eye is null ? ribbon.Look.PixelSize : 0f;
+
+        for (int index = 0; index + 1 < edges.Length; index++)
+        {
+            RibbonEdge from = edges[index];
+            RibbonEdge to = edges[index + 1];
+
+            // Two edges at the same place have nothing between them.
+            if (from.Inner == to.Inner && from.Outer == to.Outer)
+            {
+                continue;
+            }
+
+            if (pixelSize > 0f)
+            {
+                pieces.AddSquares(from, to, pixelSize);
+            }
+            else
+            {
+                pieces.Add(new BandCorners(from.Outer, from.Inner), new BandCorners(to.Outer, to.Inner), from.Color, to.Color);
+            }
+        }
+    }
+
     /// <summary>Two places at the same spot have no direction between them, so the later one is left out.</summary>
     private static int FindNext(ReadOnlySpan<RibbonPoint> points, int from)
     {
@@ -176,6 +210,31 @@ internal static class RibbonBuilder
             list.Add(piece, layer, isLit: false);
         }
 
+        /// <summary>Fills a piece between two edges with squares, one for each pixel of the art whose middle is in it.</summary>
+        /// <remarks>The pixels of all art in a flat world are in the same rows. A middle is only in one of two neighbors.</remarks>
+        public void AddSquares(in RibbonEdge from, in RibbonEdge to, float pixelSize)
+        {
+            const int MostSquaresAcross = 512;
+            Vector3 lowest = Vector3.Min(Vector3.Min(from.Inner, from.Outer), Vector3.Min(to.Inner, to.Outer)) / pixelSize;
+            Vector3 highest = Vector3.Max(Vector3.Max(from.Inner, from.Outer), Vector3.Max(to.Inner, to.Outer)) / pixelSize;
+            (int left, int bottom) = ((int)MathF.Round(lowest.X), (int)MathF.Round(lowest.Y));
+            int right = Math.Min((int)MathF.Round(highest.X), left + MostSquaresAcross);
+            int top = Math.Min((int)MathF.Round(highest.Y), bottom + MostSquaresAcross);
+
+            for (int y = bottom; y < top; y++)
+            {
+                for (int x = left; x < right; x++)
+                {
+                    Vector2 middle = new Vector2(x + 0.5f, y + 0.5f) * pixelSize;
+
+                    if (FindInPiece(middle, from, to) is Vector2 place)
+                    {
+                        AddSquare(new Vector3(middle, from.Outer.Z), pixelSize / 2f, place, Color.Blend(from.Color, to.Color, place.X));
+                    }
+                }
+            }
+        }
+
         /// <summary>Fills the outer side of a sharp turn, from the end of one piece to the start of the next one.</summary>
         public void AddFan(in Turning turning, Vector3 side, Vector3 nextSide, Vector3 way, in RibbonPoint point)
         {
@@ -196,6 +255,67 @@ internal static class RibbonBuilder
                 Add(last, next, point.Color, point.Color);
                 last = next;
             }
+        }
+
+        /// <summary>Gives how far from one edge to the next a place is, and how far from the inner way to the outer one, or null outside.</summary>
+        private static Vector2? FindInPiece(Vector2 place, in RibbonEdge from, in RibbonEdge to)
+        {
+            Vector2 inner = ToFlat(from.Inner);
+            Vector2 outer = ToFlat(from.Outer);
+            Vector2 nextInner = ToFlat(to.Inner);
+            Vector2 nextOuter = ToFlat(to.Outer);
+
+            // Two triangles, as on the graphics card. The line between them belongs to the first one.
+            if (FindShares(place, inner, outer, nextOuter) is Vector3 first && first.X >= 0f && first.Y >= 0f && first.Z > 0f)
+            {
+                return new Vector2(first.Z, first.Y + first.Z);
+            }
+
+            return FindShares(place, inner, nextInner, nextOuter) is Vector3 second && second.X > 0f && second.Y > 0f && second.Z >= 0f
+                ? new Vector2(second.Y + second.Z, second.Z)
+                : null;
+        }
+
+        /// <summary>Gives how much each corner of a triangle counts at a place, or null when the triangle has no area.</summary>
+        private static Vector3? FindShares(Vector2 place, Vector2 first, Vector2 second, Vector2 third)
+        {
+            float area = Cross(second - first, third - first);
+
+            if (area == 0f)
+            {
+                return null;
+            }
+
+            float shareOfSecond = Cross(place - first, third - first) / area;
+            float shareOfThird = Cross(second - first, place - first) / area;
+            return new Vector3(1f - shareOfSecond - shareOfThird, shareOfSecond, shareOfThird);
+        }
+
+        private static float Cross(Vector2 first, Vector2 second)
+        {
+            return (first.X * second.Y) - (first.Y * second.X);
+        }
+
+        private static Vector2 ToFlat(Vector3 place)
+        {
+            return new Vector2(place.X, place.Y);
+        }
+
+        private void AddSquare(Vector3 middle, float halfSize, Vector2 place, Color color)
+        {
+            PaintingInstance square = look;
+            square.BottomLeft = new Vector4(middle.X - halfSize, middle.Y - halfSize, middle.Z, look.BottomLeft.W);
+            square.BottomRight = new Vector4(middle.X + halfSize, middle.Y - halfSize, middle.Z, 0f);
+            square.TopLeft = new Vector4(middle.X - halfSize, middle.Y + halfSize, middle.Z, 0f);
+            square.TopRight = new Vector4(middle.X + halfSize, middle.Y + halfSize, middle.Z, 0f);
+
+            // All of a square has the same color, so all its corners show the same place of the band.
+            float across = (place.Y * 2f) - 1f;
+            square.Area = new Vector4(place.X, across, place.X, across);
+            square.Shine.Z = 1f;
+            square.Color = PackedColor.From(color);
+            square.GlowColor = square.Color;
+            list.Add(square, layer, isLit: false);
         }
     }
 }

@@ -79,12 +79,25 @@ internal sealed class DrawPlan
                 DrawKind.SeeThroughMesh => SortEntry.CreateSeeThroughKey(
                     item.Layer, camera.GetDistance(list.Meshes[item.Index].Position)),
                 DrawKind.Bend => SortEntry.CreateBendKey(item.Layer),
+                DrawKind.Silhouette => CreateSilhouetteKey(list.Silhouettes[item.Index], camera),
                 DrawKind.Painting => SortEntry.CreateSeeThroughKey(item.Layer, camera.GetDistance(list.Paintings[item.Index].Center)),
                 _ => SortEntry.CreateSeeThroughKey(item.Layer, GetDistance(list.Sprites[item.Index], camera)),
             };
 
             entries.Add(new SortEntry(key, itemIndex));
         }
+    }
+
+    /// <summary>What shows through walls comes last, because everything else on the layer would cover it.</summary>
+    private static ulong CreateSilhouetteKey(in SilhouetteInstance silhouette, in CameraPose camera)
+    {
+        if (silhouette.ShowsOnlyWhatIsHidden)
+        {
+            return SortEntry.CreateBendKey(silhouette.Layer);
+        }
+
+        float distance = silhouette.IsMesh ? camera.GetDistance(silhouette.Mesh.Position) : GetDistance(silhouette.Sprite, camera);
+        return SortEntry.CreateSeeThroughKey(silhouette.Layer, distance);
     }
 
     private static float GetDistance(in SpriteInstance sprite, in CameraPose camera)
@@ -178,11 +191,15 @@ internal sealed class DrawPlan
     private void AddPainting(in DrawItem item, bool clearsDepth)
     {
         bool goesOn = !clearsDepth && batches.Count > (firstBatchAboveEffects ?? 0)
-            && batches[^1].Kind == DrawKind.Painting && batches[^1].IsLit == item.IsLit;
+            && batches[^1].Kind == DrawKind.Painting && batches[^1].IsLit == item.IsLit && batches[^1].IsOnSurface == item.IsOnSurface;
 
         if (!goesOn)
         {
-            batches.Add(new DrawBatch(DrawKind.Painting, paintingOrder.Count, Count: 0, clearsDepth) { IsLit = item.IsLit });
+            batches.Add(new DrawBatch(DrawKind.Painting, paintingOrder.Count, Count: 0, clearsDepth)
+            {
+                IsLit = item.IsLit,
+                IsOnSurface = item.IsOnSurface,
+            });
         }
 
         CollectionsMarshal.AsSpan(batches)[^1].Count++;
@@ -196,7 +213,11 @@ internal sealed class DrawPlan
             return;
         }
 
-        if (item.Kind == DrawKind.Painting)
+        if (item.Kind == DrawKind.Silhouette)
+        {
+            firstBatchWithGlow ??= firstBatchOfLayer;
+        }
+        else if (item.Kind == DrawKind.Painting)
         {
             ref readonly PaintingInstance painting = ref list.Paintings[item.Index];
 

@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 49 effects so far: fire, smoke, explosions and fireworks, hits that shake the view, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves. Hits with weapons, magic, water, weather and more come with the next steps.
+The library has 87 effects so far: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves. Magic, water, weather and more come with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 49 effects so far: fire, smoke, explosions and fireworks, hits t
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.4. It can change effects, but not yet [make new ones](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these: double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.4. It can change effects, but does not have [swings, shots and hits](#swings-shots-and-hits) yet, and cannot [make new effects](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these: double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -57,9 +57,10 @@ There you also choose how you see it. This changes nothing in the file:
 
 - **Style** shows the effect as a realistic, a cartoon or a pixel art game draws it. When you see another style than the one it was made for, the numbers that you change under **Parts** count only in that style.
 - **Redraw** shows it with more or fewer pictures in one second. Pixel art has 12 and cartoons 15, as if somebody had drawn each one. **Smooth** moves in every picture. A game can choose its own number, as [the guide](../../../docs/man/AI-Guide.md#how-often-an-effect-moves) shows.
-- **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth: a floor, a dark workshop, a meadow with a low sun, a toy world, a figure seen from near by, a street at night, a small stage with three colored lights, and a clearing in the woods at night. A chimney has its house below it, and a torch its post. Each effect offers only those on which one can see it, so hot air has no plain wall. In the street and on the stage, the lamps of an effect light everything around them.
+- **Backdrop** puts it in front of something dark or bright, a garden in pixel art, or things with depth: a floor, a dark workshop, a meadow with a low sun, a toy world, a figure seen from near by, a street at night, a small stage with three colored lights, a clearing in the woods at night, and a training yard. A chimney has its house below it, and a torch its post. Each effect offers only those on which one can see it, so hot air has no plain wall. In the street and on the stage, the lamps of an effect light everything around them.
 - **Moves** lets the effect go there and back, in an arc or around, as a thing that flies. A blue handle in the view sets the second point.
-- **Calm** shows what players see who turned on calm effects: less shaking and flashing, and no flicker.
+- **Post of** and **Freeze, shake** are there in the [training yard](#swings-shots-and-hits).
+- **Calm** shows what players see who turned on calm effects: less shaking and flashing, no flicker, no zoom, and nothing in black and white.
 - **Sound** turns the sounds of the effects on or off.
 
 The line at the bottom of the picture says how many particles there are at most, and how much of the view they paint. An effect that paints the view many times over can make a game slow.
@@ -90,7 +91,7 @@ The page **Parts** shows what an effect is made of. The list on the left has all
 | Up, Down | Change the order of parts that start at the same moment. The later one is drawn on top |
 | Off | Leaves the part out, also in a game, until you turn it on again |
 | Show alone | Shows only this part, with what it needs. This is not saved |
-| Add a part | Offers parts that look good already, in nine kinds, and every part of the other effects |
+| Add a part | Offers parts that look good already, in twelve kinds, and every part of the other effects |
 
 - **The numbers that matter most come first.** **Show everything** has the rest. Rest the mouse on a name to read what it does.
 - **Drag a name to the side** to change its number, or type into the field.
@@ -106,7 +107,7 @@ Press **Set up this page** on the page **Simple**. An effect has up to four cont
 2. Under **Also changes**, choose more numbers that it changes.
 3. Set how far it goes. 1 is always the effect as its parts say, and 2 is twice as much.
 
-You can do the same from the other side: open a number under **Parts** and choose its control. The names of the colors, what the effect is, how high it is and where a game puts it are on the same page.
+You can do the same from the other side: open a number under **Parts** and choose its control. The names of the colors, what the effect is, how high it is, where a game puts it and [which weapon it is shown with](#swings-shots-and-hits) are on the same page.
 
 ## Nine variations
 
@@ -136,6 +137,37 @@ Names and what a control does never change.
 - **Slow motion** shows how a blast is made: first the flash, then the fireball, the ring and the stones, then embers, and smoke at last.
 - **Nothing flashes more than three times in one second,** also in the finale. **Calm** makes the flashes softer.
 - **When too much happens at once,** a game leaves out smoke and lamps first, so that every hit is still seen.
+
+## Swings, shots and hits
+
+Most of these effects are shown in the **training yard**. A figure hits a post with the weapon that fits the effect, again and again.
+
+<img src="../img/Training.png" alt="A figure hits a wooden post with a heavy axe, and splinters fly" width="720">
+
+- **Post of** changes what the post is made of: wood, stone, metal, earth or water. Something else flies off each time, with another sound.
+- **Freeze, shake** turns off everything that makes a hit strong. Play a hit with it and without it to see how much it does.
+- **The sparks are effects of their own,** in the group Hit sparks. When you save a change to them, every weapon in the yard uses it.
+
+| Group | Effects | What changes them the most |
+|---|---|---|
+| Swings | Sword, heavy axe, double cut, claws, whip | **Length** and **Width** |
+| Hit sparks | Metal, stone, wood, earth, water | **Freeze**, **Shaking**, and how much flies off |
+| Digging | Soil from a shovel, running mound, burst from the ground | **Amount** or **Clods**, and **Height** or **Force** |
+| Hit on a figure | White flash, outline, outline through walls, copies behind a dash | **Strength**, and the color |
+| Heavy hit | Freeze and zoom, ground slam | **Freeze** and **Shaking** |
+| Comic hit | Black and white moment, speed lines | **Time** and **Freeze** |
+| Shots | Pistol, shotgun, cannon, flying shell, and where it hits | **Flash**, **Smoke** and **Shaking** |
+| Bullets | Ricochet, bright trail | **Length** and **Speed** |
+| Warning areas | Circle, slice, strip | **Size** and **Time** |
+| Marks | Scorch mark, crack, bullet hole | **Size** |
+| Numbers and words | Damage, critical hit, healing, miss | **Size** and **Height** |
+
+**Why a hit feels strong:** it is a small sequence. First comes the contact, with sparks and a sound. Then everything stands still for a few hundredths of a second, and only the sparks move. Then come the shake and the recoil. **Slow motion** shows it. A little more **Freeze** often does more than a lot more **Shaking**.
+
+- **Numbers and words** are only examples here. In a game, the code says what they show.
+- **A warning area** fills up until the hit comes. It has a bright edge and a moving front, so that nobody has to tell colors apart.
+- **Marks** stay on the ground or the wall for a while. In a flat game, they are a picture that lies there.
+- **For your own effect,** choose under **Set up this page** at **Shown with** which weapon the figure uses.
 
 ## Move an effect or a lamp
 

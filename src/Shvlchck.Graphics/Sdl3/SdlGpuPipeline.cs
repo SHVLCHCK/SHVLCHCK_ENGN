@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Runtime.InteropServices;
 
@@ -52,6 +52,7 @@ internal enum SdlGpuCullMode
 internal enum SdlGpuCompareOperation
 {
     Invalid = 0,
+    Less = 2,
     GreaterOrEqual = 7,
 }
 

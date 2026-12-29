@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Burned ground",
+  "about": "A dark spot stays on the ground and glows at first.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "burn": "#1c1613", "ash": "#443830", "ember": "#ff7a24" },
+  "parts": [
+    {
+      "id": "burn", "kind": "mark", "form": "scorch", "color": "burn", "hotColor": "ash", "glowColor": "ember", "heat": 0.6,
+      "size": 2.2, "seconds": 12
+    }
+  ]
+}

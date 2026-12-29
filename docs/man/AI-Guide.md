@@ -820,7 +820,7 @@ frame.Draw(new Ribbon(), points[..tail.Count]);
 
 ### Play an effect from the library
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, hits, lamps and moods. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, lamps and moods. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects
@@ -866,7 +866,7 @@ flash.Step(time.StepSeconds);
 DoWhatEffectsWishFor();
 ```
 
-An effect never changes the game. It says what it would like, and the game does it or not:
+An effect never changes the game. It says what it would like, and the game does it or not. [`EffectFeel`](#make-a-hit-feel-strong) does all of it but the sounds. To decide for yourself, read the wishes:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/BlastGame.cs -->
 ```csharp
@@ -909,6 +909,79 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **Connect `IsCalm` to a setting** that players can find.
 - **To change an effect or build one from parts,** use SFXEDTR, or change your copy. `"isOff": true` leaves a part out. `check` finds mistakes. The library never changes your copy.
 - **Is the effect not there?** Then it belongs into the library too, as [the rules for a new game](../../.github/agents/SHVLCHCK-NewGame.agent.md#special-effects) say.
+
+### Make a hit feel strong
+
+A strong hit is a small sequence, and not one large effect:
+
+1. **Contact.** Sparks, a bright star and a sound, at the place of the hit.
+2. **A freeze** of a few hundredths of a second. The game stands still, and only the effects move.
+3. **Then the shake,** and whoever was hit is thrown back. Both are seen well then, because everything was still before.
+
+The library has all of it, in the groups Swings, Hit sparks, Heavy hit and Numbers and words. `EffectFeel` does for a game what effects wish for: it shakes, zooms, flashes, makes a picture black and white, and says when to stand still. Only the sounds are left to the game, as in the example above. The parts below are from a game in which somebody swings an axe at a post.
+
+**Stand still.** Leave out everything of the game while `IsFrozen` is true, but never the effects:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+if (!feel.IsFrozen)
+{
+    StepWorld(time.StepSeconds, input);
+}
+
+effects!.IsCalm = IsCalm;
+effects.Step(time.StepSeconds);
+feel.Step(time.StepSeconds, effects.Wishes);
+```
+
+In `Draw`, call `Show` after `UseCamera` and before `UseEffects`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+frame.UseCamera(camera);
+feel.Show(frame, frame.Blend, world);
+frame.UseEffects(world);
+```
+
+- **Recordings stay right,** because a freeze is counted in steps, and calm effects do not change it. A key that is pressed for the first time during a freeze is lost. When a game must not lose it, remember it and use it in the next step that is not frozen.
+- **To leave the freeze out,** set `CanFreeze` to false, such as in a game for several people at once. Everything else stays. Do not make it a setting of the player: a recording would go on differently.
+- **Two hits at once** do not stop the game for twice as long.
+
+**A swing leaves a crescent.** Start its effect when the blade begins to move, and say in each step where the blade begins and ends. The band turns with the blade, so it is round even when a swing takes only four steps:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+band = effects!.Start(swing!, FindOnAxe(distance: 1.5f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+band.Swing(handle: FindOnAxe(distance: 0.5f), tip: FindOnAxe(distance: 1.5f));
+```
+
+**The hit itself** is several effects at one place. What flies off differs by what is hit: `metal-hit`, `stone-chips`, `splinters`, `earth-hit` and `water-splash`.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+effects!.Start(splinters!, place).PointAlong(-Vector3.UnitX);
+effects.Start(heavy!, place);
+effects.Start(damage!, place).Say(points);
+effects.Start(flash!, place).ShowOn(postLook);
+```
+
+- **Words and numbers** need a font. Give the player one as `WordFont`. `Say` takes a number or a short word. Words move aside for each other, stay inside the picture and have an edge, so that they can be read in front of anything.
+- **A `look` changes a figure:** a flash of one color, an outline, or copies behind a fast move. Make one `FigureLook` for each figure, give it to the effect with `ShowOn`, and draw the figure with it in place of `frame.Draw`. It takes a sprite, a mesh or several of them. Without an effect, it draws the same as before.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+private readonly FigureLook postLook = new();
+```
+
+- **An outline can show through walls,** in a game with depth. `Thickness` says how far in front of the figure something must be to count as a wall.
+- **Marks stay** when their effect is over, such as burned ground, cracks and bullet holes. There are at most 64, unless you give the player `mostMarks`. The oldest fade first, and `ClearMarks` removes all, such as in a new level.
+- **In a game with depth, a mark lies on whatever solid thing is there,** up to its edge. For a wall, give the effect the direction away from it with `PointAlong`. A mark needs a camera with a perspective view and ground that is drawn as meshes. It also colors another solid thing that is within its reach and faces the same way, and it does not move along with a thing.
+- **Warning areas** fill up until the hit comes: `warning-circle`, `warning-slice` and `warning-strip`. Their edge and the moving front can be told apart without colors. Use `Adjust` to make the time and the size fit your attack.
+- **`IsCalm` leaves out the black and white and the zoom,** and makes shaking and flashes softer. For everybody, a picture in black and white counts as a flash, and there are at most three in one second.
 
 ### How often an effect moves
 

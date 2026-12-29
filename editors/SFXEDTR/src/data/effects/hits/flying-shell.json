@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Flying shell",
+  "about": "A heavy shell with a band of fire and a line of smoke behind it.",
+  "theme": "hits",
+  "group": "Shots",
+  "tags": ["cannon", "rocket", "projectile", "grenade", "missile"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "shot",
+  "weapon": "cannon",
+  "colors": { "iron": "#3a3c44", "hot": "#ffe9b0", "flame": "#ff8a28", "ember": "#8a2c0c", "smoke": "#9a948e" },
+  "controls": [
+    { "name": "Fire", "about": "How long the band of fire is.", "most": 3, "changes": ["band.life"] },
+    { "name": "Smoke", "about": "How much smoke it leaves.", "most": 3, "changes": ["smoke.perSecond"] }
+  ],
+  "styles": {
+    "pixelArt": { "band.opacity": ["fade", 0.8], "band.width": ["shrink", 0.13] }
+  },
+  "parts": [
+    { "id": "shell", "kind": "particles", "picture": "disk", "movesAlong": true, "color": "iron", "count": 1, "life": 4, "size": 0.2 },
+    {
+      "id": "glow", "kind": "shape", "form": "glow", "color": "flame", "hotColor": "hot", "size": 0.55, "opacity": 0.8, "shine": 2,
+      "halo": 0.5
+    },
+    {
+      "id": "band", "kind": "ribbon", "color": "flame", "endColor": "ember", "hotColor": "hot", "width": ["shrink", 0.2],
+      "life": 0.12, "shine": 2, "halo": 0.4
+    },
+    {
+      "id": "smoke", "kind": "puffs", "color": "smoke", "perSecond": 60, "life": [0.4, 0.9], "size": ["swell", 0.18, 0.4],
+      "opacity": ["fade", 0.45], "outwardSpeed": [0.05, 0.3], "rising": [0.1, 0.3]
+    }
+  ]
+}

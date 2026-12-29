@@ -17,11 +17,17 @@ public sealed class EffectLibraryTests
 
     private readonly GameData data = GameData.OpenFolder(DataFolder);
     private readonly GraphicsDevice graphics = GraphicsDevice.CreateWithoutCard();
+    private readonly Lazy<Font> font;
 
     public static TheoryData<string> Files => [.. Directory
         .EnumerateFiles(Path.Combine(DataFolder, "effects"), "*.json", SearchOption.AllDirectories)
         .Select(path => Path.GetRelativePath(DataFolder, path).Replace('\\', '/'))
         .Order(StringComparer.Ordinal)];
+
+    public EffectLibraryTests()
+    {
+        font = new Lazy<Font>(() => EffectSamples.LoadFont(graphics));
+    }
 
     [Theory]
     [MemberData(nameof(Files))]
@@ -124,17 +130,27 @@ public sealed class EffectLibraryTests
     {
         const float StepSeconds = 1f / 30f;
         const int Steps = 90;
-        EffectPlayer player = new(graphics, view, mostThings: 4000);
+        EffectPlayer player = new(graphics, view, mostThings: 4000)
+        {
+            WordFont = effect.File.Parts!.Any(part => part is WordPart) ? font.Value : null,
+        };
+        FigureLook look = new();
+        SpriteSheet figure = new(graphics.CreateTexture(new Image(1, 1)), pixelsPerUnit: 1f);
         Frame frame = new(graphics);
         PlayingEffect playing = player.Start(effect, Vector3.Zero, chance: 1);
+        playing.ShowOn(look);
         bool wasSeen = false;
 
         for (int step = 0; step < Steps; step++)
         {
+            playing.MoveTo(new Vector3(step * 0.1f, 0f, 0f));
+            playing.Swing(new Vector3(step * 0.1f, 0f, 0f), new Vector3(step * 0.1f, 1f, 0f));
             player.Step(StepSeconds);
             frame.Begin(blend: 1f, new ScreenSize(320, 180));
+            look.Draw(frame, new Sprite(figure));
             player.Draw(frame, frame.Blend);
-            wasSeen |= player.ThingCount > 0 || !player.Wishes.IsEmpty || effect.File.Parts!.Any(part => part is LampPart or BendPart);
+            wasSeen |= player.ThingCount > 0 || !player.Wishes.IsEmpty || !frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Silhouettes.IsEmpty || !frame.ScreenDrawList.Sprites.IsEmpty
+                || effect.File.Parts!.Any(part => part is LampPart or BendPart or LookPart);
         }
 
         Assert.True(wasSeen);

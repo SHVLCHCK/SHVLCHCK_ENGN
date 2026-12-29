@@ -27,7 +27,7 @@ cbuffer Effects : register(b0, space3)
     float Contrast;
     float DarkCorners;
     float HasSoftLight; // 1 when lamps in space shine, whose light is soft and shows rings as well.
-    float Unused;
+    float BlackAndWhite; // How much of the picture is only black and white. Below 0, both are swapped.
     float Brightness;
     float WhiteFrom;
     float GlareFrom;

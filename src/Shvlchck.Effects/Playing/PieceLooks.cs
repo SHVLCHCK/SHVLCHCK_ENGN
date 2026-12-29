@@ -68,19 +68,23 @@ internal sealed class PieceLooks
 
     internal static Image PaintLarge(ArtStyle style)
     {
+        // A plank is so thin that a line as wide as that of a stone would cover all of it.
+        const float WidestLineOnPlank = 0.07f;
         const float PixelWidth = 2f / CellSize;
         Image image = new(CellSize * Forms.Length, CellSize);
         float outline = (style.Outline ?? 0f) * 1.4f;
 
         foreach (PieceForm form in Forms)
         {
+            float line = form == PieceForm.Plank ? MathF.Min(outline, WidestLineOnPlank) : outline;
+
             for (int y = Margin; y < CellSize - Margin; y++)
             {
                 for (int x = Margin; x < CellSize - Margin; x++)
                 {
                     Vector2 place = new Vector2(x + 0.5f - (CellSize / 2f), (CellSize / 2f) - y - 0.5f) / ((CellSize / 2f) - Margin);
                     float inside = GetDepth(form, place);
-                    float light = outline == 0f ? 1f : Math.Clamp((inside - outline) / PixelWidth, 0f, 1f);
+                    float light = line == 0f ? 1f : Math.Clamp((inside - line) / PixelWidth, 0f, 1f);
                     float shade = GetShade(form, place) * light;
                     image.SetPixel(((int)form * CellSize) + x, y, new Color(shade, shade, shade, Math.Clamp(inside / PixelWidth, 0f, 1f)));
                 }

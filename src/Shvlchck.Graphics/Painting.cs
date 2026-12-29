@@ -6,8 +6,8 @@ using Shvlchck.Core;
 namespace Shvlchck.Graphics;
 
 /// <summary>
-/// Something soft that the graphics card paints by itself, without a texture: a cloud of smoke or fire, a glow, a ring or a star. Draw it
-/// with <see cref="Frame.Draw(in Painting)"/>.
+/// Something that the graphics card paints by itself, without a texture: a cloud of smoke or fire, a glow, a ring, a star, a mark on the
+/// ground or an area that warns of a hit. Draw it with <see cref="Frame.Draw(in Painting)"/>.
 /// </summary>
 /// <remarks>It hides nothing, and solid things in front of it hide it.</remarks>
 /// <param name="Pattern">What it shows.</param>
@@ -26,10 +26,23 @@ public readonly record struct Painting(PaintingPattern Pattern, Vector2 Size)
     /// <summary>Gets whether it lies on the ground, where its top points away from the positive Z direction. It then faces nothing.</summary>
     public bool LiesOnGround { get; init; }
 
+    /// <summary>
+    /// Gets how far above and below its middle something solid can be to get painted, in units of the world. 0 is for something that floats.
+    /// </summary>
+    /// <remarks>
+    /// Above 0, it is a mark on whatever is solid there: it follows the ground, does not flicker, and nothing of it hangs over an edge, because
+    /// only places are painted that look the way of <see cref="SurfaceDirection"/>. It also paints other solid things that stand there and look
+    /// that way. See-through things get no marks. It needs a perspective camera, and with a flat one it is painted as if this was 0.
+    /// </remarks>
+    public float SurfaceReach { get; init; }
+
+    /// <summary>Gets which way the surface looks that gets the mark, such as up for the ground. It counts with <see cref="SurfaceReach"/>.</summary>
+    public Vector3 SurfaceDirection { get; init; } = Vector3.UnitY;
+
     /// <summary>Gets the color, which is that of the smoke for a cloud and that of the edge for the others. Its alpha is how much of it is seen.</summary>
     public Color Color { get; init; } = Color.White;
 
-    /// <summary>Gets the color of the fire in a cloud where it is not hottest. The others do not use it.</summary>
+    /// <summary>Gets the color of the fire in a cloud where it is not hottest, and of what still glows in burned ground. The others do not use it.</summary>
     public Color GlowColor { get; init; } = Color.White;
 
     /// <summary>Gets the color where it is hottest or brightest.</summary>
@@ -54,9 +67,13 @@ public readonly record struct Painting(PaintingPattern Pattern, Vector2 Size)
     public float Wear { get; init; }
 
     /// <summary>
-    /// Gets how ragged a cloud is, from 0 to 1, how wide a ring is, as a part of the way to its center, or how many rays a star has.
+    /// Gets how ragged a cloud, burned ground or a hole is, from 0 to 1, how wide a ring is, as a part of the way to its center, how many rays a
+    /// star, a crack or the lines have, or how full an area is that warns of a hit, from 0 to 1.
     /// </summary>
     public float Detail { get; init; } = 0.5f;
+
+    /// <summary>Gets how wide a <see cref="PaintingPattern.Slice"/> is open, in radians. The others do not use it.</summary>
+    public float Opening { get; init; } = MathF.PI / 2f;
 
     /// <summary>Gets how much time went by, in seconds. The lumps of a cloud roll with it.</summary>
     public float Seconds { get; init; }
@@ -93,7 +110,14 @@ public readonly record struct Painting(PaintingPattern Pattern, Vector2 Size)
         NumberCheck.ThrowIfBelowZero(Detail, nameof(Detail));
         NumberCheck.ThrowIfNotFinite(Seconds, nameof(Seconds));
         NumberCheck.ThrowIfNotFinite(Chance, nameof(Chance));
+        NumberCheck.ThrowIfNotFinite(Opening, nameof(Opening));
         NumberCheck.ThrowIfBelowZero(Softness, nameof(Softness));
+        NumberCheck.ThrowIfBelowZero(SurfaceReach, nameof(SurfaceReach));
+
+        if (SurfaceReach > 0f)
+        {
+            NumberCheck.ThrowIfNotDirection(SurfaceDirection, nameof(SurfaceDirection));
+        }
         Look.ThrowIfImpossible();
     }
 }

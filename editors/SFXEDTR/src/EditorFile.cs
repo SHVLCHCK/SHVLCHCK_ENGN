@@ -62,4 +62,5 @@ internal sealed record EditorFile
 [JsonSerializable(typeof(EditorFile))]
 [JsonSerializable(typeof(EditorMemory))]
 [JsonSerializable(typeof(UnsavedWork))]
+[JsonSerializable(typeof(WeaponPlacesFile))]
 internal sealed partial class EditorJson : JsonSerializerContext;

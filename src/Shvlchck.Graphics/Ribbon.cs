@@ -6,9 +6,10 @@ using Shvlchck.Core;
 namespace Shvlchck.Graphics;
 
 /// <summary>
-/// A band along a way, such as the light behind a sword or a rocket. Draw it with <see cref="Frame.Draw(in Ribbon, ReadOnlySpan{RibbonPoint})"/>.
+/// A band along a way, such as the light behind a rocket, or between two ways, such as the light behind a sword. Draw it with
+/// <see cref="Frame.Draw(in Ribbon, ReadOnlySpan{RibbonPoint})"/> or <see cref="Frame.Draw(in Ribbon, ReadOnlySpan{RibbonEdge})"/>.
 /// </summary>
-/// <remarks>It always shows its broad side to the camera.</remarks>
+/// <remarks>A band along one way always shows its broad side to the camera. One between two ways lies where they are.</remarks>
 public readonly record struct Ribbon()
 {
     /// <summary>Gets the color of its middle. Less alpha gives it less of that.</summary>
@@ -26,7 +27,7 @@ public readonly record struct Ribbon()
     /// <summary>Gets how much its light covers what is behind it, from 0 to 1.</summary>
     public float LightCover { get; init; } = 0.5f;
 
-    /// <summary>Gets how it is drawn. A <see cref="PaintingLook.PixelSize"/> makes no difference to a band.</summary>
+    /// <summary>Gets how it is drawn. A <see cref="PaintingLook.PixelSize"/> makes no difference to a band along one way.</summary>
     public PaintingLook Look { get; init; }
 
     /// <summary>Gets the draw layer.</summary>
@@ -39,6 +40,19 @@ public readonly record struct Ribbon()
         NumberCheck.ThrowIfNotPart(Halo, nameof(Halo));
         NumberCheck.ThrowIfNotPart(LightCover, nameof(LightCover));
         Look.ThrowIfImpossible();
+    }
+}
+
+/// <summary>One place of a <see cref="Ribbon"/> between two ways.</summary>
+/// <param name="Inner">Where the inner way is, such as the handle of a sword.</param>
+/// <param name="Outer">Where the outer way is, such as its tip.</param>
+/// <param name="Color">The color. Its alpha is how much of the band is seen.</param>
+public readonly record struct RibbonEdge(Vector3 Inner, Vector3 Outer, Color Color)
+{
+    internal void ThrowIfImpossible()
+    {
+        NumberCheck.ThrowIfNotFinite(Inner, nameof(Inner));
+        NumberCheck.ThrowIfNotFinite(Outer, nameof(Outer));
     }
 }
 

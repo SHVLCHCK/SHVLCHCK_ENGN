@@ -21,6 +21,7 @@ public sealed class Effect
         IReadOnlyList<EffectPart> parts = file.Parts ?? throw new ArgumentException("The effect has no parts.", nameof(file));
         Order = [.. EffectTimes.Sort(parts)];
         Parts = [.. parts.Select(part => new ReadyPart(part, parts, file))];
+        HasWords = Parts.Any(part => part.Word is not null && !part.IsOff);
         Importance = Parts.Select(part => part.ImportanceToTheEye).Max();
         float end = EffectTimes.FindLatestEnd(parts);
         Seconds = float.IsFinite(end) ? end / Speed : null;
@@ -45,6 +46,9 @@ public sealed class Effect
     internal float Strength { get; }
 
     internal ReadyPart[] Parts { get; }
+
+    /// <summary>Whether it needs a font.</summary>
+    internal bool HasWords { get; }
 
     /// <summary>How important its most important part is that can be seen.</summary>
     internal PartImportance Importance { get; }

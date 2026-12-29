@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../games/prototypes/TurnedEarth/art/schemas/motion.schema.json",
+  "formatVersion": 1,
+  "sheet": "fighter",
+  "sides": "four",
+  "frames": 60,
+  "framesPerSecond": 60,
+  "repeats": false,
+  "moments": [],
+  "keys": [
+    { "at": 0, "hips": { "x": -0.5, "y": 29 }, "hipTwist": 0, "shoulderTwist": 0, "lean": 4, "curl": 3, "shrug": 0, "headTilt": 2, "eyesClosed": 0, "air": { "x": -10, "y": 0 }, "rightFoot": { "x": -5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "leftFoot": { "x": 5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "rightArm": { "swing": 10, "bend": 80, "out": 4 }, "leftArm": { "swing": 16, "bend": 60, "out": 14 }, "shovel": { "from": "shoulder", "x": 4, "y": -13, "side": 2, "turn": 0, "lift": 8, "around": 0 }, "rightGrip": { "at": 6, "hold": 1 }, "leftGrip": { "at": 18, "hold": 1 } },
+    { "at": 12, "shoulderTwist": -20, "lean": 8, "hips": { "x": 0.4, "y": 27.4 }, "shovel": { "from": "shoulder", "x": 6, "y": -12, "side": 2, "turn": 0, "lift": 0, "around": 0 } },
+    { "at": 16, "shoulderTwist": -20, "lean": 8, "shovel": { "from": "shoulder", "x": 6, "y": -12, "side": 2, "turn": 0, "lift": 0, "around": 0 } },
+    { "at": 19, "shoulderTwist": -26, "lean": -18, "hips": { "x": -6, "y": 27 }, "shovel": { "from": "shoulder", "x": 1, "y": -8, "side": 2, "turn": 0, "lift": 18, "around": 0 }, "leftFoot": { "x": 5, "y": 3, "side": 3.4, "tilt": 16, "out": 10 } },
+    { "at": 30, "shoulderTwist": -22, "lean": -4, "hips": { "x": -3, "y": 28 }, "shovel": { "from": "shoulder", "x": 4, "y": -12, "side": 2, "turn": 0, "lift": 6, "around": 0 }, "leftFoot": { "x": 4, "y": 0, "side": 3.4, "tilt": 0, "out": 10 } },
+    { "at": 59, "hips": { "x": -0.5, "y": 29 }, "hipTwist": 0, "shoulderTwist": 0, "lean": 4, "curl": 3, "shrug": 0, "headTilt": 2, "eyesClosed": 0, "air": { "x": -10, "y": 0 }, "rightFoot": { "x": -5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "leftFoot": { "x": 5, "y": 0, "side": 3.4, "tilt": 0, "out": 10 }, "rightArm": { "swing": 10, "bend": 80, "out": 4 }, "leftArm": { "swing": 16, "bend": 60, "out": 14 }, "shovel": { "from": "shoulder", "x": 4, "y": -13, "side": 2, "turn": 0, "lift": 8, "around": 0 }, "rightGrip": { "at": 6, "hold": 1 }, "leftGrip": { "at": 18, "hold": 1 } }
+  ]
+}

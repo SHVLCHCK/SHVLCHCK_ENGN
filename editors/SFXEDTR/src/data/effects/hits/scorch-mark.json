@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Scorch mark",
+  "about": "Burned ground that still glows for a moment and then stays for a while.",
+  "theme": "hits",
+  "group": "Marks",
+  "tags": ["burn", "explosion", "fire", "decal", "crater", "soot"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "colors": { "burn": "#1c1613", "ash": "#443830", "ember": "#ff7a24", "smoke": "#6e6762" },
+  "controls": [
+    { "name": "Size", "about": "How large the burned spot is.", "most": 3, "changes": ["scorch.size"] },
+    { "name": "Darkness", "about": "How dark it is.", "most": 1.1, "changes": ["scorch.opacity"] },
+    { "name": "Smoke", "about": "How much smoke rises from it.", "most": 4, "changes": ["smoke.perSecond"] }
+  ],
+  "parts": [
+    {
+      "id": "scorch", "kind": "mark", "form": "scorch", "color": "burn", "hotColor": "ash", "glowColor": "ember", "heat": 0.7,
+      "size": [2.4, 2.8], "opacity": 0.9, "seconds": 14
+    },
+    {
+      "id": "smoke", "kind": "puffs", "color": "smoke", "perSecond": 7, "seconds": 1.6, "life": [0.8, 1.6],
+      "size": ["swell", 0.3, 0.6], "opacity": ["comeAndGo", 0.3], "spread": 0.6, "rising": [0.4, 0.9]
+    }
+  ]
+}

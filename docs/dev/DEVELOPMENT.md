@@ -205,9 +205,15 @@ dotnet run --project games/prototypes/CallASpade/art -- games/prototypes/CallASp
 dotnet run --project games/prototypes/WellSpoken/art -- games/prototypes/WellSpoken/src/data
 ```
 
+The figure in the training yard of SFXEDTR is the hero of Turned Earth with other weapons in her hands. Its text files are in `editors/SFXEDTR/art/fighter`. The program also draws the icon, and writes where each weapon is in every picture into `weapon-places.json`:
+
+```sh
+dotnet run --project editors/SFXEDTR/art -- editors/SFXEDTR
+```
+
 The icons of Deep Sett and Turned Earth are drawn by the same programs, in `IconArt.cs` of each.
 
-All five programs use `tools/Shvlchck.PixelArt`. Most of those of Deep Sett and Turned Earth is there, and its folder `Portraits` has the painter for Call a Spade and Well, Spoken. After a change there, run all five and look at `git status`: a picture that changed is listed, and so are the files with the animations.
+All six programs use `tools/Shvlchck.PixelArt`. Most of those of Deep Sett and Turned Earth is there, and its folder `Portraits` has the painter for Call a Spade and Well, Spoken. After a change there, run all six and look at `git status`: a picture that changed is listed, and so are the files with the animations.
 
 In `Draw`, a text goes on the screen, in pixels from the top left, or in the world:
 
@@ -426,9 +432,9 @@ Things that lamps light have shaders of their own too, so that a picture without
 
 ### Add a painted pattern
 
-Clouds, glows, rings, stars and bands have no picture files. `PaintingPatterns.hlsli` has a formula for each, and one formula is enough for every way in which they are drawn. To add a pattern, such as a spiral:
+Clouds, glows, rings, stars, bands, marks and warning areas have no picture files. `PaintingPatterns.hlsli` has a formula for each, and one formula is enough for every way in which they are drawn. To add a pattern, such as a spiral:
 
-1. Add a name and the next free number to `PaintingPattern` in `src/Shvlchck.Graphics`. That is 5, because 4 is the band (`BandPattern` in `PaintingInstance`).
+1. Add a name and the next free number to `PaintingPattern` in `src/Shvlchck.Graphics`. That is 13. 4 and 5 are not free, because they are the two kinds of bands (`BandPattern` and `BladePattern` in `PaintingInstance`).
 2. Add the same number at the top of `PaintingPatterns.hlsli`, a method such as `PaintSpiral`, and a `case` in `Paint`. The method gets a place from -1 to 1 to the right and up. In pixel art, it is already the middle of a pixel of the art.
 3. Use the methods there for edges and steps: `FindInside` makes an edge soft or hard, and `StepAlong` cuts a change into the few colors of a style. Then all three styles work.
 4. Say in `Painting.Detail` what that number means for the new pattern, and use `Wear` for how it goes away.

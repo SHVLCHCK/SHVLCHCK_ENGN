@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Bright trail",
+  "about": "A line of light behind a bullet, so that one sees where it flies.",
+  "theme": "hits",
+  "group": "Bullets",
+  "tags": ["tracer", "gun", "laser", "projectile", "streak"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "shot",
+  "weapon": "pistol",
+  "colors": { "hot": "#fffbe8", "gold": "#ffc860", "dark": "#b05a18" },
+  "controls": [
+    { "name": "Length", "about": "How long the line is.", "most": 4, "changes": ["line.life"] },
+    { "name": "Width", "about": "How thick the line is.", "most": 3, "changes": ["line.width", "glow.size"] }
+  ],
+  "parts": [
+    { "id": "glow", "kind": "shape", "form": "glow", "color": "gold", "hotColor": "hot", "size": 0.2, "shine": 3, "halo": 0.6 },
+    {
+      "id": "line", "kind": "ribbon", "color": "gold", "endColor": "dark", "hotColor": "hot", "width": ["shrink", 0.06],
+      "opacity": ["lateFade", 0.95], "life": 0.07, "shine": 2.6, "halo": 0.4
+    }
+  ]
+}

@@ -48,6 +48,14 @@ public sealed class ViewFlash
         seconds = MathF.Min(seconds + stepSeconds, length);
     }
 
+    /// <summary>Ends it at once.</summary>
+    public void Stop()
+    {
+        length = 0f;
+        seconds = 0f;
+        previousSeconds = 0f;
+    }
+
     /// <summary>Gives the color that covers the picture now. Its alpha is 0 when there is no flash.</summary>
     /// <param name="blend">How far the drawn moment is between the last two steps.</param>
     /// <returns>The color.</returns>

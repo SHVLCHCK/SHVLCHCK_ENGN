@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Water",
+  "about": "Drops jump up in a crown and fall, with a ring of spray.",
+  "theme": "hits",
+  "group": "Hit sparks",
+  "tags": ["splash", "drops", "wet", "sea", "river", "slime"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "colors": { "water": "#7cc8ee", "deep": "#2f7fb4", "foam": "#f2fbff" },
+  "controls": [
+    { "name": "Drops", "about": "How many drops fly.", "most": 4, "changes": ["drops.count"] },
+    { "name": "Spray", "about": "How much spray there is.", "most": 4, "changes": ["spray.count"] },
+    { "name": "Freeze", "about": "For how long the game stands still.", "most": 3, "changes": ["hold.freeze"] },
+    { "name": "Shaking", "about": "How far the view shakes after that.", "most": 4, "changes": ["shake.shake"] }
+  ],
+  "styles": {
+    "cartoon": { "drops.size": ["shrink", 0.08, 0.17] }
+  },
+  "parts": [
+    { "id": "hold", "kind": "feel", "freeze": 0.03, "seconds": 0.03 },
+    { "id": "shake", "kind": "feel", "start": 0.03, "shake": 0.03, "seconds": 0.15 },
+    {
+      "id": "drops", "kind": "particles", "picture": "disk", "color": "water", "otherColor": "foam", "endColor": "deep",
+      "count": [24, 32], "life": [0.4, 0.8], "size": ["shrink", 0.05, 0.12], "opacity": ["lateFade", 0.95], "forwardSpeed": [0, 2],
+      "sidewaysSpeed": [0.4, 1.8], "upwardSpeed": [1.5, 4.6], "gravity": 12, "groundBelow": 0.8
+    },
+    {
+      "id": "spray", "kind": "puffs", "color": "foam", "count": [6, 8], "life": [0.3, 0.7], "size": ["swell", 0.35, 0.6],
+      "opacity": ["fade", 0.45], "forwardSpeed": [0.2, 1.4], "outwardSpeed": [0.3, 1.3], "slowing": 4, "rising": [0, 0.3]
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "color": "foam", "size": ["swell", 1.3], "opacity": ["fade", 0.7],
+      "seconds": 0.28, "ringWidth": 0.14, "wear": ["grow", 0.6]
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/splash.wav", "volume": 0.8, "pitch": [0.93, 1.07] }
+  ]
+}

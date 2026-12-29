@@ -23,7 +23,12 @@ internal readonly unsafe record struct ColorPainter(
     {
         if (batch.Kind == DrawKind.Painting)
         {
-            return scene.Paintings!.GetPipeline(PaintingPass.Colors, batch.IsLit && Light is not null);
+            return scene.Paintings!.GetPipeline(PaintingPass.Colors, batch.IsLit && Light is not null, batch.IsOnSurface);
+        }
+
+        if (batch.Kind == DrawKind.Silhouette)
+        {
+            return scene.Silhouettes!.GetPipeline(PaintingPass.Colors, scene.List.Silhouettes[batch.First]);
         }
 
         if (batch.Kind == DrawKind.Sprite)

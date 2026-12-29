@@ -25,9 +25,12 @@ internal sealed record PartKind(string Name, string ShownName, IReadOnlyList<str
         new("ribbon", "Bands and tails", ["color", "endColor", "width", "life"]),
         new("shape", "Flash, ring and glow", ["form", "color", "hotColor", "size", "opacity", "seconds"]),
         new("lamp", "Light on the surroundings", ["color", "strength", "reach", "seconds", "flicker"]),
-        new("feel", "Shaking and flashing", ["shake", "flash", "color", "seconds"]),
+        new("feel", "Shake, freeze and flash", ["shake", "freeze", "zoom", "flash", "color", "seconds"]),
         new("sound", "Sound", ["file", "volume", "pitch", "repeatAfter"]),
         new("bend", "Bent air", ["form", "strength", "size", "seconds"]),
+        new("word", "Numbers and words", ["text", "color", "edgeColor", "size", "seconds", "upwardSpeed", "gravity"]),
+        new("mark", "Marks that stay", ["form", "color", "hotColor", "size", "opacity", "seconds"]),
+        new("look", "Changes to a figure", ["form", "color", "opacity", "seconds", "throughWalls", "copies"]),
     ];
 
     public int Order => All.TakeWhile(kind => kind != this).Count();

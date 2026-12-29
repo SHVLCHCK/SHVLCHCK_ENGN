@@ -54,6 +54,59 @@ public readonly struct PlayingEffect
         }
     }
 
+    /// <summary>Moves it along with a weapon that swings, so that the band behind it is a crescent. Its own place is then the tip.</summary>
+    /// <remarks>Call it right after the start and before each step.</remarks>
+    /// <param name="handle">Where the blade begins, near the hand.</param>
+    /// <param name="tip">Where it ends.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when a place is not made of ordinary numbers.
+    /// </exception>
+    public void Swing(Vector3 handle, Vector3 tip)
+    {
+        NumberCheck.ThrowIfNotFinite(handle, nameof(handle));
+        NumberCheck.ThrowIfNotFinite(tip, nameof(tip));
+
+        if (Slot is PlayingSlot slot)
+        {
+            slot.Place = tip;
+            slot.Handle = handle;
+        }
+    }
+
+    /// <summary>Gives it the number that its words show, such as the damage. Call it right after the start.</summary>
+    /// <param name="shownNumber">The number.</param>
+    public void Say(int shownNumber)
+    {
+        if (Slot is PlayingSlot slot)
+        {
+            slot.Said = player!.GetText(shownNumber);
+        }
+    }
+
+    /// <summary>Gives it the word that its words show. Call it right after the start.</summary>
+    /// <param name="word">The word. A short one is easier to read.</param>
+    public void Say(string word)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(word);
+
+        if (Slot is PlayingSlot slot)
+        {
+            slot.Said = word;
+        }
+    }
+
+    /// <summary>Lets it change a figure: its flash, its outline and its copies. Call it right after the start.</summary>
+    /// <param name="figure">The look with which the game draws the figure.</param>
+    public void ShowOn(FigureLook figure)
+    {
+        ArgumentNullException.ThrowIfNull(figure);
+
+        if (Slot is PlayingSlot slot)
+        {
+            slot.Figure = figure;
+        }
+    }
+
     /// <summary>Changes how large, fast and strong it is, on top of what its file says. What flies already keeps its size.</summary>
     /// <param name="size">How large it is. 1 is as in the file.</param>
     /// <param name="speed">How fast it runs.</param>

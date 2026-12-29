@@ -13,6 +13,9 @@ internal struct PaintingInstance
     /// <summary>The number of the pattern that only <see cref="Ribbon"/> uses.</summary>
     public const float BandPattern = 4f;
 
+    /// <summary>The number of the pattern for a band between the handle and the tip of something that swings.</summary>
+    public const float BladePattern = 5f;
+
     /// <summary>The pattern for the mixing of two colors in pixel art comes back after so many pixels.</summary>
     private const double MixingBlocks = 4.0;
 
@@ -28,13 +31,19 @@ internal struct PaintingInstance
     /// <summary>The place of the corner, and how far something solid must be behind it.</summary>
     public Vector4 TopRight;
 
-    /// <summary>What of the pattern the corners show: left, bottom, right and top. The whole pattern goes from -1 to 1.</summary>
+    /// <summary>
+    /// What of the pattern the corners show: left, bottom, right and top. The whole pattern goes from -1 to 1. For a mark on a surface, it is
+    /// which way the surface looks, and how far the mark is turned on it.
+    /// </summary>
     public Vector4 Area;
 
     /// <summary>Half the width and height, the size of a pixel of the art, and the number of color steps.</summary>
     public Vector4 Blocks;
 
-    /// <summary>Where the pixels of the art begin, seen from the center, and the number of the first one to the right and up.</summary>
+    /// <summary>
+    /// Where the pixels of the art begin, seen from the center, and the number of the first one to the right and up. For a mark on a surface, it
+    /// is the center.
+    /// </summary>
     public Vector4 BlockStart;
 
     /// <summary>The heat, how worn it is, the detail, and the width of the outline.</summary>
@@ -73,14 +82,14 @@ internal struct PaintingInstance
         Vector2 halfSize = Vector2.Max(painting.Size / 2f, new Vector2(0.0001f));
 
         // A pixel of the art that is only partly inside belongs to it as well, so there is room for one more on each side.
-        Vector2 reach = (FindReach(halfSize, turned) + new Vector2(look.PixelSize)) / halfSize;
+        Vector2 reach = (FindReach(halfSize, turned, painting.Pattern == PaintingPattern.Strip) + new Vector2(look.PixelSize)) / halfSize;
         Vector3 toRight = right * (halfSize.X * reach.X);
         Vector3 toTop = up * (halfSize.Y * reach.Y);
 
         return new PaintingInstance
         {
             BottomLeft = new Vector4(painting.Position - toRight - toTop, (float)painting.Pattern),
-            BottomRight = new Vector4(painting.Position + toRight - toTop, painting.Seconds),
+            BottomRight = new Vector4(painting.Position + toRight - toTop, painting.Pattern == PaintingPattern.Slice ? painting.Opening : painting.Seconds),
             TopLeft = new Vector4(painting.Position - toRight + toTop, painting.Chance),
             TopRight = new Vector4(painting.Position + toRight + toTop, camera.Eye is null ? 0f : painting.Softness),
             Area = new Vector4(-reach, reach.X, reach.Y),
@@ -95,15 +104,75 @@ internal struct PaintingInstance
         };
     }
 
-    /// <summary>Gives how far an oval reaches to the right and up after it is turned.</summary>
-    private static Vector2 FindReach(Vector2 halfSize, float turned)
+    /// <summary>Whether a painting is a mark that lies on what is solid there. Only a perspective camera shows how far away that is.</summary>
+    public static bool IsOnSurface(in Painting painting, in CameraPose camera)
     {
-        if (turned == 0f || halfSize.X == halfSize.Y)
+        return painting.SurfaceReach > 0f && camera.Eye is not null;
+    }
+
+    /// <summary>
+    /// Makes a mark on a surface. Its corners only have to cover every place on the picture where it can be, and the shader finds out where the
+    /// surface is.
+    /// </summary>
+    public static PaintingInstance OnSurface(in Painting painting, in CameraPose camera)
+    {
+        // From so near, a square around the mark would have to be very large, so it covers all of the picture instead.
+        const float NearestInRadii = 1.5f;
+        const float WidestPicture = 5f;
+
+        Vector2 halfSize = Vector2.Max(painting.Size / 2f, new Vector2(0.0001f));
+        float radius = new Vector3(halfSize, painting.SurfaceReach).Length();
+        Vector3 fromEye = painting.Position - camera.Eye!.Value;
+        float away = Vector3.Dot(fromEye, camera.Forward);
+        Vector3 middle = painting.Position;
+
+        // The edge of a ball is seen a little farther outside than its middle is wide.
+        float reach = radius * fromEye.Length() / MathF.Max(away, 0.0001f) * 1.35f;
+
+        if (fromEye.Length() < radius * NearestInRadii || away < radius)
+        {
+            bool isBehind = away < -radius;
+            middle = isBehind ? painting.Position : camera.Target;
+            reach = isBehind ? radius : camera.ViewHeight * WidestPicture;
+        }
+
+        Vector3 toRight = camera.Right * reach;
+        Vector3 toTop = camera.Up * reach;
+        PaintingLook look = painting.Look;
+
+        return new PaintingInstance
+        {
+            BottomLeft = new Vector4(middle - toRight - toTop, (float)painting.Pattern),
+            BottomRight = new Vector4(middle + toRight - toTop, painting.Pattern == PaintingPattern.Slice ? painting.Opening : painting.Seconds),
+            TopLeft = new Vector4(middle - toRight + toTop, painting.Chance),
+            TopRight = new Vector4(middle + toRight + toTop, painting.SurfaceReach),
+            Area = new Vector4(Vector3.Normalize(painting.SurfaceDirection), painting.Rotation),
+            Blocks = new Vector4(halfSize, look.PixelSize, look.ColorSteps),
+            BlockStart = new Vector4(painting.Position, 0f),
+            Look = new Vector4(painting.Heat, painting.Wear, painting.Detail, look.Outline),
+            Shine = new Vector4(painting.Brightness, painting.Halo, look.HasHardEdges ? 1f : 0f, painting.LightCover),
+            Color = PackedColor.From(painting.Color),
+            GlowColor = PackedColor.From(painting.GlowColor),
+            HotColor = PackedColor.From(painting.HotColor),
+        };
+    }
+
+    /// <summary>Gives how far an oval, or a strip with its corners, reaches to the right and up after it is turned.</summary>
+    private static Vector2 FindReach(Vector2 halfSize, float turned, bool hasCorners)
+    {
+        if (turned == 0f || (halfSize.X == halfSize.Y && !hasCorners))
         {
             return halfSize;
         }
 
         (float sine, float cosine) = MathF.SinCos(turned);
+
+        if (hasCorners)
+        {
+            (sine, cosine) = (MathF.Abs(sine), MathF.Abs(cosine));
+            return new Vector2((halfSize.X * cosine) + (halfSize.Y * sine), (halfSize.X * sine) + (halfSize.Y * cosine));
+        }
+
         return new Vector2(
             new Vector2(halfSize.X * cosine, halfSize.Y * sine).Length(),
             new Vector2(halfSize.X * sine, halfSize.Y * cosine).Length());

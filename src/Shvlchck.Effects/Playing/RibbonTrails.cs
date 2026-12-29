@@ -22,24 +22,28 @@ internal sealed class RibbonTrails
 
     /// <summary>Begins a band. When all places are taken, a band whose thing is gone gives up its own.</summary>
     /// <returns>Its place, or -1 when there is none.</returns>
-    public int Begin(int slot, ReadyRibbon ribbon, float width, float opacity, Vector3 place, float moment)
+    public int Begin(int slot, ReadyRibbon ribbon, float width, float opacity, Vector3 place, Vector3 handle, float moment)
     {
         int found = FindFree();
 
         if (found >= 0)
         {
-            trails[found].Begin(slot, ribbon, width, opacity, place, moment);
+            trails[found].Begin(slot, ribbon, width, opacity, place, handle, moment);
         }
 
         return found;
     }
 
     /// <summary>Lets the front of a band follow its thing.</summary>
-    public void Follow(int trail, Vector3 place, float moment)
+    /// <param name="trail">The band.</param>
+    /// <param name="place">Where the thing is, or the tip of what swings.</param>
+    /// <param name="handle">Where the handle of what swings is. For other bands, it is the same place.</param>
+    /// <param name="moment">The time of the effect.</param>
+    public void Follow(int trail, Vector3 place, Vector3 handle, float moment)
     {
         if (trail >= 0)
         {
-            trails[trail].Follow(place, moment);
+            trails[trail].Follow(place, handle, moment);
         }
     }
 
@@ -129,6 +133,7 @@ internal sealed class RibbonTrail
     private const int NoSlot = -1;
 
     private readonly Vector3[] places = new Vector3[MostPlaces];
+    private readonly Vector3[] handles = new Vector3[MostPlaces];
     private readonly float[] moments = new float[MostPlaces];
     private int newest;
     private float headMoment;
@@ -152,6 +157,11 @@ internal sealed class RibbonTrail
 
     public Vector3 PreviousHead { get; private set; }
 
+    /// <summary>Where the handle of what swings is now, and where it was a step ago.</summary>
+    public Vector3 Handle { get; private set; }
+
+    public Vector3 PreviousHandle { get; private set; }
+
     /// <summary>How old the front is, in seconds. It is 0 as long as the thing is there.</summary>
     public float HeadAge => Now - headMoment;
 
@@ -168,7 +178,13 @@ internal sealed class RibbonTrail
         return (places[stored], Now - moments[stored]);
     }
 
-    public void Begin(int slot, ReadyRibbon ribbon, float width, float opacity, Vector3 place, float moment)
+    /// <summary>Gives where the handle was when <see cref="GetPlace"/> was the place.</summary>
+    public Vector3 GetHandle(int index)
+    {
+        return handles[(newest - index + MostPlaces) % MostPlaces];
+    }
+
+    public void Begin(int slot, ReadyRibbon ribbon, float width, float opacity, Vector3 place, Vector3 handle, float moment)
     {
         Slot = slot;
         Ribbon = ribbon;
@@ -177,23 +193,34 @@ internal sealed class RibbonTrail
         IsLoose = false;
         Head = place;
         PreviousHead = place;
+        Handle = handle;
+        PreviousHandle = handle;
         headMoment = moment;
         Now = moment;
         Count = 0;
-        Remember(place, moment);
+        Remember(place, handle, moment);
     }
 
-    public void Follow(Vector3 place, float moment)
+    public void Follow(Vector3 place, Vector3 handle, float moment)
     {
+        // An effect starts before the game can say where the handle is. Without a handle there was no blade, so the band begins only here.
+        if (Ribbon.IsSwing && Handle == Head && handle != place)
+        {
+            Begin(Slot, Ribbon, Width, Opacity, place, handle, moment);
+            return;
+        }
+
         // A few places stay free, so that the oldest ones are gone before their memory is needed.
         float secondsBetweenPlaces = Ribbon.Life / (MostPlaces - 4);
 
         if (moment - moments[newest] >= secondsBetweenPlaces && headMoment > moments[newest])
         {
-            Remember(Head, headMoment);
+            Remember(Head, Handle, headMoment);
         }
 
         PreviousHead = Head;
+        PreviousHandle = Handle;
+        Handle = handle;
         Head = place;
         headMoment = moment;
         Now = moment;
@@ -203,6 +230,7 @@ internal sealed class RibbonTrail
     public void GoOn(float moment)
     {
         PreviousHead = Head;
+        PreviousHandle = Handle;
         Now = moment;
         ForgetOld();
 
@@ -218,10 +246,11 @@ internal sealed class RibbonTrail
         IsLoose = false;
     }
 
-    private void Remember(Vector3 place, float moment)
+    private void Remember(Vector3 place, Vector3 handle, float moment)
     {
         newest = (newest + 1) % MostPlaces;
         places[newest] = place;
+        handles[newest] = handle;
         moments[newest] = moment;
         Count = Math.Min(Count + 1, MostPlaces);
     }

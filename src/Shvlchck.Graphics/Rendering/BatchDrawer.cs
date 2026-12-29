@@ -138,6 +138,12 @@ internal static unsafe class BatchDrawer
             return;
         }
 
+        if (batch.Kind == DrawKind.Silhouette)
+        {
+            scene.Silhouettes!.Draw(commandBuffer, renderPass, scene.List.Silhouettes[batch.First]);
+            return;
+        }
+
         MeshInstance mesh = scene.List.Meshes[batch.First];
         DrawCommands.BindTexture(renderPass, mesh.Texture);
         DrawCommands.DrawMesh(commandBuffer, renderPass, mesh);

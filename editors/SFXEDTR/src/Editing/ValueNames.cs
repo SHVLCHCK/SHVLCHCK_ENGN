@@ -42,6 +42,18 @@ internal static partial class ValueNames
         ["burstAfter"] = "Bursts after",
         ["shake"] = "Shaking",
         ["file"] = "Sound",
+        ["freeze"] = "Freeze",
+        ["blackAndWhite"] = "Black and white",
+        ["isSwapped"] = "Swap black and white",
+        ["isSwing"] = "Behind a swing",
+        ["full"] = "Filled",
+        ["openDegrees"] = "Open",
+        ["text"] = "Word",
+        ["edgeColor"] = "Edge color",
+        ["onWall"] = "On a wall",
+        ["lineWidth"] = "Line",
+        ["throughWalls"] = "Through walls",
+        ["gap"] = "Time between",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>

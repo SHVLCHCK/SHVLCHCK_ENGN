@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Word",
+  "about": "A short word rises and fades.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "word": "#ffe27a" },
+  "parts": [
+    { "id": "word", "kind": "word", "text": "Bang!", "color": "word", "size": ["pop", 0.6], "seconds": 0.9, "upwardSpeed": 0.8 }
+  ]
+}

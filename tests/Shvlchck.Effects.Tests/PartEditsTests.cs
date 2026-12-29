@@ -256,7 +256,9 @@ public sealed class PartEditsTests
     {
         string text = EffectEdits.ToText(File.ReadAllBytes(Path.Combine(LibraryFolder, name)));
         RandomNumbers random = new(7);
-        EffectPlayer player = new(GraphicsDevice.CreateWithoutCard(), ParticleView.Space, mostThings: 500);
+        GraphicsDevice graphics = GraphicsDevice.CreateWithoutCard();
+        bool hasWords = Read(text).Parts?.Any(part => part is WordPart) ?? false;
+        EffectPlayer player = new(graphics, ParticleView.Space, mostThings: 500) { WordFont = hasWords ? EffectSamples.LoadFont(graphics) : null };
 
         for (int change = 0; change < 60; change++)
         {

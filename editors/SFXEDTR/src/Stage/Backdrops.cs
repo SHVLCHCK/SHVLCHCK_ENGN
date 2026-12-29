@@ -30,6 +30,8 @@ internal sealed class Backdrops
     /// <summary>How many pieces of ground lie side by side, so that they fill a view of any width.</summary>
     private const int GroundsPerSide = 9;
 
+    private static readonly Color LashColor = new(0.23f, 0.15f, 0.1f);
+
     private readonly SpriteSheet plain;
     private readonly SpriteSheet grounds;
     private readonly SpriteSheet things;
@@ -55,8 +57,9 @@ internal sealed class Backdrops
         figurePicture = new AnimationPicture(animations, graphics);
         figure = new AnimationPlayer(animations, "stand-down", stepsPerSecond);
         solids = new SolidThings(graphics, white);
+        Training = new TrainingGround(file.Training, data, graphics);
 
-        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night])
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard])
         {
             tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));
 
@@ -73,6 +76,8 @@ internal sealed class Backdrops
     }
 
     public BackdropsFile File { get; }
+
+    public TrainingGround Training { get; }
 
     /// <summary>Lets the figure breathe. Call it once in every step.</summary>
     public void Step()
@@ -94,7 +99,10 @@ internal sealed class Backdrops
         frame.Draw(new Sprite(plain) { Size = new Vector2(WallSize), Tint = color, Layer = WallLayer });
     }
 
-    public void DrawPlace(Frame frame)
+    /// <summary>Draws the garden.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="hasFigure">Whether the figure stands there.</param>
+    public void DrawPlace(Frame frame, bool hasFigure)
     {
         PlaceEntry place = File.Place;
         DrawGround(frame, ToRegion(place.Ground), GroundLayer, GroundsPerSide);
@@ -112,7 +120,69 @@ internal sealed class Backdrops
             });
         }
 
-        frame.Draw(figurePicture.CreateSprite(figure.Cell, new Vector2(place.Figure.X, place.Figure.Y)) with { Layer = ThingsLayer });
+        if (hasFigure)
+        {
+            frame.Draw(figurePicture.CreateSprite(figure.Cell, new Vector2(place.Figure.X, place.Figure.Y)) with { Layer = ThingsLayer });
+        }
+    }
+
+    /// <summary>Draws the post that a figure hits.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="training">How large it is.</param>
+    /// <param name="material">What it is made of.</param>
+    /// <param name="foot">Where it stands.</param>
+    /// <param name="layer">The layer in a flat world.</param>
+    public void DrawPost(Frame frame, TrainingEntry training, PostMaterialEntry material, Vector2 foot, int layer)
+    {
+        const float TopHeight = 0.12f;
+        const float TopIsWider = 1.12f;
+        float width = training.PostWidth;
+        float height = training.PostHeight - TopHeight;
+
+        if (frame.IsInSpace)
+        {
+            solids.Draw(frame, new SolidEntry { X = foot.X, Z = 0f, Width = width, Height = height, Color = material.Color });
+            solids.Draw(frame, new SolidEntry { X = foot.X, Z = 0f, Bottom = height, Width = width * TopIsWider, Height = TopHeight, Color = material.TopColor });
+            return;
+        }
+
+        frame.Draw(new Sprite(plain)
+        {
+            Position = new Vector3(foot.X, foot.Y + (height / 2f), 0f),
+            Size = new Vector2(width, height),
+            Tint = material.Color,
+            Layer = layer,
+        });
+        frame.Draw(new Sprite(plain)
+        {
+            Position = new Vector3(foot.X, foot.Y + height + (TopHeight / 2f), 0f),
+            Size = new Vector2(width * TopIsWider, TopHeight),
+            Tint = material.TopColor,
+            Layer = layer,
+        });
+    }
+
+    public void DrawSolid(Frame frame, SolidEntry thing)
+    {
+        solids.Draw(frame, thing);
+    }
+
+    /// <summary>Draws the lash of a whip as a row of small squares.</summary>
+    public void DrawLash(Frame frame, ReadOnlySpan<Vector2> places, int layer)
+    {
+        const float Thickness = 0.05f;
+
+        foreach (Vector2 place in places)
+        {
+            frame.Draw(new Sprite(plain)
+            {
+                Position = new Vector3(place, 0f),
+                Size = new Vector2(Thickness),
+                Tint = LashColor,
+                Layer = layer,
+                Facing = frame.IsInSpace ? SpriteFacing.Upright : default,
+            });
+        }
     }
 
     /// <summary>Draws what an effect stands on or in front of, in a flat world.</summary>

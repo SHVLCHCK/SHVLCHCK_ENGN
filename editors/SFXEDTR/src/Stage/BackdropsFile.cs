@@ -2,6 +2,7 @@
 // 261228_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
+using Shvlchck.Effects;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
@@ -21,6 +22,9 @@ internal enum BackdropKind
 
     /// <summary>A meadow at night.</summary>
     Night,
+
+    /// <summary>A yard with a fence, where a figure hits a post.</summary>
+    Yard,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -29,7 +33,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 4, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 5, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -76,8 +80,107 @@ internal sealed record BackdropsFile
     [DataValue("A meadow at night, for fire and fireworks.")]
     public required SpaceEntry Night { get; init; }
 
+    [DataValue("A yard with a fence, for hits and shots.")]
+    public required SpaceEntry Yard { get; init; }
+
     [DataValue("What stands there for effects that need something to burn on or in front of.")]
     public required PropsEntry Props { get; init; }
+
+    [DataValue("The figure that hits a post, for effects of weapons.")]
+    public required TrainingEntry Training { get; init; }
+}
+
+/// <summary>A post, what it can be made of, and what each weapon does with it.</summary>
+internal sealed record TrainingEntry
+{
+    [DataValue("How wide the post is.", Minimum = 0.05, Maximum = 5)]
+    public required float PostWidth { get; init; }
+
+    [DataValue("How high the post is.", Minimum = 0.1, Maximum = 10)]
+    public required float PostHeight { get; init; }
+
+    [DataValue("How much of the world is seen from top to bottom.", Minimum = 1, Maximum = 100)]
+    public required float ViewHeight { get; init; }
+
+    [DataValue("A wall behind which the figure goes, for effects that show it through walls.")]
+    public required SolidEntry Wall { get; init; }
+
+    [DataValue("What the post can be made of. The first one is used until somebody chooses another.")]
+    public required IReadOnlyList<PostMaterialEntry> Materials { get; init; }
+
+    [DataValue("What each weapon does.")]
+    public required IReadOnlyList<WeaponEntry> Weapons { get; init; }
+}
+
+/// <summary>What the post is made of.</summary>
+internal sealed record PostMaterialEntry
+{
+    [DataValue("What people read.")]
+    public required string Name { get; init; }
+
+    [DataValue("Its color.")]
+    public required Color Color { get; init; }
+
+    [DataValue("The color of its upper end.")]
+    public required Color TopColor { get; init; }
+
+    [DataValue("The effect of a hit on it.")]
+    public required string Sparks { get; init; }
+}
+
+/// <summary>What one weapon does.</summary>
+internal sealed record WeaponEntry
+{
+    [DataValue("The weapon.")]
+    public required EffectWeapon Weapon { get; init; }
+
+    [DataValue("The movement of the figure, which is also its name among the places of the weapons.")]
+    public required string Motion { get; init; }
+
+    [DataValue("How far the feet are from the middle of the post.", Minimum = 0.1, Maximum = 20)]
+    public required float Reach { get; init; }
+
+    [DataValue("At which picture of the movement the effect of the weapon begins: when it swings, or when the shot leaves it.", Minimum = 0, Maximum = 600)]
+    public required int BeginsAt { get; init; }
+
+    [DataValue("At which picture the weapon does not swing any more.", Minimum = 0, Maximum = 600)]
+    public required int EndsAt { get; init; }
+
+    [DataValue("The pictures in which it hits, or in which something leaves it that flies.")]
+    public required IReadOnlyList<int> HitsAt { get; init; }
+
+    [DataValue("The effect of the weapon itself.")]
+    public required string Effect { get; init; }
+
+    [DataValue("The effect of what flies to the post. Without it, nothing flies.")]
+    public string? Shot { get; init; }
+
+    [DataValue("How fast that is, in units each second. It is needed with 'shot'.", Minimum = 0.1, Maximum = 200)]
+    public float? ShotSpeed { get; init; }
+
+    [DataValue("Whether it runs along the ground instead.")]
+    public bool? ShotOnGround { get; init; }
+
+    [DataValue("Whether one sees on the post what it is made of. Without it, one does not.")]
+    public bool? ShowsMaterial { get; init; }
+
+    [DataValue("How large that is. Without it, this is 1.", Minimum = 0.1, Maximum = 10)]
+    public float? SparksSize { get; init; }
+
+    [DataValue("The other effects where it hits.")]
+    public required IReadOnlyList<string> Hits { get; init; }
+}
+
+/// <summary>Where the weapons are in each picture of the figure. The program that draws the figure writes this file.</summary>
+internal sealed record WeaponPlacesFile
+{
+    public const string FileName = "weapon-places.json";
+
+    public static DataFormat<WeaponPlacesFile> Format { get; } = new(
+        "weapon-places", version: 1, "Where the weapons are in each picture of the figure.", EditorJson.Default.WeaponPlacesFile);
+
+    [DataValue("For each movement, a list for each picture: where the hand is and where the tip is, each to the right and up from the feet. A whip also has the end of its handle.")]
+    public required IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyList<float>>> Weapons { get; init; }
 }
 
 /// <summary>What an effect stands on, or in front of.</summary>

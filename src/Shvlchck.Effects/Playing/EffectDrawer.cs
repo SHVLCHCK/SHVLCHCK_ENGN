@@ -27,6 +27,8 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
 
     private readonly Dictionary<ArtStyle, StyleLooks> looks = [];
     private readonly RibbonDrawer ribbonDrawer = new();
+    private readonly WordDrawer wordDrawer = new(state);
+    private readonly Func<Vector3, Vector3> toPicture = state.ToPicture;
 
     /// <summary>Makes the pictures for a style, unless they are there already.</summary>
     /// <param name="effect">The effect that needs them.</param>
@@ -43,8 +45,9 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
         }
     }
 
-    public void Draw(Frame frame, float blend, int layer)
+    public void Draw(Frame frame, Font? wordFont, float blend, int layer)
     {
+        DrawMarks(frame, layer);
         DrawMoments(frame, blend, layer, MomentKind.LampOrBend);
         DrawMoments(frame, blend, layer, MomentKind.OnGround);
         float mostShine = FindMostShine(frame);
@@ -59,6 +62,53 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             {
                 frame.Draw(CreateSprite(thing, blend, mostShine) with { Layer = layer });
             }
+        }
+
+        if (wordFont is not null)
+        {
+            wordDrawer.Draw(frame, wordFont, blend, layer);
+        }
+    }
+
+    private void DrawMarks(Frame frame, int layer)
+    {
+        const float FadesFrom = 0.8f;
+        const float SecondsToCool = 2f;
+        const float UsualDepth = 1f / 3f;
+        const float HeightOnFlatGround = 0.4f;
+        bool isInSpace = state.View == ParticleView.Space;
+
+        foreach (ref readonly EffectMark mark in state.Marks.Marks)
+        {
+            ReadyMark part = mark.Part;
+            float rest = Math.Clamp((1f - (mark.Age / part.Seconds)) / (1f - FadesFrom), 0f, 1f) * (1f - (mark.SecondsOfGoing / MarkStore.SecondsToGo));
+            float solid = StyleSteps.Up(mark.Opacity * rest, mark.Style.ColorSteps);
+            float heat = MathF.Max(1f - (mark.Age / SecondsToCool), 0f);
+
+            if (solid <= 0f || mark.Size <= 0f)
+            {
+                continue;
+            }
+
+            float height = isInSpace || part.IsOnWall ? 1f : HeightOnFlatGround;
+            frame.Draw(new Painting(part.Pattern, new Vector2(mark.Size, mark.Size * height))
+            {
+                Position = state.ToPicture(mark.Place),
+
+                // A circle on the ground of a flat world is an oval, which cannot turn.
+                Rotation = height == 1f ? mark.Turned : 0f,
+                SurfaceDirection = mark.Direction,
+                SurfaceReach = isInSpace ? part.Depth ?? (mark.Size * UsualDepth) : 0f,
+                Color = part.Color with { Alpha = part.Color.Alpha * solid },
+                HotColor = part.HotColor,
+                GlowColor = part.GlowColor,
+                Heat = part.Heat * heat * heat,
+                Detail = part.Detail,
+                Chance = mark.Chance,
+                IsLit = isInSpace,
+                Look = GetPaintingLook(mark.Style) with { Outline = 0f },
+                Layer = layer,
+            });
         }
     }
 
@@ -229,13 +279,18 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
         }
 
         bool isInSpace = state.View == ParticleView.Space;
-        Vector3 place = state.ToPicture(state.GetPlace(moment, blend));
+        float turnedToDirection = shape.HasDirection ? FindTurn(slot.Direction, shape.LiesOnGround) : 0f;
+        Vector3 place = state.GetPlace(moment, blend);
+
+        // A strip begins at the place, and the middle of what is painted is half of its length away.
+        place += shape.Pattern == PaintingPattern.Strip ? slot.Direction * (width / 2f) : Vector3.Zero;
+        place = state.ToPicture(place);
         place.Y += shape.LiesOnGround && isInSpace ? HeightAboveGround : 0f;
 
         frame.Draw(new Painting(shape.Pattern, new Vector2(width, width * FindHeightForWidth(shape)))
         {
             Position = place,
-            Rotation = moment.Turned + (moment.TurnSpeed * (now - moment.Begin)),
+            Rotation = turnedToDirection + moment.Turned + (moment.TurnSpeed * (now - moment.Begin)),
             Facing = isInSpace ? SpriteFacing.Camera : SpriteFacing.Front,
             LiesOnGround = shape.LiesOnGround && isInSpace,
             Color = shape.Color with { Alpha = shape.Color.Alpha * StyleSteps.Up(solid, style.ColorSteps) },
@@ -243,14 +298,22 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             Heat = MathF.Min(shape.Shine, 1f),
             Brightness = Math.Clamp(shape.Shine, 1f, FindMostShine(frame)),
             Halo = shape.Halo * solid,
-            LightCover = LightCover,
+            LightCover = shape.IsSolid ? 1f : LightCover,
             Wear = Math.Clamp(shape.Wear.From * shape.Wear.GetFactor(share), 0f, 1f),
-            Detail = shape.Detail,
+            Detail = shape.IsArea ? Math.Clamp(shape.Full.To * shape.Full.GetFactor(share), 0f, 1f) : shape.Detail,
+            Opening = shape.Opening,
             Chance = FindFraction((slot.Chance * 0.618034f) + (moment.Part * 0.37f)),
             Softness = isInSpace && !shape.LiesOnGround ? FindSoftness(style, width / 4f) : 0f,
             Look = GetPaintingLook(style),
             Layer = layer,
         });
+    }
+
+    /// <summary>Gives how far something on the ground, or toward the viewer, is turned to point in a direction.</summary>
+    private float FindTurn(Vector3 direction, bool liesOnGround)
+    {
+        Vector3 seen = state.ToPicture(direction);
+        return state.View == ParticleView.Space && liesOnGround ? MathF.Atan2(-direction.Z, direction.X) : MathF.Atan2(seen.Y, seen.X);
     }
 
     /// <summary>A circle on the ground of a flat world is seen from the side.</summary>
@@ -467,6 +530,15 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             PlayingSlot slot = state.Slots[trail.Slot];
             ArtStyle style = slot.Effect!.Style;
             float shownBlend = style.PicturesPerSecond is null ? blend : 1f;
+
+            if (trail.Ribbon.IsSwing)
+            {
+                frame.Draw(
+                    CreateRibbon(trail.Ribbon, style, mostShine, layer),
+                    ribbonDrawer.FindEdges(trail, style, shownBlend, MathF.Min(slot.TotalStrength, 1f), toPicture));
+                continue;
+            }
+
             ReadOnlySpan<RibbonPoint> points = ribbonDrawer.FindPoints(trail, style, shownBlend, MathF.Min(slot.TotalStrength, 1f));
 
             if (style.Edges == StyleEdges.Pixels)
@@ -475,19 +547,22 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
                 continue;
             }
 
-            frame.Draw(
-                new Ribbon
-                {
-                    HotColor = trail.Ribbon.HotColor,
-                    Heat = MathF.Min(trail.Ribbon.Shine, 1f),
-                    Brightness = Math.Clamp(trail.Ribbon.Shine, 1f, mostShine),
-                    Halo = trail.Ribbon.Halo,
-                    LightCover = LightCover,
-                    Look = GetPaintingLook(style),
-                    Layer = layer,
-                },
-                ToPicture(points));
+            frame.Draw(CreateRibbon(trail.Ribbon, style, mostShine, layer), ToPicture(points));
         }
+    }
+
+    private static Ribbon CreateRibbon(ReadyRibbon ribbon, ArtStyle style, float mostShine, int layer)
+    {
+        return new Ribbon
+        {
+            HotColor = ribbon.HotColor,
+            Heat = MathF.Min(ribbon.Shine, 1f),
+            Brightness = Math.Clamp(ribbon.Shine, 1f, mostShine),
+            Halo = ribbon.Halo,
+            LightCover = LightCover,
+            Look = GetPaintingLook(style),
+            Layer = layer,
+        };
     }
 
     /// <summary>The points belong to the drawer of bands, which works them out again each time.</summary>

@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Outline through walls",
+  "about": "In 3D, a figure behind a wall shows through it in one color, so that nobody loses it.",
+  "theme": "hits",
+  "group": "Hit on a figure",
+  "tags": ["hidden", "behind", "x-ray", "see through", "silhouette"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "line": "#5ce0ff" },
+  "controls": [
+    { "name": "Strength", "about": "How well it is seen.", "most": 1.1, "changes": ["line.opacity"] }
+  ],
+  "parts": [
+    {
+      "id": "line", "kind": "look", "form": "outline", "color": "line", "opacity": ["comeAndGo", 0.9], "seconds": 2.2,
+      "lineWidth": 0.05, "throughWalls": true
+    }
+  ]
+}

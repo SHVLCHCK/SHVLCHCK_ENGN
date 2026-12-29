@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Number",
+  "about": "A number jumps out and falls. The game says which one.",
+  "theme": "hits",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "word": "#ffffff" },
+  "parts": [
+    { "id": "number", "kind": "word", "text": "12", "color": "word", "size": ["pop", 0.45], "seconds": 0.8, "upwardSpeed": 3, "gravity": 7 }
+  ]
+}

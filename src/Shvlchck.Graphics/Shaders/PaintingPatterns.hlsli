@@ -6,6 +6,14 @@ static const int Glow = 1;
 static const int Ring = 2;
 static const int Star = 3;
 static const int Band = 4;
+static const int Blade = 5;
+static const int Scorch = 6;
+static const int Crack = 7;
+static const int Hole = 8;
+static const int Circle = 9;
+static const int Slice = 10;
+static const int Strip = 11;
+static const int Lines = 12;
 
 static const float FullTurn = 6.28318530718;
 
@@ -235,6 +243,202 @@ PaintedPixel PaintBand(PaintingPlace place, PaintingCorner input)
     return pixel;
 }
 
+// A piece of the light behind something long that swings, such as a sword. Up is its tip, where it is bright and sharp, and down is its
+// handle, toward which it fades.
+PaintedPixel PaintBlade(PaintingPlace place, PaintingCorner input)
+{
+    float2 spot = place.Point;
+    float4 color = lerp(input.Color, input.GlowColor, saturate(spot.x));
+    float across = (spot.y + 1.0) * 0.5;
+    bool isDrawn = HasHardEdges(input);
+
+    PaintedPixel pixel = StartPixel(input);
+    float hot = smoothstep(0.62, 0.95, across) * color.a;
+    float body = smoothstep(0.0, 0.85, across) * color.a;
+    float tip = saturate((1.0 - across) / max(fwidth(across), 0.00001));
+
+    // With few colors, the fading side is cut off, and what is left of it gets narrower instead of thinner.
+    pixel.Alpha = (isDrawn ? (across > 1.0 - (0.95 * color.a) ? saturate(color.a * 2.0) : 0.0) : body) * tip;
+    hot = isDrawn ? (hot > 0.35 ? 1.0 : 0.0) : hot;
+    pixel.Color = lerp(color.rgb * (isDrawn && across < 0.5 ? 0.8 : 1.0), input.HotColor.rgb, hot * input.HotColor.a);
+    pixel.OwnColor = pixel.Color;
+    pixel.Brightness = lerp(0.4, 1.0, hot);
+    return pixel;
+}
+
+// Gives a number from 0 to 1 that is always the same for two others.
+float FindChance(float2 numbers)
+{
+    return frac(sin(dot(numbers, float2(12.9898, 78.233))) * 43758.5453);
+}
+
+// Burned ground: dark in its middle, with a ragged edge that runs out into streaks. The middle can still glow.
+PaintedPixel PaintScorch(PaintingPlace place, PaintingCorner input)
+{
+    float2 spot = place.Point;
+    float way = length(spot);
+    float chance = input.Numbers.z;
+    float2 around = way > 0.0001 ? spot / way : float2(1.0, 0.0);
+    float streaks = FindLumps((around * 0.3) + frac(chance * 5.3)).r;
+    float lumps = FindLumps((spot * 0.21) + frac(chance * 9.1)).r;
+    float ragged = input.Look.z;
+    float inside = 1.0 - way - (ragged * ((streaks * 0.7) + ((1.0 - lumps) * 0.35))) - (input.Look.y * 1.1);
+
+    PaintedPixel pixel = StartPixel(input);
+    pixel.Alpha = FindInside(inside, 0.5, input);
+    float deep = StepAlong(saturate((inside * 1.6) + ((lumps - 0.5) * 0.4)), input, place.Block);
+    pixel.Color = lerp(input.Color.rgb, input.HotColor.rgb, deep);
+
+    // What still glows is in the folds, and goes out from the edge.
+    float ember = saturate((input.Look.x * 1.6) - way - (lumps * 0.7));
+    pixel.OwnShare = HasHardEdges(input) ? step(0.12, ember) : smoothstep(0.0, 0.35, ember);
+    pixel.OwnColor = input.GlowColor.rgb;
+    return pixel;
+}
+
+// Gives how far inside of a crack a place is, for a crack that runs to the right and is 1 long. It is below 0 outside.
+float FindInsideCrack(float2 spot, float chance, float width)
+{
+    if (spot.x < 0.0 || spot.x > 1.0)
+    {
+        return -1.0;
+    }
+
+    // The way of the crack has a corner after each piece, and lies between two chosen sides there.
+    float piece = spot.x * 5.0;
+    float side = lerp(FindChance(float2(floor(piece), chance)), FindChance(float2(floor(piece) + 1.0, chance)), frac(piece)) - 0.5;
+    return (width * (1.0 - spot.x)) - abs(spot.y - (side * 0.34 * min(spot.x * 3.0, 1.0)));
+}
+
+float FindInsideCracks(float2 spot, float chance, float count, float width, float reach)
+{
+    float inside = -1.0;
+
+    for (float number = 0.0; number < count; number++)
+    {
+        float own = FindChance(float2(number, chance + 0.31));
+        float angle = ((number + (own * 0.6)) / count) * FullTurn;
+        float size = lerp(0.6, 1.0, FindChance(float2(number, chance + 0.77))) * reach;
+        float2 along = Turn(spot, -angle) / size;
+        inside = max(inside, FindInsideCrack(along, chance + number, width));
+
+        // A smaller one leaves it to one of its sides.
+        float2 branch = Turn(along - float2(0.42, 0.0), own < 0.5 ? 0.8 : -0.8) / 0.5;
+        inside = max(inside, FindInsideCrack(branch, chance + number + 0.5, width * 0.7) * 0.5);
+    }
+
+    return inside;
+}
+
+// Lines that run from the middle to all sides and break into smaller ones. They open from the middle when they are less worn.
+PaintedPixel PaintCrack(PaintingPlace place, PaintingCorner input)
+{
+    float reach = max(1.0 - input.Look.y, 0.001);
+    float count = clamp(round(input.Look.z), 2.0, 9.0);
+    float width = HasBlocks(input) ? max(0.085, input.Blocks.z / input.Blocks.x) : 0.085;
+    float inside = FindInsideCracks(place.Point, frac(input.Numbers.z * 7.7) * 10.0, count, width, reach * 0.95);
+
+    PaintedPixel pixel = StartPixel(input);
+    pixel.Alpha = FindInside(inside, 0.02, input);
+
+    // One side of each gap catches the light, so that it looks deep.
+    float rim = 1.0 - FindInside(inside - 0.022, 0.02, input);
+    pixel.Color = lerp(input.Color.rgb, input.HotColor.rgb, rim);
+    pixel.OwnShare *= 1.0 - rim;
+    pixel.OwnColor = input.GlowColor.rgb;
+    return pixel;
+}
+
+// The hole of a bullet: a dark middle, a pale ring where the surface broke off, and short cracks.
+PaintedPixel PaintHole(PaintingPlace place, PaintingCorner input)
+{
+    float way = length(place.Point);
+    float chance = input.Numbers.z;
+    float2 around = way > 0.0001 ? place.Point / way : float2(1.0, 0.0);
+    float uneven = (FindLumps((around * 0.25) + frac(chance * 3.7)).r - 0.5) * 0.3 * input.Look.z;
+    float dark = 0.3 - way + (uneven * 0.5);
+    float pale = 0.56 - way + uneven;
+    float cracks = FindInsideCracks(place.Point, frac(chance * 5.1) * 10.0, 5.0, 0.05, 0.95);
+
+    PaintedPixel pixel = StartPixel(input);
+    float isDark = max(FindInside(dark, 0.08, input), FindInside(cracks, 0.02, input));
+    float isPale = FindInside(pale, 0.12, input);
+    pixel.Alpha = max(isDark, isPale * (HasHardEdges(input) ? 1.0 : 0.8)) * saturate((1.0 - input.Look.y) * 4.0);
+    pixel.Color = lerp(input.HotColor.rgb, input.Color.rgb, isDark);
+    return pixel;
+}
+
+// What all areas that warn of a hit share. Three things show how far it is, none of which needs a color: the area fills up, only the full
+// part has stripes, and a bright line runs in front of it.
+// fromEdge is 0 at the edge and above 0 inside. along goes from 0, where it begins to fill, to 1.
+PaintedPixel PaintArea(PaintingPlace place, PaintingCorner input, float fromEdge, float along, float stripes)
+{
+    float edgeWidth = max(0.055, input.Blocks.z / min(input.Blocks.x, input.Blocks.y));
+    float full = saturate(input.Look.z);
+    float isInside = FindInside(fromEdge, 0.012, input);
+    float isEdge = 1.0 - FindInside(fromEdge - edgeWidth, 0.02, input);
+    float isFull = FindInside(full - along, 0.012, input);
+    float isFront = isFull * (1.0 - FindInside(full - along - edgeWidth, 0.03, input));
+    float isStripe = FindInside(abs(frac(stripes) - 0.5) - 0.25, 0.05, input);
+
+    PaintedPixel pixel = StartPixel(input);
+    float solid = lerp(0.14, lerp(0.38, 0.62, isStripe), isFull);
+    float onLine = max(isEdge, isFront);
+    pixel.Alpha = isInside * lerp(solid, 1.0, onLine);
+    pixel.Color = lerp(input.Color.rgb, input.HotColor.rgb, onLine);
+    pixel.OwnColor = pixel.Color;
+    pixel.Brightness = lerp(0.4, 1.0, onLine);
+    return pixel;
+}
+
+PaintedPixel PaintCircle(PaintingPlace place, PaintingCorner input)
+{
+    float way = length(place.Point);
+    return PaintArea(place, input, 1.0 - way, way, (place.Point.x + place.Point.y) * 3.0);
+}
+
+// A piece of a circle that points to the right. Its corner is in the middle.
+PaintedPixel PaintSlice(PaintingPlace place, PaintingCorner input)
+{
+    const float QuarterTurn = FullTurn / 4.0;
+    float way = length(place.Point);
+    float fromSide = (input.Numbers.y * 0.5) - abs(way > 0.0001 ? atan2(place.Point.y, place.Point.x) : 0.0);
+    float toSide = fromSide >= QuarterTurn ? way : way * sin(max(fromSide, -QuarterTurn));
+    return PaintArea(place, input, min(1.0 - way, toSide), way, (place.Point.x + place.Point.y) * 3.0);
+}
+
+// A strip that fills from the left to the right. Its stripes point there too.
+PaintedPixel PaintStrip(PaintingPlace place, PaintingCorner input)
+{
+    float2 halfSize = input.Blocks.xy;
+    float smaller = min(halfSize.x, halfSize.y);
+    float2 toEdge = (1.0 - abs(place.Point)) * halfSize / smaller;
+    float stripes = (place.Point.x * halfSize.x / smaller) + (abs(place.Point.y) * halfSize.y / smaller * 0.6);
+    return PaintArea(place, input, min(toEdge.x, toEdge.y), (place.Point.x + 1.0) * 0.5, stripes);
+}
+
+// Lines that run from all sides of a circle toward its middle and get thin there. They stand still, because lines that jump would flicker.
+PaintedPixel PaintLines(PaintingPlace place, PaintingCorner input)
+{
+    float way = length(place.Point);
+    float count = max(round(input.Look.z), 3.0);
+    float around = way > 0.0001 ? ((atan2(place.Point.y, place.Point.x) / FullTurn) + 0.5) * count : 0.0;
+    float number = floor(around);
+    float chance = input.Numbers.z;
+    float start = lerp(0.36, 0.74, FindChance(float2(number, chance + 0.13))) + (input.Look.y * 0.7);
+    float width = lerp(0.14, 0.44, FindChance(float2(number, chance + 0.59)));
+    float across = abs(frac(around) - 0.5);
+
+    // On the scale of the picture, a line is as wide as its part of the circle there.
+    float inside = ((width * saturate((way - start) * 1.7)) - across) * way * FullTurn / count;
+
+    PaintedPixel pixel = StartPixel(input);
+    pixel.Alpha = way > start && way < 1.0 ? FindInside(inside, 0.01, input) : 0.0;
+    pixel.Color = FindChance(float2(number, chance + 0.91)) < 0.3 ? input.HotColor.rgb : input.Color.rgb;
+    pixel.OwnColor = pixel.Color;
+    return pixel;
+}
+
 PaintedPixel Paint(PaintingPlace place, PaintingCorner input)
 {
     PaintedPixel pixel;
@@ -243,6 +447,11 @@ PaintedPixel Paint(PaintingPlace place, PaintingCorner input)
     if (pattern == Band)
     {
         return PaintBand(place, input);
+    }
+
+    if (pattern == Blade)
+    {
+        return PaintBlade(place, input);
     }
 
     [branch]
@@ -258,6 +467,34 @@ PaintedPixel Paint(PaintingPlace place, PaintingCorner input)
 
         case Star:
             pixel = PaintStar(place, input);
+            break;
+
+        case Scorch:
+            pixel = PaintScorch(place, input);
+            break;
+
+        case Crack:
+            pixel = PaintCrack(place, input);
+            break;
+
+        case Hole:
+            pixel = PaintHole(place, input);
+            break;
+
+        case Circle:
+            pixel = PaintCircle(place, input);
+            break;
+
+        case Slice:
+            pixel = PaintSlice(place, input);
+            break;
+
+        case Strip:
+            pixel = PaintStrip(place, input);
+            break;
+
+        case Lines:
+            pixel = PaintLines(place, input);
             break;
 
         default:

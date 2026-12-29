@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Running mound",
+  "about": "Something digs along under the ground and pushes a mound of soil up on its way.",
+  "theme": "hits",
+  "group": "Digging",
+  "tags": ["burrow", "mole", "badger", "tunnel", "wave", "underground"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "shot",
+  "weapon": "shovel",
+  "colors": { "earth": "#7a5535", "dark": "#46301e", "dust": "#a5845e" },
+  "controls": [
+    { "name": "Height", "about": "How high the mound is.", "most": 2, "changes": ["mound.size"] },
+    { "name": "Clods", "about": "How many clods jump up.", "most": 4, "changes": ["clods.perSecond"] },
+    { "name": "Dust", "about": "How much dust there is.", "most": 4, "changes": ["dust.perSecond"] },
+    { "name": "Shaking", "about": "How far the view trembles.", "most": 5, "changes": ["tremble.shake"] }
+  ],
+  "styles": {
+    "cartoon": { "dust.opacity": "lateFade" }
+  },
+  "parts": [
+    { "id": "tremble", "kind": "feel", "shake": 0.03, "seconds": 0.7 },
+    {
+      "id": "mound", "kind": "pieces", "form": "stone", "color": "earth", "otherColor": "dark", "perSecond": 70,
+      "life": [0.45, 0.9], "size": ["pulse", 0.2, 0.42], "spread": 0.12, "turnDegrees": [-30, 30]
+    },
+    {
+      "id": "clods", "kind": "pieces", "form": "stone", "color": "earth", "otherColor": "dark", "perSecond": 45, "life": [0.4, 0.8],
+      "size": ["hold", 0.05, 0.13], "spread": 0.18, "sidewaysSpeed": [0.2, 0.9], "upwardSpeed": [1.2, 3], "gravity": 12,
+      "groundBelow": 0.02, "turnDegrees": [-500, 500]
+    },
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "perSecond": 24, "life": [0.5, 1.1], "size": ["swell", 0.35, 0.65],
+      "opacity": ["fade", 0.45], "spread": 0.2, "upwardSpeed": [0.2, 0.8], "slowing": 2
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/rumble.wav", "volume": 0.8, "pitch": [0.93, 1.07] }
+  ]
+}

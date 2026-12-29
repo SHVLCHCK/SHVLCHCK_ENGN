@@ -25,6 +25,15 @@ internal sealed class PlayingSlot
 
     public Vector3 PreviousPlace { get; private set; }
 
+    /// <summary>Where the handle of a weapon is that swings, or null when nothing swings.</summary>
+    public Vector3? Handle { get; set; }
+
+    /// <summary>What its words say, or null for what the file says.</summary>
+    public string? Said { get; set; }
+
+    /// <summary>The figure that it changes, or null.</summary>
+    public FigureLook? Figure { get; set; }
+
     public Vector3 Direction { get; set; }
 
     public float Size { get; set; }
@@ -65,6 +74,9 @@ internal sealed class PlayingSlot
         PreviousPlace = place;
         placeAtLastStep = place;
         Direction = Vector3.UnitX;
+        Handle = null;
+        Said = null;
+        Figure = null;
         Size = 1f;
         Speed = 1f;
         Strength = 1f;
@@ -131,7 +143,7 @@ internal sealed class PlayingSlot
     public static void ChooseNumbers(
         ReadyPart part, RandomNumbers random, out float number, out float otherNumber, out float turned, out float turnSpeed)
     {
-        ReadyAmount? first = part.Flying?.Number ?? part.Lamp?.Strength ?? part.Bend?.Strength ?? part.Shape?.Opacity;
+        ReadyAmount? first = part.Flying?.Number ?? part.Lamp?.Strength ?? part.Bend?.Strength ?? part.Shape?.Opacity ?? part.Look?.Opacity;
         ReadyAmount? second = part.Lamp?.Reach ?? part.Bend?.Size ?? part.Shape?.Size;
         number = first?.Choose(random) ?? 0f;
         otherNumber = second?.Choose(random) ?? 0f;

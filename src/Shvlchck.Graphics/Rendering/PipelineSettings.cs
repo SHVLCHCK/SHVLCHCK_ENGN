@@ -42,8 +42,17 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
     /// <summary>True for what is drawn before everything else and is farther away than anything.</summary>
     public bool IsBehindEverything { get; init; }
 
+    /// <summary>True for what is drawn wherever it is on the picture, whatever is in front of it.</summary>
+    public bool IgnoresDepth { get; init; }
+
+    /// <summary>True for what is drawn only where something solid is in front of it.</summary>
+    public bool ShowsOnlyWhatIsHidden { get; init; }
+
     /// <summary>True to leave out the triangles that are seen from behind.</summary>
     public bool HidesBacks { get; init; }
+
+    /// <summary>True to leave out the triangles that are seen from the front.</summary>
+    public bool HidesFronts { get; init; }
 
     /// <summary>
     /// True to keep what is nearer or farther than the picture reaches, at the nearest or farthest depth. False cuts it off.

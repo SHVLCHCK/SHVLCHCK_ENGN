@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Crack",
+  "about": "Lines break into the ground to all sides and stay for a while.",
+  "theme": "hits",
+  "group": "Marks",
+  "tags": ["broken", "fissure", "quake", "decal", "floor", "stone"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "colors": { "dark": "#1e1712", "rim": "#c8b594", "dust": "#b9a688" },
+  "controls": [
+    { "name": "Size", "about": "How large the crack is.", "most": 3, "changes": ["crack.size"] },
+    { "name": "Dust", "about": "How much dust comes out of it.", "most": 4, "changes": ["dust.count"] }
+  ],
+  "parts": [
+    { "id": "crack", "kind": "mark", "form": "crack", "color": "dark", "hotColor": "rim", "size": [2.8, 3.2], "seconds": 14, "rays": 7 },
+    {
+      "id": "dust", "kind": "puffs", "color": "dust", "count": [8, 10], "life": [0.4, 0.9], "size": ["swell", 0.3, 0.6],
+      "opacity": ["fade", 0.45], "spread": 1, "upwardSpeed": [0.2, 0.9], "slowing": 2.5
+    },
+    { "id": "sound", "kind": "sound", "file": "sounds/stone-knock.wav", "volume": 0.8, "pitch": [0.7, 0.8] }
+  ]
+}

@@ -28,6 +28,7 @@ internal sealed class EffectPage
     private static readonly string[] StyleNames = [.. Enum.GetValues<ArtStyleName>().Select(EffectNames.Describe)];
 
     private readonly EffectLibrary library;
+    private readonly string[] materialNames;
     private readonly EditorFile file;
     private readonly GraphicsDevice graphics;
     private readonly SoundMixer mixer;
@@ -67,17 +68,21 @@ internal sealed class EffectPage
     private (int Width, int Height) wantedSize;
     private int stepsWithSameSize;
 
+    private readonly TrainingGround training;
+
     public EffectPage(EffectLibrary library, EditorFile file, Backdrops backdrops, GameDevices devices)
     {
         this.library = library;
         this.file = file;
         graphics = devices.Graphics;
         mixer = devices.Mixer;
+        training = backdrops.Training;
         Stage = new EffectStage(backdrops, graphics);
         variations = new Variations(library, backdrops, graphics);
         controls = new EffectControls(library, variations);
         Copies = new GameCopies(library);
         drawStage = Stage.Draw;
+        materialNames = [.. backdrops.Training.Entry.Materials.Select(material => material.Name)];
         redrawNames =
         [
             "As the style",
@@ -211,6 +216,7 @@ internal sealed class EffectPage
     public void TakeOverFiles()
     {
         sounds.Clear();
+        training.ForgetEffects();
 
         foreach (EffectDocument opened in documents.Values)
         {
@@ -343,6 +349,7 @@ internal sealed class EffectPage
             BackdropKind.Street => "Street at night",
             BackdropKind.Stage => "Small stage",
             BackdropKind.Night => "Night outside",
+            BackdropKind.Yard => "Training yard",
             _ => "3D floor",
         };
     }
@@ -567,14 +574,41 @@ internal sealed class EffectPage
         bool isRepeated = Stage.IsRepeated;
         screen.ToggleButton("Repeat", ref isRepeated);
         Stage.IsRepeated = isRepeated;
-        screen.SameLine();
+        ShowSwitches(screen);
+        screen.EndDisabled();
+        ShowLook(screen);
+        screen.EndArea();
+    }
+
+    // They have a line of their own, so that all of them fit into the window as it opens first.
+    private void ShowSwitches(ToolScreen screen)
+    {
         bool changesChance = Stage.ChangesChance;
         screen.CheckBox("Each time new", ref changesChance);
         screen.Hint("Each repeat takes another number for chance.");
         Stage.ChangesChance = changesChance;
-        screen.EndDisabled();
-        ShowLook(screen);
-        screen.EndArea();
+        screen.SameLine();
+        bool hasFeel = Stage.HasFeel;
+        screen.CheckBox("Freeze, shake", ref hasFeel);
+        screen.Hint("Without it, the view does not do what the effect asks a game for: it neither stands still nor shakes, zooms or flashes. It changes only this view.");
+        Stage.HasFeel = hasFeel;
+        screen.SameLine();
+        EditorMemory memory = library.Memory;
+        bool isCalm = memory.IsCalm;
+        bool hasSound = memory.HasSound;
+
+        if (screen.CheckBox("Calm", ref isCalm))
+        {
+            library.Remember(memory with { IsCalm = isCalm });
+        }
+
+        screen.Hint("Shows effects as players see them who turned on calm effects: less shaking and flashing, no flicker, no zoom, and nothing in black and white.");
+        screen.SameLine();
+
+        if (screen.CheckBox("Sound", ref hasSound))
+        {
+            library.Remember(library.Memory with { HasSound = hasSound });
+        }
     }
 
     private void ShowLook(ToolScreen screen)
@@ -605,24 +639,30 @@ internal sealed class EffectPage
 
         screen.Hint("How often the effect is drawn anew in one second, as if somebody had painted each picture. It changes only this view. A game says the same in an art style of its own.");
         screen.SameLine();
-        ShowPath(screen);
-        screen.SameLine();
-        EditorMemory memory = library.Memory;
-        bool isCalm = memory.IsCalm;
-        bool hasSound = memory.HasSound;
 
-        if (screen.CheckBox("Calm", ref isCalm))
+        if (Stage.IsTraining)
         {
-            library.Remember(memory with { IsCalm = isCalm });
+            ShowMaterial(screen);
+        }
+        else
+        {
+            ShowPath(screen);
+        }
+    }
+
+    private void ShowMaterial(ToolScreen screen)
+    {
+        int material = Stage.PostMaterial;
+        screen.BeginDisabled(!Stage.CanChooseMaterial);
+        screen.SetNextWidth(PathChoiceWidth);
+
+        if (screen.Choice("Post of", materialNames, ref material))
+        {
+            Stage.PostMaterial = material;
         }
 
-        screen.Hint("Shows effects as players see them who turned on calm effects: less shaking and flashing, and no flicker.");
-        screen.SameLine();
-
-        if (screen.CheckBox("Sound", ref hasSound))
-        {
-            library.Remember(library.Memory with { HasSound = hasSound });
-        }
+        screen.Hint("What the post is made of, which decides what flies off it. An effect that was made for one material always shows that one. It changes only this view.");
+        screen.EndDisabled();
     }
 
     private void ShowPath(ToolScreen screen)

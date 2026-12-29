@@ -177,10 +177,27 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers)
 
             screen.Hint(value.About);
         }
+        else if (value.Choices is null && value.Name != "file")
+        {
+            ShowText(screen, document, current, value);
+        }
         else
         {
             ShowChoice(screen, document, current, value);
         }
+    }
+
+    /// <summary>Shows a field for a word. An empty one cannot be shown by the effect, so it does not count.</summary>
+    private static void ShowText(ToolScreen screen, EffectDocument document, Part current, PartValue value)
+    {
+        string text = value.Text;
+
+        if (screen.TextField(ValueNames.Describe(value.Name), ref text, "Such as Miss", WordPart.MostCharacters) && text.Trim().Length > 0)
+        {
+            Set(document, current, value, PartText.WriteValue(JsonValue.Create(text)));
+        }
+
+        screen.Hint(value.About);
     }
 
     private void ShowChoice(ToolScreen screen, EffectDocument document, Part current, PartValue value)

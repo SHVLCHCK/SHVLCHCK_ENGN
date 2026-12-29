@@ -23,8 +23,8 @@ internal struct EffectsUniforms
     /// <summary>1 when lamps in space shine, whose light is soft and would show rings on a screen without a pattern.</summary>
     public float HasSoftLight;
 
-    /// <summary>The graphics card wants each group of four numbers to be complete.</summary>
-    public float Unused;
+    /// <summary>How much of the picture is only black and white. Below 0, both are swapped.</summary>
+    public float BlackAndWhite;
     public float Brightness;
     public float WhiteFrom;
     public float GlareFrom;
@@ -43,6 +43,7 @@ internal struct EffectsUniforms
             Flash = new Vector4(effects.Flash.Red, effects.Flash.Green, effects.Flash.Blue, effects.Flash.Alpha),
             Contrast = mood.Contrast,
             DarkCorners = effects.DarkCorners,
+            BlackAndWhite = effects.BlackAndWhite,
         };
     }
 

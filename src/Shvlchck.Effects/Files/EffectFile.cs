@@ -49,8 +49,12 @@ public sealed record EffectFile
     public required IReadOnlyList<EffectWorld> Views { get; init; }
 
     /// <summary>Gets where a game puts it, or null for anywhere in the air.</summary>
-    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
+    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
     public EffectSpot? Spot { get; init; }
+
+    /// <summary>Gets the weapon with which SFXEDTR shows it, or null for the sword.</summary>
+    [DataValue("The weapon with which SFXEDTR shows it, when 'spot' is 'weapon', 'shot' or 'hit'. Without it, that is the sword.")]
+    public EffectWeapon? Weapon { get; init; }
 
     /// <summary>Gets how high all of it reaches, or null when nobody measured it.</summary>
     [DataValue("How high all of it is, in units, from its lowest point to its highest. SFXEDTR then shows just as much of the world.", Minimum = 0.1, Maximum = 1000)]
@@ -144,6 +148,50 @@ public enum EffectSpot
 
     /// <summary>On top of a chimney.</summary>
     Chimney,
+
+    /// <summary>At a weapon: along its blade while it swings, or where a shot leaves it.</summary>
+    Weapon,
+
+    /// <summary>On what flies from a weapon to what it hits, such as a bullet.</summary>
+    Shot,
+
+    /// <summary>Where a weapon hits something.</summary>
+    Hit,
+
+    /// <summary>On a figure, which the effect changes.</summary>
+    Figure,
+}
+
+/// <summary>A weapon with which SFXEDTR shows an effect. A game can have others.</summary>
+[JsonConverter(typeof(DataEnumConverter<EffectWeapon>))]
+public enum EffectWeapon
+{
+    /// <summary>A sword that swings once.</summary>
+    Sword,
+
+    /// <summary>A heavy axe for two hands.</summary>
+    Axe,
+
+    /// <summary>A sword that swings down and up again.</summary>
+    DoubleCut,
+
+    /// <summary>Claws on a hand.</summary>
+    Claws,
+
+    /// <summary>A long whip.</summary>
+    Whip,
+
+    /// <summary>A shovel that digs.</summary>
+    Shovel,
+
+    /// <summary>A pistol.</summary>
+    Pistol,
+
+    /// <summary>A shotgun.</summary>
+    Shotgun,
+
+    /// <summary>A cannon that is carried.</summary>
+    Cannon,
 }
 
 /// <summary>A theme of the library of SFXEDTR.</summary>

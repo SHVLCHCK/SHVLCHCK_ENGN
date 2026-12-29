@@ -17,7 +17,12 @@ internal sealed class ControlSetup
 
     /// <summary>In the order of <see cref="EffectSpot"/>.</summary>
     private static readonly string[] SpotNames =
-        ["Anywhere in the air", "On the ground", "On something thin", "In front of a house", "On top of a chimney"];
+        ["Anywhere in the air", "On the ground", "On something thin", "In front of a house", "On top of a chimney", "On a weapon", "On what flies from a weapon",
+            "Where a weapon hits", "On a figure"];
+
+    /// <summary>In the order of <see cref="EffectWeapon"/>.</summary>
+    private static readonly string[] WeaponNames =
+        ["Sword", "Heavy axe", "Sword, two cuts", "Claws", "Whip", "Shovel", "Pistol", "Shotgun", "Cannon"];
 
     private string shownText = "";
     private EffectFile? file;
@@ -73,6 +78,18 @@ internal sealed class ControlSetup
         }
 
         screen.Hint("The view then shows it there too.");
+
+        if (file.Spot is EffectSpot.Weapon or EffectSpot.Shot or EffectSpot.Hit)
+        {
+            int weapon = (int)(file.Weapon ?? EffectWeapon.Sword);
+
+            if (screen.Choice("Shown with", WeaponNames, ref weapon))
+            {
+                Change(document, "The weapon", EffectEdits.SetWeapon(text, (EffectWeapon)weapon));
+            }
+
+            screen.Hint("The weapon that the figure of the view uses. A game can have others.");
+        }
 
         if (screen.NumberField("How high it is", ref height, 0f, MostHeight, step: 1f))
         {

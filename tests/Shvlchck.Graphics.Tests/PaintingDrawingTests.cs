@@ -111,6 +111,13 @@ public sealed class PaintingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
     [InlineData(PaintingPattern.Glow, 0f)]
     [InlineData(PaintingPattern.Ring, 1f)]
     [InlineData(PaintingPattern.Star, 0f)]
+    [InlineData(PaintingPattern.Scorch, 0f)]
+    [InlineData(PaintingPattern.Crack, 0.4f)]
+    [InlineData(PaintingPattern.Hole, 0f)]
+    [InlineData(PaintingPattern.Circle, 0f)]
+    [InlineData(PaintingPattern.Slice, 0.9f)]
+    [InlineData(PaintingPattern.Strip, 0.9f)]
+    [InlineData(PaintingPattern.Lines, 0f)]
     public void PixelArtKeepsToWholePixels(PaintingPattern pattern, float rotation)
     {
         const int ArtPixel = 4;
@@ -238,7 +245,7 @@ public sealed class PaintingDrawingTests(GraphicsCard graphicsCard) : DrawingTes
 
     private static Painting Create(PaintingPattern pattern)
     {
-        return new Painting(pattern, new Vector2(PaintingSize)) { Heat = 1f, Detail = pattern == PaintingPattern.Star ? 5f : 0.5f };
+        return new Painting(pattern, new Vector2(PaintingSize)) { Heat = 1f, Detail = pattern is PaintingPattern.Star or PaintingPattern.Crack or PaintingPattern.Lines ? 5f : 0.5f };
     }
 
     /// <summary>Gives how bright a pixel is, counted from the middle of the picture to the right and up.</summary>

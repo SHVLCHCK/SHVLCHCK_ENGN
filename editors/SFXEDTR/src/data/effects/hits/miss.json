@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Miss",
+  "about": "The word \"Miss\" slides away, pale and quick.",
+  "theme": "hits",
+  "group": "Numbers and words",
+  "tags": ["dodge", "fail", "evade", "word"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "hit",
+  "colors": { "word": "#d4dbe4", "edge": "#2a303c" },
+  "controls": [
+    { "name": "Size", "about": "How large the letters are.", "most": 3, "changes": ["word.size"] },
+    { "name": "Height", "about": "How high it flies.", "most": 2, "changes": ["word.upwardSpeed"] },
+    { "name": "Time", "about": "For how long it is there.", "most": 2.5, "changes": ["word.seconds"] }
+  ],
+  "parts": [
+    {
+      "id": "word", "kind": "word", "text": "Miss", "up": 0.35, "color": "word", "edgeColor": "edge", "size": ["comeAndGo", 0.36],
+      "seconds": 0.8, "upwardSpeed": 0.9, "sidewaysSpeed": 0.7
+    }
+  ]
+}

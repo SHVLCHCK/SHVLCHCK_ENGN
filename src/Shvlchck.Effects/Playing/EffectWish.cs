@@ -16,17 +16,32 @@ public enum EffectWishKind
 
     /// <summary>Play a sound file.</summary>
     Sound,
+
+    /// <summary>Let the figures of the game stand still for some seconds, while effects go on. <see cref="EffectFeel"/> does it.</summary>
+    Freeze,
+
+    /// <summary>Show the world a little larger for a moment, such as with <see cref="Graphics.Frame.ZoomView"/>.</summary>
+    Zoom,
+
+    /// <summary>Show the world only in black and white for a moment, such as with <see cref="Graphics.WorldEffects.BlackAndWhite"/>.</summary>
+    BlackAndWhite,
 }
 
 /// <summary>One wish of an effect. <see cref="EffectPlayer.Wishes"/> has those of the last step.</summary>
 /// <param name="Kind">What the game should do. It decides which of the other values count.</param>
 public readonly record struct EffectWish(EffectWishKind Kind)
 {
-    /// <summary>Gets how strong the shake or flash is at first: units of the world to each side, or the part of the picture that is covered.</summary>
+    /// <summary>
+    /// Gets how strong it is at first: units of the world to each side for a shake, the part of the picture that is covered for a flash or for black
+    /// and white, and how much larger everything gets for a zoom, such as 0.05.
+    /// </summary>
     public float Strength { get; init; }
 
-    /// <summary>Gets how long the shake or flash takes, in seconds.</summary>
+    /// <summary>Gets how long it takes, in seconds. A sound does not say it.</summary>
     public float Seconds { get; init; }
+
+    /// <summary>Gets whether black and white change places.</summary>
+    public bool IsSwapped { get; init; }
 
     /// <summary>Gets the color of the flash.</summary>
     public Color Color { get; init; }
