@@ -950,7 +950,7 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
         _3342 = _978;
         _3343 = _983;
     }
-    float3 _4915;
+    float3 _4972;
     if (Water.Viewer[1] >= in.in_var_TEXCOORD0.y)
     {
         float3 _3462 = fast::normalize(float3(-_3342.x, 1.0, -_3342.y));
@@ -1293,10 +1293,10 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
         float _4385 = 1.0 - _3479;
         float3 _4386 = (float3(1.0) - _3816) * _4385;
         float3 _4401 = ((((PictureBehind.sample(PictureSampler, _3783, level(0.0)).xyz * _4138) * _3816) * _4385) + ((((float3(Water.DeepLight) * _4369) * _4386) + _4370) * (1.0 - _4383))) + ((float3(Haze.HazeColor) * _4386) * _4383);
-        float3 _4795;
+        float3 _4852;
         if (_3479 > 0.0)
         {
-            float3 _4792;
+            float3 _4849;
             do
             {
                 float2 _4409 = fast::normalize(_260.xz + float2(9.9999997473787516355514526367188e-06));
@@ -1368,150 +1368,188 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
                     _4480 = _4421;
                     break;
                 } while(false);
+                float _4489;
                 bool _4490;
-                float3 _4572;
+                float3 _4591;
                 do
                 {
                     float3 _4483 = reflect(_260, _3462);
                     float _4486 = precise::max(abs(_4483.y), 0.00200000009499490261077880859375);
                     float3 _4487 = _4483;
                     _4487.y = _4486;
-                    _4490 = Water.HasMirror == 0.0;
+                    _4489 = Water.HasMirror;
+                    _4490 = _4489 != 1.0;
                     if (_4490)
                     {
-                        float3 _4508 = mix(float3(Water.SkyTop), float3(Water.SkyHorizon), float3(exp2((-degrees(asin(fast::clamp(fast::normalize(_4487).y, 0.0, 1.0)))) * Water.HalvingsPerDegree)));
-                        _4572 = mix(powr((precise::max(_4508, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _4508 * float3(0.077399380505084991455078125), step(_4508, float3(0.040449999272823333740234375)));
+                        float3 _4493 = fast::normalize(_4487);
+                        float3 _4534;
+                        do
+                        {
+                            if (_4489 > 1.0)
+                            {
+                                _4534 = Mirror.sample(MirrorSampler, (((_4493.xz / float2(1.0 + precise::max(_4493.y, 0.0))) * 0.5) + float2(0.5)), level(0.0)).xyz;
+                                break;
+                            }
+                            float3 _4526 = mix(float3(Water.SkyTop), float3(Water.SkyHorizon), float3(exp2((-degrees(asin(fast::clamp(_4493.y, 0.0, 1.0)))) * Water.HalvingsPerDegree)));
+                            _4534 = mix(powr((precise::max(_4526, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _4526 * float3(0.077399380505084991455078125), step(_4526, float3(0.040449999272823333740234375)));
+                            break;
+                        } while(false);
+                        _4591 = _4534;
                         break;
                     }
-                    float3 _4521 = in.in_var_TEXCOORD0 + (float3(_4483.x, -_4486, _4483.z) * _4480);
-                    _4521.y = _4521.y + (2.0 * (Water.Height - in.in_var_TEXCOORD0.y));
-                    float3 _4529 = _4521 - float3(Water.Viewer);
-                    float2 _4543 = ((((float2(dot(_4529, float3(Water.ToRightEdge)) / _3633, (-dot(_4529, float3(Water.ToTopEdge))) / _3637) / float2(precise::max(dot(_4529, float3(Water.Forward)), 9.9999997473787516355514526367188e-05))) + float2(1.0)) * 0.5) * Water.PictureSize) - gl_FragCoord.xy;
-                    float2 _4549 = _4543 / precise::max(mix(gl_FragCoord.xy, Water.PictureSize - gl_FragCoord.xy, step(float2(0.0), _4543)) * 0.5, float2(9.9999997473787516355514526367188e-05));
-                    float2 _4550 = _4549 * _4549;
-                    float2 _4556 = gl_FragCoord.xy + (_4543 / sqrt(sqrt(float2(1.0) + (_4550 * _4550))));
-                    _4572 = Mirror.sample(MirrorSampler, float2(1.0 - (_4556.x / Water.PictureSize.x), _4556.y / Water.PictureSize.y), level(0.0)).xyz;
+                    float3 _4540 = in.in_var_TEXCOORD0 + (float3(_4483.x, -_4486, _4483.z) * _4480);
+                    _4540.y = _4540.y + (2.0 * (Water.Height - in.in_var_TEXCOORD0.y));
+                    float3 _4548 = _4540 - float3(Water.Viewer);
+                    float2 _4562 = ((((float2(dot(_4548, float3(Water.ToRightEdge)) / _3633, (-dot(_4548, float3(Water.ToTopEdge))) / _3637) / float2(precise::max(dot(_4548, float3(Water.Forward)), 9.9999997473787516355514526367188e-05))) + float2(1.0)) * 0.5) * Water.PictureSize) - gl_FragCoord.xy;
+                    float2 _4568 = _4562 / precise::max(mix(gl_FragCoord.xy, Water.PictureSize - gl_FragCoord.xy, step(float2(0.0), _4562)) * 0.5, float2(9.9999997473787516355514526367188e-05));
+                    float2 _4569 = _4568 * _4568;
+                    float2 _4575 = gl_FragCoord.xy + (_4562 / sqrt(sqrt(float2(1.0) + (_4569 * _4569))));
+                    _4591 = Mirror.sample(MirrorSampler, float2(1.0 - (_4575.x / Water.PictureSize.x), _4575.y / Water.PictureSize.y), level(0.0)).xyz;
                     break;
                 } while(false);
                 if (_4410 < 0.0005000000237487256526947021484375)
                 {
-                    _4792 = _4572;
+                    _4849 = _4591;
                     break;
                 }
-                float _4577;
-                float3 _4580;
-                _4577 = 1.0;
-                _4580 = _4572;
-                float _4578;
-                float3 _4581;
-                for (int _4582 = 1; _4582 <= 4; _4577 = _4578, _4580 = _4581, _4582++)
+                float _4596;
+                float3 _4599;
+                _4596 = 1.0;
+                _4599 = _4591;
+                float _4597;
+                float3 _4600;
+                for (int _4601 = 1; _4601 <= 4; _4596 = _4597, _4599 = _4600, _4601++)
                 {
-                    float _4587 = float(_4582);
-                    float _4588 = _4587 * 0.5;
-                    float _4591 = exp((_4587 * (-0.25)) * _4588);
-                    float2 _4593 = _4409 * (_4410 * _4588);
-                    float2 _4594 = _3342 + _4593;
-                    float3 _4689;
+                    float _4606 = float(_4601);
+                    float _4607 = _4606 * 0.5;
+                    float _4610 = exp((_4606 * (-0.25)) * _4607);
+                    float2 _4612 = _4409 * (_4410 * _4607);
+                    float2 _4613 = _3342 + _4612;
+                    float3 _4727;
                     do
                     {
-                        float3 _4603 = reflect(_260, fast::normalize(float3(-_4594.x, 1.0, -_4594.y)));
-                        float _4606 = precise::max(abs(_4603.y), 0.00200000009499490261077880859375);
-                        float3 _4607 = _4603;
-                        _4607.y = _4606;
+                        float3 _4622 = reflect(_260, fast::normalize(float3(-_4613.x, 1.0, -_4613.y)));
+                        float _4625 = precise::max(abs(_4622.y), 0.00200000009499490261077880859375);
+                        float3 _4626 = _4622;
+                        _4626.y = _4625;
                         if (_4490)
                         {
-                            float3 _4625 = mix(float3(Water.SkyTop), float3(Water.SkyHorizon), float3(exp2((-degrees(asin(fast::clamp(fast::normalize(_4607).y, 0.0, 1.0)))) * Water.HalvingsPerDegree)));
-                            _4689 = mix(powr((precise::max(_4625, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _4625 * float3(0.077399380505084991455078125), step(_4625, float3(0.040449999272823333740234375)));
+                            float3 _4629 = fast::normalize(_4626);
+                            float3 _4670;
+                            do
+                            {
+                                if (_4489 > 1.0)
+                                {
+                                    _4670 = Mirror.sample(MirrorSampler, (((_4629.xz / float2(1.0 + precise::max(_4629.y, 0.0))) * 0.5) + float2(0.5)), level(0.0)).xyz;
+                                    break;
+                                }
+                                float3 _4662 = mix(float3(Water.SkyTop), float3(Water.SkyHorizon), float3(exp2((-degrees(asin(fast::clamp(_4629.y, 0.0, 1.0)))) * Water.HalvingsPerDegree)));
+                                _4670 = mix(powr((precise::max(_4662, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _4662 * float3(0.077399380505084991455078125), step(_4662, float3(0.040449999272823333740234375)));
+                                break;
+                            } while(false);
+                            _4727 = _4670;
                             break;
                         }
-                        float3 _4638 = in.in_var_TEXCOORD0 + (float3(_4603.x, -_4606, _4603.z) * _4480);
-                        _4638.y = _4638.y + (2.0 * (Water.Height - in.in_var_TEXCOORD0.y));
-                        float3 _4646 = _4638 - float3(Water.Viewer);
-                        float2 _4660 = ((((float2(dot(_4646, float3(Water.ToRightEdge)) / _3633, (-dot(_4646, float3(Water.ToTopEdge))) / _3637) / float2(precise::max(dot(_4646, float3(Water.Forward)), 9.9999997473787516355514526367188e-05))) + float2(1.0)) * 0.5) * Water.PictureSize) - gl_FragCoord.xy;
-                        float2 _4666 = _4660 / precise::max(mix(gl_FragCoord.xy, Water.PictureSize - gl_FragCoord.xy, step(float2(0.0), _4660)) * 0.5, float2(9.9999997473787516355514526367188e-05));
-                        float2 _4667 = _4666 * _4666;
-                        float2 _4673 = gl_FragCoord.xy + (_4660 / sqrt(sqrt(float2(1.0) + (_4667 * _4667))));
-                        _4689 = Mirror.sample(MirrorSampler, float2(1.0 - (_4673.x / Water.PictureSize.x), _4673.y / Water.PictureSize.y), level(0.0)).xyz;
+                        float3 _4676 = in.in_var_TEXCOORD0 + (float3(_4622.x, -_4625, _4622.z) * _4480);
+                        _4676.y = _4676.y + (2.0 * (Water.Height - in.in_var_TEXCOORD0.y));
+                        float3 _4684 = _4676 - float3(Water.Viewer);
+                        float2 _4698 = ((((float2(dot(_4684, float3(Water.ToRightEdge)) / _3633, (-dot(_4684, float3(Water.ToTopEdge))) / _3637) / float2(precise::max(dot(_4684, float3(Water.Forward)), 9.9999997473787516355514526367188e-05))) + float2(1.0)) * 0.5) * Water.PictureSize) - gl_FragCoord.xy;
+                        float2 _4704 = _4698 / precise::max(mix(gl_FragCoord.xy, Water.PictureSize - gl_FragCoord.xy, step(float2(0.0), _4698)) * 0.5, float2(9.9999997473787516355514526367188e-05));
+                        float2 _4705 = _4704 * _4704;
+                        float2 _4711 = gl_FragCoord.xy + (_4698 / sqrt(sqrt(float2(1.0) + (_4705 * _4705))));
+                        _4727 = Mirror.sample(MirrorSampler, float2(1.0 - (_4711.x / Water.PictureSize.x), _4711.y / Water.PictureSize.y), level(0.0)).xyz;
                         break;
                     } while(false);
-                    float2 _4692 = _3342 - _4593;
-                    float3 _4787;
+                    float2 _4730 = _3342 - _4612;
+                    float3 _4844;
                     do
                     {
-                        float3 _4701 = reflect(_260, fast::normalize(float3(-_4692.x, 1.0, -_4692.y)));
-                        float _4704 = precise::max(abs(_4701.y), 0.00200000009499490261077880859375);
-                        float3 _4705 = _4701;
-                        _4705.y = _4704;
+                        float3 _4739 = reflect(_260, fast::normalize(float3(-_4730.x, 1.0, -_4730.y)));
+                        float _4742 = precise::max(abs(_4739.y), 0.00200000009499490261077880859375);
+                        float3 _4743 = _4739;
+                        _4743.y = _4742;
                         if (_4490)
                         {
-                            float3 _4723 = mix(float3(Water.SkyTop), float3(Water.SkyHorizon), float3(exp2((-degrees(asin(fast::clamp(fast::normalize(_4705).y, 0.0, 1.0)))) * Water.HalvingsPerDegree)));
-                            _4787 = mix(powr((precise::max(_4723, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _4723 * float3(0.077399380505084991455078125), step(_4723, float3(0.040449999272823333740234375)));
+                            float3 _4746 = fast::normalize(_4743);
+                            float3 _4787;
+                            do
+                            {
+                                if (_4489 > 1.0)
+                                {
+                                    _4787 = Mirror.sample(MirrorSampler, (((_4746.xz / float2(1.0 + precise::max(_4746.y, 0.0))) * 0.5) + float2(0.5)), level(0.0)).xyz;
+                                    break;
+                                }
+                                float3 _4779 = mix(float3(Water.SkyTop), float3(Water.SkyHorizon), float3(exp2((-degrees(asin(fast::clamp(_4746.y, 0.0, 1.0)))) * Water.HalvingsPerDegree)));
+                                _4787 = mix(powr((precise::max(_4779, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _4779 * float3(0.077399380505084991455078125), step(_4779, float3(0.040449999272823333740234375)));
+                                break;
+                            } while(false);
+                            _4844 = _4787;
                             break;
                         }
-                        float3 _4736 = in.in_var_TEXCOORD0 + (float3(_4701.x, -_4704, _4701.z) * _4480);
-                        _4736.y = _4736.y + (2.0 * (Water.Height - in.in_var_TEXCOORD0.y));
-                        float3 _4744 = _4736 - float3(Water.Viewer);
-                        float2 _4758 = ((((float2(dot(_4744, float3(Water.ToRightEdge)) / _3633, (-dot(_4744, float3(Water.ToTopEdge))) / _3637) / float2(precise::max(dot(_4744, float3(Water.Forward)), 9.9999997473787516355514526367188e-05))) + float2(1.0)) * 0.5) * Water.PictureSize) - gl_FragCoord.xy;
-                        float2 _4764 = _4758 / precise::max(mix(gl_FragCoord.xy, Water.PictureSize - gl_FragCoord.xy, step(float2(0.0), _4758)) * 0.5, float2(9.9999997473787516355514526367188e-05));
-                        float2 _4765 = _4764 * _4764;
-                        float2 _4771 = gl_FragCoord.xy + (_4758 / sqrt(sqrt(float2(1.0) + (_4765 * _4765))));
-                        _4787 = Mirror.sample(MirrorSampler, float2(1.0 - (_4771.x / Water.PictureSize.x), _4771.y / Water.PictureSize.y), level(0.0)).xyz;
+                        float3 _4793 = in.in_var_TEXCOORD0 + (float3(_4739.x, -_4742, _4739.z) * _4480);
+                        _4793.y = _4793.y + (2.0 * (Water.Height - in.in_var_TEXCOORD0.y));
+                        float3 _4801 = _4793 - float3(Water.Viewer);
+                        float2 _4815 = ((((float2(dot(_4801, float3(Water.ToRightEdge)) / _3633, (-dot(_4801, float3(Water.ToTopEdge))) / _3637) / float2(precise::max(dot(_4801, float3(Water.Forward)), 9.9999997473787516355514526367188e-05))) + float2(1.0)) * 0.5) * Water.PictureSize) - gl_FragCoord.xy;
+                        float2 _4821 = _4815 / precise::max(mix(gl_FragCoord.xy, Water.PictureSize - gl_FragCoord.xy, step(float2(0.0), _4815)) * 0.5, float2(9.9999997473787516355514526367188e-05));
+                        float2 _4822 = _4821 * _4821;
+                        float2 _4828 = gl_FragCoord.xy + (_4815 / sqrt(sqrt(float2(1.0) + (_4822 * _4822))));
+                        _4844 = Mirror.sample(MirrorSampler, float2(1.0 - (_4828.x / Water.PictureSize.x), _4828.y / Water.PictureSize.y), level(0.0)).xyz;
                         break;
                     } while(false);
-                    _4581 = (_4580 + (_4689 * _4591)) + (_4787 * _4591);
-                    _4578 = _4577 + (2.0 * _4591);
+                    _4600 = (_4599 + (_4727 * _4610)) + (_4844 * _4610);
+                    _4597 = _4596 + (2.0 * _4610);
                 }
-                _4792 = _4580 / float3(_4577);
+                _4849 = _4599 / float3(_4596);
                 break;
             } while(false);
-            _4795 = _4401 + (_4792 * _3479);
+            _4852 = _4401 + (_4849 * _3479);
         }
         else
         {
-            _4795 = _4401;
+            _4852 = _4401;
         }
-        float3 _4805 = mix(_4795, mix((float3(MovingWater.FoamLight) * _4369) * (0.800000011920928955078125 * _3297), float3(Haze.HazeColor), float3(_4383)), float3(((_2144 * _420) + (_3298 * _474)) * 0.930000007152557373046875));
-        float _4901;
+        float3 _4862 = mix(_4852, mix((float3(MovingWater.FoamLight) * _4369) * (0.800000011920928955078125 * _3297), float3(Haze.HazeColor), float3(_4383)), float3(((_2144 * _420) + (_3298 * _474)) * 0.930000007152557373046875));
+        float _4958;
         if (Water.ShoreDepth > 0.0)
         {
-            float2 _4813;
-            _4813 = float2(0.0);
-            float2 _4814;
-            for (int _4816 = 0; _4816 < 4; _4813 = _4814, _4816++)
+            float2 _4870;
+            _4870 = float2(0.0);
+            float2 _4871;
+            for (int _4873 = 0; _4873 < 4; _4870 = _4871, _4873++)
             {
-                float2 _4823 = gl_FragCoord.xy + _212[_4816];
-                float2 _4826 = ((_4823 / Water.PictureSize) * 2.0) - float2(1.0);
-                float2 _4851;
-                if ((in.in_var_TEXCOORD0.y - (Water.Viewer[1] + (((float3(Water.Forward) + (float3(Water.ToRightEdge) * _4826.x)) - (float3(Water.ToTopEdge) * _4826.y)).y * Distances.read(uint2(int3(clamp(int2(_4823), int2(0), _3551), 0).xy), 0).x))) > 0.0)
+                float2 _4880 = gl_FragCoord.xy + _212[_4873];
+                float2 _4883 = ((_4880 / Water.PictureSize) * 2.0) - float2(1.0);
+                float2 _4908;
+                if ((in.in_var_TEXCOORD0.y - (Water.Viewer[1] + (((float3(Water.Forward) + (float3(Water.ToRightEdge) * _4883.x)) - (float3(Water.ToTopEdge) * _4883.y)).y * Distances.read(uint2(int3(clamp(int2(_4880), int2(0), _3551), 0).xy), 0).x))) > 0.0)
                 {
-                    _4851 = float2(0.0);
+                    _4908 = float2(0.0);
                 }
                 else
                 {
-                    _4851 = _212[_4816];
+                    _4908 = _212[_4873];
                 }
-                _4814 = _4813 - _4851;
+                _4871 = _4870 - _4908;
             }
-            float2 _4852 = gl_FragCoord.xy + _4813;
-            float2 _4855 = ((_4852 / Water.PictureSize) * 2.0) - float2(1.0);
-            float2 _4877 = select(gl_FragCoord.xy, _4852, bool2((in.in_var_TEXCOORD0.y - (Water.Viewer[1] + (((float3(Water.Forward) + (float3(Water.ToRightEdge) * _4855.x)) - (float3(Water.ToTopEdge) * _4855.y)).y * Distances.read(uint2(int3(clamp(int2(_4852), int2(0), _3551), 0).xy), 0).x))) > 0.0));
-            float2 _4880 = ((_4877 / Water.PictureSize) * 2.0) - float2(1.0);
-            _4901 = smoothstep(0.0, Water.ShoreDepth, in.in_var_TEXCOORD0.y - (Water.Viewer[1] + (((float3(Water.Forward) + (float3(Water.ToRightEdge) * _4880.x)) - (float3(Water.ToTopEdge) * _4880.y)).y * Distances.read(uint2(int3(clamp(int2(_4877), int2(0), _3551), 0).xy), 0).x)));
+            float2 _4909 = gl_FragCoord.xy + _4870;
+            float2 _4912 = ((_4909 / Water.PictureSize) * 2.0) - float2(1.0);
+            float2 _4934 = select(gl_FragCoord.xy, _4909, bool2((in.in_var_TEXCOORD0.y - (Water.Viewer[1] + (((float3(Water.Forward) + (float3(Water.ToRightEdge) * _4912.x)) - (float3(Water.ToTopEdge) * _4912.y)).y * Distances.read(uint2(int3(clamp(int2(_4909), int2(0), _3551), 0).xy), 0).x))) > 0.0));
+            float2 _4937 = ((_4934 / Water.PictureSize) * 2.0) - float2(1.0);
+            _4958 = smoothstep(0.0, Water.ShoreDepth, in.in_var_TEXCOORD0.y - (Water.Viewer[1] + (((float3(Water.Forward) + (float3(Water.ToRightEdge) * _4937.x)) - (float3(Water.ToTopEdge) * _4937.y)).y * Distances.read(uint2(int3(clamp(int2(_4934), int2(0), _3551), 0).xy), 0).x)));
         }
         else
         {
-            _4901 = 1.0;
+            _4958 = 1.0;
         }
-        float3 _4914;
-        if (_4901 < 1.0)
+        float3 _4971;
+        if (_4958 < 1.0)
         {
-            _4914 = mix(PictureBehind.sample(PictureSampler, (gl_FragCoord.xy / Water.PictureSize), level(0.0)).xyz, _4805, float3(_4901));
+            _4971 = mix(PictureBehind.sample(PictureSampler, (gl_FragCoord.xy / Water.PictureSize), level(0.0)).xyz, _4862, float3(_4958));
         }
         else
         {
-            _4914 = _4805;
+            _4971 = _4862;
         }
-        _4915 = _4914;
+        _4972 = _4971;
     }
     else
     {
@@ -1543,9 +1581,9 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
         {
             _3443 = float3(1.0);
         }
-        _4915 = mix(PictureBehind.sample(PictureSampler, ((gl_FragCoord.xy + (_3393 * float((in.in_var_TEXCOORD0.y - (Water.Viewer[1] + (((float3(Water.Forward) + (float3(Water.ToRightEdge) * _3397.x)) - (float3(Water.ToTopEdge) * _3397.y)).y * Distances.read(uint2(int3(clamp(int2(_3394), int2(0), int2(Water.PictureSize) - int2(1)), 0).xy), 0).x))) < 0.0))) / Water.PictureSize), level(0.0)).xyz, float3(Water.DeepLight) * _3443, float3(_3372));
+        _4972 = mix(PictureBehind.sample(PictureSampler, ((gl_FragCoord.xy + (_3393 * float((in.in_var_TEXCOORD0.y - (Water.Viewer[1] + (((float3(Water.Forward) + (float3(Water.ToRightEdge) * _3397.x)) - (float3(Water.ToTopEdge) * _3397.y)).y * Distances.read(uint2(int3(clamp(int2(_3394), int2(0), int2(Water.PictureSize) - int2(1)), 0).xy), 0).x))) < 0.0))) / Water.PictureSize), level(0.0)).xyz, float3(Water.DeepLight) * _3443, float3(_3372));
     }
-    out.out_var_SV_Target0 = float4(_4915, 1.0);
+    out.out_var_SV_Target0 = float4(_4972, 1.0);
     return out;
 }
 

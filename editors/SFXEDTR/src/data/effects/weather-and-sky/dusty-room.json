@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Dusty room",
+  "about": "Sun falls through old windows, and dust hangs in it.",
+  "theme": "weatherAndSky",
+  "group": "Fog and sunbeams",
+  "tags": ["god rays", "attic", "dust", "window", "light", "indoors"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "top": "#6f9fd0", "horizon": "#dfe9ee", "below": "#8d957c", "sun": "#ffe0ac", "shade": "#a9b4c6" },
+  "controls": [
+    { "name": "Beams", "about": "How bright they are.", "most": 2.5, "changes": ["sky.sunbeams"] },
+    { "name": "Dust", "about": "How much dust hangs in the light.", "most": 1.4, "changes": ["sky.beamDust"] },
+    { "name": "Height of the sun", "about": "How steep the light falls in.", "most": 1.8, "changes": ["sky.sunDegrees"] },
+    { "name": "Light in the shade", "about": "How dark the corners are.", "most": 4, "changes": ["sky.shadeStrength"] }
+  ],
+  "sky": {
+    "top": "top", "horizon": "horizon", "below": "below", "horizonDegrees": 24, "sun": "sun",
+    "sunStrength": 2.6, "sunDegrees": 34, "sunToward": 170, "shade": "shade", "shadeStrength": 0.32,
+    "sunbeams": 0.9, "beamReach": 10, "beamDust": 0.7
+  }
+}

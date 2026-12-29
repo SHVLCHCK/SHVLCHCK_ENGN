@@ -49,6 +49,7 @@ internal sealed class EffectStage
     private const float SecondsToStillOfScreen = 2f;
 
     /// <summary>By then, the waterfall has reached the river and the boat lies on its wave.</summary>
+    private const float SecondsToStillOfSky = 4f;
     private const float SecondsToStillOfWater = 1.5f;
 
     private const float SecondsBetweenRepeats = 0.5f;
@@ -168,13 +169,22 @@ internal sealed class EffectStage
     public float MostPaintedSoFar { get; private set; }
 
     /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
-    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial;
+    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMovingSky;
 
     /// <summary>Whether there is water, into which a click throws something and around which somebody can turn the camera.</summary>
     public bool HasWater => water is not null;
 
     /// <summary>Whether things wear a material, around which somebody can turn the camera.</summary>
     public bool HasMaterial => wearing is not null;
+
+    /// <summary>Whether the effect is a sky, under which somebody can turn the camera.</summary>
+    public bool HasSky => sky is not null;
+
+    /// <summary>The time of the day of the sky that is seen, in hours, or null when it has none.</summary>
+    public float? SkyHour => sky?.Day?.Hours;
+
+    /// <summary>Whether the clouds, the stars, the fog or the time of the sky go on.</summary>
+    private bool HasMovingSky => file?.Sky is { Moves: true };
 
     /// <summary>The material that the things wear, or null when the effect is none.</summary>
     public EffectSurface? Surface => wearing?.Surface;
@@ -328,6 +338,8 @@ internal sealed class EffectStage
         BackdropKind.WorkbenchLamp => backdrops.File.WorkbenchLamp,
         BackdropKind.WorkbenchNight => backdrops.File.WorkbenchNight,
         BackdropKind.Ground => backdrops.File.Ground,
+        BackdropKind.Clearing => backdrops.File.Clearing,
+        BackdropKind.DustyRoom => backdrops.File.DustyRoom,
         _ => null,
     };
 
@@ -364,6 +376,11 @@ internal sealed class EffectStage
         if (ShopScene.IsFor(file))
         {
             return FindShopBackdrops(file);
+        }
+
+        if (file.Sky is not null)
+        {
+            return FindSkyBackdrops(file.Sky, file.Spot);
         }
 
         if (file.Water is not null || IsWaterSpot(file.Spot))
@@ -416,6 +433,25 @@ internal sealed class EffectStage
         BackdropKind[] flat = file.Views.Contains(EffectWorld.Flat) ? [BackdropKind.Dark, BackdropKind.Bright, BackdropKind.Place] : [];
         BackdropKind[] waters = [BackdropKind.Lake, BackdropKind.Pool, BackdropKind.Puddles, .. moving, .. flat];
         return [best, .. waters.Where(kind => kind != best)];
+    }
+
+    /// <summary>A sky is seen best above water, beams of light below trees, and dust in a room.</summary>
+    private static IReadOnlyList<BackdropKind> FindSkyBackdrops(SkyValues sky, EffectSpot? spot)
+    {
+        BackdropKind best = sky switch
+        {
+            _ when spot == EffectSpot.Sea => BackdropKind.Sea,
+            { BeamDust: > 0f } => BackdropKind.DustyRoom,
+            { Sunbeams: not null } => BackdropKind.Clearing,
+            { IsPainted: true } => BackdropKind.Lake,
+            _ => BackdropKind.LowSun,
+        };
+        BackdropKind[] fitting =
+        [
+            BackdropKind.Lake, BackdropKind.Sea, BackdropKind.Clearing, BackdropKind.DustyRoom, BackdropKind.LowSun, BackdropKind.ToyWorld,
+            BackdropKind.Yard, BackdropKind.Ruins, BackdropKind.Ground,
+        ];
+        return [best, .. fitting.Where(kind => kind != best)];
     }
 
     /// <summary>Nothing is below a floor of glass, so glass is only on the bench.</summary>
@@ -543,6 +579,7 @@ internal sealed class EffectStage
     public void ShowChange(EffectFile adjusted, ArtStyle style, BackdropKind backdrop)
     {
         float reached = seconds;
+        float reachedOfSky = sky?.Seconds ?? 0f;
         SetUp(adjusted, style, backdrop);
         RestartEffect();
 
@@ -550,6 +587,7 @@ internal sealed class EffectStage
         isWaterHeld = true;
         CatchUp(MathF.Min(reached, MostSecondsToCatchUp));
         isWaterHeld = false;
+        sky?.GoTo(reachedOfSky);
     }
 
     /// <summary>Goes to the moment that shows best what the effect is.</summary>
@@ -565,7 +603,7 @@ internal sealed class EffectStage
 
         if (effect is null)
         {
-            CatchUp(water is null ? 0f : SecondsToStillOfWater);
+            CatchUp(water is not null ? SecondsToStillOfWater : HasMovingSky ? SecondsToStillOfSky : 0f);
             return;
         }
 
@@ -626,6 +664,7 @@ internal sealed class EffectStage
     {
         water?.Restart();
         wearing?.Restart();
+        sky?.GoTo(0.0);
         RestartEffect();
         MakeRingOfEffect();
     }
@@ -1052,6 +1091,7 @@ internal sealed class EffectStage
         {
             water?.Step(stepSeconds, IsCalm);
             wearing?.Step(stepSeconds);
+            StepSky(stepSeconds);
         }
 
         if (screen is not null)
@@ -1069,6 +1109,15 @@ internal sealed class EffectStage
         {
             blur.Step(stepSeconds);
             MoveFocus(blur, stepSeconds);
+        }
+    }
+
+    private void StepSky(float stepSeconds)
+    {
+        if (sky is not null)
+        {
+            sky.IsCalm = IsCalm;
+            sky.Step(stepSeconds);
         }
     }
 
@@ -1263,11 +1312,18 @@ internal sealed class EffectStage
         {
             (float, float)? seen = file?.Height is float height ? (FindBottom(height), height) : Figures is not null ? (0f, HeightOfTraining) : null;
             spaceView.Camera.MinimumViewWidth = null;
-            spaceView.Aim(Backdrop == BackdropKind.CloseUp ? backdrops.File.CloseUp : space.Camera, blend, seen);
+            spaceView.Aim(FindCamera(space), blend, seen);
             spaceView.Camera.MinimumViewWidth = WidthOfTraining;
         }
 
         return spaceView.Camera;
+    }
+
+    private CameraEntry FindCamera(SpaceEntry space)
+    {
+        return Backdrop == BackdropKind.CloseUp ? backdrops.File.CloseUp
+            : file?.Sky is { IsPainted: true } ? space.SkyCamera ?? space.Camera
+            : space.Camera;
     }
 
     /// <summary>Gives the spot on the ground between a figure and a post. In a flat world without a ground of its own, the second number is its height.</summary>
@@ -1365,7 +1421,7 @@ internal sealed class EffectStage
     private void UseMood()
     {
         world.LightColor = FindLight();
-        world.Mood = ColorMood.None;
+        world.Mood = sky?.Mood ?? ColorMood.None;
         world.DarkCorners = 0f;
         mood?.Apply(world);
     }
@@ -1462,6 +1518,7 @@ internal sealed class EffectStage
         }
         else
         {
+            sky.Light.ShadowDistance = space.Sun.ShadowDistance;
             sky.Use(frame);
         }
 
@@ -1469,7 +1526,7 @@ internal sealed class EffectStage
         {
             brightLight.Use(frame);
         }
-        else if (space.HasBrightLight ?? false)
+        else if ((space.HasBrightLight ?? false) || file?.Sky is { IsPainted: true })
         {
             frame.UseBrightLight(usualBrightLight);
         }

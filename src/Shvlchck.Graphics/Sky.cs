@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics;
@@ -8,7 +8,8 @@ namespace Shvlchck.Graphics;
 /// <remarks>
 /// It turns with the camera and is infinitely far away. It takes the place of the color from <see cref="Frame.Clear"/>. No light
 /// changes it.<br/>
-/// A new sky is that of a clear day.
+/// A new sky is that of a clear day. It can also have a sun, a moon, stars, clouds, northern lights, shooting stars and a rainbow. Each of them is
+/// null at first and then costs nothing. A <see cref="TimeOfDay"/> gives matching colors for all of them.
 /// </remarks>
 public sealed class Sky
 {
@@ -37,4 +38,39 @@ public sealed class Sky
             field = value;
         }
     } = 12f;
+
+    /// <summary>Gets or sets the sun, or null for none. It takes the place of the one from <see cref="BrightLight.SunBrightness"/>.</summary>
+    public SkySun? Sun { get; set; }
+
+    /// <summary>Gets or sets the moon, or null for none.</summary>
+    public SkyMoon? Moon { get; set; }
+
+    /// <summary>Gets or sets the stars, or null for none.</summary>
+    public SkyStars? Stars { get; set; }
+
+    /// <summary>Gets or sets the clouds, or null for a clear sky.</summary>
+    public SkyClouds? Clouds { get; set; }
+
+    /// <summary>Gets or sets the northern lights, or null for none.</summary>
+    public SkyNorthernLights? NorthernLights { get; set; }
+
+    /// <summary>Gets or sets the shooting stars, or null for none.</summary>
+    public SkyShootingStars? ShootingStars { get; set; }
+
+    /// <summary>Gets or sets the rainbow, or null for none. It needs a <see cref="Sun"/>.</summary>
+    public SkyRainbow? Rainbow { get; set; }
+
+    /// <summary>Gets or sets for how many seconds everything on it has moved. Add the length of a step in each step.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the value is not an ordinary number of at least 0.
+    /// </exception>
+    public float Seconds
+    {
+        get;
+        set
+        {
+            NumberCheck.ThrowIfBelowZero(value, nameof(Seconds));
+            field = value;
+        }
+    }
 }

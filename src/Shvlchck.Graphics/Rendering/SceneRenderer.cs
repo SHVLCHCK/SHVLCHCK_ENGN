@@ -165,7 +165,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     /// <summary>Gives the effects of the frame. Some things need the world on a picture of its own even when a game has set none.</summary>
     private static EffectsPose? FindEffects(Frame frame)
     {
-        bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || frame.DrawList.BendsPicture
+        bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || frame.HasVisibleAir || frame.DrawList.BendsPicture
             || !frame.DrawList.Waters.IsEmpty || frame.DrawList.HasGlass;
         return frame.EffectsPose ?? (needsOwnPicture ? EffectsPose.Neutral : null);
     }
@@ -283,6 +283,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         EffectsRenderer renderer = GetEffectsRenderer(frame);
         renderer.Prepare(commandBuffer, world, targetSize);
         DrawMirror(commandBuffer, renderer, targetSize, frame, world, light);
+        world.Water?.PrepareSky(commandBuffer, frame.SkyPose, frame.DrawList);
         SdlGpuTexture* distances = DrawDistances(commandBuffer, targetSize, frame, world);
         world.Water?.UseSurroundings(new WaterSurroundings(frame, targetSize, distances));
         world.Materials?.UseDistances(distances);
@@ -294,6 +295,11 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
         // The camera and the haze are still in the places where the shaders look for them.
         EffectsPictures pictures = renderer.DrawPictures(commandBuffer, world, frame, effects, bendSurroundings);
+
+        if (frame.HasVisibleAir)
+        {
+            renderer.DrawAir(commandBuffer, frame, distances, targetSize, light, pictures);
+        }
 
         if (frame.VisibleBlur is BackgroundBlurPose blur)
         {
@@ -354,7 +360,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // In a flat view, the draw layers say what is behind something that bends the picture.
         bool hasBendsInSpace = frame.CameraPose.Eye is not null && world.List.BendsPicture;
 
-        if (frame.VisibleBlur is null && !hasBendsInSpace && !world.List.HasSoftPaintings && world.List.Waters.IsEmpty
+        if (frame.VisibleBlur is null && !frame.HasVisibleAir && !hasBendsInSpace && !world.List.HasSoftPaintings && world.List.Waters.IsEmpty
             && !world.List.HasGlass)
         {
             return null;

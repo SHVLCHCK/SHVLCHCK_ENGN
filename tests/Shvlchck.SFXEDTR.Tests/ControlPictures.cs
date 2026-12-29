@@ -44,13 +44,16 @@ internal sealed class ControlPictures(HeadlessGame<EffectsEditor> editor)
     }
 
     /// <summary>Counts the pixels of the view that are clearly different.</summary>
-    public int CountChanges(Image first, Image second)
+    /// <param name="first">One picture.</param>
+    /// <param name="second">The other one.</param>
+    /// <param name="partFromTop">How much of the view counts, from its top. Less than 1 leaves out water, which never goes back.</param>
+    public int CountChanges(Image first, Image second, float partFromTop = 1f)
     {
         const float Clearly = 0.05f;
         ScreenArea view = editor.Game.EffectPage.ViewArea;
         int count = 0;
 
-        for (int y = (int)view.Top + 2; y < (int)view.Bottom - 2; y++)
+        for (int y = (int)view.Top + 2; y < (int)(view.Top + (view.Height * partFromTop)) - 2; y++)
         {
             for (int x = (int)view.Left + 2; x < (int)view.Right - 2; x++)
             {

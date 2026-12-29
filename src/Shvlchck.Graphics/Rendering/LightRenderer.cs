@@ -64,6 +64,12 @@ internal sealed unsafe class LightRenderer : IDisposable
         });
     }
 
+    /// <summary>The light with a direction and the light from everywhere, as the last <see cref="Prepare"/> worked them out.</summary>
+    public LightUniforms Light => uniforms.Light;
+
+    /// <summary>What a shader needs to read the shadows of the last <see cref="Prepare"/>.</summary>
+    public SdlGpuTextureSamplerBinding Shadows => shadowMap.Binding;
+
     /// <summary>Whether lamps in space shine on this frame.</summary>
     public bool HasLamps { get; private set; }
 

@@ -377,6 +377,8 @@ internal sealed class EffectPage
             BackdropKind.WorkbenchLamp => "Workbench under a lamp",
             BackdropKind.WorkbenchNight => "Workbench at night",
             BackdropKind.Ground => "Open ground",
+            BackdropKind.Clearing => "Clearing in a wood",
+            BackdropKind.DustyRoom => "Old room",
             _ => "3D floor",
         };
     }

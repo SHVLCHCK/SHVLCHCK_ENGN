@@ -66,6 +66,10 @@ internal sealed class SolidThings
                 DrawTree(frame, thing, place);
                 break;
 
+            case SolidShape.LeafyTree:
+                DrawLeafyTree(frame, thing, place);
+                break;
+
             case SolidShape.TownHouse:
                 DrawTownHouse(frame, thing, place);
                 break;
@@ -98,6 +102,29 @@ internal sealed class SolidThings
         DrawPart(frame, box, place, new Vector3(0f, -0.35f, 0f), new Vector3(0.16f, 0.3f, 0.16f), TrunkColor);
         DrawPart(frame, cone, place, new Vector3(0f, 0.02f, 0f), new Vector3(1f, 0.56f, 1f), tree.Color);
         DrawPart(frame, cone, place, new Vector3(0f, 0.27f, 0f), new Vector3(0.72f, 0.46f, 0.72f), tree.Color);
+    }
+
+    /// <summary>Draws a trunk and a crown of many balls, between which light falls to the ground.</summary>
+    private void DrawLeafyTree(Frame frame, SolidEntry tree, in Placement place)
+    {
+        const int Bunches = 17;
+        const float TurnOfNext = 2.399963f;
+        const float LowestBunch = -0.02f;
+        DrawPart(frame, cone, place, new Vector3(0f, -0.1f, 0f), new Vector3(0.11f, 0.8f, 0.11f), TrunkColor);
+
+        for (int bunch = 0; bunch < Bunches; bunch++)
+        {
+            // The bunches go up in a spiral, wide in the middle and narrow above, and none is like the one beside it.
+            float share = (bunch + 0.5f) / Bunches;
+            float unlike = MathF.Abs(MathF.Sin((bunch * 12.9f) + tree.X + (tree.Z * 3.1f)));
+            float reach = MathF.Sqrt(MathF.Sin(((share * 0.85f) + 0.12f) * MathF.PI)) * float.Lerp(0.24f, 0.4f, unlike);
+            float size = float.Lerp(0.24f, 0.36f, unlike);
+            (float sine, float cosine) = MathF.SinCos(bunch * TurnOfNext);
+            Vector3 middle = new(sine * reach, LowestBunch + (share * 0.44f), cosine * reach);
+            float light = float.Lerp(0.78f, 1.08f, unlike);
+            Color color = new(MathF.Min(tree.Color.Red * light, 1f), MathF.Min(tree.Color.Green * light, 1f), tree.Color.Blue * light);
+            DrawPart(frame, ball, place, middle, new Vector3(size, size * 0.5f, size), color);
+        }
     }
 
     /// <summary>Draws a house with a flat roof and rows of windows, of which some are lit. Its front looks along Z.</summary>

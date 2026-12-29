@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rainbow after the rain",
+  "about": "The sun is back behind you, and a rainbow stands before the dark clouds.",
+  "theme": "weatherAndSky",
+  "group": "Sky by day",
+  "tags": ["rain", "colors", "sun", "wet", "bow"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "top": "#54708f", "horizon": "#a9b8c4", "below": "#77806f", "sun": "#ffe0b0", "shade": "#a3b4ca", "cloud": "#8b98a8", "cloudShade": "#4f5a69" },
+  "controls": [
+    { "name": "Height of the sun", "about": "How high the sun is behind you. The bow is highest when it is low.", "changes": ["sky.sunDegrees"] },
+    { "name": "Rainbow", "about": "How strong its colors are.", "most": 1.1, "changes": ["sky.rainbow"] },
+    { "name": "Clouds", "about": "How much of the sky they cover.", "most": 1.4, "changes": ["sky.clouds"] }
+  ],
+  "sky": {
+    "top": "top", "horizon": "horizon", "below": "below", "horizonDegrees": 30, "haze": 0.45,
+    "hazeStart": 10, "hazeHalf": 140, "sun": "sun", "sunStrength": 2.1, "sunDegrees": 14,
+    "sunToward": 262, "sunWidth": 2, "shade": "shade", "shadeStrength": 0.5, "clouds": 0.7,
+    "cloudSize": 1.3, "cloudSoftness": 0.5, "cloudThickness": 0.8, "cloudColor": "cloud", "cloudShade": "cloudShade",
+    "rainbow": 0.9
+  }
+}

@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 202 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. Weather and more come with the next steps.
+The library has 213 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. Weather and more come with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 202 effects: fire, smoke, explosions and fireworks, swings, shot
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials) and [skies](#skies). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -260,6 +260,37 @@ There are nine changes: closing circle, wipe, through big pixels, melting pictur
 The groups Picking up, Celebration, Combo and countdown, Treasure and Shine are for a game that wants to say "well done" or "look here". They are shown in a small shop: something on a table is picked up and flies to where coins are counted, a chest opens, or a shine runs over one of three cards. In a game, the effect needs to know [where the counter is](../../../docs/man/AI-Guide.md#rewards-and-signs).
 
 The shine and the soft pulsing are for 2D. A bar that follows late, such as for health, is no effect, and [the guide](../../../docs/man/AI-Guide.md#rewards-and-signs) shows how a game draws it.
+
+## Skies
+
+Skies from noon to midnight, fog and beams of light. They are in the theme **Weather and sky**, on the cards **Sky by day**, **Sky at night**, and **Fog and sunbeams**. The card **Sky and haze** has two plain ones.
+
+<img src="../img/Sky.png" alt="A red evening sky over a mountain lake, with the controls for the time of day, the clouds and the haze on the right" width="720">
+
+- **Time of day** goes from midnight to midnight and changes everything at once: the sky, the light, the shadows and the haze. 1 is the time that the effect was made with.
+- **Play** begins the day again. Changing a number does not, so that you can stop at a moment with **Pause** and change it there.
+- **Hold the mouse button and drag** to look from another side.
+- **Backdrop** puts any sky above another place. There are two new ones, a clearing in a wood and an old room with a window. Most skies are shown above the lake first, and the sunset at sea.
+
+<img src="../img/Skies.png" alt="A clear noon, a sunset at sea, a rainbow, northern lights, morning mist and beams of light in a wood" width="720">
+
+| Effect | What changes it the most |
+|---|---|
+| Clear noon, gray day | **Time of day** and **Clouds** |
+| Sunset | **Time of day** and **Glow** |
+| Rainbow after the rain | **Height of the sun**, because the bow stands opposite it |
+| Whole day in a minute | **Length of a day** and **Clouds** |
+| Starry night | **Stars** and **Milky Way** |
+| Northern lights | **Strength** |
+| Shooting stars | **How many** |
+| Morning mist | **Fog** and **Banks** |
+| Beams through the trees, dusty room | **Beams** and **Height of the sun** |
+
+- **Beams need something that throws a shadow,** such as trees or a wall with a window. Above the lake they are only a haze.
+- **The rainbow, the wood and the room have colors of their own** and no time of day. Their page **Every number** has all colors.
+- **Speed** changes how fast the time, the clouds and the fog go, and **Strength** how much haze, fog and beams there are.
+- **Calm** lets stars twinkle less and makes shooting stars weaker.
+- **Styles change nothing.** Skies always look realistic.
 
 ## Water
 

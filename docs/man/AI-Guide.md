@@ -487,11 +487,68 @@ frame.UseHaze(haze);
 ```
 
 - Both need a camera with `CameraView.Perspective`. There is one of each in a picture, for all layers, and the last one given counts.
-- The sky takes the place of the color from `Clear`. It is only colors. For clouds, draw models of your own.
+- The sky takes the place of the color from `Clear`. Without more it is only colors. [A sun, clouds and the time of day](#sun-moon-clouds-and-the-time-of-day) can be added.
 - The haze has the color of the sky's horizon, so far things fade into the sky. Set `Color` for another one, such as brown for dust.
 - `MostHaze` below 1 keeps mountains visible, however far away they are.
 - `HasHaze = false` on a `MeshInstance` takes it out of the haze, such as a cloud or the sun.
 - The haze changes models, sprites and texts of the world, but nothing on the screen. A game that uses neither looks exactly as it would without them.
+
+### Sun, moon, clouds and the time of day
+
+A sky can have a sun, a moon, stars, clouds, northern lights, shooting stars and a rainbow. Each is optional, and a sky without any of them is drawn as before. The easiest way is a sky from the library, which brings the light and the haze that belong to it. This copies one with a whole day:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects whole-day games/StarCatch
+```
+
+The parts below are from a game in which a day goes by in a minute, with fog in the morning and a lantern at night:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+sky = EffectSky.Read(start.Data, "effects/whole-day.json");
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+sky!.Step(time.StepSeconds * (input.IsDown("wait") ? TimesFaster : 1f));
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+// This gives the frame the sky, the light with its shadows, and the haze.
+sky!.Use(frame);
+frame.UseGroundFog(morningFog);
+```
+
+- **`Day` is the time,** a `TimeOfDay`, when the file has an `hour`. Set `Hours` at any time, or call `Day.SetClock(TimeOnly.FromDateTime(DateTime.Now))` in each step for a world in which it is as late as for the player. `SecondsPerDay` lets it run, and 0 stops it.
+- **The rules of a game can ask it.** `Day.Hours` and `Day.SunHeightDegrees` count in steps and need no picture. Below 0 degrees it is night.
+- **The sun rises at 6 and sets at 18.** It rises on the left and sets on the right for a viewer who looks to where it stands at noon, which `sunToward` in the file says. At night the moon gives the light. They change places when neither gives any, so nobody sees shadows jump.
+- **Save a sky** with its `Seconds`, and go back with `GoTo`.
+- **`Mood`** makes nights colder. Give it to the `Mood` of your `WorldEffects` when you use them.
+- **Use [bright light](#light-that-is-brighter-than-white) with it.** The skies of the library are made for it. Without it everything works, but the sun cannot dazzle. Then a `sunStrength` of about 0.85 fits.
+- **Connect `IsCalm` to a setting.** Stars then twinkle less, and shooting stars are weaker.
+
+**Without a file,** use `TimeOfDay` alone, or give a `Sky` of your own a `SkySun`, `SkyMoon`, `SkyStars`, `SkyClouds`, `SkyNorthernLights`, `SkyShootingStars` or `SkyRainbow`. Give the sun the same `Direction` as the light. The rainbow always stands opposite the sun. Add the length of a step to `Sky.Seconds` in each step, so that the clouds move.
+
+**Fog on the ground** fills a world up to a height and gets thinner above it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+private readonly GroundFog morningFog = new() { Top = 0.2f, FadeHeight = 0.8f, HalfDistance = 8f };
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/DayGame.cs -->
+```csharp
+// The fog is thickest at 7 in the morning, and gone two hours before and after.
+morningFog.Strength = Math.Clamp(1f - (MathF.Abs(Hours - 7f) / 2f), 0f, 1f);
+morningFog.Offset += new Vector2(0.3f, 0.1f) * time.StepSeconds;
+```
+
+- **It has no edges** where it meets things or the ground, and lies in every valley below `Top`. `Lumps` makes banks of it, and `Offset` lets them drift.
+- **Beams of light** are `Sunbeams`, with `frame.UseSunbeams`. They are seen where something throws a shadow into the air, so they need `UseLight`, and things such as trees or a wall with a window between the light and the camera. In the open they are only a haze toward the sun. `Dust` lets specks hang in them.
+- **Water** mirrors the new sky. A lake draws all of it. The sea has its colors, its clouds and its sun or moon, but no stars, northern lights, shooting stars or rainbow.
+- **What they cannot do:** clouds are painted on the sky, so nobody flies through them, and they throw no shadows. Fog and beams are not seen in mirrors. Something see-through gets the fog of what is behind it. Beams come only from the light that throws shadows, not from lamps, and only as far as shadows are drawn. A day always has twelve hours of light.
+- **While the sun moves, shadows move.** The picture of the shadows turns with the sun, so their edges stay calm in a day of several minutes. In a day of one minute, they still crawl a little.
 
 ### Night, lamps and glow
 
@@ -1167,7 +1224,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **There is a limit:** 1,000 particles and 32 effects at once, unless you give the player other numbers. When there is no room, the least important goes first: smoke, puffs of fire, lamps and bends, then particles and pieces, and rings and flashes last. A part can say `"importance": "high"` in its file. An effect that goes on until the game ends it, such as a campfire, keeps its place. For very many hits at once, give the player more: 200 small explosions within one second need room for about 120 effects and 2,500 things.
 - **Wind:** `UseWind` of the player gives a direction and a strength. Smoke, embers and ash follow it.
 - **Fire goes on until you call `End`.** An explosion ends by itself. The files say in `height` how high an effect is, in units, so that you can choose a fitting `Adjust`.
-- **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A sky with haze and sun is read with `EffectSky.Read` and used with `Use(frame)`.
+- **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A [sky](#sun-moon-clouds-and-the-time-of-day) is read with `EffectSky.Read`. It has a `Step` for `Update` and `Use(frame)` for `Draw`, which also brings its light, haze, fog and beams.
 - **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
 - **[Water](#water-that-mirrors-the-world)** is read with `EffectWater.Read`. It has a `Step` for `Update`, and `Draw` for each area.
 - **[Materials](#metal-glass-wood-and-ground)** are read with `EffectSurface.Read`. Give their `Material` to a mesh. Only lava needs a `Step`.
@@ -1178,7 +1235,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 202 effects in 58 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 213 effects in 61 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -1201,6 +1258,7 @@ The library has 202 effects in 58 groups. The cost is what the heaviest effect o
 | Fire (4) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
 | Fireworks (4) | Parties and finales | 541 particles, 5% | Light a world by day |
 | Flying magic (5) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
+| Fog and sunbeams (3) | Mist over a lake, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
 | Glass (3) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
 | Ground (4) | Gravel, grass, paving and soil, dry or wet | No particles, but every pixel of it costs | Have blades or stones that stand out at the edge |
 | Healing and strength (4) | Good and bad changes to a figure | 26 particles, 70% | Change a number of the game |
@@ -1231,7 +1289,9 @@ The library has 202 effects in 58 groups. The cost is what the heaviest effect o
 | Shields (4) | Protection that shows where it is hit | 108 particles, 103% | Stop anything. That is a rule of the game |
 | Shine (2) | Drawing the eye to a card | 3 particles, 68% | Work in a world with depth |
 | Shots (5) | The muzzle and where a shell strikes | 110 particles, 98% | Choose the weapon or hit |
-| Sky and haze (2) | The sky and air of a world with depth | Nearly nothing | Show clouds or weather |
+| Sky and haze (2) | A plain sky with its air, for a world with depth | Nearly nothing | Show clouds or the time |
+| Sky at night (3) | Stars, northern lights and shooting stars | Little. Northern lights cost the most | Light the ground in the colors of the northern lights |
+| Sky by day (5) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain, or throw the shadows of clouds |
 | Smoke (3) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
 | Splash (2) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
 | Swings (5) | A crescent behind a blade | 68 particles, 11% | Work without the game saying where the blade is |
@@ -4696,7 +4756,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
 - Vehicles that are not [cars](#cars-and-roads).
-- Waves that break on a beach, and rain. There are [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
+- Waves that break on a beach, rain, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -15,6 +15,7 @@ internal readonly struct LightPose
         AmbientLight = ColorScale.ToLinear(light.AmbientColor) * light.AmbientStrength;
         HasShadows = light.HasShadows;
         ShadowDistance = light.ShadowDistance;
+        TurnAxis = light.TurnAxis;
     }
 
     /// <summary>The way that the light travels, with a length of 1.</summary>
@@ -33,4 +34,7 @@ internal readonly struct LightPose
 
     /// <summary>The distance that the game chose, or null.</summary>
     public float? ShadowDistance { get; }
+
+    /// <summary>The axis around which the light turns, or null when it has none.</summary>
+    public Vector3? TurnAxis { get; }
 }

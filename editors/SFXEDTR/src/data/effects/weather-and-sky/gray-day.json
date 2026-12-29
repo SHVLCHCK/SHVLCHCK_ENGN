@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Gray day",
+  "about": "Low clouds from one end to the other, and hardly any shadows.",
+  "theme": "weatherAndSky",
+  "group": "Sky by day",
+  "tags": ["clouds", "dull", "rain", "autumn", "overcast"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Time of day", "about": "What time it is. All the way to the right is midnight.", "most": 1.846, "changes": ["sky.hour"] },
+    { "name": "Clouds", "about": "How much of the sky they cover.", "most": 1, "changes": ["sky.clouds"] },
+    { "name": "Haze", "about": "How much far things disappear.", "most": 1.4, "changes": ["sky.haze"] },
+    { "name": "Wind", "about": "How fast the clouds move.", "most": 10, "changes": ["sky.cloudSpeed"] }
+  ],
+  "sky": {
+    "hour": 13, "haze": 0.7, "hazeStart": 8, "hazeHalf": 90, "sunStrength": 1.6,
+    "sunToward": 150, "shadeStrength": 0.62, "clouds": 1, "cloudSize": 1.5, "cloudSoftness": 0.7,
+    "cloudThickness": 0.8, "cloudSpeed": 2
+  }
+}

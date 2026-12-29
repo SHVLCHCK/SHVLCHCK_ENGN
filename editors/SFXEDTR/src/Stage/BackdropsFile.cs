@@ -65,6 +65,12 @@ internal enum BackdropKind
 
     /// <summary>Open ground up to the horizon, which wears a material.</summary>
     Ground,
+
+    /// <summary>A clearing in a wood of old trees, for beams of light and fog.</summary>
+    Clearing,
+
+    /// <summary>An old room with two windows, for beams of light with dust.</summary>
+    DustyRoom,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -73,7 +79,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 11, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 12, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -158,6 +164,12 @@ internal sealed record BackdropsFile
 
     [DataValue("Open ground up to the horizon, for materials of the ground.")]
     public required SpaceEntry Ground { get; init; }
+
+    [DataValue("A clearing in a wood of old trees.")]
+    public required SpaceEntry Clearing { get; init; }
+
+    [DataValue("An old room with two windows on its left side.")]
+    public required SpaceEntry DustyRoom { get; init; }
 
     [DataValue("What is in the shop.")]
     public required ShopEntry Shop { get; init; }
@@ -513,6 +525,9 @@ internal sealed record SpaceEntry
     [DataValue("From where it is seen.")]
     public required CameraEntry Camera { get; init; }
 
+    [DataValue("From where it is seen when the effect is a sky with a sun, clouds or more. Without it, that is the same.")]
+    public CameraEntry? SkyCamera { get; init; }
+
     [DataValue("Its light, when the effect brings no sky.")]
     public required SunEntry Sun { get; init; }
 
@@ -854,4 +869,7 @@ internal enum SolidShape
     TownHouse,
     StreetLamp,
     Car,
+
+    /// <summary>A tree with a round crown of many leaves, through which light falls.</summary>
+    LeafyTree,
 }

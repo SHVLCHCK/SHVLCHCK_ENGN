@@ -5034,12 +5034,24 @@
       "description": "The sky, the haze and the sun of a world with depth.",
       "type": "object",
       "properties": {
+        "hour": {
+          "description": "The time of the day in hours, such as 6 for sunrise, 18 for sunset and 24 for midnight. The sky, the light and the shadows then follow from it, and the file has no colors for them. Without it, the file must have 'top', 'horizon', 'below', 'horizonDegrees', 'sun', 'sunStrength', 'sunDegrees', 'shade' and 'shadeStrength'.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "daySeconds": {
+          "description": "How many seconds a whole day takes. Without it, the time stands still. It needs 'hour', which says when the day begins.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 86400
+        },
         "top": {
           "description": "The name of the color straight up.",
           "type": "string"
         },
         "horizon": {
-          "description": "The name of the color at the horizon. The haze has it too.",
+          "description": "The name of the color at the horizon. The haze and the fog on the ground have it too.",
           "type": "string"
         },
         "below": {
@@ -5075,39 +5087,217 @@
           "type": "string"
         },
         "sunStrength": {
-          "description": "How strong the sun is.",
+          "description": "How strong the sun is. With 'hour', it is that at noon, and without it 0.85 then.",
           "type": "number",
           "minimum": 0,
           "maximum": 10
         },
         "sunDegrees": {
-          "description": "How high the sun stands above the horizon, in degrees.",
+          "description": "How high the sun stands above the horizon, in degrees. With 'hour', it is that at noon, and without it 55 then.",
           "type": "number",
           "minimum": 1,
           "maximum": 90
+        },
+        "sunToward": {
+          "description": "Where the sun stands, in degrees. 0 is to the right (+X), 90 away from the viewer (-Z), and 180 to the left. With 'hour', it is that at noon. Seen from the viewer, the sun rises 90 degrees to the left of that and sets 90 degrees to the right. Without it, the sun is behind the viewer on the left.",
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "sunWidth": {
+          "description": "How wide the sun in the sky is, in degrees. The real one has 0.5, which looks small. Without it, no sun is seen, but with 'hour' it has 2.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 90
+        },
+        "sunGlow": {
+          "description": "How strong the glow in the sky around the sun is. Without it, this is 1. It needs 'sunWidth' or 'hour'.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
         },
         "shade": {
           "description": "The name of the color of the light in the shade.",
           "type": "string"
         },
         "shadeStrength": {
-          "description": "How much light there is in the shade.",
+          "description": "How much light there is in the shade. With 'hour', it is that at noon, and without it 0.42 then.",
           "type": "number",
           "minimum": 0,
           "maximum": 10
+        },
+        "moonStrength": {
+          "description": "How strong the light of the moon is at midnight. Without it, this is 0.28. It needs 'hour', because a moon stands opposite the sun.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "moonWidth": {
+          "description": "How wide the moon is, in degrees. Without it, this is 3. It needs 'hour'.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 90
+        },
+        "moonPhase": {
+          "description": "The phase of the moon: 0 is a new moon, 0.25 the first half, 0.5 a full moon, and 1 the next new one. Without it, the moon is full. It needs 'hour'.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stars": {
+          "description": "How bright the stars are. 1 is a clear night. With 'hour', they are seen only at night, and this is 1 without it. Without both, there are none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "starAmount": {
+          "description": "How many stars there are. 1 is a sky far from any town. Without it, this is 0.6.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "starTwinkle": {
+          "description": "How much the stars twinkle. Without it, this is 0.4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "milkyWay": {
+          "description": "How bright the band of the Milky Way is. Without it, this is 0.4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "clouds": {
+          "description": "How much of the sky the clouds cover. 0.4 is a fine day and 1 a gray one. With 'hour', many clouds take light from the sun. Without it, there are none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cloudSize": {
+          "description": "How large the clouds are. 2 is twice as wide. Without it, this is 1.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 20
+        },
+        "cloudSoftness": {
+          "description": "How soft the clouds are. 0 is heaps with a clear edge, and 1 thin veils. Without it, this is 0.2.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cloudThickness": {
+          "description": "How thick the clouds are. With 0, one sees through them, and with 1 they are dark in their middle. Without it, this is 0.6.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cloudSpeed": {
+          "description": "How fast the clouds move. 1 is a light wind, which also counts without this value.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "cloudDegrees": {
+          "description": "Where the clouds move to, in degrees. 0 is to the right (+X), and 90 away from the viewer (-Z). Without it, this is 0.",
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "cloudColor": {
+          "description": "The name of the color of the clouds where they have light. Without it, they are white. With 'hour', the time says it.",
+          "type": "string"
+        },
+        "cloudShade": {
+          "description": "The name of the color of the clouds where they have no light. Without it, this is a gray blue. With 'hour', the time says it.",
+          "type": "string"
+        },
+        "northernLights": {
+          "description": "How strong the northern lights are. 1 is a good night for them. Without it, there are none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "northernLow": {
+          "description": "The name of the color of the northern lights at their lower edge. Without it, this is a green.",
+          "type": "string"
+        },
+        "northernHigh": {
+          "description": "The name of the color of the northern lights high up. Without it, this is a violet.",
+          "type": "string"
+        },
+        "shootingStars": {
+          "description": "About how many shooting stars come in one minute. Without it, there are none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "rainbow": {
+          "description": "How strong the rainbow is. It stands opposite the sun, and only as high as the sun is low. Without it, there is none. It needs 'sunWidth' or 'hour'.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "groundFog": {
+          "description": "How much the fog on the ground hides at most. 1 hides everything in it. Without it, there is no fog.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fogTop": {
+          "description": "Up to which height the fog on the ground is dense, as a height of the world. Without it, this is 0.",
+          "type": "number",
+          "minimum": -10000,
+          "maximum": 10000
+        },
+        "fogHeight": {
+          "description": "How much higher than 'fogTop' the fog is half as dense, in units. Without it, this is 1.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10000
+        },
+        "fogHalf": {
+          "description": "On which way through the dense fog half of everything is hidden, in units. Without it, this is 12.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100000
+        },
+        "fogLumps": {
+          "description": "How uneven the fog is. 0 is the same everywhere, and 1 banks with clear air between them. Without it, this is 0.5.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fogSpeed": {
+          "description": "How fast the fog moves to the right, in units each second. Without it, this is 0.3.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "fogColor": {
+          "description": "The name of the color of the fog on the ground. Without it, it has that of the horizon.",
+          "type": "string"
+        },
+        "sunbeams": {
+          "description": "How bright the beams of light in the air are, such as below trees or behind a window. They are seen only where something throws a shadow. Without it, there are none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "beamReach": {
+          "description": "How far from the camera the beams are seen, in units. Less makes them finer. Without it, this is 40.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10000
+        },
+        "beamDust": {
+          "description": "How much dust hangs in the beams. 1 is an old attic. Without it, the air is clean.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
-      "required": [
-        "top",
-        "horizon",
-        "below",
-        "horizonDegrees",
-        "sun",
-        "sunStrength",
-        "sunDegrees",
-        "shade",
-        "shadeStrength"
-      ],
+      "required": [],
       "additionalProperties": false
     },
     "brightLight": {

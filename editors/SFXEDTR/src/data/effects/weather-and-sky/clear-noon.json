@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Clear noon",
+  "about": "A high sun in a deep blue sky with a few white clouds.",
+  "theme": "weatherAndSky",
+  "group": "Sky by day",
+  "tags": ["blue", "sun", "summer", "clouds", "noon"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Time of day", "about": "What time it is. All the way to the right is midnight.", "most": 2, "changes": ["sky.hour"] },
+    { "name": "Clouds", "about": "How much of the sky they cover.", "most": 3, "changes": ["sky.clouds"] },
+    { "name": "Size of clouds", "about": "How large they are.", "most": 3, "changes": ["sky.cloudSize"] },
+    { "name": "Wind", "about": "How fast the clouds move.", "most": 10, "changes": ["sky.cloudSpeed"] }
+  ],
+  "sky": {
+    "hour": 12, "sunStrength": 1.7, "sunDegrees": 58, "sunToward": 150, "shadeStrength": 0.5,
+    "clouds": 0.44, "cloudSize": 0.55, "cloudSoftness": 0.12, "cloudThickness": 0.6, "cloudSpeed": 1.5
+  }
+}

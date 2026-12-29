@@ -7,7 +7,7 @@ using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
-/// <summary>Lets somebody drag to look at water or a material from another side, and click on water to make rings or to throw in a ball.</summary>
+/// <summary>Lets somebody drag to look at water, a material or a sky from another side, and click on water to make rings or to throw in a ball.</summary>
 internal sealed class ViewGrip
 {
     /// <summary>How far the mouse can go while it is held and still make a ring, because nobody holds it quite still.</summary>
@@ -21,7 +21,7 @@ internal sealed class ViewGrip
     /// <summary>Uses the mouse. Call it in the area of the view, after its picture.</summary>
     public void Show(ToolScreen screen, InputState input, EffectStage stage, ScreenArea area)
     {
-        if (!(stage.HasWater || stage.HasMaterial) || area.IsEmpty)
+        if (!(stage.HasWater || stage.HasMaterial || stage.HasSky) || area.IsEmpty)
         {
             wasHeld = false;
             isDragging = false;

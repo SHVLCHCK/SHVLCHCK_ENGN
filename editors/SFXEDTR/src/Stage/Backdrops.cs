@@ -61,7 +61,7 @@ internal sealed class Backdrops
         Bricks = new BrickWall(file.Bricks, (int)file.Place.PixelsPerUnit, graphics);
         Shop = new ShopPictures(file.Shop, data, graphics, () => Training.Words);
 
-        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins, file.BrickHall, file.ShopRoom,
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins, file.Clearing, file.DustyRoom, file.BrickHall, file.ShopRoom,
             file.Workbench, file.WorkbenchLamp, file.WorkbenchNight])
         {
             tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));

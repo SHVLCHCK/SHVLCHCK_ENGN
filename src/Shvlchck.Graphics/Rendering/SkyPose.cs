@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -10,5 +10,9 @@ internal readonly record struct SkyPose(Color TopColor, Color HorizonColor, Colo
     public SkyPose(Sky sky)
         : this(sky.TopColor, sky.HorizonColor, sky.GroundColor, sky.HorizonDegrees)
     {
+        Painting = PaintedSkyUniforms.From(sky);
     }
+
+    /// <summary>Everything on the sky besides its colors, or null when it has nothing else.</summary>
+    public PaintedSkyUniforms? Painting { get; init; }
 }

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Morning mist",
+  "about": "The sun is just up, and fog lies in banks on the ground and the water.",
+  "theme": "weatherAndSky",
+  "group": "Fog and sunbeams",
+  "tags": ["fog", "dawn", "lake", "quiet", "sunrise"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": { "mist": "#d3d8dc" },
+  "controls": [
+    { "name": "Time of day", "about": "What time it is. All the way to the right is midnight.", "most": 3.478, "changes": ["sky.hour"] },
+    { "name": "Fog", "about": "How much it hides.", "most": 1.2, "changes": ["sky.groundFog"] },
+    { "name": "Height of the fog", "about": "How far up it reaches.", "most": 4, "changes": ["sky.fogHeight"] },
+    { "name": "Banks", "about": "How uneven it is.", "most": 1.6, "changes": ["sky.fogLumps"] }
+  ],
+  "sky": {
+    "hour": 6.9, "haze": 0.3, "hazeStart": 8, "hazeHalf": 70, "sunStrength": 1.7,
+    "sunToward": 20, "sunGlow": 1.2, "shadeStrength": 0.5, "clouds": 0.25, "cloudSoftness": 0.8,
+    "cloudThickness": 0.3, "groundFog": 0.8, "fogTop": 0.3, "fogHeight": 0.7, "fogHalf": 9,
+    "fogLumps": 0.6, "fogSpeed": 0.4, "fogColor": "mist"
+  }
+}

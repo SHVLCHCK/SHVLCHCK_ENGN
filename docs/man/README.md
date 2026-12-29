@@ -205,7 +205,7 @@ Saved games and conversations fit other kinds of games too. [Games seen from abo
 
 ### Special effects
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water and materials. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice, and [Break, dissolve and change the picture](AI-Guide.md#break-dissolve-and-change-the-picture) one with a pot that breaks, an old TV and a change of scenes. [Water that mirrors the world](AI-Guide.md#water-that-mirrors-the-world) shows a lake with rings.
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water, materials and skies. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice, and [Break, dissolve and change the picture](AI-Guide.md#break-dissolve-and-change-the-picture) one with a pot that breaks, an old TV and a change of scenes. [Water that mirrors the world](AI-Guide.md#water-that-mirrors-the-world) shows a lake with rings.
 
 ## Input
 
@@ -236,6 +236,12 @@ dotnet run --project games/prototypes/Breakout/src -- --play artifacts/my-game.j
 The engine can move balls: they roll, slide, bounce, spin and push each other. The ground can have any shape made of triangles, with slopes, walls and gaps. Platforms carry balls, bumpers push them away, and areas notice them, for example at a finish. How a surface feels is a few numbers, which belong in a data file.
 
 A body is a thing that turns and that the game pushes at any place, such as a car. Bodies push each other. The game can also look along a line to see where the ground or a wall is. There are no people that walk and no 2D physics. The physics is in a library of its own, `Shvlchck.Physics`, so a game without it does not carry it. [Physics](AI-Guide.md#physics) shows a ball on a floor with a slope, a moving platform and an area, and [Marble Run](../../games/prototypes/MarbleRun/docs/manual.md) is a whole game made with it.
+
+### Sky, fog and the time of day
+
+The sky of a world with depth can have a sun, a moon with its phase, stars, clouds, northern lights, shooting stars and a rainbow. A time of day gives the sky, the light, the haze and the mood that belong together, and moves through a whole day without a jump. A game can let it run, stop it, or follow the clock of the player.
+
+Fog can lie on the ground and drift, and sunlight can be seen in the air between trees or behind a window. [Sun, moon, clouds and the time of day](AI-Guide.md#sun-moon-clouds-and-the-time-of-day) shows a game in which a day goes by in a minute.
 
 ### Metal, glass, wood and ground
 

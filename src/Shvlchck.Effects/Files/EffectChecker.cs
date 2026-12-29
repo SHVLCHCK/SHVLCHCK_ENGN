@@ -51,6 +51,7 @@ internal sealed class EffectChecker
     {
         EffectChecker checker = new(contents, displayName);
         checker.CheckFamily();
+        checker.CheckSky();
         checker.CheckWater();
         checker.CheckMaterial();
         checker.CheckColors();
@@ -98,10 +99,14 @@ internal sealed class EffectChecker
         if (file.Parts is null && file.Water is null && file.Material is null)
         {
             CheckUnusedMultiplier("size", file.Size);
-            CheckUnusedMultiplier("speed", file.Speed);
+
+            if (file.Sky is not { Moves: true })
+            {
+                CheckUnusedMultiplier("speed", file.Speed);
+            }
         }
 
-        if (file.Sky is { Haze: null } || file.Change is not null)
+        if (file.Sky is { HasAir: false } || file.Change is not null)
         {
             CheckUnusedMultiplier("strength", file.Strength);
         }
@@ -128,6 +133,54 @@ internal sealed class EffectChecker
             {
                 string others = string.Join(", ", forms.Select(other => $"\"{other}\""));
                 AddProblem($"{family}.{value}", $"'{family}.{value}' changes nothing for \"{form}\", but only for {others}. Remove it, or change 'form'.");
+            }
+        }
+    }
+
+    /// <summary>Finds what a sky without a time is missing, and values that change nothing because another one is missing.</summary>
+    private void CheckSky()
+    {
+        if (file.Sky is not SkyValues sky)
+        {
+            return;
+        }
+
+        JsonNode values = json["sky"]!;
+        bool hasHour = sky.Hour is not null;
+
+        if (hasHour)
+        {
+            string[] ofColors = ["top", "horizon", "below", "horizonDegrees", "sun", "shade", "cloudColor", "cloudShade"];
+
+            foreach (string name in ofColors.Where(name => values[name] is not null))
+            {
+                AddProblem($"sky.{name}", $"'sky.{name}' changes nothing with 'hour', because the time says it. Remove it, or remove 'hour'.");
+            }
+        }
+        else
+        {
+            string[] needed = ["top", "horizon", "below", "horizonDegrees", "sun", "sunStrength", "sunDegrees", "shade", "shadeStrength"];
+
+            foreach (string name in needed.Where(name => values[name] is null))
+            {
+                AddProblem("sky", $"'sky' has no '{name}'. Add it, or write 'hour', so that the time of the day says what the sky and the light look like.");
+            }
+        }
+
+        CheckNeeds(["daySeconds", "moonStrength", "moonWidth", "moonPhase"], hasHour, "'hour'");
+        CheckNeeds(["sunGlow", "rainbow"], sky.HasSun, "a sun to see, so 'sunWidth' or 'hour'");
+        CheckNeeds(["starAmount", "starTwinkle", "milkyWay"], hasHour || sky.Stars is not null, "'stars'");
+        CheckNeeds(["cloudSize", "cloudSoftness", "cloudThickness", "cloudSpeed", "cloudDegrees"], sky.Clouds is not null, "'clouds'");
+        CheckNeeds(["cloudColor", "cloudShade"], hasHour || sky.Clouds is not null, "'clouds'");
+        CheckNeeds(["northernLow", "northernHigh"], sky.NorthernLights is not null, "'northernLights'");
+        CheckNeeds(["fogTop", "fogHeight", "fogHalf", "fogLumps", "fogSpeed", "fogColor"], sky.GroundFog is not null, "'groundFog'");
+        CheckNeeds(["beamReach", "beamDust"], sky.Sunbeams is not null, "'sunbeams'");
+
+        void CheckNeeds(string[] names, bool isUsed, string needed)
+        {
+            foreach (string name in names.Where(name => !isUsed && values[name] is not null))
+            {
+                AddProblem($"sky.{name}", $"'sky.{name}' changes nothing without {needed}. Remove it, or add that.");
             }
         }
     }

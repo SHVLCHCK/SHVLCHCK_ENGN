@@ -2,10 +2,12 @@
 // 261229_documentation
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
 /// <summary>Checks what docs/man/AI-Guide.md promises about materials.</summary>
+[Collection(SavedPicture.CollectionName)]
 public sealed class YardGameTests : IDisposable
 {
     private readonly GuideGameData folder = new(

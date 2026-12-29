@@ -255,7 +255,12 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The shaders of materials with patterns are large. The first time that something with a material is drawn, a game may stop for a moment. On a Mac, this was never tried.
 - Large waves mirror only the sky, and not the boat on them. Waves do not break on a beach, and what floats makes no waves of its own.
 - The foam of a sea and of rapids looks a little like threads from close by. A waterfall is one flat band, and is made for the size of the one in SFXEDTR.
-- The sky over the stormy sea is as sunny as over the gentle one. Skies for weather come with a later step.
+- The sky over the stormy sea is as sunny as over the gentle one. A sky and a sea can be used together in a game, but the editor shows one effect at a time.
+- Clouds are painted on the sky: they throw no shadows, and nobody can fly through them. Northern lights do not color the ground.
+- Fog and beams of light are not seen in mirrors, and something see-through gets the fog of what is behind it. Beams come only from the light that throws shadows, and only as far as shadows are drawn.
+- When a day takes a minute, the edges of shadows crawl a little. In a day of several minutes they are calm.
+- The skies are made for bright light. Without it, beams are only close to the right brightness, and the sun is no brighter than white.
+- The sea mirrors the colors, the clouds and the sun or moon of a sky, but no stars, northern lights or rainbow. Materials without surroundings mirror only its colors.
 - Marks on the ground, shields and bends are not seen in the mirror of water, and smoke has hard edges there. Lamps that glow have no halo in the mirror or through the water.
 - Only the water at one height mirrors the world. Water at another height mirrors the sky.
 - There is no haze under water.

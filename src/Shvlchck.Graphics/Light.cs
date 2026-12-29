@@ -1,5 +1,5 @@
-// 261226_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -94,6 +94,28 @@ public sealed class Light
             }
 
             field = value;
+        }
+    }
+
+    /// <summary>Gets or sets the axis around which the light turns, or null for a light that stays or turns in no order.</summary>
+    /// <remarks>
+    /// Set it for a sun that moves, and keep it the same. The edges of the shadows then move only the way that the shadows go, and do not crawl to the
+    /// side. <see cref="TimeOfDay"/> sets it. Only the part of it that is at a right angle to <see cref="Direction"/> counts.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the value is not a direction, such as when all its parts are 0.
+    /// </exception>
+    public Vector3? TurnAxis
+    {
+        get;
+        set
+        {
+            if (value is Vector3 axis)
+            {
+                NumberCheck.ThrowIfNotDirection(axis, nameof(TurnAxis));
+            }
+
+            field = value is Vector3 direction ? Vector3.Normalize(direction) : null;
         }
     }
 }

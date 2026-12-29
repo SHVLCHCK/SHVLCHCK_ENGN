@@ -4483,7 +4483,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 3 have full step texts, and the others an outline. Steps 78 to 90 are done: the library has 202 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, things that float on them, and things made of metal, glass, wood and stone.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 4 have full step texts, and the others an outline. Steps 78 to 91 are done: the library has 213 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, things that float on them, things made of metal, glass, wood and stone, and a sky with a time of day.
 
 ### What csb decided about SFXEDTR
 
@@ -4695,7 +4695,7 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 - **A theme without effects is not shown,** so round 1 does not look empty.
 - **A command does the same without the window:** `effects` lists them, says what each is for and copies one into a game, also into one outside the engine's folder. An AI model can use it as easily as csb.
 
-### The effects of rounds 1 to 3
+### The effects of rounds 1 to 4
 
 "There" means that the engine can do it already, and SFXEDTR adds the versions.
 
@@ -4773,6 +4773,21 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 | Lava | Lava | 3D | 90 |
 | Ground | Gravel, grass, paving, soil | 3D | 90 |
 
+#### Round 4
+
+| Group | Versions | View | Step |
+|---|---|---|---|
+| Sky and haze | Clear noon, sunset, gray day, starry night, a whole day | 3D | 91 |
+| Lights in the sky | Northern lights, shooting stars, rainbow | 3D | 91 |
+| Fog and sunbeams | Morning mist, beams through trees, dusty room | 3D | 91 |
+| Wind | Light breeze, gusts, storm, whirlwind, sandstorm | 3D | 92 |
+| Grass | Meadow, dry grass | 3D | 92 |
+| Rain and snow | Drizzle, downpour, hail, soft snow, blizzard, falling ash, thunderstorm | 3D | 93 |
+| Tracks | Footprints in snow and in sand, wheel marks in mud, trampled grass, fog that parts | 3D | 94 |
+| Water from the side | Calm pond, stream, waves with splashes, under water | 2D | 95 |
+| Weather in 2D | Drizzle, downpour, soft snow, blizzard, ground fog | 2D | 95 |
+| Slime and jelly | Green slime, lava slime, wobbling jelly | 2D | 95 |
+
 The versions are a goal and not a promise. If one doesn't look good, the step says so and leaves it out.
 
 **Left out on purpose:** a health bar that follows late. It is no effect, and a `BlendedValue` already does it. Step 87 adds a short example to the guide.
@@ -4818,7 +4833,7 @@ csb asked on 2026-12-28 to build these during SFXEDTR, after a look through the 
 | 1. The editor opens | 78 to 82b | A first editor with 14 groups. Pick, change, save, copy into a game. And a shelf of cartridges to start it, or to make a new game | Written |
 | 2. Hits, magic and rewards | 83 to 87b | The real version 1, with 49 groups and building from parts. And gamepads that vibrate, and keys that a player can choose | Written |
 | 3. Water and materials | 88 to 90 | Lake, river, sea, metal, glass, lava | Written |
-| 4. Sky, weather and ground | 91 to 95 | A whole storm over a lake, and fog that parts around you | Still to be written |
+| 4. Sky, weather and ground | 91 to 95 | A whole storm over a lake, and fog that parts around you | Written |
 | 5. Sound | 96, 97 | Sounds of our own, and rooms for them | Still to be written |
 | 6. Timeline and finish | 98 to 100 | The complete editor, and a detailed manual with pictures of every page | Still to be written |
 
@@ -5880,6 +5895,76 @@ Ours changes about as much. Grass has a few more pixels that jump: 4.6 percent a
 - The shaders are large, so the first thing with a material may stop a game for a moment. On a Mac, this was never tried.
 - Materials look realistic in every art style, and there are none in a flat game.
 
+### What step 91 settled
+
+Step 91 brings the sky, the time of day, fog on the ground and beams of light, on 2026-12-29, as version 26.12.8.20.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| Things on the sky | `SkySun`, `SkyMoon`, `SkyStars`, `SkyClouds`, `SkyNorthernLights`, `SkyShootingStars` and `SkyRainbow`, given to a `Sky` in `Shvlchck.Graphics` |
+| The time of day | `TimeOfDay`, with its colors in `DayColors` |
+| Fog on the ground, and beams of light | `GroundFog` and `Sunbeams`, with `Frame.UseGroundFog` and `Frame.UseSunbeams`, drawn by `AirRenderer` |
+| The family `sky` in the file of an effect, extended | `SkyValues` and `EffectSky` in `Shvlchck.Effects` |
+| A clearing in a wood and an old room | `backdrops.json`, which has format 12 |
+| Examples | [The guide](../man/AI-Guide.md#sun-moon-clouds-and-the-time-of-day), with `DayGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **Every number of a day follows from the height of the sun.** So a morning is an evening in the other direction, a day ends as it began, and no moment is special. There is no table of hours.
+- **The sun and the moon change places while neither gives light.** Both have their full light only from 14 degrees above the horizon, and none at it. The moon of a time of day is always opposite the sun. Its phase is only a picture and changes no light.
+- **The sun rises on the left and sets on the right** for a viewer who looks to where it stands at noon, as in the north of our world.
+- **Shadows crawl for two reasons.** The picture of the shadows moves in whole pixels, which was known, and it turns with the light, which was new. It now turns around the axis of the sun, so its rows stay in place. Measured was how much a color goes back and forth between moving pictures, on average over all pixels and of 255: 0.0020 in a fast day, against 0.0029 without it, and 0.0003 in a slow one, against 0.0012.
+- **Fog is worked out and not sampled,** so it has no steps and no edges. Only its banks are sampled.
+- **Beams take 24 places along the way of sight, at half size.** Each pixel begins at another one of 16 starts, and a blur over 4 by 4 pixels takes exactly this grain away. The order never changes from picture to picture, so nothing swims.
+- **The sea reads the clouds from a small picture,** because working them out for each wave would cost too much.
+- **An hour or colors, not both.** The check refuses colors beside an `hour`, because the time says them. All values are optional, and `formatVersion` stays 1.
+- **The height of the sun does not wait for a picture.** Rules can ask it in every run, also without a window. The example of the guide found that.
+- **SFXEDTR shows painted skies in bright light everywhere.** The sunset is shown at sea first, because mountains hide the sun at the lake. The rainbow, the wood and the room have colors of their own instead of a time.
+- **A change in the editor does not put the day back,** and Play does.
+
+**What it costs**
+
+More than a plain sky, in milliseconds on an NVIDIA card:
+
+| What | 1280 × 720 | 1920 × 1080 | 2560 × 1440 |
+|---|---|---|---|
+| Sun and glow | 0.00 | 0.05 | 0.09 |
+| Night with moon and stars | 0.01 | 0.12 | 0.22 |
+| Clouds | 0.04 | 0.19 | 0.34 |
+| Northern lights | 0.02 | 0.54 | 0.98 |
+| Fog alone | 0.07 | 0.20 | 0.34 |
+| Beams alone | 0.13 | 0.34 | 0.53 |
+| Clouds, fog and beams | 0.24 | 0.59 | 0.96 |
+
+The limit was 4. It was never measured on a weak card. A sea under a painted sky costs 0.33 more at the largest size.
+
+**Does it flicker?** Measured as in step 88: how much a color changes on average from one moving picture to the next, of 255, against pictures with nine times as many pixels.
+
+| Picture | Ours | Nine times |
+|---|---|---|
+| Plain sky | 0.147 | 0.137 |
+| Clouds | 0.166 | 0.156 |
+| Stars | 0.029 | 0.024 |
+| Northern lights | 0.039 | 0.035 |
+| Fog | 0.186 | 0.180 |
+| The wood | 0.640 | 0.633 |
+| Beams with dust | 0.794 | 0.730 |
+| Sea with clouds | 0.307 | 0.504 |
+
+**Other games** are the same: 48 pictures of 16 programs, from before and after, are equal byte for byte.
+
+**What it cannot do**
+
+- Clouds are painted: nobody flies through them, and they throw no shadows. Step 92 moves them with the wind.
+- Mirrors show no fog and no beams. Something see-through gets the fog of what is behind it.
+- Beams come only from the light with shadows, and only as far as shadows are drawn. Lamps have none.
+- Without bright light, beams are only close to the right brightness.
+- The sea mirrors no stars, northern lights or rainbow. Materials without surroundings mirror only the colors of the sky.
+- A day always has twelve hours of light.
+- The shadows of a very fast day still crawl a little.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -6068,7 +6153,12 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [88. Fill the lake](#step-88-fill-the-lake) | Done, csb judges the water | A lake that mirrors its shore, a pond, a pool and puddles, and rings that bounce off the shore. csb says whether it looks like water | Opus 5.6 | high | WickedEngine, three.js, DOOM-3-BFG |
 | [89. Raise the waves](#step-89-raise-the-waves) | Done, csb judges the water | A river, a waterfall and the sea, and things that float. csb judges the water again | Opus 5.6 | high | raylib, WickedEngine, pixelfx |
 | [90. Polish metal, glass and wood](#step-90-polish-metal-glass-and-wood) | Done, csb tweaks round 3 | Metal, glass, wood, stone, lava and patterns for the ground. csb tweaks round 3 | Opus 5.6 | high | raylib, WickedEngine |
-| [91 to 100. Sky and weather, sound, the timeline, and a detailed manual](#sfxedtr-rounds-4-to-6-outline) | Outline | Rounds 4 to 6 of SFXEDTR | | | |
+| [91. Paint the sky](#step-91-paint-the-sky) | Done, csb looks at it later | Sun, moon, stars, clouds, ground fog, sunbeams and a whole day | Opus 5.6 | high | three.js, WickedEngine |
+| [92. Let the wind blow](#step-92-let-the-wind-blow) | Next | One wind for everything, grass, trees, flags, a whirlwind and a sandstorm | Opus 5.6 | medium | raylib |
+| [93. Let it rain and snow](#step-93-let-it-rain-and-snow) | Waiting | Rain, hail, snow, ash and thunderstorms, and ground that gets wet and white | Opus 5.6 | medium | WickedEngine |
+| [94. Let the ground remember](#step-94-let-the-ground-remember) | Waiting | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
+| [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Waiting | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
+| [96 to 100. Sound, the timeline, and a detailed manual](#sfxedtr-rounds-5-and-6-outline) | Outline | Rounds 5 and 6 of SFXEDTR | | | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -8023,7 +8113,7 @@ In SFXEDTR, build the library with themes, cards, filters and search, and the pa
 
 Saving changes the file or makes a new one with a name. Run from the repository, it writes into the data folder of SFXEDTR, keeps the order and layout of the file so that Git shows only what changed, and never writes a file that check would refuse. An exported program writes into the player's folder. It says where. "Copy into a game" puts a file into data/effects of a game that csb chooses, never over another one without asking, and the library shows when a game's copy differs. The new command "effects" lists them all with their sentences and copies one, also into a game outside the engine's folder, with the same code. Document it in Command-Line.md.
 
-Fill the library with what the engine has, as listed for step 79 in "The effects of rounds 1 to 3". Copy art from finished games where it helps, and do not change those games. The switch for calm effects works here. Echoes and music that gets quieter wait for round 5.
+Fill the library with what the engine has, as listed for step 79 in "The effects of rounds 1 to 4". Copy art from finished games where it helps, and do not change those games. The switch for calm effects works here. Echoes and music that gets quieter wait for round 5.
 
 Write a short tested example into the guide: a game that loads an effect and starts it with a click. Put the four rules of csb from "SFXEDTR", word for word, into .github/agents/SHVLCHCK-NewGame.agent.md.
 
@@ -8443,18 +8533,155 @@ This is the last step of round 3. csb will tweak the lake, the river, the sea an
 
 **Result:** done on 2026-12-29 as version 26.12.8.17. The 17 recipes are in SFXEDTR, on a workbench in the sun, under a lamp and at night, and on an open ground. [What step 90 settled](#what-step-90-settled) has the decisions, the numbers and the limits. csb was asleep, so all recipes that seemed good enough were committed, and csb chooses later. Round 3 is built, and csb has seen nothing of it yet.
 
-### SFXEDTR, rounds 4 to 6: outline
+### SFXEDTR, round 4: Sky, weather and ground
 
-All three will be built before the next game. Each gets its full texts when the round before it is finished, with what that one settled. The old texts of steps 83 to 91 have many details that still hold. They are in the history of this document, last in version 26.12.7.8.
+csb said on 2026-12-29 to go straight on with round 4. The realistic water stays as it is. csb looks at all effects in depth later, so no step waits for notes. The texts below were written that day, with what rounds 1 to 3 settled.
+
+What counts for all five steps:
+
+- **A game pays only for what it asks for.** A picture, a pass or a shader exists only from the first picture that needs it, and an export has only the shaders of its own system. All other games give the same pictures, byte for byte.
+- **New values are optional.** `formatVersion` stays 1, and the files of rounds 1 to 3 look the same as before.
+- **Every number can be changed while it is seen.** A recipe has at most four controls, and each looks sensible at both ends.
+- **Both ways to draw count:** with bright light and without. The shaders for both share their formulas in `.hlsli` files.
+- **What moves is counted in the steps of the game,** is the same in each run, makes no garbage, and never jumps when it begins again.
+- **The switch for calm effects** softens what flashes, glitters or shakes. Nothing flashes more than three times in one second.
+- **The steps build on each other.** The wind of step 92 carries the clouds of step 91. The rain of step 93 follows that wind and uses `Material.Wetness` of step 90. The footprints of step 94 are pressed into the snow of step 93 and the grass of step 92.
+- **Tests:** while working, run those of what changed and of what uses it. If games use what changed, run all of them once at the end.
+
+### Step 91: Paint the sky
+
+**Model:** `claude-opus-5-6`, because sun, sky, light, fog and beams have to follow from one time of day · **Effort:** high, because sunbeams are new and can easily get slow or grainy
+
+```text
+Do step 91 of the SHVLCHCK game engine: sun, moon, stars, clouds, ground fog and sunbeams.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 4: Sky, weather and ground", "Sky and haze", "Light and shadows", "What step 80 settled", "What step 81 settled", "What step 88 settled", "What step 89 settled", "What step 90 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV at Extension\three.js\examples\jsm (objects\Sky.js, tsl\display\GodraysNode.js) and Engine\WickedEngine\WickedEngine\shaders\volumetricLight_DirectionalPS.hlsl.
+
+Extend the sky with things that are painted on it, each one optional: a sun with a glow around it, a moon with its phase, stars that twinkle a little and turn slowly around one point, clouds in soft heaps or thin veils that move and take on the colors of the sun, northern lights, shooting stars, and a rainbow, which always stands opposite the sun. One cannot fly through the clouds. A sky without any of them is drawn by the same shader as before.
+
+Add a time of day. It gives matching numbers for the sky, the light, the haze and the mood, and every single one can still be set by hand. Moving through a whole day has no jumps, and a day ends as it began. The light goes from the sun to the moon while it is dark enough that nobody sees the change. Shadows must not crawl while the sun moves: find out what it takes, and say so.
+
+Add fog that lies on the ground and in hollows, with a height, a thickness and slow movement, and beams of sunlight that become visible in the air where something throws a shadow. Both work on the finished picture of the world, and read the distances of step 80 and the picture of the shadows. Beams are the first thing in the engine that looks along the way of the light. Take them at a smaller size, and bring them back to the full size without bright or dark edges around things. Grain must not move over the picture.
+
+Water mirrors the new sky. The mirror of the lake and the surroundings of a material draw the real sky already. The sea works out its own sky, so give it at least the colors, the clouds and the sun, and say in the guide what it leaves out.
+
+Extend the family "sky" of Shvlchck.Effects with all of this, as optional values, with its schema, checks and a class that a game steps and to which it can give a time of day. A sky can follow the clock by itself, once around in a number of seconds.
+
+In SFXEDTR, show skies above the lake, and add a clearing in a wood and a dusty room with a window. Recipes in the theme "Weather and sky": clear noon, sunset, gray day, starry night, northern lights, shooting stars, rainbow, a whole day in one minute, morning mist, beams through trees and dusty room. Each has up to four controls, and those with a time of day have it as the first one.
+
+Tests check that a day ends as it began, that nothing jumps between two pictures, that the sun is seen where its light comes from, that fog and beams stop at what is in front of them and that beams are missing in a shadow, that nothing makes garbage, that every value of the file does something, that the old sky and haze give the same pictures as before, and that no other game changes. Compare 24 moving pictures in a row with ones that have nine times as many pixels, and report the flicker. Measure the cost of the sky, the fog and the beams alone at 1280 by 720, 1920 by 1080 and 2560 by 1440. The goal is below 4 milliseconds at the largest for all of them together.
+
+Done when csb can move the time of day with a slider on Windows. In your report, show the lake at five times of the day and at least one animated picture, name the three controls that change the most, and say what looks poor.
+```
+
+**Result:** done on 2026-12-29 as version 26.12.8.20. The eleven recipes are in SFXEDTR, above the lake, at sea, in a clearing in a wood and in an old room, and the time of day can be moved with a slider. [What step 91 settled](#what-step-91-settled) has the decisions, the numbers and the limits. csb looks at the effects later.
+
+### Step 92: Let the wind blow
+
+**Model:** `claude-opus-5-6`, because drawing one shape thousands of times is new in the engine · **Effort:** medium, because the result can be seen at once and the way to it is well known
+
+```text
+Do step 92 of the SHVLCHCK game engine: wind, grass, moving trees and flags.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 4: Sky, weather and ground", "Light and shadows", "What step 50 settled", "What step 82 settled", "What step 90 settled", "What step 91 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV at Engine\raylib\examples\shaders\shaders_mesh_instancing.c.
+
+Add one wind to the engine, with a direction, a strength and gusts that travel over the land. A game steps it, and everything can ask it for a place and a moment: grass, trees, flags, clouds, ripples on water and flying things, in the shader and in C# with the same answer. The clouds of step 91 and the ripples of step 88 keep their own numbers until a game gives them the wind, so that old files look the same.
+
+Add drawing the same mesh many times with one command, each with its own place, turn, size and color. Things far outside the picture are left out. Shadows work with it.
+
+Build grass on any ground from it: blades that bend from the root and keep their length, get fewer and wider in the distance without popping, and take light, shadow and haze. The ground below has the average color of the grass, so that nobody sees where it ends. It bends away from a few things that move through it. Step 94 will make it stay down, so leave room for that. Trees and bushes sway, their trunks less than their leaves. A flag is a cloth by formula: it hangs down without wind, and waves faster and flatter in a strong one. It is no simulation, and does not wrap around things. Say so in the guide.
+
+Add two effects made of parts that exist: a whirlwind, which carries leaves or dust around itself and up and can follow a path, and a sandstorm, which takes away the view with haze in the color of the sand, with streaks near the camera. If a part lacks a value for it, add the value as optional.
+
+Add the wind to Shvlchck.Effects as an optional section "wind", with its schema, checks and a class for games, and a section for grass, or say why one is better left to code. In SFXEDTR, build a meadow with trees, bushes, a flag and a ball that somebody can roll with the mouse through the grass. Recipes in the theme "Weather and sky", group "Wind": light breeze, gusts, storm, whirlwind, sandstorm; and in "Nature and ground": meadow and dry grass, each with up to four controls.
+
+Tests check that the wind is the same in the shader and in C#, that a gust travels at its speed and in its direction, that the same number gives the same meadow, that a blade keeps its length, that nothing pops when the camera moves, that nothing makes garbage, and that no other game changes. Measure the cost with 10,000, 50,000 and 200,000 blades at three sizes, and compare 24 moving pictures in a row with ones that have nine times as many pixels.
+
+Done when csb can stand in the meadow on Windows and roll the ball. In your report, attach a short animated picture of gusts and one of the whirlwind, say how much grass a game can afford, name the three controls that change the most, and say what looks poor.
+```
+
+### Step 93: Let it rain and snow
+
+**Model:** `claude-opus-5-6`, because it changes the look of every material and of the ground · **Effort:** medium, because water, materials, sky and wind already exist
+
+```text
+Do step 93 of the SHVLCHCK game engine: rain, hail, snow, ash and thunderstorms in 3D, and ground that gets wet and white.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 4: Sky, weather and ground", "What step 85 settled" with the lightning and the limit for flashes, "What step 86 settled" with the drops and the frost on the lens, "What step 88 settled", "What step 90 settled", "What step 91 settled", "What step 92 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV at Engine\WickedEngine\WickedEngine\shaders\wetmap_updateCS.hlsl.
+
+Rain, hail, snow and ash fall around the camera. The shader works them out from the time, the wind of step 92 and a number for chance, so that they cost the processor almost nothing, and draws them with the command for many equal things. Drops are streaks that get longer with their speed, hail bounces once, flakes sway, and ash glows a little when it should. None falls under a roof: draw the world once from above to know what is covered, and again only when a game asks or the camera has gone far. Drops splash where they land and make rings on water.
+
+Things get wet slowly and dry slowly, darker and smoother with the wetness of step 90, and stay dry under a roof. Puddles fill the low places of flat ground and mirror: use the picture of the surroundings, and the mirror of step 88 only for one flat area that a game names. Snow slowly covers what faces up, softly at its edges, and melts again. It works on every mesh, with a material and without one. A game reads and sets how wet and how white the world is, and can save it.
+
+A thunderstorm puts together what exists: the heavy rain, the dark sky with clouds of step 91, the gusts, the lightning of step 85 with its light on the clouds, and the moment at which thunder should be heard, as a wish of the effect with the name of the sound. The sound itself comes in step 96. The limit for flashes and the switch for calm effects hold.
+
+Extend Shvlchck.Effects with an optional section "weather", with its schema, checks and a class for games. A recipe says how it changes the sky, the haze and the wind, and a game can leave that out. In SFXEDTR, use the street, the lake and the meadow, and add a small shelter to each where there is none, to see that it stays dry below. Recipes in "Weather and sky": drizzle, downpour, hail, soft snow, blizzard, falling ash and thunderstorm, each with up to four controls; one control goes from a dry to a wet or from a green to a white world.
+
+Tests check that nothing falls under a roof, that wet, dry and white states come back exactly in a second run and after saving, that a dry world without snow gives the same pictures as before, the limit for flashes, that nothing makes garbage, and that no other game changes. Measure the cost of the heaviest recipe at three sizes, and the flicker of a wet and a white ground in the distance.
+
+Done when csb can turn a dry street into a wet one with a slider on Windows. In your report, attach a short animated picture of that, one of the thunderstorm and one of the meadow that turns white, name the three controls that change the most, and say what looks poor.
+```
+
+### Step 94: Let the ground remember
+
+**Model:** `claude-opus-5-6`, because it adds a picture that lives on from step to step, on which snow, grass and fog depend · **Effort:** high, because it has to stay sharp near the camera, follow it without swimming, and be the same in each run
+
+```text
+Do step 94 of the SHVLCHCK game engine: ground that keeps footprints, wheel marks and trampled grass, and fog that parts when somebody walks through it.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 4: Sky, weather and ground", "What step 84 settled" with the marks on the ground, "What step 88 settled" with the grid of the rings, "What step 90 settled", "What step 91 settled" with the fog, "What step 92 settled" with the grass, "What step 93 settled" with the snow, and "Rules for every step". The idea of fog that parts comes from 00GameDevs-VFX-Library. Look there only by reading, take only the idea, and record it in docs/dev/Inspiration.md.
+
+Add one memory of the ground: a square area around a spot that the game names, mostly the player, seen from above. It says for each place how far something was pressed down, how much was pushed up beside it, and how the air above it was stirred. The game presses a shape into it with one call: a foot, a wheel along a way, or any round thing. Decide whether it lives in C#, like the rings, or on the graphics card, and say why. It has to be the same in each run, go with the player without marks that swim or get softer, and cost nothing where a game does not use it. Marks fill up again after a time that the game sets, or never. What leaves the area is forgotten. Say in the guide how large it can be and how fine.
+
+Three things read it:
+- Snow, sand, mud and soil of steps 90 and 93 get real dents with a raised edge, which light and shadow show. The shape of the ground is not changed for physics, and that is said clearly.
+- Grass of step 92 lies down where it was pressed, in the direction of the movement, and gets up slowly.
+- Ground fog of step 91 opens where somebody walks, swirls behind them, and closes slowly.
+
+Marks that parts of an effect leave since step 84 stay as they are. Say in the guide which of the two a game should take, and when.
+
+Extend Shvlchck.Effects with optional values for how deep, how wide and how long marks stay, where they belong to a material, to grass or to fog. In SFXEDTR, let a figure walk in a circle through the meadow, the clearing with fog and a new field of snow, and let a small car drive a loop. A drag with the mouse presses marks as well. Recipes in "Nature and ground": footprints in snow, footprints in sand, wheel marks in mud, trampled grass, and in "Weather and sky": fog that parts, each with up to four controls.
+
+Tests check that a mark is where the foot was, that it does not move or change when the area follows the player, that it fills up in its time, that two runs are the same, that pressing twice is no deeper than allowed, that nothing makes garbage, and that ground, grass and fog without a memory give the same pictures as before. No other game changes. Measure the cost of the memory alone and with each of the three, at three sizes, and the flicker of an old trail in the distance.
+
+Done when csb can draw a trail into the snow with the mouse on Windows. In your report, attach a short animated picture of the footprints, one of the wheel marks and one of the fog, name the three controls that change the most, and say what looks poor.
+```
+
+### Step 95: Bring water and weather to 2D
+
+**Model:** `claude-opus-5-6`, because it adds shaders that must respect pixel art · **Effort:** medium, because the steps in 3D have already settled the hard questions
+
+```text
+Do step 95 of the SHVLCHCK game engine: water, rain, snow, fog, slime and jelly in 2D.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, .github/agents/SHVLCHCK-TileMaps.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 4: Sky, weather and ground", "Pixel art", "2D lighting and screen effects", "What step 82 settled", "What step 86 settled", "What step 88 settled", "What step 92 settled", "What step 93 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV at Engine\Nez\Nez.Portable\Graphics\Effects\WaterReflectionEffect.cs. The idea for slime comes from InnoGames, as "Ideas from other projects for SFXEDTR" says: soft pictures of drops are added up, and everything above a limit becomes one shape. Record it in docs/dev/Inspiration.md.
+
+Add to the engine, for a flat camera:
+- Water seen from the side. Its surface moves like a row of springs, so that a jump makes a splash and waves that run away and bounce off the ends. It counts in the steps of the game, and comes to rest.
+- A mirror picture below a line, for ponds seen from the side and from slightly above, bent by ripples.
+- A view from under water, with a color, slow bending and light from above.
+- Rain, snow and fog in several depths, which move with the camera, follow the wind of step 92 and land on what a game says is ground. Snow can lie on ledges.
+- Slime: drops that flow into each other and apart again, with one edge, a shine and a color that one can see through.
+- Jelly: a picture that wobbles when it lands, is pushed or is hit, and comes to rest. What it is in the game does not change its size.
+Lightning in 2D is there since step 85. Use it, and do not build it again.
+
+Everything can be drawn in the size of the pixels of the art, or smoothly, as the art style of the recipe says. The pictures of the art themselves are never blurred, and in pixel art nothing lies between two pixels.
+
+Extend Shvlchck.Effects so that the sections "water" and "weather" work in a flat view where that makes sense, and add slime and jelly, with schema, checks and classes for games. An old check that refuses a flat view must not refuse what now works, and still say clearly what does not. In SFXEDTR, build one flat place with a pond, ledges, a cave with slime and a figure copied from Spadework that somebody lets jump into the water with a click. Recipes: calm pond, stream, waves with splashes, under water; drizzle in 2D, downpour in 2D, soft snow in 2D, blizzard in 2D, ground fog in 2D; green slime, lava slime and wobbling jelly, each with up to four controls and in all art styles that fit.
+
+Tests check that pixels stay whole where they should, that springs come to rest and never fly apart, that a splash is as high as the fall was, that runs are the same each time, that nothing lands beside its ledge, the limit for flashes, that nothing makes garbage, and that no other game changes. Measure the cost at three sizes.
+
+Done when csb can play with all of them on Windows. In your report, show each in pixel art and smoothly, with animated pictures of the jump, the slime and the jelly, name the three controls that change the most, say what looks poor, and ask csb which style should be the usual one.
+
+This is the last step of round 4. csb will tweak sky, weather, ground and 2D water with you in this thread, so leave it open until csb is happy. Before round 5 begins, its full step texts are written, with what round 4 settled.
+```
+
+### SFXEDTR, rounds 5 and 6: outline
+
+Both will be built before the next game. Each gets its full texts when the round before it is finished, with what that one settled. The old texts of steps 83 to 91 have many details that still hold. They are in the history of this document, last in version 26.12.7.8.
 
 | Step | Content | From old step | Model, effort |
 |---|---|---|---|
-| **Round 4** | **Sky, weather and ground** | | |
-| 91: Paint the sky | Sun, moon, stars, clouds, ground fog, sunbeams, a whole day, northern lights, shooting stars, rainbow | 83 | Opus, high |
-| 92: Let the wind blow | One wind for everything, grass, trees, flags by formula, whirlwind, sandstorm | 84 | Opus, medium |
-| 93: Let it rain and snow | Rain, hail, snow, ash, thunderstorm, wet ground, puddles, snow that covers things | 85 | Opus, medium |
-| 94: Let the ground remember | Footprints, wheel marks, trampled grass, and fog that parts when someone walks through it | New | Opus, high |
-| 95: Bring water and weather to 2D | Ponds, splashes, under water, rain, snow, fog, slime, wobbling jelly | 87 | Opus, medium |
 | **Round 5** | **Sound** | | |
 | 96: Make the weather heard | Rain, wind, water, fire, bangs, steps, and short sounds for hits, magic and rewards, all made while they play | 89 | Opus, high |
 | 97: Put sounds into rooms | Rooms, walls, distance, movement, telephone, and sound that comes through the doorway. One way for every game to say where a sound comes from, and get left or right and how loud | 90 | Opus, high |

@@ -45,6 +45,10 @@ internal sealed unsafe class WaterRenderer : IDisposable
     private Mesh? seaNet;
     private WaterMirror? mirror;
     private float mirrorHeight;
+    private SkyMap? skyMap;
+
+    /// <summary>The painted sky of the frame, or null when all its waters have a mirror or the sky has plain colors.</summary>
+    private SdlGpuTexture* skyPicture;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the player's picture.</param>
@@ -102,6 +106,27 @@ internal sealed unsafe class WaterRenderer : IDisposable
         mirror.Prepare(commandBuffer, pictureSize, water.Look.MirrorSize);
         mirrorHeight = water.Area.Height;
         return mirror;
+    }
+
+    /// <summary>Draws a painted sky for the waters that mirror nothing else. Do this after <see cref="PrepareMirror"/> and before the world.</summary>
+    public void PrepareSky(SdlGpuCommandBuffer* commandBuffer, in SkyPose? sky, DrawList list)
+    {
+        skyPicture = null;
+
+        if (sky is not SkyPose { Painting: PaintedSkyUniforms painting } painted)
+        {
+            return;
+        }
+
+        foreach (ref readonly WaterInstance water in list.Waters)
+        {
+            if (!HasMirror(water))
+            {
+                skyMap ??= new SkyMap(device);
+                skyPicture = skyMap.Draw(commandBuffer, painted, painting);
+                return;
+            }
+        }
     }
 
     /// <summary>Says what the waters of the frame need to know. Do this before the world is drawn.</summary>
@@ -169,8 +194,8 @@ internal sealed unsafe class WaterRenderer : IDisposable
         SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, Canvas canvas, DrawList list, int index, bool hasShadowMap)
     {
         ref readonly WaterInstance water = ref list.Waters[index];
-        bool hasMirror = mirror is not null && water.IsAtHeight(mirrorHeight);
-        WaterUniforms uniforms = WaterUniforms.From(water, surroundings, hasMirror);
+        bool hasMirror = HasMirror(water);
+        WaterUniforms uniforms = WaterUniforms.From(water, surroundings, hasMirror, hasSkyMap: skyPicture != null);
         SdlGpu.PushFragmentUniformData(commandBuffer, UniformSlot, &uniforms, (uint)sizeof(WaterUniforms));
 
         if (water.Kind != WaterKind.Still)
@@ -181,7 +206,8 @@ internal sealed unsafe class WaterRenderer : IDisposable
 
         SdlGpuSampler* smooth = device.GetPictureSampler();
         PicturePass.BindPicture(renderPass, PictureBehindSlot, canvas.PictureBehind, smooth);
-        PicturePass.BindPicture(renderPass, MirrorSlot, hasMirror ? mirror!.Picture : white.Handle, smooth);
+        SdlGpuTexture* withoutMirror = skyPicture == null ? white.Handle : skyPicture;
+        PicturePass.BindPicture(renderPass, MirrorSlot, hasMirror ? mirror!.Picture : withoutMirror, smooth);
         PicturePass.BindPicture(renderPass, RingsSlot, FindRings(water.Rings), smooth);
         PicturePass.BindPicture(renderPass, DistancesSlot, surroundings.Distances, device.GetSampler(TextureFilter.Pixelated));
 
@@ -230,8 +256,14 @@ internal sealed unsafe class WaterRenderer : IDisposable
             SdlGpu.ReleasePipeline(device.Handle, pipeline);
         }
 
+        skyMap?.Dispose();
         seaNet?.Dispose();
         white.Dispose();
+    }
+
+    private bool HasMirror(in WaterInstance water)
+    {
+        return mirror is not null && water.IsAtHeight(mirrorHeight);
     }
 
     private SdlGpuTexture* FindRings(WaterRings? rings)

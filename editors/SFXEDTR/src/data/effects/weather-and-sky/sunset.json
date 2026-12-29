@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Sunset",
+  "about": "The sun goes down and sets the clouds on fire.",
+  "theme": "weatherAndSky",
+  "group": "Sky by day",
+  "tags": ["evening", "dusk", "red", "gold", "sun", "clouds"],
+  "views": ["3d"],
+  "spot": "sea",
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Time of day", "about": "What time it is. All the way to the right is midnight.", "most": 1.367, "changes": ["sky.hour"] },
+    { "name": "Clouds", "about": "How much of the sky they cover.", "most": 2, "changes": ["sky.clouds"] },
+    { "name": "Glow", "about": "How much the air glows around the sun.", "most": 3, "changes": ["sky.sunGlow"] },
+    { "name": "Width of the sun", "about": "How large the sun is.", "most": 4, "changes": ["sky.sunWidth"] }
+  ],
+  "sky": {
+    "hour": 17.55, "haze": 0.35, "hazeStart": 30, "hazeHalf": 300, "sunStrength": 1.7,
+    "sunToward": 182, "sunWidth": 2.4, "sunGlow": 1.3, "shadeStrength": 0.5, "clouds": 0.4,
+    "cloudSize": 0.9, "cloudSoftness": 0.35, "cloudThickness": 0.5
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Whole day in a minute",
+  "about": "Sunrise, noon, sunset and a night with a moon, all in one minute.",
+  "theme": "weatherAndSky",
+  "group": "Sky by day",
+  "tags": ["time", "sun", "moon", "sunrise", "sunset", "night"],
+  "views": ["3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Time of day", "about": "When it begins.", "most": 4, "changes": ["sky.hour"] },
+    { "name": "Length of a day", "about": "How many seconds a day takes.", "most": 10, "changes": ["sky.daySeconds"] },
+    { "name": "Clouds", "about": "How much of the sky they cover.", "most": 2, "changes": ["sky.clouds"] },
+    { "name": "Haze", "about": "How much far things disappear.", "most": 2, "changes": ["sky.haze"] }
+  ],
+  "sky": {
+    "hour": 6, "daySeconds": 60, "haze": 0.4, "hazeStart": 20, "hazeHalf": 200,
+    "sunStrength": 1.7, "sunDegrees": 50, "sunToward": 150, "shadeStrength": 0.5, "moonStrength": 0.5,
+    "moonPhase": 0.5, "stars": 1, "clouds": 0.4, "cloudSize": 1.1, "cloudSoftness": 0.3,
+    "cloudThickness": 0.5
+  }
+}

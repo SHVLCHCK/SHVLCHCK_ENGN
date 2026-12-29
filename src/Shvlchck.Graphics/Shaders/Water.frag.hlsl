@@ -12,7 +12,7 @@ SamplerState PictureSampler : register(s0, space2);
 #include "ColorScale.hlsli"
 #include "PictureNoise.hlsli"
 
-// The world as the water mirrors it, with left and right swapped.
+// The world as the water mirrors it, with left and right swapped. Without that, it is the upper half of a painted sky, see SkyMap.cs.
 Texture2D<float4> Mirror : register(t2, space2);
 SamplerState MirrorSampler : register(s2, space2);
 
@@ -38,7 +38,7 @@ cbuffer Water : register(b2, space3)
     float3 ToRightEdge; // What the way of the view gains from the middle to the right edge of the picture.
     float MirrorStrength;
     float3 ToTopEdge;
-    float HasMirror; // 0 when the water mirrors only the sky.
+    float HasMirror; // 1 for a mirror of the world. Otherwise the water mirrors only the sky: 0 for its plain colors, and 2 for a painted one.
     float3 DeepLight; // The color of deep water on the linear scale.
     float Bending;
     float3 LightHalvings; // How often each unit of the way through the water halves red, green and blue.
@@ -267,6 +267,12 @@ Ground FindGround(float2 pixel, float3 view, float3 normal)
 
 float3 FindSky(float3 direction)
 {
+    if (HasMirror > 1.0)
+    {
+        float2 onMap = direction.xz / (1.0 + max(direction.y, 0.0));
+        return Mirror.SampleLevel(MirrorSampler, (onMap * 0.5) + 0.5, 0.0).rgb;
+    }
+
     float height = degrees(asin(saturate(direction.y)));
     return ToLinear(lerp(SkyTop, SkyHorizon, exp2(-height * HalvingsPerDegree)));
 }
@@ -279,7 +285,7 @@ float3 FindMirrored(float3 position, float2 pixel, float3 view, float2 slope, fl
     // Light that goes down from a ripple hits the next one, and goes up from there.
     direction.y = max(abs(direction.y), 0.002);
 
-    if (HasMirror == 0.0)
+    if (HasMirror != 1.0)
     {
         return FindSky(normalize(direction));
     }

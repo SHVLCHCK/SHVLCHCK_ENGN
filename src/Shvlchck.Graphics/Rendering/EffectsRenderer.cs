@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -29,6 +29,7 @@ internal sealed unsafe class EffectsRenderer : IDisposable
     private SdlGpuPipeline* smoothPipeline;
     private GlowRenderer? glowRenderer;
     private BendRenderer? bendRenderer;
+    private AirRenderer? airRenderer;
     private BlurredBackground? blurredBackground;
     private GlareRenderer? glareRenderer;
     private EyeRenderer? eyeRenderer;
@@ -131,6 +132,20 @@ internal sealed unsafe class EffectsRenderer : IDisposable
         return pictures;
     }
 
+    /// <summary>Lays the fog and the beams of light of a frame over the pictures of the world and of what shines in it.</summary>
+    public void DrawAir(
+        SdlGpuCommandBuffer* commandBuffer, Frame frame, SdlGpuTexture* distances, ScreenSize size, LightRenderer? light, in EffectsPictures pictures)
+    {
+        airRenderer ??= new AirRenderer(device, worldFormat);
+        airRenderer.Prepare(commandBuffer, frame, size, distances, light, nothing.Handle);
+        airRenderer.LayOver(commandBuffer, pictures.World, distances, isOwnColors: false);
+
+        if (pictures.OwnColors != nothing.Handle)
+        {
+            airRenderer.LayOver(commandBuffer, pictures.OwnColors, distances, isOwnColors: true);
+        }
+    }
+
     /// <summary>Blurs what is far away on the pictures of the world and of what shines in it.</summary>
     public void BlurBackground(
         SdlGpuCommandBuffer* commandBuffer,
@@ -215,6 +230,7 @@ internal sealed unsafe class EffectsRenderer : IDisposable
         eyeRenderer?.Dispose();
         glareRenderer?.Dispose();
         blurredBackground?.Dispose();
+        airRenderer?.Dispose();
         bendRenderer?.Dispose();
         glowRenderer?.Dispose();
         SdlGpu.ReleasePipeline(device.Handle, smoothPipeline);

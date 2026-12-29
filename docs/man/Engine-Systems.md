@@ -57,7 +57,7 @@ These change nothing: giving a system another name, building only a small part o
 | A window, steps, the state for tests, runs without a window | `Shvlchck.Engine` | [The main ideas](AI-Guide.md#the-main-ideas) | |
 | Data files, random numbers, and files that are kept for the player | `Shvlchck.Core` | [Data files](AI-Guide.md#data-files) · [What is kept for the player](AI-Guide.md#what-is-kept-for-the-player) | It has no [high scores](#music-and-scores-until-then) |
 | Keyboard, mouse and gamepad | `Shvlchck.Platform`, used through `InputState` | [Input](AI-Guide.md#input) | A gamepad for each player |
-| 2D and 3D pictures, text, cameras, light, shadows, night, sky, lakes, rivers and the sea, metal, glass, wood and stone | `Shvlchck.Graphics` | [Draw](AI-Guide.md#draw) | [Limits of drawing](AI-Guide.md#what-the-engine-does-not-have) |
+| 2D and 3D pictures, text, cameras, light, shadows, night, sky, clouds, the time of day, fog, lakes, rivers and the sea, metal, glass, wood and stone | `Shvlchck.Graphics` | [Draw](AI-Guide.md#draw) | [Limits of drawing](AI-Guide.md#what-the-engine-does-not-have) |
 | Particles, also ones that burst, bounce, circle and follow the wind | `Shvlchck.Particles` | [Particles and shaking](AI-Guide.md#particles-and-shaking) | |
 | Painted clouds of smoke and fire, glows, rings, stars, and bands behind what moves | `Shvlchck.Graphics` | [Things that burst, painted clouds and bands](AI-Guide.md#things-that-burst-painted-clouds-and-bands) | |
 | Finished special effects, such as fire, smoke, explosions, fireworks, hits, moods and water | `Shvlchck.Effects` | [Play an effect](AI-Guide.md#play-an-effect-from-the-library) | |

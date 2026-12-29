@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.19.
+This covers versions 26.12.0.1 to 26.12.8.20.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.20 | A sky with a sun, a moon, stars, clouds, northern lights, shooting stars and a rainbow, for any game with depth. A time of day gives the sky, the light, the haze and the mood that belong together, and goes through a whole day and night without a jump, by itself, by hand or with the clock of the player. Fog lies on the ground and drifts, and sunlight is seen in the air between trees or behind a window. Lakes and the sea mirror the new sky. SFXEDTR has 11 new effects for it, from a clear noon to a dusty room, and two new places, a clearing in a wood and an old room. A game that uses none of this looks as before |
 | 26.12.8.19 | A new game lets players choose their own keys and buttons, on a page that its title screen and pause menu open, and a line under its field names the keys that are chosen now. An exported game has only the shaders of its own system, so a Windows program is about 18 MB smaller and its zip about 2 MB. Games that were exported before stay as they are |
 | 26.12.8.18 | Five effects look better. A hologram and a scanner are clear in front of something bright, metal breaks into twice as many plates in 2D, a broken signal has calm moments between the bad ones, and the frost on the lens has thicker needles. The glowing ball that breaks the bricks lights less of a flat backdrop. The three torches in SFXEDTR have clearer names: Torch light (2D), Torch light (3D) and Torch fire. Their files keep their names, so games need no change |
 | 26.12.8.17 | Things can be made of something. In any game with depth, a thing can be polished, brushed or scratched metal, gold, clear, colored or frosted glass, varnished or raw wood, stone or lava, and the ground gravel, grass, paving or soil. They shine in the sun and in the light of lamps, and mirror what is around them. Glass bends what is behind it. Patterns are worked out and not painted, so they have no seams and look right from close by and far away, and everything can be wet. SFXEDTR has 17 new effects for it, a workbench where things turn in the sun, under a lamp and at night, and an open ground. Its street at night has a real wet road of paving stones. Several panes of glass, one behind the other, are possible. A game that uses no material looks as before |

@@ -28,6 +28,8 @@ public sealed class Frame
     private float zoom = 1f;
     private Vector3 zoomTarget;
     private BackgroundBlurPose? backgroundBlurPose;
+    private GroundFogPose? groundFogPose;
+    private SunbeamsPose? sunbeamsPose;
 
     /// <param name="device">The only device whose textures and meshes can be drawn. Tests without one use null.</param>
     internal Frame(GraphicsDevice? device)
@@ -93,6 +95,16 @@ public sealed class Frame
 
     /// <summary>The blur of the background, or null when the picture shows none.</summary>
     internal BackgroundBlurPose? VisibleBlur => backgroundBlurPose is { Strength: > 0f } && CameraPose.Eye is not null ? backgroundBlurPose : null;
+
+    /// <summary>The fog on the ground, or null when nobody can see one.</summary>
+    internal GroundFogPose? VisibleGroundFog => groundFogPose is { Strength: > 0f } && CameraPose.Eye is not null ? groundFogPose : null;
+
+    /// <summary>The beams of light, or null when nobody can see any.</summary>
+    internal SunbeamsPose? VisibleSunbeams
+        => sunbeamsPose is { Strength: > 0f } && CameraPose.Eye is not null && LightPose is { DirectLight: var light } && light != Vector3.Zero ? sunbeamsPose : null;
+
+    /// <summary>Whether something in the air is laid over the finished world.</summary>
+    internal bool HasVisibleAir => VisibleGroundFog is not null || VisibleSunbeams is not null;
 
     /// <summary>What changes the whole picture, or null when nothing does.</summary>
     internal PictureLooksPose? VisibleLooks { get; private set; }
@@ -277,6 +289,32 @@ public sealed class Frame
     {
         ArgumentNullException.ThrowIfNull(blur);
         backgroundBlurPose = new BackgroundBlurPose(blur);
+    }
+
+    /// <summary>Lays fog on the ground of the world. It needs a perspective camera, because nothing is far from a flat one.</summary>
+    /// <remarks>
+    /// One fog counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts.
+    /// Changing it afterwards has no effect on this picture.<br/>
+    /// Water mirrors the world without the fog. Something see-through gets as much fog as what is behind it.
+    /// </remarks>
+    /// <param name="fog">The fog.</param>
+    public void UseGroundFog(GroundFog fog)
+    {
+        ArgumentNullException.ThrowIfNull(fog);
+        groundFogPose = new GroundFogPose(fog);
+    }
+
+    /// <summary>Shows the light in the air where something throws a shadow. It needs a perspective camera and <see cref="UseLight"/>.</summary>
+    /// <remarks>
+    /// One set of beams counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one
+    /// counts. Changing them afterwards has no effect on this picture.<br/>
+    /// Water mirrors the world without them.
+    /// </remarks>
+    /// <param name="beams">The beams.</param>
+    public void UseSunbeams(Sunbeams beams)
+    {
+        ArgumentNullException.ThrowIfNull(beams);
+        sunbeamsPose = new SunbeamsPose(beams);
     }
 
     /// <summary>Changes how the whole finished picture looks, such as on an old TV.</summary>
@@ -750,6 +788,8 @@ public sealed class Frame
         BrightLightPose = null;
         Surroundings = null;
         backgroundBlurPose = null;
+        groundFogPose = null;
+        sunbeamsPose = null;
         VisibleLooks = null;
         VisibleChange = null;
         ScreenPose = CreateScreenPose(screenSize);

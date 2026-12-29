@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 
@@ -108,6 +108,31 @@ internal static partial class ValueNames
         ["needles"] = "Needles of ice",
         ["between"] = "Color between",
         ["fromDegrees"] = "Side",
+        ["hour"] = "Time of day",
+        ["daySeconds"] = "A day lasts",
+        ["horizonDegrees"] = "Horizon reaches",
+        ["sunStrength"] = "Light of the sun",
+        ["sunDegrees"] = "Height of the sun",
+        ["sunToward"] = "Side of the sun",
+        ["sunWidth"] = "Width of the sun",
+        ["sunGlow"] = "Glow of the sun",
+        ["shadeStrength"] = "Light in the shade",
+        ["moonStrength"] = "Light of the moon",
+        ["moonWidth"] = "Width of the moon",
+        ["moonPhase"] = "Phase of the moon",
+        ["starAmount"] = "How many stars",
+        ["starTwinkle"] = "Twinkling",
+        ["cloudDegrees"] = "Clouds move to",
+        ["cloudColor"] = "Clouds in light",
+        ["cloudShade"] = "Clouds in shade",
+        ["northernLow"] = "Lower color",
+        ["northernHigh"] = "Upper color",
+        ["fogHeight"] = "Fog fades above",
+        ["fogHalf"] = "Half hidden after",
+        ["fogLumps"] = "Banks of fog",
+        ["hazeHalf"] = "Haze: half hidden",
+        ["beamReach"] = "Beams reach",
+        ["beamDust"] = "Dust",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>

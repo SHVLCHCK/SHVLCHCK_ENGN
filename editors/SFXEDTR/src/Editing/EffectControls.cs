@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
@@ -182,10 +182,17 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
                 screen, document, "Speed", "speed", file.Speed ?? 1f, LeastMultiplier, isWater ? "How fast the ripples, the rings and a river run." : "How fast all of it runs.");
         }
 
-        if (file.Sky is null || file.Sky.Haze is not null)
+        if (file.Sky is { Moves: true })
         {
             ShowMultiplier(
-                screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, isWater ? "How steep the ripples are. 0 is water like glass." : "How much of everything there is. 0 is none.");
+                screen, document, "Speed", "speed", file.Speed ?? 1f, LeastMultiplier, "How fast the time, the clouds and the fog go.");
+        }
+
+        if (file.Sky is null || file.Sky.HasAir)
+        {
+            ShowMultiplier(
+                screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, isWater ? "How steep the ripples are. 0 is water like glass."
+                    : file.Sky is not null ? "How much haze, fog and beams of light there are. 0 is none." : "How much of everything there is. 0 is none.");
         }
     }
 

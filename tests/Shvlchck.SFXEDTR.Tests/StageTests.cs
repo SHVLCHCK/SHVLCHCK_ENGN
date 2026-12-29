@@ -50,6 +50,12 @@ public sealed class StageTests
     [InlineData("water/waterfall", nameof(BackdropKind.River))]
     [InlineData("water/small-splash", nameof(BackdropKind.Pool))]
     [InlineData("water/large-splash", nameof(BackdropKind.Lake))]
+    [InlineData("weather-and-sky/clear-day", nameof(BackdropKind.LowSun))]
+    [InlineData("weather-and-sky/clear-noon", nameof(BackdropKind.Lake))]
+    [InlineData("weather-and-sky/sunset", nameof(BackdropKind.Sea))]
+    [InlineData("weather-and-sky/morning-mist", nameof(BackdropKind.Lake))]
+    [InlineData("weather-and-sky/beams-through-trees", nameof(BackdropKind.Clearing))]
+    [InlineData("weather-and-sky/dusty-room", nameof(BackdropKind.DustyRoom))]
     [InlineData("materials/gold", nameof(BackdropKind.Workbench))]
     [InlineData("materials/clear-glass", nameof(BackdropKind.Workbench))]
     [InlineData("materials/gravel", nameof(BackdropKind.Ground))]
@@ -66,8 +72,8 @@ public sealed class StageTests
             string name = Path.GetRelativePath(Path.Combine(LibraryFolder, "effects"), path).Replace('\\', '/')[..^".json".Length];
             EffectFile file = Library.Read($"effects/{name}.json", EffectFile.Format);
 
-            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, water needs ground around it, and a material has to be worn.
-            bool isFor3D = file.Water is null && file.Material is null && file.Theme != EffectTheme.Water && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
+            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, water needs ground around it, a sky needs a wide view, and a material has to be worn.
+            bool isFor3D = file.Water is null && file.Sky is null && file.Material is null && file.Theme != EffectTheme.Water && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Street));

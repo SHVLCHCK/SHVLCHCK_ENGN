@@ -23,6 +23,8 @@ internal struct WaterUniforms
     public Vector3 ToRightEdge;
     public float MirrorStrength;
     public Vector3 ToTopEdge;
+
+    /// <summary>1 for a mirror of the world, 0 for one of the plain colors of the sky, and 2 for one of a painted sky.</summary>
     public float HasMirror;
     public Vector3 DeepLight;
     public float Bending;
@@ -45,7 +47,8 @@ internal struct WaterUniforms
     /// <param name="water">The water.</param>
     /// <param name="surroundings">What it needs to know about the frame.</param>
     /// <param name="hasMirror">Whether the mirror of the frame is at its height. Without one, it mirrors only the sky.</param>
-    public static WaterUniforms From(in WaterInstance water, in WaterSurroundings surroundings, bool hasMirror)
+    /// <param name="hasSkyMap">Whether there is a picture of the sky for water without a mirror.</param>
+    public static WaterUniforms From(in WaterInstance water, in WaterSurroundings surroundings, bool hasMirror, bool hasSkyMap)
     {
         CameraPose camera = surroundings.Camera;
         (Vector3 toRightEdge, Vector3 toTopEdge) = camera.GetWaysToEdges(surroundings.Size.AspectRatio);
@@ -60,7 +63,7 @@ internal struct WaterUniforms
             ToRightEdge = toRightEdge,
             MirrorStrength = look.Mirror,
             ToTopEdge = toTopEdge,
-            HasMirror = hasMirror ? 1f : 0f,
+            HasMirror = hasMirror ? 1f : hasSkyMap ? 2f : 0f,
             DeepLight = look.DeepLight,
             Bending = look.Bending,
             HalvingsPerUnit = look.Halvings,
