@@ -13,6 +13,7 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Water">What draws water, or null when there is none.</param>
 /// <param name="Materials">What draws meshes with a material, or null when there are none.</param>
 /// <param name="Foliage">What draws copied meshes, grass and flags, or null when there are none.</param>
+/// <param name="Weather">What draws rain, snow and what they do to the world, or null when there is no weather.</param>
 internal readonly record struct Scene(
     DrawList List,
     DrawPlan Plan,
@@ -23,4 +24,5 @@ internal readonly record struct Scene(
     GuiseRenderer? Guises,
     WaterRenderer? Water,
     MaterialRenderer? Materials,
-    FoliageRenderer? Foliage);
+    FoliageRenderer? Foliage,
+    WeatherRenderer? Weather);

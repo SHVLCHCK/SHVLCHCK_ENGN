@@ -63,7 +63,7 @@ public sealed class EffectWindTests
     [InlineData("\"strength\": 2, \"wind\": { \"speed\": 5 }", "'strength' changes nothing in this effect")]
     [InlineData("\"grass\": { \"rootColor\": \"a\", \"tipColor\": \"a\", \"height\": 1, \"width\": 0.1, \"dryness\": 0.5 }", "'grass.dryness' needs 'dryColor'")]
     [InlineData("\"strength\": 2, \"grass\": { \"rootColor\": \"a\", \"tipColor\": \"a\", \"height\": 1, \"width\": 0.1 }", "'strength' changes nothing in this effect")]
-    [InlineData("\"wind\": { \"speed\": 5 }, \"grass\": { \"rootColor\": \"a\", \"tipColor\": \"a\", \"height\": 1, \"width\": 0.1 }", "Only 'wind' can be together with 'parts'")]
+    [InlineData("\"wind\": { \"speed\": 5 }, \"grass\": { \"rootColor\": \"a\", \"tipColor\": \"a\", \"height\": 1, \"width\": 0.1 }", "Only 'wind' and 'weather' can be together, and with 'parts'")]
     public void AMistakeSaysWhatToDo(string values, string expected)
     {
         string colors = values.Contains("rootColor", StringComparison.Ordinal) ? """{ "a": "#336622" }""" : "{}";

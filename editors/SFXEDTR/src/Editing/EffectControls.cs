@@ -149,7 +149,7 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
 
         if (numbers.Length > 0)
         {
-            screen.Heading("Its wind");
+            screen.Heading(file!.Weather is null ? "Its wind" : "Its weather");
             ShowNumbers(screen, input, document, style);
         }
     }
@@ -166,9 +166,9 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         file = EffectDocument.Read(text);
         colors = [.. file.Colors.Select(color => new ColorRow(color.Key, ValueNames.MakeReadable(color.Key), color.Value))];
 
-        // Parts show their numbers themselves, but the wind in which they fly does not belong to one of them.
+        // Parts show their numbers themselves, but the wind in which they fly and the weather do not belong to one of them.
         numbers = [.. EffectNumber.List(text, style)
-            .Where(number => file.Parts is null || number.Id == "wind")
+            .Where(number => file.Parts is null || number.Id is "wind" or "weather")
             .Select(number => new NumberRow(number, file, canRemove: false))];
     }
 
@@ -176,7 +176,7 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
     {
         screen.Heading("The whole effect");
 
-        if (file!.Parts is null && (file.Wind is not null || file.Grass is not null))
+        if (file!.Parts is null && (file.Wind is not null || file.Grass is not null || file.Weather is not null))
         {
             screen.Note("Only its own controls, its colors and its numbers change it.");
             return;

@@ -20,6 +20,7 @@ internal sealed class SpaceView
     private readonly Camera camera = new() { View = CameraView.Perspective };
     private readonly Light light = new();
     private readonly Sky sky = new();
+    private readonly Haze clearAir = new() { MostHaze = 0f };
     private float previousCameraSeconds;
     private float cameraSeconds;
     private float seconds;
@@ -31,6 +32,13 @@ internal sealed class SpaceView
 
     /// <summary>Where the camera was when it was aimed last.</summary>
     public Vector3 Eye { get; private set; }
+
+    /// <summary>The light, the sky and the haze that <see cref="UseLight"/> gave to a picture. A weather changes them.</summary>
+    public Light Light => light;
+
+    public Sky Sky => sky;
+
+    public Haze Haze => clearAir;
 
     /// <summary>Whether the camera stands still, such as while somebody drags something in the picture.</summary>
     public bool IsCameraHeld { get; set; }
@@ -125,11 +133,11 @@ internal sealed class SpaceView
     /// <param name="frame">The picture.</param>
     /// <param name="place">The place.</param>
     /// <param name="getsDark">Whether its light goes on and off, for eyes that get used to it.</param>
-    public void UseLight(Frame frame, SpaceEntry place, bool getsDark)
+    public void UseLight(Frame frame, SpaceEntry place, bool getsDark, bool hasWeather = false)
     {
-        frame.UseLight(FindLight(place, getsDark));
+        frame.UseLight(FindLight(place, getsDark, hasWeather));
 
-        if (place.Sky is SkyEntry entry)
+        if ((hasWeather ? place.WeatherSky ?? place.Sky : place.Sky) is SkyEntry entry)
         {
             sky.TopColor = entry.Top;
             sky.HorizonColor = entry.Horizon;
@@ -142,9 +150,9 @@ internal sealed class SpaceView
     /// <summary>Gives the light of a place itself, without using it.</summary>
     /// <param name="place">The place.</param>
     /// <param name="getsDark">Whether its light goes on and off, for eyes that get used to it.</param>
-    public Light FindLight(SpaceEntry place, bool getsDark)
+    public Light FindLight(SpaceEntry place, bool getsDark, bool hasWeather = false)
     {
-        SunEntry sun = place.Sun;
+        SunEntry sun = hasWeather ? place.WeatherSun ?? place.Sun : place.Sun;
         float share = getsDark && place.Darkness is DarknessEntry darkness ? FindLight(darkness, seconds) : 1f;
         (float height, float length) = MathF.SinCos(float.DegreesToRadians(sun.HeightDegrees));
         (float sine, float cosine) = MathF.SinCos(float.DegreesToRadians(sun.TurnDegrees));

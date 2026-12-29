@@ -56,6 +56,7 @@ internal sealed class EffectChecker
         checker.CheckMaterial();
         checker.CheckWind();
         checker.CheckGrass();
+        checker.CheckWeather();
         checker.CheckColors();
         checker.CheckOwnCurves();
         checker.CheckCurveNames();
@@ -75,15 +76,15 @@ internal sealed class EffectChecker
     {
         string[] families = [.. EffectText.SingleGroups.Prepend("parts").Where(name => json[name] is not null)];
 
-        // The sand of a storm flies in its own wind.
-        bool isWindWithParts = families is ["parts", "wind"];
+        // The sand of a storm flies in its own wind, and so does rain. Lightning is made of parts.
+        bool canBeTogether = families is ["parts", "wind"] or ["parts", "weather"] or ["wind", "weather"] or ["parts", "wind", "weather"];
 
-        if (families.Length != 1 && !isWindWithParts)
+        if (families.Length != 1 && !canBeTogether)
         {
             string found = families.Length == 0
                 ? "The file does not say what the effect does"
                 : $"The file has {string.Join(" and ", families.Select(name => $"'{name}'"))}";
-            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}. Only 'wind' can be together with 'parts'.");
+            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}. Only 'wind' and 'weather' can be together, and with 'parts'.");
         }
 
         if (file.Parts is { Count: 0 or > MostParts })
@@ -111,7 +112,7 @@ internal sealed class EffectChecker
             }
         }
 
-        if (file.Sky is { HasAir: false } || file.Change is not null || file.Grass is not null || file is { Wind: not null, Parts: null })
+        if (file.Sky is { HasAir: false } || file.Change is not null || file.Grass is not null || file is { Wind: not null, Parts: null } or { Weather: not null, Parts: null })
         {
             CheckUnusedMultiplier("strength", file.Strength);
         }
@@ -313,6 +314,44 @@ internal sealed class EffectChecker
         }
     }
 
+    /// <summary>Finds values that change nothing with what falls, or because another one is missing.</summary>
+    private void CheckWeather()
+    {
+        if (file.Weather is not WeatherValues weather)
+        {
+            return;
+        }
+
+        CheckHasDepth("A weather");
+        bool isRain = weather.Kind == WeatherKind.Rain;
+        bool isFlake = weather.Kind is WeatherKind.Snow or WeatherKind.Ash;
+        bool hasLightning = weather.Lightning is not null;
+        CheckValueNeeds("weather", "sway", isFlake, "the kind \"snow\" or \"ash\"");
+        CheckValueNeeds("weather", "glow", weather.Kind == WeatherKind.Ash, "the kind \"ash\"");
+        CheckValueNeeds("weather", "cover", !isRain, "the kind \"snow\", \"hail\" or \"ash\"");
+        CheckValueNeeds("weather", "coverColor", !isRain, "the kind \"snow\", \"hail\" or \"ash\"");
+
+        foreach (string name in new[] { "hazeColor", "hazeStart", "hazeHalf" })
+        {
+            CheckValueNeeds("weather", name, weather.Haze is not null, "'haze'");
+        }
+
+        foreach (string name in new[] { "lightningColor", "lightningLight", "lightningNear", "lightningFar", "thunder" })
+        {
+            CheckValueNeeds("weather", name, hasLightning, "'lightning'");
+        }
+
+        if (weather is { LightningNear: float near, LightningFar: float far } && far < near)
+        {
+            AddProblem("weather.lightningFar", "'weather.lightningFar' is less than 'lightningNear'. Write the larger number there.");
+        }
+
+        if (file.Wind?.Haze is not null)
+        {
+            AddProblem("wind.haze", "'wind.haze' and 'weather' are both here, but there is only one haze. Write it as 'weather.haze'.");
+        }
+    }
+
     private void CheckHasDepth(string what)
     {
         if (file.Views.Contains(EffectWorld.Flat))
@@ -423,7 +462,8 @@ internal sealed class EffectChecker
             string path = $"parts[{index}]";
 
             if (!ids.Add(Parts[index].Id) || EffectText.ForbiddenIds.Contains(Parts[index].Id)
-                || (file.Wind is not null && Parts[index].Id == "wind"))
+                || (file.Wind is not null && Parts[index].Id == "wind")
+                || (file.Weather is not null && Parts[index].Id == "weather"))
             {
                 AddProblem($"{path}.id", $"'{path}.id' is \"{Parts[index].Id}\", which something else is called already. Choose another id.");
             }

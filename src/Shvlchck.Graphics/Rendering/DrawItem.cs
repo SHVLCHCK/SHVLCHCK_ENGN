@@ -39,6 +39,9 @@ internal enum DrawKind : byte
 
     /// <summary>Many copies of a mesh, a meadow or a flag. All of them are solid.</summary>
     Foliage,
+
+    /// <summary>All rain, hail, snow or ash of a frame.</summary>
+    Falling,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>

@@ -18,6 +18,10 @@ internal readonly unsafe record struct ColorPainter(
 
     public bool ShowsMaterials => true;
 
+    public bool IsBright => false;
+
+    public bool ShowsWeather => true;
+
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
         Light?.Bind(renderPass);
@@ -47,7 +51,8 @@ internal readonly unsafe record struct ColorPainter(
 
         if (batch.Kind == DrawKind.Foliage)
         {
-            return scene.Foliage!.GetPipeline(scene.List.Foliage!.Items[batch.First].Kind, FoliagePass.Colors);
+            FoliagePass pass = scene.Weather is { ChangesSurfaces: true } ? FoliagePass.WeatheredColors : FoliagePass.Colors;
+            return scene.Foliage!.GetPipeline(scene.List.Foliage!.Items[batch.First].Kind, pass);
         }
 
         if (batch.Kind == DrawKind.Water)
@@ -62,11 +67,17 @@ internal readonly unsafe record struct ColorPainter(
                 : (Haze?.Pipelines ?? PlainPipelines).Sprites;
         }
 
+        if (batch.Kind == DrawKind.Falling)
+        {
+            return scene.Weather is null ? null : scene.Weather.GetFallingPipeline(isBright: false);
+        }
+
         MeshInstance mesh = scene.List.Meshes[batch.First];
+        bool isWeathered = scene.Weather is { ChangesSurfaces: true };
 
         if (mesh.Material is not null)
         {
-            return scene.Materials!.GetPipeline(MaterialRenderer.FindLook(batch.Kind), isBright: false);
+            return scene.Materials!.GetPipeline(MaterialRenderer.FindLook(batch.Kind), isBright: false, isWeathered);
         }
 
         bool isSolid = batch.Kind == DrawKind.SolidMesh;
@@ -74,6 +85,11 @@ internal readonly unsafe record struct ColorPainter(
 
         if (Light is not null && mesh.IsLit)
         {
+            if (isWeathered)
+            {
+                return scene.Weather!.GetMeshPipeline(isSolid, isBright: false);
+            }
+
             LitPipelines litPipelines = Light.GetMeshPipelines(hasHaze: meshHaze is not null);
             return isSolid ? litPipelines.SolidMeshes : litPipelines.SeeThroughMeshes;
         }

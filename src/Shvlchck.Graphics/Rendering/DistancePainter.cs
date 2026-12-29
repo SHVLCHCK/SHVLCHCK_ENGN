@@ -17,6 +17,12 @@ internal readonly unsafe struct DistancePainter(SdlGpuPipeline* sprites, SdlGpuP
 
     public bool ShowsMaterials => false;
 
+    public LightRenderer? Light => null;
+
+    public bool IsBright => false;
+
+    public bool ShowsWeather => false;
+
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
     }

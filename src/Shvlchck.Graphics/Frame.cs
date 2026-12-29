@@ -278,6 +278,21 @@ public sealed class Frame
         Surroundings = surroundings;
     }
 
+    /// <summary>Lets rain, hail, snow or ash fall around the camera, and makes the world as wet and as white as the weather says.</summary>
+    /// <remarks>
+    /// One weather counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts.
+    /// Changing it afterwards has no effect on this picture.<br/>
+    /// It needs a perspective camera, and a flat one shows none of it. Meshes that take the light get wet and white, and so do things with a
+    /// <see cref="Material"/>, <see cref="CopiedMesh"/>es, <see cref="Grass"/> and <see cref="Flag"/>s. Sprites, glass and things in a
+    /// <see cref="Guise"/> stay as they are. In a dry world without snow, everything looks as it does without this call.
+    /// </remarks>
+    /// <param name="weather">The weather.</param>
+    public void UseWeather(Weather weather)
+    {
+        ArgumentNullException.ThrowIfNull(weather);
+        DrawList.Use(weather.GetPose(Blend));
+    }
+
     /// <summary>Blurs the world far away from the camera. It needs a perspective camera, because nothing is far from a flat one.</summary>
     /// <remarks>
     /// One blur counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts.

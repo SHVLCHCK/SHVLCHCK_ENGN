@@ -153,6 +153,7 @@ internal sealed unsafe class SurroundingsRenderer : IDisposable
         WorldView view = WorldView.Through(CreatePose(memory.NextPose.Place, memory.NextSide), size.AspectRatio) with { HasSun = false };
         world.Materials?.UseView(frame, view, size, memory);
         world.Foliage?.UseView(view.Scene.WorldToClip, view.Eye, size);
+        world.Weather?.UseView(frame, view, size, memory, isOfPlayer: false);
         canvas.Prepare(side.Handle, size);
         worldRenderer.DrawAround(commandBuffer, canvas, view, frame, world, glows, light);
 

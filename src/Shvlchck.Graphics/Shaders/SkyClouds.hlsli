@@ -58,6 +58,13 @@ float4 FindClouds(float3 direction, float pixel)
     float through = exp(-angle * 3.5) * (1.0 - (deep * CloudThickness * 0.8));
     float3 color = lerp(CloudShade, CloudColor, lit) + (SunColor * (CloudGlow * through));
 
+    // Lightning is inside of the clouds, so their thin parts let more of it through.
+    if (FlashLight.b > 0.0)
+    {
+        float inside = exp(-FindAngle(direction, TowardFlash) * FlashNarrowness);
+        color += FlashLight * (inside * lerp(1.0, 0.3, saturate((deep * CloudThickness) + ((cloud - inWay) * 1.5))));
+    }
+
     // Far away, there is much air in front of them.
     float near = smoothstep(0.0, 0.26, direction.y);
     color = lerp(ToLinear(HorizonColor.rgb), color, lerp(0.35, 1.0, near));

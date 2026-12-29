@@ -1,6 +1,10 @@
 // Colors one pixel of a mesh that has a material. All of it is worked out on the linear scale.
 // SDL's rules for Direct3D 12: the textures and samplers of a fragment shader are in space2, and its uniform buffers in space3.
 
+#ifdef HAS_WEATHER
+#include "WeatherNumbers.hlsli"
+#endif
+
 Texture2D<float4> MeshTexture : register(t0, space2);
 SamplerState MeshSampler : register(s0, space2);
 
@@ -12,8 +16,14 @@ SamplerState MeshSampler : register(s0, space2);
 #include "MaterialNumbers.hlsli"
 #include "MaterialPatterns.hlsli"
 #include "MirroredSurroundings.hlsli"
+#ifdef HAS_WEATHER
+#include "WeatheredGround.hlsli"
+#endif
 #include "MaterialLight.hlsli"
 #include "MaterialSurface.hlsli"
+#ifdef HAS_WEATHER
+#include "SnowOnSurface.hlsli"
+#endif
 
 float4 main(BrightMeshCorner input) : SV_Target0
 {
@@ -23,8 +33,22 @@ float4 main(BrightMeshCorner input) : SV_Target0
     float3 textureColor = ToLinear(texel.rgb / max(texel.a, 0.0001));
     float3 normal = normalize(input.Normal);
     Covering covering = FindCovering(input.WorldPosition, normal);
+#ifdef HAS_WEATHER
+    PixelHere = input.Position.xy;
+    Weathered weathered = FindWeathered(input.WorldPosition, normal, covering.Average.Low);
+    WetnessHere = max(Wetness, weathered.Wet);
+    PuddleHere = weathered.Puddle;
+    RingsHere = weathered.Rings;
+    LostRingsHere = weathered.LostRings;
+#endif
     Surface surface = CreateSurface(covering, textureColor, input.WorldPosition, normal);
+#ifdef HAS_WEATHER
+    CoverWithSnow(surface, weathered, normal);
+#endif
     float3 color = FindLightOfSurface(surface, input.WorldPosition) + FindPatternGlow(covering.Average);
+#ifdef HAS_WEATHER
+    color -= FindPatternGlow(covering.Average) * weathered.Snow;
+#endif
 
 #ifdef HAS_BRIGHT_LIGHT
     // Nothing is cut off at white here. The last pass does that.

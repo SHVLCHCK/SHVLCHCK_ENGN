@@ -1,0 +1,527 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_Scene
+{
+    float4x4 WorldToClip;
+};
+
+struct WeatherNow
+{
+    float2 RoofMiddle;
+    float RoofReach;
+    float RoofTop;
+    float RoofDepth;
+    float RoofPixel;
+    float SeaHeight;
+    float Cover;
+    packed_float3 SnowColor;
+    float Wetness;
+    float Puddles;
+    float Rain;
+    float Seconds;
+    float HasMirror;
+    float4 MirrorArea;
+    float MirrorHeight;
+    float Unused;
+    float2 PictureSize;
+};
+
+struct FallingBox
+{
+    packed_float3 Moved;
+    float Width;
+    float Height;
+    float Speed;
+    float2 Unused;
+};
+
+struct type_Falling
+{
+    WeatherNow Weather;
+    packed_float3 Eye;
+    float PixelSize;
+    packed_float3 Right;
+    float Kind;
+    packed_float3 Up;
+    float Radius;
+    packed_float3 ToMiddle;
+    float Sway;
+    packed_float3 Velocity;
+    float Glow;
+    packed_float3 Color;
+    float Alpha;
+    float Chance;
+    float HasLight;
+    float IsBright;
+    float UnusedByFalling;
+    FallingBox Boxes[4];
+};
+
+struct LampLight
+{
+    packed_float3 Position;
+    float PartOfReach;
+    packed_float3 Light;
+    float ConeScale;
+    packed_float3 Direction;
+    float ConeOffset;
+};
+
+struct type_Lighting
+{
+    float4x4 WorldToShadow;
+    packed_float3 TowardLight;
+    float ShadowPixelSize;
+    packed_float3 DirectLight;
+    float Unused1;
+    packed_float3 AmbientLight;
+    float Unused2;
+    float LampCount;
+    packed_float3 Unused3;
+    LampLight Lamps[32];
+};
+
+struct main0_out
+{
+    float2 out_var_TEXCOORD0 [[user(locn0)]];
+    float3 out_var_TEXCOORD1 [[user(locn1)]];
+    float4 out_var_TEXCOORD2 [[user(locn2)]];
+    float3 out_var_TEXCOORD3 [[user(locn3)]];
+    float4 gl_Position [[position]];
+};
+
+vertex main0_out main0(constant type_Scene& Scene [[buffer(0)]], constant type_Falling& Falling [[buffer(1)]], constant type_Lighting& Lighting [[buffer(2)]], texture2d<float> RoofPicture [[texture(0)]], sampler RoofSampler [[sampler(0)]], uint gl_VertexIndex [[vertex_id]], uint gl_InstanceIndex [[instance_id]])
+{
+    main0_out out = {};
+    float2 _724;
+    float3 _725;
+    float4 _726;
+    float3 _727;
+    float4 _728;
+    do
+    {
+        float2 _264;
+        uint _168 = uint(Falling.Chance) * 3812015801u;
+        uint _169 = (gl_InstanceIndex * 1597334677u) ^ _168;
+        uint _172 = (_169 ^ (_169 >> 15u)) * 2246822519u;
+        uint _175 = (_172 ^ (_172 >> 13u)) * 3266489917u;
+        uint _177 = _175 ^ (_175 >> 16u);
+        uint _180 = (_177 ^ (_177 >> 14u)) * 2654435761u;
+        uint _193 = ((gl_InstanceIndex + 799819u) * 1597334677u) ^ _168;
+        uint _196 = (_193 ^ (_193 >> 15u)) * 2246822519u;
+        uint _199 = (_196 ^ (_196 >> 13u)) * 3266489917u;
+        uint _201 = _199 ^ (_199 >> 16u);
+        uint _204 = (_201 ^ (_201 >> 14u)) * 2654435761u;
+        float3 _214 = float3(float(_201 & 65535u), float(_201 >> 16u), float((_204 ^ (_204 >> 15u)) & 65535u)) * float3(1.52587890625e-05);
+        uint _215 = gl_InstanceIndex & 3u;
+        float3 _224 = float3(Falling.Boxes[_215].Width, Falling.Boxes[_215].Height, Falling.Boxes[_215].Width);
+        float3 _230 = float3(Falling.Eye) + (float3(Falling.ToMiddle) * Falling.Boxes[_215].Width);
+        float3 _237 = fract((((float3(float(_177 & 65535u), float(_177 >> 16u), float((_180 ^ (_180 >> 15u)) & 65535u)) * float3(1.52587890625e-05)) + float3(Falling.Boxes[_215].Moved)) - fract(_230 / _224)) + float3(0.5)) - float3(0.5);
+        float3 _239 = _230 + (_237 * _224);
+        float3 _243 = float3(Falling.Velocity) * float3(1.0, Falling.Boxes[_215].Speed, 1.0);
+        int _246 = int(Falling.Kind);
+        float2 _247 = _239.xz;
+        float _289;
+        do
+        {
+            _264 = float2(2.0 * Falling.Weather.RoofReach);
+            float2 _266 = float2(0.5) + ((_247 - Falling.Weather.RoofMiddle) / _264);
+            bool _274;
+            if (!any(_266 < float2(0.0)))
+            {
+                _274 = any(_266 > float2(1.0));
+            }
+            else
+            {
+                _274 = true;
+            }
+            if (_274)
+            {
+                _289 = Falling.Weather.SeaHeight;
+                break;
+            }
+            float4 _278 = RoofPicture.sample(RoofSampler, _266, level(0.0));
+            float _279 = _278.x;
+            float _287;
+            if (_279 > 0.0)
+            {
+                _287 = Falling.Weather.RoofTop - ((1.0 - _279) * Falling.Weather.RoofDepth);
+            }
+            else
+            {
+                _287 = -1000000.0;
+            }
+            _289 = precise::max(_287, Falling.Weather.SeaHeight);
+            break;
+        } while(false);
+        float _292 = _239.y;
+        float _299 = Falling.Weather.Seconds * 0.02454369328916072845458984375;
+        float _300 = _214.x;
+        float _303 = floor(60.0 + (50.0 * _300));
+        float _304 = _214.y;
+        float _307 = floor(150.0 + (90.0 * _304));
+        float _308 = _214.z;
+        float _309 = _308 * 6.283185482025146484375;
+        float2 _335 = _247 + (((float2(sin((_299 * _303) + _309), cos((_299 * floor(_303 * 0.829999983310699462890625)) + (_308 * 18.84955596923828125))) * 0.75) + (float2(cos((_299 * _307) + (_308 * 31.415927886962890625)), sin((_299 * floor(_307 * 0.910000026226043701171875)) + (_308 * 12.56637096405029296875))) * 0.25)) * (Falling.Sway * fast::clamp((_292 - _289) * 0.800000011920928955078125, 0.0, 1.0)));
+        float3 _336 = float3(_335.x, _239.y, _335.y);
+        float _367;
+        do
+        {
+            float2 _344 = float2(0.5) + ((_335.xy - Falling.Weather.RoofMiddle) / _264);
+            bool _352;
+            if (!any(_344 < float2(0.0)))
+            {
+                _352 = any(_344 > float2(1.0));
+            }
+            else
+            {
+                _352 = true;
+            }
+            if (_352)
+            {
+                _367 = Falling.Weather.SeaHeight;
+                break;
+            }
+            float4 _356 = RoofPicture.sample(RoofSampler, _344, level(0.0));
+            float _357 = _356.x;
+            float _365;
+            if (_357 > 0.0)
+            {
+                _365 = Falling.Weather.RoofTop - ((1.0 - _357) * Falling.Weather.RoofDepth);
+            }
+            else
+            {
+                _365 = -1000000.0;
+            }
+            _367 = precise::max(_365, Falling.Weather.SeaHeight);
+            break;
+        } while(false);
+        float2 _374 = (float2(float(gl_VertexIndex & 1u), float(gl_VertexIndex >> 1u)) * 2.0) - float2(1.0);
+        float _378 = (_367 - _292) / (-_243.y);
+        float _382 = Falling.Radius * mix(0.699999988079071044921875, 1.35000002384185791015625, _300);
+        bool _387 = _378 <= 0.0;
+        float _394;
+        if (_387)
+        {
+            _394 = 1.0 - smoothstep(0.37999999523162841796875, 0.5, abs(_237.y));
+        }
+        else
+        {
+            _394 = 1.0;
+        }
+        bool _395 = _246 == 0;
+        float3 _516;
+        float _517;
+        float3 _518;
+        float3 _519;
+        int _520;
+        float _521;
+        if (_395)
+        {
+            float3 _399 = _243 * 0.0170000009238719940185546875;
+            float3 _474;
+            float _475;
+            float3 _476;
+            float3 _477;
+            int _478;
+            float _479;
+            if (_378 > 0.0)
+            {
+                float3 _410 = _336 - (_243 * _378);
+                bool _448;
+                if ((isunordered(_378, 0.23999999463558197021484375) || _378 <= 0.23999999463558197021484375))
+                {
+                    float _444;
+                    do
+                    {
+                        float2 _421 = float2(0.5) + ((_410.xz - Falling.Weather.RoofMiddle) / _264);
+                        bool _429;
+                        if (!any(_421 < float2(0.0)))
+                        {
+                            _429 = any(_421 > float2(1.0));
+                        }
+                        else
+                        {
+                            _429 = true;
+                        }
+                        if (_429)
+                        {
+                            _444 = Falling.Weather.SeaHeight;
+                            break;
+                        }
+                        float4 _433 = RoofPicture.sample(RoofSampler, _421, level(0.0));
+                        float _434 = _433.x;
+                        float _442;
+                        if (_434 > 0.0)
+                        {
+                            _442 = Falling.Weather.RoofTop - ((1.0 - _434) * Falling.Weather.RoofDepth);
+                        }
+                        else
+                        {
+                            _442 = -1000000.0;
+                        }
+                        _444 = precise::max(_442, Falling.Weather.SeaHeight);
+                        break;
+                    } while(false);
+                    _448 = abs(_444 - _367) > 0.0599999986588954925537109375;
+                }
+                else
+                {
+                    _448 = true;
+                }
+                if (_448)
+                {
+                    _724 = float2(0.0);
+                    _725 = float3(0.0);
+                    _726 = float4(0.0);
+                    _727 = float3(0.0);
+                    _728 = float4(0.0, 0.0, -1.0, 1.0);
+                    break;
+                }
+                bool _452 = _304 < 0.550000011920928955078125;
+                float _453 = _452 ? 0.074999995529651641845703125 : 0.0599999986588954925537109375;
+                float3 _459 = float3(_410.x, _367 + (_452 ? 0.011999999172985553741455078125 : 0.0449999980628490447998046875), _410.z);
+                float3 _468;
+                if (_452)
+                {
+                    _468 = float3(0.0, 0.0, -_453);
+                }
+                else
+                {
+                    _468 = float3(0.0, 0.0500000007450580596923828125, 0.0);
+                }
+                _474 = _459;
+                _475 = _378 * 4.16666698455810546875;
+                _476 = _468;
+                _477 = select(float3(Falling.Right), float3(1.0, 0.0, 0.0), bool3(_452)) * _453;
+                _478 = _452 ? 1 : 2;
+                _479 = 1.0 - smoothstep(9.0, 20.0, distance(_459, float3(Falling.Eye)));
+            }
+            else
+            {
+                _474 = _336 + (_399 * (-1.0));
+                _475 = 0.0;
+                _476 = -_399;
+                _477 = fast::normalize(cross(_399, _336 - float3(Falling.Eye)) + float3(9.9999999747524270787835121154785e-07));
+                _478 = 0;
+                _479 = _394;
+            }
+            _516 = _474;
+            _517 = _475;
+            _518 = _476;
+            _519 = _477;
+            _520 = _478;
+            _521 = _479;
+        }
+        else
+        {
+            float3 _514;
+            float _515;
+            if (_378 > 0.0)
+            {
+                bool _483 = _246 == 1;
+                float _484 = _483 ? 0.89999997615814208984375 : 0.699999988079071044921875;
+                if (_378 > _484)
+                {
+                    _724 = float2(0.0);
+                    _725 = float3(0.0);
+                    _726 = float4(0.0);
+                    _727 = float3(0.0);
+                    _728 = float4(0.0, 0.0, -1.0, 1.0);
+                    break;
+                }
+                float _489 = _367 + (_382 * 0.60000002384185791015625);
+                float3 _490 = _336;
+                _490.y = _489;
+                float3 _513;
+                if (_483)
+                {
+                    float _496 = mix(0.800000011920928955078125, 2.099999904632568359375, _304);
+                    float3 _502 = _490;
+                    _502.y = _489 + precise::max(_378 * (_496 - (4.900000095367431640625 * _378)), 0.0);
+                    float2 _511 = _502.xz + (float2(cos(_309), sin(_309)) * (0.449999988079071044921875 * precise::min(_378, _496 * 0.2040816247463226318359375)));
+                    _513 = float3(_511.x, _502.y, _511.y);
+                }
+                else
+                {
+                    _513 = _490;
+                }
+                _514 = _513;
+                _515 = 1.0 - smoothstep(_484 * 0.550000011920928955078125, _484, _378);
+            }
+            else
+            {
+                _514 = _336;
+                _515 = _394;
+            }
+            _516 = _514;
+            _517 = 0.0;
+            _518 = float3(Falling.Up);
+            _519 = float3(Falling.Right);
+            _520 = 0;
+            _521 = _515;
+        }
+        float _524 = precise::max(length(_516 - float3(Falling.Eye)), 0.001000000047497451305389404296875);
+        float _527 = Falling.PixelSize * _524;
+        float _539 = (_521 * smoothstep(_395 ? 0.3499999940395355224609375 : 0.699999988079071044921875, _395 ? 1.099999904632568359375 : 2.19999980926513671875, _524)) * (1.0 - smoothstep(0.37999999523162841796875, 0.5, precise::max(abs(_237.x), abs(_237.z))));
+        float3 _600;
+        do
+        {
+            if (Falling.HasLight == 0.0)
+            {
+                _600 = float3(1.0);
+                break;
+            }
+            float3 _556;
+            _556 = float3(Lighting.AmbientLight) + (float3(Lighting.DirectLight) * 0.3499999940395355224609375);
+            for (int _559 = 0; _559 < int(Lighting.LampCount); )
+            {
+                float3 _574 = float3(Lighting.Lamps[_559].Position) - _516;
+                float _575 = dot(_574, _574);
+                float _581 = (_575 * Lighting.Lamps[_559].PartOfReach) * Lighting.Lamps[_559].PartOfReach;
+                float _583 = fast::clamp(1.0 - _581, 0.0, 1.0);
+                float _592 = fast::clamp((dot(float3(Lighting.Lamps[_559].Direction), -(_574 / float3(sqrt(precise::max(_575, 9.9999999747524270787835121154785e-07))))) * Lighting.Lamps[_559].ConeScale) + Lighting.Lamps[_559].ConeOffset, 0.0, 1.0);
+                _556 += ((float3(Lighting.Lamps[_559].Light) * (((((_583 * _583) / (1.0 + (8.0 * _581))) * _592) * _592) * (3.0 - (2.0 * _592)))) * 0.60000002384185791015625);
+                _559++;
+                continue;
+            }
+            _600 = _556;
+            break;
+        } while(false);
+        float3 _601 = float3(Falling.Color) * _600;
+        bool _605;
+        if (_395)
+        {
+            _605 = _520 == 0;
+        }
+        else
+        {
+            _605 = false;
+        }
+        int _694;
+        float3 _695;
+        float3 _696;
+        float3 _697;
+        float _698;
+        if (_605)
+        {
+            float _610 = precise::max(_382, _527 * 0.550000011920928955078125);
+            _694 = _520;
+            _695 = _601;
+            _696 = _518;
+            _697 = _519 * _610;
+            _698 = _539 * (_382 / _610);
+        }
+        else
+        {
+            int _689;
+            float3 _690;
+            float3 _691;
+            float3 _692;
+            float _693;
+            if (_246 != 0)
+            {
+                float _618 = precise::max(_382, _527 * 0.75);
+                float _619 = _382 / _618;
+                float _623 = _539 * fast::clamp((_619 * _619) * 1.60000002384185791015625, 0.0, 1.0);
+                float3 _624 = _519 * _618;
+                bool _626 = _246 == 1;
+                int _632;
+                if (_626)
+                {
+                    _632 = 3;
+                }
+                else
+                {
+                    _632 = (_246 == 2) ? 4 : 5;
+                }
+                float3 _638;
+                if (_626 ? _387 : false)
+                {
+                    _638 = (-_243) * 0.002199999988079071044921875;
+                }
+                else
+                {
+                    _638 = _518 * _618;
+                }
+                float3 _685;
+                float3 _686;
+                float3 _687;
+                float _688;
+                if (_246 == 3)
+                {
+                    float _647 = _300 * 6.283185482025146484375;
+                    float _648 = cos(_647);
+                    float _650 = sin(_647);
+                    float3 _683;
+                    float _684;
+                    if (_308 < (Falling.Glow * 0.3499999940395355224609375))
+                    {
+                        _683 = float3(1.0, 0.300000011920928955078125, 0.0500000007450580596923828125) * ((0.699999988079071044921875 + (0.300000011920928955078125 * sin((_299 * floor(120.0 + (60.0 * _300))) + (_304 * 6.283185482025146484375)))) * ((Falling.IsBright > 0.0) ? 7.0 : 1.0));
+                        _684 = fast::clamp(_623 * 1.60000002384185791015625, 0.0, 1.0);
+                    }
+                    else
+                    {
+                        _683 = _601;
+                        _684 = _623;
+                    }
+                    _685 = _683;
+                    _686 = ((_638 * _648) - (_624 * _650)) * precise::max(abs(cos((_299 * floor(70.0 + (110.0 * _304))) + _309)), 0.300000011920928955078125);
+                    _687 = (_624 * _648) + (_638 * _650);
+                    _688 = _684;
+                }
+                else
+                {
+                    _685 = _601;
+                    _686 = _638;
+                    _687 = _624;
+                    _688 = _623;
+                }
+                _689 = _632;
+                _690 = _685;
+                _691 = _686;
+                _692 = _687;
+                _693 = _688;
+            }
+            else
+            {
+                _689 = _520;
+                _690 = _601;
+                _691 = _518;
+                _692 = _519;
+                _693 = _539;
+            }
+            _694 = _689;
+            _695 = _690;
+            _696 = _691;
+            _697 = _692;
+            _698 = _693;
+        }
+        if (_698 <= 0.0040000001899898052215576171875)
+        {
+            _724 = float2(0.0);
+            _725 = float3(0.0);
+            _726 = float4(0.0);
+            _727 = float3(0.0);
+            _728 = float4(0.0, 0.0, -1.0, 1.0);
+            break;
+        }
+        float3 _707 = (_516 + (_697 * _374.x)) + (_696 * _374.y);
+        _724 = _374;
+        _725 = _707;
+        _726 = float4(_695, Falling.Alpha * _698);
+        _727 = float3(float(_694), _517, _304);
+        _728 = Scene.WorldToClip * float4(_707, 1.0);
+        break;
+    } while(false);
+    out.out_var_TEXCOORD0 = _724;
+    out.out_var_TEXCOORD1 = _725;
+    out.out_var_TEXCOORD2 = _726;
+    out.out_var_TEXCOORD3 = _727;
+    out.gl_Position = _728;
+    return out;
+}
+

@@ -26,6 +26,7 @@ SamplerState DistancesSampler : register(s4, space2);
 
 #include "MovingWater.hlsli"
 #include "Wind.hlsli"
+#include "RainRings.hlsli"
 
 static const int RippleCount = 24;
 
@@ -60,6 +61,9 @@ cbuffer Water : register(b2, space3)
     // For each wave: its direction with how many radians a unit has, where it starts, and how steep it is.
     float4 Ripples[RippleCount];
     WindNow LandWind;
+    float Rain; // How strong the rain on it is, from 0 to 1.
+    float RainSeconds;
+    float2 UnusedByRain;
 };
 
 // How fast a wind is that gives the ripples the strength of their look, and how much stronger they get at most.
@@ -535,6 +539,13 @@ float4 main(float3 position : TEXCOORD0, float4 onPicture : SV_Position) : SV_Ta
     Surface surface = FindRipples(position.xz, perPixelX, perPixelY);
 #endif
     AddRings(surface, position.xz, perPixelX, perPixelY);
+
+    if (Rain > 0.0)
+    {
+        RainRings rings = FindRainRings(position.xz, Rain, RainSeconds, max(length(perPixelX), length(perPixelY)));
+        surface.Slope += rings.Slope;
+        surface.Lost += rings.Lost;
+    }
 
 #ifdef HAS_LIGHT_PATTERNS
     PerPixelX = perPixelX;

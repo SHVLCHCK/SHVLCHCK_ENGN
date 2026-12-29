@@ -44,11 +44,22 @@ Surface CreateSurface(Covering covering, float3 textureColor, float3 position, f
 
     float lost = found.Lost * Bumps * Bumps;
     float roughness = saturate(Roughness + (found.Rougher * PatternStrength));
+#ifdef HAS_WEATHER
+    float Wetness = WetnessHere; // The wetter one of the material and the weather.
+#endif
     float porous = saturate((roughness * 1.8) - 0.25) * (1.0 - Metalness);
     float filled = max(saturate(Wetness * ((found.Low * 1.2) + 0.1)), found.Puddle * Wetness * Wetness);
+#ifdef HAS_WEATHER
+    filled = max(filled, PuddleHere);
+#endif
     float dryBumps = 1.0 - (0.35 * Wetness) - (0.45 * filled);
     color *= lerp(1.0, ColorOfWet, porous * Wetness);
     roughness = lerp(roughness, min(roughness, 0.45), Wetness);
+#ifdef HAS_WEATHER
+    // The ground below standing water is dim, and looks flat.
+    color *= lerp(1.0, ColorBelowPuddle, PuddleHere);
+    dryBumps *= 1.0 - (0.8 * PuddleHere);
+#endif
 
     surface.Normal = BendNormal(normal, covering.Slope * (Bumps * dryBumps), surface.ToViewer);
     float spread = AddSpread(roughness * roughness, lost + turning);
@@ -73,8 +84,16 @@ Surface CreateSurface(Covering covering, float3 textureColor, float3 position, f
     float bumpsInCoat = Wetness > 0.0 ? lerp(0.5, 0.03, filled) : 0.12;
     surface.Coat = max(Coat, film);
     surface.CoatMirrored = film > Coat ? LeastMirroredByWater : LeastMirrored;
+#ifdef HAS_WEATHER
+    surface.CoatMirrored = max(surface.CoatMirrored, MirroredByPuddle * PuddleHere);
+#endif
+#ifdef HAS_WEATHER
+    surface.CoatNormal = BendNormal(normal, (covering.Slope * (Bumps * bumpsInCoat)) + (RingsHere * filled), surface.ToViewer);
+    surface.CoatSpread = AddSpread(0.003, (lost * bumpsInCoat * bumpsInCoat) + turning + (LostRingsHere * filled));
+#else
     surface.CoatNormal = BendNormal(normal, covering.Slope * (Bumps * bumpsInCoat), surface.ToViewer);
     surface.CoatSpread = AddSpread(0.003, (lost * bumpsInCoat * bumpsInCoat) + turning);
+#endif
 
     // Low places see less of the surroundings, but water in them mirrors those as well as elsewhere.
     surface.Open = 1.0 - (0.45 * found.Low * saturate(Bumps) * (int(PatternNumber) == PatternScratches ? 0.0 : 1.0));

@@ -647,6 +647,91 @@ frame.Draw(new Flag(white!, new Vector3(-2f, 3f, 0f), new Vector2(1.5f, 1f)) { W
 - The whirlwind is an effect that a game plays and moves with `MoveTo`. It only looks like one: what it does to things is a rule of your game. Push the grass at its foot.
 - The sandstorm is a wind and an effect in one file. Read it with `EffectWind` and give its `Haze` to `frame.UseHaze`. Play it with an `EffectPlayer`, and move it to the camera in each step. Give the sky the color of the haze, because haze does not cover the sky.
 
+### Rain, snow and thunderstorms
+
+A `Weather` lets rain, hail, snow or ash fall around the camera, and makes the world wet or white. The library has seven to begin with: `drizzle`, `downpour`, `hail`, `soft-snow`, `blizzard`, `falling-ash` and `thunderstorm`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects thunderstorm games/StarCatch
+```
+
+The parts below are from a game with a yard and a roof on posts, over which a thunderstorm comes:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
+storm = EffectWeather.Read(start.Data, "effects/thunderstorm.json");
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+float change = time.StepSeconds / SecondsToClear;
+storm!.Share = Math.Clamp(storm.Share + (input.IsDown("fair") ? -change : change), 0f, 1f);
+
+// The weather starts the lightning, so its step comes before that of the player.
+storm.Step(time.StepSeconds, Eye, effects!);
+effects!.Step(time.StepSeconds);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+frame.UseCamera(camera);
+frame.UseSky(sky);
+frame.UseHaze(haze);
+frame.UseLight(sun);
+
+// After the sky, the haze and the light, because it makes them darker.
+storm!.Use(frame, sky, haze, sun);
+```
+
+- **`Share`** lets a weather come up and go away. The world stays wet or white for a while after it.
+- **A game that keeps its own sky** calls `Use(frame)` instead, and the weather changes no sky, haze or light.
+- **Nothing falls under a roof, and it stays dry there.** The engine finds roofs by itself, by looking at the world once from above. Call `Weather.FindRoofs()` after a house was built or a roof moved.
+- **Everything that takes light gets wet and white,** with a [material](#metal-glass-wood-and-ground) and without one, and grass too. Glass, sprites, 2D figures and meshes without light stay as they are.
+- **What falls costs almost nothing,** and the heaviest rain on wet ground cost about 0.6 milliseconds at 2560 by 1440 on a good graphics card.
+
+**Wet and white** are two numbers from 0 to 1, `Weather.Wetness` and `Weather.SnowCover`. They change slowly by themselves. A game can read them for its rules, set them, and has to save nothing else:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+/// <summary>What a saved game keeps of the weather.</summary>
+public SavedWorld World => new(storm!.Weather.Wetness, storm.Weather.SnowCover);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+storm!.Weather.Wetness = saved.Wetness;
+storm.Weather.SnowCover = saved.SnowCover;
+```
+
+- **`Settle()`** makes the world at once as wet or as white as it can get, for a scene in which it has rained for hours.
+- **`SecondsToWet`, `SecondsToDry`, `SecondsToCover` and `SecondsToMelt`** say how fast it goes. A very large `SecondsToMelt` is a winter.
+- **Puddles** fill the low places of flat ground when it is more than half wet, and show the surroundings. For one flat area, such as a street, they can mirror the world exactly, which draws it a second time while it is wet:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+storm.Weather.MirrorArea = new PuddleArea(new Vector2(-30f, -30f), new Vector2(30f, 30f), Height: 0f);
+```
+
+- **One picture has one such mirror.** Where [water](#water-that-mirrors-the-world) is seen, the water has it.
+
+**Lightning** strikes at moments that are the same in each run, never more than three times in a second, and lights the clouds and the world. Thunder comes later, because sound is slower than light. It is a wish, as with [other effects](#play-an-effect-from-the-library):
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+foreach (EffectWish wish in storm.Wishes)
+{
+    // A real game plays the sound wish.File here, as loud as wish.Volume says.
+    ThundersHeard += wish.Kind == EffectWishKind.Sound ? 1 : 0;
+}
+```
+
+- **The library has no sound of thunder yet.** The file names `sounds/thunder.wav`. Bring your own, or leave the wish out.
+- **`LightningDegrees` and `LightningSpread`** say where it strikes. Without them it is all around, and often behind the camera.
+- **Connect `IsCalm`** to the same setting as `EffectPlayer.IsCalm`. Then lightning lights the world only a little.
+
+**A weather without a file** is a `Weather` with a `Kind`, an `Amount` and, if you like, the `Wind` of the world. Call its `Step` in each step, and `frame.UseWeather(weather)` in each picture. Change the `Kind` only while the `Amount` is 0.
+
 ### Night, lamps and glow
 
 `WorldEffects` changes the light of the whole world. Make it once, change it in `Update`, and give it to every picture:
@@ -1332,7 +1417,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 220 effects in 63 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 227 effects in 64 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -1379,6 +1464,7 @@ The library has 220 effects in 63 groups. The cost is what the heaviest effect o
 | On the lens (2) | Weather on the camera | One or more passes over the whole picture | Leave every pixel of pixel art whole |
 | Picking up (3) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
 | Portals (3) | A way into another place | 37 particles, 97% | Carry anybody. The game does that |
+| Rain and snow (7) | Drizzle, a downpour, hail, soft snow, a blizzard, falling ash and a thunderstorm | No particles, but one for a bolt. Up to 0.6 milliseconds on a good graphics card | Come in at the side of a roof, or play the thunder |
 | River (3) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
 | Scene changes (9) | From one scene to the next | One or more passes over the whole picture | Hold the game still. The game does that with `IsOver` |
 | Sea (2) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
@@ -1389,7 +1475,7 @@ The library has 220 effects in 63 groups. The cost is what the heaviest effect o
 | Shots (5) | The muzzle and where a shell strikes | 110 particles, 98% | Choose the weapon or hit |
 | Sky and haze (2) | A plain sky with its air, for a world with depth | Nearly nothing | Show clouds or the time |
 | Sky at night (3) | Stars, northern lights and shooting stars | Little. Northern lights cost the most | Light the ground in the colors of the northern lights |
-| Sky by day (5) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain, or throw the shadows of clouds |
+| Sky by day (5) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain by itself, or throw the shadows of clouds |
 | Smoke (3) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
 | Splash (2) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
 | Swings (5) | A crescent behind a blade | 68 particles, 11% | Work without the game saying where the blade is |
@@ -4855,7 +4941,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
 - Vehicles that are not [cars](#cars-and-roads).
-- Cloth that wraps around things, grass that stays down, waves that break on a beach, rain, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
+- Cloth that wraps around things, grass that stays down, waves that break on a beach, rain in a flat game, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.

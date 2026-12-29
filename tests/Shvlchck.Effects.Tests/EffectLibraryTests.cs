@@ -45,7 +45,12 @@ public sealed class EffectLibraryTests
             Assert.Equal(file.Name, EffectGrass.Read(data, name).Name);
         }
 
-        if (file.Parts is null && (file.Wind is not null || file.Grass is not null))
+        if (file.Weather is not null)
+        {
+            Assert.Equal(file.Name, EffectWeather.Read(data, name).Name);
+        }
+
+        if (file.Parts is null && (file.Wind is not null || file.Grass is not null || file.Weather is not null))
         {
             return;
         }
@@ -236,7 +241,7 @@ public sealed class EffectLibraryTests
             look.Draw(frame, new Sprite(figure));
             player.Draw(frame, frame.Blend);
             wasSeen |= player.ThingCount > 0 || !player.Wishes.IsEmpty || !frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Silhouettes.IsEmpty || !frame.ScreenDrawList.Sprites.IsEmpty
-                || effect.File.Parts!.Any(part => part is LampPart or BendPart or LookPart);
+                || effect.File.Parts!.Any(part => part is LampPart or BendPart or LookPart or BeamPart);
         }
 
         Assert.True(wasSeen);

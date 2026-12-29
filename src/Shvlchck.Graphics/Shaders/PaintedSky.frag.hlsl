@@ -50,6 +50,10 @@ cbuffer PaintedSky : register(b0, space3)
     float2 UnusedByCurtains;
     float4 ShootingStarHeads[4]; // A direction and a brightness.
     float4 ShootingStarTails[4]; // A direction and nothing.
+    float3 TowardFlash;
+    float FlashNarrowness;
+    float3 FlashLight; // 0 without lightning in the clouds.
+    float UnusedByFlash;
 };
 
 static const float Turn = 6.2831853;

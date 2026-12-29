@@ -932,6 +932,7 @@ internal sealed class EffectPage
 
         PlaySounds(heard.Wishes);
         PlaySounds(heard.WaterWishes);
+        PlaySounds(heard.WeatherWishes);
 
         if (heard.NewSound is string soundOfChange)
         {
@@ -943,7 +944,7 @@ internal sealed class EffectPage
     {
         foreach (ref readonly EffectWish wish in wishes)
         {
-            if (wish is { Kind: EffectWishKind.Sound, File: string name })
+            if (wish is { Kind: EffectWishKind.Sound, File: string name } && library.HasFile(name))
             {
                 mixer.PlayEffect(FindSound(name), wish.Volume, pan: 0f, wish.Pitch);
             }

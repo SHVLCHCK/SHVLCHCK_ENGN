@@ -14,7 +14,7 @@ public sealed class PaintedSkyTests
     [Fact]
     public void TheBlocksForTheShadersHaveTheirSizes()
     {
-        Assert.Equal(432, Unsafe.SizeOf<PaintedSkyUniforms>());
+        Assert.Equal(464, Unsafe.SizeOf<PaintedSkyUniforms>());
         Assert.Equal(240, Unsafe.SizeOf<AirUniforms>());
     }
 

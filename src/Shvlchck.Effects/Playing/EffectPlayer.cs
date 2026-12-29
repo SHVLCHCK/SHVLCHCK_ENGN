@@ -102,6 +102,9 @@ public sealed class EffectPlayer
     /// <summary>Gets what the effects wished for in the last step. Read it after each <see cref="Step"/>.</summary>
     public ReadOnlySpan<EffectWish> Wishes => wishes.AsSpan(0, wishCount);
 
+    /// <summary>Lets nothing flash too often. The lightning of a weather asks it too.</summary>
+    internal FlashGuard Flashes => flashes;
+
     /// <summary>Lets a wind blow from now on. It takes only what follows the wind in its file, such as smoke.</summary>
     /// <param name="direction">Where it blows to. Its length makes no difference.</param>
     /// <param name="strength">How fast it blows, in units each second. 0 ends it.</param>

@@ -58,6 +58,9 @@ public sealed class StageTests
     [InlineData("weather-and-sky/dusty-room", nameof(BackdropKind.DustyRoom))]
     [InlineData("weather-and-sky/gusts", nameof(BackdropKind.Meadow))]
     [InlineData("weather-and-sky/whirlwind", nameof(BackdropKind.Meadow))]
+    [InlineData("weather-and-sky/downpour", nameof(BackdropKind.Street))]
+    [InlineData("weather-and-sky/thunderstorm", nameof(BackdropKind.Lake))]
+    [InlineData("weather-and-sky/soft-snow", nameof(BackdropKind.Meadow))]
     [InlineData("weather-and-sky/sandstorm", nameof(BackdropKind.DryPlain))]
     [InlineData("nature-and-ground/dry-grass", nameof(BackdropKind.Meadow))]
     [InlineData("materials/gold", nameof(BackdropKind.Workbench))]
@@ -76,12 +79,12 @@ public sealed class StageTests
             string name = Path.GetRelativePath(Path.Combine(LibraryFolder, "effects"), path).Replace('\\', '/')[..^".json".Length];
             EffectFile file = Library.Read($"effects/{name}.json", EffectFile.Format);
 
-            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, water needs ground around it, a sky needs a wide view, a material has to be worn, and wind needs a meadow.
-            bool isInMeadow = file.Wind is not null || file.Grass is not null || file.Spot == EffectSpot.Meadow;
+            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, water needs ground around it, a sky needs a wide view, a material has to be worn, and wind and weather need the open.
+            bool isInMeadow = file.Wind is not null || file.Grass is not null || file.Weather is not null || file.Spot == EffectSpot.Meadow;
             bool isFor3D = !isInMeadow && file.Water is null && file.Sky is null && file.Material is null && file.Theme != EffectTheme.Water && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
-            Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Street));
+            Assert.Equal(isFor3D || file.Weather is not null, backdrops.Contains(BackdropKind.Street));
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Stage));
         }
     }

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text;
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -76,6 +76,12 @@ internal sealed class EffectLibrary
     public byte[] Read(string name)
     {
         return files[name]();
+    }
+
+    /// <summary>Says whether there is such a file. A weather can name a sound of thunder that nobody made yet.</summary>
+    public bool HasFile(string name)
+    {
+        return files.ContainsKey(name);
     }
 
     public Sound LoadSound(string name)

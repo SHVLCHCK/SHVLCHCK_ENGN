@@ -15,9 +15,13 @@ internal sealed unsafe class FoliageRenderer : IDisposable
 
     /// <summary>The first two belong to the light and the haze.</summary>
     private const uint LightUniformSlot = 2;
+    private const uint RoofsSlot = 2;
 
     /// <summary>Blades that are about to go get narrower over this part of those that stay. Grass.vert.hlsl has the same number.</summary>
     private const float FadingPart = 0.15f;
+
+    /// <summary>How much shorter grass is that is white all over.</summary>
+    private const float PressedBySnow = 0.6f;
 
     /// <summary>Farther than anything, so that a flat view shows all blades. The shader still has to work with it.</summary>
     private const float Everywhere = 1_000_000_000f;
@@ -40,6 +44,9 @@ internal sealed unsafe class FoliageRenderer : IDisposable
     private Vector3 right;
     private Vector3? eye;
     private float pixelSize;
+
+    /// <summary>How white the world is. Snow presses the grass down.</summary>
+    private float snowCover;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the player's picture.</param>
@@ -73,6 +80,12 @@ internal sealed unsafe class FoliageRenderer : IDisposable
         pixelSize = newEye is null ? 0f : 2f * unitsToEdge / size.Height;
     }
 
+    /// <summary>Says how white the world is. Do this once for each frame.</summary>
+    public void UseSnow(float cover)
+    {
+        snowCover = cover;
+    }
+
     /// <summary>Gives the way to draw one thing.</summary>
     public SdlGpuPipeline* GetPipeline(FoliageKind kind, FoliagePass pass)
     {
@@ -98,14 +111,34 @@ internal sealed unsafe class FoliageRenderer : IDisposable
     /// <param name="list">What is on the frame.</param>
     /// <param name="index">The place of the thing in the list.</param>
     /// <param name="hasLight">Whether the frame has a light, and the graphics card a shadow map.</param>
-    public void Draw(SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, FoliageList list, int index, bool hasLight)
+    /// <param name="weather">What makes the world wet or white, or null when nothing does.</param>
+    public void Draw(
+        SdlGpuCommandBuffer* commandBuffer,
+        SdlGpuRenderPass* renderPass,
+        FoliageList list,
+        int index,
+        bool hasLight,
+        WeatherRenderer? weather)
     {
         ref readonly FoliageInstance item = ref list.Items[index];
         FoliageLightUniforms light = item.Light;
         light.HasLight = hasLight ? light.HasLight : 0f;
 
         // Materials and water keep other numbers in the same place.
-        SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &light, (uint)sizeof(FoliageLightUniforms));
+        if (weather is null)
+        {
+            SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &light, (uint)sizeof(FoliageLightUniforms));
+        }
+        else
+        {
+            WeatheredFoliageUniforms weathered = new() { Light = light, Weather = weather.Uniforms };
+
+            // A flag shakes the snow off.
+            weathered.Weather.Cover = item.Kind == FoliageKind.Flag ? 0f : weathered.Weather.Cover;
+            SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &weathered, (uint)sizeof(WeatheredFoliageUniforms));
+            weather.BindRoofs(renderPass, RoofsSlot);
+        }
+
         DrawCommands.BindTexture(renderPass, FindTexture(list, item));
 
         // Direct3D 12 wants something in every slot, also when the shader does not read it.
@@ -138,6 +171,34 @@ internal sealed unsafe class FoliageRenderer : IDisposable
         foreach (ref readonly FoliageInstance item in list.Items)
         {
             if (item.ThrowsShadow)
+            {
+                SdlGpu.BindPipeline(renderPass, GetPipeline(item.Kind, FoliagePass.Shadow));
+                DrawShape(commandBuffer, renderPass, list, item);
+            }
+        }
+    }
+
+    /// <summary>Draws the copied meshes that throw a shadow into the picture of the roofs. Grass and flags keep nothing dry.</summary>
+    /// <param name="commandBuffer">Where the commands go.</param>
+    /// <param name="renderPass">The pass.</param>
+    /// <param name="list">What is on the frame.</param>
+    /// <param name="worldToRoofs">What places things on that picture.</param>
+    /// <param name="camera">The camera of the player.</param>
+    /// <param name="size">The size of the player's picture.</param>
+    public void DrawRoofs(
+        SdlGpuCommandBuffer* commandBuffer,
+        SdlGpuRenderPass* renderPass,
+        FoliageList list,
+        in Matrix4x4 worldToRoofs,
+        in CameraPose camera,
+        ScreenSize size)
+    {
+        UseView(camera.GetWorldToClip(size.AspectRatio), camera.Eye, size);
+        limits = ViewLimits.OfShadows(worldToRoofs);
+
+        foreach (ref readonly FoliageInstance item in list.Items)
+        {
+            if (item.ThrowsShadow && item.Kind == FoliageKind.CopiedMesh)
             {
                 SdlGpu.BindPipeline(renderPass, GetPipeline(item.Kind, FoliagePass.Shadow));
                 DrawShape(commandBuffer, renderPass, list, item);
@@ -244,6 +305,7 @@ internal sealed unsafe class FoliageRenderer : IDisposable
 
         GrassUniforms uniforms = instance.Uniforms;
         uniforms.Eye = eye ?? Vector3.Zero;
+        uniforms.Height *= 1f - (PressedBySnow * snowCover);
         uniforms.PixelSize = pixelSize;
         uniforms.Right = right;
 
@@ -303,6 +365,17 @@ internal sealed unsafe class FoliageRenderer : IDisposable
         }
     }
 
+    private static string FindFragmentShader(FoliagePass pass)
+    {
+        return pass switch
+        {
+            FoliagePass.BrightLight => "BrightFoliage",
+            FoliagePass.WeatheredColors => "WeatheredFoliage",
+            FoliagePass.WeatheredBrightLight => "BrightWeatheredFoliage",
+            _ => "Foliage",
+        };
+    }
+
     private PipelineSettings CreateSettings(FoliageKind kind, FoliagePass pass)
     {
         string vertexShader = kind.ToString();
@@ -334,12 +407,12 @@ internal sealed unsafe class FoliageRenderer : IDisposable
                 SampleCount = sampleCount,
                 HidesBacks = hidesBacks,
             },
-            _ => new PipelineSettings(vertexShader, pass == FoliagePass.BrightLight ? "BrightFoliage" : "Foliage")
+            _ => new PipelineSettings(vertexShader, FindFragmentShader(pass))
             {
                 VertexUniformBufferCount = UniformSlot + 1,
                 FragmentUniformBufferCount = LightUniformSlot + 1,
-                SamplerCount = ShadowMapSlot + 1,
-                ColorFormat = pass == FoliagePass.BrightLight ? LampRenderer.LightFormat : targetFormat,
+                SamplerCount = pass is FoliagePass.WeatheredColors or FoliagePass.WeatheredBrightLight ? RoofsSlot + 1 : ShadowMapSlot + 1,
+                ColorFormat = pass is FoliagePass.BrightLight or FoliagePass.WeatheredBrightLight ? LampRenderer.LightFormat : targetFormat,
                 DepthFormat = Canvas.DepthFormat,
                 SampleCount = sampleCount,
                 HidesBacks = hidesBacks,
@@ -353,6 +426,10 @@ internal enum FoliagePass
 {
     Colors,
     BrightLight,
+
+    /// <summary>The same two in a wet or white world.</summary>
+    WeatheredColors,
+    WeatheredBrightLight,
 
     /// <summary>The pictures of what shines, on which they only hide what is behind them.</summary>
     HidingGlow,

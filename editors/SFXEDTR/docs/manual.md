@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 220 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. Rain, snow and more come with the next steps.
+The library has 227 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. More comes with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 220 effects: fire, smoke, explosions and fireworks, swings, shot
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), and [wind and grass](#wind-and-grass). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), and [rain and snow](#rain-and-snow). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -315,6 +315,29 @@ Five winds, from a breeze to a sandstorm, are on the card **Wind** in the theme 
 - **A wind has no parts,** except for the sandstorm. The page **Every number** has the wind below its parts.
 - **An effect that flies with the wind,** such as smoke, can be shown on the meadow only when it is made for it. The whirlwind is.
 - **Styles change nothing.** Wind and grass always look realistic.
+
+## Rain and snow
+
+Seven kinds of weather are on the card **Rain and snow** in the theme **Weather and sky**. Rain, hail and ash are shown on the street, snow on the meadow, and the thunderstorm at the lake. Each place has a shelter, and under it stays dry. You can choose the other two places below the view.
+
+<img src="../img/Rain.png" alt="A downpour on a street in the evening, with windows mirrored in the wet paving, and its four controls on the right" width="720">
+
+- **Move Wet world or White world** to go from a dry to a wet street, or from a green to a white meadow. The world changes at once with the slider.
+- **Play begins with a dry, green world,** which then changes slowly, as in a game.
+
+<img src="../img/Weather.png" alt="Drizzle, hail and falling ash on a street, soft snow and a blizzard on a meadow, and lightning at a lake" width="720">
+
+| Effect | What changes it the most |
+|---|---|
+| Drizzle, downpour, thunderstorm | **Wet world**, and then **Rain** |
+| Hail | **White ground**, and then **Size** |
+| Soft snow, blizzard | **White world**, and then **Snow** |
+| Falling ash | **Gray world** and **Glow** |
+
+- **The street has the light of an evening** for these effects, because one sees no rain at night.
+- **You do not hear the thunder yet.** Its sound comes with a later step.
+- **The switch Calm** makes the light of the lightning weak.
+- **Styles change nothing.** Weather always looks realistic.
 
 ## Water
 

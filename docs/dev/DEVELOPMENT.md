@@ -321,6 +321,8 @@ A sky with only colors has the shader `Sky`. With a sun, clouds or anything else
 
 The wind is in `Rendering/WindState.cs` for C# and in `Wind.hlsli` for shaders. Change both together: `FoliageTests` compares them. `FoliageRenderer` draws copies of a mesh, grass and flags. Each has a vertex shader for its color and one that ends in `Place` for shadows and distances, because Direct3D 12 joins two shaders only when what the second one leaves out comes last. `CopySorter` puts copies into groups of neighbors, and `ViewLimits` leaves out the groups that nobody sees. `GrassScatterer` puts blades on a ground, and `Grass.vert.hlsl` bends them.
 
+What falls is worked out in `Falling.vert.hlsl` from a number for each drop, and `WeatherRenderer` draws it. `RoofMap` is a picture of the world from straight above, taken once, and `OpenSky.hlsli` asks it what has no roof. Only pictures with a weather use the shaders whose names have `Weathered` in them, which share their formulas in `WeatheredGround.hlsli` and `SnowOnSurface.hlsli`. The others are untouched, so games without a weather look as before.
+
 `src/Shvlchck.Floating` lets bodies of the physics float. It is a library of its own, because it needs the physics and the water, and neither needs the other:
 
 ```sh

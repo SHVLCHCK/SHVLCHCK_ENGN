@@ -182,7 +182,12 @@ float3 FindLightOfSurface(Surface surface, float3 position)
         float facing = saturate(dot(surface.CoatNormal, surface.ToViewer));
         float share = surface.Coat * dot(FindMirroredFromEverywhere(sqrt(surface.CoatSpread), facing), float2(surface.CoatMirrored, 1.0));
         float3 way = FindMirroredWay(surface.CoatNormal, surface.ToViewer, surface.CoatSpread);
-        sum = (sum * (1.0 - share)) + (FindSurroundings(position, way, sqrt(surface.CoatSpread)) * share * lerp(surface.Open, 1.0, 0.7));
+#ifdef HAS_WEATHER
+        float3 found = FindMirroredByWater(position, way, surface.CoatNormal, surface.CoatSpread);
+#else
+        float3 found = FindSurroundings(position, way, sqrt(surface.CoatSpread));
+#endif
+        sum = (sum * (1.0 - share)) + (found * share * lerp(surface.Open, 1.0, 0.7));
     }
 
     if (isLit)

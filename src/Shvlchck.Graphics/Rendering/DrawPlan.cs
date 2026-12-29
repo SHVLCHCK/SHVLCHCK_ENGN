@@ -85,6 +85,7 @@ internal sealed class DrawPlan
                 DrawKind.SolidMesh or DrawKind.Foliage => SortEntry.CreateSolidKey(item.Layer),
                 DrawKind.SeeThroughMesh or DrawKind.Glass => CreateMeshKey(list, list.Meshes[item.Index], camera),
                 DrawKind.Water => SortEntry.CreateWaterKey(item.Layer),
+                DrawKind.Falling => SortEntry.CreateFallingKey(item.Layer),
                 DrawKind.Bend or DrawKind.Shimmer => SortEntry.CreateBendKey(item.Layer),
                 DrawKind.Guise => CreateGuiseKey(list, list.Guises[item.Index], camera),
                 DrawKind.Silhouette => CreateSilhouetteKey(list, list.Silhouettes[item.Index], camera),
@@ -276,7 +277,7 @@ internal sealed class DrawPlan
 
     private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
     {
-        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water or DrawKind.Glass or DrawKind.Foliage)
+        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water or DrawKind.Glass or DrawKind.Foliage or DrawKind.Falling)
         {
             return;
         }

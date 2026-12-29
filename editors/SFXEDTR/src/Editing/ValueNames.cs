@@ -134,7 +134,7 @@ internal static partial class ValueNames
         ["beamReach"] = "Beams reach",
         ["beamDust"] = "Dust",
         ["gustSize"] = "Between gusts",
-        ["hazeColor"] = "Color of the dust",
+        ["hazeColor"] = "Color of the haze",
         ["rootColor"] = "Color at the ground",
         ["tipColor"] = "Color of the tips",
         ["dryColor"] = "Color of dry ones",
@@ -142,6 +142,17 @@ internal static partial class ValueNames
         ["heightDifference"] = "Shorter ones",
         ["fullDistance"] = "All blades up to",
         ["circleWidening"] = "Circle gets wider",
+        ["dropSize"] = "Size of drops",
+        ["coverColor"] = "Color on the ground",
+        ["secondsToChange"] = "Changes within",
+        ["secondsToEnd"] = "Ends within",
+        ["hazeStart"] = "Haze: begins after",
+        ["lightning"] = "Strikes a minute",
+        ["lightningColor"] = "Color of lightning",
+        ["lightningLight"] = "Light of lightning",
+        ["lightningNear"] = "Nearest strike",
+        ["lightningFar"] = "Farthest strike",
+        ["thunder"] = "Sound of thunder",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>

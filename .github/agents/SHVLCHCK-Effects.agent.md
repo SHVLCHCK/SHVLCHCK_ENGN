@@ -54,7 +54,10 @@ Each of these has tests.
 - **The time of day has no jumps.** Every number follows from the height of the sun, and midnight is like any other moment. The light changes from the sun to the moon only while it is at 0. What the rules of a game may ask, such as `SunHeightDegrees`, never waits for a picture.
 - **There is one wind.** `Wind` in C# and `Wind.hlsli` change together and give the same answer. A new speed or direction moves no gust. What was made before keeps its own numbers until a game gives it the wind.
 - **A blade of grass keeps its length,** however it bends, and grass thins out in the distance without a jump. The ground below has `GrassLook.GroundColor`.
-- **Only "wind" can be in a file together with "parts".** Every other family stands alone.
+- **Only "wind" and "weather" can be in a file together, and with "parts".** In a weather, the parts are one strike of lightning. Every other family stands alone.
+- **How wet and how white the world is are two numbers,** and a game saves no more. The same steps give the same drops, and nothing falls or lies under a roof.
+- **A picture without a weather keeps its old shaders.** What gets wet or white is in the `Weathered` ones, for bright light and without it.
+- **Lightning never strikes more than three times in a second,** and gets weak with calm effects. Thunder follows it as a wish.
 - **The sun is seen where its light comes from,** in the sky, in water and in the beams.
 - **Fog and beams have no grain that moves** and no edge around things. They are taken at half size and read the distances when they are made large.
 - **Rings are the same in each run,** stop by themselves, and cost nothing on calm water.
@@ -77,7 +80,7 @@ Each of these has tests.
 - What burns goes on until the game ends it, and what explodes ends by itself, its sounds too.
 - A curve with the factor 1 is written short, as `"fade"` and not as `["fade", 1]`.
 - It has up to four controls that a person understands. Each one still looks sensible at both ends.
-- Look at it in all three art styles, and on a dark and a bright backdrop. An effect that bends needs a backdrop with details, and bright light and blur need one with depth. Look at an effect with a lamp in the street at night and on the stage, at a hit in the training yard, with and without freeze and shake, at magic with two figures in the ring of stones, at what breaks with the row of bricks in 2D and 3D, at a change of scenes halfway, with the slider, and at water close to the shore, from above and toward the sun, with rings, at the sea and the river with balls that float, at wind and grass on the meadow with the ball rolled through it, and at a material on the workbench in the sun, under the lamp and at night, and on the ground from close by to the horizon. Look at a sky at sunrise, noon, sunset and midnight, above the lake and at sea, and at fog and beams in the wood and in the room.
+- Look at it in all three art styles, and on a dark and a bright backdrop. An effect that bends needs a backdrop with details, and bright light and blur need one with depth. Look at an effect with a lamp in the street at night and on the stage, at a hit in the training yard, with and without freeze and shake, at magic with two figures in the ring of stones, at what breaks with the row of bricks in 2D and 3D, at a change of scenes halfway, with the slider, and at water close to the shore, from above and toward the sun, with rings, at the sea and the river with balls that float, at wind and grass on the meadow with the ball rolled through it, at rain and snow dry, wet and white and below the shelter, and at a material on the workbench in the sun, under the lamp and at night, and on the ground from close by to the horizon. Look at a sky at sunrise, noon, sunset and midnight, above the lake and at sea, and at fog and beams in the wood and in the room.
 - Sounds are made by us. No recording is used without asking the user.
 - Ideas from other projects go into `docs/dev/Inspiration.md`. Never copy their code or their numbers.
 

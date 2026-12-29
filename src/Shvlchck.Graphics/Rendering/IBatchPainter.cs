@@ -10,6 +10,12 @@ internal unsafe interface IBatchPainter
     /// <summary>What bends the picture, or null when nothing does or when it makes no difference to this painter.</summary>
     BendRenderer? Bends { get; }
 
+    /// <summary>The light on the world, or null when there is none or when it makes no difference to this painter.</summary>
+    LightRenderer? Light { get; }
+
+    /// <summary>Whether the colors can be brighter than white.</summary>
+    bool IsBright { get; }
+
     /// <summary>Whether <see cref="StartPass"/> gave a shadow map to the graphics card.</summary>
     bool HasShadowMap { get; }
 
@@ -21,6 +27,9 @@ internal unsafe interface IBatchPainter
 
     /// <summary>Whether a mesh with a material is drawn by its own shaders. Otherwise only its shape counts.</summary>
     bool ShowsMaterials { get; }
+
+    /// <summary>Whether wet and white things look different.</summary>
+    bool ShowsWeather { get; }
 
     /// <summary>Gives the graphics card what all things of a pass share. Each new pass needs this again.</summary>
     void StartPass(SdlGpuRenderPass* renderPass);

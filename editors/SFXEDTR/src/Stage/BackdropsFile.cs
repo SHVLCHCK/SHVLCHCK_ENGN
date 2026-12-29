@@ -85,7 +85,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 13, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 14, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -546,6 +546,12 @@ internal sealed record SpaceEntry
     [DataValue("Its sky, when the effect brings none.")]
     public SkyEntry? Sky { get; init; }
 
+    [DataValue("Its light while an effect brings a weather, which one sees better by day. Without it, that is the usual one.")]
+    public SunEntry? WeatherSun { get; init; }
+
+    [DataValue("Its sky while an effect brings a weather. Without it, that is the usual one.")]
+    public SkyEntry? WeatherSky { get; init; }
+
     [DataValue("Whether light can always be brighter than white here, and not only for an effect that is made for it.")]
     public bool? HasBrightLight { get; init; }
 
@@ -557,6 +563,9 @@ internal sealed record SpaceEntry
 
     [DataValue("What stands on the floor.")]
     public required IReadOnlyList<SolidEntry> Things { get; init; }
+
+    [DataValue("A small roof with its posts, which stands there while an effect brings a weather, to see that it stays dry below. Without it, there is none.")]
+    public IReadOnlyList<SolidEntry>? Shelter { get; init; }
 
     [DataValue("Its lamps. Without them, only the sun shines.")]
     public IReadOnlyList<SpaceLampEntry>? Lamps { get; init; }

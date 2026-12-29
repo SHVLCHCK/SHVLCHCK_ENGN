@@ -1,5 +1,6 @@
 // 261229_code
 // 261229_documentation
+using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics.Sdl3;
 
@@ -32,6 +33,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private WaterRenderer? waterRenderer;
     private MaterialRenderer? materialRenderer;
     private FoliageRenderer? foliageRenderer;
+    private WeatherRenderer? weatherRenderer;
     private SurroundingsRenderer? surroundingsRenderer;
 
     /// <summary>What things mirror on the frame that is being drawn, or null for only the sky.</summary>
@@ -80,6 +82,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         changeRenderer?.Dispose();
         looksRenderer?.Dispose();
         surroundingsRenderer?.Dispose();
+        weatherRenderer?.Dispose();
         foliageRenderer?.Dispose();
         materialRenderer?.Dispose();
         waterRenderer?.Dispose();
@@ -148,8 +151,10 @@ internal sealed unsafe class SceneRenderer : IDisposable
             PrepareGuises(frame, targetSize),
             PrepareWater(commandBuffer, frame),
             PrepareMaterials(frame),
-            PrepareFoliage(commandBuffer, frame));
+            PrepareFoliage(commandBuffer, frame),
+            FindWeather(frame));
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
+        PrepareWeather(commandBuffer, frame, world, targetSize);
         TakeSurroundings(commandBuffer, frame, world, light);
 
         if (effects is EffectsPose usedEffects)
@@ -169,7 +174,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private static EffectsPose? FindEffects(Frame frame)
     {
         bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || frame.HasVisibleAir || frame.DrawList.BendsPicture
-            || !frame.DrawList.Waters.IsEmpty || frame.DrawList.HasGlass;
+            || !frame.DrawList.Waters.IsEmpty || frame.DrawList.HasGlass || FindMirrorOfPuddles(frame) is not null;
         return frame.EffectsPose ?? (needsOwnPicture ? EffectsPose.Neutral : null);
     }
 
@@ -255,7 +260,28 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
         foliageRenderer ??= new FoliageRenderer(device, targetFormat, sampleCount);
         FoliageRenderer.Upload(commandBuffer, frame.DrawList.Foliage!);
+        foliageRenderer.UseSnow(frame.IsInSpace ? frame.DrawList.Weather?.Cover ?? 0f : 0f);
         return foliageRenderer;
+    }
+
+    /// <summary>Gives what draws the weather, or null when there is none on this frame. A flat view has no distances, so nothing can fall in it.</summary>
+    private WeatherRenderer? FindWeather(Frame frame)
+    {
+        return frame.DrawList.Weather is null || !frame.IsInSpace
+            ? null
+            : weatherRenderer ??= new WeatherRenderer(device, targetFormat, sampleCount);
+    }
+
+    private static void PrepareWeather(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world, ScreenSize size)
+    {
+        world.Weather?.Prepare(commandBuffer, frame.DrawList.Weather!.Value, frame, world, size);
+    }
+
+    /// <summary>Gives the area whose puddles mirror the world, or null when nobody can see that now.</summary>
+    private static PuddleArea? FindMirrorOfPuddles(Frame frame)
+    {
+        return frame.CameraPose.Eye is Vector3 eye && frame.DrawList.Weather is WeatherPose { Wetness: > 0f, MirrorArea: PuddleArea area }
+            && eye.Y > area.Height ? area : null;
     }
 
     /// <summary>Takes a picture of what is around the place that the game named, if that has to be done now.</summary>
@@ -263,8 +289,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
     {
         surroundings = null;
 
-        // Without a material, nothing mirrors it. It is taken as soon as there is one.
-        if (frame.Surroundings is Surroundings wanted && world.Materials is not null)
+        // Without a material or something wet, nothing mirrors it. It is taken as soon as there is one.
+        if (frame.Surroundings is Surroundings wanted && (world.Materials is not null || world.Weather is { ChangesSurfaces: true }))
         {
             surroundingsRenderer ??= new SurroundingsRenderer(device, worldRenderer, sampleCount);
             surroundings = surroundingsRenderer.Take(commandBuffer, wanted, frame, world, light);
@@ -275,6 +301,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     {
         world.Materials?.UseView(frame, WorldView.Through(frame.CameraPose, size.AspectRatio), size, surroundings);
         world.Foliage?.UseView(frame.CameraPose.GetWorldToClip(size.AspectRatio), frame.CameraPose.Eye, size);
+        world.Weather?.UseView(frame, WorldView.Through(frame.CameraPose, size.AspectRatio), size, surroundings, isOfPlayer: true);
     }
 
     private static GlowSearch ChooseGlowSearch(Frame frame)
@@ -343,31 +370,31 @@ internal sealed unsafe class SceneRenderer : IDisposable
         worldRenderer.DrawAboveEffects(commandBuffer, renderPass, canvas, targetSize, frame, world, light);
     }
 
-    /// <summary>Draws the world once more as water mirrors it. A frame without such water needs nothing.</summary>
+    /// <summary>Draws the world once more as water or puddles mirror it. A frame without them needs nothing.</summary>
     private void DrawMirror(
         SdlGpuCommandBuffer* commandBuffer, EffectsRenderer renderer, ScreenSize size, Frame frame, in Scene world, LightRenderer? light)
     {
         CameraPose camera = frame.CameraPose;
 
-        if (WaterFinder.FindMirror(world.List.Waters, camera, size.AspectRatio) is not int index)
+        int? waterIndex = WaterFinder.FindMirror(world.List.Waters, camera, size.AspectRatio);
+        float? height = waterIndex is int index ? world.List.Waters[index].Area.Height : FindMirrorOfPuddles(frame)?.Height;
+
+        if (height is null || WorldView.InMirror(camera, size.AspectRatio, height.Value) is not WorldView view)
         {
             return;
         }
 
-        ref readonly WaterInstance water = ref world.List.Waters[index];
-
-        if (WorldView.InMirror(camera, size.AspectRatio, water.Area.Height) is not WorldView view)
-        {
-            return;
-        }
-
-        WaterMirror mirror = world.Water!.PrepareMirror(commandBuffer, water, size, frame.HasBrightLight);
+        // There is only one mirror, and water needs it more than puddles.
+        WaterMirror mirror = waterIndex is int found
+            ? world.Water!.PrepareMirror(commandBuffer, world.List.Waters[found], size, frame.HasBrightLight)
+            : world.Weather!.PrepareMirror(commandBuffer, size, frame.HasBrightLight);
 
         // DrawDistances gives them the right ones for the player's view after this.
         world.Paintings?.UseDistances(mirror.EmptyDistances);
         world.Patterns?.UseDistances(mirror.EmptyDistances);
         world.Materials?.UseView(frame, view, mirror.Size, surroundings);
         world.Foliage?.UseView(view.Scene.WorldToClip, view.Eye, mirror.Size);
+        world.Weather?.UseView(frame, view, mirror.Size, surroundings, isOfPlayer: false);
         worldRenderer.DrawInMirror(commandBuffer, mirror.Canvas, view, frame, world, renderer.Glows, light);
     }
 
@@ -436,7 +463,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

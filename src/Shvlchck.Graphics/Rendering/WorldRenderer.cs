@@ -137,7 +137,7 @@ internal sealed unsafe class WorldRenderer : IDisposable
             skyRenderer.Draw(commandBuffer, renderPass, sky, frame, view);
         }
 
-        PushSurroundings(commandBuffer, frame, view, light);
+        PushSurroundings(commandBuffer, frame, world, view, light);
         BatchDrawer.Draw(commandBuffer, renderPass, canvas, world, part, painter);
     }
 
@@ -201,7 +201,7 @@ internal sealed unsafe class WorldRenderer : IDisposable
         in Scene world,
         LightRenderer? light)
     {
-        PushSurroundings(commandBuffer, frame, WorldView.Through(frame.CameraPose, size.AspectRatio), light);
+        PushSurroundings(commandBuffer, frame, world, WorldView.Through(frame.CameraPose, size.AspectRatio), light);
         BatchDrawer.Draw(
             commandBuffer, renderPass, canvas, world, world.Plan.PartAboveEffects, CreatePainterAboveEffects(frame, light));
     }
@@ -234,7 +234,8 @@ internal sealed unsafe class WorldRenderer : IDisposable
 
     /// <summary>Gives the camera, the light and the haze to the shaders.</summary>
     /// <remarks>This comes after the sky and after the effects, because their shaders keep other numbers in the same places.</remarks>
-    private static void PushSurroundings(SdlGpuCommandBuffer* commandBuffer, Frame frame, in WorldView view, LightRenderer? light)
+    private static void PushSurroundings(
+        SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world, in WorldView view, LightRenderer? light)
     {
         DrawCommands.PushScene(commandBuffer, view.Scene);
         PushLight(commandBuffer, frame, light);
@@ -245,9 +246,9 @@ internal sealed unsafe class WorldRenderer : IDisposable
             HazeRenderer.Push(commandBuffer, HazeUniforms.From(haze, eye, FindHorizonColor(frame)));
         }
         else if (!frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Patterns.IsEmpty || !frame.DrawList.Guises.IsEmpty
-            || !frame.DrawList.Waters.IsEmpty || !frame.DrawList.Materials.IsEmpty || frame.DrawList.HasFoliage)
+            || !frame.DrawList.Waters.IsEmpty || !frame.DrawList.Materials.IsEmpty || frame.DrawList.HasFoliage || world.Weather is not null)
         {
-            // The shaders of paintings, patterns, guises, water, materials and foliage always have a haze. This one changes nothing.
+            // The shaders of paintings, patterns, guises, water, materials, foliage and weather always have a haze. This one changes nothing.
             HazeRenderer.Push(commandBuffer, default);
         }
     }

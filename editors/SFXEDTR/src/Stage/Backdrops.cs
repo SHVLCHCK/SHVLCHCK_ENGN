@@ -324,11 +324,11 @@ internal sealed class Backdrops
     /// <param name="frame">The picture.</param>
     /// <param name="space">The place.</param>
     /// <param name="hasLamps">Whether the lamps of the place are on.</param>
-    public void DrawSpace(Frame frame, SpaceEntry space, bool hasLamps)
+    public void DrawSpace(Frame frame, SpaceEntry space, bool hasLamps, bool hasWeather = false)
     {
         if (space.Road is RoadEntry road)
         {
-            roads[road].Draw(frame);
+            roads[road].Draw(frame, hasWeather);
         }
         else if (space.Water is null && space.Meadow is null && !(space.Material?.IsOnFloor ?? false))
         {
@@ -336,6 +336,11 @@ internal sealed class Backdrops
         }
 
         foreach (SolidEntry thing in space.Things)
+        {
+            solids.Draw(frame, thing);
+        }
+
+        foreach (SolidEntry thing in hasWeather ? space.Shelter ?? [] : [])
         {
             solids.Draw(frame, thing);
         }

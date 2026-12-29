@@ -19,7 +19,7 @@ internal static class EffectText
     private const string IdName = "id";
 
     /// <summary>The families whose values are in one group instead of in parts.</summary>
-    public static IReadOnlyList<string> SingleGroups { get; } = ["mood", "sky", "brightLight", "blur", "screen", "change", "water", "material", "wind", "grass"];
+    public static IReadOnlyList<string> SingleGroups { get; } = ["mood", "sky", "brightLight", "blur", "screen", "change", "water", "material", "wind", "grass", "weather"];
 
     /// <summary>No part can have these names. Files from before a family existed can have a part with its name, so the newer ones are missing.</summary>
     public static IReadOnlyList<string> ForbiddenIds { get; } = ["mood", "sky", "brightLight", "blur"];

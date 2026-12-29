@@ -262,6 +262,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Grass that was pushed aside stands up again at once, and at most eight things push it. Where the camera is close to the ground, the bright, flat ground is seen between the dark roots.
 - Flags are formulas and no cloth: they go through poles and walls. Leaves of trees do not fall off in a storm.
 - The waves of the sea do not get higher when the wind gets stronger.
+- [Rain and snow](man/AI-Guide.md#rain-snow-and-thunderstorms) only know roofs from straight above: wind drives no rain in at the side. A roof that moves is found again only when the game asks.
+- Glass, sprites, 2D figures and meshes that take no light get neither wet nor white. Rings of rain are seen on water under a bridge too.
+- Puddles are hard to tell from wet paving, streaks of rain close to the camera are thick and blurred, and wet grass hardly looks different from dry grass.
+- Thunder is only a wish with the name of a sound. The library has no sound of thunder yet.
 - When a day takes a minute, the edges of shadows crawl a little. In a day of several minutes they are calm.
 - The skies are made for bright light. Without it, beams are only close to the right brightness, and the sun is no brighter than white.
 - The sea mirrors the colors, the clouds and the sun or moon of a sky, but no stars, northern lights or rainbow. Materials without surroundings mirror only its colors.

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -11,6 +11,9 @@ internal readonly record struct PipelineSettings(string VertexShader, string Fra
 {
     /// <summary>How many <c>cbuffer</c> blocks the vertex shader has.</summary>
     public uint VertexUniformBufferCount { get; init; }
+
+    /// <summary>How many textures the vertex shader reads.</summary>
+    public uint VertexSamplerCount { get; init; }
 
     /// <summary>How many <c>cbuffer</c> blocks the fragment shader has.</summary>
     public uint FragmentUniformBufferCount { get; init; }

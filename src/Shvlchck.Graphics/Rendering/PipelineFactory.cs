@@ -89,6 +89,12 @@ internal static unsafe class PipelineFactory
         return Create(device, settings, SdlGpuPrimitiveType.TriangleList, [], []);
     }
 
+    /// <summary>Makes a pipeline for what falls from the sky. The shader makes the four corners of each drop.</summary>
+    public static SdlGpuPipeline* CreateForFalling(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [], []);
+    }
+
     /// <summary>Makes a pipeline for a buffer of <see cref="SpriteInstance"/> and one of <see cref="Glow"/>.</summary>
     public static SdlGpuPipeline* CreateForGlowingSprites(GraphicsDevice device, in PipelineSettings settings)
     {
@@ -218,7 +224,7 @@ internal static unsafe class PipelineFactory
                 device,
                 settings.VertexShader + ".vert",
                 SdlGpuShaderStage.Vertex,
-                samplerCount: 0,
+                settings.VertexSamplerCount,
                 settings.VertexUniformBufferCount);
             fragmentShader = ShaderLoader.Load(
                 device,

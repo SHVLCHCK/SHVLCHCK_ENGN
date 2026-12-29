@@ -9038,63 +9038,63 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
         float _29117 = fast::clamp(dot(float3(dot(float3(-0.0430000014603137969970703125, 0.2619999945163726806640625, 0.8450000286102294921875), _29111), dot(float3(0.0199999995529651641845703125, 0.597999989986419677734375, -3.0680000782012939453125), _29111), dot(float3(0.0439999997615814208984375, -1.03299999237060546875, 2.4549999237060546875), _29111)), _29105), 0.0, 1.0);
         float _29123 = _27968 * dot(float2(fast::clamp(1.0 - (_29100 * dot(float3(dot(float3(-1.03100001811981201171875, 1.69900000095367431640625, 1.25100004673004150390625), _29099), dot(float3(3.618999958038330078125, -1.236999988555908203125, -6.723000049591064453125), _29099), dot(float3(-1.91299998760223388671875, -0.4339999854564666748046875, 4.908999919891357421875), _29099)), _29105)), _29117, 1.0) - _29117, _29117), float2(_27970, 1.0));
         float3 _29129 = fast::normalize(mix(reflect(_28043, _27992), _27992, float3((_27999 * _27999) * 0.60000002384185791015625)));
-        float3 _29267;
+        float3 _29265;
         do
         {
             if (_28096 == 0.0)
             {
-                float3 _29138 = float3(0.0, _29095 * 0.60000002384185791015625, 0.0);
-                float _29142 = degrees(asin(fast::clamp(_29129.y, -1.0, 1.0)));
-                float3 _29151;
-                if (_29142 >= 0.0)
+                float3 _29136 = float3(0.0, _29095 * 0.60000002384185791015625, 0.0);
+                float _29140 = degrees(asin(fast::clamp(_29129.y, -1.0, 1.0)));
+                float3 _29149;
+                if (_29140 >= 0.0)
                 {
-                    _29151 = float3(MaterialView.SkyTop);
+                    _29149 = float3(MaterialView.SkyTop);
                 }
                 else
                 {
-                    _29151 = float3(MaterialView.SkyGround);
+                    _29149 = float3(MaterialView.SkyGround);
                 }
-                float3 _29161 = mix(_29151, float3(MaterialView.SkyHorizon), float3(exp2((-abs(_29142)) * MaterialView.HalvingsPerDegree)));
-                float _29174 = degrees(asin(fast::clamp(fast::normalize(_29129 + _29138).y, -1.0, 1.0)));
-                float3 _29183;
-                if (_29174 >= 0.0)
+                float3 _29159 = mix(_29149, float3(MaterialView.SkyHorizon), float3(exp2((-abs(_29140)) * MaterialView.HalvingsPerDegree)));
+                float _29172 = degrees(asin(fast::clamp(fast::normalize(_29129 + _29136).y, -1.0, 1.0)));
+                float3 _29181;
+                if (_29172 >= 0.0)
                 {
-                    _29183 = float3(MaterialView.SkyTop);
+                    _29181 = float3(MaterialView.SkyTop);
                 }
                 else
                 {
-                    _29183 = float3(MaterialView.SkyGround);
+                    _29181 = float3(MaterialView.SkyGround);
                 }
-                float3 _29189 = mix(_29183, float3(MaterialView.SkyHorizon), float3(exp2((-abs(_29174)) * MaterialView.HalvingsPerDegree)));
-                float _29203 = degrees(asin(fast::clamp(fast::normalize(_29129 - _29138).y, -1.0, 1.0)));
-                float3 _29212;
-                if (_29203 >= 0.0)
+                float3 _29187 = mix(_29181, float3(MaterialView.SkyHorizon), float3(exp2((-abs(_29172)) * MaterialView.HalvingsPerDegree)));
+                float _29201 = degrees(asin(fast::clamp(fast::normalize(_29129 - _29136).y, -1.0, 1.0)));
+                float3 _29210;
+                if (_29201 >= 0.0)
                 {
-                    _29212 = float3(MaterialView.SkyTop);
+                    _29210 = float3(MaterialView.SkyTop);
                 }
                 else
                 {
-                    _29212 = float3(MaterialView.SkyGround);
+                    _29210 = float3(MaterialView.SkyGround);
                 }
-                float3 _29218 = mix(_29212, float3(MaterialView.SkyHorizon), float3(exp2((-abs(_29203)) * MaterialView.HalvingsPerDegree)));
-                _29267 = ((mix(powr((precise::max(_29161, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _29161 * float3(0.077399380505084991455078125), step(_29161, float3(0.040449999272823333740234375))) + mix(powr((precise::max(_29189, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _29189 * float3(0.077399380505084991455078125), step(_29189, float3(0.040449999272823333740234375)))) + mix(powr((precise::max(_29218, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _29218 * float3(0.077399380505084991455078125), step(_29218, float3(0.040449999272823333740234375)))) * float3(0.3333333432674407958984375);
+                float3 _29216 = mix(_29210, float3(MaterialView.SkyHorizon), float3(exp2((-abs(_29201)) * MaterialView.HalvingsPerDegree)));
+                _29265 = ((mix(powr((precise::max(_29159, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _29159 * float3(0.077399380505084991455078125), step(_29159, float3(0.040449999272823333740234375))) + mix(powr((precise::max(_29187, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _29187 * float3(0.077399380505084991455078125), step(_29187, float3(0.040449999272823333740234375)))) + mix(powr((precise::max(_29216, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _29216 * float3(0.077399380505084991455078125), step(_29216, float3(0.040449999272823333740234375)))) * float3(0.3333333432674407958984375);
                 break;
             }
-            float3 _29258;
+            float3 _29256;
             if (MaterialView.HasRoom > 0.0)
             {
-                float3 _29234 = step(float3(0.0), _29129);
-                float3 _29246 = (mix(float3(MaterialView.RoomFrom), float3(MaterialView.RoomTo), _29234) - in.in_var_TEXCOORD2) / (((_29234 * 2.0) - float3(1.0)) * precise::max(abs(_29129), float3(9.9999997473787516355514526367188e-06)));
-                _29258 = (in.in_var_TEXCOORD2 + (_29129 * precise::max(precise::min(_29246.x, precise::min(_29246.y, _29246.z)), 0.0))) - float3(MaterialView.PlaceOfSurroundings);
+                float3 _29232 = step(float3(0.0), _29129);
+                float3 _29244 = (mix(float3(MaterialView.RoomFrom), float3(MaterialView.RoomTo), _29232) - in.in_var_TEXCOORD2) / (((_29232 * 2.0) - float3(1.0)) * precise::max(abs(_29129), float3(9.9999997473787516355514526367188e-06)));
+                _29256 = (in.in_var_TEXCOORD2 + (_29129 * precise::max(precise::min(_29244.x, precise::min(_29244.y, _29244.z)), 0.0))) - float3(MaterialView.PlaceOfSurroundings);
             }
             else
             {
-                _29258 = _29129;
+                _29256 = _29129;
             }
-            _29267 = SurroundingsPicture.sample(SurroundingsSampler, _29258, level(_29095 * MaterialView.SoftestCopy)).xyz;
+            _29265 = SurroundingsPicture.sample(SurroundingsSampler, _29256, level(_29095 * MaterialView.SoftestCopy)).xyz;
             break;
         } while(false);
-        _29272 = (_29089 * (1.0 - _29123)) + ((_29267 * _29123) * mix(_28006, 1.0, 0.699999988079071044921875));
+        _29272 = (_29089 * (1.0 - _29123)) + ((_29265 * _29123) * mix(_28006, 1.0, 0.699999988079071044921875));
     }
     else
     {

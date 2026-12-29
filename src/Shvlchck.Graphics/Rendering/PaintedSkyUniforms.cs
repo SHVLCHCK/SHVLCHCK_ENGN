@@ -62,6 +62,12 @@ internal struct PaintedSkyUniforms
     public Vector2 Unused;
     public FourVectors ShootingStarHeads;
     public FourVectors ShootingStarTails;
+    public Vector3 TowardFlash;
+
+    /// <summary>How fast the light of a flash gets weaker, for each radian.</summary>
+    public float FlashNarrowness;
+    public Vector3 FlashLight;
+    public float UnusedByFlash;
 
     /// <summary>Gives everything that a sky has besides its colors, or null when it has nothing else.</summary>
     /// <param name="sky">The sky.</param>
@@ -83,6 +89,7 @@ internal struct PaintedSkyUniforms
         uniforms.AddClouds(sky.Clouds, sky.Seconds, blend, sky.Sun, sky.Moon);
         uniforms.AddNorthernLights(sky.NorthernLights, sky.Seconds);
         uniforms.AddShootingStars(sky.ShootingStars, sky.Seconds);
+        uniforms.AddFlash(sky.Flash);
         return uniforms;
     }
 
@@ -179,6 +186,18 @@ internal struct PaintedSkyUniforms
         {
             TowardCloudLight = -moon.Direction;
         }
+    }
+
+    private void AddFlash(SkyFlash? flash)
+    {
+        if (flash is null || flash.Strength <= 0f)
+        {
+            return;
+        }
+
+        TowardFlash = flash.Toward;
+        FlashNarrowness = 1f / (flash.Degrees * RadiansPerDegree);
+        FlashLight = ColorScale.ToLinear(flash.Color) * flash.Strength;
     }
 
     private void AddNorthernLights(SkyNorthernLights? lights, float seconds)

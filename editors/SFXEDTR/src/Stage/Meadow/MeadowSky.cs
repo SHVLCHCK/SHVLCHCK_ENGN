@@ -20,11 +20,21 @@ internal sealed class MeadowSky
     private readonly SkyClouds clouds = new() { Size = 1.1f };
     private readonly SkySun sun = new();
     private readonly Sky sky;
+    private readonly Haze clearAir = new() { MostHaze = 0f };
+    private Haze haze;
 
     public MeadowSky()
     {
         sky = new Sky { Sun = sun, Clouds = clouds };
+        haze = clearAir;
     }
+
+    /// <summary>The light, the sky and the haze of the last picture. A weather changes them.</summary>
+    public Light Light => light;
+
+    public Sky Sky => sky;
+
+    public Haze Haze => haze;
 
     /// <summary>Uses the sky and the light.</summary>
     /// <param name="frame">The picture.</param>
@@ -32,12 +42,13 @@ internal sealed class MeadowSky
     /// <param name="usualSky">Its sky in calm weather.</param>
     /// <param name="wind">The wind, which also takes the clouds along.</param>
     /// <param name="dust">What hides the view, or null.</param>
-    public void Use(Frame frame, Light usual, SkyEntry usualSky, Wind wind, Haze? dust)
+    /// <param name="hasWeather">Whether an effect says itself how dark the sky gets.</param>
+    public void Use(Frame frame, Light usual, SkyEntry usualSky, Wind wind, Haze? dust, bool hasWeather)
     {
         const float SunInStorm = 0.45f;
         const float SunInDust = 0.5f;
         const float DustOfSky = 0.9f;
-        float storm = HeightNoise.Smooth((wind.Speed - FirstStorm) / (FullStorm - FirstStorm));
+        float storm = hasWeather ? 0f : HeightNoise.Smooth((wind.Speed - FirstStorm) / (FullStorm - FirstStorm));
         float hidden = dust?.MostHaze ?? 0f;
         Color dustColor = dust?.Color ?? Color.White;
         Color inStorm = Color.Blend(usual.Color, Color.White, storm * 0.7f);
@@ -64,6 +75,7 @@ internal sealed class MeadowSky
         clouds.Color = Color.Blend(Color.Blend(Color.White, StormHorizon, storm), dustColor, hidden * DustOfSky);
         clouds.ShadeColor = Color.Blend(Color.Blend(CloudShade, StormShade, storm), dustColor, hidden * DustOfSky);
         frame.UseSky(sky);
+        haze = dust ?? clearAir;
 
         if (dust is not null)
         {

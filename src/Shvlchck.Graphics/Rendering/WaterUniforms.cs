@@ -47,6 +47,13 @@ internal struct WaterUniforms
     /// <summary>What decides about the ripples when the game gave a wind.</summary>
     public WindUniforms LandWind;
 
+    /// <summary>How strong the rain is that falls on it, and 0 without any.</summary>
+    public float Rain;
+    public float RainSeconds;
+
+    /// <summary>The graphics card wants each group of four numbers to be complete.</summary>
+    public Vector2 UnusedByRain;
+
     /// <param name="water">The water.</param>
     /// <param name="surroundings">What it needs to know about the frame.</param>
     /// <param name="hasMirror">Whether the mirror of the frame is at its height. Without one, it mirrors only the sky.</param>

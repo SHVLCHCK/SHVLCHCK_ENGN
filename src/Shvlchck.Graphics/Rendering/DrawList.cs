@@ -70,6 +70,9 @@ internal sealed class DrawList
     /// <summary>True when something bends the picture behind it. Water does that by itself.</summary>
     public bool BendsPicture { get; private set; }
 
+    /// <summary>The weather, or null when the frame has none.</summary>
+    public WeatherPose? Weather { get; private set; }
+
     /// <summary>True when at least one sprite is upright. Without any, nobody has to look for them.</summary>
     public bool HasUprightSprites { get; private set; }
 
@@ -169,6 +172,22 @@ internal sealed class DrawList
         AddFoliage(flag.Layer).Add(flag, wind);
     }
 
+    /// <summary>Uses a weather in place of the one before. Only what falls in it is a thing to draw.</summary>
+    public void Use(in WeatherPose weather)
+    {
+        if (Weather is not null)
+        {
+            items.RemoveAll(static item => item.Kind == DrawKind.Falling);
+        }
+
+        Weather = weather;
+
+        if (weather.Count > 0)
+        {
+            items.Add(new DrawItem(DrawKind.Falling, 0, weather.Layer));
+        }
+    }
+
     /// <summary>Whether something in the list shows a texture.</summary>
     public bool Uses(Texture texture)
     {
@@ -223,6 +242,7 @@ internal sealed class DrawList
         foliage?.Clear();
         glows.Clear();
         materials.Clear();
+        Weather = null;
         HasGlass = false;
         BendsPicture = false;
         HasUprightSprites = false;

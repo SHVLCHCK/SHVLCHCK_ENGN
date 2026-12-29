@@ -24,7 +24,12 @@ cbuffer MaterialView : register(b2, space3)
     float PictureWidth;
     float3 ToTopEdge;
     float PictureHeight;
+#ifdef HAS_WEATHER
+    WeatherNow Weather;
+#endif
 };
+
+#ifndef HAS_NO_MATERIAL
 
 cbuffer Material : register(b3, space3)
 {
@@ -51,3 +56,5 @@ cbuffer Material : register(b3, space3)
     float Slowing; // How much slower light is in glass than in air.
     float Unused7;
 };
+
+#endif

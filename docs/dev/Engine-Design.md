@@ -6036,6 +6036,75 @@ The numbers are high because thin blades close to the camera really move. Ours a
 - The bunches of leaves on the trees of the meadow are round and look alike from close by.
 - The waves of the sea do not follow the wind. A game chooses them.
 
+### What step 93 settled
+
+Step 93 brings rain, hail, snow, ash and thunderstorms, and a world that gets wet and white, on 2026-12-29, as version 26.12.8.22.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| What falls, and how wet and how white the world is | `Weather` and `FallingKind` in `Shvlchck.Graphics`, used with `Frame.UseWeather` |
+| Drops worked out on the graphics card | `Falling.vert.hlsl`, drawn by `WeatherRenderer` |
+| The picture from above that knows the roofs | `RoofMap`, and `OpenSky.hlsli` |
+| Wet and white surfaces | The shaders with `Weathered` in their names, for meshes, materials and grass |
+| An exact mirror in the puddles of one flat area | `PuddleArea`, as `Weather.MirrorArea` |
+| Lightning in the clouds | `SkyFlash`, as `Sky.Flash` |
+| The section `weather` in the file of an effect | `EffectWeather` in `Shvlchck.Effects` |
+| A shelter on the street, at the lake and on the meadow | `backdrops.json` in SFXEDTR, which has format 14 |
+| Examples | [The guide](../man/AI-Guide.md#rain-snow-and-thunderstorms), with `WeatherGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **Two numbers are the whole state of the world:** `Wetness` and `SnowCover`. Where a puddle or a patch of snow is follows from its place in the world, so a saved game needs no more.
+- **A picture without a weather keeps its old shaders,** and a dry weather gives the same pictures.
+- **Roofs are found once,** from straight above, and again when a game calls `FindRoofs` or the camera has gone far. Wind blows no rain in at the side.
+- **Puddles begin at about half wet.** They show the surroundings, and an exact mirror only in one flat area that a game names. One picture has one such mirror, and water comes first.
+- **Hail covers at most 0.4,** because it melts. Rain takes snow away three times as fast as warm air.
+- **`Kind` changes everything in the air at once,** so a game changes it only while nothing falls.
+- **"weather" can be together with "wind" and "parts",** and the parts are then one strike of lightning. The moments of the strikes are the same in each run and keep the limit of three in a second. Calm effects make their light weak.
+- **Thunder is a wish with the name of a sound,** later for a farther strike. The sound comes in step 96.
+- **The sun shines less on wet things without a material.** Before, single edges of the mountains glared.
+- **In SFXEDTR, a slider changes the world at once,** and Play begins dry and changes it slowly.
+- **The street has the light of an evening for weather.** At night one saw almost no rain. The thunderstorm is at the lake, where one sees the sky.
+
+**What it costs**
+
+More than the same yard without weather, in milliseconds on an NVIDIA RTX 4070:
+
+| What | 1280 × 720 | 1920 × 1080 | 2560 × 1440 |
+|---|---|---|---|
+| A dry weather in which nothing falls | 0.00 | 0.00 | 0.00 |
+| The rain of the downpour on wet ground, with the exact mirror | 0.15 | 0.33 | 0.58 |
+| The same without that mirror | 0.09 | 0.20 | 0.34 |
+| The heaviest snow on white ground | 0.08 | 0.16 | 0.27 |
+
+It was never measured on a weak card. In a large world, the mirror costs more, because it draws that world again.
+
+**Does it flicker?** Measured as in step 88, with nothing in the air, in a yard over which the camera moves sideways:
+
+| Ground | Ours | Nine times | Jumps | Nine times |
+|---|---|---|---|---|
+| Dry | 3.916 | 3.942 | 1.20% | 0.90% |
+| Wet | 2.275 | 2.356 | 0.18% | 0.11% |
+| Half white | 1.543 | 1.523 | 0.38% | 0.18% |
+| White | 1.448 | 1.388 | 0.39% | 0.17% |
+
+Wet and white ground is calmer than dry ground, and close to the finer pictures.
+
+**Other games** are the same: 48 pictures of 16 programs, from before and after, are equal byte for byte.
+
+**What it cannot do**
+
+- Rain does not come in at the side of a roof, and nothing drips from its edge.
+- Glass, sprites, 2D figures and meshes without light get neither wet nor white.
+- Rings of rain are seen on water under a bridge too.
+- Snow has no height. Step 94 can press footprints into it.
+- Puddles are hard to tell from the wet paving of the street.
+- Streaks close to the camera are thick and blurred.
+- Wet grass hardly looks different from dry grass.
+- Flat games have no rain. That is step 95.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -6225,9 +6294,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [89. Raise the waves](#step-89-raise-the-waves) | Done, csb judges the water | A river, a waterfall and the sea, and things that float. csb judges the water again | Opus 5.6 | high | raylib, WickedEngine, pixelfx |
 | [90. Polish metal, glass and wood](#step-90-polish-metal-glass-and-wood) | Done, csb tweaks round 3 | Metal, glass, wood, stone, lava and patterns for the ground. csb tweaks round 3 | Opus 5.6 | high | raylib, WickedEngine |
 | [91. Paint the sky](#step-91-paint-the-sky) | Done, csb looks at it later | Sun, moon, stars, clouds, ground fog, sunbeams and a whole day | Opus 5.6 | high | three.js, WickedEngine |
-| [92. Let the wind blow](#step-92-let-the-wind-blow) | Next | One wind for everything, grass, trees, flags, a whirlwind and a sandstorm | Opus 5.6 | medium | raylib |
-| [93. Let it rain and snow](#step-93-let-it-rain-and-snow) | Waiting | Rain, hail, snow, ash and thunderstorms, and ground that gets wet and white | Opus 5.6 | medium | WickedEngine |
-| [94. Let the ground remember](#step-94-let-the-ground-remember) | Waiting | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
+| [92. Let the wind blow](#step-92-let-the-wind-blow) | Done, csb looks at it later | One wind for everything, grass, trees, flags, a whirlwind and a sandstorm | Opus 5.6 | medium | raylib |
+| [93. Let it rain and snow](#step-93-let-it-rain-and-snow) | Done, csb looks at it later | Rain, hail, snow, ash and thunderstorms, and ground that gets wet and white | Opus 5.6 | medium | WickedEngine |
+| [94. Let the ground remember](#step-94-let-the-ground-remember) | Next | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
 | [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Waiting | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
 | [96 to 100. Sound, the timeline, and a detailed manual](#sfxedtr-rounds-5-and-6-outline) | Outline | Rounds 5 and 6 of SFXEDTR | | | |
 
@@ -8694,6 +8763,8 @@ Tests check that nothing falls under a roof, that wet, dry and white states come
 
 Done when csb can turn a dry street into a wet one with a slider on Windows. In your report, attach a short animated picture of that, one of the thunderstorm and one of the meadow that turns white, name the three controls that change the most, and say what looks poor.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.22. The seven recipes are in SFXEDTR, and a slider turns the dry street into a wet one and the green meadow into a white one. [What step 93 settled](#what-step-93-settled) has the decisions, the numbers and the limits. csb looks at the effects later.
 
 ### Step 94: Let the ground remember
 

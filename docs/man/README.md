@@ -205,7 +205,7 @@ Saved games and conversations fit other kinds of games too. [Games seen from abo
 
 ### Special effects
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water, materials, skies and wind. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice, and [Break, dissolve and change the picture](AI-Guide.md#break-dissolve-and-change-the-picture) one with a pot that breaks, an old TV and a change of scenes. [Water that mirrors the world](AI-Guide.md#water-that-mirrors-the-world) shows a lake with rings.
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water, materials, skies, wind, rain and snow. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice, and [Break, dissolve and change the picture](AI-Guide.md#break-dissolve-and-change-the-picture) one with a pot that breaks, an old TV and a change of scenes. [Water that mirrors the world](AI-Guide.md#water-that-mirrors-the-world) shows a lake with rings.
 
 ## Input
 
@@ -246,6 +246,10 @@ Fog can lie on the ground and drift, and sunlight can be seen in the air between
 ### Wind, grass, trees and flags
 
 One wind blows over the whole world, with gusts that travel over the land. Grass, trees, bushes, flags, clouds, ripples and flying things move in it, and the rules of a game ask the same wind. Grass grows blade by blade on any ground, and bends away from what goes through it. [Wind, grass, trees and flags](AI-Guide.md#wind-grass-trees-and-flags) shows a game with a lawn over which gusts carry a ball.
+
+### Rain, snow and thunderstorms
+
+Rain, hail, snow or ash falls around the camera, but not under a roof. The world slowly gets wet, with puddles that mirror, or white, and dries and melts again. A game saves only two numbers for it. [Rain, snow and thunderstorms](AI-Guide.md#rain-snow-and-thunderstorms) shows a yard over which a thunderstorm comes.
 
 ### Metal, glass, wood and ground
 

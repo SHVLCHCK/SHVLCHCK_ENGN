@@ -116,6 +116,9 @@ internal sealed class EffectStage
     /// <summary>The meadow of the place that is seen, or null. It stays when a slider changes the effect.</summary>
     private MeadowScene? meadow;
 
+    /// <summary>The weather of the effect, or null when it brings none.</summary>
+    private WeatherScene? weather;
+
     /// <summary>Whether the water, the wind and what else belongs to the place stand still while an effect is played again.</summary>
     private bool isPlaceHeld;
     private PlayingEffect playing;
@@ -173,7 +176,7 @@ internal sealed class EffectStage
     public float MostPaintedSoFar { get; private set; }
 
     /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
-    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky;
+    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky || HasWeather;
 
     /// <summary>Whether there is water, into which a click throws something and around which somebody can turn the camera.</summary>
     public bool HasWater => water is not null;
@@ -186,6 +189,12 @@ internal sealed class EffectStage
 
     /// <summary>The meadow, or null.</summary>
     public MeadowScene? Meadow => meadow;
+
+    /// <summary>Gets whether the effect brings a weather.</summary>
+    public bool HasWeather => weather is not null;
+
+    /// <summary>Gets that weather, or null.</summary>
+    public WeatherScene? Weather => weather;
 
     /// <summary>Whether the effect is a sky, under which somebody can turn the camera.</summary>
     public bool HasSky => sky is not null;
@@ -321,10 +330,13 @@ internal sealed class EffectStage
     /// <summary>What the splashes and the waterfall of the place wished for in the last step, for sounds.</summary>
     public ReadOnlySpan<EffectWish> WaterWishes => water is null ? [] : water.Wishes;
 
+    /// <summary>Gets the thunder that one hears since the last step.</summary>
+    public ReadOnlySpan<EffectWish> WeatherWishes => weather is null ? [] : weather.Wishes;
+
     private EffectPlayer Player { get; set; }
 
     /// <summary>The place with depth that is seen, or null for a flat backdrop.</summary>
-    private SpaceEntry? Space => FindSpace(Backdrop);
+    internal SpaceEntry? Space => FindSpace(Backdrop);
 
     private SpaceEntry? FindSpace(BackdropKind? kind) => kind switch
     {
@@ -395,6 +407,11 @@ internal sealed class EffectStage
             return FindSkyBackdrops(file.Sky, file.Spot);
         }
 
+        if (file.Weather is not null)
+        {
+            return FindWeatherBackdrops(file.Spot);
+        }
+
         if (file.Water is not null || IsWaterSpot(file.Spot))
         {
             return FindWaterBackdrops(file);
@@ -428,6 +445,19 @@ internal sealed class EffectStage
     }
 
     /// <summary>Waves are only on a sea, and only a river flows. What falls into water can do so anywhere.</summary>
+    /// <summary>Gives the places with a small shelter, below which it stays dry.</summary>
+    private static IReadOnlyList<BackdropKind> FindWeatherBackdrops(EffectSpot? spot)
+    {
+        BackdropKind best = spot switch
+        {
+            EffectSpot.Meadow => BackdropKind.Meadow,
+            EffectSpot.Lake => BackdropKind.Lake,
+            _ => BackdropKind.Street,
+        };
+        BackdropKind[] fitting = [BackdropKind.Street, BackdropKind.Lake, BackdropKind.Meadow];
+        return [best, .. fitting.Where(kind => kind != best)];
+    }
+
     private static IReadOnlyList<BackdropKind> FindWaterBackdrops(EffectFile file)
     {
         if (file.Water?.WaveHeight is not null)
@@ -592,6 +622,7 @@ internal sealed class EffectStage
         Chance = chance ?? Chance;
         SetUp(adjusted, style, backdrop);
         Restart();
+        weather?.Settle();
     }
 
     /// <summary>Shows a changed effect at the same moment, so that a slider shows what it does while it is dragged.</summary>
@@ -613,6 +644,7 @@ internal sealed class EffectStage
     public void GoToStill()
     {
         Restart();
+        weather?.Settle();
         changeShow.Share = 0.5f;
 
         if (screen is not null)
@@ -622,7 +654,7 @@ internal sealed class EffectStage
 
         if (effect is null)
         {
-            CatchUp(water is not null || meadow is not null ? SecondsToStillOfWater : HasMovingSky ? SecondsToStillOfSky : 0f);
+            CatchUp(water is not null || meadow is not null || weather is not null ? SecondsToStillOfWater : HasMovingSky ? SecondsToStillOfSky : 0f);
             return;
         }
 
@@ -684,6 +716,7 @@ internal sealed class EffectStage
         water?.Restart();
         wearing?.Restart();
         meadow?.Restart();
+        weather?.Restart();
         LetWindBlow();
         sky?.GoTo(0.0);
         RestartEffect();
@@ -824,6 +857,7 @@ internal sealed class EffectStage
         movedSecondWay = other.movedSecondWay;
         path = other.path;
         Restart();
+        weather?.Settle();
     }
 
     /// <summary>Plays it with another number for chance.</summary>
@@ -882,9 +916,9 @@ internal sealed class EffectStage
     /// <summary>Takes what a wet road mirrors. It has to be done before the picture of the effect is begun.</summary>
     private void TakeMirrorOfRoad(BackdropKind? place)
     {
-        if (FindSpace(place) is SpaceEntry space && backdrops.FindRoad(space) is StreetRoad { IsMirrorTaken: false } road)
+        if (FindSpace(place) is SpaceEntry space && backdrops.FindRoad(space) is StreetRoad road && !road.IsMirrorTaken(HasWeather))
         {
-            road.TakeMirror(CreateDrawing(space));
+            road.TakeMirror(CreateDrawing(space), HasWeather);
         }
     }
 
@@ -895,8 +929,8 @@ internal sealed class EffectStage
         {
             frame.UseCamera(new Camera { View = CameraView.Perspective });
             frame.UseBrightLight(usualBrightLight);
-            spaceView.UseLight(frame, space, getsDark: false);
-            backdrops.DrawSpace(frame, space, hasLamps: true);
+            spaceView.UseLight(frame, space, getsDark: false, HasWeather);
+            backdrops.DrawSpace(frame, space, hasLamps: true, HasWeather);
         };
     }
 
@@ -971,7 +1005,10 @@ internal sealed class EffectStage
             ? GetPlaceStyle(style)
             : style;
         usedStyle = fitting;
-        effect = adjusted.Parts is null or { Count: 0 } ? null : new Effect(adjusted, fitting);
+
+        // The parts of a thunderstorm are one strike of lightning, which the weather starts.
+        bool playsParts = adjusted.Parts is { Count: > 0 } && adjusted.Weather?.Lightning is null;
+        effect = playsParts ? new Effect(adjusted, fitting) : null;
 
         Figures?.SetUp(adjusted, effect!, fitting);
 
@@ -983,6 +1020,7 @@ internal sealed class EffectStage
         change = adjusted.Change is null ? null : new EffectChange(adjusted);
         SetUpWater(isNewPlace, adjusted, fitting);
         SetUpMaterial(adjusted);
+        SetUpWeather(isNewPlace, adjusted);
         SetUpMeadow(isNewPlace, adjusted);
 
         if (change is not null)
@@ -1021,6 +1059,27 @@ internal sealed class EffectStage
         wearing.SetUp(adjusted);
     }
 
+    private void SetUpWeather(bool isNewPlace, EffectFile adjusted)
+    {
+        if (adjusted.Weather is null || Space is not SpaceEntry space)
+        {
+            weather = null;
+            return;
+        }
+
+        if (isNewPlace || weather is null)
+        {
+            weather = new WeatherScene(adjusted);
+        }
+        else
+        {
+            weather.Change(adjusted);
+        }
+
+        // Only one place can mirror the world itself, and the road is flat.
+        weather.MirrorArea = backdrops.FindRoad(space)?.Area;
+    }
+
     private void SetUpMeadow(bool isNewPlace, EffectFile adjusted)
     {
         meadow = Space?.Meadow is not SpaceMeadowEntry entry ? null
@@ -1035,6 +1094,11 @@ internal sealed class EffectStage
         if (meadow is not null)
         {
             Player.UseWind(meadow.Wind);
+            weather?.BlowWith(meadow.Wind);
+        }
+        else if (weather?.Wind is Wind wind)
+        {
+            Player.UseWind(wind);
         }
         else
         {
@@ -1110,6 +1174,7 @@ internal sealed class EffectStage
         }
 
         Player.IsCalm = IsCalm;
+        StepWeather(stepSeconds);
         Player.Step(stepSeconds);
         feel.Step(stepSeconds, HasFeel ? Player.Wishes : []);
         StepSurroundings(stepSeconds);
@@ -1153,6 +1218,15 @@ internal sealed class EffectStage
         {
             blur.Step(stepSeconds);
             MoveFocus(blur, stepSeconds);
+        }
+    }
+
+    private void StepWeather(float stepSeconds)
+    {
+        if (weather is not null && !isPlaceHeld)
+        {
+            Camera camera = AimSpaceCamera();
+            weather.Step(stepSeconds, spaceView.Eye, camera.Target, Player, IsCalm);
         }
     }
 
@@ -1418,7 +1492,7 @@ internal sealed class EffectStage
     private CameraEntry FindCamera(SpaceEntry space)
     {
         return Backdrop == BackdropKind.CloseUp ? backdrops.File.CloseUp
-            : file?.Sky is { IsPainted: true } ? space.SkyCamera ?? space.Camera
+            : file?.Sky is { IsPainted: true } || file?.Weather?.Lightning is not null ? space.SkyCamera ?? space.Camera
             : space.Camera;
     }
 
@@ -1610,11 +1684,13 @@ internal sealed class EffectStage
 
         if (sky is null && space is { Meadow: not null, Sky: SkyEntry usualSky } && meadow is not null)
         {
-            meadow.UseSky(frame, spaceView.FindLight(space, getsDark: false), usualSky);
+            meadow.UseSky(frame, spaceView.FindLight(space, getsDark: false), usualSky, HasWeather);
+            weather?.Use(frame, meadow.Sky.Sky, meadow.Sky.Haze, meadow.Sky.Light);
         }
         else if (sky is null)
         {
-            spaceView.UseLight(frame, space, getsDark: brightLight?.BrightLight.Eyes is not null);
+            spaceView.UseLight(frame, space, getsDark: brightLight?.BrightLight.Eyes is not null, HasWeather);
+            weather?.Use(frame, spaceView.Sky, spaceView.Haze, spaceView.Light);
         }
         else
         {
@@ -1632,7 +1708,7 @@ internal sealed class EffectStage
         }
 
         blur?.Use(frame);
-        backdrops.DrawSpace(frame, space, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0));
+        backdrops.DrawSpace(frame, space, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0), HasWeather);
         backdrops.DrawSolidProps(frame, Spot);
 
         // While a change shows two places, the water belongs only to the one that was chosen.

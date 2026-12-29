@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "effect",
-  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind or grass that it can use. SFXEDTR changes it.",
+  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass or weather that it can use. SFXEDTR changes it.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -271,7 +271,7 @@
       }
     },
     "parts": {
-      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water or material.",
+      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass or weather. Only 'wind' and 'weather' can be together with parts.",
       "type": "array",
       "items": {
         "x-kind": "kind",
@@ -6006,7 +6006,7 @@
       "additionalProperties": false
     },
     "wind": {
-      "description": "How the wind blows over a world with depth, such as a light breeze. It is the only one that can be together with 'parts', such as the flying sand of a sandstorm.",
+      "description": "How the wind blows over a world with depth, such as a light breeze. It can be together with 'parts', such as the flying sand of a sandstorm, and with 'weather'.",
       "type": "object",
       "properties": {
         "speed": {
@@ -6143,6 +6143,162 @@
         "tipColor",
         "height",
         "width"
+      ],
+      "additionalProperties": false
+    },
+    "weather": {
+      "description": "Rain, hail, snow or ash in a world with depth, and how wet and white it gets. It can be together with 'wind', and with 'parts', which are one strike when it has 'lightning'.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What falls: 'rain', 'hail', 'snow' or 'ash'. Rain makes the world wet, and the others make it white or gray.",
+          "enum": [
+            "rain",
+            "hail",
+            "snow",
+            "ash"
+          ]
+        },
+        "amount": {
+          "description": "How much falls. 0 is nothing, 0.2 a drizzle and 1 a downpour or a blizzard.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "dropSize": {
+          "description": "How large the drops or flakes are. 1 is the usual size of their kind, which also counts without this value.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "fallSpeed": {
+          "description": "How fast they fall. 1 is the usual speed of their kind, which also counts without this value.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "sway": {
+          "description": "How far flakes of snow or ash sway. 1 is the usual way, which also counts without this value.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "glow": {
+          "description": "How much of the ash glows. 1 is about every third flake. Without it, none does.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "color": {
+          "description": "The name of the color of what falls. Without it, it has the usual one of its kind.",
+          "type": "string"
+        },
+        "wetness": {
+          "description": "How wet the world gets, from 0 for dry to 1 for soaked with puddles. Without it, enough rain soaks it. Only rain and melting snow make it wet.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "puddles": {
+          "description": "How much of flat ground puddles fill in a soaked world. Without it, this is 0.4.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "cover": {
+          "description": "How white the world gets, from 0 for not at all to 1 for snow on everything that faces up. Without it, enough snow covers it. Hail covers less.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "coverColor": {
+          "description": "The name of the color of what lies on the ground. Without it, it is white as snow. Ash needs a gray.",
+          "type": "string"
+        },
+        "secondsToChange": {
+          "description": "How many seconds it takes at most until the world is as wet or as white as it gets. Without it, this is 30.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3600
+        },
+        "secondsToEnd": {
+          "description": "How many seconds a soaked or white world takes until it is dry again, or until all has melted. Without it, this is 120.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 36000
+        },
+        "clouds": {
+          "description": "How much of the sky clouds cover at least. They are gray, and so is the light. Without it, the sky keeps its clouds. A game can leave out all changes of the sky.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "darkness": {
+          "description": "How much darker the sky, the clouds and the light get. 0.3 is a gray day, and 0.8 the dark before a thunderstorm. Without it, they stay as bright.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "haze": {
+          "description": "How much of what is far away hides behind all the drops or flakes. 1 hides all of it. Without it, the haze stays as it is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "hazeColor": {
+          "description": "The name of the color of that haze. Without it, it has that of the horizon.",
+          "type": "string"
+        },
+        "hazeStart": {
+          "description": "How far from the viewer that haze begins, in units. Without it, it begins at once.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "hazeHalf": {
+          "description": "After how many more units that haze hides half of what it can hide. Without it, this is 40.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10000
+        },
+        "lightning": {
+          "description": "About how often lightning strikes in one minute. The 'parts' of the file are then one strike. Its light is also inside of the clouds. Without it, there is none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "lightningColor": {
+          "description": "The name of the color of the light of lightning in the clouds. Without it, it is a bluish white.",
+          "type": "string"
+        },
+        "lightningLight": {
+          "description": "How bright lightning lights the clouds and the world. Without it, this is 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "lightningNear": {
+          "description": "How far from the viewer the nearest lightning strikes, in units. Without it, this is 90.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "lightningFar": {
+          "description": "How far from the viewer the farthest lightning strikes, in units. The farther, the later one hears the thunder. Without it, this is 500.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "thunder": {
+          "description": "The name of the sound of thunder. The effect wishes for it as long after the light as the sound needs, and the game plays it. Nothing checks yet whether there is such a file.",
+          "type": "string",
+          "pattern": "\\S",
+          "patternErrorMessage": "a name that is not empty"
+        }
+      },
+      "required": [
+        "kind",
+        "amount"
       ],
       "additionalProperties": false
     }

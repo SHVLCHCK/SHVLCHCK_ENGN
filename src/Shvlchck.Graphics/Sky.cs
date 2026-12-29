@@ -60,6 +60,9 @@ public sealed class Sky
     /// <summary>Gets or sets the rainbow, or null for none. It needs a <see cref="Sun"/>.</summary>
     public SkyRainbow? Rainbow { get; set; }
 
+    /// <summary>Gets or sets the lightning that lights its <see cref="Clouds"/> from inside, or null for none.</summary>
+    public SkyFlash? Flash { get; set; }
+
     /// <summary>Gets or sets for how many seconds everything on it has moved. Add the length of a step in each step.</summary>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when the value is not an ordinary number of at least 0.

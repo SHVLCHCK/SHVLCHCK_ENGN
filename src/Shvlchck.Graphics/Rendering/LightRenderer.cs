@@ -38,6 +38,7 @@ internal sealed unsafe class LightRenderer : IDisposable
     private bool hasWater;
     private bool hasMaterials;
     private bool hasFoliage;
+    private bool hasWeather;
     private float aspectRatio = 1f;
 
     /// <param name="device">The device to draw with.</param>
@@ -105,6 +106,7 @@ internal sealed unsafe class LightRenderer : IDisposable
         hasWater = !scene.List.Waters.IsEmpty;
         hasMaterials = !scene.List.Materials.IsEmpty;
         hasFoliage = scene.List.HasFoliage;
+        hasWeather = scene.Weather is not null;
         aspectRatio = size.AspectRatio;
         ShadowPose shadow = new(light, camera, ShadowMap.Size);
         DrawCommands.PushScene(commandBuffer, SceneUniforms.ForShadows(shadow));
@@ -140,9 +142,10 @@ internal sealed unsafe class LightRenderer : IDisposable
     {
         LampLightUniforms pushed = uniforms;
 
-        // The shaders for meshes without lamps read only the start. Lit sprites, paintings, guises, water, materials and foliage have only
-        // one shader, which always reads all of it.
-        bool readsLamps = HasLamps || hasLitSprites || hasLitPaintings || hasGuises || hasWater || hasMaterials || hasFoliage;
+        // The shaders for meshes without lamps read only the start. Lit sprites, paintings, guises, water, materials, foliage and
+        // wet meshes have only one shader, which always reads all of it.
+        bool readsLamps = HasLamps || hasLitSprites || hasLitPaintings || hasGuises || hasWater || hasMaterials || hasFoliage
+            || hasWeather;
         int length = readsLamps ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
         SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &pushed, (uint)length);
 
@@ -150,6 +153,20 @@ internal sealed unsafe class LightRenderer : IDisposable
         {
             SdlGpu.PushVertexUniformData(commandBuffer, LampsForCornersSlot, &pushed, (uint)length);
         }
+    }
+
+    /// <summary>Gives the light to a vertex shader that works it out for what falls from the sky.</summary>
+    public void PushForCorners(SdlGpuCommandBuffer* commandBuffer)
+    {
+        LampLightUniforms pushed = uniforms;
+        SdlGpu.PushVertexUniformData(commandBuffer, LampsForCornersSlot, &pushed, (uint)sizeof(LampLightUniforms));
+    }
+
+    /// <summary>Does the same as <see cref="PushNothing"/> for a vertex shader.</summary>
+    public static void PushNothingForCorners(SdlGpuCommandBuffer* commandBuffer)
+    {
+        LampLightUniforms nothing = default;
+        SdlGpu.PushVertexUniformData(commandBuffer, LampsForCornersSlot, &nothing, (uint)sizeof(LampLightUniforms));
     }
 
     /// <summary>Fills the place of the light for shaders that expect one on a frame without it.</summary>

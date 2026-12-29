@@ -196,6 +196,13 @@ internal sealed unsafe class WaterRenderer : IDisposable
         ref readonly WaterInstance water = ref list.Waters[index];
         bool hasMirror = HasMirror(water);
         WaterUniforms uniforms = WaterUniforms.From(water, surroundings, hasMirror, hasSkyMap: skyPicture != null);
+
+        if (list.Weather is WeatherPose { Rain: > 0f } weather)
+        {
+            uniforms.Rain = weather.Rain;
+            uniforms.RainSeconds = weather.Seconds;
+        }
+
         SdlGpu.PushFragmentUniformData(commandBuffer, UniformSlot, &uniforms, (uint)sizeof(WaterUniforms));
 
         if (water.Kind != WaterKind.Still)

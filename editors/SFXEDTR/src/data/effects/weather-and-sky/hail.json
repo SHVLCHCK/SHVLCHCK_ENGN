@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Hail",
+  "about": "Balls of ice bounce off the ground and stay there for a while.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow",
+  "tags": ["ice", "cold", "bounce", "storm", "white"],
+  "views": ["3d"],
+  "spot": "floor",
+  "style": "realistic",
+  "colors": { "ice": "#eef3f8" },
+  "controls": [
+    { "name": "White ground", "about": "From a clear ground to one that is white with ice.", "most": 1, "changes": ["weather.cover"] },
+    { "name": "Hail", "about": "How much falls.", "most": 1.4, "changes": ["weather.amount"] },
+    { "name": "Size", "about": "How large the balls of ice are.", "most": 3, "changes": ["weather.dropSize"] },
+    { "name": "Wind", "about": "How fast the wind blows.", "most": 4, "changes": ["wind.speed"] }
+  ],
+  "wind": { "speed": 3, "degrees": 170, "gusts": 0.5, "gustSize": 18 },
+  "weather": {
+    "kind": "hail", "amount": 0.7, "color": "ice", "dropSize": 1.2, "cover": 0.4, "secondsToChange": 25, "secondsToEnd": 90, "clouds": 0.9,
+    "darkness": 0.35, "haze": 0.45, "hazeHalf": 50
+  }
+}

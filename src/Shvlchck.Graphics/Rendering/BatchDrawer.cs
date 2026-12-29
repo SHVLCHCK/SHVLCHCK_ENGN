@@ -90,11 +90,24 @@ internal static unsafe class BatchDrawer
 
             if (painter.ShowsMaterials && IsMeshWithMaterial(batch, scene))
             {
-                scene.Materials!.Draw(commandBuffer, renderPass, canvas, scene.List, batch.First, painter.HasShadowMap);
+                scene.Materials!.Draw(
+                    commandBuffer, renderPass, canvas, scene.List, batch.First, painter.HasShadowMap, FindWeatherOf(scene, painter));
                 continue;
             }
 
-            DrawBatchOf(commandBuffer, renderPass, canvas, scene, batch, painter.HasShadowMap);
+            if (batch.Kind == DrawKind.Falling)
+            {
+                scene.Weather!.DrawFalling(commandBuffer, renderPass, painter.Light, painter.IsBright);
+                continue;
+            }
+
+            if (IsWeatheredMesh(batch, scene, painter))
+            {
+                scene.Weather!.DrawMesh(commandBuffer, renderPass, scene.List.Meshes[batch.First]);
+                continue;
+            }
+
+            DrawBatchOf(commandBuffer, renderPass, canvas, scene, batch, painter.HasShadowMap, FindWeatherOf(scene, painter));
 
             if (batch.Kind is DrawKind.Shimmer or DrawKind.Foliage)
             {
@@ -132,6 +145,21 @@ internal static unsafe class BatchDrawer
     {
         return batch.Kind is DrawKind.SolidMesh or DrawKind.SeeThroughMesh or DrawKind.Glass
             && scene.List.Meshes[batch.First].Material is not null;
+    }
+
+    /// <summary>Gives the weather when it changes how things look on this picture, or null.</summary>
+    private static WeatherRenderer? FindWeatherOf<TPainter>(in Scene scene, in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
+        return painter.ShowsWeather && scene.Weather is { ChangesSurfaces: true } weather ? weather : null;
+    }
+
+    /// <summary>Whether something is a mesh without a material that is wet or white. Only one that takes the light can be.</summary>
+    private static bool IsWeatheredMesh<TPainter>(in DrawBatch batch, in Scene scene, in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
+        return batch.Kind is DrawKind.SolidMesh or DrawKind.SeeThroughMesh && painter.Light is not null
+            && FindWeatherOf(scene, painter) is not null && scene.List.Meshes[batch.First].IsLit;
     }
 
     /// <summary>Looks for the next thing that needs a new pass.</summary>
@@ -192,7 +220,8 @@ internal static unsafe class BatchDrawer
         Canvas canvas,
         in Scene scene,
         in DrawBatch batch,
-        bool hasShadowMap)
+        bool hasShadowMap,
+        WeatherRenderer? weather)
     {
         if (batch.Kind == DrawKind.Sprite)
         {
@@ -226,7 +255,7 @@ internal static unsafe class BatchDrawer
 
         if (batch.Kind == DrawKind.Foliage)
         {
-            scene.Foliage!.Draw(commandBuffer, renderPass, scene.List.Foliage!, batch.First, hasShadowMap);
+            scene.Foliage!.Draw(commandBuffer, renderPass, scene.List.Foliage!, batch.First, hasShadowMap, weather);
             return;
         }
 

@@ -46,6 +46,12 @@ internal readonly record struct SortEntry(ulong Key, int ItemIndex)
         return CreateSeeThroughKey(layer, distance) | AfterWaterBit;
     }
 
+    /// <summary>What falls from the sky is everywhere, so it comes after the other see-through things and before what bends the picture.</summary>
+    public static ulong CreateFallingKey(int layer)
+    {
+        return GetLayerBits(layer) | SeeThroughBit | (DistanceMask - 1);
+    }
+
     /// <summary>What bends the picture comes after everything else on its layer.</summary>
     public static ulong CreateBendKey(int layer)
     {

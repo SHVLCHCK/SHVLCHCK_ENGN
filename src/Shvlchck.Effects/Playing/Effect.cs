@@ -95,6 +95,7 @@ internal static class EffectFamilies
             { Water: not null } => ("water", nameof(EffectWater)),
             { Material: not null } => ("a material", nameof(EffectSurface)),
             { Grass: not null } => ("the look of grass", nameof(EffectGrass)),
+            { Weather: not null } => ("a weather", nameof(EffectWeather)),
             { Wind: not null, Parts: null } => ("a wind", nameof(EffectWind)),
             _ => ("an effect made of parts", nameof(Effect)),
         };

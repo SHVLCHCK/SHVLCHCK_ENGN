@@ -5,11 +5,12 @@ using Shvlchck.Core;
 
 namespace Shvlchck.Effects;
 
-/// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind can have parts too.</summary>
+/// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind and a weather can have parts too, and be together.</summary>
 /// <remarks>
 /// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
 /// <see cref="EffectBrightLight.Read"/>, <see cref="EffectBlur.Read"/>, <see cref="EffectScreen.Read"/>, <see cref="EffectChange.Read"/>,
-/// <see cref="EffectWater.Read"/>, <see cref="EffectSurface.Read"/>, <see cref="EffectWind.Read"/> or <see cref="EffectGrass.Read"/>, which also find mistakes that a schema cannot.
+/// <see cref="EffectWater.Read"/>, <see cref="EffectSurface.Read"/>, <see cref="EffectWind.Read"/>,
+/// <see cref="EffectGrass.Read"/> or <see cref="EffectWeather.Read"/>, which also find mistakes that a schema cannot.
 /// </remarks>
 public sealed record EffectFile
 {
@@ -22,7 +23,7 @@ public sealed record EffectFile
     public static DataFormat<EffectFile> Format { get; } = new(
         "effect",
         version: 1,
-        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind or grass that it can use. SFXEDTR changes it.",
+        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass or weather that it can use. SFXEDTR changes it.",
         EffectsJson.Default.EffectFile);
 
     /// <summary>Gets the name that people read.</summary>
@@ -94,7 +95,7 @@ public sealed record EffectFile
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, Amount>>? Styles { get; init; }
 
     /// <summary>Gets what it is made of, or null for the other families.</summary>
-    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water or material.")]
+    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass or weather. Only 'wind' and 'weather' can be together with parts.")]
     public IReadOnlyList<EffectPart>? Parts { get; init; }
 
     /// <summary>Gets the light and colors of a whole flat or deep world, or null.</summary>
@@ -130,12 +131,16 @@ public sealed record EffectFile
     public MaterialValues? Material { get; init; }
 
     /// <summary>Gets how the wind blows over a world with depth, or null.</summary>
-    [DataValue("How the wind blows over a world with depth, such as a light breeze. It is the only one that can be together with 'parts', such as the flying sand of a sandstorm.")]
+    [DataValue("How the wind blows over a world with depth, such as a light breeze. It can be together with 'parts', such as the flying sand of a sandstorm, and with 'weather'.")]
     public WindValues? Wind { get; init; }
 
     /// <summary>Gets what grass looks like in a world with depth, or null.</summary>
     [DataValue("What the grass of a world with depth looks like, blade by blade, such as a meadow.")]
     public GrassValues? Grass { get; init; }
+
+    /// <summary>Gets what falls from the sky in a world with depth, and how wet and white that makes it, or null.</summary>
+    [DataValue("Rain, hail, snow or ash in a world with depth, and how wet and white it gets. It can be together with 'wind', and with 'parts', which are one strike when it has 'lightning'.")]
+    public WeatherValues? Weather { get; init; }
 
     /// <summary>Gives every place that uses a color, as a path in the file, with the name of the color.</summary>
     internal IEnumerable<(string Path, string Color)> FindColorNames()
@@ -149,7 +154,8 @@ public sealed record EffectFile
             .Concat((Water?.GetColorNames() ?? []).Select(name => ($"water.{name.ValueName}", name.Color)))
             .Concat((Material?.GetColorNames() ?? []).Select(name => ($"material.{name.ValueName}", name.Color)))
             .Concat((Wind?.GetColorNames() ?? []).Select(name => ($"wind.{name.ValueName}", name.Color)))
-            .Concat((Grass?.GetColorNames() ?? []).Select(name => ($"grass.{name.ValueName}", name.Color)));
+            .Concat((Grass?.GetColorNames() ?? []).Select(name => ($"grass.{name.ValueName}", name.Color)))
+            .Concat((Weather?.GetColorNames() ?? []).Select(name => ($"weather.{name.ValueName}", name.Color)));
 
         foreach ((string path, string? color) in names)
         {

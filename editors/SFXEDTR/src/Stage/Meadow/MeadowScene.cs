@@ -37,6 +37,9 @@ internal sealed class MeadowScene
 
     public MeadowBall Ball => ball;
 
+    /// <summary>The sky with its light and haze.</summary>
+    public MeadowSky Sky => sky;
+
     /// <summary>Uses an effect. What it does not say, the place has from two effects of the library.</summary>
     /// <param name="shown">The effect with its controls used.</param>
     public void SetUp(EffectFile shown)
@@ -69,9 +72,9 @@ internal sealed class MeadowScene
     }
 
     /// <summary>Uses the light and the sky of the place, with the weather that belongs to its wind.</summary>
-    public void UseSky(Frame frame, Light light, SkyEntry usual)
+    public void UseSky(Frame frame, Light light, SkyEntry usual, bool hasWeather)
     {
-        sky.Use(frame, light, usual, Wind, dust);
+        sky.Use(frame, light, usual, Wind, dust, hasWeather);
     }
 
     /// <summary>Draws the ground and everything that stands there.</summary>

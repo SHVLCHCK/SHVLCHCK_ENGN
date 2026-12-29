@@ -220,6 +220,13 @@ internal static unsafe partial class SdlGpu
         in SdlGpuBufferBinding binding,
         SdlGpuIndexElementSize elementSize);
 
+    [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_BindGPUVertexSamplers")]
+    public static partial void BindVertexSamplers(
+        SdlGpuRenderPass* renderPass,
+        uint firstSlot,
+        in SdlGpuTextureSamplerBinding bindings,
+        uint bindingCount);
+
     [LibraryImport(SdlPlatform.LibraryName, EntryPoint = "SDL_BindGPUFragmentSamplers")]
     public static partial void BindFragmentSamplers(
         SdlGpuRenderPass* renderPass,

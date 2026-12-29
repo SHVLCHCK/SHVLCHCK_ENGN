@@ -18,6 +18,10 @@ internal readonly unsafe record struct BrightPainter(
 
     public bool ShowsMaterials => true;
 
+    public bool IsBright => true;
+
+    public bool ShowsWeather => true;
+
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
         Glows.Bind(renderPass);
@@ -48,7 +52,8 @@ internal readonly unsafe record struct BrightPainter(
 
         if (batch.Kind == DrawKind.Foliage)
         {
-            return scene.Foliage!.GetPipeline(scene.List.Foliage!.Items[batch.First].Kind, FoliagePass.BrightLight);
+            FoliagePass pass = scene.Weather is { ChangesSurfaces: true } ? FoliagePass.WeatheredBrightLight : FoliagePass.BrightLight;
+            return scene.Foliage!.GetPipeline(scene.List.Foliage!.Items[batch.First].Kind, pass);
         }
 
         if (batch.Kind == DrawKind.Water)
@@ -61,17 +66,28 @@ internal readonly unsafe record struct BrightPainter(
             return batch.IsLit && Light is not null ? Pipelines.LitSprites : Pipelines.Sprites;
         }
 
+        if (batch.Kind == DrawKind.Falling)
+        {
+            return scene.Weather is null ? null : scene.Weather.GetFallingPipeline(isBright: true);
+        }
+
         ref readonly MeshInstance mesh = ref scene.List.Meshes[batch.First];
+        bool isWeathered = scene.Weather is { ChangesSurfaces: true };
 
         if (mesh.Material is not null)
         {
-            return scene.Materials!.GetPipeline(MaterialRenderer.FindLook(batch.Kind), isBright: true);
+            return scene.Materials!.GetPipeline(MaterialRenderer.FindLook(batch.Kind), isBright: true, isWeathered);
         }
 
         bool isSolid = batch.Kind == DrawKind.SolidMesh;
 
         if (Light is not null && mesh.IsLit)
         {
+            if (isWeathered)
+            {
+                return scene.Weather!.GetMeshPipeline(isSolid, isBright: true);
+            }
+
             BrightLitMeshes meshes = Light.HasLamps ? Pipelines.MeshesWithLamps : Pipelines.MeshesWithoutLamps;
             return isSolid ? meshes.Solid : meshes.SeeThrough;
         }

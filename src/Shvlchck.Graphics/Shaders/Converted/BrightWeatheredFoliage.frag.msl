@@ -1,0 +1,345 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+#pragma clang diagnostic ignored "-Wmissing-braces"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template<typename T, size_t Num>
+struct spvUnsafeArray
+{
+    T elements[Num ? Num : 1];
+    
+    thread T& operator [] (size_t pos) thread
+    {
+        return elements[pos];
+    }
+    constexpr const thread T& operator [] (size_t pos) const thread
+    {
+        return elements[pos];
+    }
+    
+    device T& operator [] (size_t pos) device
+    {
+        return elements[pos];
+    }
+    constexpr const device T& operator [] (size_t pos) const device
+    {
+        return elements[pos];
+    }
+    
+    constexpr const constant T& operator [] (size_t pos) const constant
+    {
+        return elements[pos];
+    }
+    
+    threadgroup T& operator [] (size_t pos) threadgroup
+    {
+        return elements[pos];
+    }
+    constexpr const threadgroup T& operator [] (size_t pos) const threadgroup
+    {
+        return elements[pos];
+    }
+};
+
+template <typename T>
+static inline depth2d<T> spvDepthCast(texture2d<T> t)
+{
+    return reinterpret_cast<thread const depth2d<T> &>(t);
+}
+
+template <typename T>
+static inline depth2d_array<T> spvDepthCast(texture2d_array<T> t)
+{
+    return reinterpret_cast<thread const depth2d_array<T> &>(t);
+}
+
+template <typename T>
+static inline depthcube<T> spvDepthCast(texturecube<T> t)
+{
+    return reinterpret_cast<thread const depthcube<T> &>(t);
+}
+
+template <typename T>
+static inline depthcube_array<T> spvDepthCast(texturecube_array<T> t)
+{
+    return reinterpret_cast<thread const depthcube_array<T> &>(t);
+}
+
+struct LampLight
+{
+    packed_float3 Position;
+    float PartOfReach;
+    packed_float3 Light;
+    float ConeScale;
+    packed_float3 Direction;
+    float ConeOffset;
+};
+
+struct type_Lighting
+{
+    float4x4 WorldToShadow;
+    packed_float3 TowardLight;
+    float ShadowPixelSize;
+    packed_float3 DirectLight;
+    float Unused1;
+    packed_float3 AmbientLight;
+    float Unused2;
+    float LampCount;
+    packed_float3 Unused3;
+    LampLight Lamps[32];
+};
+
+struct type_Haze
+{
+    packed_float3 Eye;
+    float HazeStart;
+    packed_float3 HazeColor;
+    float HalvingsPerUnit;
+    float MostHaze;
+    packed_float3 UnusedByHaze;
+};
+
+struct WeatherNow
+{
+    float2 RoofMiddle;
+    float RoofReach;
+    float RoofTop;
+    float RoofDepth;
+    float RoofPixel;
+    float SeaHeight;
+    float Cover;
+    packed_float3 SnowColor;
+    float Wetness;
+    float Puddles;
+    float Rain;
+    float Seconds;
+    float HasMirror;
+    float4 MirrorArea;
+    float MirrorHeight;
+    float Unused;
+    float2 PictureSize;
+};
+
+struct type_FoliageLight
+{
+    float HasLight;
+    float LightFromBehind;
+    float ShowsBothSides;
+    float Unused;
+    WeatherNow Weather;
+};
+
+constant spvUnsafeArray<float2, 8> _145 = spvUnsafeArray<float2, 8>({ float2(0.3499999940395355224609375, 0.100000001490116119384765625), float2(-0.4199999868869781494140625, 0.2800000011920928955078125), float2(0.119999997317790985107421875, -0.550000011920928955078125), float2(-0.20000000298023223876953125, -0.300000011920928955078125), float2(0.800000011920928955078125, 0.5), float2(-0.85000002384185791015625, 0.4000000059604644775390625), float2(0.62000000476837158203125, -0.75), float2(-0.60000002384185791015625, -0.800000011920928955078125) });
+
+struct main0_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0), centroid_perspective]];
+    float3 in_var_TEXCOORD1 [[user(locn1), centroid_perspective]];
+    float3 in_var_TEXCOORD2 [[user(locn2), centroid_perspective]];
+    float3 in_var_TEXCOORD3 [[user(locn3), centroid_perspective]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Lighting [[buffer(0)]], constant type_Haze& Haze [[buffer(1)]], constant type_FoliageLight& FoliageLight [[buffer(2)]], texture2d<float> FoliageTexture [[texture(0)]], texture2d<float> ShadowMap [[texture(1)]], texture2d<float> RoofPicture [[texture(2)]], sampler FoliageSampler [[sampler(0)]], sampler ShadowSampler [[sampler(1)]], sampler RoofSampler [[sampler(2)]], bool gl_FrontFacing [[front_facing]])
+{
+    main0_out out = {};
+    float4 _182 = FoliageTexture.sample(FoliageSampler, in.in_var_TEXCOORD0);
+    float3 _184 = _182.xyz * in.in_var_TEXCOORD1;
+    float3 _192 = fast::normalize(in.in_var_TEXCOORD3);
+    float _206 = precise::max(0.1599999964237213134765625, FoliageLight.Weather.RoofPixel * 1.2000000476837158203125);
+    float3 _215 = in.in_var_TEXCOORD2 + (float3(0.0, 1.0, 0.0) * (_206 + (FoliageLight.Weather.RoofPixel * 1.60000002384185791015625)));
+    float _219 = (_215.y + 0.0500000007450580596923828125) + (precise::min(length(float2(0.0)) / precise::max(abs(1.0), 0.25), 2.0) * FoliageLight.Weather.RoofPixel);
+    float _221;
+    _221 = 0.0;
+    float _222;
+    for (int _224 = 0; _224 < 3; _221 = _222, _224++)
+    {
+        float _265;
+        do
+        {
+            float2 _242 = float2(0.5) + (((_215.xz + (_145[_224] * _206)) - FoliageLight.Weather.RoofMiddle) / float2(2.0 * FoliageLight.Weather.RoofReach));
+            bool _250;
+            if (!any(_242 < float2(0.0)))
+            {
+                _250 = any(_242 > float2(1.0));
+            }
+            else
+            {
+                _250 = true;
+            }
+            if (_250)
+            {
+                _265 = FoliageLight.Weather.SeaHeight;
+                break;
+            }
+            float4 _254 = RoofPicture.sample(RoofSampler, _242, level(0.0));
+            float _255 = _254.x;
+            float _263;
+            if (_255 > 0.0)
+            {
+                _263 = FoliageLight.Weather.RoofTop - ((1.0 - _255) * FoliageLight.Weather.RoofDepth);
+            }
+            else
+            {
+                _263 = -1000000.0;
+            }
+            _265 = precise::max(_263, FoliageLight.Weather.SeaHeight);
+            break;
+        } while(false);
+        _222 = _221 + float(_265 <= _219);
+    }
+    float _268 = _221 * 0.3333333432674407958984375;
+    float3 _274 = dfdx(in.in_var_TEXCOORD2);
+    float3 _276 = dfdy(in.in_var_TEXCOORD2);
+    float3 _279 = in.in_var_TEXCOORD2 * 0.800000011920928955078125;
+    float _282 = 1.0 - smoothstep(0.300000011920928955078125, 0.800000011920928955078125, precise::max(length(_274), length(_276)) * 0.800000011920928955078125);
+    float _602;
+    if (_282 > 0.0)
+    {
+        float3 _287 = floor(_279);
+        int3 _288 = int3(_287);
+        float3 _289 = _279 - _287;
+        float3 _296 = ((_289 * _289) * _289) * ((_289 * ((_289 * 6.0) - float3(15.0))) + float3(10.0));
+        uint _307 = ((uint(_288.x) * 1597334677u) ^ (uint(_288.y) * 3812015801u)) ^ (uint(_288.z) * 2798796415u);
+        uint _310 = (_307 ^ (_307 >> 15u)) * 2246822519u;
+        uint _313 = (_310 ^ (_310 >> 13u)) * 3266489917u;
+        uint _315 = _313 ^ (_313 >> 16u);
+        float3 _328 = float3(1.0) - _296;
+        float _329 = _328.x;
+        float _330 = _328.y;
+        float _331 = _329 * _330;
+        float _332 = _328.z;
+        int3 _336 = _288 + int3(1, 0, 0);
+        uint _347 = ((uint(_336.x) * 1597334677u) ^ (uint(_336.y) * 3812015801u)) ^ (uint(_336.z) * 2798796415u);
+        uint _350 = (_347 ^ (_347 >> 15u)) * 2246822519u;
+        uint _353 = (_350 ^ (_350 >> 13u)) * 3266489917u;
+        uint _355 = _353 ^ (_353 >> 16u);
+        float _368 = _296.x;
+        float _369 = _368 * _330;
+        int3 _375 = _288 + int3(0, 1, 0);
+        uint _386 = ((uint(_375.x) * 1597334677u) ^ (uint(_375.y) * 3812015801u)) ^ (uint(_375.z) * 2798796415u);
+        uint _389 = (_386 ^ (_386 >> 15u)) * 2246822519u;
+        uint _392 = (_389 ^ (_389 >> 13u)) * 3266489917u;
+        uint _394 = _392 ^ (_392 >> 16u);
+        float _407 = _296.y;
+        float _408 = _329 * _407;
+        int3 _414 = _288 + int3(1, 1, 0);
+        uint _425 = ((uint(_414.x) * 1597334677u) ^ (uint(_414.y) * 3812015801u)) ^ (uint(_414.z) * 2798796415u);
+        uint _428 = (_425 ^ (_425 >> 15u)) * 2246822519u;
+        uint _431 = (_428 ^ (_428 >> 13u)) * 3266489917u;
+        uint _433 = _431 ^ (_431 >> 16u);
+        float _446 = _368 * _407;
+        int3 _452 = _288 + int3(0, 0, 1);
+        uint _463 = ((uint(_452.x) * 1597334677u) ^ (uint(_452.y) * 3812015801u)) ^ (uint(_452.z) * 2798796415u);
+        uint _466 = (_463 ^ (_463 >> 15u)) * 2246822519u;
+        uint _469 = (_466 ^ (_466 >> 13u)) * 3266489917u;
+        uint _471 = _469 ^ (_469 >> 16u);
+        float _484 = _296.z;
+        float _489 = (((((_331 * _332) * dot(((float3(float(_315 & 1023u), float((_315 >> 10u) & 1023u), float((_315 >> 20u) & 1023u)) * float3(0.000977517105638980865478515625)) * 2.0) - float3(1.0), _289)) + ((_369 * _332) * dot(((float3(float(_355 & 1023u), float((_355 >> 10u) & 1023u), float((_355 >> 20u) & 1023u)) * float3(0.000977517105638980865478515625)) * 2.0) - float3(1.0), _289 - float3(1.0, 0.0, 0.0)))) + ((_408 * _332) * dot(((float3(float(_394 & 1023u), float((_394 >> 10u) & 1023u), float((_394 >> 20u) & 1023u)) * float3(0.000977517105638980865478515625)) * 2.0) - float3(1.0), _289 - float3(0.0, 1.0, 0.0)))) + ((_446 * _332) * dot(((float3(float(_433 & 1023u), float((_433 >> 10u) & 1023u), float((_433 >> 20u) & 1023u)) * float3(0.000977517105638980865478515625)) * 2.0) - float3(1.0), _289 - float3(1.0, 1.0, 0.0)))) + ((_331 * _484) * dot(((float3(float(_471 & 1023u), float((_471 >> 10u) & 1023u), float((_471 >> 20u) & 1023u)) * float3(0.000977517105638980865478515625)) * 2.0) - float3(1.0), _289 - float3(0.0, 0.0, 1.0)));
+        int3 _490 = _288 + int3(1, 0, 1);
+        uint _501 = ((uint(_490.x) * 1597334677u) ^ (uint(_490.y) * 3812015801u)) ^ (uint(_490.z) * 2798796415u);
+        uint _504 = (_501 ^ (_501 >> 15u)) * 2246822519u;
+        uint _507 = (_504 ^ (_504 >> 13u)) * 3266489917u;
+        uint _509 = _507 ^ (_507 >> 16u);
+        int3 _527 = _288 + int3(0, 1, 1);
+        uint _538 = ((uint(_527.x) * 1597334677u) ^ (uint(_527.y) * 3812015801u)) ^ (uint(_527.z) * 2798796415u);
+        uint _541 = (_538 ^ (_538 >> 15u)) * 2246822519u;
+        uint _544 = (_541 ^ (_541 >> 13u)) * 3266489917u;
+        uint _546 = _544 ^ (_544 >> 16u);
+        int3 _564 = _288 + int3(1);
+        uint _575 = ((uint(_564.x) * 1597334677u) ^ (uint(_564.y) * 3812015801u)) ^ (uint(_564.z) * 2798796415u);
+        uint _578 = (_575 ^ (_575 >> 15u)) * 2246822519u;
+        uint _581 = (_578 ^ (_578 >> 13u)) * 3266489917u;
+        uint _583 = _581 ^ (_581 >> 16u);
+        _602 = (((_489 + ((_369 * _484) * dot(((float3(float(_509 & 1023u), float((_509 >> 10u) & 1023u), float((_509 >> 20u) & 1023u)) * float3(0.000977517105638980865478515625)) * 2.0) - float3(1.0), _289 - float3(1.0, 0.0, 1.0)))) + ((_408 * _484) * dot(((float3(float(_546 & 1023u), float((_546 >> 10u) & 1023u), float((_546 >> 20u) & 1023u)) * float3(0.000977517105638980865478515625)) * 2.0) - float3(1.0), _289 - float3(0.0, 1.0, 1.0)))) + ((_446 * _484) * dot(((float3(float(_583 & 1023u), float((_583 >> 10u) & 1023u), float((_583 >> 20u) & 1023u)) * float3(0.000977517105638980865478515625)) * 2.0) - float3(1.0), _289 - float3(1.0)))) * _282;
+    }
+    else
+    {
+        _602 = 0.0;
+    }
+    float _609 = (0.319999992847442626953125 + (fast::clamp(1.0 - _192.y, 0.0, 1.0) * 1.10000002384185791015625)) + (0.3499999940395355224609375 * _602);
+    float3 _786;
+    if (FoliageLight.HasLight > 0.0)
+    {
+        bool _638;
+        if (FoliageLight.ShowsBothSides > 0.0)
+        {
+            _638 = !gl_FrontFacing;
+        }
+        else
+        {
+            _638 = false;
+        }
+        float3 _643;
+        if (_638)
+        {
+            _643 = -_192;
+        }
+        else
+        {
+            _643 = _192;
+        }
+        float _646 = dot(_643, float3(Lighting.TowardLight));
+        float3 _652;
+        if (_646 < 0.0)
+        {
+            _652 = -_643;
+        }
+        else
+        {
+            _652 = _643;
+        }
+        float _653 = abs(_646);
+        float4 _671 = Lighting.WorldToShadow * float4(in.in_var_TEXCOORD2 + ((_652 * Lighting.ShadowPixelSize) * (0.5 + (3.0 * sqrt(fast::clamp(1.0 - (_653 * _653), 0.0, 1.0))))), 1.0);
+        float _672 = _671.x;
+        float2 _678 = float2(0.5 + (_672 * 0.5), 0.5 - (_671.y * 0.5));
+        uint2 _680 = uint2(ShadowMap.get_width(), ShadowMap.get_height());
+        float2 _685 = float2(float(_680.x), float(_680.y));
+        float _687;
+        int _690;
+        _687 = 0.0;
+        _690 = -1;
+        float _688;
+        for (; _690 <= 1; _687 = _688, _690++)
+        {
+            _688 = _687;
+            for (int _698 = -1; _698 <= 1; )
+            {
+                _688 += spvDepthCast(ShadowMap).sample_compare(ShadowSampler, (_678 + (float2(float(_698), float(_690)) / _685)), _671.z, level(0.0));
+                _698++;
+                continue;
+            }
+        }
+        float _736 = FoliageLight.LightFromBehind * 0.5;
+        float3 _738;
+        _738 = float3(0.0);
+        for (int _741 = 0; _741 < int(Lighting.LampCount); )
+        {
+            float3 _756 = float3(Lighting.Lamps[_741].Position) - in.in_var_TEXCOORD2;
+            float _757 = dot(_756, _756);
+            float3 _761 = _756 / float3(sqrt(precise::max(_757, 9.9999999747524270787835121154785e-07)));
+            float _763 = (_757 * Lighting.Lamps[_741].PartOfReach) * Lighting.Lamps[_741].PartOfReach;
+            float _765 = fast::clamp(1.0 - _763, 0.0, 1.0);
+            float _774 = fast::clamp((dot(float3(Lighting.Lamps[_741].Direction), -_761) * Lighting.Lamps[_741].ConeScale) + Lighting.Lamps[_741].ConeOffset, 0.0, 1.0);
+            _738 += ((float3(Lighting.Lamps[_741].Light) * (((((_765 * _765) / (1.0 + (8.0 * _763))) * _774) * _774) * (3.0 - (2.0 * _774)))) * fast::clamp(mix(dot(_643, _761), 1.0, _736), 0.0, 1.0));
+            _741++;
+            continue;
+        }
+        _786 = (float3(Lighting.AmbientLight) + (float3(Lighting.DirectLight) * (mix(_687 * 0.111111111938953399658203125, 1.0, fast::clamp((length(float3(_672, _671.y, (_671.z * 2.0) - 1.0)) - 0.89999997615814208984375) * 9.9999980926513671875, 0.0, 1.0)) * (fast::clamp(_646, 0.0, 1.0) + (FoliageLight.LightFromBehind * fast::clamp(-_646, 0.0, 1.0)))))) + _738;
+    }
+    else
+    {
+        _786 = float3(1.0);
+    }
+    float3 _807 = mix(mix(mix(powr((precise::max(_184, float3(0.040449999272823333740234375)) + float3(0.054999999701976776123046875)) * float3(0.947867333889007568359375), float3(2.400000095367431640625)), _184 * float3(0.077399380505084991455078125), step(_184, float3(0.040449999272823333740234375))) * mix(1.0, 0.62000000476837158203125, FoliageLight.Weather.Wetness * _268), float3(FoliageLight.Weather.SnowColor) * (0.930000007152557373046875 + (0.0900000035762786865234375 * _602)), float3((smoothstep(_609 - 0.180000007152557373046875, _609 + 0.180000007152557373046875, FoliageLight.Weather.Cover * 1.2999999523162841796875) * fast::clamp(FoliageLight.Weather.Cover * 6.0, 0.0, 1.0)) * _268)) * _786, float3(Haze.HazeColor), float3(precise::min(1.0 - exp2((-precise::max(distance(in.in_var_TEXCOORD2, float3(Haze.Eye)) - Haze.HazeStart, 0.0)) * Haze.HalvingsPerUnit), Haze.MostHaze)));
+    out.out_var_SV_Target0 = float4(_807, 1.0);
+    return out;
+}
+
