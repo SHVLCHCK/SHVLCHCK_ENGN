@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Graphics;
 
 /// <summary>What a <see cref="MixedPattern"/> shows. The graphics card works it out with a formula, so it is sharp at any size.</summary>
@@ -80,6 +80,9 @@ public enum PatternForm
 
     /// <summary>Something thick that runs down in drops.</summary>
     Drips = 24,
+
+    /// <summary>A bright slanted band, such as the shine that runs over a card.</summary>
+    Gleam = 25,
 }
 
 /// <summary>How the two patterns of a <see cref="MixedPattern"/> come together.</summary>

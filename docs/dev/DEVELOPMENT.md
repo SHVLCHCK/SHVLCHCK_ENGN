@@ -434,7 +434,7 @@ Things that lamps light have shaders of their own too, so that a picture without
 
 Honeycomb, cracks, runes and the other patterns of magic have no picture files. `MixedPatterns.hlsli` has a formula for each. A formula says only how high the pattern is at a place, from 0 to 1. Colors, edges, the three styles, mixing, masks, growing and hits are done for it, and the same formula works on the ground, a wall, a ball, a band and a figure. To add one, such as ripples of sand:
 
-1. Add a name and the next free number to `PatternForm` in `src/Shvlchck.Graphics/PatternForm.cs`, and the same name and number to `EffectPattern` in `src/Shvlchck.Effects/Files/PatternNames.cs`. That is 25. The sentence of the second one is shown in the editor. A test compares the two lists.
+1. Add a name and the next free number to `PatternForm` in `src/Shvlchck.Graphics/PatternForm.cs`, and the same name and number to `EffectPattern` in `src/Shvlchck.Effects/Files/PatternNames.cs`. That is 26. The sentence of the second one is shown in the editor. A test compares the two lists.
 2. Add the number at the top of `MixedPatterns.hlsli`, a function such as `FindSand`, and a `case` in `FindHeight`. 0 is nothing, 0.5 is the edge in a style with hard edges, and 1 is the brightest place.
 3. Choose where the function looks:
    - **`place.Solid`** is a place in a room. It has no seam on a ball, so take it when you can. `FindLumpsAt` and `FindCellAt` use it. Then name the pattern in `Lift`, so that it can flow up through a ball.

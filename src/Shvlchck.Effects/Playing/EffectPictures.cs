@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -143,7 +143,26 @@ internal sealed class EffectPictures
             ParticlePicture.Star => 1f - MathF.Pow(MathF.Pow(side.X, 0.6f) + MathF.Pow(side.Y, 0.6f), 1f / 0.6f),
             // Two circles that cover each other in part.
             ParticlePicture.Leaf => (1.25f - Vector2.Distance(new Vector2(place.X, side.Y), new Vector2(0f, -0.75f))) * 1.4f,
+            ParticlePicture.Heart => GetDepthOfHeart(place),
             _ => 1f - place.Length(),
         };
+    }
+
+    /// <summary>Two round halves above, which come together in a point below.</summary>
+    private static float GetDepthOfHeart(Vector2 place)
+    {
+        const float RoundRadius = 0.52f;
+        // Down the picture is up here, so that the point of the heart is below.
+        Vector2 side = new(MathF.Abs(place.X), -place.Y);
+        Vector2 middleOfHalf = new(0.45f, 0.35f);
+        Vector2 point = new(0f, -0.95f);
+        float inRound = RoundRadius - Vector2.Distance(side, middleOfHalf);
+
+        // Each side runs straight from the point to where it touches its round half.
+        Vector2 touch = middleOfHalf + (new Vector2(0.77f, -0.64f) * RoundRadius);
+        Vector2 along = Vector2.Normalize(touch - point);
+        Vector2 outward = new(along.Y, -along.X);
+        float inPoint = MathF.Min(-Vector2.Dot(side - point, outward), middleOfHalf.Y - side.Y);
+        return MathF.Max(inRound, inPoint) * 2f;
     }
 }

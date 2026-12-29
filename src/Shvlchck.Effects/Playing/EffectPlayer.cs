@@ -316,6 +316,12 @@ public sealed class EffectPlayer
         }
 
         thing.Particle = thing.Particle.Move(ownSeconds, wind);
+
+        if (thing.Part.FliesToEnd is float setsOutAt)
+        {
+            FlyToEnd(ref thing, slot, setsOutAt);
+        }
+
         thing.Shown = slot.ShowsNewPicture ? thing.Particle : thing.Shown;
 
         if (thing.OwnPiece >= 0)
@@ -336,6 +342,41 @@ public sealed class EffectPlayer
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Takes a thing from its own way to where its effect ends, faster and faster. The end can move meanwhile. It is there a little before its
+    /// time is over, so that it is seen to arrive.
+    /// </summary>
+    private static void FlyToEnd(ref EffectThing thing, PlayingSlot slot, float setsOutAt)
+    {
+        const float ArrivesAt = 0.95f;
+        float share = thing.Particle.Share;
+
+        if (share < setsOutAt)
+        {
+            return;
+        }
+
+        if (!thing.HasSetOut)
+        {
+            thing.HasSetOut = true;
+            thing.SetOutFrom = thing.Particle.Position;
+
+            // Nothing of its own way counts from here on.
+            thing.Particle = thing.Particle with
+            {
+                Velocity = Vector3.Zero,
+                Drift = Vector3.Zero,
+                Gravity = 0f,
+                Ground = null,
+                Habits = new ParticleHabits { BurstAfter = thing.Particle.Habits.BurstAfter },
+            };
+        }
+
+        float way = Math.Min((share - setsOutAt) / (ArrivesAt - setsOutAt), 1f);
+        Vector3 end = slot.GetBeamEnd(1f) - (thing.MovesAlong ? slot.GetOrigin(thing.Part.IsAtEnd, blend: 1f) : Vector3.Zero);
+        thing.Particle = thing.Particle with { Position = Vector3.Lerp(thing.SetOutFrom, end, way * way) };
     }
 
     /// <summary>Lets the parts begin into which something bursts, each after its own wait.</summary>

@@ -217,6 +217,9 @@ internal sealed class ReadyFlying(FlyingPart part, IReadOnlyList<EffectPart> par
 
     public float? GroundBelow { get; } = part.GroundBelow;
 
+    /// <summary>After which part of its life each thing sets out to where the effect ends, or null.</summary>
+    public float? FliesToEnd { get; } = part.FliesToEnd;
+
     public ReadyAmount Bounce { get; } = ReadyPart.Prepare(part.Bounce, 0f, file);
 
     /// <summary>The places of the parts into which each thing bursts, or null.</summary>

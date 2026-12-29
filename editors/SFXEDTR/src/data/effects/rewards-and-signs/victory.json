@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Victory",
+  "about": "Turning rays behind a large word, with paper shot up from both sides.",
+  "theme": "rewardsAndSigns",
+  "group": "Celebration",
+  "tags": ["win", "winner", "success", "done", "celebrate", "fanfare"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 5,
+  "colors": { "gold": "#ffcf3a", "pale": "#fff6c8", "edge": "#6a2a08", "red": "#ff4d5e", "yellow": "#ffd23a", "blue": "#3aa0ff", "pink": "#ff7ad0" },
+  "controls": [
+    { "name": "Words", "about": "How large the word is.", "most": 1.8, "changes": ["word.size"] },
+    { "name": "Rays", "about": "How bright the rays are.", "most": 1.5, "changes": ["rays.opacity"] },
+    { "name": "Paper", "about": "How much paper there is.", "most": 3, "changes": ["left.count", "right.count"] },
+    { "name": "Time", "about": "How long the word stays.", "most": 2, "changes": ["word.seconds", "rays.seconds"] }
+  ],
+  "parts": [
+    { "id": "rays", "kind": "shape", "form": "painted", "up": 2.6, "color": "gold", "hotColor": "pale", "size": 5, "pattern": "rays", "repeat": 12, "turnDegrees": 22, "opacity": ["comeAndGo", 0.75], "seconds": 2.8, "shine": 1.2 },
+    { "id": "word", "kind": "word", "text": "VICTORY", "up": 2.6, "color": "pale", "edgeColor": "edge", "size": ["pop", 0.85], "seconds": 2.6 },
+    { "id": "left", "kind": "particles", "picture": "square", "color": "red", "otherColor": "yellow", "count": 50, "life": [2.8, 3.8], "size": [0.09, 0.16], "opacity": "lateFade", "spread": 0.4, "sidewaysSpeed": [0.5, 5], "upwardSpeed": [5, 11], "gravity": 5, "slowing": 1.6, "bendDegrees": [-160, 160], "wind": [-0.25, 0.25], "turnDegrees": [-600, 600], "groundBelow": 0, "shine": 0.55, "right": -2.2 },
+    { "id": "right", "kind": "particles", "picture": "square", "color": "blue", "otherColor": "pink", "count": 50, "life": [2.8, 3.8], "size": [0.09, 0.16], "opacity": "lateFade", "spread": 0.4, "sidewaysSpeed": [0.5, 5], "upwardSpeed": [5, 11], "gravity": 5, "slowing": 1.6, "bendDegrees": [-160, 160], "wind": [-0.25, 0.25], "turnDegrees": [-600, 600], "groundBelow": 0, "shine": 0.55, "right": 2.2, "start": 0.12 },
+    { "id": "stars", "kind": "particles", "picture": "star", "color": "pale", "endColor": "gold", "up": 2.6, "count": 30, "life": [0.5, 1], "size": ["shrink", 0.15, 0.3], "outwardSpeed": [2, 5], "slowing": 3, "shine": 2.4, "halo": 0.4 },
+    { "id": "bang", "kind": "sound", "file": "sounds/confetti-pop.wav", "volume": 0.5 },
+    { "id": "tune", "kind": "sound", "file": "sounds/victory.wav", "volume": 0.75 }
+  ]
+}

@@ -59,8 +59,9 @@ internal sealed class Backdrops
         solids = new SolidThings(graphics, white);
         Training = new TrainingGround(file.Training, data, graphics);
         Bricks = new BrickWall(file.Bricks, (int)file.Place.PixelsPerUnit, graphics);
+        Shop = new ShopPictures(file.Shop, data, graphics, () => Training.Words);
 
-        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins, file.BrickHall])
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins, file.BrickHall, file.ShopRoom])
         {
             tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));
 
@@ -82,6 +83,31 @@ internal sealed class Backdrops
 
     /// <summary>The bricks that a ball breaks.</summary>
     public BrickWall Bricks { get; }
+
+    /// <summary>The pictures of the small shop.</summary>
+    public ShopPictures Shop { get; }
+
+    /// <summary>Draws a flat box.</summary>
+    public void DrawBox(Frame frame, Vector2 middle, Vector2 size, Color color, int layer)
+    {
+        frame.Draw(new Sprite(plain) { Position = new Vector3(middle, 0f), Size = size, Tint = color, Layer = layer });
+    }
+
+    /// <summary>Draws the wall of the shop with its shelves.</summary>
+    /// <param name="frame">The picture.</param>
+    /// <param name="ground">How high the ground is.</param>
+    /// <param name="isLit">Whether the light of the wall is used for the whole picture.</param>
+    public void DrawShop(Frame frame, float ground, bool isLit)
+    {
+        DrawWall(frame, File.Shop.Wall, isLit);
+        Color light = isLit ? Color.White : File.Shop.Wall.Light;
+
+        foreach (ShelfEntry shelf in File.Shop.Shelves)
+        {
+            Color color = new(shelf.Color.Red * light.Red, shelf.Color.Green * light.Green, shelf.Color.Blue * light.Blue);
+            DrawBox(frame, new Vector2(shelf.X, ground + shelf.Y), new Vector2(shelf.Width, shelf.Height), color, GroundLayer + 1);
+        }
+    }
 
     /// <summary>Lets the figure breathe. Call it once in every step.</summary>
     public void Step()

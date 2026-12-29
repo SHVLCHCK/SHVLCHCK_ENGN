@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Opening chest",
+  "about": "Light bursts out of a chest, with coins that jump and land around it.",
+  "theme": "rewardsAndSigns",
+  "group": "Treasure",
+  "tags": ["treasure", "loot", "chest", "open", "coins", "jackpot"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "chest",
+  "height": 3.4,
+  "colors": { "gold": "#f5b92e", "face": "#ffe27a", "pale": "#fff8d8" },
+  "controls": [
+    { "name": "Coins", "about": "How many coins jump out.", "most": 3, "changes": ["coins.count"] },
+    { "name": "Jump", "about": "How high they jump.", "most": 1.6, "changes": ["coins.upwardSpeed"] },
+    { "name": "Rays", "about": "How large the rays are.", "most": 1.8, "changes": ["rays.size"] },
+    { "name": "Glitter", "about": "How much glitter there is.", "most": 3, "changes": ["glitter.count"] }
+  ],
+  "parts": [
+    { "id": "flash", "kind": "shape", "form": "glow", "color": "pale", "size": ["pop", 2.6], "opacity": "fade", "seconds": 0.3, "shine": 2 },
+    { "id": "rays", "kind": "shape", "form": "painted", "color": "gold", "hotColor": "pale", "up": 0.2, "size": ["swell", 3.6], "pattern": "rays", "repeat": 11, "turnDegrees": 25, "opacity": ["lateFade", 0.7], "seconds": 1.6, "shine": 1.4 },
+    { "id": "coins", "kind": "particles", "picture": "disk", "color": "gold", "otherColor": "face", "count": 22, "seconds": 0.35, "life": [1.6, 2.4], "size": [0.16, 0.24], "opacity": "lateFade", "spread": 0.25, "sidewaysSpeed": [0.4, 1.8], "upwardSpeed": [3, 5.5], "gravity": 11, "groundBelow": 0.9, "bounce": 0.35, "shine": 1.1 },
+    { "id": "glitter", "kind": "particles", "picture": "star", "color": "pale", "endColor": "gold", "count": 26, "seconds": 0.6, "life": [0.5, 1.1], "size": ["pulse", 0.1, 0.24], "spread": 0.7, "spreadUp": [-0.2, 0.6], "upwardSpeed": [0.6, 2.2], "slowing": 1.5, "shine": 2.6, "halo": 0.4 },
+    { "id": "light", "kind": "lamp", "color": "gold", "strength": ["lateFade", 2.2], "reach": 5, "seconds": 1.8 },
+    { "id": "open", "kind": "sound", "file": "sounds/chest-open.wav", "volume": 0.75 }
+  ]
+}

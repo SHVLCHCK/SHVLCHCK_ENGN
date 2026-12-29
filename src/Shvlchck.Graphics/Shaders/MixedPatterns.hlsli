@@ -32,6 +32,7 @@ static const int Spiral = 21;
 static const int Strands = 22;
 static const int Pulses = 23;
 static const int Drips = 24;
+static const int Gleam = 25;
 
 static const int MixBoth = 0; // PatternMix.cs
 static const int MixEither = 1;
@@ -835,6 +836,17 @@ float FindSparks(PatternPlace place, float repeat)
     return place.HasHardEdges ? line_ : saturate(line_ + (0.3 * saturate(1.0 - (abs(first) * 2.6))));
 }
 
+// A slanted band of light with a thin one behind it. Between two of them is mostly nothing, so that one passes now and then.
+float FindGleam(PatternPlace place, float repeat)
+{
+    float along = ((place.Solid.x * 0.8) + (place.Solid.y * 0.6)) * repeat * 0.5;
+    along = place.IsOnBall ? (place.Flat.x + (place.Flat.y * 0.3)) * max(round(repeat), 1.0) : along;
+    float way = frac(along + (place.Chance * 0.3));
+    float wide = saturate((0.16 - abs(way - 0.5)) * 12.0);
+    float thin = saturate((0.04 - abs(way - 0.76)) * 30.0) * 0.8;
+    return max(wide, thin);
+}
+
 // Says whether the number of a pattern counts something around the middle, and not how small the pattern is.
 bool IsCount(int form)
 {
@@ -860,6 +872,7 @@ float FindPixelsOfPiece(int form)
         case Crosses:
         case Arrows:
         case Sparks:
+        case Gleam:
             return 7.0;
         case Cracks:
         case Runes:
@@ -954,6 +967,9 @@ PatternHeight FindHeight(int form, PatternPlace place, float repeat)
             break;
         case Drips:
             found = FindDrips(place, repeat);
+            break;
+        case Gleam:
+            found.Height = FindGleam(place, repeat);
             break;
         default:
             break;

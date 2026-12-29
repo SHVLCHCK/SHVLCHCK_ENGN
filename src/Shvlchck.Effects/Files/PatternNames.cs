@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -81,6 +81,9 @@ public enum EffectPattern
 
     /// <summary>Thick drops that run down.</summary>
     Drips = 24,
+
+    /// <summary>A bright slanted band, such as the shine that runs over a card.</summary>
+    Gleam = 25,
 }
 
 /// <summary>How two patterns come together.</summary>

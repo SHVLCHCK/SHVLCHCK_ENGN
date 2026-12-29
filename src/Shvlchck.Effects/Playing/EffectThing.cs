@@ -43,5 +43,11 @@ internal struct EffectThing
     /// <summary>To which break of the figure the piece belongs.</summary>
     public int BreakNumber;
 
+    /// <summary>Where it was when it set out to where its effect ends.</summary>
+    public Vector3 SetOutFrom;
+
+    /// <summary>Whether it has set out, and so no longer flies its own way.</summary>
+    public bool HasSetOut;
+
     public readonly bool MovesAlong => Part.MovesAlong && !IsLoose;
 }

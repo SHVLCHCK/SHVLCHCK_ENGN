@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -88,6 +88,7 @@ internal sealed class PatternPictures(GraphicsDevice graphics)
             EffectPattern.Seal => 5f,
             EffectPattern.RuneRing => 10f,
             EffectPattern.Rays => 12f,
+            EffectPattern.Gleam => 1.5f,
             _ => 3f,
         };
     }

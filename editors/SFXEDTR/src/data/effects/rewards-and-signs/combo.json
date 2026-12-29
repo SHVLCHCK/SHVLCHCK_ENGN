@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Combo",
+  "about": "A count that jumps out with a ring and sparks, one more with every hit in a row.",
+  "theme": "rewardsAndSigns",
+  "group": "Combo and countdown",
+  "tags": ["combo", "chain", "multiplier", "streak", "count", "score"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "orange": "#ff9a20", "pale": "#fff2b0", "edge": "#60180a" },
+  "controls": [
+    { "name": "Words", "about": "How large the letters are.", "most": 2.5, "changes": ["word.size"] },
+    { "name": "Ring", "about": "How large the ring is.", "most": 2, "changes": ["ring.size"] },
+    { "name": "Sparks", "about": "How many sparks fly.", "most": 3, "changes": ["sparks.count"] },
+    { "name": "Time", "about": "How long the letters stay.", "most": 2, "changes": ["word.seconds"] }
+  ],
+  "parts": [
+    { "id": "word", "kind": "word", "text": "x5", "color": "pale", "edgeColor": "edge", "size": ["pop", 1.5], "seconds": 0.9, "upwardSpeed": 0.7 },
+    { "id": "ring", "kind": "shape", "form": "ring", "color": "orange", "hotColor": "pale", "size": ["swell", 3.6], "opacity": "fade", "ringWidth": 0.16, "seconds": 0.3, "shine": 1.6 },
+    { "id": "sparks", "kind": "particles", "picture": "star", "color": "pale", "endColor": "orange", "count": 14, "life": [0.25, 0.55], "size": ["shrink", 0.1, 0.22], "spread": 0.2, "hollow": 1, "outwardSpeed": [1.8, 3.6], "slowing": 4, "shine": 2.4, "halo": 0.4 },
+    { "id": "shake", "kind": "feel", "shake": 0.05, "seconds": 0.18 },
+    { "id": "ping", "kind": "sound", "file": "sounds/combo.wav", "volume": 0.65, "pitch": [1, 1.08] }
+  ]
+}

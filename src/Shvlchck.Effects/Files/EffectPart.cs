@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -204,6 +204,10 @@ public abstract record FlyingPart : EffectPart
     /// <summary>Gets after how many seconds each of them bursts, or null for when its time is over.</summary>
     [DataValue("After how many seconds each of them bursts. Without it, they burst when their time is over.", Minimum = 0, Maximum = 60)]
     public Amount? BurstAfter { get; init; }
+
+    /// <summary>Gets after which part of their time they set out to where the effect ends, or null when they never go there.</summary>
+    [DataValue("After which part of its life each one leaves its own way and flies to where the effect ends, which the game gives, such as a coin to its counter. It gets there just before its time is over. 0 sets out at once, and 0.4 after two fifths.", Minimum = 0, Maximum = 0.9)]
+    public float? FliesToEnd { get; init; }
 
     /// <summary>Gets whether they move along with the effect, or null for no.</summary>
     [DataValue("Whether they move along when the game moves the effect. Without it, they stay behind where they began.")]
@@ -462,6 +466,9 @@ public enum ParticlePicture
 
     /// <summary>A leaf with a point at both ends.</summary>
     Leaf,
+
+    /// <summary>A heart.</summary>
+    Heart,
 }
 
 /// <summary>What is left out first when very many effects run at once.</summary>

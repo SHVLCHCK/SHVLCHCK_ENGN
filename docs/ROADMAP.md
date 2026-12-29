@@ -114,9 +114,9 @@ SFXEDTR has begun. After it come two games: FixinRunPong, and then Not Sett in S
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. You can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 161 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods and scene changes. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
+Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 173 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
 
-The second round has begun: an effect can now be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, and scene changes.
+The second round is built: an effect can be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, scene changes and rewards. The third round, with water, weather and more, waits for a word.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 

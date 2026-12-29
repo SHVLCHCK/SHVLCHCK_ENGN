@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Soft pulsing",
+  "about": "A gold line around a card and a light that swells and fades, to say: look here.",
+  "theme": "rewardsAndSigns",
+  "group": "Shine",
+  "tags": ["pulse", "highlight", "select", "hint", "glow", "attention", "new"],
+  "views": ["2d"],
+  "style": "realistic",
+  "spot": "card",
+  "styles": {"cartoon":{"pulse.opacity":["comeAndGo", 0.2], "pulse.size":2.3}, "pixelArt":{"pulse.opacity":["comeAndGo", 0.2], "pulse.size":2.3}},
+  "colors": { "gold": "#ffc84a" },
+  "controls": [
+    { "name": "Line", "about": "How wide the line is.", "most": 2.5, "changes": ["line.lineWidth"] },
+    { "name": "Light", "about": "How bright the pulse is.", "most": 2, "changes": ["pulse.opacity"] },
+    { "name": "Size", "about": "How large the pulse is.", "most": 1.6, "changes": ["pulse.size"] },
+    { "name": "Beat", "about": "How often it pulses.", "most": 1.6, "changes": ["pulse.perSecond"] }
+  ],
+  "parts": [
+    { "id": "line", "kind": "look", "form": "outline", "color": "gold", "lineWidth": 0.05 },
+    { "id": "pulse", "kind": "particles", "picture": "glow", "color": "gold", "perSecond": 0.8, "life": 1.25, "size": 3.4, "opacity": ["comeAndGo", 0.6], "shine": 1.8 }
+  ]
+}

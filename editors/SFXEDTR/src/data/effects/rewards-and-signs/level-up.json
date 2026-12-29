@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Level up",
+  "about": "A ring runs over the ground, a column of light rises with stars, and the words say it.",
+  "theme": "rewardsAndSigns",
+  "group": "Celebration",
+  "tags": ["level", "upgrade", "rank", "grow", "power", "skill"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 4.2,
+  "colors": { "gold": "#ffc83a", "pale": "#fff6c8", "edge": "#5a3008" },
+  "controls": [
+    { "name": "Words", "about": "How large the words are.", "most": 2, "changes": ["word.size"] },
+    { "name": "Light", "about": "How bright the column is.", "most": 1.6, "changes": ["column.opacity", "light.strength"] },
+    { "name": "Stars", "about": "How many stars rise.", "most": 3, "changes": ["stars.count"] },
+    { "name": "Time", "about": "How long it takes.", "most": 2, "changes": ["column.seconds", "word.seconds", "stars.seconds", "light.seconds"] }
+  ],
+  "parts": [
+    { "id": "ring", "kind": "shape", "form": "ring", "color": "gold", "hotColor": "pale", "size": ["swell", 3.4], "opacity": "fade", "ringWidth": 0.18, "liesOnGround": true, "seconds": 0.5, "shine": 1.8 },
+    { "id": "column", "kind": "shape", "form": "glow", "color": "gold", "hotColor": "pale", "up": 1.3, "size": 1.6, "heightForWidth": 2.3, "opacity": ["comeAndGo", 0.7], "seconds": 1.4, "shine": 1.5 },
+    { "id": "stars", "kind": "particles", "picture": "star", "color": "pale", "endColor": "gold", "count": 36, "seconds": 0.9, "life": [0.6, 1.1], "size": ["pulse", 0.12, 0.26], "spread": 0.8, "spreadUp": [0, 0.8], "upwardSpeed": [1.6, 3.6], "slowing": 0.8, "shine": 2.4, "halo": 0.4 },
+    { "id": "word", "kind": "word", "text": "LEVEL UP", "up": 2.7, "color": "pale", "edgeColor": "edge", "size": ["pop", 0.62], "start": 0.15, "seconds": 1.7, "upwardSpeed": 0.35 },
+    { "id": "light", "kind": "lamp", "color": "gold", "up": 1, "strength": ["comeAndGo", 2], "reach": 5, "seconds": 1.4 },
+    { "id": "tune", "kind": "sound", "file": "sounds/level-up.wav", "volume": 0.7 }
+  ]
+}

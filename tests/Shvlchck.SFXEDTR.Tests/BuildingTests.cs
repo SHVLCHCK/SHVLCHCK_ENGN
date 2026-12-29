@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Text;
 using System.Text.Json.Nodes;
@@ -71,9 +71,9 @@ public sealed class BuildingTests : IDisposable
 
     /// <summary>Light that rises around somebody who got better at something.</summary>
     [Fact]
-    public void ALevelUpIsMadeFromReadyParts()
+    public void GettingBetterIsMadeFromReadyParts()
     {
-        hand.MakeEffect("Level up", beginning: 0, ready: "Ring");
+        hand.MakeEffect("Getting better", beginning: 0, ready: "Ring");
         hand.SetColor("##color color", "#ffd860");
         hand.SetNumber("size", 4f);
         hand.AddPart("Glitter");
@@ -87,7 +87,7 @@ public sealed class BuildingTests : IDisposable
         hand.SetNumber("start", 0.25f);
         hand.AddPart("Magic");
 
-        SaveAndCheck("effects/fire-and-blasts/level-up.json", parts: 4);
+        SaveAndCheck("effects/fire-and-blasts/getting-better.json", parts: 4);
     }
 
     /// <summary>Glass that bursts, falls and jumps, with a little dust.</summary>

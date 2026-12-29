@@ -78,7 +78,10 @@
         "beam",
         "missile",
         "shield",
-        "brick"
+        "brick",
+        "pickup",
+        "chest",
+        "card"
       ]
     },
     "weapon": {
@@ -278,7 +281,8 @@
                   "disk",
                   "square",
                   "star",
-                  "leaf"
+                  "leaf",
+                  "heart"
                 ]
               },
               "color": {
@@ -811,6 +815,12 @@
                     "maxItems": 2
                   }
                 ]
+              },
+              "fliesToEnd": {
+                "description": "After which part of its life each one leaves its own way and flies to where the effect ends, which the game gives, such as a coin to its counter. It gets there just before its time is over. 0 sets out at once, and 0.4 after two fifths.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.9
               },
               "movesAlong": {
                 "description": "Whether they move along when the game moves the effect. Without it, they stay behind where they began.",
@@ -1551,6 +1561,12 @@
                   }
                 ]
               },
+              "fliesToEnd": {
+                "description": "After which part of its life each one leaves its own way and flies to where the effect ends, which the game gives, such as a coin to its counter. It gets there just before its time is over. 0 sets out at once, and 0.4 after two fifths.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.9
+              },
               "movesAlong": {
                 "description": "Whether they move along when the game moves the effect. Without it, they stay behind where they began.",
                 "type": "boolean"
@@ -2211,6 +2227,12 @@
                   }
                 ]
               },
+              "fliesToEnd": {
+                "description": "After which part of its life each one leaves its own way and flies to where the effect ends, which the game gives, such as a coin to its counter. It gets there just before its time is over. 0 sets out at once, and 0.4 after two fifths.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.9
+              },
               "movesAlong": {
                 "description": "Whether they move along when the game moves the effect. Without it, they stay behind where they began.",
                 "type": "boolean"
@@ -2789,7 +2811,8 @@
                   "spiral",
                   "strands",
                   "pulses",
-                  "drips"
+                  "drips",
+                  "gleam"
                 ]
               },
               "secondPattern": {
@@ -2818,7 +2841,8 @@
                   "spiral",
                   "strands",
                   "pulses",
-                  "drips"
+                  "drips",
+                  "gleam"
                 ]
               },
               "mix": {
@@ -4387,7 +4411,8 @@
                   "spiral",
                   "strands",
                   "pulses",
-                  "drips"
+                  "drips",
+                  "gleam"
                 ]
               },
               "secondPattern": {
@@ -4416,7 +4441,8 @@
                   "spiral",
                   "strands",
                   "pulses",
-                  "drips"
+                  "drips",
+                  "gleam"
                 ]
               },
               "mix": {
@@ -4777,7 +4803,8 @@
                   "spiral",
                   "strands",
                   "pulses",
-                  "drips"
+                  "drips",
+                  "gleam"
                 ]
               },
               "repeat": {

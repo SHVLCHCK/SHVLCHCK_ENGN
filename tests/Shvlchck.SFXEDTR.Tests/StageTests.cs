@@ -34,6 +34,10 @@ public sealed class StageTests
     [InlineData("light-and-moods/street-lamp", nameof(BackdropKind.Street))]
     [InlineData("light-and-moods/flickering-torch", nameof(BackdropKind.Street))]
     [InlineData("light-and-moods/stage-lights", nameof(BackdropKind.Stage))]
+    [InlineData("rewards-and-signs/coin", nameof(BackdropKind.Shop))]
+    [InlineData("rewards-and-signs/gem", nameof(BackdropKind.Shop))]
+    [InlineData("rewards-and-signs/opening-chest", nameof(BackdropKind.Shop))]
+    [InlineData("rewards-and-signs/card-shine", nameof(BackdropKind.Shop))]
     public void AnEffectIsShownWhereItIsSeenBest(string name, string backdrop)
     {
         Assert.Equal(backdrop, FindBackdrops(name)[0].ToString());
@@ -47,8 +51,8 @@ public sealed class StageTests
             string name = Path.GetRelativePath(Path.Combine(LibraryFolder, "effects"), path).Replace('\\', '/')[..^".json".Length];
             EffectFile file = Library.Read($"effects/{name}.json", EffectFile.Format);
 
-            // A figure with a post, two figures and a row of bricks have no room there.
-            bool isFor3D = file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file);
+            // A figure with a post, two figures and a row of bricks have no room there, and a shop stays a shop.
+            bool isFor3D = file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Street));
@@ -73,6 +77,14 @@ public sealed class StageTests
             Assert.Equal(picture.GetPixel(Pixels - 1, line).Alpha, picture.GetPixel(0, line).Alpha, 0.12f);
             Assert.Equal(picture.GetPixel(line, Pixels - 1).Alpha, picture.GetPixel(line, 0).Alpha, 0.12f);
         }
+    }
+
+    [Fact]
+    public void AShopEffectCanBeSeenInDepthOnlyWhenItHasA3DView()
+    {
+        Assert.Contains(BackdropKind.ShopRoom, FindBackdrops("rewards-and-signs/coin"));
+        Assert.DoesNotContain(BackdropKind.ShopRoom, FindBackdrops("rewards-and-signs/card-shine"));
+        Assert.DoesNotContain(BackdropKind.Shop, FindBackdrops("fire-and-blasts/campfire"));
     }
 
     [Fact]

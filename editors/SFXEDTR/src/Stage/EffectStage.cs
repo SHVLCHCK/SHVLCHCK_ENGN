@@ -83,6 +83,7 @@ internal sealed class EffectStage
     private readonly TrainingScene scene;
     private readonly DuelScene duel;
     private readonly BrickScene bricks;
+    private readonly ShopScene shop;
     private readonly ChangeShow changeShow;
     private readonly Action<Frame> draw;
     private readonly Action<Frame> drawBefore;
@@ -119,6 +120,7 @@ internal sealed class EffectStage
         scene = new TrainingScene(backdrops.Training);
         duel = new DuelScene(backdrops.Training);
         bricks = new BrickScene(backdrops.Bricks, backdrops.Training);
+        shop = new ShopScene(backdrops.Shop);
         changeShow = new ChangeShow(graphics);
         draw = Draw;
         drawBefore = frame => DrawPicture(frame, Before);
@@ -211,8 +213,11 @@ internal sealed class EffectStage
     /// <summary>The row of bricks.</summary>
     public BrickScene Bricks => bricks;
 
+    /// <summary>Whether it is shown in the small shop.</summary>
+    public bool IsInShop => file is not null && effect is not null && ShopScene.IsFor(file);
+
     /// <summary>The figures that play the effect, or null when it is there by itself.</summary>
-    private IEffectScene? Figures => IsTraining ? scene : IsDuel ? duel : HasBricks ? bricks : null;
+    private IEffectScene? Figures => IsTraining ? scene : IsDuel ? duel : HasBricks ? bricks : IsInShop ? shop : null;
 
     /// <summary>What a change comes from in this round, or null for a menu.</summary>
     private BackdropKind? Before => changeShow.GoesBack ? Backdrop : ChangesFrom;
@@ -270,6 +275,7 @@ internal sealed class EffectStage
         BackdropKind.Yard => backdrops.File.Yard,
         BackdropKind.Ruins => backdrops.File.Ruins,
         BackdropKind.Bricks => backdrops.File.BrickHall,
+        BackdropKind.ShopRoom => backdrops.File.ShopRoom,
         _ => null,
     };
 
@@ -298,6 +304,11 @@ internal sealed class EffectStage
             return FindBrickBackdrops(file);
         }
 
+        if (ShopScene.IsFor(file))
+        {
+            return FindShopBackdrops(file);
+        }
+
         // Nobody sees a plain wall bend, or what happens to a picture of it.
         IEnumerable<BackdropKind> walls = Bends(file) || file.Screen is not null || file.Change is not null ? [] : [BackdropKind.Dark, BackdropKind.Bright];
         IEnumerable<BackdropKind> flat = file.Views.Contains(EffectWorld.Flat) ? [.. walls, BackdropKind.Place] : [];
@@ -318,6 +329,13 @@ internal sealed class EffectStage
         BackdropKind[] flat = file.Views.Contains(EffectWorld.Flat) ? [BackdropKind.Dark, BackdropKind.Bright, BackdropKind.Place] : [];
         BackdropKind[] deep = file.Views.Contains(EffectWorld.Space) ? [BackdropKind.Bricks, BackdropKind.Yard, BackdropKind.Floor] : [];
         return file.Style == ArtStyleName.PixelArt ? [.. flat, .. deep] : [.. deep, .. flat];
+    }
+
+    private static IReadOnlyList<BackdropKind> FindShopBackdrops(EffectFile file)
+    {
+        BackdropKind[] flat = file.Views.Contains(EffectWorld.Flat) ? [BackdropKind.Shop, BackdropKind.Dark, BackdropKind.Bright] : [];
+        BackdropKind[] deep = file.Views.Contains(EffectWorld.Space) ? [BackdropKind.ShopRoom, BackdropKind.Floor] : [];
+        return [.. flat, .. deep];
     }
 
     /// <summary>Gives the places with enough room for a figure and a post.</summary>
@@ -754,7 +772,7 @@ internal sealed class EffectStage
         ParticleView view = backdrop switch
         {
             BackdropKind.Place => ParticleView.FromAbove,
-            BackdropKind.Dark or BackdropKind.Bright => ParticleView.Flat,
+            BackdropKind.Dark or BackdropKind.Bright or BackdropKind.Shop => ParticleView.Flat,
             _ => ParticleView.Space,
         };
 
@@ -1102,6 +1120,7 @@ internal sealed class EffectStage
             // Figures must be seen before a lamp shines on them.
             BackdropKind.Dark when HasLamp => Color.Blend(backdrops.File.Dark.Light, Color.White, Figures is null ? 0f : LightOnFigures),
             BackdropKind.Bright => backdrops.File.Bright.Light,
+            BackdropKind.Shop when HasLamp => Color.Blend(backdrops.File.Shop.Wall.Light, Color.White, Figures is null ? 0f : LightOnFigures),
             BackdropKind.Place when HasLamp => backdrops.File.Place.DuskLight,
             _ => Color.White,
         };
@@ -1120,6 +1139,10 @@ internal sealed class EffectStage
             backdrops.DrawPlace(frame, hasFigure: Figures is null);
             backdrops.DrawFlatProps(frame, Spot, new Vector2(backdrops.File.Place.Effect.X, backdrops.File.Place.Effect.Y));
             DrawLampOfPlace(frame);
+        }
+        else if (Backdrop == BackdropKind.Shop)
+        {
+            backdrops.DrawShop(frame, FlatGround, isLit: HasLamp);
         }
         else
         {

@@ -363,6 +363,8 @@ internal sealed class EffectPage
             BackdropKind.Yard => "Training yard",
             BackdropKind.Ruins => "Ring of stones",
             BackdropKind.Bricks => "Row of bricks",
+            BackdropKind.Shop => "Small shop",
+            BackdropKind.ShopRoom => "Shop with depth",
             _ => "3D floor",
         };
     }

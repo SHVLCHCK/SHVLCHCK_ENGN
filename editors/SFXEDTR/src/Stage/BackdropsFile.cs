@@ -32,6 +32,12 @@ internal enum BackdropKind
 
     /// <summary>A dark hall with a row of bricks that a ball breaks.</summary>
     Bricks,
+
+    /// <summary>The wall of a small shop, with a chest, a table and cards.</summary>
+    Shop,
+
+    /// <summary>The same shop with depth.</summary>
+    ShopRoom,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -40,7 +46,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 7, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 8, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -96,6 +102,12 @@ internal sealed record BackdropsFile
     [DataValue("A dark hall for the row of bricks.")]
     public required SpaceEntry BrickHall { get; init; }
 
+    [DataValue("A small shop with depth, for rewards.")]
+    public required SpaceEntry ShopRoom { get; init; }
+
+    [DataValue("What is in the shop.")]
+    public required ShopEntry Shop { get; init; }
+
     [DataValue("What stands there for effects that need something to burn on or in front of.")]
     public required PropsEntry Props { get; init; }
 
@@ -104,6 +116,83 @@ internal sealed record BackdropsFile
 
     [DataValue("The row of bricks that a glowing ball breaks.")]
     public required BricksEntry Bricks { get; init; }
+}
+
+/// <summary>A small shop: its wall, and where things are in it. All places are to the right of the middle and above the ground.</summary>
+internal sealed record ShopEntry
+{
+    [DataValue("The wall of the shop without depth.")]
+    public required WallEntry Wall { get; init; }
+
+    [DataValue("Shelves and other flat boxes on that wall, each by the place of its middle and its size.")]
+    public required IReadOnlyList<ShelfEntry> Shelves { get; init; }
+
+    [DataValue("Where something is picked up, on a table.")]
+    public required SpotEntry Pickup { get; init; }
+
+    [DataValue("Where coins are counted, to which what is picked up flies.")]
+    public required SpotEntry Counter { get; init; }
+
+    [DataValue("Where an effect begins at the chest, which stands below it.")]
+    public required SpotEntry Chest { get; init; }
+
+    [DataValue("The middle of the card that an effect changes.")]
+    public required SpotEntry Card { get; init; }
+
+    [DataValue("How high a card is.", Minimum = 0.1, Maximum = 10)]
+    public required float CardHeight { get; init; }
+
+    [DataValue("How far it is from the middle of one card to that of the next.", Minimum = 0.1, Maximum = 20)]
+    public required float CardDistance { get; init; }
+
+    [DataValue("The picture of the cards.")]
+    public required string CardPicture { get; init; }
+
+    [DataValue("Where each of three cards is on that picture: how far right, how far down, how wide and how high.")]
+    public required IReadOnlyList<IReadOnlyList<int>> CardAreas { get; init; }
+
+    [DataValue("The picture of the chest.")]
+    public required string ThingsPicture { get; init; }
+
+    [DataValue("Where the closed chest is on that picture.")]
+    public required IReadOnlyList<int> ClosedChest { get; init; }
+
+    [DataValue("Where the open chest is on that picture.")]
+    public required IReadOnlyList<int> OpenChest { get; init; }
+
+    [DataValue("How many pixels of the picture of the chest are one unit.", Minimum = 1, Maximum = 1000)]
+    public required float ChestPixelsPerUnit { get; init; }
+
+    [DataValue("The color of the table.")]
+    public required Color TableColor { get; init; }
+
+    [DataValue("The color of its legs.")]
+    public required Color LegColor { get; init; }
+
+    [DataValue("The color of the plate on which coins are counted.")]
+    public required Color PlateColor { get; init; }
+
+    [DataValue("The color of the coin on it.")]
+    public required Color CoinColor { get; init; }
+}
+
+/// <summary>A flat box on the wall of the shop.</summary>
+internal sealed record ShelfEntry
+{
+    [DataValue("How far its middle is to the right.")]
+    public required float X { get; init; }
+
+    [DataValue("How far its middle is above the ground.")]
+    public required float Y { get; init; }
+
+    [DataValue("How wide it is.", Minimum = 0.01, Maximum = 100)]
+    public required float Width { get; init; }
+
+    [DataValue("How high it is.", Minimum = 0.01, Maximum = 100)]
+    public required float Height { get; init; }
+
+    [DataValue("Its color.")]
+    public required Color Color { get; init; }
 }
 
 /// <summary>A row of bricks and the ball that breaks them.</summary>

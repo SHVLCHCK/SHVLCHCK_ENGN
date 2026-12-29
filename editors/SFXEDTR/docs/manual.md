@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 161 effects so far: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, and changes from one scene to the next. Water, weather and more come with the next steps.
+The library has 173 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card. Water, weather and more come with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 161 effects so far: fire, smoke, explosions and fireworks, swing
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.4. It can change effects, but does not have [swings, shots and hits](#swings-shots-and-hits), [magic](#magic), or things that [break and dissolve](#break-and-dissolve) yet, and cannot [make new effects](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these: double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.13 and has everything that this manual describes. To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -254,6 +254,12 @@ There are nine changes: closing circle, wipe, through big pixels, melting pictur
 - **Time** changes it the most, and then **Border**. **Direction** turns a wipe, blinds and a slash.
 - **Its sound** is on the page **Every number**.
 - **For which style:** the closing circle, blinds and the slash fit a cartoon. Big pixels, melting and TV off fit pixel art. The others fit a realistic game.
+
+## Rewards and signs
+
+The groups Picking up, Celebration, Combo and countdown, Treasure and Shine are for a game that wants to say "well done" or "look here". They are shown in a small shop: something on a table is picked up and flies to where coins are counted, a chest opens, or a shine runs over one of three cards. In a game, the effect needs to know [where the counter is](../../../docs/man/AI-Guide.md#rewards-and-signs).
+
+The shine and the soft pulsing are for 2D. A bar that follows late, such as for health, is no effect, and [the guide](../../../docs/man/AI-Guide.md#rewards-and-signs) shows how a game draws it.
 
 ## Move an effect or a lamp
 

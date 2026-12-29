@@ -183,6 +183,15 @@ public enum EffectSpot
 
     /// <summary>Where a ball hits a brick or something else that breaks.</summary>
     Brick,
+
+    /// <summary>Where something is picked up, such as a coin. The game says where it flies to, such as where coins are counted.</summary>
+    Pickup,
+
+    /// <summary>At a chest that opens.</summary>
+    Chest,
+
+    /// <summary>On a card or another flat picture, which the effect changes.</summary>
+    Card,
 }
 
 /// <summary>A weapon with which SFXEDTR shows an effect. A game can have others.</summary>

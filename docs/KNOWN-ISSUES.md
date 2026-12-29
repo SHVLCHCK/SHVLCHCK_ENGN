@@ -256,7 +256,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Moods, skies, bright light and background blur are not changed by the art styles.
 - SFXEDTR cannot say how long the graphics card needs for an effect, because the graphics library has no clock for it. It shows how many particles there are and how much they paint.
 - In SFXEDTR, a curve is chosen from a list. Drawing one by hand, and a line of time for all parts, come at the end of its plan. Skies, moods, bright light and blur have no parts, and begin as a copy of one that exists.
-- [The download](../editors/SFXEDTR/release/SFXEDTR.zip) of SFXEDTR is version 26.12.8.4, which cannot build effects from parts yet and has no magic, swings, shots and hits, and nothing that breaks or dissolves.
+- Some effects read less well in one art style: the candle and the gem are only a small shape in pixel art, and the light of soft pulsing is a flat circle in cartoon and pixel art.
+- The card shine and soft pulsing are for 2D only.
 - Building with parts was tried only on Windows.
 - [A mark on the ground](man/AI-Guide.md#make-a-hit-feel-strong), such as a scorch, needs a camera with a perspective view and solid ground in a game with depth. It also colors another solid thing close by that faces the same way, and does not move along with a thing. In a flat game, it does not know where a wall ends.
 - An outline shows through walls only in a game with depth.
