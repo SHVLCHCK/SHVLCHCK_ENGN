@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.10.
+This covers versions 26.12.0.1 to 26.12.8.11.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.11 | Magic. SFXEDTR has 41 new effects: beams, lightning that forks or jumps from one to the next, shields that ripple where they are hit, portals, magic circles, ice, healing, and conditions such as burning, frozen or cursed. Two figures stand opposite each other, and a click hits the shield between them. 24 painted patterns, such as honeycomb, cracks and runes, can be chosen from small pictures and mixed, and lie on the ground, a wall, a ball, a beam or a figure. In any game, a beam can follow two things that move, and a figure can turn to ice or stone. A game that uses none of this looks as before |
 | 26.12.8.10 | A gamepad can vibrate. A game says how strongly each of its two motors runs and for how long, and everything ends by itself, also when the window loses the focus. Effects can ask for it, and the hits of SFXEDTR do. A menu can have a line with which the player changes the strength or switches it off. A new test program, Controls, has a line for each kind of vibration. A run without a window or a recording never moves a real gamepad, and a game that does not ask is as before |
 | 26.12.8.9 | Hits, swings and shots. SFXEDTR has 38 new effects: five weapons that leave a crescent, sparks that differ by what is hit, shots, soil from a shovel, warning areas, burned and cracked ground, numbers that pop up, and flashes and outlines on figures. A figure in a training yard hits a post with nine weapons, and the post can be wood, stone, metal, earth or water. Games can stand still for a moment when a hit lands, zoom a little, and turn the picture black and white, and recordings still play the same. Calm effects leave out the zoom and the black and white. Falling planks in a flat cartoon game are no longer all black. A game that uses none of this looks as before |
 | 26.12.8.8 | An exported game says which version of the engine made it: on Windows under Properties, Details, as "Legal trademarks", and on a Mac in the information file of the app. A game can read it as `EngineInfo.Version`, and a new game notes the version it was started with in `engine-version.json`. After a check of the new reference pages: seven small bugs are fixed, such as a figure file that made the game stop instead of naming the mistake, and many code comments and pages now say what really happens. No game looks or plays differently |

@@ -73,6 +73,57 @@ public readonly struct PlayingEffect
         }
     }
 
+    /// <summary>Says where its beam or its lightning ends. That place can move, as its own can.</summary>
+    /// <remarks>Call it right after the start and before each step. Without it, a beam goes in the direction of the effect.</remarks>
+    /// <param name="end">Where it ends.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the place is not made of ordinary numbers.
+    /// </exception>
+    public void ReachTo(Vector3 end)
+    {
+        ReachAlong(new ReadOnlySpan<Vector3>(in end));
+    }
+
+    /// <summary>Says over which places its lightning jumps, such as from one enemy to the next. It begins at the place of the effect.</summary>
+    /// <remarks>Call it right after the start and before each step. It can jump to 8 places, and more of them make no difference.</remarks>
+    /// <param name="places">The places, one after the other.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when there is no place, or one is not made of ordinary numbers.
+    /// </exception>
+    public void ReachAlong(ReadOnlySpan<Vector3> places)
+    {
+        if (places.IsEmpty)
+        {
+            throw new ArgumentException("A beam needs at least one place where it ends.", nameof(places));
+        }
+
+        foreach (Vector3 place in places)
+        {
+            NumberCheck.ThrowIfNotFinite(place, nameof(places));
+        }
+
+        Slot?.Reach(places);
+    }
+
+    /// <summary>
+    /// Says that something hit it, such as a shield. A ripple spreads from there over its painted patterns, and the parts begin that wait for a hit.
+    /// </summary>
+    /// <remarks>Up to 8 ripples are seen at once. One more takes the place of the oldest.</remarks>
+    /// <param name="place">Where it was hit. On a ball, it can also be inside or outside, because only the direction counts.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the place is not made of ordinary numbers.
+    /// </exception>
+    public void Hit(Vector3 place)
+    {
+        NumberCheck.ThrowIfNotFinite(place, nameof(place));
+
+        if (Slot is PlayingSlot { IsEnding: false } slot)
+        {
+            slot.Hit(place);
+            player!.BeginWithHit(index, place);
+        }
+    }
+
     /// <summary>Gives it the number that its words show, such as the damage. Call it right after the start.</summary>
     /// <param name="shownNumber">The number.</param>
     public void Say(int shownNumber)
@@ -95,7 +146,7 @@ public readonly struct PlayingEffect
         }
     }
 
-    /// <summary>Lets it change a figure: its flash, its outline and its copies. Call it right after the start.</summary>
+    /// <summary>Lets it change a figure: its flash, its outline, its copies and its tints, such as frost. Call it right after the start.</summary>
     /// <param name="figure">The look with which the game draws the figure.</param>
     public void ShowOn(FigureLook figure)
     {

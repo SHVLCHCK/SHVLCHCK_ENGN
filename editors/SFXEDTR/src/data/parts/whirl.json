@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Whirl",
+  "about": "Mist that is drawn into the middle, as in a portal.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": { "dark": "#3c1c9c", "light": "#c48cff" },
+  "parts": [
+    {
+      "id": "whirl", "kind": "shape", "form": "painted", "color": "dark", "hotColor": "light", "size": 2, "heightForWidth": 1.2,
+      "pattern": "swirl", "mask": "disk", "repeat": 2.4, "flowUp": -0.5, "turnDegrees": -90, "fill": 0.7, "growSeconds": 0.6,
+      "grows": "outward", "shine": 1.6, "halo": 0.25
+    }
+  ]
+}

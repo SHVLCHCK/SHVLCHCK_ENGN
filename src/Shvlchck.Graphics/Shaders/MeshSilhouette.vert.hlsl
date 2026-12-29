@@ -17,6 +17,10 @@ struct SilhouetteCorner
     nointerpolation float4 TextureArea : TEXCOORD1;
     nointerpolation float2 Step : TEXCOORD2;
     float4 Color : TEXCOORD3;
+#ifdef HAS_PATTERN
+    float3 PlaceOnMesh : TEXCOORD4; // In units of the world, but it turns with the mesh.
+    float3 WorldPosition : TEXCOORD5;
+#endif
     float4 Position : SV_Position;
 };
 
@@ -35,5 +39,10 @@ SilhouetteCorner main(MeshInput input)
     output.TextureArea = float4(0.0, 0.0, 0.0, 0.0);
     output.Step = float2(0.0, 0.0);
     output.Color = float4(Color.rgb, Color.a * input.Color.a);
+#ifdef HAS_PATTERN
+    float3 size = float3(length(MeshToWorld._m00_m10_m20), length(MeshToWorld._m01_m11_m21), length(MeshToWorld._m02_m12_m22));
+    output.PlaceOnMesh = input.Position * size;
+    output.WorldPosition = mul(MeshToWorld, float4(input.Position, 1.0)).xyz;
+#endif
     return output;
 }

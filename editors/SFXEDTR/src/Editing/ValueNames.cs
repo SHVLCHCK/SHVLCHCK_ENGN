@@ -56,6 +56,35 @@ internal static partial class ValueNames
         ["lineWidth"] = "Line",
         ["throughWalls"] = "Through walls",
         ["gap"] = "Time between",
+        ["hollow"] = "Empty middle",
+        ["onHit"] = "When it is hit",
+        ["atEnd"] = "Where a beam ends",
+        ["fromGround"] = "Grows from the ground",
+        ["pattern"] = "Pattern",
+        ["secondPattern"] = "Second pattern",
+        ["mix"] = "Mixed",
+        ["mask"] = "Seen where",
+        ["repeat"] = "How fine",
+        ["secondRepeat"] = "How fine, second",
+        ["flow"] = "Flow",
+        ["flowRight"] = "Flow right",
+        ["flowUp"] = "Flow up",
+        ["wobble"] = "Swinging",
+        ["fill"] = "Between the lines",
+        ["grown"] = "How much is there",
+        ["growSeconds"] = "Grows for",
+        ["grows"] = "Grows how",
+        ["onBall"] = "On a ball",
+        ["groundGlow"] = "Glow at the ground",
+        ["groundBelow"] = "Ground below",
+        ["glows"] = "Own light",
+        ["core"] = "Bright middle",
+        ["startWidth"] = "Width at its start",
+        ["endWidth"] = "Width at its end",
+        ["startGlow"] = "Glow at its start",
+        ["endGlow"] = "Glow at its end",
+        ["waysPerSecond"] = "New ways a second",
+        ["jumpSeconds"] = "Jumps after",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>
@@ -92,7 +121,7 @@ internal static partial class ValueNames
     public static string MakeReadable(string name)
     {
         string spaced = string.Concat(name.Select((letter, index) =>
-            char.IsUpper(letter) || (char.IsDigit(letter) && index > 0 && char.IsLetter(name[index - 1])) ? $" {char.ToLowerInvariant(letter)}" : letter.ToString()));
+            index > 0 && (char.IsUpper(letter) || (char.IsDigit(letter) && char.IsLetter(name[index - 1]))) ? $" {char.ToLowerInvariant(letter)}" : letter.ToString()));
         return char.ToUpperInvariant(spaced[0]) + spaced[1..].Replace('-', ' ');
     }
 

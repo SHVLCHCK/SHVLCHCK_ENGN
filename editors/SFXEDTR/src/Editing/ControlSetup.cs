@@ -18,7 +18,7 @@ internal sealed class ControlSetup
     /// <summary>In the order of <see cref="EffectSpot"/>.</summary>
     private static readonly string[] SpotNames =
         ["Anywhere in the air", "On the ground", "On something thin", "In front of a house", "On top of a chimney", "On a weapon", "On what flies from a weapon",
-            "Where a weapon hits", "On a figure"];
+            "Where a weapon hits", "On a figure", "From one figure to another", "On what flies to another figure", "Around a figure"];
 
     /// <summary>In the order of <see cref="EffectWeapon"/>.</summary>
     private static readonly string[] WeaponNames =

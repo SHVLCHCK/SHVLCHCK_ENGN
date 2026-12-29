@@ -59,7 +59,7 @@ internal sealed class Backdrops
         solids = new SolidThings(graphics, white);
         Training = new TrainingGround(file.Training, data, graphics);
 
-        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard])
+        foreach (SpaceEntry space in (ReadOnlySpan<SpaceEntry>)[file.Floor, file.Workshop, file.LowSun, file.ToyWorld, file.Street, file.Stage, file.Night, file.Yard, file.Ruins])
         {
             tiles.Add(space, graphics.CreateTexture(PaintTiles(space), TextureFilter.Pixelated));
 

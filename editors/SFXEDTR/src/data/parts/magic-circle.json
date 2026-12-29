@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Magic circle",
+  "about": "A circle with a star on the ground, as if somebody drew it with light.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 3,
+  "colors": { "line": "#3f86ff", "core": "#eaf4ff" },
+  "parts": [
+    {
+      "id": "circle", "kind": "shape", "form": "painted", "color": "line", "hotColor": "core", "size": 3, "liesOnGround": true,
+      "pattern": "seal", "mask": "whole", "repeat": 5, "turnDegrees": 15, "growSeconds": 1, "grows": "around", "shine": 1.8, "halo": 0.3
+    }
+  ]
+}

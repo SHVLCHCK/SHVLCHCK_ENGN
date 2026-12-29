@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Steady beam",
+  "about": "A bright blue ray between two points that goes on until the game ends it.",
+  "theme": "magicAndEnergy",
+  "group": "Beams",
+  "tags": ["beam", "ray", "laser", "energy", "magic", "blue"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "ray": "#2f9bff", "white": "#eefaff", "spark": "#9fdcff" },
+  "controls": [
+    { "name": "Width", "about": "How wide the ray is.", "most": 2.5, "changes": ["ray.width", "ray.startGlow", "ray.endGlow"] },
+    { "name": "Flow", "about": "How fast the light runs along it.", "most": 3, "changes": ["ray.flow"] },
+    { "name": "Sparks", "about": "How much flies off where it hits.", "changes": ["sparks.perSecond", "sparks.sidewaysSpeed"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["ray.shine", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "ray", "kind": "beam", "form": "straight", "color": "ray", "hotColor": "white", "width": 0.46, "core": 0.3, "growSeconds": 0.12,
+      "pattern": "pulses", "repeat": 1.1, "flow": 8, "startGlow": 0.8, "endGlow": 1.1, "flicker": 0.12, "changesPerSecond": 4, "shine": 2.4,
+      "halo": 0.35
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "atEnd": true, "start": 0.12, "color": "white", "endColor": "ray",
+      "perSecond": 46, "life": [0.25, 0.55], "size": ["shrink", 0.06, 0.12], "sidewaysSpeed": [0.8, 2.6], "upwardSpeed": [-0.6, 2.6],
+      "gravity": 5, "shine": 2.4, "halo": 0.4
+    },
+    {
+      "id": "tails", "kind": "ribbon", "behind": "sparks", "color": "spark", "endColor": "ray", "width": ["shrink", 0.05], "life": 0.12,
+      "shine": 1.6
+    },
+    {
+      "id": "light", "kind": "lamp", "atEnd": true, "start": 0.1, "color": "ray", "strength": 3, "reach": 4, "flicker": 0.2,
+      "changesPerSecond": 4
+    },
+    { "id": "start", "kind": "sound", "file": "sounds/beam-start.wav", "volume": 0.7, "pitch": [0.97, 1.03] },
+    { "id": "hum", "kind": "sound", "file": "sounds/beam-hum.wav", "start": 0.1, "volume": 0.45, "repeatAfter": 0.8 }
+  ]
+}

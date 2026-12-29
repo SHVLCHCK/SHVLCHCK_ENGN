@@ -49,7 +49,7 @@ public sealed record EffectFile
     public required IReadOnlyList<EffectWorld> Views { get; init; }
 
     /// <summary>Gets where a game puts it, or null for anywhere in the air.</summary>
-    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
+    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
     public EffectSpot? Spot { get; init; }
 
     /// <summary>Gets the weapon with which SFXEDTR shows it, or null for the sword.</summary>
@@ -160,6 +160,15 @@ public enum EffectSpot
 
     /// <summary>On a figure, which the effect changes.</summary>
     Figure,
+
+    /// <summary>From one figure to another, such as lightning. The game says where it ends.</summary>
+    Beam,
+
+    /// <summary>On what flies from one figure to another, such as a fireball. The game ends the effect where it hits.</summary>
+    Missile,
+
+    /// <summary>Around a figure or in front of it. The game says where it is hit.</summary>
+    Shield,
 }
 
 /// <summary>A weapon with which SFXEDTR shows an effect. A game can have others.</summary>

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ball of honeycomb",
+  "about": "A round shield of honeycomb. It ripples where it is hit.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "shield",
+  "colors": { "comb": "#1fc89a", "edge": "#eafff6" },
+  "parts": [
+    {
+      "id": "shield", "kind": "shape", "form": "painted", "color": "comb", "hotColor": "edge", "size": 2.7, "opacity": 0.7,
+      "pattern": "honeycomb", "mask": "edge", "repeat": 4, "fill": 0.1, "growSeconds": 0.6, "grows": "pieces", "onBall": true,
+      "groundGlow": 0.2, "groundBelow": 1.15, "shine": 1.2, "halo": 0.25
+    }
+  ]
+}

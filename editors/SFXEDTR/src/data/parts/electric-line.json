@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Electric line",
+  "about": "A thin arc of electricity that never stands still.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "arc": "#40c8ff", "core": "#f0ffff" },
+  "parts": [
+    {
+      "id": "arc", "kind": "beam", "form": "lightning", "color": "arc", "hotColor": "core", "width": 0.14, "jagged": 0.5, "forks": 1,
+      "waysPerSecond": 5, "growSeconds": 0.1, "startGlow": 0.35, "endGlow": 0.5, "shine": 2.4, "halo": 0.35
+    }
+  ]
+}

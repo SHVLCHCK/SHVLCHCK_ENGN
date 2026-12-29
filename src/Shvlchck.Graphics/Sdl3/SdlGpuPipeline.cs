@@ -1,5 +1,5 @@
 // 261228_code
-// 261226_documentation
+// 261228_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Sdl3;
@@ -23,6 +23,9 @@ internal enum SdlGpuVertexElementFormat
 {
     /// <summary>A whole number without a sign.</summary>
     UnsignedInteger1 = 5,
+
+    /// <summary>Four whole numbers without a sign.</summary>
+    UnsignedInteger4 = 8,
 
     Float1 = 9,
     Float2 = 10,

@@ -8,5 +8,11 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Sprites">The sprites on the graphics card.</param>
 /// <param name="Paintings">What draws paintings, or null when there are none.</param>
 /// <param name="Silhouettes">What draws the shapes of things in one color, or null when there are none.</param>
+/// <param name="Patterns">What draws mixed patterns, or null when there are none.</param>
 internal readonly record struct Scene(
-    DrawList List, DrawPlan Plan, SpriteBuffer Sprites, PaintingRenderer? Paintings, SilhouetteRenderer? Silhouettes);
+    DrawList List,
+    DrawPlan Plan,
+    SpriteBuffer Sprites,
+    PaintingRenderer? Paintings,
+    SilhouetteRenderer? Silhouettes,
+    PatternRenderer? Patterns);

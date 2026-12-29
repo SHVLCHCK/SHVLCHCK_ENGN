@@ -15,9 +15,9 @@ Read [AGENTS.md](../../AGENTS.md) before applying this specialist.
 
 ## Role and scope
 
-Own `src/Shvlchck.Effects` with its test project, `editors/SFXEDTR` with its tests and the effects in its data folder, `Amount` and `JsonTextPatch` in `src/Shvlchck.Core`, `DrawnPicture`, `Bend`, `BrightLight`, `BackgroundBlur`, `Lamp`, `Painting`, `Ribbon` and `Silhouette` in `src/Shvlchck.Graphics`, and the `effects` command. Use this file with the [Development agent](SHVLCHCK-Development.agent.md) and the [Game data agent](SHVLCHCK-GameData.agent.md). The controls of the editor belong to the [Panels agent](SHVLCHCK-Panels.agent.md). A game that only plays effects needs the guide and not this file: [Play an effect from the library](../../docs/man/AI-Guide.md#play-an-effect-from-the-library).
+Own `src/Shvlchck.Effects` with its test project, `editors/SFXEDTR` with its tests and the effects in its data folder, `Amount` and `JsonTextPatch` in `src/Shvlchck.Core`, `DrawnPicture`, `Bend`, `BrightLight`, `BackgroundBlur`, `Lamp`, `Painting`, `PatternPainting` with its patterns, `Ribbon` and `Silhouette` in `src/Shvlchck.Graphics`, and the `effects` command. Use this file with the [Development agent](SHVLCHCK-Development.agent.md) and the [Game data agent](SHVLCHCK-GameData.agent.md). The controls of the editor belong to the [Panels agent](SHVLCHCK-Panels.agent.md). A game that only plays effects needs the guide and not this file: [Play an effect from the library](../../docs/man/AI-Guide.md#play-an-effect-from-the-library).
 
-The parts of the plan about what [step 79](../../docs/dev/Engine-Design.md#what-step-79-settled), [step 80](../../docs/dev/Engine-Design.md#what-step-80-settled), [step 81](../../docs/dev/Engine-Design.md#what-step-81-settled), [step 82](../../docs/dev/Engine-Design.md#what-step-82-settled), [step 83](../../docs/dev/Engine-Design.md#what-step-83-settled) and [step 84](../../docs/dev/Engine-Design.md#what-step-84-settled) settled have the reasons, and ["SFXEDTR"](../../docs/dev/Engine-Design.md#sfxedtr) the plan. The four rules for effects and recipes are in [the rules for a new game](SHVLCHCK-NewGame.agent.md#special-effects).
+The parts of the plan about what [step 79](../../docs/dev/Engine-Design.md#what-step-79-settled), [step 80](../../docs/dev/Engine-Design.md#what-step-80-settled), [step 81](../../docs/dev/Engine-Design.md#what-step-81-settled), [step 82](../../docs/dev/Engine-Design.md#what-step-82-settled), [step 83](../../docs/dev/Engine-Design.md#what-step-83-settled), [step 84](../../docs/dev/Engine-Design.md#what-step-84-settled) and [step 85](../../docs/dev/Engine-Design.md#what-step-85-settled) settled have the reasons, and ["SFXEDTR"](../../docs/dev/Engine-Design.md#sfxedtr) the plan. The four rules for effects and recipes are in [the rules for a new game](SHVLCHCK-NewGame.agent.md#special-effects).
 
 ## Rules to keep
 
@@ -35,7 +35,8 @@ Each of these has tests.
 - **What refers to a part, a number or a color goes along** when it gets another name or is removed: controls, styles, and parts that wait.
 - **A game pays only for what it asks for.** Bright light, distances and the copy of the picture exist only from the first frame that needs them. A game without them is drawn by the same shaders as before, and its pictures stay the same byte for byte. Compare all games before and after a change.
 - **In pixel art, everything keeps to whole pixels.** Something that turns turns its pattern and not its pixels, and a band is a row of squares.
-- **A pattern is a formula for the graphics card and not a picture.** [How to add one](../../docs/dev/DEVELOPMENT.md#add-a-painted-pattern) is written down.
+- **A pattern is a formula for the graphics card and not a picture.** [How to add one](../../docs/dev/DEVELOPMENT.md#add-a-painted-pattern) is written down. It gives only a height from 0 to 1, and has no seam on a ball.
+- **Lightning is the same again for the same number,** and never depends on the time. It counts as a flash, and one too many is weaker and not gone.
 - **A figure without a look is drawn as if there were no effects,** byte for byte.
 - **There is a fixed number of marks and words.** The oldest marks fade first. Words move aside for each other and stay inside the picture.
 - **A bend never shows anything from beyond the edge of the picture,** and moves by whole pixels in pixel art.
@@ -55,11 +56,11 @@ Each of these has tests.
 - `spot` says what it stands on, such as a post or a chimney, and `height` how high all of it is, so that the editor shows it whole.
 - A blast is not one thing: the flash comes first, then the fireball, the ring and the pieces, then embers, and smoke last.
 - A hit is a small sequence: contact, a freeze of a few hundredths of a second in which only the effects move, then the shake. Sparks, the freeze and the shake are in one file, and the swing in another.
-- A warning can be read without colors: by its edge, and by the front that moves.
+- A warning can be read without colors: by its edge, and by the front that moves. A condition has a sign as well as a color, and can be told apart when a figure has two.
 - What burns goes on until the game ends it, and what explodes ends by itself, its sounds too.
 - A curve with the factor 1 is written short, as `"fade"` and not as `["fade", 1]`.
 - It has up to four controls that a person understands. Each one still looks sensible at both ends.
-- Look at it in all three art styles, and on a dark and a bright backdrop. An effect that bends needs a backdrop with details, and bright light and blur need one with depth. Look at an effect with a lamp in the street at night and on the stage, and at a hit in the training yard, with and without freeze and shake.
+- Look at it in all three art styles, and on a dark and a bright backdrop. An effect that bends needs a backdrop with details, and bright light and blur need one with depth. Look at an effect with a lamp in the street at night and on the stage, at a hit in the training yard, with and without freeze and shake, and at magic with two figures in the ring of stones.
 - Sounds are made by us. No recording is used without asking the user.
 - Ideas from other projects go into `docs/dev/Inspiration.md`. Never copy their code or their numbers.
 

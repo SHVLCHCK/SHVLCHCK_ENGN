@@ -125,16 +125,16 @@ public sealed record MarkPart : EffectPart
 public sealed record LookPart : EffectPart
 {
     /// <summary>Gets what changes.</summary>
-    [DataValue("What changes: a 'flash' covers the figure with one color, an 'outline' is a line around it, and 'copies' stay behind it when it moves fast.")]
+    [DataValue("What changes: a 'flash' covers the figure with one color, an 'outline' is a line around it, 'copies' stay behind it when it moves fast, and a 'tint' covers it with a pattern, such as frost.")]
     public required LookForm Form { get; init; }
 
     /// <summary>Gets the name of the color.</summary>
     [DataValue("The name of the color.")]
     public required string Color { get; init; }
 
-    /// <summary>Gets for how long it is there, in seconds.</summary>
-    [DataValue("For how long it is there, in seconds.", Minimum = 0.02, Maximum = 600)]
-    public required float Seconds { get; init; }
+    /// <summary>Gets for how long it is there, in seconds, or null.</summary>
+    [DataValue("For how long it is there, in seconds. Without it, it is there until the game ends the effect.", Minimum = 0.02, Maximum = 600)]
+    public float? Seconds { get; init; }
 
     /// <summary>Gets how solid it is, or null for fully.</summary>
     [DataValue("How solid it is. A curve goes on for 'seconds'.", Minimum = 0, Maximum = 1, CanUseCurve = true)]
@@ -156,11 +156,55 @@ public sealed record LookPart : EffectPart
     [DataValue("How many seconds each copy is behind the one before it. Without it, this is 0.03.", Minimum = 0.01, Maximum = 1)]
     public float? Gap { get; init; }
 
+    /// <summary>Gets the pattern of a tint, or null for clouds.</summary>
+    [DataValue("The pattern of a tint. Without it, these are 'clouds'.")]
+    public EffectPattern? Pattern { get; init; }
+
+    /// <summary>Gets the second pattern of a tint, or null for none.</summary>
+    [DataValue("A second pattern for a tint. 'mix' says how the two come together.")]
+    public EffectPattern? SecondPattern { get; init; }
+
+    /// <summary>Gets how the two patterns come together, or null for only where both are.</summary>
+    [DataValue("How the two patterns come together: only where 'both' are, wherever 'either' is, the first 'without' the second, or the second one 'bends' the first. Without it, this is 'both'.")]
+    public EffectPatternMix? Mix { get; init; }
+
+    /// <summary>Gets how often the pattern comes in one unit of the world, or null for 2.</summary>
+    [DataValue("How often the pattern of a tint comes in one unit of the world. Without it, this is 2.", Minimum = 0.1, Maximum = 50)]
+    public float? Repeat { get; init; }
+
+    /// <summary>Gets the same for the second pattern, or null for 2.</summary>
+    [DataValue("The same for the second pattern. Without it, this is 2.", Minimum = 0.1, Maximum = 50)]
+    public float? SecondRepeat { get; init; }
+
+    /// <summary>Gets the name of the color where the pattern is brightest, or null for the same.</summary>
+    [DataValue("The name of the color where the pattern of a tint is brightest. Without it, it has one color.")]
+    public string? HotColor { get; init; }
+
+    /// <summary>Gets how fast the pattern moves up, in units each second, or null for not at all.</summary>
+    [DataValue("How fast the pattern of a tint moves up, in units each second. Below 0 it moves down.", Minimum = -20, Maximum = 20)]
+    public float? FlowUp { get; init; }
+
+    /// <summary>Gets how much of the color is also between the lines of the pattern, or null for 0.4.</summary>
+    [DataValue("How much of the color of a tint is also between the lines of its pattern. Without it, this is 0.4.", Minimum = 0, Maximum = 1)]
+    public float? Fill { get; init; }
+
+    /// <summary>Gets how long it takes until all of it is there, in seconds, or null for at once.</summary>
+    [DataValue("How long it takes until the pattern is all there, in seconds. When the effect ends, it goes the same way back. Without it, it is there at once.", Minimum = 0.01, Maximum = 60)]
+    public float? GrowSeconds { get; init; }
+
+    /// <summary>Gets in which order its places appear, or null for in uneven spots.</summary>
+    [DataValue("How the pattern grows: in uneven 'spots', 'outward', 'upward', in whole 'pieces' or 'around' the middle. Without it, it grows in 'spots'.")]
+    public EffectPatternGrowth? Grows { get; init; }
+
+    /// <summary>Gets how much a tint shines by itself, or null for not at all.</summary>
+    [DataValue("How much a tint shines by itself, such as fire. Without it, it is as dark as the world around it.", Minimum = 0, Maximum = 1)]
+    public float? Glows { get; init; }
+
     internal override PartImportance UsualImportance => PartImportance.High;
 
     internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
     {
-        return [("color", Color)];
+        return [("color", Color), ("hotColor", HotColor)];
     }
 
     internal override IEnumerable<(string ValueName, Amount? Amount)> GetCurvedAmounts()
@@ -195,4 +239,7 @@ public enum LookForm
 
     /// <summary>Copies in one color that stay behind a fast move.</summary>
     Copies,
+
+    /// <summary>A pattern that covers the figure, such as frost or stone.</summary>
+    Tint,
 }

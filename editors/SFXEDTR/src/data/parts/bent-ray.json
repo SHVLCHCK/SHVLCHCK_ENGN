@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Bent ray",
+  "about": "A soft ray in an arc, with strands that swing.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "ray": "#e0304a", "core": "#ffd8c8" },
+  "parts": [
+    {
+      "id": "ray", "kind": "beam", "form": "bent", "color": "ray", "hotColor": "core", "width": 0.5, "core": 0.12, "pattern": "strands",
+      "repeat": 1, "flow": -3, "bend": 0.5, "wobble": 0.3, "growSeconds": 0.3, "startGlow": 0.5, "shine": 1.8, "halo": 0.3
+    }
+  ]
+}

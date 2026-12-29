@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Warning",
+  "about": "Red runes run around an area on the ground, and light bursts out of it when the hit comes.",
+  "theme": "magicAndEnergy",
+  "group": "Magic circles",
+  "tags": ["magic", "circle", "warning", "danger", "area", "rune", "red", "attack"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 4.4,
+  "colors": { "red": "#ff2a3c", "light": "#ff9a78", "pale": "#ffe0d0", "dark": "#5a0814" },
+  "controls": [
+    { "name": "Size", "about": "How large the area is.", "most": 1.6, "changes": ["area.size", "runes.size", "burst.size"] },
+    { "name": "Time", "about": "How long it takes until the hit.", "changes": ["area.seconds", "runes.seconds", "runes.growSeconds"] },
+    { "name": "Burst", "about": "How strong the light at the end is.", "most": 1.5, "changes": ["burst.opacity", "sparks.count"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["runes.shine", "area.shine"] }
+  ],
+  "parts": [
+    {
+      "id": "area", "kind": "shape", "form": "circle", "color": "red", "hotColor": "pale", "size": 3.6, "liesOnGround": true,
+      "opacity": 0.85, "seconds": 1.6, "shine": 1.4
+    },
+    {
+      "id": "runes", "kind": "shape", "form": "painted", "color": "red", "hotColor": "pale", "size": 4.3, "liesOnGround": true,
+      "pattern": "runeRing", "mask": "whole", "repeat": 18, "turnDegrees": 20, "growSeconds": 1.6, "seconds": 1.7, "grows": "around",
+      "shine": 1.8, "halo": 0.3
+    },
+    {
+      "id": "burst", "kind": "shape", "form": "painted", "startAfter": "area", "up": 1.5, "color": "red", "hotColor": "light", "size": 3.4,
+      "heightForWidth": 0.92, "opacity": "fade", "pattern": "flames", "mask": "fadesUp", "repeat": 1.8, "flowUp": 2.4, "fill": 0.5,
+      "seconds": 0.5, "shine": 1.8, "halo": 0.4
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "startAfter": "area", "color": "pale", "endColor": "red", "count": 44,
+      "life": [0.4, 0.9], "size": ["shrink", 0.06, 0.14], "spread": 1.9, "upwardSpeed": [2.5, 7], "gravity": 6, "shine": 2.6, "halo": 0.4
+    },
+    { "id": "mark", "kind": "mark", "startAfter": "area", "form": "scorch", "color": "dark", "size": 3.2, "seconds": 4, "opacity": 0.6 },
+    {
+      "id": "light", "kind": "lamp", "startAfter": "area", "up": 0.6, "color": "red", "strength": ["fade", 3.5], "reach": 7, "seconds": 0.5
+    },
+    { "id": "feel", "kind": "feel", "startAfter": "area", "shake": 0.07, "seconds": 0.35, "vibrateSlow": 0.7 },
+    { "id": "rise", "kind": "sound", "file": "sounds/magic-gather.wav", "volume": 0.6, "pitch": 0.6 },
+    { "id": "blast", "kind": "sound", "file": "sounds/plasma-blast.wav", "startAfter": "area", "volume": 0.8, "pitch": 0.9 }
+  ]
+}

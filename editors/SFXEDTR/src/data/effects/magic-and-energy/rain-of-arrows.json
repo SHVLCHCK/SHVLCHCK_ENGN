@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rain of arrows",
+  "about": "Arrows of light rain onto a marked area.",
+  "theme": "magicAndEnergy",
+  "group": "Flying magic",
+  "tags": ["arrows", "rain", "volley", "light", "area", "archer", "gold"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 5.4,
+  "colors": { "gold": "#ffb428", "pale": "#fffbe0", "mark": "#ff7a1c" },
+  "controls": [
+    { "name": "Arrows", "about": "How many arrows fall.", "most": 2.5, "changes": ["arrows.count"] },
+    { "name": "Area", "about": "How large the area is.", "most": 1.6, "changes": ["area.size", "arrows.spread"] },
+    { "name": "Light", "about": "How bright the arrows are.", "changes": ["tails.shine", "arrows.shine", "arrows.halo"] },
+    { "name": "Width", "about": "How wide the arrows are.", "changes": ["tails.width", "arrows.size"] }
+  ],
+  "parts": [
+    {
+      "id": "area", "kind": "shape", "form": "circle", "color": "mark", "size": 4.4, "liesOnGround": true, "opacity": 0.6, "seconds": 0.7,
+      "shine": 1.2
+    },
+    {
+      "id": "arrows", "kind": "particles", "picture": "glow", "up": 6.6, "start": 0.32, "color": "pale", "endColor": "gold", "count": 56,
+      "seconds": 1.7, "life": 0.4, "size": 0.17, "spread": 2, "hollow": 0.25, "upwardSpeed": -16.5, "burstInto": ["hit", "dust"],
+      "shine": 3, "halo": 0.5
+    },
+    {
+      "id": "tails", "kind": "ribbon", "behind": "arrows", "color": "pale", "endColor": "gold", "width": ["fade", 0.13], "life": 0.07,
+      "shine": 2.6, "halo": 0.3
+    },
+    {
+      "id": "hit", "kind": "shape", "form": "ring", "color": "gold", "hotColor": "pale", "size": ["swell", 0.9], "liesOnGround": true,
+      "opacity": "fade", "ringWidth": 0.25, "seconds": 0.28, "shine": 2
+    },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "pale", "endColor": "mark", "count": 4, "life": [0.2, 0.5],
+      "size": ["shrink", 0.05, 0.1], "sidewaysSpeed": [0.4, 1.4], "upwardSpeed": [0.8, 2.6], "gravity": 7, "shine": 2.4, "halo": 0.3
+    },
+    {
+      "id": "light", "kind": "lamp", "up": 0.5, "start": 0.6, "color": "gold", "strength": ["comeAndGo", 1.5], "reach": 6, "seconds": 1.8
+    },
+    { "id": "feel", "kind": "feel", "start": 0.7, "shake": 0.03, "seconds": 1.4, "vibrateQuick": 0.4 },
+    { "id": "fly", "kind": "sound", "file": "sounds/arrow-rain.wav", "volume": 0.8 }
+  ]
+}

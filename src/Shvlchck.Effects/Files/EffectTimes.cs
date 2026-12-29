@@ -57,7 +57,8 @@ internal static class EffectTimes
             BendPart bend => bend.Seconds ?? float.PositiveInfinity,
             FeelPart feel => feel.Seconds,
             WordPart word => word.Seconds,
-            LookPart look => look.Seconds,
+            LookPart look => look.Seconds ?? float.PositiveInfinity,
+            BeamPart beam => beam.Seconds ?? float.PositiveInfinity,
             _ => 0f,
         };
     }
@@ -68,10 +69,16 @@ internal static class EffectTimes
         return part.IsOff ?? false;
     }
 
-    /// <summary>Whether another part bursts into this one, which then does not begin by itself.</summary>
+    /// <summary>Whether another part bursts into this one, or a hit lets it begin. It then does not begin by itself.</summary>
     public static bool IsBurstTarget(IReadOnlyList<EffectPart> parts, string id)
     {
-        return FindSources(parts, id).Any();
+        return FindSources(parts, id).Any() || parts.Any(part => part.Id == id && BeginsWithHit(part));
+    }
+
+    /// <summary>Whether a part begins each time something hits the effect.</summary>
+    public static bool BeginsWithHit(EffectPart part)
+    {
+        return part.OnHit ?? false;
     }
 
     /// <summary>Gives when each part begins at the earliest, in seconds. A part that waits for the game has an infinite one.</summary>
@@ -141,6 +148,8 @@ internal static class EffectTimes
             LampPart { Seconds: float seconds, Strength.Curve: string curve } =>
                 findCurve(curve)?.FindPeaks().Select(share => share * seconds) ?? [],
             LampPart { Seconds: not null } => [0f],
+            BeamPart { Form: BeamForm.Lightning, Seconds: float seconds } beam =>
+                beam.Opacity?.Curve is string curve ? findCurve(curve)?.FindPeaks().Select(share => share * seconds) ?? [] : [0f],
             _ => [],
         };
     }
@@ -176,7 +185,7 @@ internal static class EffectTimes
                 int awaited = parts.ToList().FindIndex(other => other.Id == awaitedId);
                 moment = begins[awaited] + (part.StartAfter is null ? 0f : getLength(parts[awaited]));
             }
-            else if (IsBurstTarget(parts, part.Id))
+            else if (FindSources(parts, part.Id).Any())
             {
                 moment = chooseMoment(FindSources(parts, part.Id).Select(source => begins[source] + getSecondsToBurst((FlyingPart)parts[source])));
             }

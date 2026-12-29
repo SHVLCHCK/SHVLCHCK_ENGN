@@ -79,9 +79,13 @@ internal sealed class ReadyLook(LookPart part, EffectFile file)
 
     public Color Color { get; } = file.Colors[part.Color];
 
-    public float Seconds { get; } = part.Seconds;
+    /// <summary>How long it is there, or null until the effect ends.</summary>
+    public float? Seconds { get; } = part.Seconds;
 
     public ReadyAmount Opacity { get; } = ReadyPart.Prepare(part.Opacity, 1f, file);
+
+    /// <summary>The pattern of a tint, or null for the other forms.</summary>
+    public ReadyTint? Tint { get; } = part.Form == LookForm.Tint ? new ReadyTint(part, file) : null;
 
     public float LineWidth { get; } = part.LineWidth ?? UsualLineWidth;
 

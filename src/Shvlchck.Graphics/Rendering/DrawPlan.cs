@@ -15,6 +15,7 @@ internal sealed class DrawPlan
     private readonly List<SortEntry> entries = [];
     private readonly List<int> spriteOrder = [];
     private readonly List<int> paintingOrder = [];
+    private readonly List<int> patternOrder = [];
     private readonly List<DrawBatch> batches = [];
     private int firstBatchOfLayer;
     private int? firstBatchWithGlow;
@@ -28,6 +29,9 @@ internal sealed class DrawPlan
 
     /// <summary>The places of the paintings in the draw list, in the order in which they are drawn.</summary>
     public ReadOnlySpan<int> PaintingOrder => CollectionsMarshal.AsSpan(paintingOrder);
+
+    /// <summary>The places of the patterns in the draw list, in the order in which they are drawn.</summary>
+    public ReadOnlySpan<int> PatternOrder => CollectionsMarshal.AsSpan(patternOrder);
 
     /// <summary>The commands below the layers that stay out of the effects. That is all of them on a frame without such layers.</summary>
     public DrawPart MainPart { get; private set; }
@@ -53,6 +57,7 @@ internal sealed class DrawPlan
         entries.Clear();
         spriteOrder.Clear();
         paintingOrder.Clear();
+        patternOrder.Clear();
         batches.Clear();
         HasHalo = false;
         firstBatchOfLayer = 0;
@@ -81,11 +86,19 @@ internal sealed class DrawPlan
                 DrawKind.Bend => SortEntry.CreateBendKey(item.Layer),
                 DrawKind.Silhouette => CreateSilhouetteKey(list.Silhouettes[item.Index], camera),
                 DrawKind.Painting => SortEntry.CreateSeeThroughKey(item.Layer, camera.GetDistance(list.Paintings[item.Index].Center)),
+                DrawKind.Pattern => SortEntry.CreateSeeThroughKey(item.Layer, FindPatternDistance(list.Patterns[item.Index], camera)),
                 _ => SortEntry.CreateSeeThroughKey(item.Layer, GetDistance(list.Sprites[item.Index], camera)),
             };
 
             entries.Add(new SortEntry(key, itemIndex));
         }
+    }
+
+    /// <summary>A figure in a shield is behind its front, so a ball counts as near as its nearest place.</summary>
+    private static float FindPatternDistance(in PatternInstance pattern, in CameraPose camera)
+    {
+        float distance = camera.GetDistance(pattern.Center);
+        return pattern.IsBall && camera.Eye is not null ? MathF.Max(distance - pattern.Surroundings.X, 0f) : distance;
     }
 
     /// <summary>What shows through walls comes last, because everything else on the layer would cover it.</summary>
@@ -138,9 +151,9 @@ internal sealed class DrawPlan
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = isFirstBend });
                 batchTexture = null;
             }
-            else if (item.Kind == DrawKind.Painting)
+            else if (item.Kind is DrawKind.Painting or DrawKind.Pattern)
             {
-                AddPainting(item, clearsDepth);
+                AddPainting(item, item.Kind == DrawKind.Painting ? paintingOrder : patternOrder, clearsDepth);
                 batchTexture = null;
             }
             else if (item.Kind != DrawKind.Sprite)
@@ -187,15 +200,15 @@ internal sealed class DrawPlan
         }
     }
 
-    /// <summary>Paintings need no textures, so all neighbors with the same light go together.</summary>
-    private void AddPainting(in DrawItem item, bool clearsDepth)
+    /// <summary>Paintings and patterns need no textures, so all neighbors with the same light go together.</summary>
+    private void AddPainting(in DrawItem item, List<int> order, bool clearsDepth)
     {
         bool goesOn = !clearsDepth && batches.Count > (firstBatchAboveEffects ?? 0)
-            && batches[^1].Kind == DrawKind.Painting && batches[^1].IsLit == item.IsLit && batches[^1].IsOnSurface == item.IsOnSurface;
+            && batches[^1].Kind == item.Kind && batches[^1].IsLit == item.IsLit && batches[^1].IsOnSurface == item.IsOnSurface;
 
         if (!goesOn)
         {
-            batches.Add(new DrawBatch(DrawKind.Painting, paintingOrder.Count, Count: 0, clearsDepth)
+            batches.Add(new DrawBatch(item.Kind, order.Count, Count: 0, clearsDepth)
             {
                 IsLit = item.IsLit,
                 IsOnSurface = item.IsOnSurface,
@@ -203,7 +216,7 @@ internal sealed class DrawPlan
         }
 
         CollectionsMarshal.AsSpan(batches)[^1].Count++;
-        paintingOrder.Add(item.Index);
+        order.Add(item.Index);
     }
 
     private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
@@ -220,12 +233,12 @@ internal sealed class DrawPlan
         else if (item.Kind == DrawKind.Painting)
         {
             ref readonly PaintingInstance painting = ref list.Paintings[item.Index];
-
-            if (painting.Heat > 0f)
-            {
-                firstBatchWithGlow ??= firstBatchOfLayer;
-                HasHalo |= painting.Halo > 0f;
-            }
+            RememberPaintedGlow(painting.Heat, painting.Halo);
+        }
+        else if (item.Kind == DrawKind.Pattern)
+        {
+            ref readonly PatternInstance pattern = ref list.Patterns[item.Index];
+            RememberPaintedGlow(pattern.Heat, pattern.Halo);
         }
         else if (item.Kind == DrawKind.Sprite)
         {
@@ -238,6 +251,15 @@ internal sealed class DrawPlan
         else if (glowSearch == GlowSearch.SpritesAndMeshes && list.Meshes[item.Index].OwnLight > 0f)
         {
             firstBatchWithGlow ??= firstBatchOfLayer;
+        }
+    }
+
+    private void RememberPaintedGlow(float heat, float halo)
+    {
+        if (heat > 0f)
+        {
+            firstBatchWithGlow ??= firstBatchOfLayer;
+            HasHalo |= halo > 0f;
         }
     }
 

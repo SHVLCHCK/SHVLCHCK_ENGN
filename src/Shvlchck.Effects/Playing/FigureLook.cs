@@ -6,7 +6,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Effects;
 
-/// <summary>What effects do to one figure or thing: a flash of one color, an outline, and copies behind a fast move.</summary>
+/// <summary>What effects do to one figure or thing: a flash of one color, an outline, copies behind a fast move, and patterns such as frost.</summary>
 /// <remarks>
 /// Make one for each figure, give it to an effect with <see cref="PlayingEffect.ShowOn"/>, and draw the figure with <see cref="Draw(Frame, ReadOnlySpan{Sprite})"/>
 /// instead of <see cref="Frame.Draw(in Sprite)"/>. Without an effect, the figure is drawn exactly as before.
@@ -19,11 +19,16 @@ public sealed class FigureLook
     /// <summary>How dark the inside is where a figure shows through a wall.</summary>
     private const float ShadeThroughWalls = 0.35f;
 
+    /// <summary>So many tints can be on a figure at once. One more takes the place of the weakest.</summary>
+    private const int MostTints = 3;
+
     private readonly PoseMemory<Sprite> sprites = new(MostPieces);
     private readonly PoseMemory<MeshInstance> meshes = new(MostPieces);
     private Color flash = Color.White with { Alpha = 0f };
     private Color outline = Color.White with { Alpha = 0f };
     private Color copyColor = Color.White with { Alpha = 0f };
+    private readonly FigureTint[] tints = new FigureTint[MostTints];
+    private int tintCount;
     private float lineWidth;
     private bool showsThroughWalls;
     private int copies;
@@ -48,8 +53,22 @@ public sealed class FigureLook
         }
     } = 0.5f;
 
+    /// <summary>Gets or sets how high the figure is, in units of the world. A tint such as frost grows over this way.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when the value is not above 0.
+    /// </exception>
+    public float Height
+    {
+        get;
+        set
+        {
+            NumberCheck.ThrowIfNotAboveZero(value, nameof(Height));
+            field = value;
+        }
+    } = 1.5f;
+
     /// <summary>Gets whether an effect changes the figure at the moment.</summary>
-    public bool IsChanged => flash.Alpha > 0f || outline.Alpha > 0f || copyColor.Alpha > 0f;
+    public bool IsChanged => flash.Alpha > 0f || outline.Alpha > 0f || copyColor.Alpha > 0f || tintCount > 0;
 
     /// <summary>Draws a figure of one sprite.</summary>
     /// <param name="frame">The picture.</param>
@@ -90,6 +109,18 @@ public sealed class FigureLook
             frame.Draw(piece);
         }
 
+        Vector3? middle = FindMiddle(pieces, static sprite => sprite.Position);
+
+        for (int index = 0; index < tintCount; index++)
+        {
+            Silhouette tint = CreateTint(index, middle);
+
+            foreach (ref readonly Sprite piece in pieces)
+            {
+                frame.Draw(tint, piece);
+            }
+        }
+
         if (flash.Alpha > 0f)
         {
             foreach (ref readonly Sprite piece in pieces)
@@ -120,10 +151,16 @@ public sealed class FigureLook
         ArgumentNullException.ThrowIfNull(frame);
         DrawCopies(frame, meshes, pieces, static (frame, shape, mesh) => frame.Draw(shape, mesh));
         Silhouette edge = new(outline) { Part = SilhouettePart.Edge, Width = lineWidth };
+        Vector3? middle = FindMiddle(pieces, static mesh => mesh.Position);
 
         foreach (ref readonly MeshInstance piece in pieces)
         {
             frame.Draw(piece);
+
+            for (int index = 0; index < tintCount; index++)
+            {
+                frame.Draw(CreateTint(index, middle), piece);
+            }
 
             if (outline.Alpha > 0f)
             {
@@ -174,6 +211,7 @@ public sealed class FigureLook
         outline = outline with { Alpha = 0f };
         copyColor = copyColor with { Alpha = 0f };
         showsThroughWalls = false;
+        tintCount = 0;
     }
 
     /// <summary>Begins a step. Several effects can change one figure, but its time goes on only once.</summary>
@@ -209,6 +247,62 @@ public sealed class FigureLook
                 (copyColor, copies, gap) = color.Alpha >= copyColor.Alpha ? (color, look.Copies, look.Gap) : (copyColor, copies, gap);
                 break;
         }
+    }
+
+    /// <summary>Adds a pattern that an effect paints on the figure in this step.</summary>
+    internal void Add(in FigureTint tint)
+    {
+        if (tint.Color.Alpha <= 0f || tint.Pattern.Pattern.Grown <= 0f)
+        {
+            return;
+        }
+
+        if (tintCount < MostTints)
+        {
+            tints[tintCount] = tint;
+            tintCount++;
+            return;
+        }
+
+        int weakest = 0;
+
+        for (int index = 1; index < MostTints; index++)
+        {
+            weakest = tints[index].Color.Alpha < tints[weakest].Color.Alpha ? index : weakest;
+        }
+
+        tints[weakest] = tint.Color.Alpha > tints[weakest].Color.Alpha ? tint : tints[weakest];
+    }
+
+    /// <summary>Gives the middle of all pieces, so that a pattern goes on from one to the next. A single piece knows its own.</summary>
+    private static Vector3? FindMiddle<T>(ReadOnlySpan<T> pieces, Func<T, Vector3> getPlace)
+    {
+        if (pieces.Length < 2)
+        {
+            return null;
+        }
+
+        Vector3 sum = Vector3.Zero;
+
+        foreach (T piece in pieces)
+        {
+            sum += getPlace(piece);
+        }
+
+        return sum / pieces.Length;
+    }
+
+    /// <summary>Gives one of the tints. Below another one, a tint must still be seen, so the later ones have less color between their lines.</summary>
+    private Silhouette CreateTint(int index, Vector3? middle)
+    {
+        const float LeftOfFill = 0.35f;
+        FigureTint tint = tints[index];
+        MixedPattern pattern = tint.Pattern.Pattern;
+        pattern = index == 0 ? pattern : pattern with { Fill = pattern.Fill * LeftOfFill };
+        return new Silhouette(tint.Color)
+        {
+            Pattern = tint.Pattern with { Pattern = pattern, Center = middle, Reach = Height / 2f },
+        };
     }
 
     private bool IsSeenThroughWalls(Frame frame)

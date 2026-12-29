@@ -13,6 +13,11 @@ internal sealed unsafe class SilhouetteRenderer(
     GraphicsDevice device, SdlGpuTextureFormat targetFormat, SdlGpuSampleCount sampleCount) : IDisposable
 {
     private const uint PlacementSlot = 1;
+
+    /// <summary>The pattern has a buffer and a picture that nothing else on the frame needs again, so that what is drawn next finds its own.</summary>
+    private const uint PatternSlot = 2;
+    private const uint ShadowMapSlot = 1;
+    private const uint LumpsSlot = 2;
     private const uint CornersPerSprite = 4;
 
     /// <summary>The edge of a mesh is made of so many copies. Silhouette.hlsli has the same number.</summary>
@@ -21,20 +26,28 @@ internal sealed unsafe class SilhouetteRenderer(
     private const int PartCount = 4;
     private const int PassCount = 4;
 
-    /// <summary>One for each pass and part, first for sprites and then for meshes. Each exists only when it is needed.</summary>
-    private readonly SdlGpuPipeline*[] pipelines = new SdlGpuPipeline*[PassCount * PartCount * 2];
+    /// <summary>
+    /// One for each pass and part, first for sprites and then for meshes, and the same again with a pattern. Each exists only when it is needed.
+    /// </summary>
+    private readonly SdlGpuPipeline*[] pipelines = new SdlGpuPipeline*[PassCount * PartCount * 4];
     private CameraPose camera;
+    private LightPose? light;
+    private Texture? lumps;
 
     /// <summary>Gets ready for a frame.</summary>
-    public void Prepare(in CameraPose newCamera)
+    /// <param name="newCamera">The camera.</param>
+    /// <param name="newLight">The light of a world with depth, or null for none.</param>
+    public void Prepare(in CameraPose newCamera, LightPose? newLight)
     {
         camera = newCamera;
+        light = newLight;
     }
 
     /// <summary>Gives the way to draw a shape in a pass.</summary>
     public SdlGpuPipeline* GetPipeline(PaintingPass pass, in SilhouetteInstance silhouette)
     {
-        int index = (int)pass + (PassCount * ((int)silhouette.Look.Part + (silhouette.IsMesh ? PartCount : 0)));
+        int kind = (silhouette.IsMesh ? 1 : 0) + (silhouette.HasPattern ? 2 : 0);
+        int index = (int)pass + (PassCount * ((int)silhouette.Look.Part + (PartCount * kind)));
         ref SdlGpuPipeline* pipeline = ref pipelines[index];
 
         if (pipeline == null)
@@ -46,8 +59,13 @@ internal sealed unsafe class SilhouetteRenderer(
     }
 
     /// <summary>Draws one shape. Its pipeline is chosen already.</summary>
-    public void Draw(SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in SilhouetteInstance silhouette)
+    public void Draw(SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in SilhouetteInstance silhouette, bool hasShadowMap)
     {
+        if (silhouette.HasPattern)
+        {
+            BindPattern(commandBuffer, renderPass, silhouette, hasShadowMap);
+        }
+
         SilhouetteUniforms uniforms = SilhouetteUniforms.From(silhouette, camera);
         SdlGpu.PushVertexUniformData(commandBuffer, PlacementSlot, &uniforms, (uint)sizeof(SilhouetteUniforms));
         DrawCommands.BindTexture(renderPass, silhouette.Texture);
@@ -68,22 +86,47 @@ internal sealed unsafe class SilhouetteRenderer(
         {
             SdlGpu.ReleasePipeline(device.Handle, pipeline);
         }
+
+        lumps?.Dispose();
+    }
+
+    private void BindPattern(
+        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in SilhouetteInstance silhouette, bool hasShadowMap)
+    {
+        SilhouettePatternUniforms uniforms = SilhouettePatternUniforms.From(silhouette, camera, light);
+        SdlGpu.PushFragmentUniformData(commandBuffer, PatternSlot, &uniforms, (uint)sizeof(SilhouettePatternUniforms));
+        lumps ??= device.CreateTexture(LumpsPicture.Create(), smallerCopies: 0);
+        SdlGpuSampler* sampler = device.GetSampler(TextureFilter.Smooth);
+        PicturePass.BindPicture(renderPass, LumpsSlot, lumps.Handle, sampler);
+
+        // Direct3D 12 wants something in every slot, also when the shader does not read it.
+        if (!hasShadowMap)
+        {
+            PicturePass.BindPicture(renderPass, ShadowMapSlot, lumps.Handle, sampler);
+        }
     }
 
     private SdlGpuPipeline* CreatePipeline(PaintingPass pass, in SilhouetteInstance silhouette)
     {
-        string fragmentShader = pass switch
+        string look = pass switch
         {
-            PaintingPass.Colors => "Silhouette",
-            PaintingPass.BrightLight => "BrightSilhouette",
-            PaintingPass.WhatShines => "GlowingSilhouette",
-            _ => "BrightGlowingSilhouette",
+            PaintingPass.Colors => "",
+            PaintingPass.BrightLight => "Bright",
+            PaintingPass.WhatShines => "Glowing",
+            _ => "BrightGlowing",
         };
+        string kind = silhouette.IsMesh ? "Mesh" : "Sprite";
 
-        PipelineSettings settings = new(silhouette.IsMesh ? "MeshSilhouette" : "SpriteSilhouette", fragmentShader)
+        // Only a mesh with a pattern tells its pixels more than others do.
+        PipelineSettings settings = silhouette.HasPattern
+            ? new(silhouette.IsMesh ? "MeshPatternSilhouette" : "SpriteSilhouette", $"{look}{kind}PatternSilhouette")
+            : new(kind + "Silhouette", look + "Silhouette");
+
+        settings = settings with
         {
             VertexUniformBufferCount = PlacementSlot + 1,
-            SamplerCount = 1,
+            FragmentUniformBufferCount = silhouette.HasPattern ? PatternSlot + 1 : 0,
+            SamplerCount = silhouette.HasPattern ? LumpsSlot + 1 : 1,
             ColorFormat = PaintingRenderer.FindFormat(pass, targetFormat),
             HasSecondPicture = pass is PaintingPass.WhatShines or PaintingPass.WhatShinesBrightly,
             DepthFormat = Canvas.DepthFormat,

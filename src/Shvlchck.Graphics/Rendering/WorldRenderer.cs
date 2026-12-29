@@ -168,9 +168,9 @@ internal sealed unsafe class WorldRenderer : IDisposable
         {
             HazeRenderer.Push(commandBuffer, HazeUniforms.From(haze, eye, FindHorizonColor(frame)));
         }
-        else if (!frame.DrawList.Paintings.IsEmpty)
+        else if (!frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Patterns.IsEmpty)
         {
-            // The shaders of paintings always have a haze. This one changes nothing.
+            // The shaders of paintings and patterns always have a haze. This one changes nothing.
             HazeRenderer.Push(commandBuffer, default);
         }
     }

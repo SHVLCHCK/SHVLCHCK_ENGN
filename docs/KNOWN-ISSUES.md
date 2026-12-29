@@ -246,20 +246,21 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Special effects
 
-- Beams, lightning, shields, water and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- Things that break and dissolve, water, weather and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
 - Clouds, bands and pieces throw no shadows, and lamps light a cloud only at its corners. Two clouds that pass through each other are drawn one after the other.
 - In 2D and in games seen from above, a cloud does not fade where it meets something. Only a game with depth knows what is behind it.
 - In pixel art with depth, each thing has straight pixels of its own, but those of two things do not lie on one grid.
-- The sounds of fire, explosions, fireworks and hits are simple ones, made from descriptions by an AI model that cannot hear. Better ones come later.
-- Fire and fireworks have been measured on one computer with an NVIDIA card, and never on a weak graphics card.
+- The sounds of fire, explosions, fireworks, hits and magic are simple ones, made from descriptions by an AI model that cannot hear. Better ones come later.
+- Fire, fireworks and magic have been measured on one computer with an NVIDIA card, and never on a weak graphics card.
 - [Heat haze and shock waves](man/AI-Guide.md#blur-the-background-and-bend-the-picture) can hardly be seen in front of something plain, such as a clear sky. Above a fire at night, lit windows behind it show the heat well.
 - Moods, skies, bright light and background blur are not changed by the art styles.
 - SFXEDTR cannot say how long the graphics card needs for an effect, because the graphics library has no clock for it. It shows how many particles there are and how much they paint.
 - In SFXEDTR, a curve is chosen from a list. Drawing one by hand, and a line of time for all parts, come at the end of its plan. Skies, moods, bright light and blur have no parts, and begin as a copy of one that exists.
-- [The download](../editors/SFXEDTR/release/SFXEDTR.zip) of SFXEDTR is version 26.12.8.4, which cannot build effects from parts yet and has no swings, shots and hits.
+- [The download](../editors/SFXEDTR/release/SFXEDTR.zip) of SFXEDTR is version 26.12.8.4, which cannot build effects from parts yet and has no magic, swings, shots and hits.
 - Building with parts was tried only on Windows.
 - [A mark on the ground](man/AI-Guide.md#make-a-hit-feel-strong), such as a scorch, needs a camera with a perspective view and solid ground in a game with depth. It also colors another solid thing close by that faces the same way, and does not move along with a thing. In a flat game, it does not know where a wall ends.
 - An outline shows through walls only in a game with depth.
+- [A beam](man/AI-Guide.md#cast-a-spell) goes through everything, unless the game says that it ends sooner. A figure that burns and is of stone at the same time shows mostly the fire.
 - A key that is pressed for the first time while a hit freezes the game is lost, unless the game remembers it.
 
 ## Physics

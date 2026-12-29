@@ -11,7 +11,7 @@ using Shvlchck.Panels;
 namespace Shvlchck.Editors.SFXEDTR;
 
 /// <summary>The numbers and other values of one part: the few that matter most first, and the rest on request.</summary>
-internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers)
+internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers, PatternChooser patterns)
 {
     private const int MostNameCharacters = 40;
     private const string NewColor = "A new color";
@@ -67,6 +67,7 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers)
         if (id != shown.Id)
         {
             numbers.Close();
+            patterns.Close();
             isNaming = false;
         }
 
@@ -177,6 +178,10 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers)
 
             screen.Hint(value.About);
         }
+        else if (value.Name is "pattern" or "secondPattern")
+        {
+            ShowPattern(screen, document, current, value);
+        }
         else if (value.Choices is null && value.Name != "file")
         {
             ShowText(screen, document, current, value);
@@ -198,6 +203,18 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers)
         }
 
         screen.Hint(value.About);
+    }
+
+    private void ShowPattern(ToolScreen screen, EffectDocument document, Part current, PartValue value)
+    {
+        EffectPattern before = Enum.Parse<EffectPattern>(value.Text, ignoreCase: true);
+        string place = $"{current.Id}.{value.Name}";
+
+        if (patterns.Show(screen, ValueNames.Describe(value.Name), place, value.About, before) is EffectPattern chosen)
+        {
+            string name = value.Choices!.First(choice => string.Equals(choice, chosen.ToString(), StringComparison.OrdinalIgnoreCase));
+            Set(document, current, value, PartText.WriteValue(JsonValue.Create(name)));
+        }
     }
 
     private void ShowChoice(ToolScreen screen, EffectDocument document, Part current, PartValue value)
@@ -365,7 +382,8 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers)
             FindCarriers(parts);
             string[] sources = [.. parts.OfType<FlyingPart>().Where(other => other.BurstInto?.Contains(id) ?? false)
                 .Select(other => $"\"{ValueNames.MakeReadable(other.Id)}\"")];
-            BurstNote = sources.Length == 0 ? "" : $"It begins wherever one of {string.Join(" or ", sources)} bursts.";
+            BurstNote = Typed.OnHit == true ? "It begins wherever the effect is hit."
+                : sources.Length == 0 ? "" : $"It begins wherever one of {string.Join(" or ", sources)} bursts.";
             Targets = [.. PartEdits.FindPossibleTargets(parts, id).Where(target => !((Typed as FlyingPart)?.BurstInto?.Contains(target) ?? false))];
             TargetNames = ["Choose a part", .. Targets.Select(ValueNames.MakeReadable)];
             shownNames["file"] = [.. library.SoundNames.Select(name => ValueNames.MakeReadable(Path.GetFileNameWithoutExtension(name)))];

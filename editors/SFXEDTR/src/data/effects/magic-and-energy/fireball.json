@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Fireball",
+  "about": "A ball of fire flies with a tail of flames and bursts where the game ends it.",
+  "theme": "magicAndEnergy",
+  "group": "Flying magic",
+  "tags": ["fire", "ball", "fireball", "spell", "missile", "explosion", "burst"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "missile",
+  "colors": { "red": "#ff4a10", "yellow": "#ffc62c", "pale": "#fff4cc", "smoke": "#3c302c" },
+  "controls": [
+    { "name": "Size", "about": "How large the ball is.", "most": 1.8, "changes": ["ball.size", "flames.size", "core.size"] },
+    { "name": "Tail", "about": "How long its tail is.", "changes": ["flames.life", "embers.life"] },
+    { "name": "Burst", "about": "How large the burst is.", "most": 1.8, "changes": ["blast.size", "blast.outwardSpeed", "ring.size"] },
+    { "name": "Sparks", "about": "How many sparks fly.", "most": 3, "changes": ["embers.perSecond", "sparks.count"] }
+  ],
+  "parts": [
+    {
+      "id": "flames", "kind": "puffs", "color": "smoke", "glowColor": "red", "hotColor": "yellow", "heat": "burn", "perSecond": 52,
+      "life": [0.28, 0.5], "size": ["shrink", 0.5, 0.75], "spread": 0.06, "spreadUp": [-0.06, 0.06], "outwardSpeed": [0, 0.5],
+      "rising": 0.5, "opacity": ["lateFade", 0.9], "ragged": 0.8, "shine": 2.4, "halo": 0.3
+    },
+    {
+      "id": "ball", "kind": "shape", "form": "painted", "color": "red", "hotColor": "yellow", "size": 0.72, "pattern": "flames",
+      "secondPattern": "clouds", "mix": "either", "mask": "disk", "repeat": 1.4, "secondRepeat": 1.8, "flowRight": -2, "fill": 0.7,
+      "shine": 2.6, "halo": 0.4
+    },
+    { "id": "core", "kind": "shape", "form": "glow", "color": "yellow", "hotColor": "pale", "size": 0.75, "shine": 3, "halo": 0.5 },
+    {
+      "id": "embers", "kind": "particles", "picture": "glow", "color": "pale", "endColor": "red", "perSecond": 34, "life": [0.4, 0.9],
+      "size": ["shrink", 0.05, 0.1], "spread": 0.15, "outwardSpeed": [0.2, 1], "gravity": 1.5, "shine": 2.6, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "color": "yellow", "strength": 1.3, "reach": 4.4, "flicker": 0.2 },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "startAfter": "core", "rays": 8, "color": "yellow", "hotColor": "pale",
+      "size": ["pop", 2.4], "opacity": "lateFade", "turnedDegrees": [0, 360], "seconds": 0.2, "shine": 3.2, "halo": 0.5
+    },
+    {
+      "id": "blast", "kind": "puffs", "startAfter": "core", "color": "smoke", "glowColor": "red", "hotColor": "yellow", "heat": "burn",
+      "count": 16, "life": [0.5, 0.95], "size": ["swell", 0.55, 1], "outwardSpeed": [1.2, 3.6], "slowing": 4, "rising": 0.7,
+      "opacity": ["lateFade", 0.95], "ragged": 0.8, "shine": 2.4, "halo": 0.3
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "startAfter": "core", "color": "red", "hotColor": "yellow", "size": ["swell", 3.4],
+      "opacity": "fade", "ringWidth": 0.16, "seconds": 0.35, "shine": 2
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "startAfter": "core", "color": "pale", "endColor": "red", "count": 32,
+      "life": [0.4, 1], "size": ["shrink", 0.05, 0.12], "outwardSpeed": [2, 6], "slowing": 1.6, "gravity": 6, "shine": 2.8, "halo": 0.4
+    },
+    { "id": "burst-light", "kind": "lamp", "startAfter": "core", "color": "yellow", "strength": ["flare", 6], "reach": 7, "seconds": 0.6 },
+    { "id": "feel", "kind": "feel", "startAfter": "core", "shake": 0.06, "seconds": 0.3, "vibrateSlow": 0.7, "vibrateQuick": 0.3 },
+    { "id": "launch", "kind": "sound", "file": "sounds/magic-launch.wav", "volume": 0.7, "pitch": 0.8 },
+    { "id": "burst", "kind": "sound", "file": "sounds/firework-boom.wav", "startAfter": "core", "volume": 0.8, "pitch": 1.1 }
+  ]
+}

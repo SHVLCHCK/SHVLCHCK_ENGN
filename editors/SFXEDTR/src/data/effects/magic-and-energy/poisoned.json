@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Poisoned",
+  "about": "Green slime runs down a figure, and bubbles rise from it.",
+  "theme": "magicAndEnergy",
+  "group": "Conditions",
+  "tags": ["poison", "poisoned", "sick", "slime", "bubbles", "condition", "status", "green"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "slime": "#5fae1c", "pale": "#d8ff7a", "dark": "#2c5a10" },
+  "controls": [
+    { "name": "Slime", "about": "How much slime covers the figure.", "most": 1.3, "changes": ["slime.opacity"] },
+    { "name": "Bubbles", "about": "How many bubbles rise.", "most": 3, "changes": ["bubbles.perSecond"] },
+    { "name": "Size", "about": "How large the bubbles are.", "changes": ["bubbles.size"] },
+    { "name": "Mist", "about": "How much mist is around it.", "changes": ["mist.perSecond", "mist.opacity"] }
+  ],
+  "parts": [
+    {
+      "id": "slime", "kind": "look", "form": "tint", "color": "slime", "hotColor": "pale", "pattern": "drips", "secondPattern": "bubbles",
+      "mix": "either", "repeat": 4.6, "secondRepeat": 3.4, "opacity": 0.75, "fill": 0.42, "flowUp": -0.35, "growSeconds": 0.8,
+      "grows": "spots", "glows": 0.35
+    },
+    {
+      "id": "mist", "kind": "puffs", "color": "dark", "glowColor": "slime", "heat": 0.25, "perSecond": 5, "life": [1.1, 1.8],
+      "size": ["swell", 0.4, 0.75], "spread": 0.8, "spreadUp": [-0.8, 0.6], "rising": [0.15, 0.5], "opacity": ["comeAndGo", 0.3]
+    },
+    {
+      "id": "bubbles", "kind": "particles", "picture": "disk", "up": 0.2, "color": "pale", "otherColor": "slime", "perSecond": 9,
+      "life": [0.8, 1.4], "size": ["grow", 0.12, 0.26], "spread": 0.85, "hollow": 0.3, "spreadUp": [-0.6, 0.9], "rising": [0.5, 1],
+      "opacity": 0.75, "burstInto": ["drops"], "shine": 1.2
+    },
+    {
+      "id": "drops", "kind": "particles", "picture": "disk", "color": "pale", "endColor": "slime", "count": 5, "life": [0.15, 0.3],
+      "size": ["shrink", 0.03, 0.06], "outwardSpeed": [0.8, 1.6], "gravity": 4
+    },
+    { "id": "light", "kind": "lamp", "color": "slime", "strength": 0.8, "reach": 2.6 },
+    { "id": "start", "kind": "sound", "file": "sounds/poison-hiss.wav", "volume": 0.6 },
+    {
+      "id": "bubble", "kind": "sound", "file": "sounds/bubble.wav", "start": 0.5, "volume": 0.45, "pitch": [0.9, 1.2],
+      "repeatAfter": [0.9, 1.6]
+    }
+  ]
+}

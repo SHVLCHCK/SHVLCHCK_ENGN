@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Figure of ice",
+  "about": "Ice grows over a figure from its feet on.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "ice": "#6cc4ff", "pale": "#f4fcff" },
+  "parts": [
+    {
+      "id": "ice", "kind": "look", "form": "tint", "color": "ice", "hotColor": "pale", "opacity": 0.88, "pattern": "frost",
+      "secondPattern": "crystals", "mix": "either", "repeat": 1.7, "secondRepeat": 1.3, "fill": 0.7, "growSeconds": 0.7, "grows": "upward",
+      "glows": 0.25
+    }
+  ]
+}

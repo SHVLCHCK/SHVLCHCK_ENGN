@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Breaking shield",
+  "about": "A shield of glass gets more and more cracks, and bursts when the game ends it.",
+  "theme": "magicAndEnergy",
+  "group": "Shields",
+  "tags": ["shield", "break", "burst", "glass", "cracks", "shatter"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "shield",
+  "colors": { "glass": "#8c7cff", "edge": "#f0ecff", "light": "#b8a8ff" },
+  "controls": [
+    { "name": "Size", "about": "How large it is.", "most": 1.6, "changes": ["glass.size", "cracks.size", "ring.size"] },
+    { "name": "Cracks", "about": "How many cracks it gets.", "most": 1.2, "changes": ["cracks.repeat", "cracks.opacity"] },
+    { "name": "Pieces", "about": "How many pieces fly when it bursts.", "most": 2.5, "changes": ["pieces.count", "glitter.count"] },
+    { "name": "Force", "about": "How far they fly.", "changes": ["pieces.outwardSpeed", "glitter.outwardSpeed"] }
+  ],
+  "parts": [
+    {
+      "id": "glass", "kind": "shape", "form": "painted", "color": "glass", "hotColor": "edge", "size": 2.7, "opacity": 0.7,
+      "pattern": "crystals", "mask": "edge", "repeat": 1.7, "fill": 0.12, "growSeconds": 0.4, "grows": "outward", "onBall": true,
+      "groundBelow": 1.15, "groundGlow": 0.2, "shine": 1.1, "halo": 0.25
+    },
+    {
+      "id": "cracks", "kind": "shape", "form": "painted", "startWith": "glass", "start": 0.8, "color": "edge", "size": 2.72, "opacity": 0.8,
+      "pattern": "cracks", "mask": "whole", "repeat": 3, "growSeconds": 3.4, "grows": "spots", "onBall": true, "groundBelow": 1.15,
+      "shine": 1.8
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "onHit": true, "color": "edge", "endColor": "glass", "count": 9,
+      "life": [0.25, 0.5], "size": ["shrink", 0.05, 0.1], "outwardSpeed": [0.8, 2.4], "slowing": 2, "shine": 2
+    },
+    {
+      "id": "chips", "kind": "pieces", "form": "shard", "onHit": true, "color": "light", "count": 5, "life": [0.4, 0.8],
+      "size": [0.07, 0.16], "outwardSpeed": [0.6, 2], "gravity": 7, "groundBelow": 1, "bounce": 0.2, "turnDegrees": [-500, 500]
+    },
+    { "id": "ping", "kind": "sound", "file": "sounds/shield-hit.wav", "onHit": true, "volume": 0.7, "pitch": [1.35, 1.5] },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "startAfter": "glass", "color": "light", "hotColor": "edge", "size": ["swell", 4.4],
+      "opacity": "fade", "seconds": 0.4, "ringWidth": 0.12, "shine": 2, "halo": 0.4
+    },
+    {
+      "id": "pieces", "kind": "pieces", "form": "shard", "startAfter": "glass", "color": "light", "otherColor": "edge", "count": 46,
+      "life": [0.8, 1.5], "size": [0.12, 0.34], "spread": 1.2, "hollow": 0.7, "spreadUp": [-0.8, 1.1], "outwardSpeed": [1, 3.6],
+      "slowing": 0.8, "gravity": 7, "groundBelow": 1.15, "bounce": 0.25, "turnDegrees": [-600, 600]
+    },
+    {
+      "id": "glitter", "kind": "particles", "picture": "star", "startAfter": "glass", "color": "edge", "endColor": "glass", "count": 30,
+      "life": [0.4, 1], "size": ["pulse", 0.06, 0.14], "spread": 1.2, "hollow": 0.5, "spreadUp": [-0.8, 1.1], "outwardSpeed": [1, 3.4],
+      "slowing": 2, "shine": 2.6, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "startAfter": "glass", "color": "light", "strength": ["fade", 6], "reach": 6, "seconds": 0.5 },
+    { "id": "feel", "kind": "feel", "startAfter": "glass", "shake": 0.05, "seconds": 0.3, "vibrateQuick": 0.7 },
+    { "id": "rise", "kind": "sound", "file": "sounds/shield-up.wav", "volume": 0.6, "pitch": 0.95 },
+    { "id": "shatter", "kind": "sound", "file": "sounds/glass-burst.wav", "startAfter": "glass", "volume": 0.9, "pitch": [0.97, 1.03] }
+  ]
+}

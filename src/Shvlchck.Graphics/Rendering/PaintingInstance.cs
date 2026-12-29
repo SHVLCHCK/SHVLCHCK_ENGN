@@ -94,7 +94,7 @@ internal struct PaintingInstance
             TopRight = new Vector4(painting.Position + toRight + toTop, camera.Eye is null ? 0f : painting.Softness),
             Area = new Vector4(-reach, reach.X, reach.Y),
             Blocks = new Vector4(halfSize, look.PixelSize, look.ColorSteps),
-            BlockStart = FindBlockStart(painting, camera),
+            BlockStart = FindBlockStart(painting.Position, look.PixelSize, camera),
             Look = new Vector4(painting.Heat, painting.Wear, painting.Detail, look.Outline),
             Shine = new Vector4(painting.Brightness, painting.Halo, look.HasHardEdges ? 1f : 0f, painting.LightCover),
             Color = PackedColor.From(painting.Color),
@@ -116,26 +116,9 @@ internal struct PaintingInstance
     /// </summary>
     public static PaintingInstance OnSurface(in Painting painting, in CameraPose camera)
     {
-        // From so near, a square around the mark would have to be very large, so it covers all of the picture instead.
-        const float NearestInRadii = 1.5f;
-        const float WidestPicture = 5f;
-
         Vector2 halfSize = Vector2.Max(painting.Size / 2f, new Vector2(0.0001f));
         float radius = new Vector3(halfSize, painting.SurfaceReach).Length();
-        Vector3 fromEye = painting.Position - camera.Eye!.Value;
-        float away = Vector3.Dot(fromEye, camera.Forward);
-        Vector3 middle = painting.Position;
-
-        // The edge of a ball is seen a little farther outside than its middle is wide.
-        float reach = radius * fromEye.Length() / MathF.Max(away, 0.0001f) * 1.35f;
-
-        if (fromEye.Length() < radius * NearestInRadii || away < radius)
-        {
-            bool isBehind = away < -radius;
-            middle = isBehind ? painting.Position : camera.Target;
-            reach = isBehind ? radius : camera.ViewHeight * WidestPicture;
-        }
-
+        (Vector3 middle, float reach) = FindSquareAround(painting.Position, radius, camera);
         Vector3 toRight = camera.Right * reach;
         Vector3 toTop = camera.Up * reach;
         PaintingLook look = painting.Look;
@@ -155,6 +138,30 @@ internal struct PaintingInstance
             GlowColor = PackedColor.From(painting.GlowColor),
             HotColor = PackedColor.From(painting.HotColor),
         };
+    }
+
+    /// <summary>Gives a square that faces a perspective camera and covers every place on the picture where a ball is.</summary>
+    /// <param name="center">The middle of the ball.</param>
+    /// <param name="radius">The radius of the ball.</param>
+    /// <param name="camera">The camera.</param>
+    /// <returns>The middle of the square, and how far it reaches to each side.</returns>
+    public static (Vector3 Middle, float Reach) FindSquareAround(Vector3 center, float radius, in CameraPose camera)
+    {
+        // From so near, a square around the ball would have to be very large, so it covers all of the picture instead.
+        const float NearestInRadii = 1.5f;
+        const float WidestPicture = 5f;
+
+        Vector3 fromEye = center - camera.Eye!.Value;
+        float away = Vector3.Dot(fromEye, camera.Forward);
+
+        if (fromEye.Length() < radius * NearestInRadii || away < radius)
+        {
+            bool isBehind = away < -radius;
+            return isBehind ? (center, radius) : (camera.Target, camera.ViewHeight * WidestPicture);
+        }
+
+        // The edge of a ball is seen a little farther outside than its middle is wide.
+        return (center, radius * fromEye.Length() / MathF.Max(away, 0.0001f) * 1.35f);
     }
 
     /// <summary>Gives how far an oval, or a strip with its corners, reaches to the right and up after it is turned.</summary>
@@ -185,13 +192,7 @@ internal struct PaintingInstance
 
     private static (Vector3 Right, Vector3 Up) FindDirections(in Painting painting, in CameraPose camera, float rotation)
     {
-        (Vector3 right, Vector3 up) = painting switch
-        {
-            { LiesOnGround: true } => (Vector3.UnitX, -Vector3.UnitZ),
-            { Facing: SpriteFacing.Camera } => (camera.Right, camera.Up),
-            { Facing: SpriteFacing.Upright } => (UprightAxis.FindRight(camera.Forward), Vector3.UnitY),
-            _ => (Vector3.UnitX, Vector3.UnitY),
-        };
+        (Vector3 right, Vector3 up) = FindDirections(painting.LiesOnGround, painting.Facing, camera);
 
         if (rotation == 0f)
         {
@@ -202,18 +203,28 @@ internal struct PaintingInstance
         return ((right * cosine) + (up * sine), (up * cosine) - (right * sine));
     }
 
-    /// <summary>The pixels of all art in a flat world are in the same rows. In a world with depth, each painting has its own.</summary>
-    private static Vector4 FindBlockStart(in Painting painting, in CameraPose camera)
+    /// <summary>Gives the directions to the right and up of something that is not turned.</summary>
+    public static (Vector3 Right, Vector3 Up) FindDirections(bool liesOnGround, SpriteFacing facing, in CameraPose camera)
     {
-        float blockSize = painting.Look.PixelSize;
+        return (liesOnGround, facing) switch
+        {
+            (true, _) => (Vector3.UnitX, -Vector3.UnitZ),
+            (_, SpriteFacing.Camera) => (camera.Right, camera.Up),
+            (_, SpriteFacing.Upright) => (UprightAxis.FindRight(camera.Forward), Vector3.UnitY),
+            _ => (Vector3.UnitX, Vector3.UnitY),
+        };
+    }
 
+    /// <summary>The pixels of all art in a flat world are in the same rows. In a world with depth, each painting has its own.</summary>
+    public static Vector4 FindBlockStart(Vector3 center, float blockSize, in CameraPose camera)
+    {
         if (blockSize == 0f || camera.Eye is not null)
         {
             return Vector4.Zero;
         }
 
-        (float startX, float numberX) = FindBlockStart(painting.Position.X, blockSize);
-        (float startY, float numberY) = FindBlockStart(painting.Position.Y, blockSize);
+        (float startX, float numberX) = FindBlockStart(center.X, blockSize);
+        (float startY, float numberY) = FindBlockStart(center.Y, blockSize);
         return new Vector4(startX, startY, numberX, numberY);
     }
 

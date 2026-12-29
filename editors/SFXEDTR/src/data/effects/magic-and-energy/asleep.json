@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Asleep",
+  "about": "Letters Z float up from a figure that sleeps, and soft blue light lies over it.",
+  "theme": "magicAndEnergy",
+  "group": "Conditions",
+  "tags": ["sleep", "asleep", "tired", "dream", "condition", "status", "night", "blue"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "blue": "#5a78d8", "pale": "#e6ecff", "dark": "#1c2450" },
+  "controls": [
+    { "name": "Letters", "about": "How large the letters are.", "changes": ["letter.size"] },
+    { "name": "Often", "about": "How often a letter comes.", "most": 2.5, "changes": ["breath.perSecond"] },
+    { "name": "Blue", "about": "How much blue lies on the figure.", "most": 1.8, "changes": ["calm.opacity"] },
+    { "name": "Dreams", "about": "How many lights float around it.", "most": 4, "changes": ["dreams.perSecond"] }
+  ],
+  "parts": [
+    {
+      "id": "calm", "kind": "look", "form": "tint", "color": "blue", "hotColor": "pale", "pattern": "clouds", "repeat": 0.8, "opacity": 0.4,
+      "fill": 0.6, "flowUp": 0.15, "growSeconds": 1, "grows": "upward"
+    },
+    {
+      "id": "breath", "kind": "particles", "picture": "glow", "right": 0.25, "up": 1.05, "color": "pale", "perSecond": 1.1, "life": 0.05,
+      "size": 0.02, "spread": 0.15, "burstInto": ["letter"]
+    },
+    {
+      "id": "letter", "kind": "word", "text": "Z", "color": "pale", "edgeColor": "dark", "size": ["grow", 0.5], "opacity": "comeAndGo",
+      "seconds": 1.7, "upwardSpeed": 0.75, "sidewaysSpeed": 0.3
+    },
+    {
+      "id": "dreams", "kind": "particles", "picture": "glow", "up": 0.6, "color": "pale", "endColor": "blue", "perSecond": 3,
+      "life": [1.4, 2.4], "size": ["pulse", 0.06, 0.12], "spread": 0.8, "spreadUp": [-0.6, 0.8], "rising": [0.1, 0.35], "shine": 1.6,
+      "halo": 0.3
+    },
+    { "id": "breathing", "kind": "sound", "file": "sounds/sleep-breath.wav", "start": 0.2, "volume": 0.5, "repeatAfter": 2.6 }
+  ]
+}

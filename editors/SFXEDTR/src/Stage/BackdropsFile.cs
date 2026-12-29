@@ -25,6 +25,9 @@ internal enum BackdropKind
 
     /// <summary>A yard with a fence, where a figure hits a post.</summary>
     Yard,
+
+    /// <summary>A ring of old stones at dusk, for magic.</summary>
+    Ruins,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -33,7 +36,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 5, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 6, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -82,6 +85,9 @@ internal sealed record BackdropsFile
 
     [DataValue("A yard with a fence, for hits and shots.")]
     public required SpaceEntry Yard { get; init; }
+
+    [DataValue("A ring of old stones at dusk, for magic.")]
+    public required SpaceEntry Ruins { get; init; }
 
     [DataValue("What stands there for effects that need something to burn on or in front of.")]
     public required PropsEntry Props { get; init; }

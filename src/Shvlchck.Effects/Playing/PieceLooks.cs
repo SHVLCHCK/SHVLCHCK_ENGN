@@ -20,7 +20,9 @@ internal sealed class PieceLooks
 
     private const int CellSize = 64;
     private const int Margin = 2;
-    private static readonly PieceForm[] Forms = Enum.GetValues<PieceForm>();
+
+    /// <summary>The forms that have pictures. A crystal is too long for them, so a formula of the graphics library paints it.</summary>
+    private static readonly PieceForm[] Forms = [.. Enum.GetValues<PieceForm>().Where(form => form != PieceForm.Crystal)];
 
     private readonly SpriteSheet sheet;
     private readonly bool isPixelArt;
@@ -38,12 +40,12 @@ internal sealed class PieceLooks
         Image pixel = new(1, 1);
         pixel.SetPixel(0, 0, Color.White);
         white = graphics.CreateTexture(pixel);
-        meshes = [.. Forms.Select(form => graphics.CreateMesh(CreateMesh(form)))];
+        meshes = [.. Enum.GetValues<PieceForm>().Select(form => graphics.CreateMesh(CreateMesh(form)))];
     }
 
     public SpriteSheet Sheet => sheet;
 
-    /// <summary>Gives a mesh that is about 1 unit long.</summary>
+    /// <summary>Gives a mesh that is about 1 unit long. A crystal stands on its place, and the others are around it.</summary>
     public MeshInstance GetMesh(PieceForm form)
     {
         return new MeshInstance(meshes[(int)form], white);
@@ -181,6 +183,7 @@ internal sealed class PieceLooks
         {
             PieceForm.Ball => MeshData.CreateBall(0.5f, sides: 16),
             PieceForm.Plank => MeshData.CreateBox(new Vector3(1f, 0.1f, 0.22f)),
+            PieceForm.Crystal => CreateCrystal(),
             PieceForm.Shard => CreateFlatSided(
                 [new(-0.5f, -0.1f, 0f), new(0.5f, 0.05f, 0f), new(-0.05f, 0.35f, 0.02f), new(0f, 0.05f, 0.07f), new(0f, 0.05f, -0.07f)],
                 [0, 1, 3, 1, 2, 3, 2, 0, 3, 1, 0, 4, 2, 1, 4, 0, 2, 4]),
@@ -188,6 +191,36 @@ internal sealed class PieceLooks
                 [new(0f, 0.42f, 0.06f), new(0.44f, 0.08f, -0.05f), new(0.04f, 0.02f, 0.46f), new(-0.42f, -0.05f, 0.04f), new(-0.03f, 0.06f, -0.44f), new(0.05f, -0.38f, 0f)],
                 [0, 2, 1, 0, 1, 4, 0, 4, 3, 0, 3, 2, 5, 1, 2, 5, 4, 1, 5, 3, 4, 5, 2, 3]),
         };
+    }
+
+    /// <summary>Makes a column with six sides that gets a little wider, and then has a point that is not quite in the middle.</summary>
+    private static MeshData CreateCrystal()
+    {
+        const int Sides = 6;
+        const float WidthBelow = 0.13f;
+        const float WidthAbove = 0.17f;
+        const float BeginOfPoint = 0.68f;
+        List<Vector3> corners = [new Vector3(0.03f, 1f, -0.02f)];
+        List<int> triangles = [];
+
+        for (int side = 0; side < Sides; side++)
+        {
+            (float sine, float cosine) = MathF.SinCos(side * MathF.Tau / Sides);
+
+            // The shoulders are not all at the same height, as in a real crystal.
+            float height = BeginOfPoint + (side % 2 == 0 ? 0.05f : -0.04f);
+            corners.Add(new Vector3(cosine * WidthBelow, 0f, sine * WidthBelow));
+            corners.Add(new Vector3(cosine * WidthAbove, height, sine * WidthAbove));
+        }
+
+        for (int side = 0; side < Sides; side++)
+        {
+            int below = 1 + (side * 2);
+            int nextBelow = 1 + ((side + 1) % Sides * 2);
+            triangles.AddRange([below, below + 1, nextBelow + 1, below, nextBelow + 1, nextBelow, below + 1, 0, nextBelow + 1]);
+        }
+
+        return CreateFlatSided([.. corners], [.. triangles]);
     }
 
     /// <summary>Makes a mesh whose triangles are all flat, so that each has a light of its own.</summary>

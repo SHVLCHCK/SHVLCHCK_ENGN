@@ -69,6 +69,43 @@ internal static class PartChecker
                 addProblem($"{path}.{value}", $"'{path}.{value}' is only for {form}. Remove it, or change 'form'.");
                 break;
 
+            case LookPart { SecondPattern: null } look when FindValueOfSecondPattern(look.Mix, look.SecondRepeat) is string value:
+                addProblem($"{path}.{value}", $"'{path}.{value}' is only for two patterns. Remove it, or add 'secondPattern'.");
+                break;
+
+            case ShapePart shape when FindValueOfOtherShape(shape) is (string value, string form):
+                addProblem($"{path}.{value}", $"'{path}.{value}' is only for {form}. Remove it, or change 'form'.");
+                break;
+
+            case ShapePart { SecondPattern: null } shape when FindValueOfSecondPattern(shape.Mix, shape.SecondRepeat) is string value:
+                addProblem($"{path}.{value}", $"'{path}.{value}' is only for two patterns. Remove it, or add 'secondPattern'.");
+                break;
+
+            case ShapePart shape when new[] { shape.OnBall, shape.OnWall, shape.LiesOnGround }.Count(isSo => isSo ?? false) > 1:
+                addProblem(path, $"'{path}' can only be one of these: 'onBall', 'onWall' and 'liesOnGround'. Remove the others.");
+                break;
+
+            case ShapePart { OnBall: true, HeightForWidth: not null }:
+                addProblem($"{path}.heightForWidth", $"'{path}.heightForWidth' does not fit 'onBall', because a ball is as high as wide. Remove one of them.");
+                break;
+
+            case BeamPart beam when FindValueOfOtherBeam(beam) is (string value, string form):
+                addProblem($"{path}.{value}", $"'{path}.{value}' is only for {form}. Remove it, or change 'form'.");
+                break;
+
+            case BeamPart { Flicker: null, ChangesPerSecond: not null }:
+                addProblem($"{path}.changesPerSecond", $"'{path}.changesPerSecond' is only for a beam that flickers. Remove it, or add 'flicker'.");
+                break;
+
+            case BeamPart { Pattern: null, Repeat: not null } or BeamPart { Pattern: null, Flow: not null }:
+                string along = ((BeamPart)part).Repeat is null ? "flow" : "repeat";
+                addProblem($"{path}.{along}", $"'{path}.{along}' is only for a pattern that runs along the beam. Remove it, or add 'pattern'.");
+                break;
+
+            case PiecesPart { Form: not PieceForm.Crystal, FromGround: not null }:
+                addProblem($"{path}.fromGround", $"'{path}.fromGround' is only for a crystal. Remove it, or change 'form'.");
+                break;
+
             case ShapePart { Form: not (ShapeForm.Circle or ShapeForm.Slice or ShapeForm.Strip), Full: not null }:
                 addProblem($"{path}.full", $"'{path}.full' is only for a circle, a slice or a strip. Remove it, or change 'form'.");
                 break;
@@ -101,7 +138,7 @@ internal static class PartChecker
                 addProblem($"{path}.waveLength", $"'{path}.waveLength' is only for heat. Remove it, or change 'form'.");
                 break;
 
-            case ShapePart { Form: not ShapeForm.Ring, RingWidth: not null }:
+            case ShapePart { Form: not (ShapeForm.Ring or ShapeForm.Painted), RingWidth: not null }:
                 addProblem($"{path}.ringWidth", $"'{path}.ringWidth' is only for a ring. Remove it, or change 'form'.");
                 break;
 
@@ -141,6 +178,78 @@ internal static class PartChecker
             { Form: not LookForm.Outline, ThroughWalls: not null } => ("throughWalls", "an outline"),
             { Form: not LookForm.Copies, Copies: not null } => ("copies", "copies"),
             { Form: not LookForm.Copies, Gap: not null } => ("gap", "copies"),
+            { Form: not LookForm.Tint } => FindValueOfTint(look) is string value ? (value, "a tint") : null,
+            _ => null,
+        };
+    }
+
+    private static string? FindValueOfTint(LookPart look)
+    {
+        return look switch
+        {
+            { Pattern: not null } => "pattern",
+            { SecondPattern: not null } => "secondPattern",
+            { Mix: not null } => "mix",
+            { Repeat: not null } => "repeat",
+            { SecondRepeat: not null } => "secondRepeat",
+            { HotColor: not null } => "hotColor",
+            { FlowUp: not null } => "flowUp",
+            { Fill: not null } => "fill",
+            { GrowSeconds: not null } => "growSeconds",
+            { Grows: not null } => "grows",
+            { Glows: not null } => "glows",
+            _ => null,
+        };
+    }
+
+    /// <summary>Gives a value that only a painted pattern can have, or that such a pattern cannot have, or null when all fit.</summary>
+    private static (string Value, string Form)? FindValueOfOtherShape(ShapePart shape)
+    {
+        if (shape.Form == ShapeForm.Painted)
+        {
+            return shape.Wear is null ? null : ("wear", "the other forms, because a painted pattern has 'grown'");
+        }
+
+        string? value = shape switch
+        {
+            { Pattern: not null } => "pattern",
+            { SecondPattern: not null } => "secondPattern",
+            { Mix: not null } => "mix",
+            { Mask: not null } => "mask",
+            { Repeat: not null } => "repeat",
+            { SecondRepeat: not null } => "secondRepeat",
+            { FlowRight: not null } => "flowRight",
+            { FlowUp: not null } => "flowUp",
+            { Stretch: not null } => "stretch",
+            { Wobble: not null } => "wobble",
+            { Fill: not null } => "fill",
+            { Grown: not null } => "grown",
+            { GrowSeconds: not null } => "growSeconds",
+            { Grows: not null } => "grows",
+            { OnBall: not null } => "onBall",
+            { OnWall: not null } => "onWall",
+            { GroundGlow: not null } => "groundGlow",
+            { GroundBelow: not null } => "groundBelow",
+            _ => null,
+        };
+        return value is null ? null : (value, "a painted pattern");
+    }
+
+    private static string? FindValueOfSecondPattern(EffectPatternMix? mix, float? secondRepeat)
+    {
+        return mix is not null ? "mix" : secondRepeat is not null ? "secondRepeat" : null;
+    }
+
+    private static (string Value, string Form)? FindValueOfOtherBeam(BeamPart beam)
+    {
+        return beam switch
+        {
+            { Form: not BeamForm.Bent, Bend: not null } => ("bend", "a bent beam"),
+            { Form: not BeamForm.Lightning, Jagged: not null } => ("jagged", "lightning"),
+            { Form: not BeamForm.Lightning, Forks: not null } => ("forks", "lightning"),
+            { Form: not BeamForm.Lightning, WaysPerSecond: not null } => ("waysPerSecond", "lightning"),
+            { Form: BeamForm.Lightning, Pattern: not null } => ("pattern", "a straight or bent beam"),
+            { Form: BeamForm.Lightning, Wobble: not null } => ("wobble", "a straight or bent beam"),
             _ => null,
         };
     }
@@ -178,7 +287,7 @@ internal static class PartChecker
     /// <summary>A part into which others burst can begin many times, so it must have a certain size and an end.</summary>
     private static void CheckBurstTarget(IReadOnlyList<EffectPart> parts, EffectPart part, string path, Action<string, string> addProblem)
     {
-        string name = $"Another part bursts into \"{part.Id}\"";
+        string name = EffectTimes.BeginsWithHit(part) ? $"\"{part.Id}\" begins with each hit" : $"Another part bursts into \"{part.Id}\"";
 
         if (part.StartWith is not null || part.StartAfter is not null)
         {

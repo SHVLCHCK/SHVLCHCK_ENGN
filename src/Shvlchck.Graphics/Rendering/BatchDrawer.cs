@@ -138,9 +138,15 @@ internal static unsafe class BatchDrawer
             return;
         }
 
+        if (batch.Kind == DrawKind.Pattern)
+        {
+            scene.Patterns!.Draw(renderPass, batch, hasShadowMap);
+            return;
+        }
+
         if (batch.Kind == DrawKind.Silhouette)
         {
-            scene.Silhouettes!.Draw(commandBuffer, renderPass, scene.List.Silhouettes[batch.First]);
+            scene.Silhouettes!.Draw(commandBuffer, renderPass, scene.List.Silhouettes[batch.First], hasShadowMap);
             return;
         }
 

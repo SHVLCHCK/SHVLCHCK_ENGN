@@ -344,11 +344,16 @@ internal static class PartEdits
         };
     }
 
-    /// <summary>Lets the things of a part come in another way, about as many as before.</summary>
+    /// <summary>
+    /// Lets the things of a part come in another way, about as many as before. A part that begins at the end of the effect gets a stream for a
+    /// while instead of one until the end, because nobody ends the effect a second time.
+    /// </summary>
     public static string SetFlow(string text, string id, PartFlow flow)
     {
         const float UsualSeconds = 1f;
-        FlyingPart part = (FlyingPart)Read(text).Parts!.First(other => other.Id == id);
+        IReadOnlyList<EffectPart> parts = Read(text).Parts!;
+        FlyingPart part = (FlyingPart)parts.First(other => other.Id == id);
+        flow = flow == PartFlow.StreamUntilTheEnd && BeginsAtTheEnd(parts, part) ? PartFlow.StreamForAWhile : flow;
         string step = FindStep(text, id);
         float seconds = part.Seconds ?? UsualSeconds;
         bool isStream = flow is PartFlow.StreamForAWhile or PartFlow.StreamUntilTheEnd;
@@ -366,6 +371,13 @@ internal static class PartEdits
         return flow is PartFlow.AllAtOnce or PartFlow.StreamUntilTheEnd
             ? Tidy(RemoveStyleValue(JsonTextPatch.Remove(text, Parts, step, "seconds"), $"{id}.seconds"))
             : JsonTextPatch.Set(text, [Parts, step, "seconds"], EffectEdits.Write(seconds), before: "life");
+    }
+
+    /// <summary>Tells whether a part begins when the game ends the effect.</summary>
+    private static bool BeginsAtTheEnd(IReadOnlyList<EffectPart> parts, EffectPart part)
+    {
+        return parts.FirstOrDefault(other => other.Id == part.StartAfter) is EffectPart awaited
+            && float.IsInfinity(EffectTimes.GetLength(awaited));
     }
 
     /// <summary>Adds a value with a useful beginning, and everything that it needs. A color gets a name of its own.</summary>

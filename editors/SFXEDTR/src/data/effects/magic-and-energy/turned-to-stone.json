@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Turned to stone",
+  "about": "A figure turns to gray stone from its feet to its head. Small stones fall off.",
+  "theme": "magicAndEnergy",
+  "group": "Conditions",
+  "tags": ["stone", "petrified", "statue", "gray", "condition", "status", "medusa"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "stone": "#8c8a86", "light": "#c9c6be", "dust": "#a09a8e" },
+  "controls": [
+    { "name": "Stone", "about": "How much of its own color is gone.", "most": 1.15, "changes": ["stone.fill"] },
+    { "name": "Time", "about": "How long it takes.", "most": 2.5, "changes": ["stone.growSeconds", "stones.seconds"] },
+    { "name": "Dust", "about": "How much dust there is.", "most": 3, "changes": ["dust.perSecond", "ground-dust.count"] },
+    { "name": "Pieces", "about": "How many pieces fly when it breaks.", "most": 2.5, "changes": ["pieces.count", "stones.count"] }
+  ],
+  "parts": [
+    {
+      "id": "stone", "kind": "look", "form": "tint", "color": "stone", "hotColor": "light", "pattern": "cracks", "repeat": 1.1,
+      "fill": 0.84, "growSeconds": 1.1, "grows": "upward"
+    },
+    {
+      "id": "stones", "kind": "pieces", "form": "stone", "color": "stone", "otherColor": "light", "count": 14, "seconds": 1.1,
+      "life": [0.6, 1.1], "size": [0.05, 0.12], "spread": 0.35, "hollow": 0.3, "spreadUp": [-0.7, 0.8], "sidewaysSpeed": [0.1, 0.7],
+      "gravity": 9, "groundBelow": 1, "bounce": 0.25, "turnDegrees": [-300, 300]
+    },
+    {
+      "id": "ground-dust", "kind": "puffs", "up": -0.9, "color": "dust", "count": 9, "life": [0.8, 1.4], "size": ["swell", 0.35, 0.6],
+      "spread": 0.25, "sidewaysSpeed": [0.4, 1.1], "slowing": 2, "opacity": ["fade", 0.5]
+    },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "color": "dust", "perSecond": 4, "life": [0.7, 1.2],
+      "size": ["shrink", 0.05, 0.09], "spread": 0.5, "spreadUp": [-0.6, 0.9], "gravity": 1.2, "isLit": true
+    },
+    {
+      "id": "pieces", "kind": "pieces", "form": "stone", "startAfter": "stone", "color": "stone", "otherColor": "light", "count": 26,
+      "life": [0.8, 1.4], "size": [0.08, 0.24], "spread": 0.35, "spreadUp": [-0.8, 0.9], "outwardSpeed": [0.6, 2.4], "gravity": 10,
+      "groundBelow": 1, "bounce": 0.25, "turnDegrees": [-400, 400]
+    },
+    { "id": "grow", "kind": "sound", "file": "sounds/stone-grow.wav", "volume": 0.8 },
+    { "id": "break", "kind": "sound", "file": "sounds/stone-knock.wav", "startAfter": "stone", "volume": 0.8, "pitch": 0.8 }
+  ]
+}

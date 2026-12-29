@@ -2,6 +2,7 @@
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
+using Shvlchck.Graphics;
 
 namespace Shvlchck.Effects;
 
@@ -12,6 +13,15 @@ internal sealed class PlayingSlot
 
     /// <summary>Where it was at the last step. The game can move it several times until the next one.</summary>
     private Vector3 placeAtLastStep;
+
+    /// <summary>The places to which its beam goes, one after the other: now, at the last step, and when the last step began.</summary>
+    private readonly Vector3[] reached = new Vector3[BeamPart.MostJumps];
+    private readonly Vector3[] reachedAtLastStep = new Vector3[BeamPart.MostJumps];
+    private readonly Vector3[] previouslyReached = new Vector3[BeamPart.MostJumps];
+
+    /// <summary>Where it was hit, seen from its place, and when. The oldest hit is replaced first.</summary>
+    private readonly (Vector3 Way, float Moment)[] hits = new (Vector3, float)[PatternHits.Most];
+    private int nextHit;
 
     /// <summary>The effect, or null while the place is free.</summary>
     public Effect? Effect { get; set; }
@@ -30,6 +40,12 @@ internal sealed class PlayingSlot
 
     /// <summary>What its words say, or null for what the file says.</summary>
     public string? Said { get; set; }
+
+    /// <summary>How many places the game gave for its beam. Without one, the beam goes in the direction of the effect.</summary>
+    public int ReachedCount { get; private set; }
+
+    /// <summary>Where it was hit, seen from its place, and when. A hit that never was is infinitely long ago.</summary>
+    public ReadOnlySpan<(Vector3 Way, float Moment)> Hits => hits;
 
     /// <summary>The figure that it changes, or null.</summary>
     public FigureLook? Figure { get; set; }
@@ -77,6 +93,9 @@ internal sealed class PlayingSlot
         Handle = null;
         Said = null;
         Figure = null;
+        ReachedCount = 0;
+        nextHit = 0;
+        Array.Fill(hits, (Vector3.Zero, float.NegativeInfinity));
         Size = 1f;
         Speed = 1f;
         Strength = 1f;
@@ -118,6 +137,8 @@ internal sealed class PlayingSlot
         Seconds += seconds * TotalSpeed;
         PreviousPlace = placeAtLastStep;
         placeAtLastStep = Place;
+        reachedAtLastStep.CopyTo(previouslyReached, 0);
+        reached.CopyTo(reachedAtLastStep, 0);
         pictureClock += seconds * (Effect.Style.PicturesPerSecond ?? 0f);
         ShowsNewPicture = pictureClock >= 1f;
         pictureClock -= MathF.Floor(pictureClock);
@@ -133,18 +154,59 @@ internal sealed class PlayingSlot
         }
     }
 
+    /// <summary>Says to which places its beam goes. More than <see cref="BeamPart.MostJumps"/> are too many, and the last ones do not count.</summary>
+    public void Reach(ReadOnlySpan<Vector3> places)
+    {
+        int count = Math.Min(places.Length, reached.Length);
+        places[..count].CopyTo(reached);
+
+        // A new beam does not come from somewhere else.
+        if (count != ReachedCount)
+        {
+            reached.CopyTo(reachedAtLastStep, 0);
+            reached.CopyTo(previouslyReached, 0);
+        }
+
+        ReachedCount = count;
+    }
+
+    /// <summary>Gives one of the places to which its beam goes.</summary>
+    /// <param name="index">Which one of them.</param>
+    /// <param name="blend">How far the wanted moment is between the last two steps.</param>
+    public Vector3 GetReached(int index, float blend)
+    {
+        return Vector3.Lerp(previouslyReached[index], reached[index], blend);
+    }
+
+    /// <summary>Gives where its beam ends.</summary>
+    /// <param name="blend">How far the wanted moment is between the last two steps.</param>
+    public Vector3 GetBeamEnd(float blend)
+    {
+        return ReachedCount > 0
+            ? GetReached(ReachedCount - 1, blend)
+            : Vector3.Lerp(PreviousPlace, Place, blend) + (Direction * (Effect!.BeamReach * TotalSize));
+    }
+
+    /// <summary>Remembers a hit.</summary>
+    /// <param name="place">Where it is in the world.</param>
+    public void Hit(Vector3 place)
+    {
+        hits[nextHit] = (place - Place, Seconds);
+        nextHit = (nextHit + 1) % hits.Length;
+    }
+
     /// <summary>Chooses what stays the same for one beginning of a part.</summary>
     /// <param name="part">The part.</param>
     /// <param name="random">The random numbers of the part.</param>
-    /// <param name="number">How many there are, how strong a lamp or a bend is, or how solid a shape.</param>
-    /// <param name="otherNumber">The reach of a lamp, or the size of a bend or a shape.</param>
+    /// <param name="number">How many there are, how strong a lamp or a bend is, or how solid a shape or a beam.</param>
+    /// <param name="otherNumber">The reach of a lamp, the size of a bend or a shape, or the width of a beam.</param>
     /// <param name="turned">How far a shape is turned, in radians.</param>
     /// <param name="turnSpeed">How far it turns each second.</param>
     public static void ChooseNumbers(
         ReadyPart part, RandomNumbers random, out float number, out float otherNumber, out float turned, out float turnSpeed)
     {
-        ReadyAmount? first = part.Flying?.Number ?? part.Lamp?.Strength ?? part.Bend?.Strength ?? part.Shape?.Opacity ?? part.Look?.Opacity;
-        ReadyAmount? second = part.Lamp?.Reach ?? part.Bend?.Size ?? part.Shape?.Size;
+        ReadyAmount? first = part.Flying?.Number ?? part.Lamp?.Strength ?? part.Bend?.Strength ?? part.Shape?.Opacity ?? part.Look?.Opacity ?? part.Beam?.Opacity;
+        ReadyAmount? second = part.Lamp?.Reach ?? part.Bend?.Size ?? part.Shape?.Size ?? part.Beam?.Width;
         number = first?.Choose(random) ?? 0f;
         otherNumber = second?.Choose(random) ?? 0f;
         turned = float.DegreesToRadians(part.Shape?.TurnedDegrees.Choose(random) ?? 0f);
@@ -158,7 +220,13 @@ internal sealed class PlayingSlot
 
     public Vector3 GetPlace(ReadyPart part, float blend)
     {
-        return Vector3.Lerp(PreviousPlace, Place, blend) + GetOffset(part);
+        return GetOrigin(part.IsAtEnd, blend) + GetOffset(part);
+    }
+
+    /// <summary>Gives the place of the effect, or where its beam ends.</summary>
+    public Vector3 GetOrigin(bool isAtEnd, float blend)
+    {
+        return isAtEnd ? GetBeamEnd(blend) : Vector3.Lerp(PreviousPlace, Place, blend);
     }
 
     /// <summary>Gives when a part ends, in the time of the effect.</summary>

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Stronger",
+  "about": "Red arrows of light run up a figure. It gets stronger.",
+  "theme": "magicAndEnergy",
+  "group": "Healing and strength",
+  "tags": ["strong", "buff", "power", "attack", "up", "arrow", "red", "bonus"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "red": "#ff5a1e", "pale": "#ffe9b4" },
+  "controls": [
+    { "name": "Size", "about": "How large the arrows are.", "most": 1.6, "changes": ["arrows.size"] },
+    { "name": "Speed", "about": "How fast they run up.", "most": 2.5, "changes": ["arrows.flowUp"] },
+    { "name": "Sparks", "about": "How many sparks rise.", "most": 3, "changes": ["sparks.count"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["arrows.shine", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "arrows", "kind": "shape", "form": "painted", "up": 0.15, "color": "red", "hotColor": "pale", "size": 1.7,
+      "heightForWidth": 1.5, "opacity": ["hold", 0.9], "pattern": "arrows", "mask": "fadesUp", "repeat": 1.7, "flowUp": 1.5, "seconds": 1.5,
+      "shine": 2, "halo": 0.35
+    },
+    {
+      "id": "tint", "kind": "look", "form": "tint", "color": "red", "hotColor": "pale", "pattern": "arrows", "repeat": 1.6,
+      "opacity": ["hold", 0.6], "fill": 0.3, "flowUp": 1.6, "seconds": 1.4, "glows": 0.7
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "up": -1, "color": "red", "hotColor": "pale", "size": ["swell", 2.8],
+      "liesOnGround": true, "opacity": "fade", "ringWidth": 0.16, "seconds": 0.6, "shine": 2, "halo": 0.3
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "up": -0.9, "color": "pale", "endColor": "red", "count": 30, "seconds": 1,
+      "life": [0.4, 0.8], "size": ["shrink", 0.05, 0.12], "spread": 0.8, "hollow": 0.4, "rising": [1.8, 3.6], "shine": 2.4, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "color": "red", "strength": ["hold", 3], "reach": 4, "seconds": 1.4 },
+    { "id": "up", "kind": "sound", "file": "sounds/power-up.wav", "volume": 0.8 }
+  ]
+}

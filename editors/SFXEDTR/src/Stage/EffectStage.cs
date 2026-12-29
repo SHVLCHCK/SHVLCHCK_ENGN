@@ -57,6 +57,7 @@ internal sealed class EffectStage
     /// <summary>How much more than an effect is seen of a flat world, for its height.</summary>
     private const float RoomAround = 1.4f;
 
+    private const float LightOnFigures = 0.35f;
     private const int TrainingLayer = -1;
 
     /// <summary>How far to the side something begins that reaches to the right, so that all of it is seen.</summary>
@@ -77,6 +78,7 @@ internal sealed class EffectStage
     private readonly Dictionary<ParticleView, EffectPlayer> players = [];
     private readonly EffectFeel feel = new();
     private readonly TrainingScene scene;
+    private readonly DuelScene duel;
     private readonly WorldEffects world = new();
     private readonly Camera flatCamera = new();
     private readonly SpaceView spaceView = new();
@@ -106,6 +108,7 @@ internal sealed class EffectStage
         this.graphics = graphics;
         this.mostThings = mostThings;
         scene = new TrainingScene(backdrops.Training);
+        duel = new DuelScene(backdrops.Training);
         ViewHeight = backdrops.File.ViewHeight;
         Player = GetPlayer(BackdropKind.Dark);
     }
@@ -139,7 +142,7 @@ internal sealed class EffectStage
     public bool CanPlay => effect is not null;
 
     /// <summary>Whether the effect can be moved. A mood or a sky is everywhere.</summary>
-    public bool CanMove => effect is not null && !IsTraining;
+    public bool CanMove => effect is not null && Figures is null;
 
     /// <summary>Whether it can be raised too. A flat world has no height for it.</summary>
     public bool CanRaise => CanMove && Space is not null;
@@ -160,6 +163,15 @@ internal sealed class EffectStage
 
     /// <summary>Whether a figure uses a weapon, or is changed by the effect.</summary>
     public bool IsTraining => file is not null && effect is not null && TrainingScene.IsFor(file);
+
+    /// <summary>Whether two figures stand opposite each other, because the effect goes from one to the other.</summary>
+    public bool IsDuel => file is not null && effect is not null && DuelScene.IsFor(file);
+
+    /// <summary>Whether a click in the view hits the effect, such as a shield.</summary>
+    public bool CanBeHit => IsDuel && duel.CanBeHit;
+
+    /// <summary>The figures that play the effect, or null when it is there by itself.</summary>
+    private IEffectScene? Figures => IsTraining ? scene : IsDuel ? duel : null;
 
     /// <summary>What the post is made of, as a place in the list of the backdrops.</summary>
     public int PostMaterial
@@ -209,6 +221,7 @@ internal sealed class EffectStage
         BackdropKind.Stage => backdrops.File.Stage,
         BackdropKind.Night => backdrops.File.Night,
         BackdropKind.Yard => backdrops.File.Yard,
+        BackdropKind.Ruins => backdrops.File.Ruins,
         _ => null,
     };
 
@@ -217,7 +230,7 @@ internal sealed class EffectStage
     /// <summary>How much of a flat world has to be seen for this effect.</summary>
     private float FittingViewHeight => file?.Height is float height
         ? height * RoomAround
-        : IsTraining ? backdrops.File.Training.ViewHeight : ViewHeight;
+        : Figures is not null ? backdrops.File.Training.ViewHeight : ViewHeight;
 
     /// <summary>Whether it is a slice or a strip that reaches from its place to the right.</summary>
     private bool BeginsAtItsPlace => file?.Parts?.Any(part => part is ShapePart { Form: ShapeForm.Slice or ShapeForm.Strip }) ?? false;
@@ -227,7 +240,7 @@ internal sealed class EffectStage
     /// <summary>Gives the backdrops in front of which an effect can be seen, with the best one first.</summary>
     public static IReadOnlyList<BackdropKind> FindBackdrops(EffectFile file)
     {
-        if (TrainingScene.IsFor(file))
+        if (TrainingScene.IsFor(file) || DuelScene.IsFor(file))
         {
             return FindTrainingBackdrops(file);
         }
@@ -237,7 +250,7 @@ internal sealed class EffectStage
         IEnumerable<BackdropKind> flat = file.Views.Contains(EffectWorld.Flat) ? [.. walls, BackdropKind.Place] : [];
         IEnumerable<BackdropKind> deep = file.Views.Contains(EffectWorld.Space)
             ? [BackdropKind.Floor, BackdropKind.Workshop, BackdropKind.LowSun, BackdropKind.ToyWorld, BackdropKind.Street, BackdropKind.Stage,
-                BackdropKind.Night, BackdropKind.Yard]
+                BackdropKind.Night, BackdropKind.Yard, BackdropKind.Ruins]
             : [];
 
         // The figure is so near that an effect in the middle would be hidden or behind the camera.
@@ -251,7 +264,8 @@ internal sealed class EffectStage
     private static IReadOnlyList<BackdropKind> FindTrainingBackdrops(EffectFile file)
     {
         BackdropKind[] flat = file.Views.Contains(EffectWorld.Flat) ? [BackdropKind.Place, BackdropKind.Dark, BackdropKind.Bright] : [];
-        BackdropKind[] deep = file.Views.Contains(EffectWorld.Space) ? [BackdropKind.Yard, BackdropKind.Floor, BackdropKind.LowSun] : [];
+        BackdropKind[] deep = file.Views.Contains(EffectWorld.Space) ? [BackdropKind.Yard, BackdropKind.Ruins, BackdropKind.Floor, BackdropKind.LowSun] : [];
+        deep = file.Theme == EffectTheme.MagicAndEnergy ? [.. deep.OrderBy(kind => kind != BackdropKind.Ruins)] : deep;
         return file.Style == ArtStyleName.PixelArt ? [.. flat, .. deep] : [.. deep, .. flat];
     }
 
@@ -268,6 +282,7 @@ internal sealed class EffectStage
             { Mood: not null } or { Style: ArtStyleName.PixelArt } => BackdropKind.Place,
             { Theme: EffectTheme.FireAndBlasts } when file.Views.Contains(EffectWorld.Space) && (file.Spot is not null || HasLampPart(file)) =>
                 HasLampPart(file) ? BackdropKind.Night : file.Spot == EffectSpot.Chimney ? BackdropKind.LowSun : BackdropKind.ToyWorld,
+            { Theme: EffectTheme.MagicAndEnergy } when file.Views.Contains(EffectWorld.Space) => BackdropKind.Ruins,
             _ when Bends(file) => BackdropKind.Place,
             _ when LiesOnGround(file) && file.Views.Contains(EffectWorld.Space) => BackdropKind.Yard,
             _ when CountCones(file) > 1 => BackdropKind.Stage,
@@ -333,9 +348,9 @@ internal sealed class EffectStage
             return;
         }
 
-        if (IsTraining)
+        if (Figures is IEffectScene figures)
         {
-            GoToGoodMoment();
+            GoToGoodMoment(figures);
             return;
         }
 
@@ -349,7 +364,7 @@ internal sealed class EffectStage
         float wantedArea = MostPaintedSoFar * StillPart;
         Restart();
 
-        float leastSeconds = MathF.Min(LeastSecondsToStill, length / 2f);
+        float leastSeconds = MathF.Max(MathF.Min(LeastSecondsToStill, length / 2f), FindWhenItLands());
 
         while (MostPaintedSoFar < wantedArea || seconds < leastSeconds)
         {
@@ -357,12 +372,25 @@ internal sealed class EffectStage
         }
     }
 
+    /// <summary>What falls onto a marked area, such as a meteor, is seen best right after it has landed.</summary>
+    private float FindWhenItLands()
+    {
+        const float SecondsAfterLanding = 0.2f;
+        bool falls = file!.Parts!.Any(part => part is FlyingPart { BurstInto.Count: > 0 } && !EffectTimes.IsOff(part));
+        float landsAt = file.Parts!
+            .Where(part => part is ShapePart { Form: ShapeForm.Circle or ShapeForm.Slice or ShapeForm.Strip } && !EffectTimes.IsOff(part))
+            .Select(EffectTimes.GetLength)
+            .DefaultIfEmpty(0f)
+            .Max();
+        return falls && landsAt > 0f && float.IsFinite(landsAt) ? landsAt + SecondsAfterLanding : 0f;
+    }
+
     /// <summary>Goes on until a weapon has hit and the sparks have come a little way.</summary>
-    private void GoToGoodMoment()
+    private void GoToGoodMoment(IEffectScene figures)
     {
         const float SecondsForSparks = 0.18f;
 
-        while (!scene.HasGoodMoment && seconds < MostSecondsToCatchUp)
+        while (!figures.HasGoodMoment && seconds < MostSecondsToCatchUp)
         {
             StepEffect(StepSeconds);
         }
@@ -388,9 +416,9 @@ internal sealed class EffectStage
             player.Clear();
         }
 
-        if (IsTraining)
+        if (Figures is IEffectScene figures)
         {
-            scene.Restart(Player, Chance, FindTrainingSpot());
+            figures.Restart(Player, Chance, FindTrainingSpot());
         }
         else if (effect is not null)
         {
@@ -512,7 +540,7 @@ internal sealed class EffectStage
         StepEffect(StepSeconds * speed);
         spaceView.Step(StepSeconds * speed);
 
-        if (speed > 0f && effect is not null && Player.EffectCount == 0 && (!IsTraining || scene.IsOver) && IsRepeated)
+        if (speed > 0f && effect is not null && Player.EffectCount == 0 && (Figures?.IsOver ?? true) && IsRepeated)
         {
             pause += StepSeconds * speed;
 
@@ -561,10 +589,7 @@ internal sealed class EffectStage
         usedStyle = fitting;
         effect = adjusted.Parts is null or { Count: 0 } ? null : new Effect(adjusted, fitting);
 
-        if (IsTraining)
-        {
-            scene.SetUp(adjusted, effect!, fitting);
-        }
+        Figures?.SetUp(adjusted, effect!, fitting);
 
         mood = adjusted.Mood is null ? null : new EffectMood(adjusted);
         sky = adjusted.Sky is null ? null : new EffectSky(adjusted);
@@ -623,9 +648,9 @@ internal sealed class EffectStage
     {
         seconds += stepSeconds;
 
-        if (IsTraining)
+        if (Figures is IEffectScene figures)
         {
-            scene.Step(feel.IsFrozen ? 0f : stepSeconds);
+            figures.Step(feel.IsFrozen ? 0f : stepSeconds);
         }
         else
         {
@@ -696,7 +721,7 @@ internal sealed class EffectStage
     private static bool FollowsDirection(EffectPart part)
     {
         return !EffectTimes.IsOff(part)
-            && part is FlyingPart { ForwardSpeed: not null } or LampPart { RaisedDegrees: not null, AimDegrees: null };
+            && part is FlyingPart { ForwardSpeed: not null } or LampPart { RaisedDegrees: not null, AimDegrees: null } or BeamPart or ShapePart { OnWall: true };
     }
 
     private Vector3 FindOnPath(float moment)
@@ -717,6 +742,54 @@ internal sealed class EffectStage
         {
             playing.PointAlong(ahead);
         }
+
+        if (path == EffectPathKind.StandsStill)
+        {
+            playing.ReachTo(here + secondWay);
+        }
+    }
+
+    /// <summary>Hits the effect in the middle of the side that looks to the other figure.</summary>
+    public void HitMiddle()
+    {
+        if (CanBeHit)
+        {
+            duel.HitMiddle();
+        }
+    }
+
+    /// <summary>Hits the effect at a place of the view, as something in a game would hit a shield.</summary>
+    /// <param name="spot">The spot in the view, in pixels.</param>
+    /// <param name="view">The size of the view.</param>
+    /// <returns>Whether something was there.</returns>
+    public bool HitAt(Vector2 spot, ScreenSize view)
+    {
+        if (!CanBeHit)
+        {
+            return false;
+        }
+
+        if (Space is not null)
+        {
+            // Any two points of the line below the mouse do, as long as the first one is nearer.
+            const float NearZ = 0.5f;
+            Camera camera = AimSpaceCamera();
+            Vector3? near = camera.ScreenToWorld(spot, view, NearZ);
+            Vector3? far = camera.ScreenToWorld(spot, view, -NearZ);
+
+            return near is Vector3 first && far is Vector3 second
+                && (camera.GetDistance(first, view) < camera.GetDistance(second, view) ? duel.HitAlong(first, second) : duel.HitAlong(second, first));
+        }
+
+        if (AimFlatCamera(view).ScreenToWorld(spot, view) is not Vector3 place)
+        {
+            return false;
+        }
+
+        // Seen from above, height goes up the picture as well.
+        float depth = Backdrop == BackdropKind.Place ? FindTrainingSpot().Y : 0f;
+        Vector3 found = new(place.X, place.Y - depth, depth);
+        return duel.HitAlong(found, found);
     }
 
     private Vector3 FindPoint(StagePoint point)
@@ -763,13 +836,13 @@ internal sealed class EffectStage
     }
 
     /// <summary>How much of the width must be seen, so that a weapon that shoots far fits into a narrow view, or null when there is none.</summary>
-    private float? WidthOfTraining => IsTraining && !scene.ShowsFigure ? scene.Weapon.Reach + RoomBesideTraining : null;
+    private float? WidthOfTraining => Figures?.Width + RoomBesideTraining;
 
     private Camera AimSpaceCamera(float blend = 1f)
     {
         if (Space is SpaceEntry space)
         {
-            (float, float)? seen = file?.Height is float height ? (FindBottom(height), height) : IsTraining ? (0f, HeightOfTraining) : null;
+            (float, float)? seen = file?.Height is float height ? (FindBottom(height), height) : Figures is not null ? (0f, HeightOfTraining) : null;
             spaceView.Camera.MinimumViewWidth = null;
             spaceView.Aim(Backdrop == BackdropKind.CloseUp ? backdrops.File.CloseUp : space.Camera, blend, seen);
             spaceView.Camera.MinimumViewWidth = WidthOfTraining;
@@ -819,7 +892,7 @@ internal sealed class EffectStage
     /// <summary>Where the camera of a flat world looks. For an effect with a height, that is its middle.</summary>
     private Vector3 FindFlatMiddle()
     {
-        if (IsTraining && Backdrop == BackdropKind.Place)
+        if (Figures is not null && Backdrop == BackdropKind.Place)
         {
             const float MiddleOfFigure = 1.25f;
             Vector2 spot = FindTrainingSpot();
@@ -856,7 +929,8 @@ internal sealed class EffectStage
     {
         return Backdrop switch
         {
-            BackdropKind.Dark when HasLamp => backdrops.File.Dark.Light,
+            // Figures must be seen before a lamp shines on them.
+            BackdropKind.Dark when HasLamp => Color.Blend(backdrops.File.Dark.Light, Color.White, Figures is null ? 0f : LightOnFigures),
             BackdropKind.Bright => backdrops.File.Bright.Light,
             BackdropKind.Place when HasLamp => backdrops.File.Place.DuskLight,
             _ => Color.White,
@@ -873,7 +947,7 @@ internal sealed class EffectStage
 
         if (Backdrop == BackdropKind.Place)
         {
-            backdrops.DrawPlace(frame, hasFigure: !IsTraining);
+            backdrops.DrawPlace(frame, hasFigure: Figures is null);
             backdrops.DrawFlatProps(frame, Spot, new Vector2(backdrops.File.Place.Effect.X, backdrops.File.Place.Effect.Y));
             DrawLampOfPlace(frame);
         }
@@ -883,10 +957,7 @@ internal sealed class EffectStage
             backdrops.DrawFlatProps(frame, Spot, new Vector2(0f, FlatGround));
         }
 
-        if (IsTraining)
-        {
-            scene.Draw(frame, backdrops, TrainingLayer);
-        }
+        Figures?.Draw(frame, backdrops, TrainingLayer);
 
         Player.Draw(frame, frame.Blend);
     }
@@ -957,10 +1028,7 @@ internal sealed class EffectStage
         backdrops.DrawSpace(frame, space, isBlurred: blur is not null, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0));
         backdrops.DrawSolidProps(frame, Spot);
 
-        if (IsTraining)
-        {
-            scene.Draw(frame, backdrops, layer: 0);
-        }
+        Figures?.Draw(frame, backdrops, layer: 0);
 
         Player.Draw(frame, frame.Blend);
     }

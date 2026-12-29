@@ -3,6 +3,7 @@
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
+using Shvlchck.Graphics;
 using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.SFXEDTR;
@@ -16,7 +17,7 @@ internal enum EditingWay
 }
 
 /// <summary>The controls of one effect: a few simple ones, the numbers of its parts, and variations that the program makes.</summary>
-internal sealed class EffectControls(EffectLibrary library, Variations variations)
+internal sealed class EffectControls(EffectLibrary library, Variations variations, GraphicsDevice graphics)
 {
     private const float LeastMultiplier = 0.1f;
     private const float UsualMostMultiplier = 3f;
@@ -27,6 +28,7 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
     private readonly NumberEditor numberEditor = new();
     private readonly PartsList partsList = new(library);
     private readonly ControlSetup setup = new();
+    private readonly PatternPictures patterns = new(graphics);
     private PartDetails? details;
     private bool isSettingUp;
 
@@ -44,6 +46,12 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
 
     /// <summary>Whether somebody drags a number. All of it is one change.</summary>
     public bool IsDragging => numberEditor.IsDragging;
+
+    /// <summary>Draws the small pictures that the controls show. Call it while the program draws.</summary>
+    public void Draw()
+    {
+        patterns.Draw();
+    }
 
     /// <summary>Goes to another page, such as to the parts of a new effect.</summary>
     public void GoTo(EditingWay way)
@@ -126,7 +134,7 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
             return;
         }
 
-        details ??= new PartDetails(library, numberEditor);
+        details ??= new PartDetails(library, numberEditor, new PatternChooser(patterns));
 
         if (partsList.FindChosen(document) is string id)
         {

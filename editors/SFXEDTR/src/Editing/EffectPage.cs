@@ -81,7 +81,7 @@ internal sealed class EffectPage
         training = backdrops.Training;
         Stage = new EffectStage(backdrops, graphics);
         variations = new Variations(library, backdrops, graphics);
-        controls = new EffectControls(library, variations);
+        controls = new EffectControls(library, variations, graphics);
         Copies = new GameCopies(library);
         drawStage = Stage.Draw;
         materialNames = [.. backdrops.Training.Entry.Materials.Select(material => material.Name)];
@@ -307,6 +307,8 @@ internal sealed class EffectPage
             return;
         }
 
+        controls.Draw();
+
         if (ShowsVariations)
         {
             variations.Draw(isPaused ? 1f : blend);
@@ -359,6 +361,7 @@ internal sealed class EffectPage
             BackdropKind.Stage => "Small stage",
             BackdropKind.Night => "Night outside",
             BackdropKind.Yard => "Training yard",
+            BackdropKind.Ruins => "Ring of stones",
             _ => "3D floor",
         };
     }
@@ -717,6 +720,7 @@ internal sealed class EffectPage
         }
 
         placeGrip.Show(screen, input, Stage, area);
+        HitWithClick(screen, input, area);
 
         if (Stage.CanPlay)
         {
@@ -730,6 +734,32 @@ internal sealed class EffectPage
         }
 
         screen.EndArea();
+    }
+
+    /// <summary>Lets somebody click on a shield to hit it. The Enter key hits its middle.</summary>
+    private void HitWithClick(ToolScreen screen, InputState input, ScreenArea area)
+    {
+        if (!Stage.CanBeHit || area.IsEmpty)
+        {
+            return;
+        }
+
+        OwnControl control = screen.AddOwnControl("shield", 0f, 0f);
+        screen.Hint("Click on the shield to hit it there.");
+
+        if (!control.WasClicked)
+        {
+            return;
+        }
+
+        if (control.IsHovered && input.MousePosition is Vector2 mouse)
+        {
+            Stage.HitAt(mouse - new Vector2(area.Left, area.Top), new ScreenSize((int)area.Width, (int)area.Height));
+        }
+        else
+        {
+            Stage.HitMiddle();
+        }
     }
 
     private void ShowVariations(ToolScreen screen)

@@ -27,8 +27,12 @@ public readonly record struct Silhouette(Color Color)
     /// </summary>
     public float HiddenFrom { get; init; } = 0.5f;
 
+    /// <summary>Gets a pattern on the shape, or null for one plain color. An edge does not have one.</summary>
+    public SilhouettePattern? Pattern { get; init; }
+
     internal void ThrowIfImpossible()
     {
+        Pattern?.ThrowIfImpossible();
         NumberCheck.ThrowIfBelowZero(Width, nameof(Width));
         NumberCheck.ThrowIfBelowZero(HiddenFrom, nameof(HiddenFrom));
 

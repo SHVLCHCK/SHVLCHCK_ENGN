@@ -16,6 +16,7 @@ internal sealed class DrawList
     private readonly List<Bend> bends = [];
     private readonly List<PaintingInstance> paintings = [];
     private readonly List<SilhouetteInstance> silhouettes = [];
+    private readonly List<PatternInstance> patterns = [];
 
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
     private readonly List<Glow> glows = [];
@@ -37,6 +38,8 @@ internal sealed class DrawList
 
     public ReadOnlySpan<SilhouetteInstance> Silhouettes => CollectionsMarshal.AsSpan(silhouettes);
 
+    public ReadOnlySpan<PatternInstance> Patterns => CollectionsMarshal.AsSpan(patterns);
+
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
 
@@ -49,7 +52,9 @@ internal sealed class DrawList
     /// <summary>True when at least one painting takes the light of the world.</summary>
     public bool HasLitPaintings { get; private set; }
 
-    /// <summary>True when at least one painting fades where it meets something solid, for which somebody has to find the distances.</summary>
+    /// <summary>
+    /// True when at least one painting or pattern changes where it meets something solid, for which somebody has to find the distances.
+    /// </summary>
     public bool HasSoftPaintings { get; private set; }
 
     public void Add(in SpriteInstance sprite, Texture texture, int layer, Glow glow = default, bool isLit = false)
@@ -94,6 +99,16 @@ internal sealed class DrawList
         silhouettes.Add(silhouette);
     }
 
+    /// <param name="pattern">The pattern.</param>
+    /// <param name="layer">Its draw layer.</param>
+    /// <param name="isInSpace">Whether the camera has a perspective view. Only then there are distances.</param>
+    public void Add(in PatternInstance pattern, int layer, bool isInSpace)
+    {
+        HasSoftPaintings |= isInSpace && pattern.NeedsDistances;
+        items.Add(new DrawItem(DrawKind.Pattern, patterns.Count, layer, IsOnSurface: isInSpace && pattern.IsBall));
+        patterns.Add(pattern);
+    }
+
     /// <summary>Whether something in the list shows a texture.</summary>
     public bool Uses(Texture texture)
     {
@@ -134,6 +149,7 @@ internal sealed class DrawList
         bends.Clear();
         paintings.Clear();
         silhouettes.Clear();
+        patterns.Clear();
         glows.Clear();
         HasUprightSprites = false;
         HasLitSprites = false;

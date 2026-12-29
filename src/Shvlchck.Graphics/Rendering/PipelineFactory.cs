@@ -114,6 +114,33 @@ internal static unsafe class PipelineFactory
             device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<PaintingInstance>(slot: 0)], attributes);
     }
 
+    /// <summary>Makes a pipeline for a buffer of <see cref="PatternInstance"/>.</summary>
+    public static SdlGpuPipeline* CreateForPatterns(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<PatternInstance>(0, nameof(PatternInstance.BottomLeft), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(1, nameof(PatternInstance.BottomRight), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(2, nameof(PatternInstance.TopLeft), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(3, nameof(PatternInstance.TopRight), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(4, nameof(PatternInstance.Area), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(5, nameof(PatternInstance.ToPattern), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(6, nameof(PatternInstance.Blocks), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(7, nameof(PatternInstance.Repeats), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(8, nameof(PatternInstance.Motion), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(9, nameof(PatternInstance.Shape), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(10, nameof(PatternInstance.Shine), SdlGpuVertexElementFormat.Float4),
+            Attribute<PatternInstance>(11, nameof(PatternInstance.Surroundings), SdlGpuVertexElementFormat.Float4),
+
+            // The three colors and what completes them. The shader takes them apart, because there is room for only 16 of these lines.
+            Attribute<PatternInstance>(12, nameof(PatternInstance.Color), SdlGpuVertexElementFormat.UnsignedInteger4),
+            Attribute<PatternInstance>(13, nameof(PatternInstance.FirstHits), SdlGpuVertexElementFormat.UnsignedInteger4),
+            Attribute<PatternInstance>(14, nameof(PatternInstance.LastHits), SdlGpuVertexElementFormat.UnsignedInteger4),
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<PatternInstance>(slot: 0)], attributes);
+    }
+
     /// <summary>Makes a pipeline for places that bend the picture. Solid things in front hide them, but they hide nothing.</summary>
     public static SdlGpuPipeline* CreateForBends(GraphicsDevice device, in PipelineSettings settings)
     {

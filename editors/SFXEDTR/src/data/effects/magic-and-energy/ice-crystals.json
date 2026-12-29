@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Crystals from the ground",
+  "about": "Large crystals of ice shoot out of the ground, stand there for a moment and break.",
+  "theme": "magicAndEnergy",
+  "group": "Ice",
+  "tags": ["ice", "crystal", "spikes", "ground", "cold", "frost", "attack"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 3.2,
+  "colors": { "ice": "#5ab8f8", "pale": "#eefaff", "deep": "#1f6cc0" },
+  "controls": [
+    { "name": "Size", "about": "How large the crystals are.", "most": 1.8, "changes": ["large.size", "small.size"] },
+    { "name": "Number", "about": "How many there are.", "changes": ["large.count", "small.count"] },
+    { "name": "Wide", "about": "How much of the ground they cover.", "changes": ["large.spread", "small.spread", "frost.size"] },
+    { "name": "Pieces", "about": "How many pieces fly.", "most": 3, "changes": ["chips.count", "pieces.count"] }
+  ],
+  "parts": [
+    {
+      "id": "frost", "kind": "shape", "form": "painted", "color": "ice", "hotColor": "pale", "size": 3.6, "liesOnGround": true,
+      "opacity": "lateFade", "pattern": "frost", "mask": "disk", "repeat": 5, "fill": 0.3, "growSeconds": 0.5, "grows": "outward",
+      "seconds": 3, "shine": 0.9
+    },
+    {
+      "id": "large", "kind": "pieces", "form": "crystal", "fromGround": true, "color": "ice", "otherColor": "pale", "endColor": "deep",
+      "count": 7, "seconds": 0.22, "life": [2, 2.3], "size": ["pop", 1.1, 2.1], "spread": 0.85, "opacity": "lateFade", "shine": 0.4,
+      "burstInto": ["pieces"]
+    },
+    {
+      "id": "small", "kind": "pieces", "form": "crystal", "fromGround": true, "start": 0.12, "color": "pale", "otherColor": "ice",
+      "endColor": "deep", "count": 12, "seconds": 0.3, "life": [1.8, 2.2], "size": ["pop", 0.4, 0.9], "spread": 1.4, "hollow": 0.5,
+      "opacity": "lateFade", "shine": 0.4
+    },
+    {
+      "id": "chips", "kind": "pieces", "form": "shard", "color": "pale", "otherColor": "ice", "count": 22, "seconds": 0.2,
+      "life": [0.6, 1.1], "size": [0.06, 0.16], "spread": 0.8, "upwardSpeed": [2, 5], "sidewaysSpeed": [0.4, 1.8], "gravity": 10,
+      "groundBelow": 0, "bounce": 0.25, "turnDegrees": [-600, 600]
+    },
+    {
+      "id": "pieces", "kind": "pieces", "form": "shard", "color": "ice", "otherColor": "pale", "count": 7, "life": [0.6, 1.1],
+      "size": [0.08, 0.26], "spread": 0.3, "spreadUp": [0, 1.2], "outwardSpeed": [0.8, 2.4], "gravity": 9, "groundBelow": 0, "bounce": 0.2,
+      "turnDegrees": [-500, 500]
+    },
+    {
+      "id": "cold", "kind": "puffs", "start": 0.05, "color": "pale", "count": 12, "life": [0.9, 1.6], "size": ["swell", 0.6, 1],
+      "spread": 0.5, "sidewaysSpeed": [0.6, 2], "slowing": 2.5, "opacity": ["fade", 0.4]
+    },
+    {
+      "id": "glints", "kind": "particles", "picture": "star", "start": 0.3, "color": "pale", "count": 14, "seconds": 1.4,
+      "life": [0.35, 0.6], "size": ["pulse", 0.14, 0.28], "spread": 1.4, "spreadUp": [0.2, 1.7], "shine": 2.4, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "up": 0.7, "color": "ice", "strength": ["fade", 3], "reach": 5, "seconds": 0.8 },
+    { "id": "feel", "kind": "feel", "shake": 0.06, "seconds": 0.3, "vibrateSlow": 0.6, "vibrateQuick": 0.3 },
+    { "id": "grow", "kind": "sound", "file": "sounds/ice-grow.wav", "volume": 0.9, "pitch": 0.85 },
+    { "id": "break", "kind": "sound", "file": "sounds/glass-burst.wav", "start": 2.05, "volume": 0.6, "pitch": 1.1 }
+  ]
+}

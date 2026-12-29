@@ -4600,11 +4600,11 @@ All four are in one library, and their files begin in the same way.
 | `puffs` | Soft, rolling clouds for fire, smoke and steam | There (82) |
 | `ribbon` | A band behind something that moves, or the crescent of a swing between the handle and the tip of a weapon | There (82 and 84) |
 | `pieces` | Small solid shapes, or pieces of pixel art | There (82) |
-| `shape` | A painted pattern that faces the camera, lies on the ground or covers a ball | Glow, ring and star are there (82), and warning areas and speed lines (84). Most patterns in 85 |
+| `shape` | A painted pattern that faces the camera, lies on the ground, stands like a wall or covers a ball | Glow, ring and star are there (82), warning areas and speed lines (84), and 24 patterns that can be mixed (85) |
 | `mark` | Something that stays on the ground or a wall for a while | There (84) |
 | `word` | A number or word that pops up and flies | There (84) |
-| `look` | Changes a figure or thing | Flash, outline and copies are there (84). Tints in 85, dissolving in 86 |
-| `beam` | A line between two points, straight or as lightning | 85 |
+| `look` | Changes a figure or thing | Flash, outline and copies (84) and tints with a pattern (85) are there. Dissolving in 86 |
+| `beam` | A line between two points, straight, bent or as lightning | There (85) |
 
 These are 13 kinds. OpenVFX was measured for this: a few ways of drawing cover its 7,295 effects, but 85% of them also have a painted picture of their own. So **the kinds of parts stay few, and the patterns are what grows.** Every round adds some.
 
@@ -5439,6 +5439,57 @@ Step 84b brought vibration on 2026-12-28, as version 26.12.8.10.
 - The small motors in the triggers of some gamepads are not used.
 - Nobody has felt it yet. The strengths are guesses.
 
+### What step 85 settled
+
+Step 85 brought beams, lightning, shields, portals, magic circles, conditions and ice on 2026-12-28, as version 26.12.8.11.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| 24 painted patterns that can be mixed, with a mask, a way of moving and a cut that makes them grow | `MixedPattern`, `PatternForm` and `PatternPainting` in `Shvlchck.Graphics`, and `MixedPatterns.hlsli` |
+| The same patterns on bands and on figures | `Frame.Draw` with the points of a band, and `Silhouette.Pattern` |
+| Ripples of up to 8 hits on one ball or wall | `PatternHits` |
+| The kind of part `beam`, the form `painted` of `shape`, the form `tint` of `look`, crystals for `pieces`, and the values `onHit`, `atEnd` and `hollow` | `Shvlchck.Effects/Files`, and the schema |
+| What a game says: `PlayingEffect.ReachTo`, `ReachAlong` and `Hit` | `Shvlchck.Effects/Playing` |
+| 41 effects in 12 groups, 14 ready parts, and 26 sounds made from descriptions | `editors/SFXEDTR/src/data` and `editors/SFXEDTR/src/sounds` |
+| Two figures who stand opposite each other, a click that hits a shield, and a ring of stones as a backdrop | `DuelScene` and `Backdrops` in `editors/SFXEDTR/src/Stage` |
+| The patterns as small pictures to choose from | `PatternChooser` and `PatternPictures` in `editors/SFXEDTR/src/Editing` |
+| A game to copy from | `SpellGame` in `tests/Shvlchck.Samples.Tests/Guide`, and [the guide](../man/AI-Guide.md#cast-a-spell) |
+
+**The patterns:** clouds, flames, waves, swirl, sparks, frost, cracks, crystals, honeycomb, scales, net, bubbles, stars, crosses, arrows, runes, ring of runes, seal, rings, rays, spiral, strands, pulses and drips. All are formulas of our own. [How a new one is added](DEVELOPMENT.md#add-a-painted-pattern) is written down step by step, because each later round adds some.
+
+**Decisions**
+
+- **A pattern gives only a height from 0 to 1.** Colors, edges, mixing, masks, growing and hits are the same code for all of them. So a new pattern is one formula, and works at once on the ground, a wall, a ball, a band and a figure, and in all three styles.
+- **On a ball, a pattern is worked out in space** and not on a flat map around it. So there is no seam and no pinched pole. Honeycomb, net and other patterns of tiles lie on a ball of triangles, and those that have a middle, such as rings, begin at the top.
+- **The older patterns stay as they are.** Glows, rings, marks and warning areas are still `Painting`, so that all older effects look the same, byte for byte.
+- **Lightning is the same again for the same number.** Its way comes from the number of the effect and how often it has changed its way, and never from the time. It can change its way at most 5 times in one second.
+- **Lightning counts as a flash.** When it is one too many, it is half as strong and not gone, because a line can say something important in a game. Calm effects change its way at most once in one second and do not flicker.
+- **A hit starts parts.** The ripple belongs to the pattern, and sparks and a sound are parts with `onHit`. So each shield decides what a hit looks like.
+- **Where a shield or a portal meets the ground, its edge glows.** In 3D, the distances of the picture say where. In 2D, the effect says how far below its middle the ground is.
+- **Each condition has a sign as well as a color:** crystals at the feet, bubbles that rise, flames, letters, stars around the head, a circle of runes, stone that creeps up. A figure takes three tints at once.
+- **Stronger and weaker are told apart by the direction of their arrows.**
+- **Crystals are solid in 3D** and painted in 2D and in pixel art.
+
+**Measured** at 1920 by 1080 on csb's computer. A whole picture takes about 17 ms with reading it back. The heaviest effects add 2.1 ms (ring portal), 1.8 ms (aura) and 1.8 ms (honeycomb) in the ring of stones, and 4.1 ms (black hole) and 1.2 ms (breaking shield) in the dark. 40 shields that fill the screen and are all hit add 2.3 ms as bubbles, 1.3 ms as honeycomb, 3.5 ms with cracks and 0.4 ms as walls. A step for all 40 takes 0.1 ms. Playing makes no garbage. A graphics card slows down when it has little to do, and then the same picture seems to cost up to ten times as much. So it is kept busy between the measurements. On balls, frost, cracks and crystals cost three to four times as much as the other patterns, because they look at 27 neighbors twice.
+
+**What it cannot do**
+
+- A figure that burns and is of stone at the same time shows mostly the fire. The other pairs that were tried can be told apart.
+- A beam goes through everything. The game says where it ends.
+- In a flat game without bright light, nothing is brighter than white. There, the control **Shine** changes mostly the glow around things.
+- A beam and a tint on a figure show no ripples. There, a hit only starts the parts that wait for one.
+- A pattern on a flat picture of a figure lies on the picture and not around the body.
+- Nobody has heard the sounds. They are made by an AI model that cannot hear.
+- Nothing was tried on a Mac or on a weak graphics card. The download is still version 26.12.8.4.
+
+**For the later steps**
+
+- **Step 86** can use the cut that makes patterns grow for things that dissolve: `Silhouette.Pattern` has it for figures already, and the bright edge too.
+- **Rounds 3 to 6** add patterns for water, weather and materials to `MixedPatterns.hlsli`.
+- A shield that surrounds something that is no ball needs a pattern on any mesh. `Silhouette.Pattern` is a beginning.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5620,8 +5671,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [83. Build with parts](#step-83-build-with-parts) | Done | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
 | [84. Strike](#step-84-strike) | Done | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
 | [84b. Feel the hits](#step-84b-feel-the-hits) | Done, csb tweaks | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
-| [85. Cast the magic](#step-85-cast-the-magic) | Next | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
-| [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Waiting | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
+| [85. Cast the magic](#step-85-cast-the-magic) | Done, csb tweaks | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
+| [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Next | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
 | [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Waiting | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
 | [87b. Choose your keys](#step-87b-choose-your-keys) | Waiting | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
 | [88 to 100. Water, sky and weather, sound, the timeline, and a detailed manual](#sfxedtr-rounds-3-to-6-outline) | Outline | Rounds 3 to 6 of SFXEDTR | | | |
@@ -7798,6 +7849,8 @@ Done when csb can feel the hits with a gamepad on Windows. Nobody else can judge
 ```
 
 ### Step 85: Cast the magic
+
+**Result:** done on 2026-12-28 as version 26.12.8.11. All 41 effects of the plan are in the library, and 24 patterns can be mixed. [What step 85 settled](#what-step-85-settled) has the decisions, the measurements and the limits. csb has not tried it yet.
 
 **Model:** `claude-opus-5-6`, because it adds beams and most of the painted patterns · **Effort:** high, because the patterns decide whether later effects look different from each other
 

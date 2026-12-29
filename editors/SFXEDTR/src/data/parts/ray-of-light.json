@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ray of light",
+  "about": "A straight ray with bright pieces that run along it.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "beam",
+  "colors": { "ray": "#2f8cff", "core": "#f0fbff" },
+  "parts": [
+    {
+      "id": "ray", "kind": "beam", "form": "straight", "color": "ray", "hotColor": "core", "width": 0.42, "core": 0.3, "pattern": "pulses",
+      "repeat": 1.4, "flow": 7, "growSeconds": 0.12, "startGlow": 0.5, "endGlow": 0.8, "shine": 2, "halo": 0.35
+    }
+  ]
+}

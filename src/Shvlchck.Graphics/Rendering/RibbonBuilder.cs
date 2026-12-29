@@ -28,6 +28,18 @@ internal static class RibbonBuilder
     /// <param name="list">Where the pieces go.</param>
     public static void Add(in Ribbon ribbon, ReadOnlySpan<RibbonPoint> points, in CameraPose camera, DrawList list)
     {
+        PieceMaker pieces = new(CreateLook(ribbon), ribbon.Layer, list);
+        Add(points, camera, ref pieces);
+    }
+
+    /// <summary>Adds the pieces of a band to wherever they go.</summary>
+    /// <typeparam name="TPieces">A struct, so that nothing has to be made for each band.</typeparam>
+    /// <param name="points">Its way.</param>
+    /// <param name="camera">The camera, to which it shows its broad side.</param>
+    /// <param name="pieces">What takes the pieces, in their order.</param>
+    public static void Add<TPieces>(ReadOnlySpan<RibbonPoint> points, in CameraPose camera, ref TPieces pieces)
+        where TPieces : struct, IBandPieces
+    {
         int start = 0;
         int end = FindNext(points, start);
 
@@ -36,7 +48,6 @@ internal static class RibbonBuilder
             return;
         }
 
-        PieceMaker pieces = new(CreateLook(ribbon), ribbon.Layer, list);
         Vector3 way = points[end].Position - points[start].Position;
         Vector3 side = FindSide(points[start].Position, points[end].Position, camera);
         BandCorners corners = BandCorners.At(points[start], side);
@@ -59,7 +70,7 @@ internal static class RibbonBuilder
 
             if (turning.IsSharp)
             {
-                pieces.AddFan(turning, side, nextSide, way, point);
+                AddFan(ref pieces, turning, side, nextSide, way, point);
             }
 
             (corners, way, side, start, end) = (turning.After, nextWay, nextSide, end, next);
@@ -91,13 +102,112 @@ internal static class RibbonBuilder
 
             if (pixelSize > 0f)
             {
-                pieces.AddSquares(from, to, pixelSize);
+                AddSquares(ref pieces, from, to, pixelSize);
             }
             else
             {
                 pieces.Add(new BandCorners(from.Outer, from.Inner), new BandCorners(to.Outer, to.Inner), from.Color, to.Color);
             }
         }
+    }
+
+    /// <summary>Fills the outer side of a sharp turn, from the end of one piece to the start of the next one.</summary>
+    private static void AddFan<TPieces>(
+        ref TPieces pieces, in Turning turning, Vector3 side, Vector3 nextSide, Vector3 way, in RibbonPoint point)
+        where TPieces : struct, IBandPieces
+    {
+        float sign = turning.TurnsLeft ? -1f : 1f;
+        Vector3 forward = Vector3.Normalize(way);
+        float angle = MathF.Acos(Math.Clamp(Vector3.Dot(side, nextSide), -1f, 1f));
+        int count = Math.Max((int)MathF.Ceiling(angle / MathF.PI * FanPiecesForHalfTurn), 1);
+        BandCorners last = turning.Before;
+
+        for (int piece = 1; piece <= count; piece++)
+        {
+            (float sine, float cosine) = MathF.SinCos(angle * piece / count);
+            Vector3 outward = (side * sign * cosine) + (forward * sine);
+            Vector3 outer = point.Position + (outward * point.Width / 2f);
+            BandCorners next = piece == count
+                ? turning.After
+                : turning.TurnsLeft ? last with { Right = outer } : last with { Left = outer };
+            pieces.Add(last, next, point.Color, point.Color);
+            last = next;
+        }
+    }
+
+    /// <summary>Fills a piece between two edges with squares, one for each pixel of the art whose middle is in it.</summary>
+    /// <remarks>The pixels of all art in a flat world are in the same rows. A middle is only in one of two neighbors.</remarks>
+    /// <typeparam name="TSquares">A struct, so that nothing has to be made for each band.</typeparam>
+    /// <param name="squares">What takes the squares.</param>
+    /// <param name="from">The first edge.</param>
+    /// <param name="to">The second edge.</param>
+    /// <param name="pixelSize">How large a pixel of the art is.</param>
+    public static void AddSquares<TSquares>(ref TSquares squares, in RibbonEdge from, in RibbonEdge to, float pixelSize)
+        where TSquares : struct, IBandSquares
+    {
+        const int MostSquaresAcross = 512;
+        Vector3 lowest = Vector3.Min(Vector3.Min(from.Inner, from.Outer), Vector3.Min(to.Inner, to.Outer)) / pixelSize;
+        Vector3 highest = Vector3.Max(Vector3.Max(from.Inner, from.Outer), Vector3.Max(to.Inner, to.Outer)) / pixelSize;
+        (int left, int bottom) = ((int)MathF.Round(lowest.X), (int)MathF.Round(lowest.Y));
+        int right = Math.Min((int)MathF.Round(highest.X), left + MostSquaresAcross);
+        int top = Math.Min((int)MathF.Round(highest.Y), bottom + MostSquaresAcross);
+
+        for (int y = bottom; y < top; y++)
+        {
+            for (int x = left; x < right; x++)
+            {
+                Vector2 middle = new Vector2(x + 0.5f, y + 0.5f) * pixelSize;
+
+                if (FindInPiece(middle, from, to) is Vector2 place)
+                {
+                    squares.AddSquare(new Vector3(middle, from.Outer.Z), pixelSize / 2f, place, Color.Blend(from.Color, to.Color, place.X));
+                }
+            }
+        }
+    }
+
+    /// <summary>Gives how far from one edge to the next a place is, and how far from the inner way to the outer one, or null outside.</summary>
+    private static Vector2? FindInPiece(Vector2 place, in RibbonEdge from, in RibbonEdge to)
+    {
+        Vector2 inner = ToFlat(from.Inner);
+        Vector2 outer = ToFlat(from.Outer);
+        Vector2 nextInner = ToFlat(to.Inner);
+        Vector2 nextOuter = ToFlat(to.Outer);
+
+        // Two triangles, as on the graphics card. The line between them belongs to the first one.
+        if (FindShares(place, inner, outer, nextOuter) is Vector3 first && first.X >= 0f && first.Y >= 0f && first.Z > 0f)
+        {
+            return new Vector2(first.Z, first.Y + first.Z);
+        }
+
+        return FindShares(place, inner, nextInner, nextOuter) is Vector3 second && second.X > 0f && second.Y > 0f && second.Z >= 0f
+            ? new Vector2(second.Y + second.Z, second.Z)
+            : null;
+    }
+
+    /// <summary>Gives how much each corner of a triangle counts at a place, or null when the triangle has no area.</summary>
+    private static Vector3? FindShares(Vector2 place, Vector2 first, Vector2 second, Vector2 third)
+    {
+        float area = Cross(second - first, third - first);
+
+        if (area == 0f)
+        {
+            return null;
+        }
+
+        float shareOfSecond = Cross(place - first, third - first) / area;
+        float shareOfThird = Cross(second - first, place - first) / area;
+        return new Vector3(1f - shareOfSecond - shareOfThird, shareOfSecond, shareOfThird);
+    }
+
+    private static float Cross(Vector2 first, Vector2 second)
+    {
+        return (first.X * second.Y) - (first.Y * second.X);
+    }
+
+    private static Vector2 ToFlat(Vector3 place)
+    {
+        return new Vector2(place.X, place.Y);
     }
 
     /// <summary>Two places at the same spot have no direction between them, so the later one is left out.</summary>
@@ -138,16 +248,6 @@ internal static class RibbonBuilder
             Shine = new Vector4(ribbon.Brightness, ribbon.Halo, look.HasHardEdges ? 1f : 0f, ribbon.LightCover),
             HotColor = PackedColor.From(ribbon.HotColor),
         };
-    }
-
-    /// <summary>The two sides of a band at one place of its way.</summary>
-    private readonly record struct BandCorners(Vector3 Left, Vector3 Right)
-    {
-        public static BandCorners At(in RibbonPoint point, Vector3 side)
-        {
-            Vector3 toLeft = side * (point.Width / 2f);
-            return new BandCorners(point.Position + toLeft, point.Position - toLeft);
-        }
     }
 
     /// <summary>Where the corners are at a place at which the band turns.</summary>
@@ -196,7 +296,7 @@ internal static class RibbonBuilder
     }
 
     /// <summary>Puts pieces of one band into the list.</summary>
-    private readonly struct PieceMaker(PaintingInstance look, int layer, DrawList list)
+    private readonly struct PieceMaker(PaintingInstance look, int layer, DrawList list) : IBandPieces, IBandSquares
     {
         public void Add(in BandCorners start, in BandCorners end, Color startColor, Color endColor)
         {
@@ -210,98 +310,7 @@ internal static class RibbonBuilder
             list.Add(piece, layer, isLit: false);
         }
 
-        /// <summary>Fills a piece between two edges with squares, one for each pixel of the art whose middle is in it.</summary>
-        /// <remarks>The pixels of all art in a flat world are in the same rows. A middle is only in one of two neighbors.</remarks>
-        public void AddSquares(in RibbonEdge from, in RibbonEdge to, float pixelSize)
-        {
-            const int MostSquaresAcross = 512;
-            Vector3 lowest = Vector3.Min(Vector3.Min(from.Inner, from.Outer), Vector3.Min(to.Inner, to.Outer)) / pixelSize;
-            Vector3 highest = Vector3.Max(Vector3.Max(from.Inner, from.Outer), Vector3.Max(to.Inner, to.Outer)) / pixelSize;
-            (int left, int bottom) = ((int)MathF.Round(lowest.X), (int)MathF.Round(lowest.Y));
-            int right = Math.Min((int)MathF.Round(highest.X), left + MostSquaresAcross);
-            int top = Math.Min((int)MathF.Round(highest.Y), bottom + MostSquaresAcross);
-
-            for (int y = bottom; y < top; y++)
-            {
-                for (int x = left; x < right; x++)
-                {
-                    Vector2 middle = new Vector2(x + 0.5f, y + 0.5f) * pixelSize;
-
-                    if (FindInPiece(middle, from, to) is Vector2 place)
-                    {
-                        AddSquare(new Vector3(middle, from.Outer.Z), pixelSize / 2f, place, Color.Blend(from.Color, to.Color, place.X));
-                    }
-                }
-            }
-        }
-
-        /// <summary>Fills the outer side of a sharp turn, from the end of one piece to the start of the next one.</summary>
-        public void AddFan(in Turning turning, Vector3 side, Vector3 nextSide, Vector3 way, in RibbonPoint point)
-        {
-            float sign = turning.TurnsLeft ? -1f : 1f;
-            Vector3 forward = Vector3.Normalize(way);
-            float angle = MathF.Acos(Math.Clamp(Vector3.Dot(side, nextSide), -1f, 1f));
-            int pieces = Math.Max((int)MathF.Ceiling(angle / MathF.PI * FanPiecesForHalfTurn), 1);
-            BandCorners last = turning.Before;
-
-            for (int piece = 1; piece <= pieces; piece++)
-            {
-                (float sine, float cosine) = MathF.SinCos(angle * piece / pieces);
-                Vector3 outward = (side * sign * cosine) + (forward * sine);
-                Vector3 outer = point.Position + (outward * point.Width / 2f);
-                BandCorners next = piece == pieces
-                    ? turning.After
-                    : turning.TurnsLeft ? last with { Right = outer } : last with { Left = outer };
-                Add(last, next, point.Color, point.Color);
-                last = next;
-            }
-        }
-
-        /// <summary>Gives how far from one edge to the next a place is, and how far from the inner way to the outer one, or null outside.</summary>
-        private static Vector2? FindInPiece(Vector2 place, in RibbonEdge from, in RibbonEdge to)
-        {
-            Vector2 inner = ToFlat(from.Inner);
-            Vector2 outer = ToFlat(from.Outer);
-            Vector2 nextInner = ToFlat(to.Inner);
-            Vector2 nextOuter = ToFlat(to.Outer);
-
-            // Two triangles, as on the graphics card. The line between them belongs to the first one.
-            if (FindShares(place, inner, outer, nextOuter) is Vector3 first && first.X >= 0f && first.Y >= 0f && first.Z > 0f)
-            {
-                return new Vector2(first.Z, first.Y + first.Z);
-            }
-
-            return FindShares(place, inner, nextInner, nextOuter) is Vector3 second && second.X > 0f && second.Y > 0f && second.Z >= 0f
-                ? new Vector2(second.Y + second.Z, second.Z)
-                : null;
-        }
-
-        /// <summary>Gives how much each corner of a triangle counts at a place, or null when the triangle has no area.</summary>
-        private static Vector3? FindShares(Vector2 place, Vector2 first, Vector2 second, Vector2 third)
-        {
-            float area = Cross(second - first, third - first);
-
-            if (area == 0f)
-            {
-                return null;
-            }
-
-            float shareOfSecond = Cross(place - first, third - first) / area;
-            float shareOfThird = Cross(second - first, place - first) / area;
-            return new Vector3(1f - shareOfSecond - shareOfThird, shareOfSecond, shareOfThird);
-        }
-
-        private static float Cross(Vector2 first, Vector2 second)
-        {
-            return (first.X * second.Y) - (first.Y * second.X);
-        }
-
-        private static Vector2 ToFlat(Vector3 place)
-        {
-            return new Vector2(place.X, place.Y);
-        }
-
-        private void AddSquare(Vector3 middle, float halfSize, Vector2 place, Color color)
+        public void AddSquare(Vector3 middle, float halfSize, Vector2 place, Color color)
         {
             PaintingInstance square = look;
             square.BottomLeft = new Vector4(middle.X - halfSize, middle.Y - halfSize, middle.Z, look.BottomLeft.W);
@@ -318,4 +327,30 @@ internal static class RibbonBuilder
             list.Add(square, layer, isLit: false);
         }
     }
+}
+
+/// <summary>The two sides of a band at one place of its way.</summary>
+internal readonly record struct BandCorners(Vector3 Left, Vector3 Right)
+{
+    public static BandCorners At(in RibbonPoint point, Vector3 side)
+    {
+        Vector3 toLeft = side * (point.Width / 2f);
+        return new BandCorners(point.Position + toLeft, point.Position - toLeft);
+    }
+}
+
+/// <summary>Takes the pieces of a band, one after the other along its way.</summary>
+internal interface IBandPieces
+{
+    void Add(in BandCorners start, in BandCorners end, Color startColor, Color endColor);
+}
+
+/// <summary>Takes the pixels of the art that fill a piece of a band.</summary>
+internal interface IBandSquares
+{
+    /// <param name="middle">The middle of the pixel.</param>
+    /// <param name="halfSize">Half of its size.</param>
+    /// <param name="place">How far it is from the first edge to the second one, and from the inner way to the outer one, from 0 to 1.</param>
+    /// <param name="color">The color of the band there.</param>
+    void AddSquare(Vector3 middle, float halfSize, Vector2 place, Color color);
 }

@@ -11,6 +11,8 @@ namespace Shvlchck.Effects;
 /// </remarks>
 public sealed class Effect
 {
+    private const float UsualBeamReach = 6f;
+
     internal Effect(EffectFile file, ArtStyle style)
     {
         File = file;
@@ -22,6 +24,7 @@ public sealed class Effect
         Order = [.. EffectTimes.Sort(parts)];
         Parts = [.. parts.Select(part => new ReadyPart(part, parts, file))];
         HasWords = Parts.Any(part => part.Word is not null && !part.IsOff);
+        BeamReach = parts.OfType<BeamPart>().Select(part => part.Reach).FirstOrDefault() ?? UsualBeamReach;
         Importance = Parts.Select(part => part.ImportanceToTheEye).Max();
         float end = EffectTimes.FindLatestEnd(parts);
         Seconds = float.IsFinite(end) ? end / Speed : null;
@@ -49,6 +52,9 @@ public sealed class Effect
 
     /// <summary>Whether it needs a font.</summary>
     internal bool HasWords { get; }
+
+    /// <summary>How long its beam is while the game does not say where it ends.</summary>
+    internal float BeamReach { get; }
 
     /// <summary>How important its most important part is that can be seen.</summary>
     internal PartImportance Importance { get; }

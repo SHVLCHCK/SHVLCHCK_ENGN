@@ -22,5 +22,7 @@ internal readonly record struct SilhouetteInstance(Silhouette Look, Texture Text
 
     public bool IsEdge => Look.Part is SilhouettePart.Edge or SilhouettePart.HiddenEdge;
 
+    public bool HasPattern => Look.Pattern is not null && !IsEdge;
+
     public bool ShowsOnlyWhatIsHidden => Look.Part is SilhouettePart.HiddenEdge or SilhouettePart.HiddenInside;
 }

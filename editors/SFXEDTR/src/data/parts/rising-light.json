@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Rising light",
+  "about": "Tongues of light that rise from the ground and fade.",
+  "theme": "magicAndEnergy",
+  "group": "Ready parts",
+  "tags": ["part"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 2.6,
+  "colors": { "light": "#2ac8b4", "core": "#e4fffa" },
+  "parts": [
+    {
+      "id": "light", "kind": "shape", "form": "painted", "up": 0.9, "color": "light", "hotColor": "core", "size": 2, "heightForWidth": 0.9,
+      "opacity": 0.8, "pattern": "flames", "mask": "fadesUp", "repeat": 1.8, "flowUp": 1.2, "growSeconds": 0.5, "grows": "upward",
+      "shine": 1.4, "halo": 0.25
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Simple",
+  "about": "A drawn circle with a star of five points appears on the ground and glows.",
+  "theme": "magicAndEnergy",
+  "group": "Magic circles",
+  "tags": ["magic", "circle", "rune", "sign", "ground", "star", "summon"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 3.2,
+  "colors": { "blue": "#3f8cff", "pale": "#e4f2ff" },
+  "controls": [
+    { "name": "Size", "about": "How large it is.", "most": 1.8, "changes": ["seal.size", "runes.size"] },
+    { "name": "Points", "about": "How many points its star has.", "most": 1.8, "changes": ["seal.repeat"] },
+    { "name": "Turning", "about": "How fast it turns.", "most": 5, "changes": ["seal.turnDegrees", "runes.turnDegrees"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["seal.shine", "runes.shine", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "seal", "kind": "shape", "form": "painted", "color": "blue", "hotColor": "pale", "size": 2.1, "liesOnGround": true,
+      "pattern": "seal", "mask": "whole", "repeat": 5, "turnDegrees": -14, "growSeconds": 0.7, "grows": "around", "shine": 1.8, "halo": 0.3
+    },
+    {
+      "id": "runes", "kind": "shape", "form": "painted", "start": 0.25, "color": "blue", "hotColor": "pale", "size": 2.9,
+      "liesOnGround": true, "pattern": "runeRing", "mask": "whole", "repeat": 12, "turnDegrees": 14, "growSeconds": 0.7, "grows": "around",
+      "shine": 1.8, "halo": 0.3
+    },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "start": 0.4, "color": "pale", "endColor": "blue", "perSecond": 12,
+      "life": [0.8, 1.5], "size": ["pulse", 0.04, 0.09], "spread": 1.3, "hollow": 0.2, "rising": [0.3, 0.9], "shine": 2, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "up": 0.3, "start": 0.2, "color": "blue", "strength": 2.4, "reach": 3.6, "flicker": 0.12 },
+    { "id": "appear", "kind": "sound", "file": "sounds/magic-gather.wav", "volume": 0.6, "pitch": 0.9 }
+  ]
+}

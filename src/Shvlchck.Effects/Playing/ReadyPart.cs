@@ -27,6 +27,9 @@ internal sealed class ReadyPart
         Word = part is WordPart word ? new ReadyWord(word, file) : null;
         Mark = part is MarkPart mark ? new ReadyMark(mark, file) : null;
         Look = part is LookPart look ? new ReadyLook(look, file) : null;
+        Beam = part is BeamPart beam ? new ReadyBeam(beam, file) : null;
+        IsAtEnd = part.AtEnd ?? false;
+        BeginsWithHit = EffectTimes.BeginsWithHit(part);
         Freeze = Prepare((part as FeelPart)?.Freeze, 0f, file);
         Zoom = Prepare((part as FeelPart)?.Zoom, 0f, file);
         VibrateSlow = Prepare((part as FeelPart)?.VibrateSlow, 0f, file);
@@ -82,6 +85,13 @@ internal sealed class ReadyPart
     public ReadyMark? Mark { get; }
 
     public ReadyLook? Look { get; }
+
+    public ReadyBeam? Beam { get; }
+
+    /// <summary>Whether it is where the beam of the effect ends.</summary>
+    public bool IsAtEnd { get; }
+
+    public bool BeginsWithHit { get; }
 
     public ReadyAmount Freeze { get; }
 
@@ -139,6 +149,12 @@ internal sealed class ReadyFlying(FlyingPart part, IReadOnlyList<EffectPart> par
 
     public PieceForm? Piece { get; } = (part as PiecesPart)?.Form;
 
+    /// <summary>Whether each piece stands on the ground and grows, as crystals do.</summary>
+    public bool GrowsFromGround { get; } = (part as PiecesPart)?.FromGround ?? false;
+
+    /// <summary>Whether it is where the beam of the effect ends.</summary>
+    public bool IsAtEnd { get; } = part.AtEnd ?? false;
+
     public ReadyPuff? Puff { get; } = part is PuffsPart puffs ? new ReadyPuff(puffs, file) : null;
 
     public Color Color { get; } = file.Colors[part.Color];
@@ -162,6 +178,8 @@ internal sealed class ReadyFlying(FlyingPart part, IReadOnlyList<EffectPart> par
     public ReadyAmount Opacity { get; } = ReadyPart.Prepare(part.Opacity, 1f, file);
 
     public ReadyAmount Spread { get; } = ReadyPart.Prepare(part.Spread, 0f, file);
+
+    public float Hollow { get; } = part.Hollow ?? 0f;
 
     public ReadyAmount SpreadUp { get; } = ReadyPart.Prepare(part.SpreadUp, 0f, file);
 
@@ -286,7 +304,10 @@ internal sealed class ReadyShape(ShapePart part, EffectFile file)
     public bool HasDirection { get; } = part.Form is ShapeForm.Slice or ShapeForm.Strip;
 
     /// <summary>Whether it covers what is behind it, so that it can be seen over everything. Light does not.</summary>
-    public bool IsSolid { get; } = part.Form is not (ShapeForm.Glow or ShapeForm.Ring or ShapeForm.Star);
+    public bool IsSolid { get; } = part.Form is not (ShapeForm.Glow or ShapeForm.Ring or ShapeForm.Star or ShapeForm.Painted);
+
+    /// <summary>The painted pattern, or null for the other forms.</summary>
+    public ReadyPainted? Painted { get; } = part.Form == ShapeForm.Painted ? new ReadyPainted(part, file) : null;
 
     public ReadyAmount Full { get; } = ReadyPart.Prepare(part.Full, 1f, file, usualCurve: "grow");
 

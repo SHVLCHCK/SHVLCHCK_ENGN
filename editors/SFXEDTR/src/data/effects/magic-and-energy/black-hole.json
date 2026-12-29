@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Black hole",
+  "about": "A black ball bends the picture around it and swallows glowing matter.",
+  "theme": "magicAndEnergy",
+  "group": "Black hole",
+  "tags": ["black hole", "space", "gravity", "suck", "dark", "bend", "whirl"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "height": 4.4,
+  "colors": { "black": "#000000", "orange": "#ff7a1e", "pale": "#fff0d0", "violet": "#7a4cff" },
+  "controls": [
+    { "name": "Size", "about": "How large it is.", "most": 1.5, "changes": ["hole.size", "rim.size", "disk.size", "bend.size"] },
+    { "name": "Bending", "about": "How much it bends the picture.", "changes": ["bend.strength"] },
+    { "name": "Whirl", "about": "How fast the matter turns.", "most": 3, "changes": ["disk.turnDegrees", "matter.circleDegrees"] },
+    { "name": "Matter", "about": "How much falls in.", "most": 3, "changes": ["matter.perSecond"] }
+  ],
+  "parts": [
+    { "id": "bend", "kind": "bend", "form": "ring", "strength": -0.55, "size": 4.6, "ringWidth": 0.85 },
+    {
+      "id": "disk", "kind": "shape", "form": "painted", "color": "orange", "hotColor": "pale", "size": 4.1, "heightForWidth": 0.3,
+      "pattern": "swirl", "secondPattern": "waves", "mix": "either", "mask": "ring", "ringWidth": 0.7, "repeat": 2, "secondRepeat": 3,
+      "fill": 0.35, "turnDegrees": -150, "growSeconds": 0.7, "grows": "outward", "shine": 2.2, "halo": 0.18
+    },
+    {
+      "id": "hole", "kind": "shape", "form": "painted", "color": "black", "size": 1.3, "pattern": "clouds", "mask": "whole", "repeat": 1,
+      "fill": 1, "onBall": true, "growSeconds": 0.5, "shine": 0
+    },
+    {
+      "id": "rim", "kind": "shape", "form": "ring", "color": "orange", "hotColor": "pale", "size": 1.62, "ringWidth": 0.17, "shine": 2.4,
+      "halo": 0.2
+    },
+    {
+      "id": "matter", "kind": "particles", "picture": "glow", "color": "pale", "otherColor": "violet", "endColor": "orange",
+      "perSecond": 70, "life": [0.6, 0.75], "size": ["shrink", 0.05, 0.12], "spread": 2.3, "hollow": 0.75, "spreadUp": [-0.7, 0.7],
+      "circleDegrees": [-260, -160], "pull": [3.5, 5], "shine": 2.6, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "color": "orange", "strength": 1.1, "reach": 4.5 },
+    { "id": "open", "kind": "sound", "file": "sounds/portal-open.wav", "volume": 0.7, "pitch": 0.55 },
+    { "id": "hum", "kind": "sound", "file": "sounds/black-hole.wav", "start": 0.3, "volume": 0.6, "repeatAfter": 2 }
+  ]
+}

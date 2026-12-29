@@ -27,6 +27,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private DistanceRenderer? distanceRenderer;
     private PaintingRenderer? paintingRenderer;
     private SilhouetteRenderer? silhouetteRenderer;
+    private PatternRenderer? patternRenderer;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -60,7 +61,12 @@ internal sealed unsafe class SceneRenderer : IDisposable
         screenSprites.Upload(commandBuffer, frame.ScreenDrawList, screenPlan.SpriteOrder, grid: null);
 
         Scene world = new(
-            frame.DrawList, worldPlan, worldSprites, PreparePaintings(commandBuffer, frame), PrepareSilhouettes(frame));
+            frame.DrawList,
+            worldPlan,
+            worldSprites,
+            PreparePaintings(commandBuffer, frame),
+            PrepareSilhouettes(frame),
+            PreparePatterns(commandBuffer, frame));
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
 
         if (effects is EffectsPose usedEffects)
@@ -82,6 +88,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
     public void Dispose()
     {
+        patternRenderer?.Dispose();
         silhouetteRenderer?.Dispose();
         paintingRenderer?.Dispose();
         distanceRenderer?.Dispose();
@@ -129,8 +136,21 @@ internal sealed unsafe class SceneRenderer : IDisposable
         }
 
         silhouetteRenderer ??= new SilhouetteRenderer(device, targetFormat, sampleCount);
-        silhouetteRenderer.Prepare(frame.CameraPose);
+        silhouetteRenderer.Prepare(frame.CameraPose, frame.LightPose);
         return silhouetteRenderer;
+    }
+
+    /// <summary>Gives what draws mixed patterns, or null when there are none on this frame.</summary>
+    private PatternRenderer? PreparePatterns(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (frame.DrawList.Patterns.IsEmpty)
+        {
+            return null;
+        }
+
+        patternRenderer ??= new PatternRenderer(device, targetFormat, sampleCount);
+        patternRenderer.Upload(commandBuffer, frame.DrawList, worldPlan);
+        return patternRenderer;
     }
 
     private static GlowSearch ChooseGlowSearch(Frame frame)
@@ -205,6 +225,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         WorldRenderer.PushCamera(commandBuffer, frame.CameraPose, size);
         SdlGpuTexture* distances = distanceRenderer.Draw(commandBuffer, world, frame.CameraPose, size);
         world.Paintings?.UseDistances(distances);
+        world.Patterns?.UseDistances(distances);
         return distances;
     }
 
@@ -246,7 +267,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

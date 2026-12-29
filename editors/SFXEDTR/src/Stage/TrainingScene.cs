@@ -13,7 +13,7 @@ namespace Shvlchck.Editors.SFXEDTR;
 /// Lets a figure swing a weapon at a post or shoot at it, and starts the effects at the right moments, as a game does. For an effect that changes a
 /// figure, the figure itself walks or stands.
 /// </summary>
-internal sealed class TrainingScene(TrainingGround ground)
+internal sealed class TrainingScene(TrainingGround ground) : IEffectScene
 {
     private const float UsualSecondsOfRound = 1.6f;
 
@@ -26,11 +26,15 @@ internal sealed class TrainingScene(TrainingGround ground)
     private const float WalkSpeed = 2.4f;
     private const int MostShots = 4;
     private const float PicturesUntilFlash = 2f;
+    private const float HeightOfFigure = 2.1f;
     private const float GoodPartOfFlight = 0.45f;
     private const float GoodPartOfLook = 0.35f;
 
+    /// <summary>What goes on until the game ends it, such as ice, needs this long until all of it is there.</summary>
+    private const float SecondsUntilConditionIsThere = 1.4f;
+
     private readonly Shot[] shots = new Shot[MostShots];
-    private readonly FigureLook look = new();
+    private readonly FigureLook look = new() { Height = HeightOfFigure };
     private readonly List<Effect> hits = [];
     private readonly Vector2[] lash = new Vector2[LashPieces];
     private EffectPlayer? player;
@@ -73,6 +77,9 @@ internal sealed class TrainingScene(TrainingGround ground)
         ? MathF.Max(UsualSecondsOfRound, SecondsUntilLook + (Moves ? HalfWay * 2f / FigureSpeed : 0f) + 0.4f)
         : ground.Fighter[Weapon.Motion].FrameCount / PicturesPerSecond;
 
+    /// <inheritdoc/>
+    public float? Width => ShowsFigure ? null : Weapon.Reach;
+
     /// <summary>Whether the figure is back where it began, and nothing flies any more.</summary>
     public bool IsOver => seconds >= SecondsOfRound && shotCount == 0;
 
@@ -81,7 +88,7 @@ internal sealed class TrainingScene(TrainingGround ground)
     {
         EffectSpot.Weapon => hasHit || (shotCount > 0 && Picture >= Weapon.BeginsAt + PicturesUntilFlash),
         EffectSpot.Shot => shotCount > 0 && shots[0].Flown > Weapon.Reach * GoodPartOfFlight,
-        EffectSpot.Figure => seconds >= SecondsUntilLook + ((edited!.Seconds ?? 1f) * GoodPartOfLook),
+        EffectSpot.Figure => seconds >= SecondsUntilLook + (edited!.Seconds * GoodPartOfLook ?? SecondsUntilConditionIsThere),
         _ => hasHit,
     };
 

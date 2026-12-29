@@ -6,7 +6,9 @@
 Texture2D<float4> ShapeTexture : register(t0, space2);
 SamplerState ShapeSampler : register(s0, space2);
 
+#ifndef HAS_PATTERN
 static const float FullTurn = 6.28318530718;
+#endif
 static const int Directions = 16;
 
 struct SilhouetteCorner
@@ -15,7 +17,15 @@ struct SilhouetteCorner
     nointerpolation float4 TextureArea : TEXCOORD1; // The part of the texture that a sprite shows, or 0 for a mesh.
     nointerpolation float2 Step : TEXCOORD2; // The width of the edge in the texture, or 0 for the inside.
     float4 Color : TEXCOORD3;
+#ifdef ON_MESH
+    float3 PlaceOnMesh : TEXCOORD4;
+    float3 WorldPosition : TEXCOORD5;
+#endif
 };
+
+#ifdef HAS_PATTERN
+#include "SilhouettePattern.hlsli"
+#endif
 
 // Gives how solid the sprite is at a place of its texture. There is nothing outside of its region.
 float FindSolidness(float2 place, float4 area, float2 halfPixel)
@@ -66,17 +76,28 @@ float4 main(SilhouetteCorner input) : SV_Target0
     bool isSprite = any(input.TextureArea);
     float alpha = isSprite ? FindSpriteAlpha(input) : ShapeTexture.SampleLevel(ShapeSampler, input.TextureCoordinates, 0.0).a;
     alpha *= input.Color.a;
+#ifdef HAS_PATTERN
+    float4 pattern = FindPatternColor(input);
+    alpha *= pattern.a;
+    float3 plain = pattern.rgb;
+#else
+    float3 plain = input.Color.rgb;
+#endif
     clip(alpha - 0.002);
 
 #ifdef HAS_BRIGHT_LIGHT
-    float4 color = float4(ToLinear(input.Color.rgb) * alpha, alpha);
+    float4 color = float4(ToLinear(plain) * alpha, alpha);
 #else
-    float4 color = float4(input.Color.rgb * alpha, alpha);
+    float4 color = float4(plain * alpha, alpha);
 #endif
 
 #ifdef FINDS_WHAT_SHINES
     ShapeLight output;
+#ifdef HAS_PATTERN
+    output.OwnColor = float4(color.rgb * HotColor.a, color.a);
+#else
     output.OwnColor = color;
+#endif
     output.Halo = float4(0.0, 0.0, 0.0, alpha);
     return output;
 #else

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Stunned",
+  "about": "Stars circle above the head of a figure that cannot move.",
+  "theme": "magicAndEnergy",
+  "group": "Conditions",
+  "tags": ["stun", "stunned", "stars", "dizzy", "knocked", "condition", "status", "yellow"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "figure",
+  "colors": { "star": "#ffd02c", "pale": "#fffadc", "ring": "#fff0a0" },
+  "controls": [
+    { "name": "Stars", "about": "How large the stars are.", "most": 1.8, "changes": ["stars.size"] },
+    { "name": "Speed", "about": "How fast they circle.", "most": 2.5, "changes": ["stars.circleDegrees"] },
+    { "name": "Circle", "about": "How wide their circle is.", "most": 1.8, "changes": ["stars.spread", "ring.size"] },
+    { "name": "Shine", "about": "How bright they are.", "changes": ["stars.shine", "stars.halo", "ring.shine"] }
+  ],
+  "parts": [
+    {
+      "id": "hit", "kind": "shape", "form": "star", "up": 0.9, "rays": 6, "color": "star", "hotColor": "pale", "size": ["pop", 1.3],
+      "opacity": "lateFade", "seconds": 0.22, "shine": 2, "halo": 0.4
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "up": 1.32, "color": "ring", "size": 1.35, "heightForWidth": 0.3, "opacity": 0.4,
+      "ringWidth": 0.12, "shine": 1.2
+    },
+    {
+      "id": "stars", "kind": "particles", "picture": "star", "up": 1.32, "color": "star", "otherColor": "pale", "perSecond": 4,
+      "life": 1.25, "size": ["hold", 0.32], "spread": 0.6, "hollow": 1, "circleDegrees": 290, "movesAlong": true, "shine": 1.8,
+      "halo": 0.35
+    },
+    {
+      "id": "glints", "kind": "particles", "picture": "glow", "up": 1.32, "color": "pale", "endColor": "star", "perSecond": 8,
+      "life": [0.3, 0.6], "size": ["shrink", 0.05, 0.09], "spread": 0.65, "hollow": 0.8, "circleDegrees": 200, "shine": 2
+    },
+    {
+      "id": "pale", "kind": "look", "form": "tint", "color": "ring", "pattern": "spiral", "repeat": 1.4, "opacity": 0.3, "fill": 0.1,
+      "flowUp": 0.2
+    },
+    { "id": "hit-sound", "kind": "sound", "file": "sounds/wood-knock.wav", "volume": 0.6 },
+    { "id": "birds", "kind": "sound", "file": "sounds/dizzy.wav", "start": 0.1, "volume": 0.5, "repeatAfter": 1.25 }
+  ]
+}

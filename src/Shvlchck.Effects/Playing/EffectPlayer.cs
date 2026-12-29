@@ -320,7 +320,7 @@ public sealed class EffectPlayer
 
         if (slot.HasSmoothPictures || slot.ShowsNewPicture)
         {
-            Vector3 place = thing.Particle.Position + (thing.MovesAlong ? slot.Place : Vector3.Zero);
+            Vector3 place = thing.Particle.Position + (thing.MovesAlong ? slot.GetOrigin(thing.Part.IsAtEnd, blend: 1f) : Vector3.Zero);
             state.Trails.Follow(thing.Trail, place, place, slot.Seconds);
         }
 
@@ -330,22 +330,43 @@ public sealed class EffectPlayer
     /// <summary>Lets the parts begin into which something bursts, each after its own wait.</summary>
     private void Burst(in EffectThing thing, PlayingSlot slot)
     {
-        Vector3 place = thing.Particle.Position + (thing.MovesAlong ? slot.Place : Vector3.Zero);
+        Vector3 place = thing.Particle.Position + (thing.MovesAlong ? slot.GetOrigin(thing.Part.IsAtEnd, blend: 1f) : Vector3.Zero);
 
         foreach (int target in thing.Part.BurstInto!)
         {
-            ReadyPart part = slot.Effect!.Parts[target];
-
-            if (part.IsOff)
-            {
-                continue;
-            }
-
-            RandomNumbers random = slot.Progress[target].MoreRandom;
-            EffectMoment moment = new() { Slot = thing.Slot, Part = target, Place = place, Begin = slot.Seconds + part.Start.Choose(random) };
-            PlayingSlot.ChooseNumbers(part, random, out moment.Number, out moment.OtherNumber, out moment.Turned, out moment.TurnSpeed);
-            state.Moments.Add(moment, part.Importance);
+            BeginAt(thing.Slot, target, place);
         }
+    }
+
+    /// <summary>Lets all parts of an effect begin that wait for a hit.</summary>
+    internal void BeginWithHit(int slotIndex, Vector3 place)
+    {
+        ReadyPart[] parts = state.Slots[slotIndex].Effect!.Parts;
+
+        for (int part = 0; part < parts.Length; part++)
+        {
+            if (parts[part].BeginsWithHit)
+            {
+                BeginAt(slotIndex, part, place);
+            }
+        }
+    }
+
+    /// <summary>Lets a part begin at a place after its own wait, once more each time.</summary>
+    private void BeginAt(int slotIndex, int partIndex, Vector3 place)
+    {
+        PlayingSlot slot = state.Slots[slotIndex];
+        ReadyPart part = slot.Effect!.Parts[partIndex];
+
+        if (part.IsOff)
+        {
+            return;
+        }
+
+        RandomNumbers random = slot.Progress[partIndex].MoreRandom;
+        EffectMoment moment = new() { Slot = slotIndex, Part = partIndex, Place = place, Begin = slot.Seconds + part.Start.Choose(random) };
+        PlayingSlot.ChooseNumbers(part, random, out moment.Number, out moment.OtherNumber, out moment.Turned, out moment.TurnSpeed);
+        state.Moments.Add(moment, part.Importance);
     }
 
     /// <summary>Begins what waited for its moment after a burst, and removes what is over.</summary>
@@ -497,7 +518,7 @@ public sealed class EffectPlayer
             progress.IsHeldBack = IsOneFlashTooMany(slot, part);
         }
 
-        if (part.Lamp is not null || part.Bend is not null || part.Shape is not null)
+        if (part.Lamp is not null || part.Bend is not null || part.Shape is not null || part.Beam is not null)
         {
             return slot.Seconds < slot.GetEnd(partIndex, EffectState.SecondsToGoOut);
         }
@@ -583,16 +604,47 @@ public sealed class EffectPlayer
     private static bool StepLook(PlayingSlot slot, int partIndex, ReadyLook look)
     {
         ref readonly PartProgress progress = ref slot.Progress[partIndex];
-        float share = (slot.Seconds - progress.Begin) / look.Seconds;
+        float age = slot.Seconds - progress.Begin;
+        float share = look.Seconds is float length ? age / length : 0f;
+        float rest = FindRestOfLook(slot, look);
 
-        if (share >= 1f || slot.IsEnding)
+        if (share >= 1f || rest <= 0f)
         {
             return false;
         }
 
         float opacity = Math.Clamp(progress.Number * look.Opacity.GetFactor(share), 0f, 1f);
-        slot.Figure?.Add(look, StyleSteps.Up(opacity, slot.Effect!.Style.ColorSteps));
+        ArtStyle style = slot.Effect!.Style;
+
+        if (look.Tint is ReadyTint tint)
+        {
+            float shown = EffectDrawer.FindShownMoment(slot, style) - progress.Begin;
+            slot.Figure?.Add(tint.Create(shown, rest, opacity * slot.TotalStrength, FindChance(slot, partIndex), style));
+        }
+        else
+        {
+            slot.Figure?.Add(look, StyleSteps.Up(opacity * rest, style.ColorSteps));
+        }
+
         return true;
+    }
+
+    /// <summary>Gives how much is left of a change to a figure while the effect ends. One with an end of its own stops at once.</summary>
+    private static float FindRestOfLook(PlayingSlot slot, ReadyLook look)
+    {
+        if (slot.EndedAt is not float ended)
+        {
+            return 1f;
+        }
+
+        return look.Seconds is null ? 1f - ((slot.Seconds - ended) / EffectState.SecondsToGoOut) : 0f;
+    }
+
+    /// <summary>Gives a number from 0 to 1 that makes one part of one effect look different from others.</summary>
+    internal static float FindChance(PlayingSlot slot, int partIndex)
+    {
+        float number = (slot.Chance * 0.618034f) + (partIndex * 0.37f);
+        return number - MathF.Floor(number);
     }
 
     /// <summary>Begins the band behind an effect. Returns whether it goes on.</summary>
@@ -786,7 +838,7 @@ public sealed class EffectPlayer
         float size = slot.TotalSize;
 
         // Every number is chosen each time, so that a change of one value does not change the others.
-        Vector3 aside = FindDirection(random) * (part.Spread.Choose(random) * random.NextFloat() * size);
+        Vector3 aside = FindDirection(random) * (part.Spread.Choose(random) * float.Lerp(part.Hollow, 1f, random.NextFloat()) * size);
         aside.Y += part.SpreadUp.Choose(random) * size;
         Vector3 velocity = FindDirection(random) * (part.SidewaysSpeed.Choose(random) * size);
         velocity.Y += part.UpwardSpeed.Choose(random) * size;
@@ -806,7 +858,7 @@ public sealed class EffectPlayer
         Vector3 origin = burstPlace is Vector3 burst
             ? burst + slot.GetOffset(ready)
             : movesAlong ? slot.GetOffset(ready) : slot.GetPlace(ready, blend: 1f);
-        float effectHeight = movesAlong ? 0f : slot.Place.Y;
+        float effectHeight = movesAlong ? 0f : slot.GetOrigin(ready.IsAtEnd, blend: 1f).Y;
         RandomNumbers moreRandom = slot.Progress[partIndex].MoreRandom;
         velocity += FindDirectionInSpace(moreRandom) * (part.OutwardSpeed.Choose(moreRandom) * size);
         Particle particle = new(life)

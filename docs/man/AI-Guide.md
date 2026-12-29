@@ -820,7 +820,7 @@ frame.Draw(new Ribbon(), points[..tail.Count]);
 
 ### Play an effect from the library
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, lamps and moods. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, lamps and moods. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects
@@ -988,6 +988,74 @@ private readonly FigureLook postLook = new();
 - **In a game with depth, a mark lies on whatever solid thing is there,** up to its edge. For a wall, give the effect the direction away from it with `PointAlong`. A mark needs a camera with a perspective view and ground that is drawn as meshes. It also colors another solid thing that is within its reach and faces the same way, and it does not move along with a thing.
 - **Warning areas** fill up until the hit comes: `warning-circle`, `warning-slice` and `warning-strip`. Their edge and the moving front can be told apart without colors. Use `Adjust` to make the time and the size fit your attack.
 - **`IsCalm` leaves out the black and white and the zoom,** and makes shaking and flashes softer. For everybody, a picture in black and white counts as a flash, and there are at most three in one second.
+
+### Cast a spell
+
+The library has beams, lightning, shields, portals, magic circles, ice, and conditions such as burning or cursed. They are played like every other effect. Some of them also need to know from the game where something is. The parts below are from a game in which a witch casts lightning, a beam and ice.
+
+**Lightning and beams** go from the place of the effect to another place. `ReachTo` names one place, and `ReachAlong` several, over which lightning jumps from one to the next:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+effects!.Start(chain!, witch).ReachAlong(others);
+```
+
+Both ends can move. For a beam that goes on, say in each step where it begins and ends:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+ray.MoveTo(witch);
+ray.ReachTo(onShield);
+```
+
+- **A beam goes through everything.** The game finds out what it hits, and says where it ends.
+- **A beam goes on** until `End`. Lightning ends by itself.
+- **The same number for chance gives the same lightning.** It is only a picture: decide first who is hit, and then start it.
+- **Lightning counts as a flash.** When there are too many in one second, the next is only half as bright, so that a player still sees where it goes.
+
+**A shield ripples where it is hit.** Say where, and the ripple, the sparks and the sound come from there. Up to 8 ripples are seen at once:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+shield.Hit(onShield);
+```
+
+- **The shield stays** until `End`. The place can also be inside or outside of the ball, because only the direction counts.
+- **It is only a picture too.** Whether something is stopped is a rule of the game.
+- **Where a shield or a portal meets the ground, it glows.** In a game with depth, the ground must be drawn as meshes. In 2D, the file says with `groundBelow` how far below the middle the ground is.
+
+**A condition** changes a figure with a `FigureLook`, as [a hit does](#make-a-hit-feel-strong). It goes on until the game ends it. Ice then bursts, and stone crumbles:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+frozen = effects!.Start(ice!, others[1]);
+frozen.ShowOn(looks[1]);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+frozen.End();
+```
+
+- **The place of a condition is the middle** of the figure. The library expects one that is two units tall, with its feet one unit lower. For another size, use `Adjust`.
+- **One figure can have several at once.** It shows up to three tints. Each condition also has a sign of its own, such as crystals at the feet, so that nobody has to tell colors apart.
+- **A figure needs a picture or a mesh of its own.** The tint covers only what is drawn with its `FigureLook`.
+
+**What flies,** such as a fireball, is moved by the game with `MoveTo` and turned with `PointAlong`. Call `End` when it arrives, and its burst begins there.
+
+**To draw a pattern without an effect,** such as runes on a door, use `PatternPainting`. A `MixedPattern` says which of the 24 patterns it has, how two are mixed, and how much of it has grown:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
+```csharp
+MixedPattern runes = new(PatternForm.RuneRing) { Repeat = 12f, Spin = 0.4f };
+frame.Draw(new PatternPainting(runes, new Vector2(2.4f))
+{
+    Position = witch,
+    Color = new Color(0.5f, 0.3f, 1f),
+    HotColor = Color.White,
+    Seconds = seconds,
+});
+```
 
 ### How often an effect moves
 

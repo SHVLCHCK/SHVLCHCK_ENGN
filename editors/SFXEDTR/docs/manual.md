@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 87 effects so far: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves. Magic, water, weather and more come with the next steps.
+The library has 128 effects so far: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, and magic from beams and lightning to shields and portals. Things that break, water, weather and more come with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 87 effects so far: fire, smoke, explosions and fireworks, swings
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.4. It can change effects, but does not have [swings, shots and hits](#swings-shots-and-hits) yet, and cannot [make new effects](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these: double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.4. It can change effects, but does not have [swings, shots and hits](#swings-shots-and-hits) or [magic](#magic) yet, and cannot [make new effects](#make-a-new-effect), show [the parts](#build-with-parts) or [nine variations](#nine-variations). Until there is a newer download, start the editor from the repository for these: double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -91,7 +91,7 @@ The page **Parts** shows what an effect is made of. The list on the left has all
 | Up, Down | Change the order of parts that start at the same moment. The later one is drawn on top |
 | Off | Leaves the part out, also in a game, until you turn it on again |
 | Show alone | Shows only this part, with what it needs. This is not saved |
-| Add a part | Offers parts that look good already, in twelve kinds, and every part of the other effects |
+| Add a part | Offers parts that look good already, in thirteen kinds, and every part of the other effects |
 
 - **The numbers that matter most come first.** **Show everything** has the rest. Rest the mouse on a name to read what it does.
 - **Drag a name to the side** to change its number, or type into the field.
@@ -169,6 +169,44 @@ Most of these effects are shown in the **training yard**. A figure hits a post w
 - **A warning area** fills up until the hit comes. It has a bright edge and a moving front, so that nobody has to tell colors apart.
 - **Marks** stay on the ground or the wall for a while. In a flat game, they are a picture that lies there.
 - **For your own effect,** choose under **Set up this page** at **Shown with** which weapon the figure uses.
+
+## Magic
+
+Beams, lightning, missiles and shields are shown with **two figures** who stand opposite each other. One casts, and the other is hit.
+
+<img src="../img/Magic.png" alt="A shield of six-sided cells ripples where it was hit, and the patterns to choose from are on the right" width="720">
+
+- **Click on a shield** to hit it, as often and at as many places as you like. The other figure throws something at it again and again, too.
+- **Ring of stones** is a backdrop at dusk, on which magic can be seen well. Everything else works there too.
+
+| Group | Effects | What changes them the most |
+|---|---|---|
+| Beams | Steady, charged, draining | **Width** and **Shine** |
+| Lightning | Forked bolt, electric arc, chain lightning, far flicker | **Width**, **Ragged** and **Forks** |
+| Shields | Bubble, honeycomb, wall, breaking | **Size**, **Cells** or **Pattern**, and **Filling** |
+| Portals | Ring, on the ground, tear in the air | **Size** or **Width**, and **Whirl** |
+| Magic circles | Simple, large and turning, warning | **Size**, **Points** and **Turning** |
+| Charging up | Small, large, released | **Size** and **Force** |
+| Healing and strength | Healing light, aura, stronger, weaker | **Size** or **Width**, and **Shine** |
+| Conditions | Burning, frozen, poisoned, cursed, stunned, asleep, turned to stone | The first control of each, such as **Ice** or **Flames** |
+| Ice | Creeping frost, crystals from the ground, cold breath | **Size**, **Number** and **Force** |
+| Black hole | Black hole, implosion | **Size** and **Bending** |
+| Flying magic | Magic missile, fireball, comet, meteor, rain of arrows | **Size** and **Tail** |
+
+- **Each condition has a sign,** such as crystals at the feet or stars around the head. So nobody has to tell colors apart, and a figure can have two at once.
+- **Lightning is the same again** until you press **New chance**.
+- **A black hole bends what is behind it.** Look at it in front of something with details, and not in the dark.
+
+### Choose a pattern
+
+Many of these effects have a painted pattern, such as honeycomb, cracks or runes. Under **Parts**, click the small picture beside **Pattern** to see all 24, and click one to take it.
+
+- **Second pattern** and **Mixed** put two together: both at once, either of them, one without the other, or one that bends the other.
+- **Seen where** says which part is painted, such as a ring or only the edge.
+- **How fine** says how small the pattern is.
+- **Flow right**, **Flow up**, **Stretch** and **Swinging** move it.
+- **Grows for** says how many seconds it takes to grow, and **Grows how** in what order: in spots, outward, upward, piece by piece, or around like the hand of a clock.
+- **On a ball** and **On a wall** lay it on a ball, or let it stand like a wall.
 
 ## Move an effect or a lamp
 

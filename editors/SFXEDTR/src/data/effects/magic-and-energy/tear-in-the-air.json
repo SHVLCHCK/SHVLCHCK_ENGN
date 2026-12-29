@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Tear in the air",
+  "about": "The air tears open, and cold stars look through the gap.",
+  "theme": "magicAndEnergy",
+  "group": "Portals",
+  "tags": ["portal", "tear", "rift", "crack", "gap", "dimension", "stars"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 3.3,
+  "colors": { "night": "#0c1a4a", "star": "#bfe6ff", "edge": "#ff5ab8", "hot": "#ffe6f6" },
+  "controls": [
+    { "name": "Width", "about": "How wide the gap is.", "most": 1.8, "changes": ["gap.size", "edge.size", "stars.size"] },
+    { "name": "Flicker", "about": "How restless its edges are.", "most": 1.9, "changes": ["edge.wobble", "light.flicker"] },
+    { "name": "Splinters", "about": "How much flies out of it.", "most": 3, "changes": ["splinters.perSecond"] },
+    { "name": "Shine", "about": "How bright its edges are.", "changes": ["edge.shine", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "edge", "kind": "shape", "form": "painted", "up": 1.6, "color": "edge", "hotColor": "hot", "size": 1.7, "heightForWidth": 1.95,
+      "pattern": "cracks", "secondPattern": "clouds", "mix": "either", "mask": "gap", "repeat": 2.6, "secondRepeat": 2.2, "flowUp": 0.3,
+      "wobble": 0.5, "fill": 0.6, "growSeconds": 0.25, "grows": "outward", "shine": 2.2, "halo": 0.4
+    },
+    {
+      "id": "gap", "kind": "shape", "form": "painted", "up": 1.6, "color": "night", "size": 1.3, "heightForWidth": 2.3, "pattern": "clouds",
+      "mask": "gap", "repeat": 1.5, "flowUp": 0.1, "fill": 1, "growSeconds": 0.35, "grows": "outward", "shine": 1
+    },
+    {
+      "id": "stars", "kind": "shape", "form": "painted", "up": 1.6, "color": "star", "size": 1.2, "heightForWidth": 2.4, "pattern": "stars",
+      "mask": "gap", "repeat": 4, "flowUp": -0.12, "growSeconds": 0.45, "grows": "outward", "shine": 2.4, "halo": 0.3
+    },
+    {
+      "id": "splinters", "kind": "particles", "picture": "square", "up": 1.6, "color": "hot", "endColor": "edge", "perSecond": 15,
+      "life": [0.5, 1], "size": ["shrink", 0.05, 0.12], "spread": 0.3, "spreadUp": [-1.2, 1.2], "outwardSpeed": [0.3, 1.3],
+      "turnDegrees": [-300, 300], "shine": 2.2, "halo": 0.3
+    },
+    { "id": "bend", "kind": "bend", "form": "heat", "up": 1.6, "strength": 0.05, "size": 2.6, "heightForWidth": 1.3 },
+    { "id": "light", "kind": "lamp", "up": 1.4, "color": "edge", "strength": 2.2, "reach": 5, "flicker": 0.4, "changesPerSecond": 4 },
+    {
+      "id": "close", "kind": "shape", "form": "star", "startAfter": "gap", "up": 1.6, "rays": 2, "color": "edge", "hotColor": "hot",
+      "size": ["shrink", 2.6], "turnedDegrees": 90, "seconds": 0.25, "shine": 2.4, "halo": 0.4
+    },
+    { "id": "open", "kind": "sound", "file": "sounds/lightning-crack.wav", "volume": 0.5, "pitch": 0.7 },
+    { "id": "hum", "kind": "sound", "file": "sounds/portal-hum.wav", "start": 0.3, "volume": 0.4, "pitch": 1.35, "repeatAfter": 1.5 }
+  ]
+}

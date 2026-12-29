@@ -36,6 +36,7 @@ internal static class PartValues
         ["importance"] = "\"high\"",
         ["opacity"] = "\"fade\"",
         ["spread"] = "0.3",
+        ["hollow"] = "0.8",
         ["spreadUp"] = "[-0.3, 0.3]",
         ["sidewaysSpeed"] = "[1, 3]",
         ["upwardSpeed"] = "[2, 4]",
@@ -95,14 +96,48 @@ internal static class PartValues
         ["throughWalls"] = "true",
         ["copies"] = "3",
         ["gap"] = "0.05",
+        ["atEnd"] = "true",
+        ["fromGround"] = "true",
+        ["core"] = "0.5",
+        ["growSeconds"] = "0.3",
+        ["reach"] = "8",
+        ["pattern"] = "\"waves\"",
+        ["repeat"] = "2",
+        ["flow"] = "4",
+        ["bend"] = "0.3",
+        ["wobble"] = "0.3",
+        ["startWidth"] = "0.4",
+        ["endWidth"] = "0.4",
+        ["startGlow"] = "1",
+        ["endGlow"] = "1",
+        ["jagged"] = "0.8",
+        ["forks"] = "4",
+        ["waysPerSecond"] = "4",
+        ["jumpSeconds"] = "0.1",
+        ["secondPattern"] = "\"clouds\"",
+        ["mix"] = "\"either\"",
+        ["mask"] = "\"edge\"",
+        ["secondRepeat"] = "4",
+        ["flowRight"] = "0.4",
+        ["flowUp"] = "0.4",
+        ["stretch"] = "0.3",
+        ["fill"] = "0.3",
+        ["grown"] = "\"hold\"",
+        ["grows"] = "\"outward\"",
+        ["onBall"] = "true",
+        ["groundGlow"] = "0.4",
+        ["glows"] = "0.6",
     };
 
-    /// <summary>With what the values of a mark begin that have a curve in other parts.</summary>
-    private static readonly Dictionary<string, string> StartsOfMarks = new(StringComparer.Ordinal)
+    /// <summary>With what values begin that need something else in one kind of part than in the others.</summary>
+    private static readonly Dictionary<(string Kind, string Name), string> StartsOfKinds = new()
     {
-        ["heat"] = "0.6",
-        ["opacity"] = "0.8",
+        [("mark", "heat")] = "0.6",
+        [("mark", "opacity")] = "0.8",
+        [("shape", "groundBelow")] = "0.8",
     };
+
+    private static readonly string[] AllShapesButPainted = ["glow", "ring", "star", "circle", "slice", "strip", "lines"];
 
     /// <summary>The values of which a part that is felt needs at least one.</summary>
     private static readonly string[] Feelings = ["shake", "flash", "freeze", "zoom", "blackAndWhite", "vibrateSlow", "vibrateQuick"];
@@ -110,7 +145,7 @@ internal static class PartValues
     /// <summary>The values that only some forms can have. A value can be there several times, for parts of different kinds.</summary>
     private static readonly (string Name, string[] Forms)[] FormsOfValues =
     [
-        ("ringWidth", ["ring"]),
+        ("ringWidth", ["ring", "painted"]),
         ("rays", ["star", "lines", "crack"]),
         ("waveLength", ["heat"]),
         ("full", ["circle", "slice", "strip"]),
@@ -119,15 +154,46 @@ internal static class PartValues
         ("throughWalls", ["outline"]),
         ("copies", ["copies"]),
         ("gap", ["copies"]),
+        ("pattern", ["painted", "tint", "straight", "bent"]),
+        ("secondPattern", ["painted", "tint"]),
+        ("mix", ["painted", "tint"]),
+        ("mask", ["painted"]),
+        ("repeat", ["painted", "tint", "straight", "bent"]),
+        ("secondRepeat", ["painted", "tint"]),
+        ("flow", ["straight", "bent"]),
+        ("flowRight", ["painted"]),
+        ("flowUp", ["painted", "tint"]),
+        ("stretch", ["painted"]),
+        ("wobble", ["painted", "straight", "bent"]),
+        ("fill", ["painted", "tint"]),
+        ("grown", ["painted"]),
+        ("grows", ["painted", "tint"]),
+        ("onBall", ["painted"]),
+        ("groundGlow", ["painted"]),
+        ("glows", ["tint"]),
+        ("bend", ["bent"]),
+        ("jagged", ["lightning"]),
+        ("forks", ["lightning"]),
+        ("waysPerSecond", ["lightning"]),
+        ("fromGround", ["crystal"]),
     ];
 
-    /// <summary>The same for marks alone, because other parts have these values in all forms.</summary>
-    private static readonly (string Name, string[] Forms)[] FormsOfMarkValues =
+    /// <summary>The same for one kind of part, because others have these values in all forms.</summary>
+    private static readonly (string Kind, string Name, string[] Forms)[] FormsOfValuesOfKinds =
     [
-        ("heat", ["scorch"]),
-        ("glowColor", ["scorch"]),
-        ("ragged", ["scorch", "hole"]),
+        ("mark", "heat", ["scorch"]),
+        ("mark", "glowColor", ["scorch"]),
+        ("mark", "ragged", ["scorch", "hole"]),
+        ("look", "hotColor", ["tint"]),
+        ("look", "growSeconds", ["tint"]),
+        ("shape", "growSeconds", ["painted"]),
+        ("shape", "onWall", ["painted"]),
+        ("shape", "groundBelow", ["painted"]),
+        ("shape", "wear", AllShapesButPainted),
     ];
+
+    /// <summary>Of these, a part can only have one, because it can only lie or stand in one way.</summary>
+    private static readonly string[] WaysToLie = ["liesOnGround", "onBall", "onWall"];
 
     /// <summary>What a value needs beside it, for all kinds of parts. A shorter list of kinds would only repeat the file format.</summary>
     private static readonly (string Name, string Needed)[] Needs =
@@ -141,13 +207,17 @@ internal static class PartValues
         ("raisedDegrees", "coneDegrees"),
         ("aimDegrees", "coneDegrees"),
         ("burstAfter", "burstInto"),
+        ("hollow", "spread"),
         ("color", "flash"),
         ("isSwapped", "blackAndWhite"),
+        ("mix", "secondPattern"),
+        ("secondRepeat", "secondPattern"),
+        ("flow", "pattern"),
     ];
 
     /// <summary>Values that are changed in another way than by adding and removing: who a part is, when it begins and how many things it has.</summary>
     private static readonly string[] Managed =
-        ["id", EffectPart.KindName, "start", "startWith", "startAfter", "behind", "burstInto", "isOff", "count", "perSecond", "file"];
+        ["id", EffectPart.KindName, "start", "startWith", "startAfter", "behind", "burstInto", "isOff", "count", "perSecond", "file", "onHit"];
 
     /// <summary>Lists every value that a part can have, in the order of the format.</summary>
     /// <param name="part">The part as it is in its file.</param>
@@ -170,12 +240,19 @@ internal static class PartValues
 
         string? form = GetText(part, "form");
         bool isFlying = IsFlying(part);
+
+        if (WaysToLie.Contains(name) && WaysToLie.Any(way => part[way] is not null))
+        {
+            return false;
+        }
+
         return name switch
         {
             "seconds" => !isFlying,
             "isSwing" => part["behind"] is null,
             "burstAfter" => part["burstInto"] is not null,
             "repeatAfter" => !isBurstTarget,
+            "heightForWidth" or "onBall" when part["onBall"] is not null || part["heightForWidth"] is not null => false,
             _ => form is null || FitsForm(part, name, form),
         };
     }
@@ -232,8 +309,10 @@ internal static class PartValues
 
     private static bool FitsForm(JsonObject part, string name, string form)
     {
-        bool isMark = GetText(part, EffectPart.KindName) == "mark";
-        return FormsOfValues.Concat(isMark ? FormsOfMarkValues : []).All(owner => owner.Name != name || owner.Forms.Contains(form));
+        string kind = GetText(part, EffectPart.KindName)!;
+        return FormsOfValues
+            .Concat(FormsOfValuesOfKinds.Where(owner => owner.Kind == kind).Select(owner => (owner.Name, owner.Forms)))
+            .All(owner => owner.Name != name || owner.Forms.Contains(form));
     }
 
     /// <summary>Gives with what a value begins, as JSON.</summary>
@@ -247,9 +326,9 @@ internal static class PartValues
             return EffectEdits.Write(life / 2f);
         }
 
-        if (GetText(part, EffectPart.KindName) == "mark" && StartsOfMarks.TryGetValue(name, out string? startOfMark))
+        if (StartsOfKinds.TryGetValue((GetText(part, EffectPart.KindName)!, name), out string? startOfKind))
         {
-            return startOfMark;
+            return startOfKind;
         }
 
         return Starts.TryGetValue(name, out string? start)
@@ -287,6 +366,7 @@ internal static class PartValues
             .Where(need => need.Name == name)
             .Where(need => need.Name is not "hotColor" || kind == "puffs")
             .Where(need => need.Name is not "color" || kind == "feel")
+            .Where(need => need.Needed is not "pattern" || kind == "beam")
             .Select(need => need.Needed);
     }
 }

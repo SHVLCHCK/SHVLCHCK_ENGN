@@ -64,7 +64,7 @@
       }
     },
     "spot": {
-      "description": "Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.",
+      "description": "Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.",
       "enum": [
         "air",
         "ground",
@@ -74,7 +74,10 @@
         "weapon",
         "shot",
         "hit",
-        "figure"
+        "figure",
+        "beam",
+        "missile",
+        "shield"
       ]
     },
     "weapon": {
@@ -469,6 +472,12 @@
                   }
                 ]
               },
+              "hollow": {
+                "description": "How much of the middle of 'spread' stays empty. 1 puts all of them at its edge, such as for a ring. Without it, they begin everywhere, and most of them near the middle.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
               "spreadUp": {
                 "description": "How far above the place they begin. A range such as [-2, 2] fills the air around it.",
                 "anyOf": [
@@ -868,8 +877,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -1194,6 +1211,12 @@
                   }
                 ]
               },
+              "hollow": {
+                "description": "How much of the middle of 'spread' stays empty. 1 puts all of them at its edge, such as for a ring. Without it, they begin everywhere, and most of them near the middle.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
               "spreadUp": {
                 "description": "How far above the place they begin. A range such as [-2, 2] fills the air around it.",
                 "anyOf": [
@@ -1593,8 +1616,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -1625,13 +1656,18 @@
                 ]
               },
               "form": {
-                "description": "What each one is: a 'stone' with corners, a thin 'shard' as of glass, a long 'plank' or a 'ball'.",
+                "description": "What each one is: a 'stone' with corners, a thin 'shard' as of glass, a long 'plank', a 'ball' or a pointed 'crystal'.",
                 "enum": [
                   "stone",
                   "shard",
                   "plank",
-                  "ball"
+                  "ball",
+                  "crystal"
                 ]
+              },
+              "fromGround": {
+                "description": "Whether each crystal grows out of the ground where it begins, and leans away from the middle. A curve of 'size' says how it grows. It stays there, so give it no speed.",
+                "type": "boolean"
               },
               "color": {
                 "description": "The name of the color. For puffs, it is that of the smoke.",
@@ -1825,6 +1861,12 @@
                   }
                 ]
               },
+              "hollow": {
+                "description": "How much of the middle of 'spread' stays empty. 1 puts all of them at its edge, such as for a ring. Without it, they begin everywhere, and most of them near the middle.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
               "spreadUp": {
                 "description": "How far above the place they begin. A range such as [-2, 2] fills the air around it.",
                 "anyOf": [
@@ -2224,8 +2266,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -2416,8 +2466,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -2448,7 +2506,7 @@
                 ]
               },
               "form": {
-                "description": "The pattern: a soft 'glow', a 'ring' that is sharp outside, or a 'star'. A 'circle', a 'slice' and a 'strip' warn of a hit and fill up until it comes. 'lines' run toward the middle from all sides, as in a comic.",
+                "description": "The pattern: a soft 'glow', a 'ring' that is sharp outside, or a 'star'. A 'circle', a 'slice' and a 'strip' warn of a hit and fill up until it comes. 'lines' run toward the middle from all sides, as in a comic. 'painted' is one or two of the painted patterns, such as a honeycomb or runes, also on a ball or a wall.",
                 "enum": [
                   "glow",
                   "ring",
@@ -2456,7 +2514,8 @@
                   "circle",
                   "slice",
                   "strip",
-                  "lines"
+                  "lines",
+                  "painted"
                 ]
               },
               "color": {
@@ -2598,7 +2657,7 @@
                 ]
               },
               "ringWidth": {
-                "description": "How wide the ring is, as a part of the way from its middle to its edge. Without it, this is 0.25.",
+                "description": "How wide the ring is, as a part of the way from its middle to its edge. Without it, this is 0.25. For a painted pattern, it counts when 'mask' is 'ring'.",
                 "type": "number",
                 "minimum": 0.01,
                 "maximum": 1
@@ -2693,6 +2752,201 @@
                   }
                 ]
               },
+              "pattern": {
+                "description": "Which painted pattern it is. Without it, these are 'clouds'.",
+                "enum": [
+                  "clouds",
+                  "flames",
+                  "waves",
+                  "swirl",
+                  "sparks",
+                  "frost",
+                  "cracks",
+                  "crystals",
+                  "honeycomb",
+                  "scales",
+                  "net",
+                  "bubbles",
+                  "stars",
+                  "crosses",
+                  "arrows",
+                  "runes",
+                  "runeRing",
+                  "seal",
+                  "rings",
+                  "rays",
+                  "spiral",
+                  "strands",
+                  "pulses",
+                  "drips"
+                ]
+              },
+              "secondPattern": {
+                "description": "A second painted pattern. 'mix' says how the two come together.",
+                "enum": [
+                  "clouds",
+                  "flames",
+                  "waves",
+                  "swirl",
+                  "sparks",
+                  "frost",
+                  "cracks",
+                  "crystals",
+                  "honeycomb",
+                  "scales",
+                  "net",
+                  "bubbles",
+                  "stars",
+                  "crosses",
+                  "arrows",
+                  "runes",
+                  "runeRing",
+                  "seal",
+                  "rings",
+                  "rays",
+                  "spiral",
+                  "strands",
+                  "pulses",
+                  "drips"
+                ]
+              },
+              "mix": {
+                "description": "How the two patterns come together: only where 'both' are, wherever 'either' is, the first 'without' the second, or the second one 'bends' the first. Without it, this is 'both'.",
+                "enum": [
+                  "both",
+                  "either",
+                  "without",
+                  "bends"
+                ]
+              },
+              "mask": {
+                "description": "Where the pattern is seen: in a round 'disk', on the 'whole' square, in a 'ring', mostly at the 'edge', solid below where it 'fadesUp', in the shape of a 'crystal', or in a torn 'gap'. Without it, it is a 'disk'.",
+                "enum": [
+                  "disk",
+                  "whole",
+                  "ring",
+                  "edge",
+                  "fadesUp",
+                  "crystal",
+                  "gap"
+                ]
+              },
+              "repeat": {
+                "description": "How often the pattern comes between the middle and the edge. For rays, spirals, seals and rings of runes, it is their number. Without it, this is 3.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "secondRepeat": {
+                "description": "The same for the second pattern. Without it, this is 3.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 100
+              },
+              "flowRight": {
+                "description": "How fast the pattern moves to the right inside of its shape, in halves of its size each second.",
+                "type": "number",
+                "minimum": -20,
+                "maximum": 20
+              },
+              "flowUp": {
+                "description": "How fast the pattern moves up inside of its shape, in halves of its size each second.",
+                "type": "number",
+                "minimum": -20,
+                "maximum": 20
+              },
+              "stretch": {
+                "description": "How much the pattern gets larger and smaller again and again.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "wobble": {
+                "description": "How much the pattern swings like something under water.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "fill": {
+                "description": "How much of the color is also between the lines of the pattern.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "grown": {
+                "description": "How much of the pattern is there. A curve goes on for 'seconds', such as 'grow' or 'hold'. While it grows or goes, its border shines.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  }
+                ]
+              },
+              "growSeconds": {
+                "description": "How long it takes until the pattern is all there, in seconds. When the effect ends, it goes the same way back. Without it, it is there at once.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 60
+              },
+              "grows": {
+                "description": "How the pattern grows: in uneven 'spots', 'outward', 'upward', in whole 'pieces' or 'around' the middle. Without it, it grows in 'spots'.",
+                "enum": [
+                  "spots",
+                  "outward",
+                  "upward",
+                  "pieces",
+                  "around"
+                ]
+              },
+              "onBall": {
+                "description": "Whether the pattern covers a ball, such as a shield. When something hits it, a ripple spreads from there.",
+                "type": "boolean"
+              },
+              "onWall": {
+                "description": "Whether the pattern stands like a wall, which looks in the direction of the effect.",
+                "type": "boolean"
+              },
+              "groundGlow": {
+                "description": "How far from the ground its edge glows where it meets it. In 2D, 'groundBelow' says where the ground is.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "groundBelow": {
+                "description": "How far below its place the ground is in 2D, which cuts it off there. In 3D, the ground of the world does that.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              },
               "shine": {
                 "description": "How bright it is. 1 is as bright as by day, which also counts without this value. More than 1 is brighter than white, which only a game with bright light can show.",
                 "type": "number",
@@ -2751,8 +3005,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -2968,8 +3230,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -3199,8 +3469,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -3339,8 +3617,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -3521,8 +3807,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -3752,8 +4046,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -3923,8 +4225,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -3956,11 +4266,12 @@
                 ]
               },
               "form": {
-                "description": "What changes: a 'flash' covers the figure with one color, an 'outline' is a line around it, and 'copies' stay behind it when it moves fast.",
+                "description": "What changes: a 'flash' covers the figure with one color, an 'outline' is a line around it, 'copies' stay behind it when it moves fast, and a 'tint' covers it with a pattern, such as frost.",
                 "enum": [
                   "flash",
                   "outline",
-                  "copies"
+                  "copies",
+                  "tint"
                 ]
               },
               "color": {
@@ -3968,7 +4279,7 @@
                 "type": "string"
               },
               "seconds": {
-                "description": "For how long it is there, in seconds.",
+                "description": "For how long it is there, in seconds. Without it, it is there until the game ends the effect.",
                 "type": "number",
                 "minimum": 0.02,
                 "maximum": 600
@@ -4033,6 +4344,123 @@
                 "minimum": 0.01,
                 "maximum": 1
               },
+              "pattern": {
+                "description": "The pattern of a tint. Without it, these are 'clouds'.",
+                "enum": [
+                  "clouds",
+                  "flames",
+                  "waves",
+                  "swirl",
+                  "sparks",
+                  "frost",
+                  "cracks",
+                  "crystals",
+                  "honeycomb",
+                  "scales",
+                  "net",
+                  "bubbles",
+                  "stars",
+                  "crosses",
+                  "arrows",
+                  "runes",
+                  "runeRing",
+                  "seal",
+                  "rings",
+                  "rays",
+                  "spiral",
+                  "strands",
+                  "pulses",
+                  "drips"
+                ]
+              },
+              "secondPattern": {
+                "description": "A second pattern for a tint. 'mix' says how the two come together.",
+                "enum": [
+                  "clouds",
+                  "flames",
+                  "waves",
+                  "swirl",
+                  "sparks",
+                  "frost",
+                  "cracks",
+                  "crystals",
+                  "honeycomb",
+                  "scales",
+                  "net",
+                  "bubbles",
+                  "stars",
+                  "crosses",
+                  "arrows",
+                  "runes",
+                  "runeRing",
+                  "seal",
+                  "rings",
+                  "rays",
+                  "spiral",
+                  "strands",
+                  "pulses",
+                  "drips"
+                ]
+              },
+              "mix": {
+                "description": "How the two patterns come together: only where 'both' are, wherever 'either' is, the first 'without' the second, or the second one 'bends' the first. Without it, this is 'both'.",
+                "enum": [
+                  "both",
+                  "either",
+                  "without",
+                  "bends"
+                ]
+              },
+              "repeat": {
+                "description": "How often the pattern of a tint comes in one unit of the world. Without it, this is 2.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 50
+              },
+              "secondRepeat": {
+                "description": "The same for the second pattern. Without it, this is 2.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 50
+              },
+              "hotColor": {
+                "description": "The name of the color where the pattern of a tint is brightest. Without it, it has one color.",
+                "type": "string"
+              },
+              "flowUp": {
+                "description": "How fast the pattern of a tint moves up, in units each second. Below 0 it moves down.",
+                "type": "number",
+                "minimum": -20,
+                "maximum": 20
+              },
+              "fill": {
+                "description": "How much of the color of a tint is also between the lines of its pattern. Without it, this is 0.4.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "growSeconds": {
+                "description": "How long it takes until the pattern is all there, in seconds. When the effect ends, it goes the same way back. Without it, it is there at once.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 60
+              },
+              "grows": {
+                "description": "How the pattern grows: in uneven 'spots', 'outward', 'upward', in whole 'pieces' or 'around' the middle. Without it, it grows in 'spots'.",
+                "enum": [
+                  "spots",
+                  "outward",
+                  "upward",
+                  "pieces",
+                  "around"
+                ]
+              },
+              "glows": {
+                "description": "How much a tint shines by itself, such as fire. Without it, it is as dark as the world around it.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
               "id": {
                 "description": "The name by which controls and other parts find it. No other part has the same.",
                 "type": "string",
@@ -4079,8 +4507,16 @@
                 "minimum": -1000,
                 "maximum": 1000
               },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
               "importance": {
-                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.",
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
                 "enum": [
                   "low",
                   "medium",
@@ -4096,7 +4532,332 @@
               "kind",
               "form",
               "color",
-              "seconds",
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "description": "The kind. It decides which other values there are.",
+                "enum": [
+                  "beam"
+                ]
+              },
+              "form": {
+                "description": "What way it takes: 'straight', 'bent' to one side, or ragged as 'lightning'.",
+                "enum": [
+                  "straight",
+                  "bent",
+                  "lightning"
+                ]
+              },
+              "color": {
+                "description": "The name of the color of its soft edge.",
+                "type": "string"
+              },
+              "hotColor": {
+                "description": "The name of the color of its bright middle. Without it, it has one color.",
+                "type": "string"
+              },
+              "width": {
+                "description": "How wide it is with its soft edge. A curve goes on for 'seconds'.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  }
+                ]
+              },
+              "core": {
+                "description": "How wide its bright middle is, as a part of the width. Without it, this is 0.35.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "opacity": {
+                "description": "How solid it is. A curve goes on for 'seconds'.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string"
+                      }
+                    ],
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 3
+                  }
+                ]
+              },
+              "seconds": {
+                "description": "For how long it is there, in seconds. Without it, it is there until the game ends the effect.",
+                "type": "number",
+                "minimum": 0.02,
+                "maximum": 600
+              },
+              "growSeconds": {
+                "description": "How long it takes until it reaches its other end, in seconds. Without it, it is there at once.",
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 60
+              },
+              "reach": {
+                "description": "How long it is when the game does not say where it ends. It then goes in the direction of the effect. Without it, this is 6.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 1000
+              },
+              "pattern": {
+                "description": "The pattern that runs along a straight or bent one, such as 'pulses', 'strands', 'waves' or 'crosses'. Without it, it is even.",
+                "enum": [
+                  "clouds",
+                  "flames",
+                  "waves",
+                  "swirl",
+                  "sparks",
+                  "frost",
+                  "cracks",
+                  "crystals",
+                  "honeycomb",
+                  "scales",
+                  "net",
+                  "bubbles",
+                  "stars",
+                  "crosses",
+                  "arrows",
+                  "runes",
+                  "runeRing",
+                  "seal",
+                  "rings",
+                  "rays",
+                  "spiral",
+                  "strands",
+                  "pulses",
+                  "drips"
+                ]
+              },
+              "repeat": {
+                "description": "How often the pattern comes in one unit of the world. Without it, this is 1.",
+                "type": "number",
+                "minimum": 0.05,
+                "maximum": 50
+              },
+              "flow": {
+                "description": "How fast the pattern runs to the other end, in units each second. Below 0 it runs back, as if the beam sucked something in.",
+                "type": "number",
+                "minimum": -100,
+                "maximum": 100
+              },
+              "bend": {
+                "description": "How far up the middle of a bent one is, as a part of its length. Below 0 it hangs down. Without it, this is 0.2.",
+                "type": "number",
+                "minimum": -2,
+                "maximum": 2
+              },
+              "wobble": {
+                "description": "How much a straight or bent one swings like a rope.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "startWidth": {
+                "description": "How wide it is at its start, as a part of its width. Without it, this is 1, and 0 is a point.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "endWidth": {
+                "description": "How wide it is at its end, as a part of its width. Without it, this is 1, and 0 is a point.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "startGlow": {
+                "description": "How large the round light at its start is.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "endGlow": {
+                "description": "How large the round light at its end is, and at each place where lightning jumps on.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "jagged": {
+                "description": "How ragged lightning is. Without it, this is 0.5.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "forks": {
+                "description": "How many forks lightning has.",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "waysPerSecond": {
+                "description": "How often lightning takes another way in one second. Without it, it stays as it is.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 5
+              },
+              "jumpSeconds": {
+                "description": "How many seconds it takes until it jumps on from each place to the next, when the game gives several.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "flicker": {
+                "description": "How much of its light can go away while it flickers. Without it, it is steady.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "changesPerSecond": {
+                "description": "How often its brightness changes in one second while it flickers. Without it, this is 3. More than 5 can make people ill.",
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 5
+              },
+              "shine": {
+                "description": "How bright it is. 1 is as bright as by day, which also counts without this value. More than 1 is brighter than white, which only a game with bright light can show.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "halo": {
+                "description": "How strong the soft light around it is, in a game with effects of light.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "id": {
+                "description": "The name by which controls and other parts find it. No other part has the same.",
+                "type": "string",
+                "pattern": "^[a-z][a-zA-Z0-9-]*$",
+                "patternErrorMessage": "a name that begins with a lowercase letter and has only letters, digits and hyphens, such as smoke"
+              },
+              "start": {
+                "description": "When it starts, in seconds from the beginning of the effect, or from the moment that 'startWith' or 'startAfter' names. Without it, it starts then at once.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 600
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 600
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "startWith": {
+                "description": "The id of another part. 'start' then counts from the beginning of that part.",
+                "type": "string"
+              },
+              "startAfter": {
+                "description": "The id of another part. 'start' then counts from the end of that part, when nothing of it is left. A part without an end ends when the game ends the effect.",
+                "type": "string"
+              },
+              "right": {
+                "description": "How far to the right of the place of the effect it is. Below 0 it is to the left.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "up": {
+                "description": "How far above the place of the effect it is. Below 0 it is below.",
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "atEnd": {
+                "description": "Whether it is where the beam of the effect ends, and not at the place of the effect.",
+                "type": "boolean"
+              },
+              "onHit": {
+                "description": "Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.",
+                "type": "boolean"
+              },
+              "importance": {
+                "description": "What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "isOff": {
+                "description": "Whether it is switched off. Then nothing of it is seen, heard or felt, and nothing bursts out of it. Parts that wait for it still begin at the same moment.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "form",
+              "color",
+              "width",
               "id"
             ],
             "additionalProperties": false

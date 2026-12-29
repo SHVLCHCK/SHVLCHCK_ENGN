@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Meteor",
+  "about": "A burning rock falls from the sky onto a marked spot and tears up the ground.",
+  "theme": "magicAndEnergy",
+  "group": "Flying magic",
+  "tags": ["meteor", "rock", "sky", "fall", "fire", "explosion", "crater"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 6.6,
+  "colors": { "red": "#ff4614", "yellow": "#ffc23a", "pale": "#fff2c8", "rock": "#4c3f3a", "smoke": "#3e3632" },
+  "controls": [
+    { "name": "Size", "about": "How large the rock and its fire are.", "most": 1.7, "changes": ["rock.size", "fire.size"] },
+    { "name": "Burst", "about": "How large the burst is.", "most": 1.6, "changes": ["blast.size", "blast.sidewaysSpeed", "blast.upwardSpeed", "ring.size"] },
+    { "name": "Stones", "about": "How many stones fly.", "most": 2.5, "changes": ["stones.count"] },
+    { "name": "Shaking", "about": "How much the view shakes.", "changes": ["feel.shake"] }
+  ],
+  "parts": [
+    {
+      "id": "area", "kind": "shape", "form": "circle", "color": "red", "size": 3.2, "liesOnGround": true, "opacity": 0.7, "seconds": 0.95,
+      "shine": 1.2
+    },
+    {
+      "id": "rock", "kind": "pieces", "form": "stone", "up": 7, "color": "rock", "count": 1, "start": 0.25, "life": 0.7, "size": 1.2,
+      "shine": 0.5, "upwardSpeed": -10, "turnDegrees": 300,
+      "burstInto": ["flash", "blast", "ring", "stones", "sparks", "smoke", "crater", "cracks", "burst-light", "feel", "boom"]
+    },
+    {
+      "id": "fire", "kind": "puffs", "up": 7, "color": "smoke", "glowColor": "red", "hotColor": "yellow", "heat": "lateFade", "start": 0.25,
+      "count": 40, "seconds": 0.05, "life": 0.74, "size": ["shrink", 0.9, 1.5], "spread": 0.5, "spreadUp": [0.2, 3], "upwardSpeed": -10,
+      "opacity": ["hold", 0.95], "ragged": 0.9, "shine": 2.6, "halo": 0.35
+    },
+    {
+      "id": "flash", "kind": "shape", "form": "star", "up": 0.4, "rays": 9, "color": "yellow", "hotColor": "pale", "size": ["pop", 5],
+      "opacity": "lateFade", "seconds": 0.24, "shine": 3.6, "halo": 0.6
+    },
+    {
+      "id": "blast", "kind": "puffs", "up": 0.4, "color": "smoke", "glowColor": "red", "hotColor": "yellow", "heat": "burn", "count": 26,
+      "life": [0.6, 1.2], "size": ["swell", 0.8, 1.5], "spread": 0.3, "sidewaysSpeed": [1, 4], "upwardSpeed": [0.6, 4.4], "slowing": 3,
+      "rising": 0.6, "opacity": ["lateFade", 0.95], "ragged": 0.8, "shine": 2.6, "halo": 0.3
+    },
+    {
+      "id": "ring", "kind": "shape", "form": "ring", "color": "yellow", "size": ["swell", 6.4], "liesOnGround": true, "opacity": "fade",
+      "ringWidth": 0.12, "seconds": 0.45, "shine": 2
+    },
+    {
+      "id": "stones", "kind": "pieces", "form": "stone", "color": "rock", "count": 24, "life": [0.9, 1.7], "size": [0.08, 0.28],
+      "spread": [0, 0.5], "sidewaysSpeed": [1, 4], "upwardSpeed": [3, 7.5], "gravity": 12, "groundBelow": 0, "bounce": 0.3,
+      "turnDegrees": [-600, 600]
+    },
+    {
+      "id": "sparks", "kind": "particles", "picture": "glow", "up": 0.3, "color": "pale", "endColor": "red", "count": 46,
+      "life": [0.5, 1.2], "size": ["shrink", 0.06, 0.14], "outwardSpeed": [2.5, 8], "slowing": 1.6, "gravity": 6, "shine": 2.8, "halo": 0.4
+    },
+    {
+      "id": "smoke", "kind": "puffs", "up": 0.5, "start": 0.25, "color": "smoke", "count": 12, "life": [1.2, 2.2],
+      "size": ["swell", 0.9, 1.6], "spread": 0.6, "rising": [0.6, 1.4], "sidewaysSpeed": [0.1, 0.6], "opacity": ["fade", 0.6]
+    },
+    { "id": "crater", "kind": "mark", "form": "scorch", "color": "rock", "glowColor": "red", "heat": 0.8, "size": 3.2, "seconds": 6 },
+    { "id": "cracks", "kind": "mark", "form": "crack", "color": "rock", "size": 3.8, "seconds": 6, "opacity": 0.8 },
+    { "id": "burst-light", "kind": "lamp", "up": 0.8, "color": "yellow", "strength": ["flare", 5], "reach": 10, "seconds": 0.8 },
+    { "id": "feel", "kind": "feel", "shake": 0.18, "flash": 0.2, "color": "pale", "seconds": 0.6, "vibrateSlow": 1, "vibrateQuick": 0.5 },
+    { "id": "fall", "kind": "sound", "file": "sounds/meteor-fall.wav", "volume": 0.7 },
+    { "id": "boom", "kind": "sound", "file": "sounds/big-blast.wav", "volume": 0.9, "pitch": 0.9 }
+  ]
+}

@@ -289,6 +289,40 @@ public sealed class Frame
         DrawList.Add(PaintingInstance.From(painting, calmPose), painting.Layer, painting.IsLit);
     }
 
+    /// <summary>Draws a mixed pattern on something flat or on a ball, such as a magic circle or a shield.</summary>
+    /// <remarks>Call <see cref="UseCamera"/> before, because the camera decides which way it faces.</remarks>
+    /// <param name="painting">What to paint.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of its numbers is not possible.
+    /// </exception>
+    public void Draw(in PatternPainting painting)
+    {
+        painting.ThrowIfImpossible();
+        DrawList.Add(PatternInstance.From(painting, calmPose), painting.Layer, IsInSpace);
+    }
+
+    /// <summary>Draws a mixed pattern on a band, such as a beam. It has a bright middle in the hot color, and the pattern runs along it.</summary>
+    /// <remarks>
+    /// Call <see cref="UseCamera"/> before, because the band shows its broad side to the camera. The band has the colors of its points, and
+    /// <see cref="MixedPattern.RingWidth"/> is how wide its bright middle is. A way needs at least two places. The frame does not keep the list.
+    /// </remarks>
+    /// <param name="painting">How it looks. Its size, its position and where it was hit make no difference.</param>
+    /// <param name="points">The way, from one end to the other.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when one of the numbers is not possible.
+    /// </exception>
+    public void Draw(in PatternPainting painting, ReadOnlySpan<RibbonPoint> points)
+    {
+        painting.ThrowIfImpossible();
+
+        foreach (ref readonly RibbonPoint point in points)
+        {
+            point.ThrowIfImpossible();
+        }
+
+        PatternBandBuilder.Add(painting, points, calmPose, DrawList);
+    }
+
     /// <summary>Draws a band between two ways, such as the light behind a sword, from its handle to its tip.</summary>
     /// <remarks>
     /// It is brightest at the outer way and fades toward the inner one. A way needs at least two places. Pixel art in a flat world stays on whole

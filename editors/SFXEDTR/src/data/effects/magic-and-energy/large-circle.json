@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Large, turning",
+  "about": "Three rings of runes and stars turn against each other, and light rises from them.",
+  "theme": "magicAndEnergy",
+  "group": "Magic circles",
+  "tags": ["magic", "circle", "rune", "large", "ritual", "summon", "boss", "gold"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "spot": "ground",
+  "height": 5.6,
+  "colors": { "gold": "#ff9a1e", "pale": "#fff0c8", "red": "#d8401c" },
+  "controls": [
+    { "name": "Size", "about": "How large it is.", "most": 1.6, "changes": ["inner.size", "middle.size", "runes.size", "rays.size"] },
+    { "name": "Turning", "about": "How fast the rings turn.", "most": 5, "changes": ["inner.turnDegrees", "middle.turnDegrees", "runes.turnDegrees"] },
+    { "name": "Light", "about": "How much light rises.", "changes": ["glow.opacity", "dust.perSecond"] },
+    { "name": "Shine", "about": "How bright it is.", "changes": ["inner.shine", "runes.shine", "light.strength"] }
+  ],
+  "parts": [
+    {
+      "id": "inner", "kind": "shape", "form": "painted", "color": "gold", "hotColor": "pale", "size": 2.4, "liesOnGround": true,
+      "pattern": "seal", "mask": "whole", "repeat": 7, "turnDegrees": -24, "growSeconds": 0.8, "grows": "around", "shine": 2, "halo": 0.3
+    },
+    {
+      "id": "middle", "kind": "shape", "form": "painted", "start": 0.3, "color": "red", "hotColor": "gold", "size": 3.7,
+      "liesOnGround": true, "pattern": "seal", "mask": "whole", "repeat": 4, "turnDegrees": 12, "growSeconds": 0.9, "grows": "around",
+      "shine": 1.8, "halo": 0.25
+    },
+    {
+      "id": "runes", "kind": "shape", "form": "painted", "start": 0.6, "color": "gold", "hotColor": "pale", "size": 5, "liesOnGround": true,
+      "pattern": "runeRing", "mask": "whole", "repeat": 22, "turnDegrees": -9, "growSeconds": 1, "grows": "around", "shine": 2, "halo": 0.3
+    },
+    {
+      "id": "rays", "kind": "shape", "form": "painted", "start": 1.2, "color": "red", "size": 4.2, "liesOnGround": true, "opacity": 0.45,
+      "pattern": "rays", "mask": "disk", "repeat": 16, "turnDegrees": 20, "growSeconds": 0.8, "grows": "outward", "shine": 1.2
+    },
+    {
+      "id": "glow", "kind": "shape", "form": "painted", "start": 1.2, "up": 0.95, "color": "gold", "size": 4.2, "heightForWidth": 0.48,
+      "opacity": 0.3, "pattern": "clouds", "mask": "fadesUp", "repeat": 2, "flowUp": 0.5, "fill": 0.4, "growSeconds": 0.8,
+      "grows": "upward", "shine": 1.2
+    },
+    {
+      "id": "dust", "kind": "particles", "picture": "glow", "start": 0.8, "color": "pale", "endColor": "gold", "perSecond": 34,
+      "life": [1, 2], "size": ["shrink", 0.05, 0.12], "spread": 2.4, "hollow": 0.1, "rising": [0.7, 1.8], "shine": 2.4, "halo": 0.4
+    },
+    { "id": "light", "kind": "lamp", "up": 0.5, "start": 0.4, "color": "gold", "strength": 2.6, "reach": 7, "flicker": 0.15 },
+    { "id": "appear", "kind": "sound", "file": "sounds/magic-gather.wav", "volume": 0.7, "pitch": 0.7 },
+    { "id": "hum", "kind": "sound", "file": "sounds/portal-hum.wav", "start": 0.8, "volume": 0.35, "pitch": 0.7, "repeatAfter": 2.8 }
+  ]
+}

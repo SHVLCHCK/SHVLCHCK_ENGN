@@ -21,6 +21,9 @@ internal enum DrawKind : byte
 
     /// <summary>The shape of a sprite or a mesh in one color, or the edge around it.</summary>
     Silhouette,
+
+    /// <summary>Something with a mixed pattern, such as a shield or a beam.</summary>
+    Pattern,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>
@@ -28,5 +31,5 @@ internal enum DrawKind : byte
 /// <param name="Index">Its place among the sprites, the meshes or the other things of its kind on the frame.</param>
 /// <param name="Layer">Its draw layer.</param>
 /// <param name="IsLit">Whether it is a sprite or a painting that takes the light of the world. A mesh knows that itself.</param>
-/// <param name="IsOnSurface">Whether it is a painting that lies on what is solid there.</param>
+/// <param name="IsOnSurface">Whether it is a painting that lies on what is solid there, or a pattern on a ball. The shader finds out what hides it.</param>
 internal readonly record struct DrawItem(DrawKind Kind, int Index, int Layer, bool IsLit = false, bool IsOnSurface = false);

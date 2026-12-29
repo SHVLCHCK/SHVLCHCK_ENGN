@@ -19,6 +19,7 @@ namespace Shvlchck.Effects;
 [JsonDerivedType(typeof(WordPart), "word")]
 [JsonDerivedType(typeof(MarkPart), "mark")]
 [JsonDerivedType(typeof(LookPart), "look")]
+[JsonDerivedType(typeof(BeamPart), "beam")]
 public abstract record EffectPart
 {
     internal const string KindName = "kind";
@@ -51,8 +52,16 @@ public abstract record EffectPart
     [DataValue("How far above the place of the effect it is. Below 0 it is below.", Minimum = -1000, Maximum = 1000)]
     public float? Up { get; init; }
 
+    /// <summary>Gets whether it is at the other end of the beam, or null for no.</summary>
+    [DataValue("Whether it is where the beam of the effect ends, and not at the place of the effect.")]
+    public bool? AtEnd { get; init; }
+
+    /// <summary>Gets whether it begins each time the game says that something hit the effect, or null for no.</summary>
+    [DataValue("Whether it begins each time the game says that something hit the effect, such as a shield, and at that place. It does not begin by itself then.")]
+    public bool? OnHit { get; init; }
+
     /// <summary>Gets how important it is when very many effects run at once, or null for the usual importance of its kind.</summary>
-    [DataValue("What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, words and looks are high.")]
+    [DataValue("What is left out first when very many effects run at once: 'low' goes first and 'high' last. Without it, puffs, lamps, bends and marks are low, particles, pieces and ribbons are medium, and shapes, beams, words and looks are high.")]
     public PartImportance? Importance { get; init; }
 
     /// <summary>Gets whether it is switched off, or null for no.</summary>
@@ -119,6 +128,10 @@ public abstract record FlyingPart : EffectPart
     /// <summary>Gets how far to each side they begin, or null for all at one place.</summary>
     [DataValue("How far from the place they begin, to every side along the ground.", Minimum = 0, Maximum = 1000)]
     public Amount? Spread { get; init; }
+
+    /// <summary>Gets how much of the middle stays empty, or null for none.</summary>
+    [DataValue("How much of the middle of 'spread' stays empty. 1 puts all of them at its edge, such as for a ring. Without it, they begin everywhere, and most of them near the middle.", Minimum = 0, Maximum = 1)]
+    public float? Hollow { get; init; }
 
     /// <summary>Gets how far up they begin, or null for all at one height.</summary>
     [DataValue("How far above the place they begin. A range such as [-2, 2] fills the air around it.", Minimum = -1000, Maximum = 1000)]

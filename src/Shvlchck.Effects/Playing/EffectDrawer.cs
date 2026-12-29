@@ -17,6 +17,9 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
     /// <summary>How much of what is behind a fire or a flash it covers. Real light covers nothing, but then nobody sees it by day.</summary>
     private const float LightCover = 0.45f;
 
+    /// <summary>The same for painted patterns and beams. Their lines are thin, so they need more of it to be seen in front of something bright.</summary>
+    private const float PatternCover = 0.75f;
+
     /// <summary>The same for the fire in puffs, which is dense.</summary>
     private const float FireCover = 0.85f;
 
@@ -27,6 +30,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
 
     private readonly Dictionary<ArtStyle, StyleLooks> looks = [];
     private readonly RibbonDrawer ribbonDrawer = new();
+    private readonly BeamWays beamWays = new();
     private readonly WordDrawer wordDrawer = new(state);
     private readonly Func<Vector3, Vector3> toPicture = state.ToPicture;
 
@@ -154,6 +158,12 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             _ => null,
         };
 
+        if (part.Beam is ReadyBeam beam)
+        {
+            float length = Vector3.Distance(state.GetPlace(moment, blend: 1f), slot.GetBeamEnd(blend: 1f));
+            return moment.OtherNumber * beam.Width.GetFactor(FindShare(moment, beam.Seconds, slot.Seconds)) * slot.TotalSize * length;
+        }
+
         if (found is not (ReadyAmount size, _, _) values)
         {
             return 0f;
@@ -192,7 +202,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
         {
             { Lamp: not null } or { Bend: not null } => MomentKind.LampOrBend,
             { Shape.LiesOnGround: true } => MomentKind.OnGround,
-            { Shape: not null } => MomentKind.Shape,
+            { Shape: not null } or { Beam: not null } => MomentKind.Shape,
             _ => MomentKind.Nothing,
         };
     }
@@ -209,9 +219,17 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
         {
             DrawBend(frame, moment, bend, blend, layer);
         }
+        else if (part.Shape is { Painted: ReadyPainted painted } patterned)
+        {
+            DrawPainted(frame, moment, patterned, painted, blend, layer);
+        }
         else if (part.Shape is ReadyShape shape)
         {
             DrawShape(frame, moment, shape, blend, layer);
+        }
+        else if (part.Beam is ReadyBeam beam)
+        {
+            DrawBeam(frame, moment, beam, blend, layer);
         }
     }
 
@@ -251,7 +269,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
     }
 
     /// <summary>Gives the moment that is seen, which stands still for a while in a style with few pictures in a second.</summary>
-    private static float FindShownMoment(PlayingSlot slot, ArtStyle style)
+    internal static float FindShownMoment(PlayingSlot slot, ArtStyle style)
     {
         if (style.PicturesPerSecond is not float pictures)
         {
@@ -302,9 +320,179 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             Wear = Math.Clamp(shape.Wear.From * shape.Wear.GetFactor(share), 0f, 1f),
             Detail = shape.IsArea ? Math.Clamp(shape.Full.To * shape.Full.GetFactor(share), 0f, 1f) : shape.Detail,
             Opening = shape.Opening,
-            Chance = FindFraction((slot.Chance * 0.618034f) + (moment.Part * 0.37f)),
+            Chance = EffectPlayer.FindChance(slot, moment.Part),
             Softness = isInSpace && !shape.LiesOnGround ? FindSoftness(style, width / 4f) : 0f,
             Look = GetPaintingLook(style),
+            Layer = layer,
+        });
+    }
+
+    private void DrawPainted(Frame frame, in EffectMoment moment, ReadyShape shape, ReadyPainted painted, float blend, int layer)
+    {
+        PlayingSlot slot = state.Slots[moment.Slot];
+        ArtStyle style = slot.Effect!.Style;
+        float now = FindShownMoment(slot, style);
+        float share = FindShare(moment, shape.Seconds, now);
+        float rest = FindRest(slot, shape.Seconds);
+        float solid = Math.Clamp(moment.Number * shape.Opacity.GetFactor(share) * slot.TotalStrength, 0f, 1f) * (painted.GrowSeconds is null ? rest : 1f);
+        float width = moment.OtherNumber * shape.Size.GetFactor(share) * slot.TotalSize;
+        MixedPattern pattern = painted.Create(moment.TurnSpeed, share, now - moment.Begin, rest);
+
+        if (solid <= 0f || width <= 0f || pattern.Grown <= 0f)
+        {
+            return;
+        }
+
+        bool isInSpace = state.View == ParticleView.Space;
+        float height = FindHeightForWidth(shape);
+        Vector3 place = state.ToPicture(state.GetPlace(moment, blend));
+        place.Y += shape.LiesOnGround && isInSpace ? HeightAboveGround : 0f;
+        PatternPainting painting = new(pattern, new Vector2(width, width * height))
+        {
+            Position = place,
+
+            // A circle on the ground of a flat world is an oval, which cannot turn. Its pattern can.
+            Rotation = shape.LiesOnGround && !isInSpace ? 0f : moment.Turned,
+            Facing = isInSpace ? SpriteFacing.Camera : SpriteFacing.Front,
+            LiesOnGround = shape.LiesOnGround && isInSpace,
+            WallDirection = painted.IsOnWall ? slot.Direction : null,
+            IsBall = painted.IsOnBall,
+            Color = shape.Color with { Alpha = shape.Color.Alpha * StyleSteps.Up(solid, style.ColorSteps) },
+            HotColor = shape.HotColor,
+            Heat = MathF.Min(shape.Shine, 1f),
+            Brightness = Math.Clamp(shape.Shine, 1f, FindMostShine(frame)),
+            Halo = shape.Halo * solid,
+            LightCover = float.Lerp(PatternCover, 1f, pattern.Fill),
+            Seconds = now - moment.Begin,
+            Chance = EffectPlayer.FindChance(slot, moment.Part),
+            GroundGlow = painted.GroundGlow * slot.TotalSize,
+            GroundHeight = !isInSpace && painted.GroundBelow is float below ? place.Y - (below * slot.TotalSize) : null,
+            Look = GetPaintingLook(style) with { Outline = 0f },
+            Layer = layer,
+        };
+        frame.Draw(painting with { Hits = FindHits(slot, painting, now) });
+    }
+
+    private PatternHits FindHits(PlayingSlot slot, in PatternPainting painting, float now)
+    {
+        const float SecondsOfRipple = 0.7f;
+        PatternHits found = default;
+
+        foreach ((Vector3 way, float hitAt) in slot.Hits)
+        {
+            float age = (now - hitAt) / SecondsOfRipple;
+
+            // The way is from the place of the effect, so that the ripple stays on a shield that moves.
+            if (age is >= 0f and < 1f)
+            {
+                Vector3 place = state.ToPicture(slot.Place + way);
+                found.Add(painting.FindHitPlace(place, state.View != ParticleView.Space), age, painting.IsBall);
+            }
+        }
+
+        return found;
+    }
+
+    private void DrawBeam(Frame frame, in EffectMoment moment, ReadyBeam beam, float blend, int layer)
+    {
+        PlayingSlot slot = state.Slots[moment.Slot];
+        ArtStyle style = slot.Effect!.Style;
+        float now = FindShownMoment(slot, style);
+        float share = FindShare(moment, beam.Seconds, now);
+        float flicker = state.IsCalm ? 1f : beam.Flicker.GetBrightness(now, slot.Chance + moment.Part);
+        float strength = Math.Clamp(moment.Number * beam.Opacity.GetFactor(share) * slot.TotalStrength, 0f, 1f)
+            * FindRest(slot, beam.Seconds) * flicker * FindShareOfFlash(moment);
+        float width = moment.OtherNumber * beam.Width.GetFactor(share) * slot.TotalSize;
+
+        if (strength <= 0f || width <= 0f)
+        {
+            return;
+        }
+
+        const int NumbersOfEffect = 100003;
+        const int NumbersOfPart = 40009;
+        float solid = StyleSteps.Up(strength, style.ColorSteps);
+        BeamMoment shown = new(
+            now - moment.Begin,
+            width,
+            beam.Color with { Alpha = beam.Color.Alpha * solid },
+            unchecked((slot.Chance * NumbersOfEffect) + (moment.Part * NumbersOfPart)),
+            IsFlat: state.View != ParticleView.Space,
+            state.IsCalm);
+        Vector3 start = state.ToPicture(state.GetPlace(moment, blend));
+        FindBeamWays(slot, beam, shown, start, blend);
+
+        PatternPainting painting = new(beam.CreatePattern(width), Vector2.One)
+        {
+            HotColor = beam.HotColor with { Alpha = beam.HotColor.Alpha * solid },
+            Heat = MathF.Min(beam.Shine, 1f),
+            Brightness = Math.Clamp(beam.Shine, 1f, FindMostShine(frame)),
+            Halo = beam.Halo * solid,
+            LightCover = PatternCover,
+            Seconds = shown.Age,
+            Chance = EffectPlayer.FindChance(slot, moment.Part),
+            Look = GetPaintingLook(style) with { Outline = 0f },
+            Layer = layer,
+        };
+
+        for (int band = 0; band < beamWays.Count; band++)
+        {
+            frame.Draw(painting, beamWays.GetBand(band));
+        }
+
+        DrawEndOfBeam(frame, beam, start, beam.StartGlow * slot.TotalSize, solid, style, layer);
+
+        foreach ((Vector3 end, float endShare) in beamWays.Ends)
+        {
+            DrawEndOfBeam(frame, beam, end, beam.EndGlow * slot.TotalSize, solid * endShare, style, layer);
+        }
+    }
+
+    private void FindBeamWays(PlayingSlot slot, ReadyBeam beam, in BeamMoment shown, Vector3 start, float blend)
+    {
+        beamWays.Begin();
+        Vector3 from = start;
+
+        for (int jump = 0; jump < slot.ReachedCount; jump++)
+        {
+            Vector3 to = state.ToPicture(slot.GetReached(jump, blend));
+            beamWays.Add(beam, shown, from, to, jump);
+            from = to;
+        }
+
+        if (slot.ReachedCount == 0)
+        {
+            beamWays.Add(beam, shown, start, state.ToPicture(slot.GetBeamEnd(blend)), jump: 0);
+        }
+    }
+
+    /// <summary>A line of light is important in a game. So one that would be one flash too many is only weaker, and is not gone.</summary>
+    private float FindShareOfFlash(in EffectMoment moment)
+    {
+        const float LeastShare = 0.5f;
+        return MathF.Max(state.GetFlashShare(moment), LeastShare);
+    }
+
+    private void DrawEndOfBeam(Frame frame, ReadyBeam beam, Vector3 place, float size, float solid, ArtStyle style, int layer)
+    {
+        if (size <= 0f || solid <= 0f)
+        {
+            return;
+        }
+
+        bool isInSpace = state.View == ParticleView.Space;
+        frame.Draw(new Painting(PaintingPattern.Glow, new Vector2(size))
+        {
+            Position = place,
+            Facing = isInSpace ? SpriteFacing.Camera : SpriteFacing.Front,
+            Color = beam.Color with { Alpha = beam.Color.Alpha * solid },
+            HotColor = beam.HotColor,
+            Heat = MathF.Min(beam.Shine, 1f),
+            Brightness = Math.Clamp(beam.Shine, 1f, FindMostShine(frame)),
+            Halo = beam.Halo * solid,
+            LightCover = PatternCover,
+            Softness = isInSpace ? FindSoftness(style, size / 4f) : 0f,
+            Look = GetPaintingLook(style) with { Outline = 0f },
             Layer = layer,
         });
     }
@@ -323,17 +511,12 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
         return shape.HeightForWidth ?? (shape.LiesOnGround && state.View != ParticleView.Space ? HeightOnFlatGround : 1f);
     }
 
-    private static float FindFraction(float number)
-    {
-        return number - MathF.Floor(number);
-    }
-
     private static float FindSoftness(ArtStyle style, float softness)
     {
         return style.Edges == StyleEdges.Soft ? softness : 0f;
     }
 
-    private static PaintingLook GetPaintingLook(ArtStyle style)
+    internal static PaintingLook GetPaintingLook(ArtStyle style)
     {
         return new PaintingLook(
             style.ColorSteps ?? 0,
@@ -459,7 +642,11 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
 
             ArtStyle style = state.Slots[thing.Slot].Effect!.Style;
 
-            if (state.View == ParticleView.Space && style.Edges != StyleEdges.Pixels)
+            if (form == PieceForm.Crystal)
+            {
+                DrawCrystal(frame, thing, blend, mostShine, layer);
+            }
+            else if (state.View == ParticleView.Space && style.Edges != StyleEdges.Pixels)
             {
                 DrawSolidPiece(frame, thing, form, blend, mostShine, layer);
             }
@@ -491,6 +678,85 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
             IsLit = thing.Part.IsLit,
             Layer = layer,
         });
+    }
+
+    /// <summary>Draws a crystal, which can stand on the ground and lean away from the middle of all of them.</summary>
+    private void DrawCrystal(Frame frame, in EffectThing thing, float blend, float mostShine, int layer)
+    {
+        const float WidthForHeight = 0.36f;
+        ArtStyle style = state.Slots[thing.Slot].Effect!.Style;
+        bool isMesh = state.View == ParticleView.Space && style.Edges != StyleEdges.Pixels;
+        float share = GetShown(thing).Share;
+        float size = FindSize(thing);
+        Color color = FindColor(thing, share, style);
+        color = color with { Alpha = color.Alpha * FindOpacity(thing, share, style) };
+        Vector3 place = FindPlace(thing, blend);
+        Quaternion turned = FindTurnOfCrystal(thing);
+        Vector3 up = Vector3.Transform(Vector3.UnitY, turned);
+        Vector3 foot = thing.Part.GrowsFromGround ? place : place - (up * (size / 2f));
+
+        if (size <= 0f)
+        {
+            return;
+        }
+
+        if (isMesh)
+        {
+            frame.Draw(GetLooks(style).Pieces!.GetMesh(PieceForm.Crystal) with
+            {
+                Position = foot,
+                Rotation = turned,
+                Scale = new Vector3(size),
+                Tint = color,
+                OwnLight = MathF.Min(thing.Part.Shine, mostShine),
+                IsLit = thing.Part.IsLit,
+                Layer = layer,
+            });
+            return;
+        }
+
+        MixedPattern facets = new(PatternForm.Crystals) { Mask = PatternMask.Crystal, Repeat = 1.3f, Fill = 0.75f };
+        frame.Draw(new PatternPainting(facets, new Vector2(size * WidthForHeight * (0.8f + (0.5f * thing.Chance)), size))
+        {
+            Position = foot + (up * (size / 2f)),
+            Rotation = MathF.Atan2(-up.X, up.Y),
+            Facing = state.View == ParticleView.Space ? SpriteFacing.Upright : SpriteFacing.Front,
+            Color = color,
+            HotColor = Color.Blend(color, Color.White, 0.75f),
+            Heat = MathF.Min(thing.Part.Shine, 1f),
+            Brightness = Math.Clamp(thing.Part.Shine, 1f, mostShine),
+            Halo = thing.Part.Halo * color.Alpha,
+            LightCover = 1f,
+            Chance = thing.Chance,
+            Look = GetPaintingLook(style) with { Outline = 0f },
+            Layer = layer,
+        });
+    }
+
+    /// <summary>Gives how a crystal is turned: like other pieces while it flies, and nearly upright on the ground.</summary>
+    private Quaternion FindTurnOfCrystal(in EffectThing thing)
+    {
+        const float LeanForDistance = 0.45f;
+        const float MostLean = 0.6f;
+        const float UnevenLean = 0.35f;
+        bool isInSpace = state.View == ParticleView.Space;
+
+        if (!thing.Part.GrowsFromGround)
+        {
+            (float sine, float cosine) = MathF.SinCos(thing.Chance * MathF.Tau);
+            Vector3 axis = isInSpace ? Vector3.Normalize(new Vector3(cosine, 0.35f, sine)) : Vector3.UnitZ;
+            return Quaternion.CreateFromAxisAngle(axis, FindTurn(thing));
+        }
+
+        ref readonly Particle particle = ref GetShown(thing);
+        Vector3 away = particle.Position - particle.Habits.Center;
+        Quaternion around = Quaternion.CreateFromAxisAngle(Vector3.UnitY, isInSpace ? thing.Chance * MathF.Tau : 0f);
+        float uneven = (thing.Chance - 0.5f) * UnevenLean;
+        float aside = Math.Clamp(away.X * LeanForDistance, -MostLean, MostLean) + uneven;
+        float forward = isInSpace ? Math.Clamp(away.Z * LeanForDistance, -MostLean, MostLean) - uneven : 0f;
+
+        // Around the axis toward the viewer, a positive turn leans to the left.
+        return Quaternion.CreateFromAxisAngle(Vector3.UnitZ, -aside) * Quaternion.CreateFromAxisAngle(Vector3.UnitX, forward) * around;
     }
 
     private Sprite CreatePieceSprite(in EffectThing thing, PieceForm form, float blend, float mostShine)
@@ -651,7 +917,7 @@ internal sealed class EffectDrawer(EffectState state, GraphicsDevice graphics)
         if (thing.MovesAlong)
         {
             PlayingSlot slot = state.Slots[thing.Slot];
-            place += Vector3.Lerp(slot.PreviousPlace, slot.Place, blend);
+            place += slot.GetOrigin(thing.Part.IsAtEnd, blend);
         }
 
         return state.ToPicture(place);

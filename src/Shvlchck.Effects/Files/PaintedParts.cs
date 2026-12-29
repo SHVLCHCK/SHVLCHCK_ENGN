@@ -53,8 +53,12 @@ public sealed record PuffsPart : FlyingPart
 public sealed record PiecesPart : FlyingPart
 {
     /// <summary>Gets what each one is.</summary>
-    [DataValue("What each one is: a 'stone' with corners, a thin 'shard' as of glass, a long 'plank' or a 'ball'.")]
+    [DataValue("What each one is: a 'stone' with corners, a thin 'shard' as of glass, a long 'plank', a 'ball' or a pointed 'crystal'.")]
     public required PieceForm Form { get; init; }
+
+    /// <summary>Gets whether each crystal grows out of the ground, or null for no.</summary>
+    [DataValue("Whether each crystal grows out of the ground where it begins, and leans away from the middle. A curve of 'size' says how it grows. It stays there, so give it no speed.")]
+    public bool? FromGround { get; init; }
 }
 
 /// <summary>A band behind something that moves: behind the whole effect, or behind each thing of another part.</summary>
@@ -115,7 +119,7 @@ public sealed record RibbonPart : EffectPart
 public sealed record ShapePart : EffectPart
 {
     /// <summary>Gets the pattern.</summary>
-    [DataValue("The pattern: a soft 'glow', a 'ring' that is sharp outside, or a 'star'. A 'circle', a 'slice' and a 'strip' warn of a hit and fill up until it comes. 'lines' run toward the middle from all sides, as in a comic.")]
+    [DataValue("The pattern: a soft 'glow', a 'ring' that is sharp outside, or a 'star'. A 'circle', a 'slice' and a 'strip' warn of a hit and fill up until it comes. 'lines' run toward the middle from all sides, as in a comic. 'painted' is one or two of the painted patterns, such as a honeycomb or runes, also on a ball or a wall.")]
     public required ShapeForm Form { get; init; }
 
     /// <summary>Gets the name of the color.</summary>
@@ -151,7 +155,7 @@ public sealed record ShapePart : EffectPart
     public Amount? Wear { get; init; }
 
     /// <summary>Gets how wide the ring is, or null for 0.25.</summary>
-    [DataValue("How wide the ring is, as a part of the way from its middle to its edge. Without it, this is 0.25.", Minimum = 0.01, Maximum = 1)]
+    [DataValue("How wide the ring is, as a part of the way from its middle to its edge. Without it, this is 0.25. For a painted pattern, it counts when 'mask' is 'ring'.", Minimum = 0.01, Maximum = 1)]
     public float? RingWidth { get; init; }
 
     /// <summary>Gets how many rays a star has, or how many lines there are, or null for the usual number.</summary>
@@ -174,6 +178,78 @@ public sealed record ShapePart : EffectPart
     [DataValue("How far it turns each second, in degrees.", Minimum = -3600, Maximum = 3600)]
     public Amount? TurnDegrees { get; init; }
 
+    /// <summary>Gets the painted pattern, or null for clouds.</summary>
+    [DataValue("Which painted pattern it is. Without it, these are 'clouds'.")]
+    public EffectPattern? Pattern { get; init; }
+
+    /// <summary>Gets a second painted pattern, or null for none.</summary>
+    [DataValue("A second painted pattern. 'mix' says how the two come together.")]
+    public EffectPattern? SecondPattern { get; init; }
+
+    /// <summary>Gets how the two patterns come together, or null for only where both are.</summary>
+    [DataValue("How the two patterns come together: only where 'both' are, wherever 'either' is, the first 'without' the second, or the second one 'bends' the first. Without it, this is 'both'.")]
+    public EffectPatternMix? Mix { get; init; }
+
+    /// <summary>Gets where the pattern is seen, or null for in a circle.</summary>
+    [DataValue("Where the pattern is seen: in a round 'disk', on the 'whole' square, in a 'ring', mostly at the 'edge', solid below where it 'fadesUp', in the shape of a 'crystal', or in a torn 'gap'. Without it, it is a 'disk'.")]
+    public EffectPatternMask? Mask { get; init; }
+
+    /// <summary>Gets how often the pattern comes from the middle to the edge, or null for 3.</summary>
+    [DataValue("How often the pattern comes between the middle and the edge. For rays, spirals, seals and rings of runes, it is their number. Without it, this is 3.", Minimum = 0.1, Maximum = 100)]
+    public float? Repeat { get; init; }
+
+    /// <summary>Gets the same for the second pattern, or null for 3.</summary>
+    [DataValue("The same for the second pattern. Without it, this is 3.", Minimum = 0.1, Maximum = 100)]
+    public float? SecondRepeat { get; init; }
+
+    /// <summary>Gets how fast the pattern moves to the right, in halves of its size each second, or null for not at all.</summary>
+    [DataValue("How fast the pattern moves to the right inside of its shape, in halves of its size each second.", Minimum = -20, Maximum = 20)]
+    public float? FlowRight { get; init; }
+
+    /// <summary>Gets how fast the pattern moves up, in halves of its size each second, or null for not at all.</summary>
+    [DataValue("How fast the pattern moves up inside of its shape, in halves of its size each second.", Minimum = -20, Maximum = 20)]
+    public float? FlowUp { get; init; }
+
+    /// <summary>Gets how much the pattern gets larger and smaller again and again, or null for not at all.</summary>
+    [DataValue("How much the pattern gets larger and smaller again and again.", Minimum = 0, Maximum = 1)]
+    public float? Stretch { get; init; }
+
+    /// <summary>Gets how much the pattern swings, or null for not at all.</summary>
+    [DataValue("How much the pattern swings like something under water.", Minimum = 0, Maximum = 1)]
+    public float? Wobble { get; init; }
+
+    /// <summary>Gets how much of the color is also between the lines of the pattern, or null for nothing.</summary>
+    [DataValue("How much of the color is also between the lines of the pattern.", Minimum = 0, Maximum = 1)]
+    public float? Fill { get; init; }
+
+    /// <summary>Gets how much of the pattern is there, or null for all of it.</summary>
+    [DataValue("How much of the pattern is there. A curve goes on for 'seconds', such as 'grow' or 'hold'. While it grows or goes, its border shines.", Minimum = 0, Maximum = 1, CanUseCurve = true)]
+    public Amount? Grown { get; init; }
+
+    /// <summary>Gets how long it takes until all of it is there, in seconds, or null for at once.</summary>
+    [DataValue("How long it takes until the pattern is all there, in seconds. When the effect ends, it goes the same way back. Without it, it is there at once.", Minimum = 0.01, Maximum = 60)]
+    public float? GrowSeconds { get; init; }
+
+    /// <summary>Gets in which order its places appear, or null for in uneven spots.</summary>
+    [DataValue("How the pattern grows: in uneven 'spots', 'outward', 'upward', in whole 'pieces' or 'around' the middle. Without it, it grows in 'spots'.")]
+    public EffectPatternGrowth? Grows { get; init; }
+
+    /// <summary>Gets whether the pattern covers a ball, or null for no.</summary>
+    [DataValue("Whether the pattern covers a ball, such as a shield. When something hits it, a ripple spreads from there.")]
+    public bool? OnBall { get; init; }
+
+    /// <summary>Gets whether it is a wall, or null for no.</summary>
+    [DataValue("Whether the pattern stands like a wall, which looks in the direction of the effect.")]
+    public bool? OnWall { get; init; }
+
+    /// <summary>Gets how far from the ground its edge glows, or null for not at all.</summary>
+    [DataValue("How far from the ground its edge glows where it meets it. In 2D, 'groundBelow' says where the ground is.", Minimum = 0, Maximum = 100)]
+    public float? GroundGlow { get; init; }
+
+    /// <summary>Gets how far below its place the ground is in 2D, or null for no ground.</summary>
+    [DataValue("How far below its place the ground is in 2D, which cuts it off there. In 3D, the ground of the world does that.", Minimum = 0, Maximum = 1000)]
+    public float? GroundBelow { get; init; }
+
     /// <summary>Gets how bright it is, or null for 1.</summary>
     [DataValue("How bright it is. 1 is as bright as by day, which also counts without this value. More than 1 is brighter than white, which only a game with bright light can show.", Minimum = 0, Maximum = 100)]
     public float? Shine { get; init; }
@@ -191,7 +267,7 @@ public sealed record ShapePart : EffectPart
 
     internal override IEnumerable<(string ValueName, Amount? Amount)> GetCurvedAmounts()
     {
-        return [("size", Size), ("opacity", Opacity), ("wear", Wear), ("full", Full)];
+        return [("size", Size), ("opacity", Opacity), ("wear", Wear), ("full", Full), ("grown", Grown)];
     }
 }
 
@@ -210,6 +286,9 @@ public enum PieceForm
 
     /// <summary>A ball.</summary>
     Ball,
+
+    /// <summary>A long crystal with a point.</summary>
+    Crystal,
 }
 
 /// <summary>The pattern of a <see cref="ShapePart"/>. Each is painted by a formula of the graphics library.</summary>
@@ -236,4 +315,7 @@ public enum ShapeForm
 
     /// <summary>Lines from all sides toward the middle, which stays free.</summary>
     Lines,
+
+    /// <summary>One or two of the painted patterns. See <see cref="EffectPattern"/>.</summary>
+    Painted,
 }
