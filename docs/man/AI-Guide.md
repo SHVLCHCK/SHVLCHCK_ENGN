@@ -217,6 +217,7 @@ In a real game the speed and the colors belong in a data file. `GameStart` gives
 - **The world has units, not pixels.** X points right, Y points **up**, and Z points toward the viewer. A new `Camera` looks at 0,0 and shows 10 units from bottom to top, so Y goes from -5 to 5. The width depends on the window: at 16:9, X goes from about -8.9 to 8.9.
 - **The screen has pixels.** For `DrawOnScreen` and the mouse, 0,0 is the top left corner and Y points **down**.
 - **Numbers belong in data files.** Every size, place, speed, time, color and count that a person may want to change goes in `data/`, not in the code.
+- **The engine has a version of its own.** `EngineInfo.Version` says it, such as for a game's credits or an error message. It is not the game's version in `game.json`. An exported program carries it without any work, and `engine-version.json` in the game's folder says which version the game was started with.
 
 ## Draw
 

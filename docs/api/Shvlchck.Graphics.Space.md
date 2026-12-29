@@ -87,7 +87,7 @@ Construct it with non-null settings. Use finite angles and target positions, a p
 | `Vector3 Target { get; }` | Gets the point in the middle of the picture. |
 | `void Follow(Vector3 place, float seconds)` | Moves the camera a part of the way to where something is now. Call it once in each step. `place` — Where it is. `seconds` — How much time has passed. |
 | `void JumpTo(Vector3 place)` | Looks at a place right away, without moving there. `place` — What to look at. |
-| `Camera GetCamera(float blend)` | Gets the camera for drawing. `blend` — How far the drawn moment is between the last two steps, from `Frame.Blend`. |
+| `Camera GetCamera(float blend)` | Gets the camera for drawing. `blend` — How far the drawn moment is between the last two steps, from `Frame.Blend`. Returns the camera. It is the same one each time, so do not keep it for later. |
 
 ```csharp
 frame.UseCamera(follow.GetCamera(frame.Blend));
@@ -104,10 +104,11 @@ Create it with a `new FollowCameraSettings { ... }` initializer and set all requ
 | Member | Behavior |
 | --- | --- |
 | `required float DegreesAround { get; init; }` | Yaw in degrees. At 0 the camera looks toward negative Z. The data-file range is −180 through 180. |
-| `required float DegreesDown { get; init; }` | Gets how steeply the camera looks down, in degrees. 90 looks straight down. |
-| `required float Distance { get; init; }` | Gets how far away from its target the camera is. |
-| `required float DegreesOfView { get; init; }` | Gets the angle between the bottom and the top of the picture, in degrees. |
-| `required float SecondsBehindInHeight { get; init; }` | Gets the same as `SecondsBehind`, for the way up and down. |
+| `required float DegreesDown { get; init; }` | Gets how steeply the camera looks down, in degrees. 90 looks straight down. The data-file range is 1 through 90. |
+| `required float Distance { get; init; }` | Gets how far away from its target the camera is. The data-file range is 0.1 through 1,000. |
+| `required float DegreesOfView { get; init; }` | Gets the angle between the bottom and the top of the picture, in degrees. The data-file range is 1 through 170. |
+| `required float SecondsBehind { get; init; }` | Gets how slowly the camera follows. In this many seconds it makes up about two thirds of the way. 0 stays exactly on the target. The data-file range is 0 through 60. |
+| `required float SecondsBehindInHeight { get; init; }` | Gets the same as `SecondsBehind`, for the way up and down. The data-file range is 0 through 60. |
 
 ## LevelCamera
 
@@ -142,7 +143,9 @@ Create it with a `new LevelCameraSettings { ... }` initializer and set all requi
 | `required float EdgeSpace { get; init; }` | Minimum space between the feet and the view edges, in world units. The level edges can take precedence. The data-file range is 0 through 20. |
 | `required CameraWaitingArea WaitingArea { get; init; }` | Gets the area around the character in which it can move while the view waits. |
 | `required CameraLookAhead LookAhead { get; init; }` | Gets how far the view goes ahead of a character that moves to one side. |
-| `required float HeightAboveFeet { get; init; }` | Gets how far the middle of the picture is above the character's feet. |
+| `required float HeightAboveFeet { get; init; }` | Gets how far the middle of the picture is above the character's feet. The data-file range is −20 through 20. |
+| `required float SecondsBehind { get; init; }` | Gets how far the view stays behind a character that runs, in seconds. More is softer. With 0 it is never behind. The data-file range is 0 through 5. |
+| `required float SecondsBehindInHeight { get; init; }` | Gets the same as `SecondsBehind`, for going up and down. The data-file range is 0 through 5. |
 
 ## CameraWaitingArea
 
@@ -155,8 +158,8 @@ Create it with a `new CameraWaitingArea { ... }` initializer and set all require
 | Member | Behavior |
 | --- | --- |
 | `required float Up { get; init; }` | How far the feet can rise before the view follows, in world units. The data-file range is 0 through 20. |
-| `required float Width { get; init; }` | Gets how wide it is. |
-| `required float Down { get; init; }` | Gets how far the feet can fall below the last ground before the view follows. |
+| `required float Width { get; init; }` | Gets how wide it is. The data-file range is 0 through 20. |
+| `required float Down { get; init; }` | Gets how far the feet can fall below the last ground before the view follows. The data-file range is 0 through 20. |
 
 ## CameraLookAhead
 
@@ -168,7 +171,8 @@ Create it with a `new CameraLookAhead { ... }` initializer and set all required 
 
 | Member | Behavior |
 | --- | --- |
-| `required float Distance { get; init; }` | Gets how far it goes to the side that the character moves to. |
+| `required float Distance { get; init; }` | Gets how far it goes to the side that the character moves to. The data-file range is 0 through 20. |
+| `required float SecondsBehind { get; init; }` | Gets how slowly the view goes ahead, in seconds. After about three times as long it is there. The data-file range is 0 through 5. |
 
 ## Mesh
 

@@ -32,6 +32,12 @@ internal static class FigureCheck
             yield return $"values: The number '{twice.Key}' is there more than once. {HowToCorrect}";
         }
 
+        foreach (FigureRange range in file.Values.Where(range => range.From == range.To))
+        {
+            yield return $"values: '{range.Value}' needs two different numbers in 'from' and 'to', but both are "
+                + FormattableString.Invariant($"{range.From}. {HowToCorrect}");
+        }
+
         Dictionary<FigureValue, int> counts = file.Values.DistinctBy(range => range.Value).ToDictionary(range => range.Value, range => range.Count);
 
         foreach (FigurePart part in file.Parts)
@@ -58,6 +64,13 @@ internal static class FigureCheck
         foreach (FigurePart part in file.Parts)
         {
             FigureCell cell = part.Cell;
+
+            // Without these, there is no place of a picture to work out.
+            if (part.Cells.Count == 0 || cell.Columns < 1)
+            {
+                yield return $"parts: '{part.Name}' needs at least one number in 'cells' and 1 or more in 'columns'. {HowToCorrect}";
+                continue;
+            }
 
             // A number in 'cells' has no limit, so the place of its picture can be too large for an int.
             long rowCount = (part.Cells.Max() / cell.Columns) + 1L;

@@ -45,7 +45,7 @@ Keep the screen across steps. Call `Begin`, describe the controls, then call `En
 | Lifecycle and keys | Meaning |
 | --- | --- |
 | `void Begin(StepTime stepTime, InputState input)` | Starts a step, clears the previous description and preserves focus, editing and scrolling state. Null input throws `ArgumentNullException`. Repeated begin, missing input action and font load failures can throw `ShvlchckException`. |
-| `void End()` | Finishes the description and handles unused navigation keys. An unbalanced area, name scope or active disabled scope, or an end without a begin, throws `ShvlchckException` with `SHV17002`. |
+| `void End()` | Finishes the description and handles unused navigation keys. An unbalanced area, name scope or disabled scope (also one that disables nothing), or an end without a begin, throws `ShvlchckException` with `SHV17002`. |
 | `void Draw(Frame frame)` | Draws the most recently described step on the current frame. Null throws `ArgumentNullException`. |
 | `bool WasShortcutPressed(char letter, bool hasShift = false)` | Consumes an available shortcut using the lowercase letter or digit and the exact Shift state. Returns false while a pop-up is open or when the focused field needs the shortcut. |
 | `bool WasKeyPressed(EditingKey key)` | Consumes an unused editing key, or returns false. Ask after controls have used input. Pop-ups block it. |

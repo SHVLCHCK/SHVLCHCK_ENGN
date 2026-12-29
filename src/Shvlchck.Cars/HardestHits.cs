@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Physics;
 
@@ -14,7 +14,7 @@ namespace Shvlchck.Cars;
 /// </remarks>
 public sealed class HardestHits
 {
-    /// <summary>Something that pushes the car up more than sideways is the ground.</summary>
+    /// <summary>Something whose push goes at least this much upward is the ground, which is up to 60 degrees from flat.</summary>
     private const float LeastUpwardPushOfGround = 0.5f;
 
     private readonly Hit[] hits = new Hit[Enum.GetValues<HitKind>().Length];

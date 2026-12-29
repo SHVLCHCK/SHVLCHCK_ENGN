@@ -1,5 +1,5 @@
 // 261228_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
@@ -30,7 +30,10 @@ public sealed class Ball
     /// <summary>Gets the distance from the center to the surface.</summary>
     public float Radius { get; }
 
-    /// <summary>Gets the speed, in units per second, that the ball never exceeds.</summary>
+    /// <summary>
+    /// Gets the speed, in units per second, that a step keeps the ball to. A <see cref="Velocity"/> that is set directly can be
+    /// higher until the next step.
+    /// </summary>
     public float HighestSpeed { get; }
 
     /// <summary>Gets where the center is. <see cref="PlaceAt"/> puts the ball somewhere else.</summary>
@@ -96,7 +99,7 @@ public sealed class Ball
     /// <summary>One divided by the mass. Only the relation between two balls matters, so the unit does not.</summary>
     internal double InverseMass => 1.0 / ((double)Radius * Radius * Radius);
 
-    /// <summary>Puts the ball somewhere else, where it lies still. It is drawn there right away, and does not fly there.</summary>
+    /// <summary>Puts the ball somewhere else, where it lies still. It is drawn there right away, and does not fly there. <see cref="Push"/> stays.</summary>
     /// <param name="position">Where the center is. Leave some space to every surface.</param>
     public void PlaceAt(Vector3 position)
     {

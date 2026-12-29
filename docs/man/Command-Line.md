@@ -97,6 +97,8 @@ dotnet run --project tools/Shvlchck.Cli -- new StarCatch
 
 The name starts with a capital letter and has only the letters A to Z and digits. A name that C# or the engine already uses, such as `Camera`, is refused.
 
+In both places the new game gets `engine-version.json`, which says which version of the engine it was started with. Nothing reads it while the game runs. It helps later, when the engine has moved on and something behaves differently.
+
 ## check
 
 Reads all of a game's data without starting the game, and lists every problem at once, such as a misspelled name or a missing value. [Troubleshooting](../TROUBLESHOOTING.md) explains each error code.

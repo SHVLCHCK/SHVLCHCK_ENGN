@@ -1,4 +1,4 @@
-// 261226_code
+// 261228_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -51,6 +51,18 @@ public sealed class WayFinderTests
 
         Assert.Null(way.FindNextFeet(new Vector2(0.5f, 1.2f)));
         Assert.Equal(WayFinder.NoWay, way.CountTilesLeft(new Vector2(0.5f, 1.2f)));
+    }
+
+    [Fact]
+    public void AWayThatStartsInAWallIsNotFree()
+    {
+        WayFinder way = new(TestWalk.ReadMap("..#..", "..#..", "..#.."), SmallBox);
+        Vector2 inTheWall = way.GetFeetInTile(2, 1);
+        Vector2 beside = way.GetFeetInTile(1, 1);
+
+        Assert.False(way.IsStraightWayFree(inTheWall, inTheWall));
+        Assert.False(way.IsStraightWayFree(inTheWall, beside));
+        Assert.True(way.IsStraightWayFree(beside, beside));
     }
 
     /// <summary>A door that opens while the game runs.</summary>

@@ -59,6 +59,7 @@ The first one opens a window for a person, and does not end by itself. If the bu
 | `tests/` | The game's tests |
 | `docs/manual.md` | Explains the game and its controls to players |
 | `release/` | The game for players, after the first export |
+| `engine-version.json` | The version of the engine that the game was started with. Leave it as it is |
 | `artifacts/` | What builds and runs make, such as screenshots in `artifacts/runs/Starter/`. It can be deleted |
 | `engine/`, `Directory.Build.props`, `Directory.Build.targets` | They connect the game to the engine. Do not change them. Builds bring `engine/schemas/` up to date |
 

@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using System.Text.Json.Nodes;
@@ -115,6 +115,21 @@ public sealed class MenuTests
 
         small.Step(Click(small.GetSlider(0).Center));
         Assert.Equal(50, settings.Current.VoicesVolume);
+    }
+
+    [Fact]
+    public void PassingOverTheVoicesChoosesNoVolumeForThem()
+    {
+        MenuItem<TestAction> voices = new() { Text = "Voices", Setting = MenuSetting.VoicesVolume };
+        Menu<TestAction> small = new(TestMenus.Screen with { Items = [voices] }, TestMenus.Style, settings);
+
+        small.Step(default);
+        small.Step(Select);
+        small.Step(Click(small.GetRow(0).Center with { X = small.GetRow(0).Left + 1f }));
+        small.Step(default);
+
+        Assert.Null(settings.Current.VoicesVolume);
+        Assert.Null(ReadSaved());
     }
 
     [Fact]

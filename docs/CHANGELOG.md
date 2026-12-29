@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.7.
+This covers versions 26.12.0.1 to 26.12.8.8.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.8 | An exported game says which version of the engine made it: on Windows under Properties, Details, as "Legal trademarks", and on a Mac in the information file of the app. A game can read it as `EngineInfo.Version`, and a new game notes the version it was started with in `engine-version.json`. After a check of the new reference pages: seven small bugs are fixed, such as a figure file that made the game stop instead of naming the mistake, and many code comments and pages now say what really happens. No game looks or plays differently |
 | 26.12.8.7 | The shelf has a new form for making a game with an AI agent: title, subtitle, summary, author, version, a description, files such as pictures and music to drop in, a filename and a location. Choosing to copy the prompt makes the game first. The files that start the shelf moved to `start/Windows/Shelf.cmd` and `start/MacOS/Shelf.command`, and there are new ones for SFXEDTR. A game's name may now end in "Game", and its version may have four numbers |
 | 26.12.8.6 | SFXEDTR can build an effect from nothing. There are 34 parts that look good already, such as sparks, fire, falling pieces and a rocket, and each can be changed, copied, switched off, shown alone and made to wait for another. You can make your own simple controls, see nine variations of an effect at once, and let it fly along a path. Undo covers all of it, and what was not saved comes back after the program stopped unexpectedly. In the file of an effect, a part can now be switched off |
 | 26.12.8.5 | A shelf of cartridges: double-click `SHVLCHCK.cmd`, or `SHVLCHCK.command` on a Mac, to start SFXEDTR or to make a new game, without typing a command. The page about making a game with an AI agent is written for people who have never used one, and the shelf fills in its prompt, with a box for as many details of the game as you like. Editors have a new field for text of several lines |

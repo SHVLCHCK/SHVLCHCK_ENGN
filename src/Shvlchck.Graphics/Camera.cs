@@ -134,7 +134,7 @@ public sealed class Camera
     /// <param name="position">Where the camera is.</param>
     /// <param name="target">The point in the middle of the picture.</param>
     /// <exception cref="ArgumentException">
-    /// Thrown when both are the same place, or when a part of one is not an ordinary number.
+    /// Thrown when both are the same place or less than a millionth of a unit apart, or when a part of one is not an ordinary number.
     /// </exception>
     public void LookFrom(Vector3 position, Vector3 target)
     {

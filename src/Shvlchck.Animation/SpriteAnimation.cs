@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 namespace Shvlchck.Animation;
 
 /// <summary>One animation of an <see cref="AnimationSheet"/>: which frames it shows, and when.</summary>
@@ -28,7 +28,7 @@ public sealed class SpriteAnimation
     /// <summary>Gets how many frames are shown for each unit of distance, or null when they follow the time.</summary>
     public float? FramesPerUnit => entry.FramesPerUnit;
 
-    /// <summary>Gets the speed at which it is usually seen, which is 0 when the frames follow the time.</summary>
+    /// <summary>Gets the speed at which it is usually seen, as the file gives it, or 0 when the file gives none.</summary>
     public float UsualUnitsPerSecond => entry.UsualUnitsPerSecond ?? 0f;
 
     internal NextEntry? Next => entry.Next;

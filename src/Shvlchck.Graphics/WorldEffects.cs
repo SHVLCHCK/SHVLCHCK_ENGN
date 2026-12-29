@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Graphics;
@@ -19,9 +19,9 @@ public sealed class WorldEffects
     /// </remarks>
     public Color LightColor { get; set; } = Color.White;
 
-    /// <summary>Gets or sets the mood of the colors.</summary>
+    /// <summary>Gets or sets the mood of the colors. It starts as <see cref="ColorMood.None"/>.</summary>
     /// <exception cref="ArgumentException">
-    /// Thrown when the mood was never set, or one of its numbers is not possible.
+    /// Thrown when the mood that is set is <c>default</c>, which was never made, or one of its numbers is not possible.
     /// </exception>
     public ColorMood Mood
     {

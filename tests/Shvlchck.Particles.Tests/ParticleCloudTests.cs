@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261227_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -116,6 +116,17 @@ public sealed class ParticleCloudTests
 
         Assert.Equal(expectedAfterAQuarter, particle.GetOpacity(), 0.0001f);
         Assert.Equal(expectedAfterAQuarter / 2f, (particle with { AppearShare = 0.5f }).GetOpacity(), 0.0001f);
+    }
+
+    [Theory]
+    [InlineData(-1f)]
+    [InlineData(float.NaN)]
+    public void ASteppedLengthBelowZeroOrNotANumberIsRefused(float seconds)
+    {
+        ParticleCloud cloud = CreateWith(ParticleView.Flat, new Particle(1f));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => cloud.Step(seconds));
+        Assert.Equal(0f, cloud.Particles[0].Age);
     }
 
     [Fact]

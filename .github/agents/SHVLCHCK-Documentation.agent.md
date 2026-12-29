@@ -75,7 +75,7 @@ A library's page begins like [the manual](../../docs/man/README.md), with a link
 
 - **The code is the truth.** The `///` comments are your main text. Where a comment and the code disagree, describe what the code does and report the difference.
 - **Never invent.** Where something is not clear, write "Unclear:" and the question.
-- **Public members only**, of the libraries in `src/`. Not the games, editors, tools or tests.
+- **Public members only**, and the protected members that a game overrides, such as those of `Game`, of the libraries in `src/`. Not the games, editors, tools or tests.
 - **Examples use only members that exist.** Prefer shortened examples from the [AI guide](../../docs/man/AI-Guide.md), which tests check. Mark an example that you could not compile as not compiled.
 - Use plain, short sentences, explain technical words where they first appear and leave out marketing. Links are relative.
 

@@ -108,8 +108,9 @@ public sealed class EffectPlayer
     /// <param name="place">Where it is. In <see cref="ParticleView.FromAbove"/>, <see cref="ParticleCloud.GetPlace"/> makes it.</param>
     /// <param name="chance">The number for chance, or null for another one each time.</param>
     /// <returns>
-    /// The playing effect, to move or end it. When all places are taken, it gets that of one that is no more important and mostly over. It is not
-    /// playing when there is none.
+    /// The playing effect, to move or end it. When all places are taken, it gets that of a less important one, however far that is, or else of
+    /// an equally important one that is at least half over. An effect without an end keeps its place. The returned one is not playing when
+    /// there is no such place.
     /// </returns>
     /// <exception cref="ArgumentException">
     /// Thrown when the place is not made of ordinary numbers.

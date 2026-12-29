@@ -70,6 +70,8 @@ They come from the game's `data/game.json`:
 | `version` | The file's properties |
 | `icon` | The program's icon. It names a PNG of 1024 by 1024 pixels in the data folder, such as `"art/icon.png"`. It can be left out, and then the system shows a plain icon |
 
+The program also says which version of the engine made it, such as `Made with SHVLCHCK 26.12.8.8`. Windows shows it in the file's properties, under **Details**, as **Legal trademarks**. A Mac app has it in its `Info.plist`, as `SHVLCHCKEngineVersion`. The export does this by itself.
+
 Do not change `publisher` or `id` after players have the game. Their saves are in a folder with these names, so the game would no longer find them.
 
 ## Licenses

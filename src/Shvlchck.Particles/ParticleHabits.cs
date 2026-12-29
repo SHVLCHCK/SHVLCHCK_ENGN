@@ -19,7 +19,10 @@ public readonly record struct ParticleHabits
     /// <summary>Gets how much faster it flies toward the center each second, in units each second. Below 0, it is pushed away.</summary>
     public float Pull { get; init; }
 
-    /// <summary>Gets how much of the wind of its cloud takes it along, from 0 for nothing to 1. See <see cref="ParticleCloud.UseWind"/>.</summary>
+    /// <summary>
+    /// Gets how much of the wind of its cloud takes it along: 0 for none and 1 for all of it. More than 1 pushes it harder, and below 0
+    /// blows it the other way. See <see cref="ParticleCloud.UseWind"/>.
+    /// </summary>
     public float WindShare { get; init; }
 
     /// <summary>Gets what it bursts into, or null. <see cref="ParticleMaker.Step"/> does it.</summary>

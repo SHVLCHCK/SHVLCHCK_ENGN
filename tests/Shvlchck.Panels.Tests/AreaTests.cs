@@ -246,6 +246,7 @@ public sealed class AreaTests
         AssertWrongOrder(screen => screen.BeginArea("left", AreaSide.Left, 100f), "The area 'left' was not ended.");
         AssertWrongOrder(screen => screen.BeginNames(1), "BeginNames was called more often");
         AssertWrongOrder(screen => screen.BeginDisabled(), "BeginDisabled was called more often");
+        AssertWrongOrder(screen => screen.BeginDisabled(false), "BeginDisabled was called more often");
         AssertWrongOrder(screen => screen.EndDisabled(), "EndDisabled was called more often");
         AssertWrongOrder(screen => screen.EndNames(), "EndNames");
         AssertWrongOrder(screen => screen.EndArea(), "EndArea");

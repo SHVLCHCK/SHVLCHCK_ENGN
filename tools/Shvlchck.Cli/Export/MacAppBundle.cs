@@ -1,7 +1,8 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Xml.Linq;
 using Shvlchck.Cli.External;
+using Shvlchck.Core;
 
 namespace Shvlchck.Cli.Export;
 
@@ -56,6 +57,8 @@ internal sealed class MacAppBundle(IProgramRunner programs)
                     Text("CFBundleVersion", ToMacVersion(game.Version)),
                     game.Icon is null ? [] : Text("CFBundleIconFile", IconFileName),
                     Text("LSMinimumSystemVersion", ExportPlatform.OldestMacOSVersion),
+                    // macOS does not use this key. It says which engine made the game.
+                    Text("SHVLCHCKEngineVersion", EngineInfo.Version),
                     // Without this, macOS draws the window at half its resolution and stretches it.
                     new XElement("key", "NSHighResolutionCapable"),
                     new XElement("true"))));

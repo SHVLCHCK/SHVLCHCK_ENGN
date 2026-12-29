@@ -19,6 +19,7 @@ This library provides shared game types, input, data loading and player-file acc
 | [Color](#color) | Represents red, green, blue and alpha channels. |
 | [ShvlchckException](#shvlchckexception) | Reports an engine error with a stable code. |
 | [Amount](#amount) | Holds a fixed number, range and optional named curve. |
+| [EngineInfo](#engineinfo) | Says which version of the engine this is. |
 
 ## StepTime
 
@@ -120,6 +121,20 @@ Construct `Amount(float From, float To, string? Curve = null)` with endpoints an
 ```csharp
 Amount size = new(2f, 3f);
 float chosen = size.Choose(random);
+```
+
+## EngineInfo
+
+[Source](../../src/Shvlchck.Core/EngineInfo.cs)
+
+Says which version of SHVLCHCK the game is made with, such as for its credits or an error message.
+
+| Member | Meaning |
+| --- | --- |
+| `static string Version { get; }` | The version in four numbers, such as `26.12.8.8`. It is not the game's own version. |
+
+```csharp
+string madeWith = $"Made with SHVLCHCK {EngineInfo.Version}";
 ```
 
 ***

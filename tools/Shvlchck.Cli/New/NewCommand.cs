@@ -67,6 +67,7 @@ internal sealed class NewCommand(TextWriter output, TextWriter errors)
 
         StarterCopy.CopyGame(repositoryFolder, Path.Combine(repositoryFolder, gameFolder), name);
         StarterCopy.CopyTests(repositoryFolder, Path.Combine(repositoryFolder, testsFolder), name);
+        EngineVersionFile.Write(Path.Combine(repositoryFolder, gameFolder), "../../schemas");
         File.WriteAllText(solutionPath, solution);
 
         output.WriteLine($"""

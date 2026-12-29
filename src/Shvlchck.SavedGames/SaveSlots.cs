@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.SavedGames;
@@ -40,7 +40,7 @@ public sealed class SaveSlots
         .Select(slot => (int?)slot)
         .FirstOrDefault();
 
-    /// <summary>Gets what went wrong and is still so. When the last save worked, an earlier one that failed no longer matters.</summary>
+    /// <summary>Gets what went wrong and is still so. A save that failed matters until a save to the same slot works.</summary>
     public PlayerFileProblem Problem => slots.Any(slot => slot.HasFailedToSave) ? PlayerFileProblem.NotSaved
         : slots.Any(slot => slot.State == SlotState.Unreadable) ? PlayerFileProblem.Unreadable
         : PlayerFileProblem.None;

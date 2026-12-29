@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.TileMaps;
@@ -47,7 +47,10 @@ public sealed class TileMap
     /// <summary>Gets how many tiles the map is high.</summary>
     public int Rows => shapes.GetLength(1);
 
-    /// <summary>Gets the tiles that have a name, such as the place where a character starts. They are in reading order.</summary>
+    /// <summary>
+    /// Gets the tiles that have a name, such as the place where a character starts. A map that was read from a file has them in reading
+    /// order, and a map made in code in the order in which they were given.
+    /// </summary>
     public IReadOnlyList<TileMark> Marks { get; }
 
     /// <summary>
@@ -66,7 +69,7 @@ public sealed class TileMap
     /// </param>
     /// <returns>The map.</returns>
     /// <exception cref="ShvlchckException">
-    /// Thrown when the map has mistakes. The message lists them with their lines and columns.
+    /// Thrown when the map has mistakes. The message lists them with their lines and columns. A very long list is cut short.
     /// </exception>
     public static TileMap Load(GameData data, string fileName, TileMapEntry entry, string path = "map")
     {

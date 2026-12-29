@@ -3,6 +3,8 @@
   <!-- Settings shared by every project in the repository. -->
   <PropertyGroup>
     <RepositoryRoot>$(MSBuildThisFileDirectory)</RepositoryRoot>
+    <!-- The engine's version. Raise it here together with the release badge in README.md. A test compares them. -->
+    <ShvlchckEngineVersion>26.12.8.8</ShvlchckEngineVersion>
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

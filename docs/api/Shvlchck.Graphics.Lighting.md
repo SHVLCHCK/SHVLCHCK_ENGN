@@ -105,7 +105,7 @@ Construct with `new WorldEffects()`.
 | Member | Behavior |
 | --- | --- |
 | `Color LightColor { get; set; } = Color.White` | Gets or sets the light that is everywhere, also where no `Lamp` shines. White is full light. Something white looks exactly like this color. A dark blue makes a night, and a pale yellow an evening. The alpha makes no difference. |
-| `ColorMood Mood { get; set; }` | Gets or sets the mood of the colors. `ArgumentException` — Thrown when the assigned mood has an invalid number. The initial value is `ColorMood.None`. Defaults to `ColorMood.None`. |
+| `ColorMood Mood { get; set; }` | Gets or sets the mood of the colors. `ArgumentException` — Thrown when the assigned mood is `default`, which was never made, or has an invalid number. The initial value is `ColorMood.None`. Defaults to `ColorMood.None`. |
 | `float DarkCorners { get; set; }` | Gets or sets how much darker the corners of the picture are, from 0 for no change to 1 for black corners. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. Defaults to zero. |
 | `Color Flash { get; set; } = Color.White with { Alpha = 0f }` | Gets or sets a color over the whole world. Its alpha says how much of the world it covers, and 0 is no flash. For a flash, set it and lower its alpha in each step. Never flash more than three times in one second, because that can make people with epilepsy ill. |
 | `float HaloStrength { get; set; }` | Gets or sets how strong all halos are. 0 turns them off, and 1 is a good start. `ArgumentOutOfRangeException` — Thrown when the strength is not an ordinary number of at least 0. Defaults to `1f`. |

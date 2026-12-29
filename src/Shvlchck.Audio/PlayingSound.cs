@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>
@@ -22,7 +22,7 @@ public readonly struct PlayingSound
         Number = number;
     }
 
-    /// <summary>Gets whether it is still heard, or fading out.</summary>
+    /// <summary>Gets whether it still plays, also while it fades out or is silent because its volume is 0.</summary>
     public bool IsPlaying => SecondsPlayed is not null;
 
     /// <summary>

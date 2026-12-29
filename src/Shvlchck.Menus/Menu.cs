@@ -1,5 +1,5 @@
-// 261227_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -64,7 +64,9 @@ public sealed class Menu<TAction>
 
     /// <summary>Lets the player use the menu for one step.</summary>
     /// <param name="input">What the player does.</param>
-    /// <returns>What happened. The settings have already changed, and are saved.</returns>
+    /// <returns>
+    /// What happened. The settings have already changed. They are saved at once, or, while the mouse button is held, once it is up.
+    /// </returns>
     public MenuResponse<TAction> Step(in MenuInput input)
     {
         int selectedBefore = SelectedIndex;
@@ -211,6 +213,12 @@ public sealed class Menu<TAction>
 
         PlayerSettings current = Settings.Current;
         int change = (input.IsRightPressed ? 1 : 0) - (input.IsLeftPressed ? 1 : 0);
+
+        // Passing over a line changes nothing. It would otherwise write down a volume of the voices that nobody chose.
+        if (change == 0 && draggedTo is null && !isChosen)
+        {
+            return;
+        }
 
         Settings.Current = setting switch
         {

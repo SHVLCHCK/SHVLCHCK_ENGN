@@ -5350,6 +5350,19 @@ csb asked for a new form on the page about AI agents on 2026-12-28, and for the 
 
 Nobody has used the new files or the form on a Mac.
 
+### What version 26.12.8.8 settled
+
+csb asked on 2026-12-28 whether an exported game says which version of the engine it has, and agreed to what follows. The same version fixes what a check of the new API reference pages found.
+
+- **One number.** `ShvlchckEngineVersion` in `Directory.Build.props` is the engine's version. The libraries are built with it, and a test compares it with the release badge, the change list, the release notes and the newest making-of file.
+- **Inside the program.** A Windows game is one file, so the version is in its properties and not in a file beside it. Explorer shows no field for notes on a program, but it shows "Legal trademarks", so the line is written there. A Mac app has it in its `Info.plist`.
+- **For the game.** `EngineInfo.Version` in `Shvlchck.Core` gives it to game code.
+- **In the source.** `new` writes `engine-version.json` with the version the game was started with. It is never changed afterwards, because a game in its own folder always builds with the engine as it is now.
+- **Games that were exported before** keep what they have. They get the version when somebody exports them again.
+- **Comments and pages give way to the code.** Where a comment and the code disagreed and a game could notice a change, the comment changed. A crash, a lost message and other plain bugs were fixed in the code.
+
+The Mac information file is tested, but nobody has built an app with it on a Mac.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.

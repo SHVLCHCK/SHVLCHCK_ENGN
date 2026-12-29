@@ -200,6 +200,7 @@ public sealed class SoundMixer
     /// </param>
     /// <param name="echo">The echo of the place where it is, or null for none.</param>
     /// <returns>The playing sound. Only a game that wants to stop it early needs it.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when there is no sound.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside its limits.
     /// </exception>
@@ -237,6 +238,7 @@ public sealed class SoundMixer
     /// <param name="echo">The echo of the place where it is, or null for none.</param>
     /// <param name="musicDip">How the music gets quieter meanwhile, or null when it stays. A silent voice never changes the music.</param>
     /// <returns>The playing voice.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when there is no voice.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside its limits.
     /// </exception>
@@ -280,11 +282,13 @@ public sealed class SoundMixer
     /// </param>
     /// <param name="echo">The echo of the place where it is, or null for none.</param>
     /// <returns>The playing sound.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when there is no sound.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside its limits.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when <see cref="MostLoops"/> are playing already, or <see cref="MostEchoes"/> other echoes are heard.
+    /// Thrown when <see cref="MostLoops"/> are playing already and none of them is fading out, or <see cref="MostEchoes"/> other echoes
+    /// are heard.
     /// </exception>
     public SoundLoop PlayLoop(Sound sound, float volume = 1f, float pan = 0f, float pitch = 1f, SoundEcho? echo = null)
     {

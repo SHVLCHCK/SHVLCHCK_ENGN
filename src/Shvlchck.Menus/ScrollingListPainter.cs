@@ -1,5 +1,5 @@
 // 261228_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -38,7 +38,7 @@ public sealed class ScrollingListPainter : IDisposable
     }
 
     /// <summary>
-    /// Draws the lines that show. The list is as high as <see cref="ScrollingListStyle.VisibleLines"/> times
+    /// Draws the lines that show. The list is as high as <see cref="ScrollingList.VisibleLines"/> of the list times
     /// <see cref="ScrollingListStyle.RowHeight"/>.
     /// </summary>
     /// <param name="frame">The picture to draw on.</param>

@@ -1,5 +1,5 @@
 // 261227_code
-// 261226_documentation
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Roads;
@@ -18,7 +18,8 @@ public readonly record struct RoadGate(RoadPlace Place, float Reach)
     /// <param name="count">How many there are.</param>
     /// <param name="reachBeside">How far they reach beyond the road on each side.</param>
     /// <returns>The gates in the direction of driving. Something that goes through all of them in order has driven a lap.</returns>
-    /// <exception cref="ArgumentException">Thrown when there are fewer than one gate.</exception>
+    /// <exception cref="ArgumentNullException">Thrown when there is no road.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when there are fewer than one gate.</exception>
     public static IReadOnlyList<RoadGate> CreateEvenly(RoadLine line, float firstDistance, int count, float reachBeside)
     {
         ArgumentNullException.ThrowIfNull(line);

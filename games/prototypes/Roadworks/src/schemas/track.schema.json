@@ -124,7 +124,7 @@
                 "type": "string"
               },
               "surface": {
-                "description": "What the road is made of here. It is the name of a surface. Left out, it is the same as for the whole road.",
+                "description": "What the road is made of here. It is the name of a surface. Left out, an earlier stretch that overlaps this one still counts, and otherwise it is the same as for the whole road.",
                 "type": "string"
               },
               "leftWall": {

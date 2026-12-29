@@ -12,6 +12,8 @@ Look up the public types and members a SHVLCHCK game can use. The reference cove
 
 The Platform entry links to its source because the library has no public types of its own.
 
+These pages were last checked against commit `23d45a9`.
+
 | Library | What it does |
 | --- | --- |
 | [Shvlchck.Animation](Shvlchck.Animation.md) | Plays sprite animations and tracks the current frame. |

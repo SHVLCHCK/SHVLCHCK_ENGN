@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 using System.Numerics;
 using Shvlchck.Physics;
 
@@ -85,7 +85,7 @@ public sealed class Car
     /// <summary>Gets the gear from 1, or 0 while the car drives backward.</summary>
     public int Gear => gearbox.Gear;
 
-    /// <summary>Gets whether the engine pulls. It does not without the throttle, and for a moment while a gear changes.</summary>
+    /// <summary>Gets whether the engine pulls. It does not without the throttle, and for a moment while it shifts up. It can also be true in the air.</summary>
     public bool IsPulling => gearbox.Pull != 0f;
 
     /// <summary>Gets where the steering wheel is, from -1 for the left to 1 for the right.</summary>

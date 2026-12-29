@@ -1,5 +1,5 @@
 // 261228_code
-// 261227_documentation
+// 261228_documentation
 using System.Numerics;
 
 namespace Shvlchck.Physics;
@@ -64,7 +64,10 @@ public sealed class Body
     /// <summary>Gets what the body is like.</summary>
     public BodyShape Shape { get; }
 
-    /// <summary>Gets the speed, in units per second, that the body never exceeds.</summary>
+    /// <summary>
+    /// Gets the speed, in units per second, that a step keeps the body to. A <see cref="Velocity"/> that is set directly can be
+    /// higher until the next step.
+    /// </summary>
     public float HighestSpeed { get; }
 
     /// <summary>Gets where the middle is, around which the body turns. <see cref="PlaceAt"/> puts it somewhere else.</summary>

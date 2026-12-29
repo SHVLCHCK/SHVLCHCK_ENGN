@@ -76,7 +76,7 @@ AreaLinks links = new("areas/village.json", exits, arrivalNames);
 
 Use this static class at startup to catch bad destinations before they are needed.
 
-`static void ThrowIfWrong(GameData data, IEnumerable<AreaLinks> areas, string exitsPath = "exits")` takes game data for locating errors and all the areas to check. Give each area a unique file name. For nested exit data, join the property names in `exitsPath` with dots.
+`static void ThrowIfWrong(GameData data, IEnumerable<AreaLinks> areas, string exitsPath = "exits")` takes game data for locating errors and all the areas to check. Give each area a unique file name; two with one name throw `ArgumentException`. For nested exit data, join the property names in `exitsPath` with dots.
 
 The method throws `ArgumentNullException` for null arguments and `ArgumentException` for an empty path or duplicate area file names. An exit with an unknown destination file or arrival name gives `ShvlchckException` with code `SHV10001` and the reported locations. Reading the files for those locations can also propagate data and file read errors.
 

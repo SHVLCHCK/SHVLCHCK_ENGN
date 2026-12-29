@@ -8,6 +8,9 @@
     <IsAotCompatible>true</IsAotCompatible>
     <!-- Makes a public type or member without documentation a build error. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The engine's libraries carry the engine's version. Games read it as EngineInfo.Version. -->
+    <Version>$(ShvlchckEngineVersion)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
 </Project>

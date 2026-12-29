@@ -1,5 +1,5 @@
 // 261227_code
-// 261227_documentation
+// 261228_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>
@@ -56,6 +56,7 @@ public sealed class SoundEcho
 
     /// <summary>Makes the echo of a place.</summary>
     /// <param name="settings">What the place is like.</param>
+    /// <exception cref="ArgumentNullException">Thrown when there are no settings.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside the limits that a data file has.
     /// </exception>
@@ -69,6 +70,7 @@ public sealed class SoundEcho
     }
 
     /// <summary>Gets or sets what the place is like. It can change while the echo is heard.</summary>
+    /// <exception cref="ArgumentNullException">Thrown when it is set to nothing.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when one of the numbers is outside the limits that a data file has.
     /// </exception>

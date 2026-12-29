@@ -52,7 +52,7 @@ public sealed partial class NewOutsideGameTests : IDisposable
         Assert.Equal(
             [
                 ".editorconfig", ".gitignore", "AGENTS.md", "Directory.Build.props", "Directory.Build.targets", "SpaceRocks.slnx",
-                "docs", "engine", "engine-folder.txt", "global.json", "src", "tests",
+                "docs", "engine", "engine-folder.txt", "engine-version.json", "global.json", "src", "tests",
             ],
             Directory.GetFileSystemEntries(GameFolder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.True(File.Exists(Path.Combine(GameFolder, "src", "SpaceRocks.csproj")));
@@ -133,6 +133,18 @@ public sealed partial class NewOutsideGameTests : IDisposable
             Assert.True(File.Exists(fullSchemaPath), $"{dataFile} names {schemaPath}, which does not exist.");
             Assert.StartsWith(GameFolder, fullSchemaPath);
         });
+    }
+
+    [Fact]
+    public void TheFolderSaysWhichEngineVersionTheGameWasStartedWith()
+    {
+        Create();
+
+        string path = Path.Combine(GameFolder, EngineVersionFile.FileName);
+        JsonNode values = JsonNode.Parse(File.ReadAllText(path))!;
+        string schemaPath = values["$schema"]!.GetValue<string>();
+        Assert.Equal(EngineInfo.Version, values["startedWith"]!.GetValue<string>());
+        Assert.Equal(EngineVersionFile.Format.CreateSchema(), File.ReadAllText(Path.GetFullPath(schemaPath, GameFolder)).ReplaceLineEndings("\n"));
     }
 
     [Fact]

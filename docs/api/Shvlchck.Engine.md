@@ -27,6 +27,15 @@ This library starts a game and runs its fixed simulation steps and drawing. It a
 
 Inherit from this abstract class and supply an instance through the game factory. The engine calls the game’s overrides on the thread that started the runner. It loads drawing and audio resources once before stepping. Simulation steps have a fixed duration and there may be several or none between rendered pictures. Update simulation state in the step callback. Use the current frame only during drawing. The windowed runner pauses simulation when minimized. Windowless state reporting is for observing the simulation and should leave it as it was.
 
+Write `protected override` in front of each method that your game overrides. Only the engine calls them.
+
+| Member | Behavior |
+| --- | --- |
+| `protected virtual void Load(GameDevices devices)` | Makes the game's textures and meshes, and reads its sounds. The engine calls it once, before everything else. Keep what you need of `devices`, and make nothing in `Draw`. Does nothing unless overridden. |
+| `protected abstract void Update(StepTime time, InputState input)` | Moves the game forward by one step. It runs a fixed number of times per second of game time, several times or not at all between two pictures, and not while the window is minimized. `input` holds the actions of the game's `input.json`. `InputState.WasFocusLost` is true in the step in which the player switches to another window. |
+| `protected abstract void Draw(Frame frame)` | Draws one picture. Do not change the state of the game here. `Frame.Blend` helps make movement smooth. |
+| `protected virtual void ReportState(GameState state)` | Says what is going on, for someone who cannot see the picture. The `run` command writes it as JSON. The engine calls it only while the game runs without a window. Do not change the state of the game here. Does nothing unless overridden. |
+
 [Game structure](../man/README.md#how-a-game-works) · [State reporting](../man/AI-Guide.md#report-the-state)
 
 ## GameRunner

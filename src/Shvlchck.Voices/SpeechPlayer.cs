@@ -91,7 +91,8 @@ public sealed class SpeechPlayer
 
     /// <summary>Speaks a line. The line before is cut off, with a short fade.</summary>
     /// <remarks>
-    /// Volume, position, echo and what happens to the music are the same as for <see cref="SoundMixer.PlayVoice"/>.
+    /// Volume, position, echo and what happens to the music are the same as for <see cref="SoundMixer.PlayVoice"/>. In
+    /// <see cref="VoiceMode.Silent"/> the volume is not used and not checked.
     /// </remarks>
     /// <param name="voice">The name of the voice, as in the voice editor.</param>
     /// <param name="text">What it says.</param>
@@ -131,7 +132,7 @@ public sealed class SpeechPlayer
     /// <param name="fadeSeconds">
     /// How long that takes, up to <see cref="SoundMixer.LongestMusicFade"/>. 0 is a hundredth of a second, so that nothing clicks.
     /// </param>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when the time is outside its limits.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the time is outside its limits, also when nobody speaks.</exception>
     public void Stop(float fadeSeconds = 0f)
     {
         sounds[current].Stop(fadeSeconds);

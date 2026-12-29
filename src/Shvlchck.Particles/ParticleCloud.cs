@@ -80,8 +80,8 @@ public sealed class ParticleCloud
         return new Vector2(place.X, place.Z);
     }
 
-    /// <summary>Lets a particle fly. When the cloud is full, nothing happens.</summary>
-    /// <param name="particle">The particle.</param>
+    /// <summary>Lets a particle fly. A full cloud does not take it.</summary>
+    /// <param name="particle">The particle. Its numbers are checked also when the cloud is full.</param>
     /// <exception cref="ArgumentException">
     /// Thrown when one of its numbers is not possible.
     /// </exception>
@@ -111,8 +111,10 @@ public sealed class ParticleCloud
     /// <summary>Moves all of them on, and removes those whose time is over. Call it once in every step in which the game goes on.</summary>
     /// <remarks>When some of them burst, call <see cref="ParticleMaker.Step"/> instead.</remarks>
     /// <param name="seconds">The length of the step.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the length is below 0 or not an ordinary number.</exception>
     public void Step(float seconds)
     {
+        NumberCheck.ThrowIfBelowZero(seconds, nameof(seconds));
         int kept = 0;
         burstingCount = 0;
 

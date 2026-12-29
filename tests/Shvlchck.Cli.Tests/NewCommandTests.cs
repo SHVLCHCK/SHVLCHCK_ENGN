@@ -6,6 +6,7 @@ using System.Xml.Linq;
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.New;
 using Shvlchck.Core;
+using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests;
 
@@ -99,11 +100,32 @@ public sealed class NewCommandTests : IDisposable
         Run("SpaceRocks");
 
         Assert.Equal(
-            [folder.PathTo("games", "SpaceRocks", "docs"), folder.PathTo("games", "SpaceRocks", "src")],
+            [
+                folder.PathTo("games", "SpaceRocks", "docs"),
+                folder.PathTo("games", "SpaceRocks", "engine-version.json"),
+                folder.PathTo("games", "SpaceRocks", "src"),
+            ],
             Directory.GetFileSystemEntries(folder.PathTo("games", "SpaceRocks")).Order());
         string manual = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "docs", "manual.md"));
         Assert.StartsWith("# Space Rocks", manual);
         Assert.Contains("dotnet run --project games/SpaceRocks/src", manual);
+    }
+
+    [Fact]
+    public void TheNewGameSaysWhichEngineVersionItWasStartedWith()
+    {
+        Run("SpaceRocks");
+
+        using GameData data = GameData.OpenFolder(folder.PathTo("games", "SpaceRocks"));
+        Assert.Equal(EngineInfo.Version, data.Read("engine-version.json", EngineVersionFile.Format).StartedWith);
+        string text = File.ReadAllText(folder.PathTo("games", "SpaceRocks", "engine-version.json"));
+        Assert.Contains("\"$schema\": \"../../schemas/engine-version.schema.json\"", text);
+    }
+
+    [Fact]
+    public void TheSchemaOfTheEngineVersionFileIsSaved()
+    {
+        SavedSchema.AssertAreCurrent((EngineVersionFile.Format.CreateSchema(), "schemas/engine-version.schema.json"));
     }
 
     [Fact]

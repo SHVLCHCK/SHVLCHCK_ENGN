@@ -187,7 +187,8 @@ public sealed partial class ToolScreen : IDisposable
     /// </exception>
     public void End()
     {
-        if (!isBetweenBeginAndEnd || regions.Count != 1 || scopes.Count > 0 || disabledDepth > 0)
+        // Also a part that was begun with BeginDisabled(false) has to be ended, although it disables nothing.
+        if (!isBetweenBeginAndEnd || regions.Count != 1 || scopes.Count > 0 || disabledParts.Count > 0)
         {
             throw CreateEndError();
         }

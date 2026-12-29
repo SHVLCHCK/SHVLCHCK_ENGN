@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Travel;
@@ -20,6 +20,7 @@ public static class ExitCheck
     /// <exception cref="ShvlchckException">
     /// Thrown when an exit leads to an area or a place that does not exist. The message lists all of them with their lines and columns.
     /// </exception>
+    /// <exception cref="ArgumentException">Thrown when two areas have the same file name.</exception>
     public static void ThrowIfWrong(GameData data, IEnumerable<AreaLinks> areas, string exitsPath = "exits")
     {
         ArgumentNullException.ThrowIfNull(data);

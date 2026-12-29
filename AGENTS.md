@@ -31,7 +31,7 @@ Put our own spin on things. Study other projects for ideas, then write our own d
 
 Keep a record of what we do for each version in `docs/dev/makingof/`, one file per version.
 
-- Name the file `R##.##.##.##.md`, with two digits for each part of the version. Version 26.12.0.1 is `R26.12.00.01.md`. The current version is on the release badge in the root `README.md`.
+- Name the file `R##.##.##.##.md`, with two digits for each part of the version. Version 26.12.0.1 is `R26.12.00.01.md`. The current version is on the release badge in the root `README.md`. The programs take it from `ShvlchckEngineVersion` in `Directory.Build.props`, so raise both together. A test compares them.
 - Any task that changes the repository adds its work to the current version's file as part of the same change. Create the file if it does not exist.
 - Be concise, but cover all of the work: what was done, and why when the reason is not obvious. Include decisions and removals. Record only work that was actually done.
 

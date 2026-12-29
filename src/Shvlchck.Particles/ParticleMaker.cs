@@ -79,8 +79,9 @@ public sealed class ParticleMaker
     /// </summary>
     /// <param name="stream">The stream.</param>
     /// <param name="seconds">The length of the step.</param>
-    /// <param name="share">How much of the stream there is, from 0 for none to 1.</param>
+    /// <param name="share">How much of the stream there is: 0 for none, 1 for all of it, and more for more than it says.</param>
     /// <returns>How many begin.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the time or the share is below 0 or not a number.</exception>
     public int CountNew(ParticleStream stream, float seconds, float share = 1f)
     {
         ArgumentNullException.ThrowIfNull(stream);

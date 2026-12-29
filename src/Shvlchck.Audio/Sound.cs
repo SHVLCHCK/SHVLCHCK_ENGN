@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Audio;
@@ -54,6 +54,9 @@ public sealed class Sound
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, is damaged, is not a WAV file or is of a kind that is not supported.
     /// </exception>
+    /// <exception cref="ArgumentNullException">Thrown when the data or the name is missing.</exception>
+    /// <exception cref="IOException">Thrown when the file is there and cannot be read.</exception>
+    /// <exception cref="UnauthorizedAccessException">Thrown when the game is not allowed to read the file.</exception>
     public static Sound Load(GameData data, string name)
     {
         ArgumentNullException.ThrowIfNull(data);
@@ -64,13 +67,14 @@ public sealed class Sound
     /// <remarks>Do this while the game loads. The samples are copied.</remarks>
     /// <param name="name">What tests and error messages call it, such as "wind".</param>
     /// <param name="samples">
-    /// The samples from -1 to 1, at least one for each channel. With two channels, left and right come in turns.
+    /// The samples, at least one for each channel. A file goes from -1 to 1. Values outside that are kept as they are. With two channels,
+    /// left and right come in turns.
     /// </param>
     /// <param name="samplesPerSecond">How many samples each channel has for one second, from 1000 to 192000.</param>
     /// <param name="channelCount">1 for the same on both sides, or 2 for left and right.</param>
     /// <returns>The sound.</returns>
     /// <exception cref="ArgumentException">
-    /// Thrown when the name is empty, there are no samples or a side has too few, or one of them is not a number.
+    /// Thrown when the name is empty, there are no samples or a side has too few, or one of them is not a finite number.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when there are more than two channels or none, or the number of samples for one second is outside its limits.
@@ -92,7 +96,7 @@ public sealed class Sound
         {
             if (!float.IsFinite(sample))
             {
-                throw new ArgumentException($"One of the samples is {sample}, which is no number from -1 to 1.", nameof(samples));
+                throw new ArgumentException($"One of the samples is {sample}, which is not a finite number.", nameof(samples));
             }
         }
 

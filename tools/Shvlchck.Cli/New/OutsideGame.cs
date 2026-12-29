@@ -44,6 +44,7 @@ internal static partial class OutsideGame
         CopyFiles(Directory.GetFiles(Path.Combine(engineFolder, "schemas"), "*.json"), Path.Combine(gameFolder, SchemasFolder));
         CopyFiles(SharedFiles.Select(file => Path.Combine(engineFolder, file)), gameFolder);
         File.WriteAllText(Path.Combine(gameFolder, Workplace.EngineFolderFileName), engineFolder + Environment.NewLine);
+        EngineVersionFile.Write(gameFolder, SchemasFolder);
     }
 
     /// <summary>Changes the paths in a file of Starter to those of a game in a folder of its own.</summary>

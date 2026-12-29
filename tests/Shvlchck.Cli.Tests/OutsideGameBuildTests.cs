@@ -1,8 +1,9 @@
 // 261228_code
-// 261226_documentation
+// 261228_documentation
 using System.Diagnostics;
 using Shvlchck.Cli.New;
 using Shvlchck.Cli.Setup;
+using Shvlchck.Core;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Cli.Tests;
@@ -61,6 +62,19 @@ public sealed class OutsideGameBuildTests : IDisposable
 
         Assert.True(File.Exists(Path.Combine(GameFolder, "artifacts", "runs", "StarCatch", "step-5.png")));
         engineBefore.AssertNothingChanged();
+    }
+
+    /// <summary>The export command gives the title. The same build then writes which engine made the program.</summary>
+    [Fact]
+    public async Task AnExportedProgramSaysWhichEngineMadeIt()
+    {
+        await AssertWorksAsync("", "build", "src", "-p:ShvlchckGameTitle=Star Catch", "-p:ShvlchckGameVersion=2.0.0");
+
+        string programPath = Assert.Single(
+            Directory.GetFiles(Path.Combine(GameFolder, "src", "bin"), "StarCatch.dll", SearchOption.AllDirectories));
+        FileVersionInfo program = FileVersionInfo.GetVersionInfo(programPath);
+        Assert.Equal($"Made with SHVLCHCK {EngineInfo.Version}", program.LegalTrademarks);
+        Assert.Equal("2.0.0", program.ProductVersion);
     }
 
     [Fact]

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Cars;
@@ -27,8 +27,11 @@ public sealed record TireSettings
     [DataValue("The part of the grip that is left while a tire slides. More makes a slide easier to catch.", Minimum = 0, Maximum = 1)]
     public required float SlidingGrip { get; init; }
 
-    /// <summary>Gets the speed below which the tires hold fully, in meters per second.</summary>
-    [DataValue("Below this speed, in meters per second, the tires hold fully, so that a car can stand on a slope.", Minimum = 0.1, Maximum = 50)]
+    /// <summary>
+    /// Gets the speed, in meters per second, below which the tires hold more than their slip alone would give, so that a car can stand on a
+    /// slope. They hold fully at rest, and this help is gone at this speed. It is also the lowest speed that slip is worked out with.
+    /// </summary>
+    [DataValue("Below this speed, in meters per second, slow tires get more grip, fully at rest, so that a car can stand on a slope. It is also the lowest speed that slip is worked out with.", Minimum = 0.1, Maximum = 50)]
     public required float SlowSpeed { get; init; }
 
     /// <summary>Gets how much the car leans in corners and when it brakes.</summary>

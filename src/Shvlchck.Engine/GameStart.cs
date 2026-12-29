@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Engine;
@@ -21,7 +21,8 @@ public sealed class GameStart
     /// <summary>Gets the player's settings, high scores and saves.</summary>
     /// <remarks>
     /// When a game is recorded, played back or run without a window, there are no files at first, and new ones are forgotten at
-    /// the end. The game then repeats exactly, and the player's real files stay as they are.
+    /// the end. The game then repeats exactly, and the player's real files stay as they are. A test that runs a game without a window can
+    /// give it files of its own.
     /// </remarks>
     public PlayerFiles PlayerFiles { get; }
 

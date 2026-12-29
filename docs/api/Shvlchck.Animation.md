@@ -125,7 +125,7 @@ Create a viewer when the game needs to preview animations. `AnimationViewer(Anim
 | `bool IsPaused { get; }` | Whether automatic stepping is paused. Initially false. |
 | `void Choose(int change)` | Moves through sheet names by the given offset, wrapping and showing frame 0. |
 | `void Choose(string name)` | Chooses a name and shows frame 0. A missing name leaves the selection as it was. Null throws `ArgumentNullException`. |
-| `void ChooseAtSameFrame(string name)` | Keeps the frame if the selected animation still plays and the new one has that frame. Otherwise shows frame 0. A missing name throws `ArgumentException` while the selected animation is showing, or `InvalidOperationException` while a successor is showing. A null name during selected playback throws `ArgumentNullException`. |
+| `void ChooseAtSameFrame(string name)` | Keeps the frame if the selected animation still plays and the new one has that frame. Otherwise shows frame 0. A missing name throws `ArgumentException` and a null name throws `ArgumentNullException`, whether the selected animation or its successor is showing. |
 | `void ChangeSpeed()` | Cycles to the next interval and resets the wait before the next update. |
 | `void TogglePause()` | Switches between paused and running. |
 | `void MoveByFrame(int change)` | Pauses and moves by the signed frame offset, wrapping. If a successor is playing, returns to frame 0 of the selected animation. Adjusts preview distance for distance-based playback. |
