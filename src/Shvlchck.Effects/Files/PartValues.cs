@@ -83,6 +83,8 @@ internal static class PartValues
         ["zoom"] = "0.05",
         ["blackAndWhite"] = "1",
         ["isSwapped"] = "true",
+        ["vibrateSlow"] = "0.6",
+        ["vibrateQuick"] = "0.4",
         ["isSwing"] = "true",
         ["full"] = "\"grow\"",
         ["openDegrees"] = "60",
@@ -103,7 +105,7 @@ internal static class PartValues
     };
 
     /// <summary>The values of which a part that is felt needs at least one.</summary>
-    private static readonly string[] Feelings = ["shake", "flash", "freeze", "zoom", "blackAndWhite"];
+    private static readonly string[] Feelings = ["shake", "flash", "freeze", "zoom", "blackAndWhite", "vibrateSlow", "vibrateQuick"];
 
     /// <summary>The values that only some forms can have. A value can be there several times, for parts of different kinds.</summary>
     private static readonly (string Name, string[] Forms)[] FormsOfValues =

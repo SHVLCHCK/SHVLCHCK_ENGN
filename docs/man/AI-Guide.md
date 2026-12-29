@@ -918,7 +918,7 @@ A strong hit is a small sequence, and not one large effect:
 2. **A freeze** of a few hundredths of a second. The game stands still, and only the effects move.
 3. **Then the shake,** and whoever was hit is thrown back. Both are seen well then, because everything was still before.
 
-The library has all of it, in the groups Swings, Hit sparks, Heavy hit and Numbers and words. `EffectFeel` does for a game what effects wish for: it shakes, zooms, flashes, makes a picture black and white, and says when to stand still. Only the sounds are left to the game, as in the example above. The parts below are from a game in which somebody swings an axe at a post.
+The library has all of it, in the groups Swings, Hit sparks, Heavy hit and Numbers and words. `EffectFeel` does for a game what effects wish for: it shakes, zooms, flashes, makes a picture black and white, [vibrates the gamepad](#make-the-gamepad-vibrate), and says when to stand still. Only the sounds are left to the game, as in the example above. The parts below are from a game in which somebody swings an axe at a post.
 
 **Stand still.** Leave out everything of the game while `IsFrozen` is true, but never the effects:
 
@@ -946,6 +946,12 @@ frame.UseEffects(world);
 - **Recordings stay right,** because a freeze is counted in steps, and calm effects do not change it. A key that is pressed for the first time during a freeze is lost. When a game must not lose it, remember it and use it in the next step that is not frozen.
 - **To leave the freeze out,** set `CanFreeze` to false, such as in a game for several people at once. Everything else stays. Do not make it a setting of the player: a recording would go on differently.
 - **Two hits at once** do not stop the game for twice as long.
+- **To let the hits be felt,** give `EffectFeel` the gamepad once, as below.
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/HitGame.cs -->
+```csharp
+feel.Vibration = devices.Vibration;
+```
 
 **A swing leaves a crescent.** Start its effect when the blade begins to move, and say in each step where the blade begins and ends. The band turns with the blade, so it is round even when a swing takes only four steps:
 
@@ -1114,6 +1120,8 @@ Drawing something that was freed is an `ObjectDisposedException`, and so is free
 
 ## Input
 
+To let the player feel something, see [vibration](#make-the-gamepad-vibrate).
+
 The code asks for actions, never for keys. `data/input.json` connects the two:
 
 <!-- from games/prototypes/Starter/src/data/input.json -->
@@ -1149,6 +1157,23 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
 - For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+
+### Make the gamepad vibrate
+
+`devices.Vibration` of `Load` runs the two motors of a gamepad. Ask in the step in which something happens:
+
+<!-- from games/prototypes/Controls/src/ControlsGame.cs -->
+```csharp
+loaded.Vibration.Vibrate(buzz.Slow, buzz.Quick, buzz.Seconds);
+```
+
+- **The slow motor** is felt as a heavy shudder, and **the quick one** as a fine buzz. Both go from 0 to 1. A motor needs about 0.05 seconds to be felt.
+- **It ends by itself,** counted in the steps of the game. Several at once do not add up: each motor runs as strongly as the strongest request.
+- **Call `Stop` when your game pauses.** The engine cannot know that. It does stop by itself when the window loses the focus or is minimized, and when the game ends.
+- **Let the player change it.** Add a line with `"setting": "vibrationStrength"` to a menu and `"vibrationStrength": 100` to `settings.json`, and set `PlayerStrength` to `VibrationShare` of the settings in every step. At 0 it is off. A game without this line has no such setting.
+- **Nothing is felt** without a gamepad, in a run without a window or while a recording plays. Your code is the same in all cases. `HeadlessGame` lists what was asked for in `PlayedVibrations`, and `run` writes it into `state.json`.
+- **Effects can ask for it** with `vibrateSlow` and `vibrateQuick` in a `feel` part. [`EffectFeel`](#make-a-hit-feel-strong) passes it on.
+- A person has to judge how it feels. Say in your report that somebody has to try it. [Controls](../../games/prototypes/Controls/docs/manual.md) is a test program with a line for each kind.
 
 ### Carry something with the mouse
 
@@ -1401,7 +1426,7 @@ The file is read when you ask, so one that is dragged again is read again. Keep 
 
 ## Menus
 
-The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad, and settings for two volumes and full screen. A new game already uses it, in `GameFlow.cs` and `data/menus.json`. To change a text, place, size or color of a menu, change `menus.json`. A new line or screen also needs an action or a value in `GameScreen`. For a game without it, add the second of these lines to its `.csproj` file:
+The library `Shvlchck.Menus` has menus for the keyboard, the mouse and a gamepad, and settings for the volumes, full screen and the strength of [vibration](#make-the-gamepad-vibrate). A new game already uses it, in `GameFlow.cs` and `data/menus.json`. To change a text, place, size or color of a menu, change `menus.json`. A new line or screen also needs an action or a value in `GameScreen`. For a game without it, add the second of these lines to its `.csproj` file:
 
 <!-- from games/prototypes/MarbleRun/src/MarbleRun.csproj -->
 ```xml
@@ -4020,7 +4045,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.
-- Vibration, hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
+- Hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
 ## Larger examples

@@ -291,7 +291,8 @@
                   "musicVolume",
                   "effectsVolume",
                   "fullScreen",
-                  "voicesVolume"
+                  "voicesVolume",
+                  "vibrationStrength"
                 ]
               },
               "value": {
@@ -387,7 +388,8 @@
                   "musicVolume",
                   "effectsVolume",
                   "fullScreen",
-                  "voicesVolume"
+                  "voicesVolume",
+                  "vibrationStrength"
                 ]
               },
               "value": {
@@ -483,7 +485,8 @@
                   "musicVolume",
                   "effectsVolume",
                   "fullScreen",
-                  "voicesVolume"
+                  "voicesVolume",
+                  "vibrationStrength"
                 ]
               },
               "value": {
@@ -579,7 +582,8 @@
                   "musicVolume",
                   "effectsVolume",
                   "fullScreen",
-                  "voicesVolume"
+                  "voicesVolume",
+                  "vibrationStrength"
                 ]
               },
               "value": {
@@ -710,7 +714,8 @@
                   "musicVolume",
                   "effectsVolume",
                   "fullScreen",
-                  "voicesVolume"
+                  "voicesVolume",
+                  "vibrationStrength"
                 ]
               },
               "value": {
@@ -806,7 +811,8 @@
                   "musicVolume",
                   "effectsVolume",
                   "fullScreen",
-                  "voicesVolume"
+                  "voicesVolume",
+                  "vibrationStrength"
                 ]
               },
               "value": {
@@ -902,7 +908,8 @@
                   "musicVolume",
                   "effectsVolume",
                   "fullScreen",
-                  "voicesVolume"
+                  "voicesVolume",
+                  "vibrationStrength"
                 ]
               },
               "value": {
@@ -998,7 +1005,8 @@
                   "musicVolume",
                   "effectsVolume",
                   "fullScreen",
-                  "voicesVolume"
+                  "voicesVolume",
+                  "vibrationStrength"
                 ]
               },
               "value": {
@@ -1096,7 +1104,8 @@
                     "musicVolume",
                     "effectsVolume",
                     "fullScreen",
-                    "voicesVolume"
+                    "voicesVolume",
+                    "vibrationStrength"
                   ]
                 },
                 "value": {

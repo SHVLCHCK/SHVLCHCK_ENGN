@@ -283,7 +283,7 @@ Two libraries help a game that tells a story. Neither needs the other, neither n
 
 For a separate voice slider, use `MenuSetting.VoicesVolume` and apply `PlayerSettings.VoicesLoudness` to `SoundMixer.VoicesVolume`. [Well, Spoken](../../games/prototypes/WellSpoken/src/data/settings.json) starts at 80. `SettingsKeeper` fills in a missing voice volume from the new player settings when loading an older save.
 
-The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, or full screen. The menu changes and saves settings by itself.
+The engine has menus that work with the keyboard, the mouse and a gamepad. A menu is a heading and a list of lines. A line does something that your game decides, or it shows a setting: the volume of the music, of the sounds or of the voices, full screen, or how strongly the gamepad vibrates. The menu changes and saves settings by itself.
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 

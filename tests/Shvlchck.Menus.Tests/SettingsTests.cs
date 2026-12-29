@@ -1,4 +1,4 @@
-// 261227_code
+// 261228_code
 // 261226_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Cli.Tests;
@@ -107,6 +107,29 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal((0.25f, 1f), (settings.MusicLoudness, settings.EffectsLoudness));
         Assert.Equal(0.25f, (Changed with { VoicesVolume = 50 }).VoicesLoudness);
         Assert.Equal(0f, Changed.MusicLoudness);
+    }
+
+    [Fact]
+    public void AFileFromBeforeTheVibrationGetsTheStrengthOfANewPlayer()
+    {
+        PlayerSettings newPlayer = TestMenus.NewPlayer with { VibrationStrength = 70 };
+        File.WriteAllText(
+            folder.PathTo(PlayerSettings.FileName),
+            """{ "formatVersion": 1, "musicVolume": 0, "effectsVolume": 100, "isFullScreen": true }""");
+
+        Assert.Equal(Changed with { VibrationStrength = 70 }, Open(newPlayer).Current);
+    }
+
+    [Fact]
+    public void TheStrengthOfTheVibrationIsAShareFromNoneToAll()
+    {
+        Assert.Equal(1f, Changed.VibrationShare);
+        Assert.Equal(0.3f, (Changed with { VibrationStrength = 30 }).VibrationShare, 0.0001f);
+        Assert.Equal(0f, (Changed with { VibrationStrength = 0 }).VibrationShare);
+
+        GameState state = new();
+        (Changed with { VibrationStrength = 30 }).ReportState(state);
+        Assert.Equal(30, (int?)JsonNode.Parse(state.ToJson())!["vibrationStrength"]);
     }
 
     [Fact]

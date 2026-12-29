@@ -81,7 +81,7 @@ public sealed class Menu<TAction>
         }
 
         bool isClicked = input.IsClickPressed && pointedIndex is not null;
-        bool hasSlider = IsVolume(SelectedItem.Setting);
+        bool hasSlider = HasSlider(SelectedItem.Setting);
 
         if (isClicked && hasSlider)
         {
@@ -155,9 +155,10 @@ public sealed class Menu<TAction>
         }
     }
 
-    internal static bool IsVolume(MenuSetting? setting)
+    internal static bool HasSlider(MenuSetting? setting)
     {
-        return setting is MenuSetting.MusicVolume or MenuSetting.EffectsVolume or MenuSetting.VoicesVolume;
+        return setting is MenuSetting.MusicVolume or MenuSetting.EffectsVolume or MenuSetting.VoicesVolume
+            or MenuSetting.VibrationStrength;
     }
 
     private static string? FindMistake(MenuScreen<TAction> screen, SettingsKeeper? settings)
@@ -225,6 +226,10 @@ public sealed class Menu<TAction>
             MenuSetting.MusicVolume => current with { MusicVolume = ChangeVolume(current.MusicVolume, change, draggedTo) },
             MenuSetting.EffectsVolume => current with { EffectsVolume = ChangeVolume(current.EffectsVolume, change, draggedTo) },
             MenuSetting.VoicesVolume => current with { VoicesVolume = ChangeVolume(current.ShownVoicesVolume, change, draggedTo) },
+            MenuSetting.VibrationStrength => current with
+            {
+                VibrationStrength = ChangeVolume(current.ShownVibrationStrength, change, draggedTo),
+            },
             _ => current with { IsFullScreen = Switch(current.IsFullScreen, change, isChosen) },
         };
     }

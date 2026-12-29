@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -36,6 +36,13 @@ public sealed record PlayerSettings
     [DataValue("The volume of the voices, from 0 for silent to 100. A game without voices leaves it out.", Minimum = 0, Maximum = 100)]
     public int? VoicesVolume { get; init; }
 
+    /// <summary>
+    /// Gets how strongly the gamepad vibrates, from 0 for not at all to 100. It is null in a game without vibration, and in files
+    /// that were saved before a game had it. <see cref="SettingsKeeper"/> then takes the one of a new player.
+    /// </summary>
+    [DataValue("How strongly the gamepad vibrates, from 0 for off to 100. A game without vibration leaves it out.", Minimum = 0, Maximum = 100)]
+    public int? VibrationStrength { get; init; }
+
     /// <summary>Gets whether the game covers the whole screen.</summary>
     [DataValue("Whether the game covers the whole screen.")]
     public required bool IsFullScreen { get; init; }
@@ -54,6 +61,16 @@ public sealed record PlayerSettings
     [JsonIgnore]
     public float VoicesLoudness => ToLoudness(ShownVoicesVolume);
 
+    /// <summary>
+    /// Gets <see cref="VibrationStrength"/> in the form that <see cref="GamepadVibration.PlayerStrength"/> takes. Without one, it
+    /// is the strongest.
+    /// </summary>
+    [JsonIgnore]
+    public float VibrationShare => ShownVibrationStrength / 100f;
+
+    /// <summary>Gets the strength of the vibration that a menu shows.</summary>
+    internal int ShownVibrationStrength => VibrationStrength ?? LoudestVolume;
+
     /// <summary>Gets the volume of the voices that a menu shows.</summary>
     internal int ShownVoicesVolume => VoicesVolume ?? LoudestVolume;
 
@@ -68,6 +85,11 @@ public sealed record PlayerSettings
         if (VoicesVolume is int voicesVolume)
         {
             state.Add("voicesVolume", voicesVolume);
+        }
+
+        if (VibrationStrength is int vibrationStrength)
+        {
+            state.Add("vibrationStrength", vibrationStrength);
         }
 
         state.Add("isFullScreen", IsFullScreen);

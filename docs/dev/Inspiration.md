@@ -138,6 +138,8 @@ For light and shadows, only the parts of Stride and Godot about these two ideas 
 
 No source code from any project was read for the game class, the loop, the random numbers or anything else in step 7. For the data idea, only Dungine's documents and a few of its data files were read, not its code. For the drawing ideas above, parts of the source of all four projects were read, and the code was then written from our own design. For input, only MLEM's `Keybind` class was read. For sound and text, parts of the source of Duack and FontStashSharp were read. Breakout's sounds, tune and font were made for it by small scripts. Breakout is a well-known kind of game, and no other version's code or art was looked at.
 
+For vibration, `GamePad.cs` of FNA was read, which sets the two motors of a gamepad until the game sets them again. Nothing was taken from it: each of our requests has a time of its own and ends by itself.
+
 ***
 
 ❰ [Back to repository main page](../../README.md)

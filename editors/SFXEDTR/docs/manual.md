@@ -146,6 +146,7 @@ Most of these effects are shown in the **training yard**. A figure hits a post w
 
 - **Post of** changes what the post is made of: wood, stone, metal, earth or water. Something else flies off each time, with another sound.
 - **Freeze, shake** turns off everything that makes a hit strong. Play a hit with it and without it to see how much it does.
+- **Vibration** lets a connected gamepad vibrate with the strong hits. **Slow motor** and **Quick motor** in **Shake, freeze and flash** set how strongly.
 - **The sparks are effects of their own,** in the group Hit sparks. When you save a change to them, every weapon in the yard uses it.
 
 | Group | Effects | What changes them the most |

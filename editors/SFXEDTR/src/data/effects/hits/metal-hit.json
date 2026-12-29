@@ -23,6 +23,7 @@
   "parts": [
     { "id": "hold", "kind": "feel", "freeze": 0.05, "seconds": 0.05 },
     { "id": "shake", "kind": "feel", "start": 0.05, "shake": 0.07, "seconds": 0.2 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.25, "vibrateQuick": 0.8, "seconds": 0.12 },
     {
       "id": "star", "kind": "shape", "form": "star", "rays": 4, "color": "star", "hotColor": "hot", "size": ["pop", 1.1],
       "opacity": "lateFade", "seconds": 0.1, "turnedDegrees": [0, 90], "shine": 3, "halo": 0.6

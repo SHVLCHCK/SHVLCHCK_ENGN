@@ -43,6 +43,8 @@ internal static partial class ValueNames
         ["shake"] = "Shaking",
         ["file"] = "Sound",
         ["freeze"] = "Freeze",
+        ["vibrateSlow"] = "Slow motor",
+        ["vibrateQuick"] = "Quick motor",
         ["blackAndWhite"] = "Black and white",
         ["isSwapped"] = "Swap black and white",
         ["isSwing"] = "Behind a swing",

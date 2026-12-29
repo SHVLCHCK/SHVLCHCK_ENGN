@@ -335,6 +335,14 @@ public sealed record FeelPart : EffectPart
     [DataValue("Whether black and white change places, so that what is bright gets black. It needs 'blackAndWhite'.")]
     public bool? IsSwapped { get; init; }
 
+    /// <summary>Gets how strongly the slow motor of the gamepad runs, or null for not at all.</summary>
+    [DataValue("How strongly the slow motor of the gamepad runs until 'seconds' are over, which is felt as a heavy shudder, such as 0.8 for a blow. Keep 'seconds' at 0.08 or more, or little is felt.", Minimum = 0, Maximum = 1)]
+    public Amount? VibrateSlow { get; init; }
+
+    /// <summary>Gets how strongly the quick motor of the gamepad runs, or null for not at all.</summary>
+    [DataValue("The same for the quick motor, which is felt as a fine buzz, such as for metal.", Minimum = 0, Maximum = 1)]
+    public Amount? VibrateQuick { get; init; }
+
     internal override IEnumerable<(string ValueName, string? Color)> GetColorNames()
     {
         return [("color", Color)];

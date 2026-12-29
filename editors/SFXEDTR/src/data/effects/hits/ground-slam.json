@@ -22,6 +22,7 @@
   "parts": [
     { "id": "hold", "kind": "feel", "freeze": 0.09, "zoom": 0.05, "seconds": 0.3 },
     { "id": "shake", "kind": "feel", "start": 0.09, "shake": 0.26, "seconds": 0.6 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 1, "vibrateQuick": 0.4, "seconds": 0.45 },
     { "id": "crack", "kind": "mark", "form": "crack", "color": "crack", "hotColor": "dust", "size": 3.6, "seconds": 8, "rays": 8 },
     {
       "id": "ring", "kind": "shape", "form": "ring", "liesOnGround": true, "color": "ring", "size": ["swell", 5],

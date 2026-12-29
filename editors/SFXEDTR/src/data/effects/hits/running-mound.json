@@ -21,7 +21,7 @@
     "cartoon": { "dust.opacity": "lateFade" }
   },
   "parts": [
-    { "id": "tremble", "kind": "feel", "shake": 0.03, "seconds": 0.7 },
+    { "id": "tremble", "kind": "feel", "shake": 0.03, "vibrateSlow": 0.2, "seconds": 0.7 },
     {
       "id": "mound", "kind": "pieces", "form": "stone", "color": "earth", "otherColor": "dark", "perSecond": 70,
       "life": [0.45, 0.9], "size": ["pulse", 0.2, 0.42], "spread": 0.12, "turnDegrees": [-30, 30]

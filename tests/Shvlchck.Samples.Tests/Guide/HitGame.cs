@@ -47,6 +47,7 @@ internal sealed class HitGame(GameStart start) : Game
 
     protected override void Load(GameDevices devices)
     {
+        feel.Vibration = devices.Vibration;
         white = new SpriteSheet(devices.Graphics.CreateTexture(new Image(1, 1)), pixelsPerUnit: 1f);
         effects = new EffectPlayer(devices.Graphics, ParticleView.Flat, mostMarks: 32)
         {

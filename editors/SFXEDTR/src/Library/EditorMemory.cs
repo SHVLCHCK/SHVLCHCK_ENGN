@@ -1,5 +1,6 @@
 // 261228_code
 // 261228_documentation
+using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
 namespace Shvlchck.Editors.SFXEDTR;
@@ -26,4 +27,12 @@ internal sealed record EditorMemory
 
     [DataValue("Whether effects are heard.")]
     public bool HasSound { get; init; } = true;
+
+    [DataValue("Whether a gamepad vibrates with the effects.")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? HasVibration { get; init; }
+
+    /// <summary>Gets whether a gamepad vibrates. It does until somebody switches it off, also with a file that was saved earlier.</summary>
+    [JsonIgnore]
+    public bool Vibrates => HasVibration ?? true;
 }

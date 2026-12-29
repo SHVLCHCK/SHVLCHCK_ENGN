@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../games/prototypes/Controls/src/Controls.csproj" />
     <ProjectReference Include="../../games/prototypes/ManySprites/src/ManySprites.csproj" />
     <ProjectReference Include="../../games/prototypes/MixedScene/src/MixedScene.csproj" />
     <ProjectReference Include="../../games/prototypes/Voices/src/Voices.csproj" />

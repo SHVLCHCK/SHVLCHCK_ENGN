@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
@@ -43,6 +43,20 @@ internal sealed unsafe class Gamepad : IDisposable
         strengths.EndStep();
         leftStick.EndStep();
         rightStick.EndStep();
+    }
+
+    /// <summary>Runs the motors for a short while. A gamepad without motors does nothing.</summary>
+    /// <param name="slow">How strongly the slow motor runs, from 0 to 1.</param>
+    /// <param name="quick">The same for the quick motor.</param>
+    public void Vibrate(float slow, float quick)
+    {
+        // Long enough to last until the next step, and short enough to end soon when the program hangs.
+        const uint Milliseconds = 200;
+
+        if (handle != null)
+        {
+            SdlPlatform.RumbleGamepad(handle, ToMotor(slow), ToMotor(quick), Milliseconds);
+        }
     }
 
     public void SetButton(SdlGamepadButton button, bool isDown)
@@ -97,6 +111,11 @@ internal sealed unsafe class Gamepad : IDisposable
     {
         strengths.Set(negative, ToStrength(-value));
         strengths.Set(positive, ToStrength(value));
+    }
+
+    private static ushort ToMotor(float strength)
+    {
+        return (ushort)MathF.Round(Math.Clamp(strength, 0f, 1f) * ushort.MaxValue);
     }
 
     private static float ToPart(int value)

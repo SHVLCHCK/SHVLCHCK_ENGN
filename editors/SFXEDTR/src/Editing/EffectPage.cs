@@ -32,6 +32,7 @@ internal sealed class EffectPage
     private readonly EditorFile file;
     private readonly GraphicsDevice graphics;
     private readonly SoundMixer mixer;
+    private readonly GamepadVibration vibration;
     private readonly EffectControls controls;
     private readonly Variations variations;
     private readonly PlaceGrip placeGrip = new();
@@ -76,6 +77,7 @@ internal sealed class EffectPage
         this.file = file;
         graphics = devices.Graphics;
         mixer = devices.Mixer;
+        vibration = devices.Vibration;
         training = backdrops.Training;
         Stage = new EffectStage(backdrops, graphics);
         variations = new Variations(library, backdrops, graphics);
@@ -286,6 +288,13 @@ internal sealed class EffectPage
         }
 
         Stage.IsCalm = library.Memory.IsCalm;
+        Stage.Vibration = library.Memory.Vibrates ? vibration : null;
+
+        if (isPaused)
+        {
+            vibration.Stop();
+        }
+
         Stage.Step(Speed);
         PlaySounds(Stage);
     }
@@ -590,12 +599,13 @@ internal sealed class EffectPage
         screen.SameLine();
         bool hasFeel = Stage.HasFeel;
         screen.CheckBox("Freeze, shake", ref hasFeel);
-        screen.Hint("Without it, the view does not do what the effect asks a game for: it neither stands still nor shakes, zooms or flashes. It changes only this view.");
+        screen.Hint("Without it, the view does not do what the effect asks a game for: it neither stands still nor shakes, zooms, flashes or vibrates. It changes only this view.");
         Stage.HasFeel = hasFeel;
         screen.SameLine();
         EditorMemory memory = library.Memory;
         bool isCalm = memory.IsCalm;
         bool hasSound = memory.HasSound;
+        bool hasVibration = memory.Vibrates;
 
         if (screen.CheckBox("Calm", ref isCalm))
         {
@@ -609,6 +619,15 @@ internal sealed class EffectPage
         {
             library.Remember(library.Memory with { HasSound = hasSound });
         }
+
+        screen.SameLine();
+
+        if (screen.CheckBox("Vibration", ref hasVibration))
+        {
+            library.Remember(library.Memory with { HasVibration = hasVibration });
+        }
+
+        screen.Hint("Lets a gamepad vibrate, when one is connected.");
     }
 
     private void ShowLook(ToolScreen screen)

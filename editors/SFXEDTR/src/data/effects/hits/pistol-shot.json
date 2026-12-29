@@ -21,6 +21,7 @@
   },
   "parts": [
     { "id": "shake", "kind": "feel", "shake": 0.035, "seconds": 0.155 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.15, "vibrateQuick": 0.45, "seconds": 0.08 },
     { "id": "light", "kind": "lamp", "color": "light", "strength": ["quickFade", 1.6], "reach": 4.4, "seconds": 0.14 },
     {
       "id": "flash", "kind": "shape", "form": "star", "right": 0.096, "rays": 5, "color": "flash", "size": ["pop", 0.64],

@@ -25,6 +25,9 @@ public enum EffectWishKind
 
     /// <summary>Show the world only in black and white for a moment, such as with <see cref="Graphics.WorldEffects.BlackAndWhite"/>.</summary>
     BlackAndWhite,
+
+    /// <summary>Let the gamepad vibrate, such as with <see cref="GamepadVibration.Vibrate"/>.</summary>
+    Vibrate,
 }
 
 /// <summary>One wish of an effect. <see cref="EffectPlayer.Wishes"/> has those of the last step.</summary>
@@ -33,9 +36,13 @@ public readonly record struct EffectWish(EffectWishKind Kind)
 {
     /// <summary>
     /// Gets how strong it is at first: units of the world to each side for a shake, the part of the picture that is covered for a flash or for black
-    /// and white, and how much larger everything gets for a zoom, such as 0.05.
+    /// and white, how much larger everything gets for a zoom, such as 0.05, and how strongly the slow
+    /// motor runs for a vibration, from 0 to 1.
     /// </summary>
     public float Strength { get; init; }
+
+    /// <summary>Gets how strongly the quick motor of the gamepad runs, from 0 to 1.</summary>
+    public float QuickStrength { get; init; }
 
     /// <summary>Gets how long it takes, in seconds. A sound does not say it.</summary>
     public float Seconds { get; init; }

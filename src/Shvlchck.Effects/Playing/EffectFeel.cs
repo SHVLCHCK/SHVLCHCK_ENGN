@@ -6,7 +6,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Effects;
 
-/// <summary>Does for a game what effects wish for: the view shakes, zooms and flashes, and the game stands still for a moment.</summary>
+/// <summary>Does for a game what effects wish for: the view shakes, zooms and flashes, the gamepad vibrates, and the game stands still for a moment.</summary>
 /// <remarks>
 /// Call <see cref="Step"/> in each step, right after <see cref="EffectPlayer.Step"/>. While <see cref="IsFrozen"/> is true, the game leaves out
 /// everything of its own in that step, but not the effects. Then call <see cref="Show"/> in each picture.<br/>
@@ -27,6 +27,9 @@ public sealed class EffectFeel
     /// <summary>Gets or sets whether the game may stand still. A game with several players at once should not.</summary>
     /// <remarks>It changes how a recorded game goes on, so it must not be a setting of the player unless the recording has it too.</remarks>
     public bool CanFreeze { get; set; } = true;
+
+    /// <summary>Gets or sets what makes the gamepad vibrate, which is <c>devices.Vibration</c>, or null when the game lets it rest.</summary>
+    public GamepadVibration? Vibration { get; set; }
 
     /// <summary>Gets whether the figures of the game stand still in this step.</summary>
     public bool IsFrozen { get; private set; }
@@ -87,6 +90,7 @@ public sealed class EffectFeel
     {
         shake.Stop();
         flash.Stop();
+        Vibration?.Stop();
         frozenSeconds = 0f;
         IsFrozen = false;
         zoom = default;
@@ -116,6 +120,10 @@ public sealed class EffectFeel
                 zoom = wish;
                 zoomAge = 0f;
                 previousZoomAge = 0f;
+                break;
+
+            case EffectWishKind.Vibrate:
+                Vibration?.Vibrate(wish.Strength, wish.QuickStrength, wish.Seconds);
                 break;
 
             case EffectWishKind.BlackAndWhite:

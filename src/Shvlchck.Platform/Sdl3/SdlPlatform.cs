@@ -26,6 +26,7 @@ internal enum SdlWindowFlags : ulong
     FullScreen = 0x1,
     Resizable = 0x20,
     Minimized = 0x40,
+    InputFocus = 0x200,
     HighPixelDensity = 0x2000,
 }
 
@@ -203,6 +204,13 @@ internal static unsafe partial class SdlPlatform
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_CloseGamepad")]
     public static partial void CloseGamepad(SdlGamepad* gamepad);
+
+    /// <summary>
+    /// Runs the two motors for a while, in place of what they did before. Returns false for a gamepad that cannot vibrate.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_RumbleGamepad")]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool RumbleGamepad(SdlGamepad* gamepad, ushort lowFrequency, ushort highFrequency, uint milliseconds);
 
     /// <summary>Asks the system to open an address with the program that is meant for it.</summary>
     [LibraryImport(LibraryName, EntryPoint = "SDL_OpenURL", StringMarshalling = StringMarshalling.Utf8)]

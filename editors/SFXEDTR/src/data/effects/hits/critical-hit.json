@@ -26,6 +26,7 @@
       "halo": 0.3
     },
     { "id": "hold", "kind": "feel", "freeze": 0.07, "seconds": 0.07 },
-    { "id": "shake", "kind": "feel", "start": 0.07, "shake": 0.09, "seconds": 0.25 }
+    { "id": "shake", "kind": "feel", "start": 0.07, "shake": 0.09, "seconds": 0.25 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.7, "vibrateQuick": 0.8, "seconds": 0.18 }
   ]
 }

@@ -183,7 +183,10 @@ internal sealed class EffectStage
     /// <summary>Whether somebody can choose what the post is made of.</summary>
     public bool CanChooseMaterial => IsTraining && !scene.ShowsFigure && scene.OwnMaterial is null && (scene.Weapon.ShowsMaterial ?? false);
 
-    /// <summary>Whether the view does what the effect wishes for: it freezes, shakes, zooms and flashes.</summary>
+    /// <summary>Gets or sets what makes the gamepad vibrate while the effect plays, or null to let it rest.</summary>
+    public GamepadVibration? Vibration { get; set; }
+
+    /// <summary>Whether the view does what the effect wishes for: it freezes, shakes, zooms, flashes and vibrates.</summary>
     public bool HasFeel { get; set; } = true;
 
     public bool HasLamp { get; private set; }
@@ -505,6 +508,7 @@ internal sealed class EffectStage
     /// <param name="speed">1 for the usual speed, less for slow motion and 0 for standing still.</param>
     public void Step(float speed)
     {
+        feel.Vibration = Vibration;
         StepEffect(StepSeconds * speed);
         spaceView.Step(StepSeconds * speed);
 
@@ -606,6 +610,9 @@ internal sealed class EffectStage
 
     private void CatchUp(float wantedSeconds)
     {
+        // What is skipped over is not felt.
+        feel.Vibration = null;
+
         while (seconds < wantedSeconds)
         {
             StepEffect(StepSeconds);

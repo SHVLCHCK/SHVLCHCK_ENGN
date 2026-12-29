@@ -24,6 +24,8 @@ public sealed class HitPartsTests
 
     private const string BlackAndWhite = """{ "id": "ink", "kind": "feel", "blackAndWhite": 1, "seconds": 0.1 }""";
 
+    private const string Buzz = """{ "id": "buzz", "kind": "feel", "vibrateSlow": 0.8, "vibrateQuick": 0.4, "seconds": 0.2 }""";
+
     private static readonly ScreenSize Screen = new(640, 360);
 
     private readonly GraphicsDevice graphics = GraphicsDevice.CreateWithoutCard();
@@ -246,6 +248,49 @@ public sealed class HitPartsTests
     {
         Assert.Equal([EffectWishKind.Freeze, EffectWishKind.Zoom, EffectWishKind.BlackAndWhite], CollectWishes(isCalm: false).Order());
         Assert.Equal([EffectWishKind.Freeze], CollectWishes(isCalm: true));
+    }
+
+    [Theory]
+    [InlineData(false, 0.8f, 0.4f)]
+    [InlineData(true, 0.4f, 0.2f)]
+    public void AnEffectAsksForVibrationAndCalmEffectsAskForLess(bool isCalm, float slow, float quick)
+    {
+        EffectPlayer player = new(graphics, ParticleView.Flat) { IsCalm = isCalm, CalmShare = 0.5f };
+        player.Start(EffectSamples.Read(Buzz), Vector3.Zero);
+        player.Step(StepSeconds);
+
+        EffectWish wish = Assert.Single(player.Wishes.ToArray());
+
+        Assert.Equal(EffectWishKind.Vibrate, wish.Kind);
+        Assert.Equal(slow, wish.Strength, 0.001f);
+        Assert.Equal(quick, wish.QuickStrength, 0.001f);
+        Assert.Equal(0.2f, wish.Seconds, 0.001f);
+    }
+
+    [Fact]
+    public void TheGameVibratesOnlyWhenItGivesItsGamepadAndClearingStopsIt()
+    {
+        GamepadVibration vibration = new();
+        EffectPlayer player = new(graphics, ParticleView.Flat);
+        EffectFeel without = new();
+        EffectFeel feel = new() { Vibration = vibration };
+        player.Start(EffectSamples.Read(Buzz), Vector3.Zero);
+        player.Step(StepSeconds);
+
+        without.Step(StepSeconds, player.Wishes);
+        Assert.False(vibration.IsVibrating);
+
+        feel.Step(StepSeconds, player.Wishes);
+        Assert.True(vibration.IsVibrating);
+
+        feel.Clear();
+        Assert.False(vibration.IsVibrating);
+    }
+
+    [Fact]
+    public void AVibrationCountsAsSomethingThatIsFelt()
+    {
+        Assert.Contains("'vibrateSlow' and 'vibrateQuick'", EffectSamples.FindMistake(EffectSamples.Write("""{ "id": "none", "kind": "feel", "seconds": 1 }""")), StringComparison.Ordinal);
     }
 
     [Fact]

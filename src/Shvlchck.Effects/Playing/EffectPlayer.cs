@@ -692,6 +692,16 @@ public sealed class EffectPlayer
         float zoom = part.Zoom.Choose(random) * slot.TotalStrength;
         float blackAndWhite = MathF.Min(part.BlackAndWhite.Choose(random) * slot.TotalStrength, 1f);
 
+        // Calm effects are softer to feel too.
+        float calm = IsCalm ? CalmShare : 1f;
+        float slow = MathF.Min(part.VibrateSlow.Choose(random) * slot.TotalStrength * calm, 1f);
+        float quick = MathF.Min(part.VibrateQuick.Choose(random) * slot.TotalStrength * calm, 1f);
+
+        if (slow > 0f || quick > 0f)
+        {
+            AddWish(wish with { Kind = EffectWishKind.Vibrate, Strength = slow, QuickStrength = quick });
+        }
+
         // A freeze changes how the game goes on, so a setting that only changes the picture must not change it.
         if (freeze > 0f)
         {

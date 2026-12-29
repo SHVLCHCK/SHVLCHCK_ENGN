@@ -44,6 +44,9 @@ internal sealed unsafe class PlatformWindow : IDisposable
 
     public bool IsMinimized => SdlPlatform.GetWindowFlags(Handle).HasFlag(SdlWindowFlags.Minimized);
 
+    /// <summary>Gets whether the keyboard and gamepads are meant for this window.</summary>
+    public bool HasFocus => SdlPlatform.GetWindowFlags(Handle).HasFlag(SdlWindowFlags.InputFocus);
+
     /// <summary>
     /// Gets or sets whether the window covers the whole screen. When the system refuses, nothing changes.
     /// </summary>

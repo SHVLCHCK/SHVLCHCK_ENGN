@@ -29,6 +29,8 @@ internal sealed class ReadyPart
         Look = part is LookPart look ? new ReadyLook(look, file) : null;
         Freeze = Prepare((part as FeelPart)?.Freeze, 0f, file);
         Zoom = Prepare((part as FeelPart)?.Zoom, 0f, file);
+        VibrateSlow = Prepare((part as FeelPart)?.VibrateSlow, 0f, file);
+        VibrateQuick = Prepare((part as FeelPart)?.VibrateQuick, 0f, file);
         BlackAndWhite = Prepare((part as FeelPart)?.BlackAndWhite, 0f, file);
         Shake = Prepare((part as FeelPart)?.Shake, 0f, file);
         Flash = Prepare((part as FeelPart)?.Flash, 0f, file);
@@ -84,6 +86,10 @@ internal sealed class ReadyPart
     public ReadyAmount Freeze { get; }
 
     public ReadyAmount Zoom { get; }
+
+    public ReadyAmount VibrateSlow { get; }
+
+    public ReadyAmount VibrateQuick { get; }
 
     public ReadyAmount BlackAndWhite { get; }
 

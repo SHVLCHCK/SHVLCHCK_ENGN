@@ -23,6 +23,7 @@
   "parts": [
     { "id": "hold", "kind": "feel", "freeze": 0.04, "seconds": 0.04 },
     { "id": "shake", "kind": "feel", "start": 0.04, "shake": 0.16, "seconds": 0.45 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.7, "vibrateQuick": 0.3, "seconds": 0.3 },
     { "id": "crack", "kind": "mark", "form": "crack", "color": "crack", "hotColor": "dust", "size": 2.2, "seconds": 8, "rays": 7 },
     {
       "id": "column", "kind": "puffs", "color": "dust", "count": [12, 15], "life": [0.5, 1.1], "size": ["swell", 0.5, 0.95],

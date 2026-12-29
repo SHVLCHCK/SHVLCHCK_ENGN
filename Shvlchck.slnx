@@ -46,6 +46,7 @@
     <Project Path="games/prototypes/Spadework/art/Spadework.Art.csproj" />
     <Project Path="games/prototypes/Spadework/src/Spadework.csproj" />
     <Project Path="games/prototypes/DeepSett/art/DeepSett.Art.csproj" />
+    <Project Path="games/prototypes/Controls/src/Controls.csproj" />
     <Project Path="games/prototypes/DeepSett/src/DeepSett.csproj" />
     <Project Path="games/prototypes/Roadworks/src/Roadworks.csproj" />
     <Project Path="games/prototypes/Roadworks/art/Roadworks.Art.csproj" />

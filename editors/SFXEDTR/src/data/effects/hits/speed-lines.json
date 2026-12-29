@@ -22,6 +22,7 @@
   "parts": [
     { "id": "hold", "kind": "feel", "freeze": 0.12, "zoom": 0.05, "seconds": 0.3 },
     { "id": "shake", "kind": "feel", "start": 0.12, "shake": 0.1, "seconds": 0.25 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.5, "vibrateQuick": 0.4, "seconds": 0.18 },
     {
       "id": "lines", "kind": "shape", "form": "lines", "rays": 90, "color": "lines", "size": 9, "opacity": ["hold", 0.85],
       "seconds": 0.24, "importance": "high"

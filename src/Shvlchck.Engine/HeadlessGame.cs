@@ -74,6 +74,12 @@ public sealed class HeadlessGame<TGame> : IDisposable
     private readonly ChosenFiles chosenFiles = ChosenFiles.InMemory();
     private readonly List<PlayedSound> playedSounds = [];
 
+    private readonly GamepadVibration vibration = new();
+    private readonly List<PlayedVibration> playedVibrations = [];
+
+    /// <summary>The first vibration that was not stopped. Stops concern only those from here on.</summary>
+    private int firstRunningVibration;
+
     /// <summary>Where the sounds that were not stopped are in the list, by the number that the mixer gave them.</summary>
     private readonly Dictionary<long, int> placesByNumber = [];
 
@@ -109,7 +115,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
             frame = new Frame(graphics);
             SoundMixer mixer = CreateMixer();
             speakers = new SilentSpeakers(mixer, settings.StepsPerSecond);
-            Game.Load(new GameDevices(graphics, mixer, window));
+            vibration.Asked = RememberVibration;
+            vibration.Stopped = RememberVibrationStop;
+            Game.Load(new GameDevices(graphics, mixer, window, vibration));
         }
         catch
         {
@@ -134,6 +142,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
     /// When a sound is stopped before its end, its entry gets a <see cref="PlayedSound.StoppedStep"/>.
     /// </remarks>
     public IReadOnlyList<PlayedSound> PlayedSounds => playedSounds;
+
+    /// <summary>Gets every vibration that the game has asked for so far, in order. A real gamepad never vibrates here.</summary>
+    public IReadOnlyList<PlayedVibration> PlayedVibrations => playedVibrations;
 
     /// <summary>Gets what the program asked with <see cref="GameWindow.AskForFile"/> so far, in order. A script answers.</summary>
     public IReadOnlyList<FileQuestion> FileQuestions => window.FileQuestions;
@@ -198,7 +209,9 @@ public sealed class HeadlessGame<TGame> : IDisposable
 
             currentStep = StepCount + 1;
             speakers.PlayStep();
-            Game.Update(new StepTime(StepCount, settings.StepsPerSecond), stepInput);
+            StepTime time = new(StepCount, settings.StepsPerSecond);
+            Game.Update(time, stepInput);
+            vibration.EndStep(time.StepSeconds);
             StepCount++;
             afterStep?.Invoke();
         }
@@ -277,6 +290,28 @@ public sealed class HeadlessGame<TGame> : IDisposable
         {
             playedSounds[index] = playedSounds[index] with { StoppedStep = currentStep };
         }
+    }
+
+    private void RememberVibration(float slow, float quick, float seconds)
+    {
+        playedVibrations.Add(new PlayedVibration(currentStep, slow, quick, seconds));
+    }
+
+    private void RememberVibrationStop()
+    {
+        float stepSeconds = 1f / settings.StepsPerSecond;
+
+        for (int index = firstRunningVibration; index < playedVibrations.Count; index++)
+        {
+            PlayedVibration played = playedVibrations[index];
+
+            if ((currentStep - played.Step) * stepSeconds < played.Seconds - (stepSeconds / 2f))
+            {
+                playedVibrations[index] = played with { StoppedStep = currentStep };
+            }
+        }
+
+        firstRunningVibration = playedVibrations.Count;
     }
 
     /// <summary>Some can still be missing when the start failed.</summary>

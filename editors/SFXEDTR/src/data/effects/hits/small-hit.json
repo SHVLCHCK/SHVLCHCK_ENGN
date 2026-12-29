@@ -19,6 +19,7 @@
   },
   "parts": [
     { "id": "knock", "kind": "feel", "shake": 0.08, "seconds": 0.22 },
+    { "id": "buzz", "kind": "feel", "vibrateSlow": 0.2, "vibrateQuick": 0.35, "seconds": 0.09 },
     {
       "id": "dust", "kind": "particles", "picture": "glow", "color": "dust",
       "count": [7, 10], "life": [0.3, 0.6], "size": ["swell", 0.4, 0.7], "opacity": ["fade", 0.6],

@@ -1,5 +1,5 @@
-// 261227_code
-// 261227_documentation
+// 261228_code
+// 261228_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Menus;
@@ -21,8 +21,12 @@ public sealed class SettingsKeeper
         this.files = files;
         PlayerSettings kept = files.Read(PlayerSettings.FileName, PlayerSettings.Format) ?? newPlayerSettings;
 
-        // An older version of the game may have saved the file, before it had voices.
-        saved = kept with { VoicesVolume = kept.VoicesVolume ?? newPlayerSettings.VoicesVolume };
+        // An older version of the game may have saved the file, before it had voices or vibration.
+        saved = kept with
+        {
+            VoicesVolume = kept.VoicesVolume ?? newPlayerSettings.VoicesVolume,
+            VibrationStrength = kept.VibrationStrength ?? newPlayerSettings.VibrationStrength,
+        };
         Current = saved;
     }
 

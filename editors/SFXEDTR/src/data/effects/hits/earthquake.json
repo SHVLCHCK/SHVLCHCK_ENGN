@@ -15,8 +15,8 @@
     { "name": "Dust", "about": "How much dust fills the air.", "most": 3, "changes": ["dust.perSecond"] }
   ],
   "parts": [
-    { "id": "first", "kind": "feel", "shake": 0.14, "seconds": 2 },
-    { "id": "second", "kind": "feel", "startWith": "first", "start": 1.1, "shake": 0.24, "seconds": 2.6 },
+    { "id": "first", "kind": "feel", "shake": 0.14, "vibrateSlow": 0.3, "seconds": 2 },
+    { "id": "second", "kind": "feel", "startWith": "first", "start": 1.1, "shake": 0.24, "vibrateSlow": 0.55, "seconds": 2.6 },
     {
       "id": "stones", "kind": "particles", "picture": "square", "color": "stones", "startWith": "first", "start": 0.3,
       "perSecond": ["pulse", 22], "seconds": 3, "life": [1.2, 1.9], "size": [0.08, 0.26], "opacity": "lateFade",

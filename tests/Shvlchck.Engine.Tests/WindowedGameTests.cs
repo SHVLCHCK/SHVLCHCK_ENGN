@@ -272,7 +272,8 @@ public sealed class WindowedGameTests : IDisposable
     private WindowedGame Create(IStepInput input, SilentSpeakers? silentSpeakers = null)
     {
         return new WindowedGame(
-            game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null, silentSpeakers);
+            game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null, silentSpeakers,
+            new VibrationSender(new GamepadVibration(), motors: null));
     }
 
     private static void RunStep(WindowedGame windowedGame)

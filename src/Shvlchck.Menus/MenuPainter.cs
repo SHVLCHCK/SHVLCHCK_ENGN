@@ -118,9 +118,9 @@ public sealed class MenuPainter : IDisposable
         Write(frame, item.Text, textStyle, row.Left + style.RowMargin, top, TextAlignment.Left);
         Write(frame, value, textStyle, row.Right - style.RowMargin, top, TextAlignment.Right);
 
-        if (menu.Settings is SettingsKeeper settings && Menu<TAction>.IsVolume(item.Setting))
+        if (menu.Settings is SettingsKeeper settings && Menu<TAction>.HasSlider(item.Setting))
         {
-            DrawSlider(frame, menu.GetSlider(index), GetVolume(item.Setting, settings.Current) / 100f);
+            DrawSlider(frame, menu.GetSlider(index), GetSliderValue(item.Setting, settings.Current) / 100f);
         }
     }
 
@@ -135,15 +135,16 @@ public sealed class MenuPainter : IDisposable
 
         return item.Setting == MenuSetting.FullScreen
             ? settings.IsFullScreen ? style.On : style.Off
-            : GetVolume(item.Setting, settings).ToString();
+            : GetSliderValue(item.Setting, settings).ToString();
     }
 
-    private static int GetVolume(MenuSetting? setting, PlayerSettings settings)
+    private static int GetSliderValue(MenuSetting? setting, PlayerSettings settings)
     {
         return setting switch
         {
             MenuSetting.MusicVolume => settings.MusicVolume,
             MenuSetting.VoicesVolume => settings.ShownVoicesVolume,
+            MenuSetting.VibrationStrength => settings.ShownVibrationStrength,
             _ => settings.EffectsVolume,
         };
     }

@@ -30,6 +30,12 @@
       "minimum": 0,
       "maximum": 100
     },
+    "vibrationStrength": {
+      "description": "How strongly the gamepad vibrates, from 0 for off to 100. A game without vibration leaves it out.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
     "isFullScreen": {
       "description": "Whether the game covers the whole screen.",
       "type": "boolean"

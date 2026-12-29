@@ -1,5 +1,5 @@
 // 261228_code
-// 261226_documentation
+// 261228_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Core.Input;
@@ -140,7 +140,11 @@ public static class GameRunner
         SilentSpeakers? silentSpeakers = soundDevice is null ? new SilentSpeakers(mixer, settings.StepsPerSecond) : null;
 
         GameWindow gameWindow = new(window, LicenseNotices.For(game.GetType().Assembly, data.ReadGameFile().Id), isPlayingRecording);
-        game.Load(new GameDevices(graphics, mixer, gameWindow));
+        GamepadVibration vibration = new();
+        game.Load(new GameDevices(graphics, mixer, gameWindow, vibration));
+
+        // Whoever watches a recording did not play it, so their gamepad stays still.
+        VibrationSender sender = new(vibration, isPlayingRecording ? null : window.Input.Vibrate);
         WindowedGame windowedGame = new(
             game,
             window,
@@ -150,8 +154,17 @@ public static class GameRunner
             new Frame(graphics),
             soundDevice,
             silentSpeakers,
+            sender,
             settings.ArtPixelsPerUnit);
-        new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
+
+        try
+        {
+            new GameLoop(windowedGame, TimeProvider.System, settings.StepsPerSecond).Run();
+        }
+        finally
+        {
+            sender.Stop();
+        }
     }
 
     /// <summary>The player's own files could be different each time, so a game that must repeat never sees them. Only development repeats games.</summary>

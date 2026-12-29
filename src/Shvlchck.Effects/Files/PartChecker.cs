@@ -39,8 +39,8 @@ internal static class PartChecker
                 addProblem(path, $"'{path}' needs either 'count' for a certain number, or 'perSecond' for a stream, and not both.");
                 break;
 
-            case FeelPart { Shake: null, Flash: null, Freeze: null, Zoom: null, BlackAndWhite: null }:
-                addProblem(path, $"'{path}' has none of 'shake', 'flash', 'freeze', 'zoom' and 'blackAndWhite', so nobody feels it. Add one of them.");
+            case FeelPart { Shake: null, Flash: null, Freeze: null, Zoom: null, BlackAndWhite: null, VibrateSlow: null, VibrateQuick: null }:
+                addProblem(path, $"'{path}' has none of 'shake', 'flash', 'freeze', 'zoom', 'blackAndWhite', 'vibrateSlow' and 'vibrateQuick', so nobody feels it. Add one of them.");
                 break;
 
             case FeelPart { BlackAndWhite: null, IsSwapped: not null }:

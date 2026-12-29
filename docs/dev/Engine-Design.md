@@ -216,7 +216,8 @@ Step 5 built this. What it settled:
 - **Files that the player drags onto the window** are in `InputState.DroppedFiles` for one step. Step 24 added them. A `DroppedFile` has the path and reads the file when the game asks. Nothing else lets game code read outside its data and the player's files, and only the engine can make a `DroppedFile`.
 - **Recordings and scripts keep the path of such a file and not its contents.** Copying the contents would put the player's files into a recording and make it large. So a recording with a dropped file plays the same only while that file is there and unchanged, and one that is gone is an error before the game starts. In a script, `drop file castle.txt` drops a file. A path that is not whole starts at the folder of the recording or script, so tests can keep the files beside it. This works in a window and without one.
 - **Typing, the mouse wheel, copying and pasting, and windows for choosing files** came with [step 78](#what-step-78-settled).
-- **Not there yet:** changing keys inside a game (step 87b), vibration (step 84b), and hiding or holding on to the mouse pointer.
+- **Vibration** came with [step 84b](#what-step-84b-settled).
+- **Not there yet:** changing keys inside a game (step 87b), and hiding or holding on to the mouse pointer.
 
 #### Why DirectInput is left out
 
@@ -5409,6 +5410,35 @@ Step 84 brought hits, swings and shots on 2026-12-28, as version 26.12.8.9.
 - **Step 85** can put its tints into `look`, which has a `form` for this. The places `Weapon`, `Shot`, `Hit` and `Figure` of `EffectSpot` say where an effect belongs.
 - **Step 86** can use `Silhouette` for things that dissolve, and the black and white of the last pass for other looks of the whole picture.
 
+### What step 84b settled
+
+Step 84b brought vibration on 2026-12-28, as version 26.12.8.10.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| `GamepadVibration`, which a game gets as `devices.Vibration` | `Shvlchck.Core`, with the motors in `Shvlchck.Platform` and `VibrationSender` in `Shvlchck.Engine` |
+| `vibrateSlow` and `vibrateQuick` of a `feel` part, and `EffectFeel.Vibration` | `Shvlchck.Effects` |
+| The menu line `vibrationStrength` | `Shvlchck.Menus` |
+| The test program | `games/prototypes/Controls` |
+
+**Decisions**
+
+- **Several at once take the strongest of each motor** and do not add up, as two freezes do not either.
+- **The game says when it pauses,** with `Stop`. The engine does not know what a pause is. It stops by itself when the window loses the focus or is minimized, and when the game ends.
+- **The motors are told in every step** to run for 0.2 seconds, so that they stop soon when the program hangs.
+- **Only the window in which somebody plays moves a gamepad.** A recording that plays, a run without a window and a test only list what was asked for. A recording that is being made does vibrate, because somebody is playing.
+- **The strength of the player is one number,** from 0 to 100, and 0 is off. A game has the setting only when its settings and its menu name it.
+- **Calm effects vibrate less,** as they shake less.
+- **The hits of step 84 vibrate** where they are strong. Water, small marks and words do not. SFXEDTR has a switch "Vibration", which starts on.
+
+**What it cannot do**
+
+- All connected gamepads vibrate together.
+- The small motors in the triggers of some gamepads are not used.
+- Nobody has felt it yet. The strengths are guesses.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5589,8 +5619,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [82b. Put the cartridges on a shelf](#step-82b-put-the-cartridges-on-a-shelf) | Done | A menu that starts the editor or makes a new game, and explains how to use an AI agent | Sonnet 5.6 | medium | |
 | [83. Build with parts](#step-83-build-with-parts) | Done | An effect built from nothing, and nine variations of it | Opus 5.6 | high | TsubuNova |
 | [84. Strike](#step-84-strike) | Done | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
-| [84b. Feel the hits](#step-84b-feel-the-hits) | Next | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
-| [85. Cast the magic](#step-85-cast-the-magic) | Waiting | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
+| [84b. Feel the hits](#step-84b-feel-the-hits) | Done, csb tweaks | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
+| [85. Cast the magic](#step-85-cast-the-magic) | Next | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
 | [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Waiting | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
 | [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Waiting | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
 | [87b. Choose your keys](#step-87b-choose-your-keys) | Waiting | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
@@ -7746,6 +7776,8 @@ Done when csb can hit the post with every weapon on Windows. In your report, att
 ```
 
 ### Step 84b: Feel the hits
+
+**Result:** done on 2026-12-28 as version 26.12.8.10. [What step 84b settled](#what-step-84b-settled) has the decisions and the limits. csb has not felt it yet.
 
 **Model:** `claude-sonnet-5-6`, because it follows the way an effect already asks for a freeze · **Effort:** medium, because tests and recordings must never shake a real gamepad
 

@@ -3113,6 +3113,46 @@
                 "description": "Whether black and white change places, so that what is bright gets black. It needs 'blackAndWhite'.",
                 "type": "boolean"
               },
+              "vibrateSlow": {
+                "description": "How strongly the slow motor of the gamepad runs until 'seconds' are over, which is felt as a heavy shudder, such as 0.8 for a blow. Keep 'seconds' at 0.08 or more, or little is felt.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
+              "vibrateQuick": {
+                "description": "The same for the quick motor, which is felt as a fine buzz, such as for metal.",
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                ]
+              },
               "id": {
                 "description": "The name by which controls and other parts find it. No other part has the same.",
                 "type": "string",

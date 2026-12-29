@@ -77,6 +77,7 @@ public sealed class DataCommandTests : IDisposable
     [InlineData("games/prototypes/MarbleRun")]
     [InlineData("games/prototypes/Jukebox")]
     [InlineData("games/prototypes/Voices")]
+    [InlineData("games/prototypes/Controls")]
     [InlineData("editors/SFXEDTR")]
     public void TheDataOfEverySampleAndGameIsGood(string program)
     {

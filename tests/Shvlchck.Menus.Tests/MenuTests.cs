@@ -118,6 +118,19 @@ public sealed class MenuTests
     }
 
     [Fact]
+    public void TheVibrationHasABarToo()
+    {
+        MenuItem<TestAction> vibration = new() { Text = "Vibration", Setting = MenuSetting.VibrationStrength };
+        Menu<TestAction> small = new(TestMenus.Screen with { Items = [vibration] }, TestMenus.Style, settings);
+
+        small.Step(Left);
+        Assert.Equal(TestMenus.NewPlayer with { VibrationStrength = 80 }, settings.Current);
+
+        small.Step(Click(small.GetSlider(0) is { } slider ? new Vector2(slider.Left, slider.Center.Y) : default));
+        Assert.Equal(0, settings.Current.VibrationStrength);
+    }
+
+    [Fact]
     public void PassingOverTheVoicesChoosesNoVolumeForThem()
     {
         MenuItem<TestAction> voices = new() { Text = "Voices", Setting = MenuSetting.VoicesVolume };

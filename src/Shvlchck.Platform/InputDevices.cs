@@ -75,6 +75,17 @@ internal sealed class InputDevices : IDisposable
         return strength;
     }
 
+    /// <summary>Runs the motors of all gamepads for a short while, because they work together as if they were one.</summary>
+    /// <param name="slow">How strongly the slow motor runs, from 0 to 1.</param>
+    /// <param name="quick">The same for the quick motor.</param>
+    public void Vibrate(float slow, float quick)
+    {
+        foreach (Gamepad gamepad in gamepads.Values)
+        {
+            gamepad.Vibrate(slow, quick);
+        }
+    }
+
     /// <summary>Call this after a simulation step has seen the input.</summary>
     public void EndStep()
     {
