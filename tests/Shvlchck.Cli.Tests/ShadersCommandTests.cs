@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Net;
 using System.Text.RegularExpressions;
 using Shvlchck.Cli.Export;
@@ -133,6 +133,41 @@ public sealed class ShadersCommandTests : IDisposable
             Assert.Distinct(textures.Select(texture => texture.Groups[2].Value));
             Assert.All(textures, texture => Assert.Contains(texture.Groups[2].Value, places[texture.Groups[1].Value]));
         }
+    }
+
+    /// <summary>
+    /// The converter has written the kind of memory in front of a value, as in <c>constant float4*(a, b, c, d)</c>. A Mac refuses the whole
+    /// shader then, and no program on Windows reads these files.
+    /// </summary>
+    [Fact]
+    public void NoShaderForAMacHasAPointerWhereAValueBelongs()
+    {
+        string convertedFolder = ShadersCommand.GetConvertedFolder(ShadersCommand.GetShaderFolder(SavedSchema.FindRepository()));
+
+        IEnumerable<string> mistakes = Directory.GetFiles(convertedFolder, "*.msl")
+            .SelectMany(path => FindPointersAsValues(File.ReadAllText(path)).Select(mistake => $"{Path.GetFileName(path)}: {mistake}"));
+
+        Assert.True(
+            !mistakes.Any(),
+            "A Mac refuses these shaders. Read the row of the matrix once, before any branch, and convert again:\n"
+                + string.Join('\n', mistakes));
+    }
+
+    [Theory]
+    [InlineData("_214 = constant float4*(Scene.WorldToClip[0][3u], Scene.WorldToClip[1][3u]);", 1)]
+    [InlineData("_7 = device float3&(_5);", 1)]
+    [InlineData("_214 = float4(Scene.WorldToClip[0][3u], Scene.WorldToClip[1][3u]);", 0)]
+    [InlineData("vertex main0_out main0(main0_in in [[stage_in]], constant type_Scene& Scene [[buffer(0)]])", 0)]
+    [InlineData("return reinterpret_cast<thread const depth2d<T> &>(t);", 0)]
+    public void APointerWhereAValueBelongsIsFound(string line, int expectedCount)
+    {
+        Assert.Equal(expectedCount, FindPointersAsValues(line).Count());
+    }
+
+    /// <summary>Finds a kind of memory and a type with <c>*</c> or <c>&amp;</c> that are used like a function.</summary>
+    private static IEnumerable<string> FindPointersAsValues(string converted)
+    {
+        return Regex.Matches(converted, @"\b(constant|device|thread|threadgroup)\s+(const\s+)?\w+\s*[*&]\s*\(").Select(match => match.Value);
     }
 
     /// <summary>

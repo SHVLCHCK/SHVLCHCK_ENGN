@@ -35,11 +35,10 @@ float4 Unpack(uint color)
 }
 
 // Gives where the viewer of a perspective view is: the one place that is on all lines of sight. A flat view has none.
-float4 FindViewer()
+float4 FindViewer(float4 forward)
 {
     float4 right = WorldToClip[0];
     float4 up = WorldToClip[1];
-    float4 forward = WorldToClip[3];
 
     if (dot(forward.xyz, forward.xyz) < 0.000001)
     {
@@ -60,6 +59,9 @@ PatternCorner main(PatternInput input)
     float3 position = side.y == 0 ? bottom : top;
     bool isBall = input.Surroundings.x > 0.0;
     float3 middle = (input.BottomLeft.xyz + input.TopRight.xyz) * 0.5;
+
+    // Read once and before any branch, or the converter writes a pointer here, which a Mac refuses.
+    float4 forward = WorldToClip[3];
 
     PatternCorner output;
     output.Center = isBall ? input.Area.xyz : middle;
@@ -87,7 +89,7 @@ PatternCorner main(PatternInput input)
     output.Surroundings = input.Surroundings;
     output.FirstHits = input.FirstHits;
     output.LastHits = input.LastHits;
-    output.Viewer = FindViewer();
-    output.Forward = WorldToClip[3];
+    output.Viewer = FindViewer(forward);
+    output.Forward = forward;
     return output;
 }
