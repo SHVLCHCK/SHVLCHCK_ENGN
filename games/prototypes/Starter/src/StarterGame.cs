@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 using System.Numerics;
 using Shvlchck.Audio;
@@ -19,6 +19,7 @@ internal sealed class StarterGame : Game
     private readonly MenusFile menus;
     private readonly SafePlayerFiles playerFiles;
     private readonly Camera camera;
+    private readonly ChosenControls controls;
     private Devices? devices;
 
     public StarterGame(GameStart start)
@@ -31,7 +32,10 @@ internal sealed class StarterGame : Game
         // A damaged file or a full disk must not keep the player from playing.
         playerFiles = new SafePlayerFiles(start.PlayerFiles);
         SettingsKeeper settings = new(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
-        Flow = new GameFlow(menus, rules, settings);
+
+        // The keys that the player chose count from the first step on.
+        controls = start.Controls;
+        Flow = new GameFlow(menus, rules, settings, new ControlsKeeper(playerFiles, controls, menus.Keys));
 
         // The whole field stays visible in a window of any shape.
         camera = new Camera { MinimumViewWidth = rules.FieldWidth };
@@ -62,6 +66,14 @@ internal sealed class StarterGame : Game
     {
         Devices loaded = GetDevices();
         bool wasFullScreen = Settings.IsFullScreen;
+
+        // The page for keys and the rest are never stepped together, so that one button press does not do two things.
+        if (Flow.KeysPage is not null)
+        {
+            Flow.StepKeysPage(time, input);
+            return;
+        }
+
         Flow.Step(ReadDirection(input), MenuInput.Read(input), time.StepSeconds);
         ApplySettings(loaded, wasFullScreen);
 
@@ -88,20 +100,24 @@ internal sealed class StarterGame : Game
         frame.Clear(look.Background);
         frame.UseCamera(camera);
 
-        frame.Draw(new Sprite(loaded.Parts)
+        // The page for keys is wider than the field, so it has the plain background.
+        if (Flow.Screen != GameScreen.Keys)
         {
-            Region = look.FieldPart.Pixels,
-            Size = new Vector2(rules.FieldWidth, rules.FieldHeight),
-            Tint = look.FieldColor,
-        });
+            DrawField(frame, loaded.Parts);
+        }
 
         // On the title screen it would shine through the line in the middle.
-        if (Flow.Screen != GameScreen.Title)
+        if (Flow.Screen is not (GameScreen.Title or GameScreen.Keys))
         {
             DrawThing(frame, loaded.Parts);
         }
 
-        if (Flow.Menu is Menu<MenuAction> menu)
+        if (Flow.KeysPage is ControlsMenu keysPage)
+        {
+            loaded.MenuPainter.Draw(frame, keysPage);
+            loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
+        }
+        else if (Flow.Menu is Menu<MenuAction> menu)
         {
             loaded.MenuPainter.Draw(frame, menu, Flow.GetNote());
             loaded.MenuPainter.DrawProblem(frame, playerFiles.Problem, menus.PlayerFiles);
@@ -109,13 +125,32 @@ internal sealed class StarterGame : Game
         else
         {
             DrawTimeLeft(frame, loaded.Font);
+            DrawHelp(frame, loaded.Font);
         }
+    }
+
+    /// <summary>
+    /// Names the keys that are chosen now, or the buttons while the player uses a gamepad. It is only for drawing, because a recording
+    /// does not know which device was used.
+    /// </summary>
+    /// <param name="canDraw">Says whether the font has a text.</param>
+    internal string GetHelp(Func<string, bool> canDraw)
+    {
+        string help = look.HelpText;
+
+        foreach (ChangeableAction action in menus.Keys.Actions)
+        {
+            help = help.Replace("{" + action.Action + "}", controls.GetName(action.Action, canDraw), StringComparison.Ordinal);
+        }
+
+        return help;
     }
 
     protected override void ReportState(GameState state)
     {
         state.Add("screen", Flow.Screen);
         Flow.Menu?.ReportState(state);
+        Flow.KeysPage?.ReportState(state);
         state.Add("note", Flow.GetNote());
         state.Add("secondsLeft", Flow.Match.SecondsLeft);
         state.Add("position", Flow.Match.Position);
@@ -143,6 +178,16 @@ internal sealed class StarterGame : Game
         }
     }
 
+    private void DrawField(Frame frame, SpriteSheet parts)
+    {
+        frame.Draw(new Sprite(parts)
+        {
+            Region = look.FieldPart.Pixels,
+            Size = new Vector2(rules.FieldWidth, rules.FieldHeight),
+            Tint = look.FieldColor,
+        });
+    }
+
     private void DrawThing(Frame frame, SpriteSheet parts)
     {
         Match match = Flow.Match;
@@ -168,6 +213,18 @@ internal sealed class StarterGame : Game
         {
             LineHeight = look.TextLineHeight,
             Position = new Vector3(0f, look.TextTop, 0f),
+            Alignment = TextAlignment.Center,
+            Color = look.TextColor,
+            Layer = 2,
+        });
+    }
+
+    private void DrawHelp(Frame frame, Font font)
+    {
+        frame.Draw(new Text(font, GetHelp(font.CanDraw))
+        {
+            LineHeight = look.HelpLineHeight,
+            Position = new Vector3(0f, look.HelpTop, 0f),
             Alignment = TextAlignment.Center,
             Color = look.TextColor,
             Layer = 2,

@@ -1,7 +1,8 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 using System.Numerics;
+using Shvlchck.Core;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Starter;
@@ -13,19 +14,27 @@ internal enum GameScreen
     Playing,
     Paused,
     Result,
+
+    /// <summary>The page on which players choose their keys and buttons.</summary>
+    Keys,
 }
 
-/// <summary>Leads from the title screen into a round and back. It knows nothing about keys, pictures or sounds.</summary>
+/// <summary>Leads from the title screen into a round and back. It knows nothing about pictures or sounds, or which key does what.</summary>
 internal sealed class GameFlow
 {
     private readonly MenusFile menus;
     private readonly RulesFile rules;
+    private readonly ControlsKeeper controls;
+
+    /// <summary>The menu that opened the page for keys, which shows again after it.</summary>
+    private (GameScreen Screen, Menu<MenuAction>? Menu) beforeKeys;
 
     /// <exception cref="Core.ShvlchckException">Thrown when a menu has a mistake, such as no lines.</exception>
-    public GameFlow(MenusFile menus, RulesFile rules, SettingsKeeper settings)
+    public GameFlow(MenusFile menus, RulesFile rules, SettingsKeeper settings, ControlsKeeper controls)
     {
         this.menus = menus;
         this.rules = rules;
+        this.controls = controls;
         Settings = settings;
         Match = new Match(rules);
 
@@ -39,8 +48,11 @@ internal sealed class GameFlow
 
     public GameScreen Screen { get; private set; }
 
-    /// <summary>The menu on the screen, or null while playing.</summary>
+    /// <summary>The menu on the screen, or null while playing and on the page for keys.</summary>
     public Menu<MenuAction>? Menu { get; private set; }
+
+    /// <summary>The page for keys and buttons while it is open, or null.</summary>
+    public ControlsMenu? KeysPage { get; private set; }
 
     /// <summary>The round that is played now, or the one that ended last.</summary>
     public Match Match { get; private set; }
@@ -69,6 +81,18 @@ internal sealed class GameFlow
         else
         {
             StepMenu(Menu, input);
+        }
+    }
+
+    /// <summary>Lets the player use the page for keys for one step. Call it instead of <see cref="Step"/> while the page is open.</summary>
+    /// <param name="time">How long the step is.</param>
+    /// <param name="input">What the player does. The page also needs the key that was pressed.</param>
+    public void StepKeysPage(StepTime time, InputState input)
+    {
+        if (KeysPage is not null && KeysPage.Step(time, input).IsLeaving)
+        {
+            KeysPage = null;
+            (Screen, Menu) = beforeKeys;
         }
     }
 
@@ -127,6 +151,10 @@ internal sealed class GameFlow
                 Open(GameScreen.Title);
                 break;
 
+            case MenuAction.Keys:
+                OpenKeysPage();
+                break;
+
             case MenuAction.Licenses:
                 AreLicensesRequested = true;
                 break;
@@ -143,6 +171,16 @@ internal sealed class GameFlow
         Settings.Save();
         Screen = screen;
         Menu = CreateMenu(screen);
+    }
+
+    /// <summary>Keeps the menu as it is, so that the same line is selected when the player comes back.</summary>
+    private void OpenKeysPage()
+    {
+        Settings.Save();
+        beforeKeys = (Screen, Menu);
+        Screen = GameScreen.Keys;
+        Menu = null;
+        KeysPage = new ControlsMenu(controls, menus.Style);
     }
 
     private Menu<MenuAction>? CreateMenu(GameScreen screen)

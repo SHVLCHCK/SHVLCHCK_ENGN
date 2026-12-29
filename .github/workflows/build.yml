@@ -46,6 +46,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: dotnet run --project tools/Shvlchck.Cli -- export games/prototypes/Breakout
 
+      # The names of the shaders inside a program can be read in its file. A Windows game has no use for those of a Mac.
+      - name: Check which shaders are in the exported game
+        if: ${{ !cancelled() && steps.export.outcome == 'success' }}
+        run: |
+          $folder = "$env:RUNNER_TEMP/contents"
+          Expand-Archive games/prototypes/Breakout/release/Breakout.zip $folder
+          $program = [System.Text.Encoding]::Latin1.GetString([System.IO.File]::ReadAllBytes("$folder/Breakout.exe"))
+          if (-not $program.Contains("Shaders/Sprite.vert.dxil")) { throw "The game lacks its shaders." }
+          if ($program.Contains("Shaders/Sprite.vert.msl")) { throw "The game has the shaders of a Mac." }
+
       # The repository already has a zip with this name, so after a failed export the old one would be kept by mistake.
       - name: Keep the exported game
         if: ${{ !cancelled() && steps.export.outcome == 'success' }}

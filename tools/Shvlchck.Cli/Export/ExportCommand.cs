@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.External;
@@ -109,6 +109,7 @@ internal sealed class ExportCommand(
             "-p:ShvlchckExport=true",
             BuildProperty.Set("ShvlchckDataPack", packPath),
             BuildProperty.Set("ShvlchckSdl3Folder", sdl3Folder),
+            BuildProperty.Set("ShvlchckShaderFormat", platform.ShaderFormat),
             BuildProperty.Set("ShvlchckLicenses", licensesPath),
             BuildProperty.Set("ShvlchckGameTitle", game.Title),
             BuildProperty.Set("ShvlchckGamePublisher", game.Publisher),

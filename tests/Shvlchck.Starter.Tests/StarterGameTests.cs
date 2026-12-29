@@ -1,5 +1,5 @@
-// 261228_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Engine;
@@ -193,6 +193,62 @@ public sealed class StarterGameTests
     }
 
     [Fact]
+    public void ANewKeyIsNamedInTheHelpLineAndIsStillThereAfterARestart()
+    {
+        PlayerFiles playerFiles = PlayerFiles.InMemory();
+
+        using (HeadlessGame<StarterGame> game = Start(playerFiles))
+        {
+            Assert.DoesNotContain("J", GetHelp(game));
+            OpenKeysFromTitle(game);
+
+            // The first line is "Move up".
+            game.Play("press menu-select\npress control keyJ\nwait 1 step");
+
+            Assert.Contains("Steer with J,", GetHelp(game));
+        }
+
+        using HeadlessGame<StarterGame> restarted = Start(playerFiles);
+
+        Assert.Contains("Steer with J,", GetHelp(restarted));
+    }
+
+    [Fact]
+    public void LeavingThePageForKeysGoesBackToTheSameLineOfTheTitleScreen()
+    {
+        using HeadlessGame<StarterGame> game = Start();
+        OpenKeysFromTitle(game);
+        Assert.Null(game.Game.Flow.Menu);
+        Assert.Contains("\"selectedMenuItem\": \"move-up\"", game.GetState().ToJson());
+
+        game.Play("press menu-back");
+
+        Assert.Equal(GameScreen.Title, game.Game.Flow.Screen);
+        Assert.Null(game.Game.Flow.KeysPage);
+        game.Play("press menu-select");
+        Assert.Equal(GameScreen.Keys, game.Game.Flow.Screen);
+    }
+
+    [Fact]
+    public void ThePageForKeysCanBeOpenedInAPauseWhileTheRoundStandsStill()
+    {
+        using HeadlessGame<StarterGame> game = StartRound();
+        game.Play("hold move-right for 10 steps\npress pause");
+        Match match = game.Game.Flow.Match;
+        float secondsLeft = match.SecondsLeft;
+
+        // The line above Title screen.
+        game.Play("press menu-up\npress menu-up\npress menu-select");
+        Assert.Equal(GameScreen.Keys, game.Game.Flow.Screen);
+
+        game.Play("wait 30 steps\npress pause");
+
+        Assert.Equal(GameScreen.Paused, game.Game.Flow.Screen);
+        Assert.Same(match, game.Game.Flow.Match);
+        Assert.Equal(secondsLeft, match.SecondsLeft);
+    }
+
+    [Fact]
     public void AChangedSettingIsStillThereAfterARestart()
     {
         PlayerFiles playerFiles = PlayerFiles.InMemory();
@@ -240,7 +296,10 @@ public sealed class StarterGameTests
             using HeadlessGame<StarterGame> game = HeadlessGame.Start(
                 start => new StarterGame(start), canTakeScreenshots: true);
             Image title = game.TakeScreenshot();
-            game.Play("press menu-select\nhold move-right for 30 steps");
+            OpenKeysFromTitle(game);
+            Image keys = game.TakeScreenshot();
+            game.Play("press menu-back\npress menu-up\npress menu-up\npress menu-up\npress menu-select");
+            game.Play("hold move-right for 30 steps");
             Image playing = game.TakeScreenshot();
             game.Play("press pause");
             Image paused = game.TakeScreenshot();
@@ -248,7 +307,7 @@ public sealed class StarterGameTests
             PlayToTheEnd(game);
             Image result = game.TakeScreenshot();
 
-            Assert.All([title, playing, paused, result], picture => AssertShowsSomething(picture));
+            Assert.All([title, keys, playing, paused, result], picture => AssertShowsSomething(picture));
         }
         catch (ShvlchckException exception) when (exception.Code == "SHV2001")
         {
@@ -269,6 +328,16 @@ public sealed class StarterGameTests
     private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
     {
         return HeadlessGame.Start(start => new StarterGame(start), playerFiles: playerFiles);
+    }
+
+    private static void OpenKeysFromTitle(HeadlessGame<StarterGame> game)
+    {
+        game.Play("press menu-down\npress menu-down\npress menu-down\npress menu-select");
+    }
+
+    private static string GetHelp(HeadlessGame<StarterGame> game)
+    {
+        return game.Game.GetHelp(_ => true);
     }
 
     private static HeadlessGame<StarterGame> StartRound()

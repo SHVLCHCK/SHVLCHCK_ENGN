@@ -73,6 +73,7 @@ What is different from the guide:
 
 - Write tests for every rule of the game, in the same change as the rule.
 - Keep speeds, sizes, times, colors and texts in data files in `src/data/`, not in the code.
+- Players choose their own keys and buttons on a page of the game. When the actions in `src/data/input.json` change, change `keys` in `src/data/menus.json` to match, and `helpText` in `src/data/art/look.json`.
 - `src/data/game.json` has the title and the publisher that players see. The publisher is the person who makes the game, so ask for the name to use and write it there before anyone else plays the game. Settings of players are saved in a folder with that name.
 - Do not add packages or other libraries.
 - Do not copy code, pictures or sounds from other projects.

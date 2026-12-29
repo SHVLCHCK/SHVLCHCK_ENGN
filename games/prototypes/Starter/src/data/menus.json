@@ -21,14 +21,15 @@
   },
   "title": {
     "heading": "Starter",
-    "headingTop": 110,
+    "headingTop": 90,
     "note": "Move around until the time is up",
-    "noteTop": 240,
-    "itemsTop": 320,
+    "noteTop": 220,
+    "itemsTop": 290,
     "items": [
       { "text": "Play", "action": "play" },
       { "text": "Sounds", "setting": "effectsVolume" },
       { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Keys and buttons", "action": "keys" },
       { "text": "Licenses", "action": "licenses" },
       { "text": "Quit", "action": "quit" }
     ]
@@ -42,6 +43,7 @@
       { "text": "Continue", "action": "continue" },
       { "text": "Sounds", "setting": "effectsVolume" },
       { "text": "Full screen", "setting": "fullScreen" },
+      { "text": "Keys and buttons", "action": "keys" },
       { "text": "Title screen", "action": "title" }
     ]
   },
@@ -55,6 +57,37 @@
       { "text": "Play again", "action": "play" },
       { "text": "Title screen", "action": "title" }
     ]
+  },
+  "keys": {
+    "heading": "Keys and buttons",
+    "headingTop": 40,
+    "actions": [
+      { "action": "move-up", "text": "Move up" },
+      { "action": "move-down", "text": "Move down" },
+      { "action": "move-left", "text": "Move left" },
+      { "action": "move-right", "text": "Move right" },
+      { "action": "pause", "text": "Pause" }
+    ],
+    "listTop": 210,
+    "visibleLines": 7,
+    "rowHeight": 50,
+    "rowWidth": 1240,
+    "nameWidth": 220,
+    "resetWidth": 100,
+    "messageTop": 610,
+    "warningColor": "#ffb454",
+    "texts": {
+      "keyboard": "Keyboard",
+      "mouse": "Mouse",
+      "gamepad": "Gamepad",
+      "reset": "Reset",
+      "resetAll": "Reset all",
+      "back": "Back",
+      "press": "Press a key or button for \"{action}\". Escape or waiting {seconds} seconds changes nothing.",
+      "usedTwice": "{control} is also used for \"{action}\".",
+      "usedElsewhere": "{control} also does something else.",
+      "neededInMenus": "{control} is needed in the menus. Press something else."
+    }
   },
   "playerFiles": {
     "unreadable": "Your settings are damaged, so new ones were started.",

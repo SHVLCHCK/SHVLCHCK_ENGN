@@ -85,6 +85,7 @@ If your game uses pictures, sounds or fonts by other people, put each license in
 ## What differs from the development build
 
 - It reads its data from inside the program. A `data` folder next to it is ignored, and nothing is ever unpacked.
+- It has only the shaders that its own system reads. A game run from the source has those for Windows and for a Mac.
 - It ignores all options, such as `--headless`, `--record` and `--play`.
 - It never writes next to itself. Settings and saves are in `%APPDATA%` on Windows and in `~/Library/Application Support` on a Mac, in folders named after the publisher and the game's `id`. The licenses are written to the temporary folder when the player asks for them.
 - When it cannot start, or an error ends it, it shows a message. The message says what the player can do and has the error text for you.

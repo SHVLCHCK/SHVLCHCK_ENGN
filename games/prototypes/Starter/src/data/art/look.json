@@ -12,5 +12,8 @@
   "textLineHeight": 0.6,
   "textTop": 4.7,
   "timeLeftText": "Time {seconds}",
+  "helpText": "Steer with {move-up}, {move-left}, {move-down} and {move-right}. {pause} pauses.",
+  "helpLineHeight": 0.4,
+  "helpTop": -4.3,
   "bumpSound": "sounds/bump.wav"
 }

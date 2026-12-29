@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Cli.Setup;
 
 namespace Shvlchck.Cli.Export;
@@ -10,12 +10,16 @@ namespace Shvlchck.Cli.Export;
 /// <param name="ZipNameEnding">What follows the game's name in the name of its zip, so that the zips of all systems fit in one folder.</param>
 /// <param name="Sdl3LibraryFileName">The static SDL3 library. build/Shvlchck.Game.targets uses the same name.</param>
 /// <param name="CMakeOptions">The options for building SDL3 that only this system needs.</param>
+/// <param name="ShaderFormat">
+/// The kind of converted shaders that the system's graphics cards read, and the only one that goes into its programs.
+/// </param>
 internal sealed record ExportPlatform(
     string RuntimeIdentifier,
     string ProgramExtension,
     string ZipNameEnding,
     string Sdl3LibraryFileName,
-    IReadOnlyList<string> CMakeOptions)
+    IReadOnlyList<string> CMakeOptions,
+    string ShaderFormat)
 {
     /// <summary>The oldest macOS that .NET 11 supports. SDL3, the program and the bundle must all agree on it.</summary>
     public const string OldestMacOSVersion = "14.0";
@@ -26,7 +30,8 @@ internal sealed record ExportPlatform(
         ZipNameEnding: "",
         Sdl3LibraryFileName: "SDL3-static.lib",
         // Native AOT builds the C runtime into the program, so SDL3 must be compiled to expect that.
-        CMakeOptions: ["-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"]);
+        CMakeOptions: ["-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"],
+        ShaderFormat: "dxil");
 
     public static ExportPlatform MacOS { get; } = new(
         RuntimeIdentifier: "osx-arm64",
@@ -38,7 +43,8 @@ internal sealed record ExportPlatform(
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_OSX_ARCHITECTURES=arm64",
             $"-DCMAKE_OSX_DEPLOYMENT_TARGET={OldestMacOSVersion}",
-        ]);
+        ],
+        ShaderFormat: "msl");
 
     /// <summary>Picks the platform for the computer this runs on.</summary>
     public static ExportPlatform ForThisComputer()

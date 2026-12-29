@@ -140,6 +140,22 @@
       "description": "The line with the time. {seconds} is replaced by the seconds that are left.",
       "type": "string"
     },
+    "helpText": {
+      "description": "The help line while playing. {move-up}, {move-left}, {move-down}, {move-right} and {pause} become the names of the keys or buttons that do this now.",
+      "type": "string"
+    },
+    "helpLineHeight": {
+      "description": "The height of the help line.",
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "helpTop": {
+      "description": "The top of the help line. -5 is the bottom of the picture.",
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100
+    },
     "bumpSound": {
       "description": "The sound when the thing runs into an edge.",
       "type": "string",
@@ -159,6 +175,9 @@
     "textLineHeight",
     "textTop",
     "timeLeftText",
+    "helpText",
+    "helpLineHeight",
+    "helpTop",
     "bumpSound"
   ],
   "additionalProperties": false

@@ -5566,7 +5566,7 @@ The most expensive ones alone are the frost and the old film, with up to 0.7 ms 
 **For the later steps**
 
 - **Steps 91 to 95** can let rain and frost come onto the lens together with the weather.
-- **Before a release,** the shaders for the other system can be left out of an exported program, which makes every game smaller.
+- **Done in version 26.12.8.19:** an exported program has only the shaders of its own system. A game made with `new` shrank on Windows from 31.1 MB to 12.9 MB, and its zip from 8.1 MB to 6.2 MB. A Mac program loses the 3.6 MB of the Windows shaders, but this was calculated and not tried. The export command gives the format in `ShvlchckShaderFormat`, and `Shvlchck.Graphics` puts in only the files of that format. A test asks .NET which shaders the library then has, and the build on GitHub looks into the exported Fixin'.
 - **FixinRunPong** can use the four materials, and the changes between its three games.
 
 ### What step 87 settled
@@ -5635,12 +5635,13 @@ Step 87b lets players choose their own keys and buttons, on 2026-12-29, as versi
 - **Keys are named as they are printed** on the player's keyboard, and buttons as on their gamepad, where the system knows it. A font that lacks a letter gets the name of the US keyboard. The names are English.
 - **A help line asks for the name in every picture.** It is only for drawing, because a recording does not know which device was used.
 
-**What it would take to give Starter and new games the page**
+**Starter and new games** have the page since version 26.12.8.19, after csb said yes to it.
 
-- A `ControlsScreen` in `menus.json` and `MenusFile`, with the game's actions and their names.
-- A line "Keys and buttons" in the settings, with a value in the enum for it and a screen more in `GameFlow`.
-- A `ControlsKeeper` where the settings are read, and `GetName` wherever a text names a key.
-- The new schema, tests for the line, and a sentence in the manual. The same counts for each finished game, whose help lines are mostly fixed texts in data files.
+- **Where it is.** A line "Keys and buttons" is on the title screen and in the pause menu, beside the other settings. It changes moving and pausing. `GameFlow` has a screen for the page, and goes back to the line it came from.
+- **A help line under the field** names the keys for moving and pausing that are chosen now. Starter had no text that named a key, so this line is new. It shows how a game asks with `GetName`.
+- **The field is not drawn behind the page,** which is wider than it.
+- **A finished game** would need the same: the page in its menu data, a line in its settings, a `ControlsKeeper`, and `GetName` in its help lines, which are mostly fixed texts in data files. Their files stay as they are.
+- **Two names of a gamepad share one place** on the page, such as "D-pad up, Left stick up", and are written smaller to fit.
 
 **What it cannot do**
 

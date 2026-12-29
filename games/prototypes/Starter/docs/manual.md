@@ -17,6 +17,8 @@ A small game to start your own from. Steer a ball around a field until the time 
 | Change the volume | Left and right arrow keys, or A and D | Drag the bar | Left stick or direction buttons |
 | Go on after a pause | Escape, Backspace or P | | Right face button or Start button |
 
+These are the keys and buttons at the start. The line **Keys and buttons** on the title screen and in the pause menu lets you choose others for moving and pausing, and the game remembers them. The keys of the menus stay as they are. The line under the field names the keys that you have now.
+
 The game also pauses when you switch to another window. The volume of the sounds and full screen can be changed on the title screen and in the pause menu, and the game remembers them. The line **Licenses** on the title screen shows the licenses of the software inside the game.
 
 ## Start the game

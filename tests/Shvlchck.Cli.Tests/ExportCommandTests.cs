@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.IO.Compression;
 using System.Net;
@@ -154,6 +154,20 @@ public sealed class ExportCommandTests : IDisposable
 
         Assert.True(File.Exists(game.PackPath));
         Assert.Contains(programs.Commands, command => command.Contains(BuildProperty.Set("ShvlchckDataPack", game.PackPath)));
+    }
+
+    [Theory]
+    [InlineData("win-x64", "dxil")]
+    [InlineData("osx-arm64", "msl")]
+    public async Task TheCompilerIsToldWhichShadersTheSystemReads(string runtimeIdentifier, string shaderFormat)
+    {
+        ExportPlatform platform = runtimeIdentifier == "win-x64" ? ExportPlatform.Windows : ExportPlatform.MacOS;
+        compiledFiles = platform == ExportPlatform.Windows ? ["Star.exe"] : ["Star"];
+        FakePrograms programs = CreatePrograms();
+
+        await ExportAsync(platform, programs: programs);
+
+        Assert.Contains(programs.Commands, command => command.Contains($"-p:ShvlchckShaderFormat={shaderFormat}"));
     }
 
     [Fact]

@@ -1658,7 +1658,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/prototypes/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
-- Players can [choose their own keys](#let-players-choose-their-keys), if you give them the page for it.
+- Players can [choose their own keys](#let-players-choose-their-keys) on a page for it. A game made with `new` has that page.
 - `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
 - For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
@@ -2172,7 +2172,9 @@ Say in a data file which actions can be changed, and what players read. This is 
   }
 ```
 
-The class for this file has the `MenuStyle` of your other menus, and a `ControlsScreen`. In a new game, add the page to `MenusFile` instead:
+**A game made with `new` has the page already,** as **Keys and buttons** on its title screen and in its pause menu. It is `keys` in `data/menus.json`. When you add, rename or remove an action in `input.json`, change its `actions` to match, and `helpText` in `data/art/look.json`, which names the keys under the field. An action on the page that `input.json` does not have stops the game at the start with a message.
+
+For another game, the class of the data file has the `MenuStyle` of your other menus, and a `ControlsScreen`:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/KeysGame.cs -->
 ```csharp
@@ -4573,6 +4575,7 @@ protected override void ReportState(GameState state)
 {
     state.Add("screen", Flow.Screen);
     Flow.Menu?.ReportState(state);
+    Flow.KeysPage?.ReportState(state);
     state.Add("note", Flow.GetNote());
     state.Add("secondsLeft", Flow.Match.SecondsLeft);
     state.Add("position", Flow.Match.Position);

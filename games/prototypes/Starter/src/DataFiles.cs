@@ -1,4 +1,4 @@
-// 261226_code
+// 261229_code
 // 261226_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
@@ -72,6 +72,17 @@ internal sealed record LookFile
     [DataValue("The line with the time. {seconds} is replaced by the seconds that are left.")]
     public required string TimeLeftText { get; init; }
 
+    [DataValue(
+        "The help line while playing. {move-up}, {move-left}, {move-down}, {move-right} and {pause} become the names of the keys or "
+            + "buttons that do this now.")]
+    public required string HelpText { get; init; }
+
+    [DataValue("The height of the help line.", Minimum = 0.1, Maximum = 10)]
+    public required float HelpLineHeight { get; init; }
+
+    [DataValue("The top of the help line. -5 is the bottom of the picture.", Minimum = -100, Maximum = 100)]
+    public required float HelpTop { get; init; }
+
     [DataValue("The sound when the thing runs into an edge.", FileExtension = ".wav")]
     public required string BumpSound { get; init; }
 }
@@ -83,6 +94,7 @@ internal enum MenuAction
     Play,
     Continue,
     Title,
+    Keys,
     Licenses,
     Quit,
 }
@@ -106,6 +118,9 @@ internal sealed record MenusFile
 
     [DataValue("The screen after a round. {bumps} in its note is replaced by the number of bumps.")]
     public required MenuScreen<MenuAction> Result { get; init; }
+
+    [DataValue("The page on which players choose their keys and buttons.")]
+    public required ControlsScreen Keys { get; init; }
 
     [DataValue("What the menus say when the player's settings are damaged or cannot be saved.")]
     public required PlayerFileTexts PlayerFiles { get; init; }
