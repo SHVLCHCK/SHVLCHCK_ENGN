@@ -1191,6 +1191,105 @@ effects.Start(waterfall, new Vector3(0f, 0.2f, -4f)).PointAlong(Vector3.UnitZ);
 - **What floats is the same in each run,** when the game steps everything in the same order. It makes no garbage. 50 crates on a stormy sea take 1.2 milliseconds in each step on a fast PC.
 - **What it cannot do:** water does not lift or stop somebody who walks, a boat does not keep water out of its inside, things that float make no waves, and waves do not break on a beach.
 
+### Water, weather, slime and jelly in 2D
+
+Everything here is for a flat camera. The library has twelve to begin with: `calm-pond-2d`, `stream-2d`, `waves-2d`, `under-water-2d`, `drizzle-2d`, `downpour-2d`, `soft-snow-2d`, `blizzard-2d`, `ground-fog-2d`, `green-slime-2d`, `lava-slime-2d` and `wobbling-jelly-2d`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects calm-pond-2d games/StarCatch
+```
+
+The parts below are from a flat level with a pond, rain, slime and a hero of jelly who jumps into the water:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+ArtStyle style = ArtStyle.PixelArt with { PixelsPerUnit = 32f };
+water = EffectSideWater.Read(start.Data, "effects/calm-pond-2d.json", style);
+Pond = water.AddLine(left: -4f, right: 6f, height: -0.5f);
+
+rain = EffectFlatWeather.Read(start.Data, "effects/downpour-2d.json", style);
+rain.Falling.SetLedges(Ledges);
+rain.Falling.AddWater(Pond);
+
+slime = EffectSlime.Read(start.Data, "effects/green-slime-2d.json", style);
+slime.Place = new Vector2(-9f, 0f);
+jelly = EffectJelly.Read(start.Data, "effects/wobbling-jelly-2d.json", style);
+```
+
+- **The style decides how all of it looks:** `ArtStyle.Realistic` is smooth, `Cartoon` has hard edges and few colors, and `PixelArt` keeps to the pixels of the art. Set `PixelsPerUnit` to that of your pictures, or the pixels do not fit together.
+- **Your own pictures are never blurred.** In pixel art, water moves them by whole pixels.
+
+In each step:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+// The weather starts the lightning, so its step comes before that of the player.
+rain!.Step(time.StepSeconds, new Vector2(0f, 1f), new Vector2(16f, 9f), effects!);
+effects!.Step(time.StepSeconds);
+water!.Step(time.StepSeconds);
+slime.Step(time.StepSeconds);
+jelly!.Step(time.StepSeconds);
+```
+
+The two vectors are the middle and the size of what the camera shows. In each picture, water comes after what it mirrors:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+// Whatever is on a lower layer is mirrored in the water, and colored below its surface.
+water!.Draw(frame, WaterLayer, bottom: -4f);
+rain.Draw(frame);
+effects!.Draw(frame, WaterLayer);
+```
+
+**Water.** A `WaterLine` is the surface of one pond. Tell it what falls in:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+// The faster the fall, the higher the splash and the waves.
+Pond.Splash(Hero.X, width: 1f, fallSpeed: -speed.Y);
+```
+
+- **`Splash`** throws drops as high as the thing fell. **`Push`** makes only waves, for somebody who wades or climbs out.
+- **`FindHeight(x)`** says how high the water is, for a boat, or to see who is in it. Nothing floats by itself.
+- **It comes to rest,** is the same in each run, and is a part of the game. It costs almost nothing when it is still.
+- **A camera inside the water** needs nothing else. Give the pond a view of its own with `under-water-2d`.
+
+**Rain, snow and fog.** `FlatWeather`, as `Falling`, has four depths, and only the one of the game lands on something. Where it lands, the game says with ledges:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+/// <summary>What rain can land on: a bank, whose right end is the shore, and a thin ledge above it.</summary>
+private static readonly Ledge[] Ledges = [new Ledge(-12f, -4f, 0f), new Ledge(-11f, -9f, 2.5f) { Thickness = 0.3f }];
+```
+
+- **For a level of tiles,** `Ledge.FindInTiles` finds them all. At most 512 are known at once, so give those near the camera when a level has more.
+- **Nothing lands below another ledge,** so the ground under a roof stays dry and free of snow. `Thickness` says how far down the ground is solid, and nothing falls inside it.
+- **Snow gets higher on every ledge.** `Settle()` puts all of it there at once. It is only seen, and nobody stands higher.
+- **`FindLight`** makes the world gray or lights it with a flash:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+world.LightColor = rain!.FindLight(Color.White);
+frame.UseEffects(world);
+```
+
+- **`Ground`** is how high the ground is, for fog and for where lightning strikes.
+- **`Share`, `IsCalm` and the wish for thunder** work as in [a world with depth](#rain-snow-and-thunderstorms).
+
+**Slime** lies around its `Place`. With a `Ceiling`, which is how high above the ground that is, it drips. `Push` pushes it away, such as from feet. Where slime hurts somebody is a rule of your game. **Without a file,** `frame.Draw(slime, drops)` draws any drops that the game moves by itself.
+
+**Jelly** bends one picture. Tell its `Wobble` what happens, with `Land`, `Jump`, `Push` or `Hit`, and let the effect draw the sprite:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SplashGame.cs -->
+```csharp
+jelly!.Draw(frame, CreateBox(Hero + new Vector2(0f, 0.5f), Vector2.One, Color.White));
+```
+
+- **The size of the thing in the game does not change.** Its lower edge stays where it is, so it does not sink into the ground.
+- **Each thing that wobbles needs an `EffectJelly` of its own.**
+
+**What it costs** on a good graphics card at 2560 by 1440: a pond 0.15 milliseconds, a view full of water 0.4, fog 0.1, and rain, snow, slime and jelly less than 0.1 each.
+
 ### Metal, glass, wood and ground
 
 In a world with depth, a thing can be made of something. It then shines in the sun and in the light of lamps, and mirrors what is around it. The library has 17 materials, and this copies one:
@@ -1514,7 +1613,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 232 effects in 65 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 244 effects in 69 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -1537,6 +1636,7 @@ The library has 232 effects in 65 groups. The cost is what the heaviest effect o
 | Fire (4) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
 | Fireworks (4) | Parties and finales | 541 particles, 5% | Light a world by day |
 | Flying magic (5) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
+| Fog in 2D (1) | Fog that lies on the ground of a flat level | No particles. At most 0.1 milliseconds on a good graphics card | Flow around walls |
 | Fog and sunbeams (4) | Mist over a lake, fog that parts, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
 | Footprints and tracks (4) | Marks of shoes and wheels in snow, sand and mud, and trodden grass | No particles. Under half a millisecond on a good graphics card | Change the ground for the physics, or press by itself. The game says where a foot is |
 | Glass (3) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
@@ -1548,7 +1648,7 @@ The library has 232 effects in 65 groups. The cost is what the heaviest effect o
 | Hit on a figure (4) | A sign on the figure that was hit | No particles | Work without a `FigureLook` |
 | Hit sparks (5) | What flies off the material that is hit | 43 particles, 5% | Know the material. The game picks the effect |
 | Ice (3) | Cold that freezes what it meets | 76 particles, 138% | Slow anybody. That is a rule of the game |
-| Lake (5) | A lake, a pond, a pool, puddles and light on the ground under water, in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera |
+| Lake (5) | A lake, a pond, a pool, puddles and light on the ground under water, in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera. "Seen from the side" does |
 | Lamps and glow (4) | Small lights in a flat world | 35 particles, 4% | Cast shadows |
 | Lamps in 3D (3) | Lamps that light a world with depth | 170 particles, 14% | Light a flat picture |
 | Lava (2) | Lava that moves, and a crust with glowing cracks | No particles, but it is the most expensive material | Light anything. The game puts a lamp beside it |
@@ -1563,6 +1663,7 @@ The library has 232 effects in 65 groups. The cost is what the heaviest effect o
 | Picking up (3) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
 | Portals (3) | A way into another place | 37 particles, 97% | Carry anybody. The game does that |
 | Rain and snow (7) | Drizzle, a downpour, hail, soft snow, a blizzard, falling ash and a thunderstorm | No particles, but one for a bolt. Up to 0.6 milliseconds on a good graphics card | Come in at the side of a roof, or play the thunder |
+| Rain and snow in 2D (4) | Drizzle, a downpour with lightning, soft snow and a blizzard for a flat level | No particles, but one for a bolt. Hardly to be measured on a good graphics card | Know the ledges. The game says where they are |
 | River (3) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
 | Scene changes (9) | From one scene to the next | One or more passes over the whole picture | Hold the game still. The game does that with `IsOver` |
 | Sea (2) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
@@ -1575,6 +1676,8 @@ The library has 232 effects in 65 groups. The cost is what the heaviest effect o
 | Sky at night (3) | Stars, northern lights and shooting stars | Little. Northern lights cost the most | Light the ground in the colors of the northern lights |
 | Sky by day (5) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain by itself, or throw the shadows of clouds |
 | Smoke (3) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
+| Seen from the side (4) | A calm pond, a stream, waves with splashes, and a view from under water, for a flat level | No particles. Up to 0.4 milliseconds when water fills the view | Let things float, or know who falls in. The game says it |
+| Slime and jelly (3) | Green slime, slime of lava, and jelly that wobbles, for a flat game | No particles. Under 0.1 milliseconds | Hurt anybody, or change the size that counts for hits |
 | Splash (2) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
 | Swings (5) | A crescent behind a blade | 68 particles, 11% | Work without the game saying where the blade is |
 | Teleport and hologram (3) | A figure that jumps or is only light | 42 particles, 20% | Move the figure. The game does that between |
@@ -5039,7 +5142,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
 - Vehicles that are not [cars](#cars-and-roads).
-- Cloth that wraps around things, ground that really gets lower under a foot, waves that break on a beach, rain in a flat game, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
+- Cloth that wraps around things, ground that really gets lower under a foot, waves that break on a beach, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.

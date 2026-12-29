@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 232 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, footprints and tracks, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. More comes with the next steps.
+The library has 244 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, footprints and tracks, slime and jelly, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. More comes with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 232 effects: fire, smoke, explosions and fireworks, swings, shot
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), [rain and snow](#rain-and-snow), and [footprints and tracks](#footprints-and-tracks). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), [rain and snow](#rain-and-snow), [footprints and tracks](#footprints-and-tracks), and [water and weather in 2D](#water-weather-slime-and-jelly-in-2d). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -337,7 +337,7 @@ Seven kinds of weather are on the card **Rain and snow** in the theme **Weather 
 - **The street has the light of an evening** for these effects, because one sees no rain at night.
 - **You do not hear the thunder yet.** Its sound comes with a later step.
 - **The switch Calm** makes the light of the lightning weak.
-- **Styles change nothing.** Weather always looks realistic.
+- **Styles change nothing.** This weather always looks realistic. [Weather in 2D](#water-weather-slime-and-jelly-in-2d) has all three styles.
 
 ## Footprints and tracks
 
@@ -363,6 +363,31 @@ The ground remembers what went over it. Four effects are on the card **Footprint
 - **Backdrop** has four places for marks: the open ground, the clearing, the meadow and the snowy field. An effect can be shown where its ground, its grass or its fog is.
 - **Marks are only seen.** In a game, nothing stumbles over them.
 - **Styles change nothing.** Marks always look realistic.
+
+## Water, weather, slime and jelly in 2D
+
+Twelve effects are for flat games. All are shown at one place: a pond in pixel art, with ledges and a cave.
+
+<img src="../img/Pond.png" alt="Four pictures in pixel art: a figure has jumped into a pond, with a splash and waves, snow lies on ledges, green slime hangs and lies in a cave, and a pink block of jelly is squashed on the grass" width="720">
+
+- **Click on the water,** and the figure runs, jumps in there, and climbs out again. The faster the fall, the higher the splash. While it is on its way, a click throws in a pebble.
+- **Click on the slime** to push it away, and **click beside the jelly** to hit it from that side. Without a mouse, go to the view with the Tab key and press Enter.
+- **Hold the mouse button and drag** to look around.
+- **Styles change a lot here.** **Realistic** is smooth, **Cartoon** has hard edges and few colors, and **Pixel art** keeps to the pixels of the place. Water, snow and slime that are drawn also move in fewer pictures a second.
+
+<img src="../img/Styles2D.png" alt="The same splash, snow and slime three times: in pixel art, realistic and as a cartoon" width="720">
+
+| Effect | Card | What changes it the most |
+|---|---|---|
+| Calm pond, stream, waves with splashes, under water | **Seen from the side** in **Water** | **Mirror**, **Current**, **Waves** and **Beams** |
+| Drizzle, downpour, soft snow, blizzard | **Rain and snow in 2D** in **Weather and sky** | **Rain** or **Snow**, and **Wind** |
+| Ground fog | **Fog in 2D** in **Weather and sky** | **Height** and **Thickness** |
+| Green slime, lava slime | **Slime and jelly** in **Nature and ground** | **Lumps** and **Drops**, and **Heat** for lava |
+| Wobbling jelly | **Slime and jelly** | **Softness** |
+
+- **Rain falls into the pond** and splashes on every ledge. **Play** begins with clean ledges, and snow gets higher from then on.
+- **Jelly is a picture of the game.** The effect only bends it, and gives it a color.
+- **[In a game](../../../docs/man/AI-Guide.md#water-weather-slime-and-jelly-in-2d)**, the game says where the water, the ledges and the slime are.
 
 ## Water
 
@@ -418,7 +443,7 @@ A small and a large one, for something that falls into water. They are shown on 
 - **Glitter** is seen only where the sun is mirrored, so look toward the sun.
 - **Calm** makes the glitter and the net of light weaker. Waves stay as high as they are, because things float on them.
 - **Water has no parts.** The page **Every number** has all of its numbers. To make a new one, open one and press **Save as a new one**.
-- **Styles change nothing.** Water always looks realistic. In a flat game there is none yet.
+- **Styles change nothing.** This water always looks realistic. Water for a flat game has all three styles, and [a place of its own](#water-weather-slime-and-jelly-in-2d).
 
 ## Materials
 

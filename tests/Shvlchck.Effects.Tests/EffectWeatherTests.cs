@@ -225,10 +225,10 @@ public sealed class EffectWeatherTests
     }
 
     [Fact]
-    public void AWeatherNeedsAWorldWithDepth()
+    public void AWeatherCanBeForBothViews()
     {
         string text = Complete("""{ HEAD "colors": {}, "weather": { "kind": "rain", "amount": 1 } }""").Replace("\"3d\"", "\"2d\", \"3d\"", StringComparison.Ordinal);
-        Assert.Contains("only for a world with depth", FindMistakes(text), StringComparison.Ordinal);
+        Assert.Empty(FindMistakes(text));
     }
 
     private static string CreateStorm(string lightning)

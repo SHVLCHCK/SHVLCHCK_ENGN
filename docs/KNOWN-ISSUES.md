@@ -267,6 +267,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - Puddles are hard to tell from wet paving, streaks of rain close to the camera are thick and blurred, and wet grass hardly looks different from dry grass.
 - Thunder is only a wish with the name of a sound. The library has no sound of thunder yet.
 - [Marks in the ground](man/AI-Guide.md#footprints-tracks-and-fog-that-parts) are only seen. The ground keeps its shape for the physics, and from very low down one sees that a mark has no real depth. They lie on ground seen from above, so a steep slope stretches them, and a bridge has the same marks as the ground below it.
+- [Water in a flat game](man/AI-Guide.md#water-weather-slime-and-jelly-in-2d) has straight ends and one height at rest, and nothing floats on it by itself. Its mirror shows only what is in the picture, so what is high above the view is missing in it.
+- Rain and snow in a flat game do not know a ledge that moves until the game gives the ledges again. Snow lies on level ledges only, and not on slopes, plants or people. Nothing gets wet there.
+- In pixel art, the light under flat water and thin fog are dots in a grid, and beams of light have hard edges.
+- Slime does not know the walls beside it. It lies on level ground, and below a level ceiling.
 - One picture has one memory of the ground, at most 1024 cells wide. A saved game does not keep the marks, and a `CopiedMesh` shows none.
 - Wet mud in the distance looks much like water.
 - When a day takes a minute, the edges of shadows crawl a little. In a day of several minutes they are calm.

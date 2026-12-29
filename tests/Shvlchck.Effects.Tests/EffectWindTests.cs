@@ -72,7 +72,7 @@ public sealed class EffectWindTests
     }
 
     [Theory]
-    [InlineData("\"wind\": { \"speed\": 5 }", "A wind is only for a world with depth")]
+    [InlineData("\"wind\": { \"speed\": 5 }", "A wind without 'weather' is only for a world with depth")]
     [InlineData("\"grass\": { \"rootColor\": \"a\", \"tipColor\": \"a\", \"height\": 1, \"width\": 0.1 }", "Grass is only for a world with depth")]
     public void BothNeedAWorldWithDepth(string values, string expected)
     {

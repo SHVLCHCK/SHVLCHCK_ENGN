@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 15
+      "const": 16
     },
     "viewHeight": {
       "description": "How much of a flat world is seen from top to bottom, in units.",
@@ -31777,6 +31777,372 @@
       ],
       "additionalProperties": false
     },
+    "pond": {
+      "description": "A flat pond with ledges and a cave, seen from the side.",
+      "type": "object",
+      "properties": {
+        "pixelsPerUnit": {
+          "description": "How many pixels of the art fit into a unit, which is one tile.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "left": {
+          "description": "How far to the right of the middle the first column of 'rows' begins.",
+          "type": "integer"
+        },
+        "bottom": {
+          "description": "How high the lower edge of the last row is.",
+          "type": "integer"
+        },
+        "rows": {
+          "description": "The tiles, from the top to the bottom. '#' is earth, '=' a ledge of wood, 'c' the inside of the cave, '~' the pond and '.' air. Beyond the edges, the outermost tiles go on.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "water": {
+          "description": "The water of the pond.",
+          "type": "object",
+          "properties": {
+            "left": {
+              "description": "Where its left end is.",
+              "type": "number"
+            },
+            "right": {
+              "description": "Where its right end is.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high its surface is.",
+              "type": "number"
+            },
+            "bottom": {
+              "description": "How high its ground is.",
+              "type": "number"
+            },
+            "usual": {
+              "description": "The effect of the library that it looks like while an effect without water is shown.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "left",
+            "right",
+            "height",
+            "bottom",
+            "usual"
+          ],
+          "additionalProperties": false
+        },
+        "caveColor": {
+          "description": "The color that the earth behind the cave gets.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "pondColor": {
+          "description": "The color that the earth behind the pond gets.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "things": {
+          "description": "Trees and other small things, each with its place in the picture of the tiles.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "description": "Where it is in its picture: left, top, width and height in pixels.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "x": {
+                "description": "How far it is to the right of the middle.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Where its lower edge is.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "area",
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "views": {
+          "description": "Where the camera looks for each family of effects.",
+          "type": "object",
+          "properties": {
+            "pond": {
+              "description": "For water.",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far it is to the right of the middle.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "How far it is up the picture.",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "How high above the ground it is.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            },
+            "underWater": {
+              "description": "For a view from under water.",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far it is to the right of the middle.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "How far it is up the picture.",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "How high above the ground it is.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            },
+            "weather": {
+              "description": "For weather.",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far it is to the right of the middle.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "How far it is up the picture.",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "How high above the ground it is.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            },
+            "slime": {
+              "description": "For slime.",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far it is to the right of the middle.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "How far it is up the picture.",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "How high above the ground it is.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            },
+            "jelly": {
+              "description": "For jelly.",
+              "type": "object",
+              "properties": {
+                "x": {
+                  "description": "How far it is to the right of the middle.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "How far it is up the picture.",
+                  "type": "number"
+                },
+                "height": {
+                  "description": "How high above the ground it is.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "pond",
+            "underWater",
+            "weather",
+            "slime",
+            "jelly"
+          ],
+          "additionalProperties": false
+        },
+        "figure": {
+          "description": "Where the feet of the figure are at first.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "jumpFrom": {
+          "description": "Where the figure jumps from the bank.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "climbTo": {
+          "description": "Where it climbs out of the pond.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "slime": {
+          "description": "The middle of the slime on the floor of the cave. Its height is that of the ceiling above the floor.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "jelly": {
+          "description": "Where the block of jelly stands.",
+          "type": "object",
+          "properties": {
+            "x": {
+              "description": "How far it is to the right of the middle.",
+              "type": "number"
+            },
+            "y": {
+              "description": "How far it is up the picture.",
+              "type": "number"
+            },
+            "height": {
+              "description": "How high above the ground it is.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "pixelsPerUnit",
+        "left",
+        "bottom",
+        "rows",
+        "water",
+        "caveColor",
+        "pondColor",
+        "things",
+        "views",
+        "figure",
+        "jumpFrom",
+        "climbTo",
+        "slime",
+        "jelly"
+      ],
+      "additionalProperties": false
+    },
     "shop": {
       "description": "What is in the shop.",
       "type": "object",
@@ -32748,6 +33114,7 @@
     "meadow",
     "dryPlain",
     "snowField",
+    "pond",
     "shop",
     "props",
     "training",

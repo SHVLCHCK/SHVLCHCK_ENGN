@@ -34,6 +34,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private MaterialRenderer? materialRenderer;
     private FoliageRenderer? foliageRenderer;
     private WeatherRenderer? weatherRenderer;
+    private FlatRenderer? flatRenderer;
     private GroundMemoryRenderer? memoryRenderer;
     private SurroundingsRenderer? surroundingsRenderer;
 
@@ -83,6 +84,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         changeRenderer?.Dispose();
         looksRenderer?.Dispose();
         surroundingsRenderer?.Dispose();
+        flatRenderer?.Dispose();
         memoryRenderer?.Dispose();
         weatherRenderer?.Dispose();
         foliageRenderer?.Dispose();
@@ -155,7 +157,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
             PrepareMaterials(frame),
             PrepareFoliage(commandBuffer, frame),
             FindWeather(frame),
-            PrepareMemory(commandBuffer, frame));
+            PrepareMemory(commandBuffer, frame),
+            PrepareFlatThings(commandBuffer, frame, targetSize));
         world.Foliage?.UseMemory(world.Memory);
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
         PrepareWeather(commandBuffer, frame, world, targetSize);
@@ -289,6 +292,19 @@ internal sealed unsafe class SceneRenderer : IDisposable
         memoryRenderer ??= new GroundMemoryRenderer(device);
         memoryRenderer.Prepare(commandBuffer, memory);
         return memoryRenderer;
+    }
+
+    /// <summary>Gives what draws the things that only a flat view shows, or null when there are none on this frame.</summary>
+    private FlatRenderer? PrepareFlatThings(SdlGpuCommandBuffer* commandBuffer, Frame frame, ScreenSize size)
+    {
+        if (!frame.DrawList.HasFlatThings)
+        {
+            return null;
+        }
+
+        flatRenderer ??= new FlatRenderer(device, targetFormat, sampleCount);
+        flatRenderer.Prepare(commandBuffer, frame.DrawList.Flat!, frame.CameraPose, size);
+        return flatRenderer;
     }
 
     private static void PrepareWeather(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world, ScreenSize size)
@@ -489,7 +505,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null, Memory: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null, Memory: null, Flat: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

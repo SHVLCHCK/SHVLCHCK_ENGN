@@ -10,7 +10,8 @@ namespace Shvlchck.Effects;
 /// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
 /// <see cref="EffectBrightLight.Read"/>, <see cref="EffectBlur.Read"/>, <see cref="EffectScreen.Read"/>, <see cref="EffectChange.Read"/>,
 /// <see cref="EffectWater.Read"/>, <see cref="EffectSurface.Read"/>, <see cref="EffectWind.Read"/>,
-/// <see cref="EffectGrass.Read"/>, <see cref="EffectWeather.Read"/> or <see cref="EffectMarks.Read"/>, which also find mistakes that a schema cannot.
+/// <see cref="EffectGrass.Read"/>, <see cref="EffectWeather.Read"/>, <see cref="EffectSideWater.Read"/>,
+/// <see cref="EffectFlatWeather.Read"/>, <see cref="EffectSlime.Read"/>, <see cref="EffectJelly.Read"/> or <see cref="EffectMarks.Read"/>, which also find mistakes that a schema cannot.
 /// </remarks>
 public sealed record EffectFile
 {
@@ -23,7 +24,7 @@ public sealed record EffectFile
     public static DataFormat<EffectFile> Format { get; } = new(
         "effect",
         version: 1,
-        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass or weather that it can use. SFXEDTR changes it.",
+        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use. SFXEDTR changes it.",
         EffectsJson.Default.EffectFile);
 
     /// <summary>Gets the name that people read.</summary>
@@ -51,7 +52,7 @@ public sealed record EffectFile
     public required IReadOnlyList<EffectWorld> Views { get; init; }
 
     /// <summary>Gets where a game puts it, or null for anywhere in the air.</summary>
-    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, 'thing' on things that wear a material, 'floor' on all of the ground, 'meadow' on open land with grass, 'viewer' around the camera, with which the game moves it, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
+    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, 'thing' on things that wear a material, 'floor' on all of the ground, 'meadow' on open land with grass, 'viewer' around the camera, with which the game moves it, 'pond' in a pond that is seen from the side, 'underWater' in one that the camera is inside of, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
     public EffectSpot? Spot { get; init; }
 
     /// <summary>Gets the weapon with which SFXEDTR shows it, or null for the sword.</summary>
@@ -95,7 +96,7 @@ public sealed record EffectFile
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, Amount>>? Styles { get; init; }
 
     /// <summary>Gets what it is made of, or null for the other families.</summary>
-    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass or weather. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families.")]
+    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass, weather, slime or jelly. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families.")]
     public IReadOnlyList<EffectPart>? Parts { get; init; }
 
     /// <summary>Gets the light and colors of a whole flat or deep world, or null.</summary>
@@ -122,25 +123,33 @@ public sealed record EffectFile
     [DataValue("How one scene of a game becomes the next.")]
     public ChangeValues? Change { get; init; }
 
-    /// <summary>Gets what water looks like in a world with depth, or null.</summary>
-    [DataValue("What the water of a world with depth looks like, such as a lake or a puddle.")]
+    /// <summary>Gets what water looks like, or null.</summary>
+    [DataValue("What water looks like, such as a lake or a puddle in a world with depth, or a pond seen from the side in a flat view.")]
     public WaterValues? Water { get; init; }
 
     /// <summary>Gets what things are made of in a world with depth, or null.</summary>
     [DataValue("What things of a world with depth are made of, such as gold, glass or a lawn.")]
     public MaterialValues? Material { get; init; }
 
-    /// <summary>Gets how the wind blows over a world with depth, or null.</summary>
-    [DataValue("How the wind blows over a world with depth, such as a light breeze. It can be together with 'parts', such as the flying sand of a sandstorm, and with 'weather'.")]
+    /// <summary>Gets how the wind blows, or null.</summary>
+    [DataValue("How the wind blows over a world with depth, such as a light breeze. It can be together with 'parts', such as the flying sand of a sandstorm, and with 'weather', then also in a flat view.")]
     public WindValues? Wind { get; init; }
 
     /// <summary>Gets what grass looks like in a world with depth, or null.</summary>
     [DataValue("What the grass of a world with depth looks like, blade by blade, such as a meadow.")]
     public GrassValues? Grass { get; init; }
 
-    /// <summary>Gets what falls from the sky in a world with depth, and how wet and white that makes it, or null.</summary>
-    [DataValue("Rain, hail, snow or ash in a world with depth, and how wet and white it gets. It can be together with 'wind', and with 'parts', which are one strike when it has 'lightning'.")]
+    /// <summary>Gets what falls from the sky, and how wet and white that makes the world, or null.</summary>
+    [DataValue("Rain, hail, snow or ash, and how wet and white the world gets, or fog in a flat view. It can be together with 'wind', and with 'parts', which are one strike when it has 'lightning'.")]
     public WeatherValues? Weather { get; init; }
+
+    /// <summary>Gets what slime looks like and how it moves in a flat view, or null.</summary>
+    [DataValue("Slime in a flat view: drops that flow into each other and apart again.")]
+    public SlimeValues? Slime { get; init; }
+
+    /// <summary>Gets how a picture wobbles in a flat view, or null.</summary>
+    [DataValue("How a picture of a flat view wobbles when it lands, is pushed or is hit.")]
+    public JellyValues? Jelly { get; init; }
 
     /// <summary>Gets the marks that something leaves in the ground, the grass or the fog, or null for none.</summary>
     [DataValue("The marks that something leaves, such as footprints. They come together with 'material' or 'weather' for the ground and the snow, with 'grass', or with a 'sky' that has 'groundFog'. They are only seen, and the ground keeps its shape.")]
@@ -159,7 +168,9 @@ public sealed record EffectFile
             .Concat((Material?.GetColorNames() ?? []).Select(name => ($"material.{name.ValueName}", name.Color)))
             .Concat((Wind?.GetColorNames() ?? []).Select(name => ($"wind.{name.ValueName}", name.Color)))
             .Concat((Grass?.GetColorNames() ?? []).Select(name => ($"grass.{name.ValueName}", name.Color)))
-            .Concat((Weather?.GetColorNames() ?? []).Select(name => ($"weather.{name.ValueName}", name.Color)));
+            .Concat((Weather?.GetColorNames() ?? []).Select(name => ($"weather.{name.ValueName}", name.Color)))
+            .Concat((Slime?.GetColorNames() ?? []).Select(name => ($"slime.{name.ValueName}", name.Color)))
+            .Concat((Jelly?.GetColorNames() ?? []).Select(name => ($"jelly.{name.ValueName}", name.Color)));
 
         foreach ((string path, string? color) in names)
         {
@@ -252,6 +263,12 @@ public enum EffectSpot
 
     /// <summary>Around the camera, such as flying sand. The game moves the effect along with the camera.</summary>
     Viewer,
+
+    /// <summary>In a pond of a flat world that is seen from the side.</summary>
+    Pond,
+
+    /// <summary>All around, because the camera is under water in a flat world.</summary>
+    UnderWater,
 }
 
 /// <summary>A weapon with which SFXEDTR shows an effect. A game can have others.</summary>
@@ -374,7 +391,7 @@ public sealed record EffectControl
     public float? Most { get; init; }
 
     /// <summary>Gets the values that it multiplies.</summary>
-    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height or marks.depth.")]
+    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height, slime.rise, jelly.softness or marks.depth.")]
     public required IReadOnlyList<string> Changes { get; init; }
 }
 

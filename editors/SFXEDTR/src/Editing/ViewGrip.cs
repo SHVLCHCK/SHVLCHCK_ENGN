@@ -23,14 +23,14 @@ internal sealed class ViewGrip
     /// <summary>Uses the mouse. Call it in the area of the view, after its picture.</summary>
     public void Show(ToolScreen screen, InputState input, EffectStage stage, ScreenArea area)
     {
-        if (!(stage.HasWater || stage.HasMaterial || stage.HasMeadow || stage.HasSky) || area.IsEmpty)
+        if (!(stage.HasWater || stage.HasMaterial || stage.HasMeadow || stage.HasSky || stage.HasPond) || area.IsEmpty)
         {
             LetGo(stage);
             return;
         }
 
         OwnControl control = screen.AddOwnControl("water", 0f, 0f);
-        screen.Hint(stage.HasMarks ? "Drag over the ground to leave marks. Drag in the sky or far away to look from another side."
+        screen.Hint(stage.Pond is PondScene pond ? DescribePond(pond.Touchable) : stage.HasMarks ? "Drag over the ground to leave marks. Drag in the sky or far away to look from another side."
             : stage.HasMeadow ? "Drag the ball to roll it through the grass, or hold the mouse button beside it and drag to look from another side."
             : !stage.HasWater ? "Hold the mouse button and drag to look from another side."
             : stage.HasBalls
@@ -80,6 +80,11 @@ internal sealed class ViewGrip
             stage.KickBall();
         }
 
+        if (control.WasClicked && stage.HasPond && !isDragging)
+        {
+            TouchPond(stage, control, mouse - new Vector2(area.Left, area.Top), view);
+        }
+
         if (!control.WasClicked || !stage.HasWater)
         {
             return;
@@ -92,6 +97,29 @@ internal sealed class ViewGrip
         else if (!isDragging)
         {
             stage.TouchWaterAt(mouse - new Vector2(area.Left, area.Top), view);
+        }
+    }
+
+    private static string DescribePond(PondTouch touchable)
+    {
+        const string Drag = " Hold the mouse button and drag to look around.";
+        return touchable switch
+        {
+            PondTouch.Slime => "Click on the slime to push it away." + Drag,
+            PondTouch.Jelly => "Click beside the jelly to hit it from there." + Drag,
+            _ => "Click on the water to let the figure jump in. While it is on its way, a click throws a pebble." + Drag,
+        };
+    }
+
+    private static void TouchPond(EffectStage stage, OwnControl control, Vector2 spot, ScreenSize view)
+    {
+        if (control.IsHovered)
+        {
+            stage.TouchPondAt(spot, view);
+        }
+        else
+        {
+            stage.TouchPondInMiddle();
         }
     }
 

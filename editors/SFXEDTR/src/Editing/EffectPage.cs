@@ -382,6 +382,7 @@ internal sealed class EffectPage
             BackdropKind.Meadow => "Meadow",
             BackdropKind.DryPlain => "Dry plain",
             BackdropKind.SnowField => "Snowy field",
+            BackdropKind.Pond => "Pond in pixel art",
             _ => "3D floor",
         };
     }

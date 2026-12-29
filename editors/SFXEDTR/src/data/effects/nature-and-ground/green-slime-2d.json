@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Green slime",
+  "about": "Slime creeps over the ground of a cave. Its drops flow together and come apart, and more drip from the ceiling.",
+  "theme": "natureAndGround",
+  "group": "Slime and jelly",
+  "tags": ["slime", "goo", "swamp", "cave", "poison", "side", "monster"],
+  "views": ["2d"],
+  "spot": "pond",
+  "style": "pixelArt",
+  "colors": { "slime": "#58b83c", "edge": "#1d5a2c", "shine": "#d9ff9e" },
+  "controls": [
+    { "name": "Lumps", "about": "How high lumps rise out of it.", "most": 2, "changes": ["slime.rise"] },
+    { "name": "Clear", "about": "How well one sees through it.", "most": 3, "changes": ["slime.clearness"] },
+    { "name": "Shine", "about": "How strong the light on it is.", "most": 1.25, "changes": ["slime.shine"] },
+    { "name": "Drops", "about": "How large its drops are.", "most": 1.6, "changes": ["slime.dropSize"] }
+  ],
+  "slime": {
+    "color": "slime", "edgeColor": "edge", "shineColor": "shine", "drops": 12, "dropSize": 0.42, "width": 4.6,
+    "rise": 0.9, "dripSeconds": 1.6, "clearness": 0.28, "edgeWidth": 0.07, "shine": 0.8
+  }
+}

@@ -49,6 +49,11 @@ internal readonly unsafe record struct ColorPainter(
             return scene.Guises!.GetPipeline(PaintingPass.Colors, scene.List.Guises[batch.First]);
         }
 
+        if (batch.Kind is DrawKind.SideWater or DrawKind.FlatThing)
+        {
+            return scene.Flat!.GetPipeline(PaintingPass.Colors, scene.List.Flat!.Things[batch.First].Kind);
+        }
+
         if (batch.Kind == DrawKind.Foliage)
         {
             FoliagePass pass = scene.Weather is { ChangesSurfaces: true } ? FoliagePass.WeatheredColors : FoliagePass.Colors;

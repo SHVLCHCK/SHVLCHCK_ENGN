@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Waves with splashes in 2D",
+  "about": "High waves roll along, and somebody jumps in again and again. The splash is as high as the fall.",
+  "theme": "water",
+  "group": "Seen from the side",
+  "tags": ["waves", "splash", "sea", "side", "jump", "foam", "platformer"],
+  "views": ["2d"],
+  "spot": "pond",
+  "style": "pixelArt",
+  "colors": { "water": "#12486e", "line": "#c8efff", "foam": "#f6fcff" },
+  "controls": [
+    { "name": "Waves", "about": "How high the waves are.", "most": 2, "changes": ["water.waveHeight"] },
+    { "name": "Splash", "about": "How high the drops fly.", "most": 2, "changes": ["water.splash"] },
+    { "name": "Foam", "about": "How much foam the waves and the splashes make.", "most": 2, "changes": ["water.foam"] },
+    { "name": "Wave length", "about": "How far it is from one wave to the next.", "most": 2, "changes": ["water.waveLength"] }
+  ],
+  "water": {
+    "deepColor": "water", "lineColor": "line", "foamColor": "foam", "clearDistance": 2.6, "tint": 0.36, "mirror": 0.3,
+    "mirrorReach": 1.2, "surfaceDepth": 0.4, "waveHeight": 0.45, "waveLength": 5, "rippleStrength": 0.45,
+    "rippleSize": 0.9, "rippleSpeed": 1.1, "bending": 0.35, "beams": 0.25, "lightPatterns": 0.2, "foam": 1.2,
+    "splash": 1.1, "ringSpeed": 6, "ringHalfSeconds": 1.1
+  }
+}

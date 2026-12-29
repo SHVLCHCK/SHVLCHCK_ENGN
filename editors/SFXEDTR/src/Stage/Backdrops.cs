@@ -39,6 +39,7 @@ internal sealed class Backdrops
 
     /// <summary>The meadows. Each has many blades, so it is made when somebody sees it first.</summary>
     private readonly Dictionary<SpaceMeadowEntry, MeadowPlace> meadows = new(ReferenceEqualityComparer.Instance);
+    private PondPlace? pond;
     private readonly GraphicsDevice graphics;
     private readonly GameData data;
     private readonly Texture white;
@@ -115,6 +116,9 @@ internal sealed class Backdrops
         return place;
     }
 
+    /// <summary>The flat pond. Its pictures are loaded when somebody sees it first.</summary>
+    public PondPlace Pond => pond ??= new PondPlace(File.Pond, data, graphics, plain);
+
     /// <summary>Gives the wet road of a place, or null when it has none.</summary>
     public StreetRoad? FindRoad(SpaceEntry? space)
     {
@@ -125,6 +129,12 @@ internal sealed class Backdrops
     public EffectWater? ReadWater(string name)
     {
         return ReadFromLibrary(name, EffectWater.Read);
+    }
+
+    /// <summary>The same for water that is seen from the side.</summary>
+    public EffectSideWater? ReadSideWater(string name, ArtStyle style)
+    {
+        return ReadFromLibrary(name, (library, file) => EffectSideWater.Read(library, file, style));
     }
 
     /// <summary>The same for a wind.</summary>

@@ -36,10 +36,11 @@ internal sealed class ControlPictures(HeadlessGame<EffectsEditor> editor)
         Stage.Show(EffectText.Adjust(Encoding.UTF8.GetBytes(text), ArtStyleName.Realistic), ArtStyle.Realistic, Stage.Backdrop, chance: 1);
 
         // A slider leaves the gusts as they are, but here every picture begins at the same moment.
-        if (Stage.HasMeadow || Stage.HasWeather || Stage.HasMarks)
+        if (Stage.HasMeadow || Stage.HasWeather || Stage.HasMarks || Stage.HasPond)
         {
             Stage.Restart();
             Stage.Weather?.Settle();
+            Stage.Pond?.Settle();
             Stage.Marks?.Settle();
         }
 

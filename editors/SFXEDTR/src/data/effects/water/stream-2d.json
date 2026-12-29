@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Stream in 2D",
+  "about": "Clear water that flows to the right, with ripples and light that it carries along.",
+  "theme": "water",
+  "group": "Seen from the side",
+  "tags": ["stream", "river", "brook", "side", "flow", "current", "platformer"],
+  "views": ["2d"],
+  "spot": "pond",
+  "style": "pixelArt",
+  "colors": { "water": "#1f6a6e", "line": "#e4fff6", "foam": "#f4fffb" },
+  "controls": [
+    { "name": "Current", "about": "How fast the water flows.", "most": 2.5, "changes": ["water.flowSpeed"] },
+    { "name": "Ripples", "about": "How rough the surface is.", "most": 2, "changes": ["water.rippleStrength"] },
+    { "name": "Depth", "about": "How dark the water gets further down.", "most": 3, "changes": ["water.clearDistance"] },
+    { "name": "Light", "about": "How bright the net of light on the ground is.", "most": 1.8, "changes": ["water.lightPatterns"] }
+  ],
+  "water": {
+    "deepColor": "water", "lineColor": "line", "foamColor": "foam", "clearDistance": 4.5, "tint": 0.24, "mirror": 0.3,
+    "mirrorReach": 1.2, "surfaceDepth": 0.3, "flowSpeed": 2.2, "rippleStrength": 0.5, "rippleSize": 0.6,
+    "rippleSpeed": 1.2, "bending": 0.45, "beams": 0.2, "lightPatterns": 0.55, "waveHeight": 0.07, "waveLength": 1.6,
+    "foam": 0.9, "splash": 0.9, "ringSpeed": 4.5, "ringHalfSeconds": 0.6
+  }
+}

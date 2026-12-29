@@ -82,6 +82,17 @@ public sealed class Effect
 /// <summary>Says which class reads a file, when somebody used another one.</summary>
 internal static class EffectFamilies
 {
+    /// <summary>Says which class is right, when a file is only for the other kind of view.</summary>
+    public static void CheckView(GameData data, string name, EffectFile file, EffectWorld needed, string family, string otherReader)
+    {
+        if (!file.Views.Contains(needed))
+        {
+            string other = needed == EffectWorld.Flat ? "a world with depth" : "a flat view";
+            throw new ShvlchckException(
+                Core.Data.DataErrorCodes.MistakeInFile, $"{data.Describe(name)}: This is {family} for {other}. Read it with {otherReader}.Read.");
+        }
+    }
+
     public static ShvlchckException CreateError(GameData data, string name, EffectFile file)
     {
         (string family, string reader) = file switch
@@ -96,6 +107,8 @@ internal static class EffectFamilies
             { Material: not null } => ("a material", nameof(EffectSurface)),
             { Grass: not null } => ("the look of grass", nameof(EffectGrass)),
             { Weather: not null } => ("a weather", nameof(EffectWeather)),
+            { Slime: not null } => ("slime", nameof(EffectSlime)),
+            { Jelly: not null } => ("jelly", nameof(EffectJelly)),
             { Wind: not null, Parts: null } => ("a wind", nameof(EffectWind)),
             _ => ("an effect made of parts", nameof(Effect)),
         };

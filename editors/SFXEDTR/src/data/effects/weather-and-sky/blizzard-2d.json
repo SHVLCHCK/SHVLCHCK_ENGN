@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Blizzard in 2D",
+  "about": "Snow races across the picture, and everything far away gets white.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow in 2D",
+  "tags": ["snow", "storm", "winter", "wind", "side", "white", "platformer"],
+  "views": ["2d"],
+  "spot": "viewer",
+  "style": "pixelArt",
+  "colors": { "snow": "#fafdff", "ground": "#eef4ff", "fog": "#e6eef6" },
+  "controls": [
+    { "name": "Snow", "about": "How much falls.", "most": 1.05, "changes": ["weather.amount"] },
+    { "name": "Wind", "about": "How fast the storm is.", "most": 2, "changes": ["wind.speed"] },
+    { "name": "View", "about": "How much the snow in the air hides.", "most": 1.6, "changes": ["weather.haze"] },
+    { "name": "Snow on ledges", "about": "How high it lies in the end.", "most": 2.5, "changes": ["weather.coverDepth"] }
+  ],
+  "wind": {
+    "speed": 11, "degrees": 0, "gusts": 0.7, "gustSize": 12
+  },
+  "weather": {
+    "kind": "snow", "amount": 0.95, "dropSize": 1, "fallSpeed": 1.6, "sway": 0.6, "color": "snow", "cover": 1,
+    "coverColor": "ground", "coverDepth": 0.4, "secondsToChange": 15, "clouds": 0.6, "darkness": 0, "haze": 0.5,
+    "hazeColor": "fog", "fogSize": 4
+  }
+}

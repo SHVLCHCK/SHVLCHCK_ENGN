@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Drizzle in 2D",
+  "about": "Thin rain in several depths, with a little fog. It lands on ledges and in the pond.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow in 2D",
+  "tags": ["rain", "drizzle", "side", "wet", "gray", "platformer"],
+  "views": ["2d"],
+  "spot": "viewer",
+  "style": "pixelArt",
+  "colors": { "rain": "#c4d8e6", "fog": "#9fb0bb" },
+  "controls": [
+    { "name": "Rain", "about": "How much falls.", "most": 3, "changes": ["weather.amount"] },
+    { "name": "Fog", "about": "How much the fog hides.", "most": 3, "changes": ["weather.haze"] },
+    { "name": "Wind", "about": "How fast the wind blows and drives the drops along.", "most": 5, "changes": ["wind.speed"] },
+    { "name": "Gray sky", "about": "How dark the day is.", "most": 2.5, "changes": ["weather.darkness"] }
+  ],
+  "wind": {
+    "speed": 1.5, "degrees": 0, "gusts": 0.3, "gustSize": 12
+  },
+  "weather": {
+    "kind": "rain", "amount": 0.3, "dropSize": 0.8, "color": "rain", "clouds": 0.7, "darkness": 0.18, "haze": 0.22,
+    "hazeColor": "fog", "fogSize": 4
+  }
+}

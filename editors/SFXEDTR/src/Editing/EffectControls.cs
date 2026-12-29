@@ -188,6 +188,12 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
             return;
         }
 
+        if (file.Slime is not null || file.Jelly is not null)
+        {
+            ShowMultipliersOfSlime(screen, document);
+            return;
+        }
+
         bool isWater = file.Water is not null;
 
         if (file.Parts is not null || isWater)
@@ -209,6 +215,22 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
             ShowMultiplier(
                 screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, isWater ? "How steep the ripples are. 0 is water like glass."
                     : file.Sky is not null ? "How much haze, fog and beams of light there are. 0 is none." : "How much of everything there is. 0 is none.");
+        }
+    }
+
+    /// <summary>Slime can be larger, and jelly stronger. Both can be faster.</summary>
+    private void ShowMultipliersOfSlime(ToolScreen screen, EffectDocument document)
+    {
+        if (file!.Slime is not null)
+        {
+            ShowMultiplier(screen, document, "Size", "size", file.Size ?? 1f, LeastMultiplier, "How large the drops and the whole puddle are.");
+        }
+
+        ShowMultiplier(screen, document, "Speed", "speed", file.Speed ?? 1f, LeastMultiplier, "How fast it moves.");
+
+        if (file.Jelly is not null)
+        {
+            ShowMultiplier(screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, "How far it wobbles. 0 is not at all.");
         }
     }
 

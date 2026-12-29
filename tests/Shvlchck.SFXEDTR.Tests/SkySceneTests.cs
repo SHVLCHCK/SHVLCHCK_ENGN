@@ -19,11 +19,12 @@ public sealed class SkySceneTests : IDisposable
     private readonly HeadlessGame<EffectsEditor> editor =
         HeadlessGame.Start(start => new EffectsEditor(start), canTakeScreenshots: true, screenSize: new ScreenSize(1280, 720));
 
-    /// <summary>Gets every recipe of the theme without the weathers, which <see cref="WeatherSceneTests"/> looks at.</summary>
+    /// <summary>Gets every recipe of the theme without those that <see cref="WeatherSceneTests"/> and <see cref="PondSceneTests"/> look at.</summary>
     public static TheoryData<string> Names => [.. Directory
         .EnumerateFiles(Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data", Folder), "*.json")
         .Select(path => Path.GetFileNameWithoutExtension(path))
         .Except(WeatherSceneTests.Names)
+        .Except(PondSceneTests.Recipes.Select(name => Path.GetFileName(name)))
         .Order(StringComparer.Ordinal)];
 
     private EffectStage Stage => editor.Game.EffectPage.Stage;

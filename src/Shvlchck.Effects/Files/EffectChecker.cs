@@ -57,6 +57,8 @@ internal sealed class EffectChecker
         checker.CheckWind();
         checker.CheckGrass();
         checker.CheckWeather();
+        checker.CheckOnlyFlat("slime", "Slime", "In a world with depth, use a 'material' that shines and lets light through.");
+        checker.CheckOnlyFlat("jelly", "Jelly", "It bends a picture, and a world with depth has none.");
         checker.CheckMarks();
         checker.CheckColors();
         checker.CheckOwnCurves();
@@ -103,7 +105,7 @@ internal sealed class EffectChecker
             AddProblem("views", "'views' is empty. Write \"2d\", \"3d\" or both.");
         }
 
-        if (file.Parts is null && file.Water is null && file.Material is null)
+        if (file.Parts is null && file.Water is null && file.Material is null && file.Slime is null && file.Jelly is null)
         {
             CheckUnusedMultiplier("size", file.Size);
 
@@ -113,7 +115,12 @@ internal sealed class EffectChecker
             }
         }
 
-        if (file.Sky is { HasAir: false } || file.Change is not null || file.Grass is not null || file is { Wind: not null, Parts: null } or { Weather: not null, Parts: null })
+        if (file.Jelly is not null)
+        {
+            CheckUnusedMultiplier("size", file.Size);
+        }
+
+        if (file.Sky is { HasAir: false } || file.Change is not null || file.Grass is not null || file.Slime is not null || file is { Wind: not null, Parts: null } or { Weather: not null, Parts: null })
         {
             CheckUnusedMultiplier("strength", file.Strength);
         }
@@ -202,8 +209,10 @@ internal sealed class EffectChecker
 
         bool hasWaves = water.WaveHeight is not null;
         bool flows = water.FlowSpeed is not null;
+        bool hasDepth = file.Views.Contains(EffectWorld.Space);
+        CheckViewValues("water", WaterValues.OnlyFlat, WaterValues.OnlyWithDepth);
 
-        if (hasWaves && flows)
+        if (hasDepth && hasWaves && flows)
         {
             AddProblem("water.flowSpeed", "'water' has both 'waveHeight' and 'flowSpeed', but a sea does not flow. Remove one of them.");
         }
@@ -220,7 +229,7 @@ internal sealed class EffectChecker
         }
 
         string[] needWaves = hasWaves ? [] : ["waveLength", "waveSteepness", "waveDegrees", "waveSpread", "crestColor"];
-        string[] needFoam = hasWaves || flows ? [] : ["foam", "foamColor"];
+        string[] needFoam = hasWaves || flows || !hasDepth ? [] : ["foam", "foamColor"];
 
         foreach (string name in needWaves.Where(name => json["water"]![name] is not null))
         {
@@ -286,7 +295,11 @@ internal sealed class EffectChecker
             return;
         }
 
-        CheckHasDepth("A wind");
+        if (file.Weather is null)
+        {
+            CheckHasDepth("A wind without 'weather'");
+        }
+
         bool hasHaze = wind.Haze is not null;
         CheckValueNeeds("wind", "hazeColor", hasHaze, "'haze'");
         CheckValueNeeds("wind", "hazeStart", hasHaze, "'haze'");
@@ -323,18 +336,23 @@ internal sealed class EffectChecker
             return;
         }
 
-        CheckHasDepth("A weather");
-        bool isRain = weather.Kind == WeatherKind.Rain;
+        CheckViewValues("weather", WeatherValues.OnlyFlat, WeatherValues.OnlyWithDepth);
+        CheckFog(weather);
+        bool isRain = weather.Kind is WeatherKind.Rain or WeatherKind.Fog;
         bool isFlake = weather.Kind is WeatherKind.Snow or WeatherKind.Ash;
         bool hasLightning = weather.Lightning is not null;
         CheckValueNeeds("weather", "sway", isFlake, "the kind \"snow\" or \"ash\"");
         CheckValueNeeds("weather", "glow", weather.Kind == WeatherKind.Ash, "the kind \"ash\"");
         CheckValueNeeds("weather", "cover", !isRain, "the kind \"snow\", \"hail\" or \"ash\"");
         CheckValueNeeds("weather", "coverColor", !isRain, "the kind \"snow\", \"hail\" or \"ash\"");
+        CheckValueNeeds("weather", "coverDepth", !isRain, "the kind \"snow\", \"hail\" or \"ash\"");
+        bool hasFog = weather.Haze is not null || weather.Kind == WeatherKind.Fog;
+        CheckValueNeeds("weather", "fogHeight", hasFog, "'haze' or the kind \"fog\"");
+        CheckValueNeeds("weather", "fogSize", hasFog, "'haze' or the kind \"fog\"");
 
         foreach (string name in new[] { "hazeColor", "hazeStart", "hazeHalf" })
         {
-            CheckValueNeeds("weather", name, weather.Haze is not null, "'haze'");
+            CheckValueNeeds("weather", name, hasFog, "'haze'");
         }
 
         foreach (string name in new[] { "lightningColor", "lightningLight", "lightningNear", "lightningFar", "thunder" })
@@ -354,6 +372,25 @@ internal sealed class EffectChecker
     }
 
     /// <summary>Finds marks without anything in which they could be, and values that change nothing there.</summary>
+    /// <summary>Fog lies in the way of nothing that falls, so it has none of the values for drops.</summary>
+    private void CheckFog(WeatherValues weather)
+    {
+        if (weather.Kind != WeatherKind.Fog)
+        {
+            return;
+        }
+
+        if (file.Views.Contains(EffectWorld.Space))
+        {
+            AddProblem("weather.kind", "The kind \"fog\" is only for a flat view. Write [\"2d\"] into 'views'. A world with depth has fog in 'sky.groundFog'.");
+        }
+
+        foreach (string name in new[] { "dropSize", "fallSpeed", "color", "haze" }.Where(name => json["weather"]![name] is not null))
+        {
+            AddProblem($"weather.{name}", $"'weather.{name}' changes nothing for \"fog\", because nothing falls. Remove it. 'amount' says how much the fog hides, and 'hazeColor' is its color.");
+        }
+    }
+
     private void CheckMarks()
     {
         if (file.Marks is null)
@@ -385,6 +422,31 @@ internal sealed class EffectChecker
     }
 
     /// <summary>Finds a value that changes nothing because another one is missing.</summary>
+    private void CheckOnlyFlat(string group, string what, string advice)
+    {
+        if (json[group] is not null && file.Views.Contains(EffectWorld.Space))
+        {
+            AddProblem("views", $"{what} is only for a flat view. Write [\"2d\"]. {advice}");
+        }
+    }
+
+    /// <summary>Finds values that change nothing in any of the views of the file.</summary>
+    private void CheckViewValues(string group, string[] onlyFlat, string[] onlyWithDepth)
+    {
+        bool isFlat = file.Views.Contains(EffectWorld.Flat);
+        bool hasDepth = file.Views.Contains(EffectWorld.Space);
+
+        foreach (string name in onlyFlat.Where(name => !isFlat && hasDepth && json[group]![name] is not null))
+        {
+            AddProblem($"{group}.{name}", $"'{group}.{name}' changes something only in a flat view. Remove it, or add \"2d\" to 'views'.");
+        }
+
+        foreach (string name in onlyWithDepth.Where(name => isFlat && !hasDepth && json[group]![name] is not null))
+        {
+            AddProblem($"{group}.{name}", $"'{group}.{name}' changes something only in a world with depth. Remove it, or add \"3d\" to 'views'.");
+        }
+    }
+
     private void CheckValueNeeds(string group, string name, bool isUsed, string needed)
     {
         if (!isUsed && json[group]![name] is not null)

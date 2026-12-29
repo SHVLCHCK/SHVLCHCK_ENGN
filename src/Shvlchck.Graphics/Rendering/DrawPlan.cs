@@ -86,7 +86,9 @@ internal sealed class DrawPlan
                 DrawKind.SeeThroughMesh or DrawKind.Glass => CreateMeshKey(list, list.Meshes[item.Index], camera),
                 DrawKind.Water => SortEntry.CreateWaterKey(item.Layer),
                 DrawKind.Falling => SortEntry.CreateFallingKey(item.Layer),
-                DrawKind.Bend or DrawKind.Shimmer => SortEntry.CreateBendKey(item.Layer),
+                DrawKind.Bend or DrawKind.Shimmer or DrawKind.SideWater => SortEntry.CreateBendKey(item.Layer),
+                DrawKind.FlatThing => SortEntry.CreateSeeThroughKey(
+                    item.Layer, camera.GetDistance(new Vector3(camera.Target.X, camera.Target.Y, list.Flat!.Things[item.Index].Depth))),
                 DrawKind.Guise => CreateGuiseKey(list, list.Guises[item.Index], camera),
                 DrawKind.Silhouette => CreateSilhouetteKey(list, list.Silhouettes[item.Index], camera),
                 DrawKind.Painting => CreatePaintingKey(list, list.Paintings[item.Index], item.Layer, camera),
@@ -201,9 +203,9 @@ internal sealed class DrawPlan
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = isFirstWater });
                 batchTexture = null;
             }
-            else if (item.Kind == DrawKind.Glass)
+            else if (item.Kind is DrawKind.Glass or DrawKind.SideWater)
             {
-                // The next pane shows this one too, so each of them needs the picture again.
+                // The next pane or water shows this one too, so each of them needs the picture again.
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = true });
                 batchTexture = null;
             }
@@ -277,7 +279,8 @@ internal sealed class DrawPlan
 
     private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
     {
-        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water or DrawKind.Glass or DrawKind.Foliage or DrawKind.Falling)
+        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water or DrawKind.Glass or DrawKind.Foliage or DrawKind.Falling
+            or DrawKind.SideWater)
         {
             return;
         }
@@ -301,6 +304,11 @@ internal sealed class DrawPlan
         {
             ref readonly PatternInstance pattern = ref list.Patterns[item.Index];
             RememberPaintedGlow(pattern.Heat, pattern.Halo);
+        }
+        else if (item.Kind == DrawKind.FlatThing)
+        {
+            FlatThing thing = list.Flat!.Things[item.Index];
+            RememberPaintedGlow(thing.Shines ? 1f : 0f, thing.HasHalo ? 1f : 0f);
         }
         else if (item.Kind == DrawKind.Sprite)
         {

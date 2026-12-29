@@ -42,6 +42,12 @@ internal enum DrawKind : byte
 
     /// <summary>All rain, hail, snow or ash of a frame.</summary>
     Falling,
+
+    /// <summary>Water seen from the side, which reads the picture behind it.</summary>
+    SideWater,
+
+    /// <summary>Fog, snow on a ledge, slime, jelly, or drops in a flat view.</summary>
+    FlatThing,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Soft snow in 2D",
+  "about": "Large flakes sway down slowly, and snow grows on every ledge.",
+  "theme": "weatherAndSky",
+  "group": "Rain and snow in 2D",
+  "tags": ["snow", "winter", "flakes", "side", "white", "platformer"],
+  "views": ["2d"],
+  "spot": "viewer",
+  "style": "pixelArt",
+  "colors": { "snow": "#fbfdff", "ground": "#f1f6ff", "fog": "#d3deea" },
+  "controls": [
+    { "name": "Snow", "about": "How much falls.", "most": 2.2, "changes": ["weather.amount"] },
+    { "name": "Snow on ledges", "about": "How high it lies in the end.", "most": 3, "changes": ["weather.coverDepth"] },
+    { "name": "Size", "about": "How large the flakes are.", "most": 2.5, "changes": ["weather.dropSize"] },
+    { "name": "Wind", "about": "How fast the wind blows.", "most": 6, "changes": ["wind.speed"] }
+  ],
+  "wind": {
+    "speed": 0.8, "degrees": 0, "gusts": 0.3, "gustSize": 12
+  },
+  "weather": {
+    "kind": "snow", "amount": 0.4, "dropSize": 1.2, "sway": 1, "color": "snow", "cover": 1, "coverColor": "ground",
+    "coverDepth": 0.28, "secondsToChange": 25, "clouds": 0.35, "darkness": 0, "haze": 0.15, "hazeColor": "fog",
+    "fogSize": 5
+  }
+}

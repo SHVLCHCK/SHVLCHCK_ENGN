@@ -63,7 +63,7 @@ internal static unsafe class BatchDrawer
             }
 
             // Without the picture behind it, nobody would see it.
-            if (batch.Kind == DrawKind.Shimmer && bends is null)
+            if (batch.Kind is DrawKind.Shimmer or DrawKind.SideWater && bends is null)
             {
                 continue;
             }
@@ -110,7 +110,7 @@ internal static unsafe class BatchDrawer
 
             DrawBatchOf(commandBuffer, renderPass, canvas, scene, batch, painter.HasShadowMap, FindWeatherOf(scene, painter));
 
-            if (batch.Kind is DrawKind.Shimmer or DrawKind.Foliage)
+            if (batch.Kind is DrawKind.Shimmer or DrawKind.Foliage or DrawKind.SideWater or DrawKind.FlatThing)
             {
                 RestorePlaces(renderPass, batches[(index + 1)..], painter);
             }
@@ -259,6 +259,12 @@ internal static unsafe class BatchDrawer
         if (batch.Kind is DrawKind.Guise or DrawKind.Shimmer)
         {
             scene.Guises!.Draw(commandBuffer, renderPass, canvas, scene.List.Guises[batch.First], hasShadowMap);
+            return;
+        }
+
+        if (batch.Kind is DrawKind.SideWater or DrawKind.FlatThing)
+        {
+            scene.Flat!.Draw(commandBuffer, renderPass, canvas, scene.List.Flat!, batch.First);
             return;
         }
 

@@ -6183,6 +6183,60 @@ A trail changes no more than in pictures with nine times the pixels. When the ca
 - Wet mud in the distance looks much like water.
 - Flat games have none of this.
 
+### What step 95 settled
+
+Step 95 brings water, rain, snow, fog, slime and jelly to flat games, on 2026-12-29, as version 26.12.8.24. It is the last step of round 4.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| Water seen from the side | `WaterLine` for its surface and `SideWater` for its look, in `Shvlchck.Graphics` |
+| Rain, snow, hail, ash and fog in four depths | `FlatWeather`, with `Ledge` for what it lands on, and `FogBank` |
+| Slime and jelly | `Slime`, `Jelly` and `JellyWobble` |
+| Drawing them | `FlatRenderer` and the shaders `SideWater`, `FlatFalling`, `FogBank`, `Slime` and `Jelly`. `FlatStyle.hlsli` has the styles |
+| Files of effects | "water" and "weather" also for "2d", and the new sections "slime" and "jelly". The classes are `EffectSideWater`, `EffectFlatWeather`, `EffectSlime` and `EffectJelly` |
+| A flat place with a pond, ledges and a cave, and the figure of Spadework | `Stage/Pond` and `backdrops.json` in SFXEDTR, which has format 16 |
+| Examples | [The guide](../man/AI-Guide.md#water-weather-slime-and-jelly-in-2d), with `SplashGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **The surface is a row of springs in C#,** so a splash is the same in each run, and a game can ask how high the water is. The step is cut into parts where fast waves need it, so that no spring flies apart.
+- **A splash is as high as the fall was.** The speed of the highest drop is the speed of the fall.
+- **Classes of their own for flat views.** `EffectWater` and `EffectWeather` stay for a world with depth, and say which class to use when a file is for the other view. The files share the sections and most of the values.
+- **Values that do nothing are mistakes.** The checker names a value that only the other view uses.
+- **Rain and snow land only in the depth of the game.** Two depths are behind it and one in front. All of them move with the camera, by different amounts.
+- **The game says where ledges are.** `Ledge.FindInTiles` finds them in a level of tiles.
+- **Three styles that are clearly different.** Smooth, with hard edges and few colors, and in whole pixels of the art. The last two also move in fewer pictures a second. Water that shows depth has more steps of color than the rest, because four bands across a whole pond looked like layers of paint.
+- **Fast flakes are short lines,** because round ones in a storm looked as if they stood still.
+- **Snow in a cartoon has only a hint of an outline.** With the dark one of the drops, flakes looked like bubbles.
+- **Jelly has no effect on the rules of the game.** Only its picture bends.
+- **The names of the recipes end in "in 2D"** where there is one with depth too.
+
+**What it costs**
+
+More than the same picture without it, in milliseconds on an NVIDIA RTX 4070, smooth and in pixel art:
+
+| What | 1280 × 720 | 1920 × 1080 | 2560 × 1440 |
+|---|---|---|---|
+| A pond over the lower third, with beams | 0.04, 0.03 | 0.06, 0.05 | 0.14, 0.15 |
+| The whole view under water | 0.07, 0.07 | 0.20, 0.20 | 0.40, 0.41 |
+| The heaviest rain | 0.03, 0.02 | 0.02, 0.01 | 0.02, 0.03 |
+| The heaviest snow, on ledges too | 0.02, 0.03 | 0.02, 0.02 | 0.02, 0.03 |
+| Fog over the whole view | 0.00, 0.01 | 0.04, 0.02 | 0.10, 0.09 |
+| Slime of 32 drops | 0.00, 0.00 | 0.01, 0.01 | 0.06, 0.07 |
+| Jelly | 0.00, 0.00 | 0.00, 0.00 | 0.00, 0.01 |
+
+Counting in C# takes at most 0.05 milliseconds for each step. It was never measured on a weak card.
+
+**Other games** are the same: 48 pictures of 16 programs, from before and after, are equal byte for byte.
+
+**What it cannot do yet**
+
+- Water has straight ends, and nothing floats on it by itself.
+- Snow lies on level ledges only, and nothing gets wet.
+- Slime does not know the walls beside it.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -6375,7 +6429,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [92. Let the wind blow](#step-92-let-the-wind-blow) | Done, csb looks at it later | One wind for everything, grass, trees, flags, a whirlwind and a sandstorm | Opus 5.6 | medium | raylib |
 | [93. Let it rain and snow](#step-93-let-it-rain-and-snow) | Done, csb looks at it later | Rain, hail, snow, ash and thunderstorms, and ground that gets wet and white | Opus 5.6 | medium | WickedEngine |
 | [94. Let the ground remember](#step-94-let-the-ground-remember) | Done, csb looks at it later | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
-| [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Next | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
+| [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Done, csb looks at it later | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
 | [96 to 100. Sound, the timeline, and a detailed manual](#sfxedtr-rounds-5-and-6-outline) | Outline | Rounds 5 and 6 of SFXEDTR | | | |
 | [101. Settings and portable games](#step-101-settings-and-portable-games-outline) | Outline | One settings page for new games, portable mode, and a manual in the download | | | |
 
@@ -8902,6 +8956,8 @@ Done when csb can play with all of them on Windows. In your report, show each in
 
 This is the last step of round 4. csb will tweak sky, weather, ground and 2D water with you in this thread, so leave it open until csb is happy. Before round 5 begins, its full step texts are written, with what round 4 settled.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.24. The twelve recipes are in SFXEDTR, at a flat pond with ledges and a cave, where the figure of Spadework jumps in with a click. [What step 95 settled](#what-step-95-settled) has the decisions, the numbers and the limits. Which of the three styles is the usual one is for csb to say. Until then it is pixel art. Round 4 is built.
 
 ### SFXEDTR, rounds 5 and 6: outline
 

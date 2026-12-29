@@ -189,6 +189,28 @@ internal static unsafe class PipelineFactory
         return Create(device, settings with { HidesNothing = true }, SdlGpuPrimitiveType.TriangleStrip, [], []);
     }
 
+    /// <summary>Makes a pipeline for a rectangle in a flat view, whose corners the shader makes.</summary>
+    public static SdlGpuPipeline* CreateForFlatAreas(GraphicsDevice device, in PipelineSettings settings)
+    {
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [], []);
+    }
+
+    /// <summary>Makes a pipeline for a buffer of <see cref="FlatDrop"/>.</summary>
+    public static SdlGpuPipeline* CreateForFlatDrops(GraphicsDevice device, in PipelineSettings settings)
+    {
+        ReadOnlySpan<SdlGpuVertexAttribute> attributes =
+        [
+            Attribute<FlatDrop>(0, nameof(FlatDrop.Place), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(1, nameof(FlatDrop.HalfSize), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(2, nameof(FlatDrop.Direction), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(3, nameof(FlatDrop.KindAndAge), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(4, nameof(FlatDrop.ChanceAndBlur), SdlGpuVertexElementFormat.Float2),
+            Attribute<FlatDrop>(5, nameof(FlatDrop.Color), SdlGpuVertexElementFormat.NormalizedByte4),
+        ];
+
+        return Create(device, settings, SdlGpuPrimitiveType.TriangleStrip, [DescribeInstances<FlatDrop>(slot: 0)], attributes);
+    }
+
     /// <summary>Makes a pipeline for the shape of one sprite, whose corners the shader makes.</summary>
     public static SdlGpuPipeline* CreateForSpriteSilhouettes(GraphicsDevice device, in PipelineSettings settings)
     {

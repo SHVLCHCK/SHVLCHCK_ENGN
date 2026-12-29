@@ -325,6 +325,8 @@ What falls is worked out in `Falling.vert.hlsl` from a number for each drop, and
 
 What the ground remembers is kept in C#, in three layers on one square of tiles: `DentLayer`, `TroddenLayer` and `StirredLayer`. A tile has a fixed place in the world and only changes its owner when the square moves, so nothing is ever copied. `GroundMemoryRenderer` sends the tiles that changed to the graphics card, and `GroundMemoryNumbers.hlsli` finds the cell for a place. `GroundMarks.hlsli` turns depths into light and shadow. Only pictures with a memory use the shaders with `Marked`, `Stirred` or `Trodden` in their names.
 
+Water, falling things, fog, slime and jelly of a flat view count in C#: `WaterLine`, `FlatWeather`, `Slime` and `JellyWobble`. In a frame, each becomes a `FlatThing` in `FlatList`, and `FlatRenderer` draws it between the sprites of its layer. Water needs a copy of the picture below it, for the mirror and for what sways. `FlatStyle.hlsli` has what the three styles share: the pixel of the art for a place, steps of color, and edges that are hard or soft. A picture without any of them makes no copy and uses none of these shaders.
+
 `src/Shvlchck.Floating` lets bodies of the physics float. It is a library of its own, because it needs the physics and the water, and neither needs the other:
 
 ```sh

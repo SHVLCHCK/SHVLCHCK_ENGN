@@ -23,6 +23,9 @@ internal sealed class DrawList
     /// <summary>Is there only from the first thing in it, so that other games do not have it.</summary>
     private FoliageList? foliage;
 
+    /// <summary>Is there only from the first thing in it, so that other games do not have it.</summary>
+    private FlatList? flat;
+
     /// <summary>Stays empty until a mesh has a material, so that other games do not fill it.</summary>
     private readonly List<MaterialUniforms> materials = [];
 
@@ -57,6 +60,12 @@ internal sealed class DrawList
 
     /// <summary>True when there are copied meshes, meadows or flags on this frame.</summary>
     public bool HasFoliage => foliage is not null && !foliage.Items.IsEmpty;
+
+    /// <summary>What only a flat view shows, or null when there never was any.</summary>
+    public FlatList? Flat => flat;
+
+    /// <summary>True when there is something on this frame that only a flat view shows.</summary>
+    public bool HasFlatThings => flat is not null && !flat.Things.IsEmpty;
 
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
@@ -179,6 +188,14 @@ internal sealed class DrawList
         AddFoliage(flag.Layer).Add(flag, wind);
     }
 
+    /// <summary>Gives the list for things that only a flat view shows. They come in the order at the place where they are added.</summary>
+    /// <param name="bendsPicture">Whether water comes, which reads the picture behind it.</param>
+    public FlatList GetFlat(bool bendsPicture = false)
+    {
+        BendsPicture |= bendsPicture;
+        return flat ??= new FlatList(items);
+    }
+
     /// <summary>Uses a weather in place of the one before. Only what falls in it is a thing to draw.</summary>
     public void Use(in WeatherPose weather)
     {
@@ -230,7 +247,7 @@ internal sealed class DrawList
             }
         }
 
-        return foliage?.Uses(texture) == true;
+        return foliage?.Uses(texture) == true || flat?.Uses(texture) == true;
     }
 
     public void Clear()
@@ -247,6 +264,7 @@ internal sealed class DrawList
         guises.Clear();
         waters.Clear();
         foliage?.Clear();
+        flat?.Clear();
         glows.Clear();
         materials.Clear();
         Weather = null;

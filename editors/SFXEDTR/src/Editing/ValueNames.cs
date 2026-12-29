@@ -154,6 +154,22 @@ internal static partial class ValueNames
         ["lightningFar"] = "Farthest strike",
         ["thunder"] = "Sound of thunder",
 
+        ["lineColor"] = "Color of the line",
+        ["tint"] = "Color everywhere",
+        ["mirrorReach"] = "Mirror reaches",
+        ["surfaceDepth"] = "Seen from above",
+        ["beams"] = "Beams of light",
+        ["splash"] = "Height of splashes",
+        ["fogSize"] = "Lumps of fog",
+        ["coverDepth"] = "Depth of snow",
+        ["shineColor"] = "Color of the light",
+        ["drops"] = "How many drops",
+        ["rise"] = "Lumps rise",
+        ["dripSeconds"] = "Drips after",
+        ["clearness"] = "See through",
+        ["wobblesPerSecond"] = "Wobbles a second",
+        ["halfSeconds"] = "Half as far after",
+
         // Marks are shown below the numbers of their grass or their fog, which have a width and an edge too.
         ["marks.width"] = "Width of marks",
         ["marks.depth"] = "Depth of marks",

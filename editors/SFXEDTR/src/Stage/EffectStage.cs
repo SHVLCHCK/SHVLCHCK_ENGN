@@ -122,6 +122,9 @@ internal sealed class EffectStage
     /// <summary>What went over the ground of the place that is seen, or null for a place that forgets it.</summary>
     private MarksScene? marks;
 
+    /// <summary>The flat pond with its water, weather, slime or jelly, or null at another place.</summary>
+    private PondScene? pond;
+
     /// <summary>Whether the water, the wind and what else belongs to the place stand still while an effect is played again.</summary>
     private bool isPlaceHeld;
     private PlayingEffect playing;
@@ -136,6 +139,9 @@ internal sealed class EffectStage
     private float seconds;
     private float pause;
     private float stepsForEyes;
+
+    /// <summary>How much of the flat pond the last picture showed, or null before the first one.</summary>
+    private Vector2? pondView;
 
     public EffectStage(Backdrops backdrops, GraphicsDevice graphics, int mostThings = UsualMostThings)
     {
@@ -179,7 +185,7 @@ internal sealed class EffectStage
     public float MostPaintedSoFar { get; private set; }
 
     /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
-    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky || HasWeather || HasMarks;
+    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky || HasWeather || HasMarks || HasPond;
 
     /// <summary>Whether there is water, into which a click throws something and around which somebody can turn the camera.</summary>
     public bool HasWater => water is not null;
@@ -195,6 +201,12 @@ internal sealed class EffectStage
 
     /// <summary>Whether the effect leaves marks in the ground, which somebody can do with the mouse too.</summary>
     public bool HasMarks => marks?.HasMarks ?? false;
+
+    /// <summary>Whether the flat pond is seen, in which a click does something.</summary>
+    public bool HasPond => pond is not null;
+
+    /// <summary>The flat pond, or null at another place.</summary>
+    public PondScene? Pond => pond;
 
     /// <summary>What went over the ground, or null for a place that forgets it.</summary>
     public MarksScene? Marks => marks;
@@ -340,7 +352,7 @@ internal sealed class EffectStage
     public ReadOnlySpan<EffectWish> WaterWishes => water is null ? [] : water.Wishes;
 
     /// <summary>Gets the thunder that one hears since the last step.</summary>
-    public ReadOnlySpan<EffectWish> WeatherWishes => weather is null ? [] : weather.Wishes;
+    public ReadOnlySpan<EffectWish> WeatherWishes => weather is not null ? weather.Wishes : pond is not null ? pond.Wishes : [];
 
     private EffectPlayer Player { get; set; }
 
@@ -412,6 +424,11 @@ internal sealed class EffectStage
             return FindShopBackdrops(file);
         }
 
+        if (IsForPond(file))
+        {
+            return file.Views.Contains(EffectWorld.Space) ? [BackdropKind.Pond, .. FindBackdrops(file with { Views = [EffectWorld.Space] })] : [BackdropKind.Pond];
+        }
+
         if (file.Marks is not null)
         {
             return FindBackdropsForMarks(file);
@@ -457,6 +474,12 @@ internal sealed class EffectStage
         BackdropKind best = FindBestBackdrop(file);
         BackdropKind[] fitting = [.. flat, .. deep, .. near];
         return [.. fitting.Where(kind => kind == best), .. fitting.Where(kind => kind != best)];
+    }
+
+    /// <summary>Whether it is something that only the pond shows in a flat view.</summary>
+    private static bool IsForPond(EffectFile file)
+    {
+        return file.Views.Contains(EffectWorld.Flat) && file is { Water: not null } or { Weather: not null } or { Slime: not null } or { Jelly: not null };
     }
 
     /// <summary>Gives the places in which somebody walks and whose ground can show it.</summary>
@@ -671,6 +694,13 @@ internal sealed class EffectStage
         SettlePlace();
         changeShow.Share = 0.5f;
 
+        if (pond is not null)
+        {
+            feel.Vibration = null;
+            pond.GoToGoodMoment(() => StepEffect(StepSeconds));
+            return;
+        }
+
         if (screen is not null)
         {
             CatchUp(SecondsToStillOfScreen);
@@ -742,6 +772,7 @@ internal sealed class EffectStage
         meadow?.Restart();
         marks?.Restart();
         weather?.Restart();
+        pond?.Restart();
 
         if (HasMarks)
         {
@@ -759,6 +790,7 @@ internal sealed class EffectStage
     private void SettlePlace()
     {
         weather?.Settle();
+        pond?.Settle();
         marks?.Settle();
     }
 
@@ -1032,6 +1064,7 @@ internal sealed class EffectStage
         {
             movedPlace = null;
             movedSecondWay = null;
+            pond = null;
             spaceView.PutBack();
         }
 
@@ -1040,9 +1073,12 @@ internal sealed class EffectStage
         Player = GetPlayer(backdrop);
         HasLamp = HasLampPart(adjusted);
         NeedsDirection = adjusted.Parts?.Any(FollowsDirection) ?? false;
-        ArtStyle fitting = style.Name == ArtStyleName.PixelArt && backdrop == BackdropKind.Place
-            ? GetPlaceStyle(style)
-            : style;
+        ArtStyle fitting = style.Name != ArtStyleName.PixelArt ? style : backdrop switch
+        {
+            BackdropKind.Place => style with { PixelsPerUnit = backdrops.File.Place.PixelsPerUnit },
+            BackdropKind.Pond => style with { PixelsPerUnit = backdrops.File.Pond.PixelsPerUnit },
+            _ => style,
+        };
         usedStyle = fitting;
 
         // The parts of a thunderstorm are one strike of lightning, which the weather starts.
@@ -1062,6 +1098,7 @@ internal sealed class EffectStage
         SetUpWeather(isNewPlace, adjusted);
         SetUpMeadow(isNewPlace, adjusted);
         SetUpMarks(isNewPlace, adjusted);
+        SetUpPond(adjusted, fitting);
 
         if (change is not null)
         {
@@ -1080,6 +1117,23 @@ internal sealed class EffectStage
 
         water = isNewPlace || water is null ? new WaterScene(backdrops, entry, graphics) : water;
         water.SetUp(adjusted, effect, style);
+    }
+
+    private void SetUpPond(EffectFile adjusted, ArtStyle style)
+    {
+        if (Backdrop != BackdropKind.Pond)
+        {
+            pond = null;
+        }
+        else if (pond is null)
+        {
+            string usual = backdrops.File.Pond.Water.Usual;
+            pond = new PondScene(backdrops.Pond, wanted => backdrops.ReadSideWater(usual, wanted), adjusted, style);
+        }
+        else
+        {
+            pond.Change(adjusted, style);
+        }
     }
 
     private void SetUpMaterial(EffectFile adjusted)
@@ -1148,7 +1202,7 @@ internal sealed class EffectStage
             Player.UseWind(meadow.Wind);
             weather?.BlowWith(meadow.Wind);
         }
-        else if (weather?.Wind is Wind wind)
+        else if ((weather?.Wind ?? pond?.Weather?.Wind?.Wind) is Wind wind)
         {
             Player.UseWind(wind);
         }
@@ -1163,7 +1217,7 @@ internal sealed class EffectStage
         ParticleView view = backdrop switch
         {
             BackdropKind.Place => ParticleView.FromAbove,
-            BackdropKind.Dark or BackdropKind.Bright or BackdropKind.Shop => ParticleView.Flat,
+            BackdropKind.Dark or BackdropKind.Bright or BackdropKind.Shop or BackdropKind.Pond => ParticleView.Flat,
             _ => ParticleView.Space,
         };
 
@@ -1174,12 +1228,6 @@ internal sealed class EffectStage
         }
 
         return player;
-    }
-
-    /// <summary>The pixels of an effect are as large as those of the place.</summary>
-    private ArtStyle GetPlaceStyle(ArtStyle style)
-    {
-        return style with { PixelsPerUnit = backdrops.File.Place.PixelsPerUnit };
     }
 
     private void Repeat()
@@ -1280,6 +1328,11 @@ internal sealed class EffectStage
         {
             Camera camera = AimSpaceCamera();
             weather.Step(stepSeconds, spaceView.Eye, camera.Target, Player, IsCalm);
+        }
+
+        if (!isPlaceHeld)
+        {
+            pond?.Step(stepSeconds, pondView ?? new Vector2(pond.ViewHeight * 1.8f, pond.ViewHeight), Player, IsCalm);
         }
     }
 
@@ -1388,6 +1441,21 @@ internal sealed class EffectStage
         return water?.Touch(FindMiddleOfWater()) ?? false;
     }
 
+    /// <summary>Touches something at the flat pond, such as the water into which the figure then jumps.</summary>
+    /// <param name="spot">The spot in the view, in pixels.</param>
+    /// <param name="view">The size of the view.</param>
+    /// <returns>Whether something happened.</returns>
+    public bool TouchPondAt(Vector2 spot, ScreenSize view)
+    {
+        return pond is not null && AimFlatCamera(view).ScreenToWorld(spot, view) is Vector3 place && pond.Touch(new Vector2(place.X, place.Y));
+    }
+
+    /// <summary>Touches what the camera of the flat pond looks at.</summary>
+    public void TouchPondInMiddle()
+    {
+        pond?.Touch(pond.Middle - Vector2.UnitX);
+    }
+
     /// <summary>Holds the ball of the meadow, when it is there.</summary>
     /// <param name="spot">The spot in the view, in pixels.</param>
     /// <param name="view">The size of the view.</param>
@@ -1453,6 +1521,14 @@ internal sealed class EffectStage
     public void TurnCamera(Vector2 way, ScreenSize view)
     {
         const float DegreesForWholeHeight = 120f;
+
+        if (pond is not null)
+        {
+            float unitsPerPixel = FindViewHeight(view) / view.Height;
+            pond.Turn(new Vector2(-way.X, way.Y) * unitsPerPixel);
+            return;
+        }
+
         Vector2 degrees = way / view.Height * DegreesForWholeHeight;
         spaceView.Turn(-degrees.X, degrees.Y);
     }
@@ -1632,6 +1708,12 @@ internal sealed class EffectStage
     /// <summary>Where the camera of a flat world looks. For an effect with a height, that is its middle.</summary>
     private Vector3 FindFlatMiddle()
     {
+        if (pond is not null)
+        {
+            float pixels = backdrops.File.Pond.PixelsPerUnit;
+            return new Vector3(MathF.Round(pond.Middle.X * pixels), MathF.Round(pond.Middle.Y * pixels), 0f) / pixels;
+        }
+
         if (Figures is not null && Backdrop == BackdropKind.Place)
         {
             const float MiddleOfFigure = 1.25f;
@@ -1671,6 +1753,7 @@ internal sealed class EffectStage
         {
             // Figures must be seen before a lamp shines on them.
             BackdropKind.Dark when HasLamp => Color.Blend(backdrops.File.Dark.Light, Color.White, Figures is null ? 0f : LightOnFigures),
+            BackdropKind.Pond when pond is not null => pond.FindLight(Color.White),
             BackdropKind.Bright => backdrops.File.Bright.Light,
             BackdropKind.Shop when HasLamp => Color.Blend(backdrops.File.Shop.Wall.Light, Color.White, Figures is null ? 0f : LightOnFigures),
             BackdropKind.Place when HasLamp => backdrops.File.Place.DuskLight,
@@ -1692,6 +1775,12 @@ internal sealed class EffectStage
             backdrops.DrawFlatProps(frame, Spot, new Vector2(backdrops.File.Place.Effect.X, backdrops.File.Place.Effect.Y));
             DrawLampOfPlace(frame);
         }
+        else if (pond is not null)
+        {
+            float height = flatCamera.ViewHeight;
+            pondView = new Vector2(height * frame.ScreenSize.Width / frame.ScreenSize.Height, height);
+            pond.Draw(frame, new Vector2(flatCamera.Target.X, flatCamera.Target.Y), pondView.Value);
+        }
         else if (Backdrop == BackdropKind.Shop)
         {
             backdrops.DrawShop(frame, FlatGround, isLit: HasLamp);
@@ -1708,16 +1797,16 @@ internal sealed class EffectStage
     }
 
     /// <summary>Pixel art looks right only when each of its pixels covers the same whole number of pixels of the screen.</summary>
-    private float FindViewHeight(ScreenSize size)
+    internal float FindViewHeight(ScreenSize size)
     {
-        float wanted = FittingViewHeight;
+        float wanted = pond?.ViewHeight ?? FittingViewHeight;
 
-        if (Backdrop != BackdropKind.Place)
+        if (Backdrop != BackdropKind.Place && pond is null)
         {
             return wanted;
         }
 
-        float pixelsPerUnit = backdrops.File.Place.PixelsPerUnit;
+        float pixelsPerUnit = pond is not null ? backdrops.File.Pond.PixelsPerUnit : backdrops.File.Place.PixelsPerUnit;
         float scale = MathF.Round(size.Height / (wanted * pixelsPerUnit));
         return scale < 1f ? wanted : size.Height / (scale * pixelsPerUnit);
     }

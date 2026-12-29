@@ -10,7 +10,7 @@ namespace Shvlchck.Effects;
 /// <remarks>
 /// Call <see cref="Step"/> once in every step, and <see cref="Draw"/> for each area in every picture, or <see cref="DrawSea"/> once for a sea.
 /// For rings, call <see cref="AddRings"/> once and then <see cref="Touch"/> whenever something hits the water. To let things float, give
-/// <see cref="FindPoint"/> to the library Shvlchck.Floating.
+/// <see cref="FindPoint"/> to the library Shvlchck.Floating. For a flat view, there is <see cref="EffectSideWater"/>.
 /// </remarks>
 public sealed class EffectWater
 {
@@ -144,7 +144,14 @@ public sealed class EffectWater
     public static EffectWater Read(GameData data, string name)
     {
         EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Water is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectWater(file);
+
+        if (file.Water is null)
+        {
+            throw EffectFamilies.CreateError(data, name, file);
+        }
+
+        EffectFamilies.CheckView(data, name, file, EffectWorld.Space, "water", nameof(EffectSideWater));
+        return new EffectWater(file);
     }
 
     /// <summary>Says where the water is, so that rings can run on it. They are as fast and last as long as the file says.</summary>

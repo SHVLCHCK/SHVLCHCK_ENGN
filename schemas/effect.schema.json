@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "effect",
-  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass or weather that it can use. SFXEDTR changes it.",
+  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use. SFXEDTR changes it.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -65,7 +65,7 @@
       }
     },
     "spot": {
-      "description": "Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, 'thing' on things that wear a material, 'floor' on all of the ground, 'meadow' on open land with grass, 'viewer' around the camera, with which the game moves it, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.",
+      "description": "Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, 'thing' on things that wear a material, 'floor' on all of the ground, 'meadow' on open land with grass, 'viewer' around the camera, with which the game moves it, 'pond' in a pond that is seen from the side, 'underWater' in one that the camera is inside of, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.",
       "enum": [
         "air",
         "ground",
@@ -92,7 +92,9 @@
         "thing",
         "floor",
         "meadow",
-        "viewer"
+        "viewer",
+        "pond",
+        "underWater"
       ]
     },
     "weapon": {
@@ -182,7 +184,7 @@
             "maximum": 10
           },
           "changes": {
-            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height or marks.depth.",
+            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height, slime.rise, jelly.softness or marks.depth.",
             "type": "array",
             "items": {
               "type": "string"
@@ -271,7 +273,7 @@
       }
     },
     "parts": {
-      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass or weather. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families.",
+      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass, weather, slime or jelly. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families.",
       "type": "array",
       "items": {
         "x-kind": "kind",
@@ -5746,7 +5748,7 @@
       "additionalProperties": false
     },
     "water": {
-      "description": "What the water of a world with depth looks like, such as a lake or a puddle.",
+      "description": "What water looks like, such as a lake or a puddle in a world with depth, or a pond seen from the side in a flat view.",
       "type": "object",
       "properties": {
         "deepColor": {
@@ -5760,7 +5762,7 @@
           "maximum": 100000
         },
         "mirror": {
-          "description": "How strongly the water mirrors. 1 is as real water does, which also counts without this value. With 0, the world is not drawn a second time.",
+          "description": "How strongly the water mirrors. 1 is as real water does, which also counts without this value, but in a flat view 0.55 does. With 0, the world is not drawn a second time.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -5778,13 +5780,13 @@
           "maximum": 1
         },
         "rippleSize": {
-          "description": "How long the largest ripples are, in units. There are smaller ones on them. Without it, this is 1.2.",
+          "description": "How long the largest ripples are, in units. There are smaller ones on them. Without it, this is 1.2, and in a flat view 0.8.",
           "type": "number",
           "minimum": 0.01,
           "maximum": 1000
         },
         "rippleSpeed": {
-          "description": "How fast the ripples run. 1 is as fast as real ones when a unit is a meter. Without it, this is 0.7.",
+          "description": "How fast the ripples run. 1 is as fast as real ones when a unit is a meter. Without it, this is 0.7, and in a flat view 1.",
           "type": "number",
           "minimum": 0,
           "maximum": 100
@@ -5802,7 +5804,7 @@
           "maximum": 10000
         },
         "bending": {
-          "description": "How much ripples and rings bend the ground that is seen through the water. 1 is as real water does, which also counts without this value.",
+          "description": "How much ripples and rings bend the ground that is seen through the water. 1 is as real water does, which also counts without this value. In a flat view, it is how far everything under water sways, and 0.3 without this value.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -5820,13 +5822,13 @@
           "maximum": 1000
         },
         "ringSpeed": {
-          "description": "How far rings run over the water in one second, in units. Without it, this is 1.5.",
+          "description": "How far rings run over the water in one second, in units. In a flat view, it is how fast the waves of a splash run. Without it, this is 1.5, and in a flat view 5.",
           "type": "number",
           "minimum": 0.01,
           "maximum": 1000
         },
         "ringHalfSeconds": {
-          "description": "After how many seconds rings are half as high. Mud has little, and a calm pool much. Without it, this is 1.2.",
+          "description": "After how many seconds rings are half as high. Mud has little, and a calm pool much. Without it, this is 1.2, and in a flat view 0.9.",
           "type": "number",
           "minimum": 0.01,
           "maximum": 600
@@ -5868,13 +5870,13 @@
           "maximum": 360
         },
         "flowSpeed": {
-          "description": "How fast a river flows where it is as wide as usual, in units each second. It is faster in the middle and in narrow places. A quiet river has 0.6 and rapids 3. The game brings the way of the river. Without it, the water stands still.",
+          "description": "How fast a river flows where it is as wide as usual, in units each second. It is faster in the middle and in narrow places. A quiet river has 0.6 and rapids 3. The game brings the way of the river. In a flat view, it is how fast the ripples and the light drift to the right. Without it, the water stands still.",
           "type": "number",
           "minimum": 0,
           "maximum": 100
         },
         "foam": {
-          "description": "How much foam there is on the tops of steep waves, behind rocks and below falls. Without it, this is 1.",
+          "description": "How much foam there is on the tops of steep waves, behind rocks and below falls. In a flat view, splashes and steep waves make it. Without it, this is 1, and in a flat view 0.6.",
           "type": "number",
           "minimum": 0,
           "maximum": 3
@@ -5886,6 +5888,40 @@
         "crestColor": {
           "description": "The name of the color of the light that comes through the thin tops of waves. Without it, this is a green blue.",
           "type": "string"
+        },
+        "lineColor": {
+          "description": "The name of the color of the line along the surface and of the light in the water. Only a flat view uses it. Without it, this is a pale blue.",
+          "type": "string"
+        },
+        "tint": {
+          "description": "How much of the deep color is everywhere under water, also right below the surface. Only a flat view uses it. Without it, this is 0.3.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mirrorReach": {
+          "description": "How far below the surface the mirror picture is only half as strong, in units. Only a flat view uses it. Without it, this is 2.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10000
+        },
+        "surfaceDepth": {
+          "description": "How high the surface is in the picture when one sees it from slightly above, in units. Without it, one sees the water exactly from the side. Only a flat view uses it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "beams": {
+          "description": "How strong the beams of light are that come down through the surface. Only a flat view uses it. Without it, there are none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "splash": {
+          "description": "How high the highest drop of a splash flies, as a part of how far down the thing fell. 1 is as high, which also counts without this value, and 0 makes only waves. Only a flat view uses it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
         }
       },
       "required": [
@@ -6006,7 +6042,7 @@
       "additionalProperties": false
     },
     "wind": {
-      "description": "How the wind blows over a world with depth, such as a light breeze. It can be together with 'parts', such as the flying sand of a sandstorm, and with 'weather'.",
+      "description": "How the wind blows over a world with depth, such as a light breeze. It can be together with 'parts', such as the flying sand of a sandstorm, and with 'weather', then also in a flat view.",
       "type": "object",
       "properties": {
         "speed": {
@@ -6147,20 +6183,21 @@
       "additionalProperties": false
     },
     "weather": {
-      "description": "Rain, hail, snow or ash in a world with depth, and how wet and white it gets. It can be together with 'wind', and with 'parts', which are one strike when it has 'lightning'.",
+      "description": "Rain, hail, snow or ash, and how wet and white the world gets, or fog in a flat view. It can be together with 'wind', and with 'parts', which are one strike when it has 'lightning'.",
       "type": "object",
       "properties": {
         "kind": {
-          "description": "What falls: 'rain', 'hail', 'snow' or 'ash'. Rain makes the world wet, and the others make it white or gray.",
+          "description": "What falls: 'rain', 'hail', 'snow' or 'ash'. Rain makes the world wet, and the others make it white or gray. With 'fog', nothing falls, and fog lies on the ground. It is only for a flat view.",
           "enum": [
             "rain",
             "hail",
             "snow",
-            "ash"
+            "ash",
+            "fog"
           ]
         },
         "amount": {
-          "description": "How much falls. 0 is nothing, 0.2 a drizzle and 1 a downpour or a blizzard.",
+          "description": "How much falls. 0 is nothing, 0.2 a drizzle and 1 a downpour or a blizzard. For 'fog', it is how much the fog hides.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -6240,7 +6277,7 @@
           "maximum": 1
         },
         "haze": {
-          "description": "How much of what is far away hides behind all the drops or flakes. 1 hides all of it. Without it, the haze stays as it is.",
+          "description": "How much of what is far away hides behind all the drops or flakes. 1 hides all of it. In a flat view, it is fog in front of the game and behind it. Without it, the haze stays as it is.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -6294,11 +6331,152 @@
           "type": "string",
           "pattern": "\\S",
           "patternErrorMessage": "a name that is not empty"
+        },
+        "fogHeight": {
+          "description": "How high fog reaches above the ground, in units. Only a flat view uses it. Without it, 'haze' is everywhere, and 'fog' reaches 2.5 units.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1000
+        },
+        "fogSize": {
+          "description": "How large the lumps of the fog are, in units. Only a flat view uses it. Without it, this is 3.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "coverDepth": {
+          "description": "How high snow, hail or ash lies on ledges in the end, in units. Only a flat view uses it. Without it, this is 0.25.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
         }
       },
       "required": [
         "kind",
         "amount"
+      ],
+      "additionalProperties": false
+    },
+    "slime": {
+      "description": "Slime in a flat view: drops that flow into each other and apart again.",
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "The name of the color of the slime.",
+          "type": "string"
+        },
+        "edgeColor": {
+          "description": "The name of the color of its edge. Without it, this is a dark green.",
+          "type": "string"
+        },
+        "shineColor": {
+          "description": "The name of the color of the light on it, and of its hottest places when it has 'heat'. Without it, this is a pale green.",
+          "type": "string"
+        },
+        "drops": {
+          "description": "Of how many drops the puddle is made. They flow into each other, so more of them make it fuller.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "dropSize": {
+          "description": "How large the drops are from the middle to the edge, in units.",
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 100
+        },
+        "width": {
+          "description": "How wide the puddle is, in units.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1000
+        },
+        "rise": {
+          "description": "How high lumps rise out of the puddle, in units. When they rise high enough, they come off for a moment. Without it, this is 0.6.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "dripSeconds": {
+          "description": "After about how many seconds the next drop falls, when the game gives the slime a ceiling. Without it, none falls.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 600
+        },
+        "clearness": {
+          "description": "How well one sees through it. 0 is not at all, and 1 leaves only its edge and its light. Without it, this is 0.2.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "edgeWidth": {
+          "description": "How wide its edge is, in units. In pixel art, this is at least one pixel. Without it, this is 0.06.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "shine": {
+          "description": "How strong the light on it is. Without it, this is 0.8.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "heat": {
+          "description": "How much of it glows, as lava does. Without it, none does.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "brightness": {
+          "description": "How bright the glowing places are. More than 1 needs the bright light of a game. Without it, this is 1.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "halo": {
+          "description": "How strong the soft light around the glowing places is. Without it, there is none.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "color",
+        "drops",
+        "dropSize",
+        "width"
+      ],
+      "additionalProperties": false
+    },
+    "jelly": {
+      "description": "How a picture of a flat view wobbles when it lands, is pushed or is hit.",
+      "type": "object",
+      "properties": {
+        "softness": {
+          "description": "How far it gives way when it lands, is pushed or is hit. 1 is like jelly, 0.3 like rubber, and 0 is stiff.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "wobblesPerSecond": {
+          "description": "How often it wobbles to and fro in one second. Large things wobble slowly. Without it, this is 2.6.",
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 12
+        },
+        "halfSeconds": {
+          "description": "After how many seconds it wobbles only half as far. Without it, this is 0.35.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "color": {
+          "description": "The name of a color that is multiplied with the picture, so a white picture gets this color. Without it, the picture stays as it is.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "softness"
       ],
       "additionalProperties": false
     },

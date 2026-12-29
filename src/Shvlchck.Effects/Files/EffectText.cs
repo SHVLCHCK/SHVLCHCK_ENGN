@@ -19,7 +19,7 @@ internal static class EffectText
     private const string IdName = "id";
 
     /// <summary>The families whose values are in one group instead of in parts.</summary>
-    public static IReadOnlyList<string> SingleGroups { get; } = ["mood", "sky", "brightLight", "blur", "screen", "change", "water", "material", "wind", "grass", "weather"];
+    public static IReadOnlyList<string> SingleGroups { get; } = ["mood", "sky", "brightLight", "blur", "screen", "change", "water", "material", "wind", "grass", "weather", "slime", "jelly"];
 
     /// <summary>The group with the marks, which come together with a family and are none themselves.</summary>
     public const string MarksName = "marks";

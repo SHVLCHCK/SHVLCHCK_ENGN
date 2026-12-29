@@ -35,6 +35,7 @@ internal readonly unsafe struct MirrorPainter<TPainter>(TPainter painter) : IBat
     public SdlGpuPipeline* GetPipeline(in DrawBatch batch, in Scene scene)
     {
         bool isLeftOut = batch.IsOnSurface || batch.Kind is DrawKind.Water or DrawKind.Glass or DrawKind.Bend or DrawKind.Shimmer or DrawKind.Falling
+                or DrawKind.SideWater or DrawKind.FlatThing
             || (batch.Kind == DrawKind.Silhouette && scene.List.Silhouettes[batch.First].ShowsOnlyWhatIsHidden);
         return isLeftOut ? null : painter.GetPipeline(batch, scene);
     }

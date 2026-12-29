@@ -205,7 +205,7 @@ Saved games and conversations fit other kinds of games too. [Games seen from abo
 
 ### Special effects
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water, materials, skies, wind, rain, snow and footprints. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice, and [Break, dissolve and change the picture](AI-Guide.md#break-dissolve-and-change-the-picture) one with a pot that breaks, an old TV and a change of scenes. [Water that mirrors the world](AI-Guide.md#water-that-mirrors-the-world) shows a lake with rings.
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots, hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes, water, materials, skies, wind, rain, snow, footprints, and slime and jelly for flat games. Copy one into your game with the editor or with [the `effects` command](Command-Line.md#effects). `Shvlchck.Effects` plays it, in 2D and 3D, and in a realistic, a cartoon or a pixel art style. [Play an effect from the library](AI-Guide.md#play-an-effect-from-the-library) shows a game in which a click starts one, [Make a hit feel strong](AI-Guide.md#make-a-hit-feel-strong) one in which somebody swings an axe, [Cast a spell](AI-Guide.md#cast-a-spell) one with lightning, a beam, a shield and ice, and [Break, dissolve and change the picture](AI-Guide.md#break-dissolve-and-change-the-picture) one with a pot that breaks, an old TV and a change of scenes. [Water that mirrors the world](AI-Guide.md#water-that-mirrors-the-world) shows a lake with rings.
 
 ## Input
 
@@ -254,6 +254,10 @@ Rain, hail, snow or ash falls around the camera, but not under a roof. The world
 ### Footprints, tracks and fog that parts
 
 Feet, wheels and balls leave marks in snow, sand and mud, with a raised edge in light and shadow. Grass stays down where somebody went, and gets up slowly. Fog on the ground opens around somebody who walks. The marks are only seen, and the ground keeps its shape for the physics. [Footprints, tracks and fog that parts](AI-Guide.md#footprints-tracks-and-fog-that-parts) shows a snowy field over which somebody walks.
+
+### Water, weather, slime and jelly in 2D
+
+A flat game can have a pond that is seen from the side. Whoever jumps in makes a splash as high as the fall, and waves that come back from both ends. Rain, snow and fog move in several depths and land on ledges. Slime flows together and drips from a ceiling, and jelly wobbles when it lands or is hit. All of it is smooth, drawn as in a cartoon, or in the pixels of the art. [Water, weather, slime and jelly in 2D](AI-Guide.md#water-weather-slime-and-jelly-in-2d) shows a small level with all of them.
 
 ### Metal, glass, wood and ground
 

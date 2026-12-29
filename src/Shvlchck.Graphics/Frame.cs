@@ -282,7 +282,7 @@ public sealed class Frame
     /// <remarks>
     /// One weather counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts.
     /// Changing it afterwards has no effect on this picture.<br/>
-    /// It needs a perspective camera, and a flat one shows none of it. Meshes that take the light get wet and white, and so do things with a
+    /// It needs a perspective camera. A flat one shows it with a <see cref="FlatWeather"/>. Meshes that take the light get wet and white, and so do things with a
     /// <see cref="Material"/>, <see cref="CopiedMesh"/>es, <see cref="Grass"/> and <see cref="Flag"/>s. Sprites, glass and things in a
     /// <see cref="Guise"/> stay as they are. In a dry world without snow, everything looks as it does without this call.
     /// </remarks>
@@ -394,6 +394,66 @@ public sealed class Frame
     {
         bend.ThrowIfImpossible();
         DrawList.Add(bend);
+    }
+
+    /// <summary>Draws water that is seen from the side, with its splashes. It mirrors what is above it, and bends and colors what is in it.</summary>
+    /// <param name="water">The water.</param>
+    /// <exception cref="ArgumentException">Thrown when it has no line or no look, or when one of its numbers is not possible.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the camera is not flat.</exception>
+    public void Draw(in SideWater water)
+    {
+        water.ThrowIfImpossible();
+        ThrowIfNotFlat("water from the side", "Water or Sea");
+        DrawList.GetFlat(bendsPicture: true).Add(water, Blend, FindFlatView());
+    }
+
+    /// <summary>Draws fog in a flat view.</summary>
+    /// <param name="fog">The fog.</param>
+    /// <exception cref="ArgumentException">Thrown when one of its numbers is not possible.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the camera is not flat.</exception>
+    public void Draw(in FogBank fog)
+    {
+        fog.ThrowIfImpossible();
+        ThrowIfNotFlat("a bank of fog", "UseGroundFog");
+        DrawList.GetFlat().Add(fog);
+    }
+
+    /// <summary>Draws slime in a flat view.</summary>
+    /// <param name="slime">What it looks like.</param>
+    /// <param name="drops">Where it is. Without any drops, nothing is drawn.</param>
+    /// <exception cref="ArgumentException">Thrown when there are too many drops, or when one of the numbers is not possible.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the camera is not flat.</exception>
+    public void Draw(in Slime slime, ReadOnlySpan<SlimeDrop> drops)
+    {
+        slime.ThrowIfImpossible(drops);
+        ThrowIfNotFlat("slime", "a mesh with a Material");
+
+        if (!drops.IsEmpty)
+        {
+            DrawList.GetFlat().Add(slime, drops);
+        }
+    }
+
+    /// <summary>Draws a sprite that wobbles, in place of the sprite itself.</summary>
+    /// <param name="jelly">The sprite and how it wobbles.</param>
+    /// <exception cref="ArgumentException">Thrown when it has no wobble or is turned, or for the same reasons as when the sprite is drawn.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the camera is not flat.</exception>
+    public void Draw(in Jelly jelly)
+    {
+        jelly.ThrowIfImpossible();
+        ThrowIfNotFlat("a jelly", "the sprite with another Size");
+        Sprite sprite = jelly.Sprite;
+        SpriteInstance instance = SpriteInstance.Create(sprite);
+        sprite.Glow.ThrowIfImpossible();
+        Texture texture = sprite.Sheet.Texture;
+        DrawableCheck.ThrowIfUnusable(texture, device);
+        PixelRegion region = sprite.Region ?? new PixelRegion(0, 0, texture.Width, texture.Height);
+        Vector2 pixel = texture.Filter == TextureFilter.Pixelated ? Vector2.Abs(instance.Size) / new Vector2(region.Width, region.Height) : Vector2.Zero;
+
+        if (instance.Size.X != 0f && instance.Size.Y != 0f)
+        {
+            DrawList.GetFlat().Add(new JellyInstance(instance, texture, jelly.Wobble.FindShown(Blend), sprite.Glow, pixel), sprite.Layer);
+        }
     }
 
     /// <summary>Draws the surface of still water or a river, which mirrors the world and shows the ground below it.</summary>
@@ -1031,6 +1091,35 @@ public sealed class Frame
         };
     }
 
+    /// <summary>Draws a weather in a flat view. <see cref="FlatWeather.Draw"/> has checked the camera already.</summary>
+    internal void DrawWeather(FlatWeather weather)
+    {
+        weather.AddTo(DrawList.GetFlat(), Blend, FindFlatView());
+    }
+
+    /// <summary>Gives what the picture shows at Z 0: left, bottom, right and top. It is a little more, because the view can still be shaken.</summary>
+    private Vector4 FindFlatView()
+    {
+        const float Room = 1f;
+        CameraPose camera = CameraPose;
+        float halfHeight = camera.ViewHeight / 2f;
+        Vector3 right = Vector3.Abs(camera.Right) * (halfHeight * ScreenSize.AspectRatio);
+        Vector3 up = Vector3.Abs(camera.Up) * halfHeight;
+        Vector2 half = new(right.X + up.X + Room, right.Y + up.Y + Room);
+        Vector2 middle = new(camera.Target.X, camera.Target.Y);
+        return new Vector4(middle - half, middle.X + half.X, middle.Y + half.Y);
+    }
+
+    private void ThrowIfNotFlat(string what, string inSpace)
+    {
+        if (IsInSpace)
+        {
+            throw new InvalidOperationException(
+                $"This picture has {what}, which is only for a flat view, but its camera is not flat. Call UseCamera with a flat camera before, "
+                    + $"or use {inSpace} in a world with depth.");
+        }
+    }
+
     /// <summary>The layers above the effects are drawn straight on the window, and nothing can read that picture.</summary>
     private void ThrowIfBendsAreAboveEffects()
     {
@@ -1042,6 +1131,13 @@ public sealed class Frame
                     $"This picture has a shimmer on layer {guise.Layer}, but the effects end at layer {EffectsPose?.LastLayer}. Draw it on that "
                         + "layer or a lower one, or raise effects.LastLayer.");
             }
+        }
+
+        if (DrawList.Flat?.HighestWaterLayer is int waterLayer && waterLayer > EffectsPose?.LastLayer)
+        {
+            throw new InvalidOperationException(
+                $"This picture has water on layer {waterLayer}, but the effects end at layer {EffectsPose?.LastLayer}. Draw it on that layer or a "
+                    + "lower one, or raise effects.LastLayer.");
         }
 
         foreach (ref readonly Bend bend in DrawList.Bends)
@@ -1062,7 +1158,7 @@ public sealed class Frame
             if (!IsInSpace)
             {
                 throw new InvalidOperationException(
-                    "This picture has water, but its camera is flat. Water needs CameraView.Perspective. In a flat world, draw a picture of water.");
+                    "This picture has water, but its camera is flat. Water needs CameraView.Perspective. In a flat world, draw a SideWater.");
             }
 
             if (water.Layer > EffectsPose?.LastLayer)

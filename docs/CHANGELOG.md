@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.23.
+This covers versions 26.12.0.1 to 26.12.8.24.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.24 | Flat games have water and weather too. A pond seen from the side makes a splash as high as the fall, with waves that come back from both ends, and mirrors its banks. There is a view from under water, and rain, snow and fog in four depths that land on ledges and in the pond. Slime flows together and drips, and jelly wobbles when it lands or is hit. All of it is drawn in the pixels of the art, as a cartoon or smoothly. SFXEDTR has 12 new effects for it and a new place, a pond with ledges and a cave, where a figure jumps into the water with a click. A game that uses none of this looks as before |
 | 26.12.8.23 | The ground remembers what went over it. Feet, wheels and balls leave marks with a raised edge in snow, sand, mud and soil, grass stays down where somebody went, and fog on the ground opens, swirls and closes again. The marks go along with the player, stay sharp, and fill up after a time that the game sets, or never. SFXEDTR has 5 new effects for it, a figure that walks, a small car, and a new place, a snowy field. Draw your own trail with the mouse. A game that uses none of this looks as before |
 | 26.12.8.22 | Rain, hail, snow and falling ash in 3D. Nothing falls under a roof, and it stays dry there. The world slowly gets wet, with puddles that mirror, or white, and dries and melts again. Thunderstorms have lightning that lights the clouds. SFXEDTR has 7 new effects for it, from drizzle to a blizzard, and a shelter on the street, at the lake and on the meadow. A game that uses none of this looks as before |
 | 26.12.8.21 | One wind for the whole world, with gusts that travel over the land. Grass blade by blade on any ground, trees and bushes that sway, and flags all move in it, and so can clouds, ripples and flying things. The rules of a game ask the same wind. Many equal things are drawn with one command. SFXEDTR has 7 new effects for it, from a light breeze to a storm, a whirlwind and a sandstorm, and two new places: a meadow with a ball to roll through the grass, and a dry plain. A game that uses none of this looks as before |

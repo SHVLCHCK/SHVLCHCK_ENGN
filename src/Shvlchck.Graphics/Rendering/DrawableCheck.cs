@@ -108,6 +108,14 @@ internal static class DrawableCheck
             }
         }
 
+        if (list.HasFlatThings)
+        {
+            foreach (ref readonly JellyInstance jelly in list.Flat!.Jellies)
+            {
+                ThrowIfFreed(jelly.Texture, Remedy);
+            }
+        }
+
         if (list.HasFoliage)
         {
             ThrowIfFreed(list.Foliage!, Remedy);

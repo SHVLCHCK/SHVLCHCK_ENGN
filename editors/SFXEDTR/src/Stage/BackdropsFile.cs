@@ -80,6 +80,9 @@ internal enum BackdropKind
 
     /// <summary>A field without grass, for marks in the snow.</summary>
     SnowField,
+
+    /// <summary>A flat pond with ledges and a cave, seen from the side.</summary>
+    Pond,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -88,7 +91,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 15, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 16, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -188,6 +191,9 @@ internal sealed record BackdropsFile
 
     [DataValue("A field without grass, which gets white when it snows.")]
     public required SpaceEntry SnowField { get; init; }
+
+    [DataValue("A flat pond with ledges and a cave, seen from the side.")]
+    public required PondEntry Pond { get; init; }
 
     [DataValue("What is in the shop.")]
     public required ShopEntry Shop { get; init; }

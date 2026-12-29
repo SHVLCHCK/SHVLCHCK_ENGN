@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Calm pond in 2D",
+  "about": "A still pond that mirrors its banks. Whoever jumps in makes waves that come back from both ends.",
+  "theme": "water",
+  "group": "Seen from the side",
+  "tags": ["pond", "lake", "side", "mirror", "jump", "splash", "platformer"],
+  "views": ["2d"],
+  "spot": "pond",
+  "style": "pixelArt",
+  "colors": { "water": "#1c4a63", "line": "#d6f4ff" },
+  "controls": [
+    { "name": "Mirror", "about": "How strongly the banks and the sky are mirrored.", "most": 1.8, "changes": ["water.mirror"] },
+    { "name": "Depth", "about": "How dark the water gets further down.", "most": 3, "changes": ["water.clearDistance"] },
+    { "name": "Ripples", "about": "How much the surface moves by itself.", "most": 4, "changes": ["water.rippleStrength"] },
+    { "name": "Seen from above", "about": "How much of the surface one sees, from exactly the side to slightly above.", "most": 3, "changes": ["water.surfaceDepth"] }
+  ],
+  "water": {
+    "deepColor": "water", "lineColor": "line", "clearDistance": 3.2, "tint": 0.3, "mirror": 0.7, "mirrorReach": 3.5,
+    "surfaceDepth": 0.35, "rippleStrength": 0.18, "rippleSize": 0.8, "rippleSpeed": 0.8, "bending": 0.3, "beams": 0.35,
+    "lightPatterns": 0.3, "foam": 0.6, "splash": 1, "ringSpeed": 5, "ringHalfSeconds": 0.9
+  }
+}

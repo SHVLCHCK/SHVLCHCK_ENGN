@@ -49,13 +49,14 @@ public sealed class EffectWeather
     private LightningStrike lastStrike;
     private bool isStriking;
     private float strikeStrength;
+    private FlatSky? flatSky;
 
-    internal EffectWeather(EffectFile file)
+    internal EffectWeather(EffectFile file, ArtStyle? style = null)
     {
         values = file.Weather!;
         Name = file.Name;
         Weather = CreateWeather(file, values);
-        Bolt = values.Lightning is not null && file.Parts is not null ? new Effect(file, ArtStyle.Get(file.Style)) : null;
+        Bolt = values.Lightning is not null && file.Parts is not null ? new Effect(file, style ?? ArtStyle.Get(file.Style)) : null;
         hazeColor = values.HazeColor is null ? null : file.Colors[values.HazeColor];
 
         if (values.LightningColor is string color)
@@ -143,7 +144,7 @@ public sealed class EffectWeather
         {
             NumberCheck.ThrowIfNotPart(value, nameof(Share));
             field = value;
-            Weather.Amount = values.Amount * value;
+            Weather.Amount = FindFalling(values) * value;
 
             if (Wind is not null)
             {
@@ -162,7 +163,14 @@ public sealed class EffectWeather
     public static EffectWeather Read(GameData data, string name)
     {
         EffectFile file = EffectReader.Read(data, name, style: null);
-        return file.Weather is null ? throw EffectFamilies.CreateError(data, name, file) : new EffectWeather(file);
+
+        if (file.Weather is null)
+        {
+            throw EffectFamilies.CreateError(data, name, file);
+        }
+
+        EffectFamilies.CheckView(data, name, file, EffectWorld.Space, "a weather", nameof(EffectFlatWeather));
+        return new EffectWeather(file);
     }
 
     /// <summary>Makes the world as wet and as white at once as this weather can make it.</summary>
@@ -247,12 +255,25 @@ public sealed class EffectWeather
         }
     }
 
+    /// <summary>Does the same for a flat view, in which lightning strikes from the top of the picture to the ground.</summary>
+    internal void StepFlat(float stepSeconds, in FlatSky sky, EffectPlayer? player)
+    {
+        flatSky = sky;
+        Step(stepSeconds, new Vector3(sky.Center, 0f), player);
+    }
+
+    /// <summary>Gives how much falls. Fog falls nowhere.</summary>
+    private static float FindFalling(WeatherValues values)
+    {
+        return values.Kind == WeatherKind.Fog ? 0f : Math.Clamp(values.Amount, 0f, 1f);
+    }
+
     private static Weather CreateWeather(EffectFile file, WeatherValues values)
     {
         Weather weather = new()
         {
-            Kind = (FallingKind)values.Kind,
-            Amount = Math.Clamp(values.Amount, 0f, 1f),
+            Kind = values.Kind == WeatherKind.Fog ? FallingKind.Rain : (FallingKind)values.Kind,
+            Amount = FindFalling(values),
             Size = MathF.Max(values.DropSize ?? 1f, Least),
             FallSpeed = MathF.Max(values.FallSpeed ?? 1f, Least),
             Sway = values.Sway ?? 1f,
@@ -334,6 +355,18 @@ public sealed class EffectWeather
         Vector3 way = LightningPlan.FindWay(LightningDegrees + (((2f * strike.Direction) - 1f) * LightningSpread));
         Vector3 ground = viewer + (way * distance);
         Vector3 cloud = ground + new Vector3(0f, LeastHeight + (distance * HeightForDistance), 0f);
+        float boltSize = distance / UsualDistance;
+
+        if (flatSky is FlatSky sky)
+        {
+            // Far lightning is smaller here too, and it stays inside of the picture.
+            const float PartOfView = 0.8f;
+            float along = sky.Center.X + ((strike.Direction - 0.5f) * PartOfView * sky.Size.X);
+            ground = new Vector3(along, sky.Ground, 0f);
+            cloud = new Vector3(along + ((strike.Distance - 0.5f) * 0.2f * sky.Size.X), sky.Center.Y + (sky.Size.Y * 0.55f), 0f);
+            boltSize = 1f;
+        }
+
         float weaker = MathF.Sqrt(UsualDistance / MathF.Max(distance, UsualDistance / 2f));
         isStriking = true;
         lastStrike = strike with { Second = seconds };
@@ -344,7 +377,7 @@ public sealed class EffectWeather
         {
             PlayingEffect bolt = player.Start(Bolt, cloud, strike.Chance);
             bolt.ReachTo(ground);
-            bolt.Adjust(size: distance / UsualDistance);
+            bolt.Adjust(size: boltSize);
         }
 
         if (values.Thunder is string file && thunderCount < MostThunders)
@@ -449,7 +482,7 @@ public sealed class EffectWeather
     }
 
     /// <summary>Takes a part of the color away, as clouds do, and makes it darker.</summary>
-    private Color MakeGray(Color color, float darkness)
+    internal Color MakeGray(Color color, float darkness)
     {
         const float LeftOfColor = 0.25f;
         float gray = (color.Red * 0.3f) + (color.Green * 0.55f) + (color.Blue * 0.15f);

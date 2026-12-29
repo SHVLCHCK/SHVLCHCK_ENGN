@@ -35,6 +35,11 @@ public sealed class EffectLibraryTests
     {
         EffectFile file = data.Read(name, EffectFile.Format);
 
+        if (ReadForFlatView(name, file))
+        {
+            return;
+        }
+
         if (file.Wind is not null)
         {
             Assert.Equal(file.Name, EffectWind.Read(data, name).Name);
@@ -157,12 +162,42 @@ public sealed class EffectLibraryTests
                 {
                     AssertEndsOnNewPicture(new EffectChange(adjusted));
                 }
+                else if (adjusted.Views.Contains(EffectWorld.Flat) && adjusted.Water is not null)
+                {
+                    Assert.True(new EffectSideWater(adjusted, ArtStyle.Get(file.Style)).AddLine(-5f, 5f, 0f).WaveHeight >= 0f);
+                }
                 else if (adjusted.Water is not null)
                 {
                     Assert.True(new EffectWater(adjusted).Look.ClearDistance > 0f);
                 }
             }
         }
+    }
+
+    /// <summary>Reads water, weather, slime and jelly in all styles when they are for a flat view.</summary>
+    /// <returns>Whether it is one of them.</returns>
+    private bool ReadForFlatView(string name, EffectFile file)
+    {
+        bool isFlatOne = file.Views.Contains(EffectWorld.Flat) && (file.Water is not null || file.Weather is not null || file.Slime is not null || file.Jelly is not null);
+
+        if (!isFlatOne)
+        {
+            return false;
+        }
+
+        foreach (ArtStyle style in Enum.GetValues<ArtStyleName>().Select(ArtStyle.Get))
+        {
+            string read = file switch
+            {
+                { Water: not null } => EffectSideWater.Read(data, name, style).Name,
+                { Weather: not null } => EffectFlatWeather.Read(data, name, style).Name,
+                { Slime: not null } => EffectSlime.Read(data, name, style).Name,
+                _ => EffectJelly.Read(data, name, style).Name,
+            };
+            Assert.Equal(file.Name, read);
+        }
+
+        return true;
     }
 
     [Theory]

@@ -84,7 +84,7 @@ public sealed class StageTests
             bool isFor3D = !isInMeadow && file.Water is null && file.Sky is null && file.Material is null && file.Theme != EffectTheme.Water && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
-            Assert.Equal(isFor3D || (file.Weather is not null && file.Marks is null), backdrops.Contains(BackdropKind.Street));
+            Assert.Equal(isFor3D || (file.Weather is not null && file.Marks is null && file.Views.Contains(EffectWorld.Space)), backdrops.Contains(BackdropKind.Street));
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Stage));
         }
     }
