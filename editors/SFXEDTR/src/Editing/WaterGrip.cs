@@ -7,7 +7,7 @@ using Shvlchck.Panels;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
-/// <summary>Lets somebody click on water to make rings, and drag to look at it from another side.</summary>
+/// <summary>Lets somebody click on water to make rings or to throw in a ball, and drag to look at it from another side.</summary>
 internal sealed class WaterGrip
 {
     /// <summary>How far the mouse can go while it is held and still make a ring, because nobody holds it quite still.</summary>
@@ -29,7 +29,9 @@ internal sealed class WaterGrip
         }
 
         OwnControl control = screen.AddOwnControl("water", 0f, 0f);
-        screen.Hint("Click on the water to make rings. Hold the mouse button and drag to look from another side.");
+        screen.Hint(stage.HasBalls
+            ? "Click on the water to drop a ball that floats. Hold the mouse button and drag to look from another side."
+            : "Click on the water to make rings. Hold the mouse button and drag to look from another side.");
         Vector2 mouse = input.MousePosition ?? lastMouse;
         ScreenSize view = new((int)area.Width, (int)area.Height);
 

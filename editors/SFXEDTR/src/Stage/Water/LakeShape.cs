@@ -26,13 +26,7 @@ internal static class LakeShape
     private const float HutDegrees = 226f;
     private const float HutFromShore = 5f;
 
-    private static readonly Color Sand = new(0.7f, 0.63f, 0.5f);
-    private static readonly Color DeepGround = new(0.5f, 0.49f, 0.4f);
-    private static readonly Color Pebbles = new(0.62f, 0.6f, 0.55f);
-    private static readonly Color Grass = new(0.42f, 0.53f, 0.25f);
-    private static readonly Color DryGrass = new(0.58f, 0.58f, 0.32f);
     private static readonly Color Rock = new(0.5f, 0.49f, 0.48f);
-    private static readonly Color Snow = new(0.95f, 0.97f, 1f);
     private static readonly Color Wood = new(0.52f, 0.42f, 0.32f);
     private static readonly Color DarkWood = new(0.36f, 0.27f, 0.2f);
     private static readonly Color Roof = new(0.42f, 0.22f, 0.18f);
@@ -62,14 +56,16 @@ internal static class LakeShape
     public static WaterPlaceShape Create()
     {
         List<(Vector2 Middle, float Radius)> hindrances = [];
+        (MeshData bed, MeshData land) = LandColors.Split(CreateGround(), place => LandColors.IsPebbles(new Vector2(place.X, place.Z), place.Y));
         return new WaterPlaceShape
         {
-            Ground = CreateGround(),
+            Ground = bed,
             GroundPicture = SFXEDTR.GroundPicture.PaintPebbles(),
-            Things = CreateThings(hindrances),
+            Things = [land, CreateThings(hindrances)],
             Water = CreateWater(),
             IsWater = place => FindFromShore(place) < 0f && hindrances.TrueForAll(thing => Vector2.Distance(place, thing.Middle) > thing.Radius),
-            Reach = new Vector2(UsualRadius * 1.25f),
+            Corner = new Vector2(-UsualRadius * 1.25f),
+            Size = new Vector2(UsualRadius * 2.5f),
         };
     }
 
@@ -171,20 +167,10 @@ internal static class LakeShape
     private static Color FindColor(Vector2 place, float height)
     {
         const float Step = 0.4f;
-        float chance = HeightNoise.FindRough(place * 0.4f);
-
-        if (height < 0.12f)
-        {
-            return Color.Blend(Color.Blend(Pebbles, Sand, chance), DeepGround, HeightNoise.Smooth(-height / 2f));
-        }
-
+        const float SnowFrom = 25f;
         Vector2 slope = new(
             FindGround(place + new Vector2(Step, 0f)) - height, FindGround(place + new Vector2(0f, Step)) - height);
-        float steepness = slope.Length() / Step;
-        Color green = Color.Blend(Grass, DryGrass, HeightNoise.Smooth((chance - 0.35f) * 2.5f));
-        Color ground = Color.Blend(Color.Blend(Pebbles, Sand, chance), green, HeightNoise.Smooth((height - 0.12f) / 0.35f));
-        Color withRock = Color.Blend(ground, Rock, HeightNoise.Smooth((steepness - 0.55f) * 3f + ((height - 14f) / 12f)));
-        return Color.Blend(withRock, Snow, HeightNoise.Smooth((height + (chance * 8f) - (steepness * 3f) - 21f) / 5f));
+        return LandColors.Find(place, height, slope.Length() / Step, SnowFrom);
     }
 
     private static MeshData CreateWater()
@@ -213,6 +199,7 @@ internal static class LakeShape
         AddHut(shape, random);
         AddTrees(shape, random);
         AddReeds(shape, random);
+        AddGrass(shape, random);
         return shape.CreateMesh();
     }
 
@@ -225,7 +212,7 @@ internal static class LakeShape
             Vector2 place = FindPlace(degrees, -fromShore);
             float ground = FindGround(place);
             PutAt(shape, place, ground, random);
-            PlantShapes.AddRock(shape, above - ground, width, FindGray(random), random);
+            PlantShapes.AddRock(shape, above - ground, width, LandColors.FindGray(random), random);
             hindrances.Add((place, width * PartAtWater));
         }
 
@@ -244,15 +231,10 @@ internal static class LakeShape
             }
 
             PutAt(shape, place, ground - (width * 0.1f), random);
-            PlantShapes.AddRock(shape, width * 0.55f, width, FindGray(random), random);
+            PlantShapes.AddRock(shape, width * 0.55f, width, LandColors.FindGray(random), random);
         }
 
         shape.Place = Matrix4x4.Identity;
-    }
-
-    private static Color FindGray(RandomNumbers random)
-    {
-        return Color.Blend(new Color(0.46f, 0.45f, 0.44f), new Color(0.66f, 0.63f, 0.58f), random.NextFloat());
     }
 
     private static void PutAt(ShapeBuilder shape, Vector2 place, float height, RandomNumbers random)
@@ -393,7 +375,7 @@ internal static class LakeShape
 
             if (isRound)
             {
-                PlantShapes.AddRoundTree(shape, height * 0.75f, height * 0.6f, Color.Blend(Grass, DryGrass, random.NextFloat(0f, 0.6f)), random);
+                PlantShapes.AddRoundTree(shape, height * 0.75f, height * 0.6f, Color.Blend(LandColors.Grass, LandColors.DryGrass, random.NextFloat(0f, 0.6f)), random);
             }
             else
             {
@@ -403,6 +385,23 @@ internal static class LakeShape
         }
 
         shape.Place = Matrix4x4.Identity;
+    }
+
+    private static void AddGrass(ShapeBuilder shape, RandomNumbers random)
+    {
+        const int Tufts = 7000;
+        const float FarthestTuft = 11f;
+
+        for (int tuft = 0; tuft < Tufts; tuft++)
+        {
+            Vector2 place = FindPlace(random.NextFloat(0f, 360f), random.NextFloat(0.3f, FarthestTuft));
+            Vector3 root = new(place.X, FindGround(place), place.Y);
+
+            if (!LandColors.IsPebbles(place, root.Y))
+            {
+                PlantShapes.AddGrass(shape, root, LandColors.FindGrass(place), random);
+            }
+        }
     }
 
     /// <summary>Reeds stand together at a few places of the shore.</summary>
@@ -427,7 +426,7 @@ internal static class LakeShape
         (float sine, float cosine) = MathF.SinCos(random.NextFloat(0f, MathF.Tau));
         Vector3 toSide = new(cosine * HalfWidth, 0f, sine * HalfWidth);
         Vector3 tip = root + new Vector3(random.NextFloat(-0.2f, 0.2f), random.NextFloat(0.9f, 1.7f), random.NextFloat(-0.2f, 0.2f));
-        Color color = Color.Blend(Reed, DryGrass, random.NextFloat(0f, 0.8f));
+        Color color = Color.Blend(Reed, LandColors.DryGrass, random.NextFloat(0f, 0.8f));
         shape.AddTriangle(root - toSide, root + toSide, tip, color);
         shape.AddTriangle(root + toSide, root - toSide, tip, color);
     }

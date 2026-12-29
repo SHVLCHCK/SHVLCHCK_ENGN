@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 177 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and still water. Waves, weather and more come with the next steps.
+The library has 185 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes. Weather and more come with the next steps.
 
 ## Start the editor
 
@@ -199,7 +199,7 @@ Beams, lightning, missiles and shields are shown with **two figures** who stand 
 
 ### Choose a pattern
 
-Many of these effects have a painted pattern, such as honeycomb, cracks or runes. Under **Parts**, click the small picture beside **Pattern** to see all 24, and click one to take it.
+Many of these effects have a painted pattern, such as honeycomb, cracks or runes. Under **Parts**, click the small picture beside **Pattern** to see all 26, and click one to take it.
 
 - **Second pattern** and **Mixed** put two together: both at once, either of them, one without the other, or one that bends the other.
 - **Seen where** says which part is painted, such as a ring or only the edge.
@@ -263,13 +263,17 @@ The shine and the soft pulsing are for 2D. A bar that follows late, such as for 
 
 ## Water
 
-A mountain lake, a muddy pond, a swimming pool and a puddle, each at a place of its own. They are in the theme **Water**, on the card **Lake**.
+Lakes, the sea, rivers and splashes. They are in the theme **Water**.
+
+### Lakes and pools
+
+A mountain lake, a muddy pond, a swimming pool, a puddle, and light that moves over the ground under water. They are on the card **Lake**.
 
 <img src="../img/Lake.png" alt="A mountain lake with a hut, a pier and pines. A ring runs over the water, and the sun glitters on it" width="720">
 
 - **Click on the water** to make a ring. Rings cross each other and come back from the shore, the rocks and the posts of the pier. Without a mouse, go to the view with the Tab key and press Enter.
 - **Hold the mouse button and drag** to look from another side, or from higher and lower. When you let go, the camera goes on from there. By itself it goes around the water, down close to it and up again.
-- **Backdrop** puts any of the four into the lake, the pool or the yard with puddles.
+- **Backdrop** puts any of them into the lake, the pool or the yard with puddles, and also onto the sea or into the river.
 
 | Effect | What changes it the most |
 |---|---|
@@ -277,10 +281,39 @@ A mountain lake, a muddy pond, a swimming pool and a puddle, each at a place of 
 | Muddy pond | **Mirror** and **Wind** |
 | Swimming pool | **Clear** and **Movement** |
 | Puddle | **Mirror** and **Mud** |
+| Light under water | **Light** and **Net size** |
 
-- **Size, Speed and Strength** change the ripples. Strength 0 is water like glass.
+### The sea and rivers
+
+<img src="../img/Sea.png" alt="A stormy sea with foam on its waves, a boat, a buoy and balls that float" width="720">
+
+The gentle and the stormy sea have a boat and a buoy. The quiet river and the rapids have rocks, a waterfall and logs that drift down.
+
+- **Click on the water** to drop a ball. It splashes, floats, leans with the waves and drifts away with a river. There can be 12, and then the oldest one falls again. **Play** takes them away.
+- **Hold the mouse button and drag** to look from another side.
+
+<img src="../img/River.png" alt="Rapids with a waterfall, white water behind the rocks, and logs" width="720">
+
+| Effect | What changes it the most |
+|---|---|
+| Gentle sea | **Wave height** and **Wave length** |
+| Stormy sea | **Wave height**, **Steepness** and **Foam** |
+| Quiet river | **Flow** and **Clear** |
+| Rapids | **Flow** and **Foam** |
+| Waterfall | **Speed** and **Mist** |
+
+- **Waves have a limit.** They can be at most a seventh as high as they are long. Real ones break then. When a number is too high, the editor says which one would fit.
+- **The waterfall is an effect of parts,** and is shown in the river.
+
+### Splashes
+
+A small and a large one, for something that falls into water. They are shown on the lake, and begin with a ring. In a game, [the game starts the ring](../../../docs/man/AI-Guide.md#waves-rivers-and-things-that-float). **Height** and **Width** change the small one the most, and **Crown** and **Jet** the large one.
+
+### What counts for all water
+
+- **Size, Speed and Strength** change the ripples, and Speed also how fast a river flows. Strength 0 is water like glass. Large waves have numbers of their own.
 - **Glitter** is seen only where the sun is mirrored, so look toward the sun.
-- **Calm** makes the glitter weaker.
+- **Calm** makes the glitter and the net of light weaker. Waves stay as high as they are, because things float on them.
 - **Water has no parts.** The page **Every number** has all of its numbers. To make a new one, open one and press **Save as a new one**.
 - **Styles change nothing.** Water always looks realistic. In a flat game there is none yet.
 

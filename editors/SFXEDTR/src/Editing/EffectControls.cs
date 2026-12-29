@@ -171,9 +171,9 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         if (file.Parts is not null || isWater)
         {
             ShowMultiplier(
-                screen, document, "Size", "size", file.Size ?? 1f, LeastMultiplier, isWater ? "How long the ripples and how wide the gusts are." : "How large all of it is.");
+                screen, document, "Size", "size", file.Size ?? 1f, LeastMultiplier, isWater ? "How long the ripples and how wide the gusts are. Large waves have numbers of their own." : "How large all of it is.");
             ShowMultiplier(
-                screen, document, "Speed", "speed", file.Speed ?? 1f, LeastMultiplier, isWater ? "How fast the ripples and the rings run." : "How fast all of it runs.");
+                screen, document, "Speed", "speed", file.Speed ?? 1f, LeastMultiplier, isWater ? "How fast the ripples, the rings and a river run." : "How fast all of it runs.");
         }
 
         if (file.Sky is null || file.Sky.Haze is not null)

@@ -28,6 +28,11 @@ public sealed class WaterControlTests : IDisposable
     [InlineData("muddy-pond")]
     [InlineData("swimming-pool")]
     [InlineData("puddle")]
+    [InlineData("light-under-water")]
+    [InlineData("gentle-sea")]
+    [InlineData("stormy-sea")]
+    [InlineData("quiet-river")]
+    [InlineData("rapids")]
     public void EveryControlIsSeenAtOnce(string name)
     {
         ShelfEffect water = editor.Game.Library.Find($"{Folder}{name}.json")!;

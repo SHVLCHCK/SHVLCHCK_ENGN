@@ -33,6 +33,7 @@ static const int Strands = 22;
 static const int Pulses = 23;
 static const int Drips = 24;
 static const int Gleam = 25;
+static const int Falls = 26;
 
 static const int MixBoth = 0; // PatternMix.cs
 static const int MixEither = 1;
@@ -847,6 +848,17 @@ float FindGleam(PatternPlace place, float repeat)
     return max(wide, thin);
 }
 
+// Long strands that hang down and swing a little, as falling water has them. Each has thin ones beside it.
+float FindFalls(PatternPlace place, float repeat)
+{
+    float3 way = place.Solid * repeat;
+    float bent = FindLumpsAt((way * float3(0.5, 0.25, 0.5)) + float3(0.0, 0.0, place.Seconds * 0.25), place) - 0.5;
+    way.x += bent * 0.7;
+    float wide = FindLumpsAt(way * float3(1.6, 0.14, 1.6), place);
+    float thin = FindLumpsAt((way * float3(4.6, 0.26, 4.6)) + 5.7, place);
+    return smoothstep(0.3, 0.78, (wide * 0.6) + (thin * 0.4));
+}
+
 // Says whether the number of a pattern counts something around the middle, and not how small the pattern is.
 bool IsCount(int form)
 {
@@ -864,6 +876,7 @@ float FindPixelsOfPiece(int form)
         case Swirl:
         case Net:
         case Strands:
+        case Falls:
             return 5.0;
         case Crystals:
         case Honeycomb:
@@ -971,6 +984,9 @@ PatternHeight FindHeight(int form, PatternPlace place, float repeat)
         case Gleam:
             found.Height = FindGleam(place, repeat);
             break;
+        case Falls:
+            found.Height = FindFalls(place, repeat);
+            break;
         default:
             break;
     }
@@ -1006,7 +1022,7 @@ PatternPlace Move(PatternPlace place, PatternNumbers numbers, float share)
 // Patterns made for a room go up through a ball by moving the room. The others move their rows.
 PatternPlace Lift(PatternPlace place, int form)
 {
-    bool isMadeForRoom = form <= Crystals || form == Bubbles;
+    bool isMadeForRoom = form <= Crystals || form == Bubbles || form == Falls;
     place.Solid.y -= place.IsOnBall && isMadeForRoom ? place.Lift : 0.0;
     return place;
 }

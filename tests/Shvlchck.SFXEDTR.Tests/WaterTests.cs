@@ -155,12 +155,61 @@ public sealed class WaterTests : IDisposable
         WaterPlaceShape lake = LakeShape.Create();
         WaterPlaceShape yard = PuddleShape.Create(PuddleHeight);
 
-        foreach (Vector2 place in FindPlaces(lake.Reach).Where(lake.IsWater))
+        foreach (Vector2 place in FindPlaces(lake).Where(lake.IsWater))
         {
             Assert.True(LakeShape.FindGround(place) < 0f, $"The lake has water at {place}, where the ground is higher.");
         }
 
-        Assert.All(FindPlaces(yard.Reach), place => Assert.Equal(PuddleShape.FindGround(place) < PuddleHeight - 0.002f, yard.IsWater(place)));
+        Assert.All(FindPlaces(yard), place => Assert.Equal(PuddleShape.FindGround(place) < PuddleHeight - 0.002f, yard.IsWater(place)));
+    }
+
+    [Fact]
+    public void TheRiverIsAboveItsBedAndBelowItsBanks()
+    {
+        WaterPlaceShape valley = RiverShape.Create();
+        River river = valley.River!;
+        int inWater = 0;
+
+        foreach (Vector2 place in FindPlaces(valley))
+        {
+            if (river.FindPoint(place) is WaterPoint water && valley.IsWater(place))
+            {
+                Assert.True(RiverShape.FindGround(place) < water.Height + 0.08f, $"The ground at {place} is above the river.");
+                inWater++;
+            }
+        }
+
+        Assert.True(inWater > 500);
+
+        // On both sides, the bank keeps the water in. Beside the waterfall, rocks do that.
+        for (float distance = 5f; distance < river.Length - 5f; distance += 1f)
+        {
+            RiverPlace middle = river.GetPlace(distance);
+
+            if (Vector3.Distance(middle.Position, valley.Fall!.Value.Position) < 3f)
+            {
+                continue;
+            }
+
+            Vector2 toSide = new Vector2(-middle.Direction.Y, middle.Direction.X) * ((middle.Width / 2f) + 0.6f);
+            Vector2 center = new(middle.Position.X, middle.Position.Z);
+            Assert.True(RiverShape.FindGround(center + toSide) > middle.Position.Y && RiverShape.FindGround(center - toSide) > middle.Position.Y, $"The river runs out at {center}.");
+        }
+    }
+
+    [Fact]
+    public void TheEffectOfTheWaterfallIsAsHighAndWideAsTheFall()
+    {
+        RiverPlace foot = RiverShape.Create().Fall!.Value;
+        ShapePart band = editor.Game.Library.Find($"{Folder}waterfall.json")!.File.Parts!.OfType<ShapePart>().First();
+        float width = band.Size.To;
+        float height = width * band.HeightForWidth!.Value;
+
+        Assert.InRange(width, RiverShape.FallWidth, RiverShape.FallWidth + 0.3f);
+        Assert.InRange(band.Up!.Value + (height / 2f), RiverShape.FallHeight, RiverShape.FallHeight + 0.15f);
+
+        // The band falls to the front, as the river does.
+        Assert.True(foot.Direction.Y > 0.99f);
     }
 
     [Fact]
@@ -169,7 +218,7 @@ public sealed class WaterTests : IDisposable
         WaterPlaceShape lake = LakeShape.Create();
 
         // In deep enough water there would be no gap without them.
-        Assert.Contains(FindPlaces(lake.Reach), place => LakeShape.FindGround(place) < -0.6f && !lake.IsWater(place));
+        Assert.Contains(FindPlaces(lake), place => LakeShape.FindGround(place) < -0.6f && !lake.IsWater(place));
         Assert.True(lake.IsWater(Vector2.Zero));
     }
 
@@ -178,16 +227,16 @@ public sealed class WaterTests : IDisposable
     {
         WaterPlaceShape pool = PoolShape.Create(PoolHeight);
 
-        Assert.All(FindPlaces(pool.Reach * 0.99f), place => Assert.True(pool.IsWater(place)));
-        Assert.False(pool.IsWater(pool.Reach * 1.01f));
+        Assert.All(FindPlaces(pool), place => Assert.True(pool.IsWater(place * 0.99f)));
+        Assert.False(pool.IsWater(pool.Corner * 1.01f));
     }
 
     [Fact]
     public void TheGroundLooksUpEverywhere()
     {
-        foreach (MeshData ground in (MeshData[])[LakeShape.Create().Ground, PuddleShape.Create(PuddleHeight).Ground])
+        foreach (MeshData? ground in (MeshData?[])[LakeShape.Create().Ground, PuddleShape.Create(PuddleHeight).Ground, RiverShape.Create().Ground])
         {
-            for (int corner = 0; corner < ground.Indices.Length; corner += 3)
+            for (int corner = 0; corner < ground!.Indices.Length; corner += 3)
             {
                 Vector3 first = FindCorner(corner);
                 float up = Vector3.Cross(FindCorner(corner + 1) - first, FindCorner(corner + 2) - first).Y;
@@ -216,7 +265,7 @@ public sealed class WaterTests : IDisposable
         }
     }
 
-    private static IEnumerable<Vector2> FindPlaces(Vector2 reach)
+    private static IEnumerable<Vector2> FindPlaces(WaterPlaceShape shape)
     {
         const int Places = 90;
 
@@ -224,7 +273,7 @@ public sealed class WaterTests : IDisposable
         {
             for (int x = 0; x <= Places; x++)
             {
-                yield return reach * new Vector2((x * 2f / Places) - 1f, (y * 2f / Places) - 1f);
+                yield return shape.Corner + (shape.Size * new Vector2(x, y) / Places);
             }
         }
     }

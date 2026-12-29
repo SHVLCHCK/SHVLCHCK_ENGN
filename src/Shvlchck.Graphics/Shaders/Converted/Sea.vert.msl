@@ -1,0 +1,138 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_MovingWater
+{
+    packed_float3 FoamLight;
+    float FoamAmount;
+    packed_float3 CrestLight;
+    float LightPatterns;
+    float2 SeaMiddle;
+    float SeaHeight;
+    float HighestWave;
+    float WaveCount;
+    float FoamMoment;
+    float IsAboveWaves;
+    float FlowSpeed;
+    float FlowCycles;
+    float FlowCycleSeconds;
+    float FoamTime;
+    float LongestWave;
+    float4 Waves[16];
+    float4 WaveShapes[16];
+};
+
+struct type_Scene
+{
+    float4x4 WorldToClip;
+};
+
+struct main0_out
+{
+    float3 out_var_TEXCOORD0 [[user(locn0)]];
+    float3 out_var_TEXCOORD1 [[user(locn1)]];
+    float4 gl_Position [[position]];
+};
+
+struct main0_in
+{
+    float3 in_var_TEXCOORD0 [[attribute(0)]];
+    float2 in_var_TEXCOORD1 [[attribute(1)]];
+};
+
+vertex main0_out main0(main0_in in [[stage_in]], constant type_Scene& Scene [[buffer(0)]], constant type_MovingWater& MovingWater [[buffer(2)]])
+{
+    main0_out out = {};
+    float2 _67 = MovingWater.SeaMiddle + in.in_var_TEXCOORD0.xz;
+    float _70 = _67.x;
+    float3 _76;
+    int _79;
+    _76 = float3(_70, MovingWater.SeaHeight, _67.y);
+    _79 = 0;
+    float _91;
+    float _94;
+    float _98;
+    float3 _107;
+    float2 _116;
+    int _83;
+    for (;;)
+    {
+        _83 = int(MovingWater.WaveCount);
+        bool _84 = _79 < _83;
+        if (_84)
+        {
+            _91 = 6.283185482025146484375 / MovingWater.WaveShapes[_79].z;
+            _94 = 1.0 - smoothstep(0.119999997317790985107421875, 0.300000011920928955078125, in.in_var_TEXCOORD1.x / MovingWater.WaveShapes[_79].z);
+            _98 = dot(MovingWater.Waves[_79].xy, _67) + MovingWater.Waves[_79].z;
+            _107 = _76;
+            _107.y = _76.y + ((MovingWater.Waves[_79].w * _94) * cos(_98));
+            _116 = _107.xz - (MovingWater.Waves[_79].xy * (((MovingWater.WaveShapes[_79].x * _94) * sin(_98)) / (_91 * _91)));
+            _76 = float3(_116.x, _107.y, _116.y);
+            _79++;
+            continue;
+        }
+        else
+        {
+            break;
+        }
+    }
+    bool _119 = MovingWater.FoamAmount > 0.0;
+    bool _126;
+    if (_119)
+    {
+        _126 = in.in_var_TEXCOORD1.x < (MovingWater.LongestWave * 0.300000011920928955078125);
+    }
+    else
+    {
+        _126 = false;
+    }
+    float _202;
+    if (_126)
+    {
+        float _133 = 0.2700000107288360595703125 / (0.2700000107288360595703125 + (0.60000002384185791015625 * precise::min(MovingWater.FoamAmount, 3.0)));
+        float _138;
+        _138 = 0.0;
+        float _136;
+        float _139;
+        float _135 = 1.0;
+        int _140 = 0;
+        for (; _140 < 9; _135 = _136, _138 = _139, _140++)
+        {
+            float _148 = float(_140) * MovingWater.FoamMoment;
+            float3 _150;
+            _150 = float3(0.0);
+            for (int _153 = 0; _153 < _83; )
+            {
+                float2 _163 = (MovingWater.Waves[_153].xy * MovingWater.WaveShapes[_153].z) * float2(0.15915493667125701904296875);
+                float _176 = _163.x;
+                float _178 = _163.y;
+                _150 += (float3(_176 * _176, _178 * _178, _176 * _178) * (MovingWater.WaveShapes[_153].x * cos((dot(MovingWater.Waves[_153].xy, _67) + MovingWater.Waves[_153].z) + (MovingWater.WaveShapes[_153].y * _148))));
+                _153++;
+                continue;
+            }
+            _139 = precise::max(_138, smoothstep(_133, _133 + 0.25, 1.0 - (((1.0 - _150.x) * (1.0 - _150.y)) - (_150.z * _150.z))) * _135);
+            _136 = _135 * 0.86000001430511474609375;
+        }
+        float _201;
+        if (_119)
+        {
+            _201 = _138 * fast::clamp(MovingWater.FoamAmount * 2.0, 0.0, 1.0);
+        }
+        else
+        {
+            _201 = 0.0;
+        }
+        _202 = _201;
+    }
+    else
+    {
+        _202 = 0.0;
+    }
+    out.out_var_TEXCOORD0 = _76;
+    out.out_var_TEXCOORD1 = float3(_70, _67.y, _202);
+    out.gl_Position = Scene.WorldToClip * float4(_76, 1.0);
+    return out;
+}
+

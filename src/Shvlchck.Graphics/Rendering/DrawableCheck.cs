@@ -92,7 +92,10 @@ internal static class DrawableCheck
 
         foreach (ref readonly WaterInstance water in list.Waters)
         {
-            ThrowIfFreed(water.Mesh, Remedy);
+            if (water.Mesh is not null)
+            {
+                ThrowIfFreed(water.Mesh, Remedy);
+            }
         }
 
         foreach (ref readonly GuiseInstance guise in list.Guises)

@@ -50,7 +50,7 @@ public sealed record EffectFile
     public required IReadOnlyList<EffectWorld> Views { get; init; }
 
     /// <summary>Gets where a game puts it, or null for anywhere in the air.</summary>
-    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
+    [DataValue("Where a game puts it: 'ground' on the ground, 'post' on top of something thin such as a candle, 'house' in front of a house, 'chimney' on top of one, 'weapon' at a weapon that swings or shoots, 'shot' on what flies from it, 'hit' where it hits something, 'figure' on a figure, 'beam' from one figure to another, 'missile' on what flies from one to another, 'shield' around a figure, 'sea' and 'river' in such water, 'waterfall' where a river falls, or 'air' anywhere, which also counts without this value. SFXEDTR shows it there.")]
     public EffectSpot? Spot { get; init; }
 
     /// <summary>Gets the weapon with which SFXEDTR shows it, or null for the sword.</summary>
@@ -206,6 +206,15 @@ public enum EffectSpot
 
     /// <summary>Water that is only a little deep, such as puddles in a yard.</summary>
     Puddles,
+
+    /// <summary>An open sea, or something that falls into it.</summary>
+    Sea,
+
+    /// <summary>A river, or something that falls into it.</summary>
+    River,
+
+    /// <summary>Along the edge over which a river falls, with the water below it.</summary>
+    Waterfall,
 }
 
 /// <summary>A weapon with which SFXEDTR shows an effect. A game can have others.</summary>

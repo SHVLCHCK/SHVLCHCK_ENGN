@@ -677,7 +677,7 @@ frame.Draw(new Bend(BendShape.Heat, new Vector2(2.4f, 2f))
 
 ### Water that mirrors the world
 
-A lake, a pool or a puddle in a world with depth: water mirrors what stands around it, and shows its ground where one looks down. The library has four, and this copies one:
+A lake, a pool or a puddle in a world with depth: water mirrors what stands around it, and shows its ground where one looks down. The library has five, and this copies one:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects mountain-lake games/StarCatch
@@ -740,11 +740,120 @@ lake!.Draw(frame, shore!);
 - **The mirror draws the world a second time.** That costs about as much as the world itself at `MirrorSize`, so 0.5 has a quarter of the pixels. `Mirror = 0` draws it only once.
 - **All water at the same height shares one mirror,** such as all puddles of a yard. Water at a second height mirrors only the sky. The first water that is drawn and in view has the mirror, so draw the most important one first.
 - **Under water there is no special picture.** Seen from below, the surface shows what is above it for a steep look, and the color of the deep water for a flat one. Nothing under water gets hazy or blue. Keep the camera above it, or use a haze of your own.
-- **The surface stays flat.** It has ripples, but no waves that lift a boat. `Rings.GetHeight` says how high a ring lifts something that swims.
+- **The surface stays flat.** It has ripples, but no waves that lift a boat. For those, take [a sea](#waves-rivers-and-things-that-float). `Rings.GetHeight` says how high a ring lifts something that swims.
+- **`LightPatterns`** is the net of light that the sun throws onto the ground of shallow water. It gets weaker with depth, and is not seen in the shade. At 0, which counts without it, the water costs nothing more.
 - **Rings** are the same in each run. Call `Touch` in every step a little for a wake. Calm water costs nothing. A ring is smooth when it is at least six cells wide, and one side can have 512 cells.
 - **Smoke and sparks above the water** are drawn after it, and those below its surface before it. Give the water the layer of the ground, and flat things that belong on top of it a higher one.
 - **Not in the mirror:** marks on the ground, shields, bends and the soft edges of smoke. Lamps glitter on the water, but have no glow of their own in it.
-- **`IsCalm`** makes the glitter weaker. Connect it to the setting that the effects use.
+- **`IsCalm`** makes the glitter and the net of light weaker. Connect it to the setting that the effects use.
+
+### Waves, rivers and things that float
+
+A sea has large waves up to the horizon, and a river flows along a line. In both, a game can ask how high the water is at a place, which way it leans and where it flows. `Shvlchck.Floating` uses that, so that bodies of the [physics](#physics) float. A game that wants it needs both in its `.csproj` file:
+
+<!-- from editors/SFXEDTR/src/SFXEDTR.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Floating/Shvlchck.Floating.csproj" />
+```
+
+<!-- from games/prototypes/Roadworks/src/Roadworks.csproj -->
+```xml
+<ProjectReference Include="../../../src/Shvlchck.Physics/Shvlchck.Physics.csproj" />
+```
+
+**A sea** needs no mesh. The parts below are from a game in which a crate falls into it. This copies the water, and `stormy-sea` is the other one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects gentle-sea games/StarCatch
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
+```csharp
+sea = EffectWater.Read(start.Data, "effects/gentle-sea.json");
+sea.AddRings(corner: new Vector2(-10f), size: new Vector2(20f), cellSize: 0.1f, isWater: _ => true);
+```
+
+The body says how the crate moves, and the shape where it takes up room in the water:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
+```csharp
+crate = new Body(
+    new BodyShape { Mass = 500f, Size = new Vector3(CrateSize), Balls = [new BodyBall(Vector3.Zero, CrateSize / 2f)] }, highestSpeed: 20f);
+world.Add(crate);
+floating = new FloatingBodies(world, sea.FindPoint);
+floating.Add(crate, FloatShape.CreateBox(new Vector3(CrateSize)), density: 0.5f);
+```
+
+Step the water first, then what floats, and then the world. Where something fell in, start a ring, and an effect such as `large-splash`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
+```csharp
+sea!.Step(time.StepSeconds);
+floating!.Step(time.StepSeconds);
+world.Step(time.StepSeconds);
+
+foreach (Splash splash in floating.Splashes)
+{
+    sea.Touch(new Vector2(splash.Place.X, splash.Place.Z), radius: 0.5f, depth: 0.3f);
+    SplashCount++;
+}
+```
+
+Draw the sea after what stands in it, as with a lake:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/SeaGame.cs -->
+```csharp
+sea!.DrawSea(frame);
+```
+
+- **Large waves mirror the sky,** with its colors and the sun, and not every single thing. A boat has no mirror image on them. That is so because each wave looks another way, and one picture from below cannot be right for all of them.
+- **The waves in C# are those in the picture.** `FindPoint` of an `EffectWater` gives a `WaterPoint` with `Height`, `Slope` and `Velocity`. The small ripples are only seen, and lift nothing.
+- **Waves cannot cut through themselves.** A wave can be at most a seventh as high as it is long, and the steepness has a limit. The check of the file says what to write instead.
+- **`IsCalm` does not make waves lower,** because things float on them.
+- **For waves of your own,** give `SeaWaves` up to 16 of them, each with a length, a height, a direction and a steepness. `SeaWaves.CreateWind` makes them from a few numbers. Draw them with `Frame.Draw(new Sea(waves, look))`.
+- **The sea goes to the horizon,** and has a ground only where the game draws one. Give a scene with it a [sky with haze](#sky-and-haze).
+- **`density`** is how heavy something is compared with water: 0.5 floats half in the water, and more than 1 sinks. Use the `Mass` that belongs to it for the body, which decides how hard it pushes others.
+
+**A river** is a line of points, each with a width. It is faster in the middle, in narrow places and before a fall, and white behind rocks and below a fall:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RiverGame.cs -->
+```csharp
+River river = new(
+    [
+        new RiverPoint(new Vector3(-8f, 2f, -16f), Width: 5f),
+        new RiverPoint(new Vector3(0f, 1.9f, -10f), Width: 4.4f),
+        new RiverPoint(new Vector3(0f, 1.8f, -4f), Width: 4.4f) { Fall = 1.6f },
+        new RiverPoint(new Vector3(0f, 0.1f, 3f), Width: 5f),
+        new RiverPoint(new Vector3(8f, 0f, 9f), Width: 4f),
+    ],
+    [new RiverRock(new Vector2(0.8f, 1f), Radius: 0.5f)]);
+water = EffectWater.Read(start.Data, "effects/quiet-river.json");
+water.River = river;
+surface = devices.Graphics.CreateMesh(river.CreateSurface(cellSize: 0.2f));
+```
+
+Draw it with that mesh. The bed, the banks and the rocks belong to the game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RiverGame.cs -->
+```csharp
+water!.Draw(frame, surface!);
+```
+
+- **Water runs down.** A point that is higher than the one before it is an error that says which one.
+- **`Fall`** is how far the water drops at a point. The river leaves a gap there, and an effect fills it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/RiverGame.cs -->
+```csharp
+// The effect of the waterfall begins at the foot of the fall and looks the way that the water goes.
+effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
+Effect waterfall = Effect.Read(start.Data, "effects/waterfall.json");
+effects.Start(waterfall, new Vector3(0f, 0.2f, -4f)).PointAlong(Vector3.UnitZ);
+```
+
+- **`waterfall` is made for a fall of 1.6 units that is 4.4 wide.** For another one, change its size with `Adjust`, or its numbers in SFXEDTR.
+- **Things float down a river too.** Give `water.FindPoint` to `FloatingBodies`. The banks and rocks must be ground of the physics, or a log leaves the river and falls. The game decides what happens to it at the end.
+- **What floats is the same in each run,** when the game steps everything in the same order. It makes no garbage. 50 crates on a stormy sea take 1.2 milliseconds in each step on a fast PC.
+- **What it cannot do:** water does not lift or stop somebody who walks, a boat does not keep water out of its inside, things that float make no waves, and waves do not break on a beach.
 
 ### Particles and shaking
 
@@ -892,7 +1001,7 @@ frame.Draw(new Ribbon(), points[..tail.Count]);
 
 ### Play an effect from the library
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes and still water. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes and water. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects
@@ -985,7 +1094,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 177 effects in 50 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 185 effects in 53 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -1014,7 +1123,7 @@ The library has 177 effects in 50 groups. The cost is what the heaviest effect o
 | Hit on a figure (4) | A sign on the figure that was hit | No particles | Work without a `FigureLook` |
 | Hit sparks (5) | What flies off the material that is hit | 43 particles, 5% | Know the material. The game picks the effect |
 | Ice (3) | Cold that freezes what it meets | 76 particles, 138% | Slow anybody. That is a rule of the game |
-| Lake (4) | A lake, a pond, a pool and puddles in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera |
+| Lake (5) | A lake, a pond, a pool, puddles and light on the ground under water, in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera |
 | Lamps and glow (4) | Small lights in a flat world | 35 particles, 4% | Cast shadows |
 | Lamps in 3D (3) | Lamps that light a world with depth | 170 particles, 14% | Light a flat picture |
 | Lightning (4) | A strike between places | 29 particles, 118% | Pick who is hit |
@@ -1026,7 +1135,9 @@ The library has 177 effects in 50 groups. The cost is what the heaviest effect o
 | On the lens (2) | Weather on the camera | One or more passes over the whole picture | Leave every pixel of pixel art whole |
 | Picking up (3) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
 | Portals (3) | A way into another place | 37 particles, 97% | Carry anybody. The game does that |
+| River (3) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
 | Scene changes (9) | From one scene to the next | One or more passes over the whole picture | Hold the game still. The game does that with `IsOver` |
+| Sea (2) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
 | Shaking and flashes (3) | A felt knock | 39 particles, 38% | Flash more than three times in a second |
 | Shattering (4) | Things that break into pieces of themselves | 84 particles, 19% | Break a mesh without a `BrokenMesh` |
 | Shields (4) | Protection that shows where it is hit | 108 particles, 103% | Stop anything. That is a rule of the game |
@@ -1034,6 +1145,7 @@ The library has 177 effects in 50 groups. The cost is what the heaviest effect o
 | Shots (5) | The muzzle and where a shell strikes | 110 particles, 98% | Choose the weapon or hit |
 | Sky and haze (2) | The sky and air of a world with depth | Nearly nothing | Show clouds or weather |
 | Smoke (3) | Smoke, steam and dust | 43 particles, 98% | Fill a room, or block sight in the rules |
+| Splash (2) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
 | Swings (5) | A crescent behind a blade | 68 particles, 11% | Work without the game saying where the blade is |
 | Teleport and hologram (3) | A figure that jumps or is only light | 42 particles, 20% | Move the figure. The game does that between |
 | Treasure (2) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
@@ -1204,7 +1316,7 @@ frozen.End();
 
 **What flies,** such as a fireball, is moved by the game with `MoveTo` and turned with `PointAlong`. Call `End` when it arrives, and its burst begins there.
 
-**To draw a pattern without an effect,** such as runes on a door, use `PatternPainting`. A `MixedPattern` says which of the 25 patterns it has, how two are mixed, and how much of it has grown:
+**To draw a pattern without an effect,** such as runes on a door, use `PatternPainting`. A `MixedPattern` says which of the 26 patterns it has, how two are mixed, and how much of it has grown:
 
 <!-- from tests/Shvlchck.Samples.Tests/Guide/SpellGame.cs -->
 ```csharp
@@ -4490,7 +4602,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
 - Vehicles that are not [cars](#cars-and-roads).
-- Water with waves that lift things, rivers, waterfalls and rain. There is [still water](#water-that-mirrors-the-world).
+- Waves that break on a beach, and rain. There are [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.

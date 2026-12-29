@@ -248,10 +248,13 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Special effects
 
-- Water is flat and still. Waves, rivers and waterfalls, weather and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- Weather, materials and more come with [the next steps of SFXEDTR](ROADMAP.md#now-sfxedtr).
+- Large waves mirror only the sky, and not the boat on them. Waves do not break on a beach, and what floats makes no waves of its own.
+- The foam of a sea and of rapids looks a little like threads from close by. A waterfall is one flat band, and is made for the size of the one in SFXEDTR.
+- The sky over the stormy sea is as sunny as over the gentle one. Skies for weather come with a later step.
 - Marks on the ground, shields and bends are not seen in the mirror of water, and smoke has hard edges there. Lamps that glow have no halo in the mirror or through the water.
 - Only the water at one height mirrors the world. Water at another height mirrors the sky.
-- The ground of a pool has no moving patterns of light, and there is no haze under water. Where water meets a far shore, a thin pale line can be seen.
+- There is no haze under water.
 - Clouds, bands and pieces throw no shadows, and lamps light a cloud only at its corners. Two clouds that pass through each other are drawn one after the other.
 - In 2D and in games seen from above, a cloud does not fade where it meets something. Only a game with depth knows what is behind it.
 - In pixel art with depth, each thing has straight pixels of its own, but those of two things do not lie on one grid.

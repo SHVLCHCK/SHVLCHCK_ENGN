@@ -36,10 +36,11 @@ internal static class PuddleShape
         {
             Ground = CreateGround(waterHeight),
             GroundPicture = GroundPicture.PaintCobbles(),
-            Things = CreateThings(),
+            Things = [CreateThings()],
             Water = WaterPlaceShape.CreateSheet(reach),
             IsWater = place => FindGround(place) < waterHeight - DeepEnough,
-            Reach = reach,
+            Corner = -reach,
+            Size = reach * 2f,
         };
     }
 

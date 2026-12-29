@@ -24,6 +24,8 @@ SamplerState RingSampler : register(s3, space2);
 Texture2D<float> Distances : register(t4, space2);
 SamplerState DistancesSampler : register(s4, space2);
 
+#include "MovingWater.hlsli"
+
 static const int RippleCount = 24;
 
 cbuffer Water : register(b2, space3)
@@ -71,6 +73,14 @@ static const float BrightestGlitter = 60.0;
 // How far behind the water things in its mirror are at least and at most, as parts of the way to the viewer.
 static const float LeastMirroredWay = 0.05;
 static const float MostMirroredWay = 3.0;
+
+#ifdef HAS_MOVING_SURFACE
+// The surface has another height at each place. These two belong to the pixel that is worked out.
+static float HeightHere;
+static float DistanceHere; // Straight along the view.
+#else
+#define HeightHere Height
+#endif
 
 struct Surface
 {
@@ -166,7 +176,20 @@ float FindSolidDistance(float2 pixel)
 // of it, because the way to what is deeper has to go through the surface.
 float FindDepth(float2 pixel)
 {
-    return Height - (Viewer.y + (FindWay(pixel).y * FindSolidDistance(pixel)));
+    return HeightHere - (Viewer.y + (FindWay(pixel).y * FindSolidDistance(pixel)));
+}
+
+// Gives how much water is below the surface at a pixel.
+float FindThickness(float2 pixel)
+{
+#ifdef HAS_WAVES
+    // Behind the crest of a wave there can be the sky or something that is higher than the crest. Light goes only a part of that way in water.
+    float straight = (FindSolidDistance(pixel) - DistanceHere) * CrestThickness;
+    float depth = FindDepth(pixel);
+    return depth > 0.0 ? depth : max(straight, 0.0);
+#else
+    return FindDepth(pixel);
+#endif
 }
 
 // The colors of a pixel next to something in front already have some of it, so its neighbors count too.
@@ -207,6 +230,10 @@ struct Ground
     float3 Share; // How much of its light gets through the water.
 };
 
+#ifdef HAS_LIGHT_PATTERNS
+#include "LightPatterns.hlsli"
+#endif
+
 // Looks through the water at what is below it. The more water is in between and the steeper the surface is, the more it is bent.
 Ground FindGround(float2 pixel, float3 view, float3 normal)
 {
@@ -227,11 +254,14 @@ Ground FindGround(float2 pixel, float3 view, float3 normal)
     }
 
     float2 found = clearPixel + way;
-    float wayThroughWater = max(FindDepth(found), 0.0) / max(-bent.y, 0.2);
+    float wayThroughWater = max(FindThickness(found), 0.0) / max(-bent.y, 0.2);
 
     Ground ground;
     ground.Color = ReadPicture(PictureBehind, PictureSampler, found / PictureSize);
     ground.Share = exp2(-min(wayThroughWater, 100000.0) * LightHalvings);
+#ifdef HAS_LIGHT_PATTERNS
+    ground.Color *= FindLightOnGround(found);
+#endif
     return ground;
 }
 
@@ -256,6 +286,10 @@ float3 FindMirrored(float3 position, float2 pixel, float3 view, float2 slope, fl
 
     // In the mirror, the world is upside down below the water.
     float3 seen = position + (float3(direction.x, -direction.y, direction.z) * wayToMirrored);
+#ifdef HAS_MOVING_SURFACE
+    // The mirror is at one height, and the river here may be at another.
+    seen.y += 2.0 * (Height - position.y);
+#endif
     float2 found = pixel + KeepInside(FindPixel(seen) - pixel, pixel);
     return ReadPicture(Mirror, MirrorSampler, float2(1.0 - (found.x / PictureSize.x), found.y / PictureSize.y));
 }
@@ -402,6 +436,10 @@ float FindHazeInFront(float wayToViewer)
     return min(1.0 - exp2(-max(wayToViewer - HazeStart, 0.0) * HalvingsPerUnit), MostHaze);
 }
 
+#ifdef HAS_MOVING_SURFACE
+#include "Foam.hlsli"
+#endif
+
 float3 SeeFromAbove(float3 position, float2 pixel, float3 view, float wayToViewer, Surface surface)
 {
     float3 normal = normalize(float3(-surface.Slope.x, 1.0, -surface.Slope.y));
@@ -423,8 +461,18 @@ float3 SeeFromAbove(float3 position, float2 pixel, float3 view, float wayToViewe
         color += FindSoftMirror(position, pixel, view, surface, wayToViewer) * mirrored;
     }
 
+#ifdef HAS_WAVES
+    color += FindLightThroughCrest(position, view, normal, light.Everywhere) * ((1.0 - mirrored) * (1.0 - haze));
+#endif
+#ifdef HAS_MOVING_SURFACE
+    color = AddFoam(color, light.Everywhere, haze);
+#endif
+#ifdef HAS_WAVES
+    color = FadeIntoHorizon(color, view, wayToViewer);
+#endif
+
     // The shore has no line, because the water begins with nothing there.
-    float shore = ShoreDepth > 0.0 ? smoothstep(0.0, ShoreDepth, FindDepth(StepAside(pixel))) : 1.0;
+    float shore = ShoreDepth > 0.0 ? smoothstep(0.0, ShoreDepth, FindThickness(StepAside(pixel))) : 1.0;
     return shore < 1.0 ? lerp(ReadPicture(PictureBehind, PictureSampler, pixel / PictureSize), color, shore) : color;
 }
 
@@ -440,7 +488,11 @@ float3 SeeFromBelow(float3 position, float2 pixel, float3 view, Surface surface)
     return lerp(ReadPicture(PictureBehind, PictureSampler, (pixel + way) / PictureSize), DeepLight * light, mirrored);
 }
 
+#ifdef HAS_MOVING_SURFACE
+float4 main(float3 position : TEXCOORD0, float3 moving : TEXCOORD1, float4 onPicture : SV_Position) : SV_Target0
+#else
 float4 main(float3 position : TEXCOORD0, float4 onPicture : SV_Position) : SV_Target0
+#endif
 {
     float3 toWater = position - Viewer;
     float wayToViewer = max(length(toWater), 0.0001);
@@ -448,10 +500,35 @@ float4 main(float3 position : TEXCOORD0, float4 onPicture : SV_Position) : SV_Ta
     float2 perPixelX = ddx(position.xz);
     float2 perPixelY = ddy(position.xz);
 
+#ifdef HAS_MOVING_SURFACE
+    HeightHere = position.y;
+    DistanceHere = dot(toWater, Forward);
+#endif
+
+#if defined(HAS_WAVES)
     Surface surface = FindRipples(position.xz, perPixelX, perPixelY);
+    AddWaves(surface, moving.xy);
+    FindFoamOfWaves(moving.xy, moving.z);
+#elif defined(HAS_FLOW)
+    Surface surface = FindFlowingRipples(position.xz, moving.xy, perPixelX, perPixelY);
+    FindFoamOfRiver(position.xz, moving.xy, moving.z, perPixelX, perPixelY);
+#else
+    Surface surface = FindRipples(position.xz, perPixelX, perPixelY);
+#endif
     AddRings(surface, position.xz, perPixelX, perPixelY);
 
-    float3 color = Viewer.y >= Height
+#ifdef HAS_LIGHT_PATTERNS
+    PerPixelX = perPixelX;
+    PerPixelY = perPixelY;
+#endif
+
+#ifdef HAS_WAVES
+    bool isAbove = IsAboveWaves > 0.0;
+#else
+    bool isAbove = Viewer.y >= HeightHere;
+#endif
+
+    float3 color = isAbove
         ? SeeFromAbove(position, onPicture.xy, view, wayToViewer, surface)
         : SeeFromBelow(position, onPicture.xy, view, surface);
 

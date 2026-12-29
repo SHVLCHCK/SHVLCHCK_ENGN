@@ -22,7 +22,7 @@ The marble game proved this library, and [What step 13 settled](../../docs/dev/E
 ## Boundaries
 
 - The library depends on `Shvlchck.Core` and on nothing else. It never draws, plays a sound, reads a file, asks for the time or knows a game.
-- Only `Shvlchck.Cars` and `Shvlchck.ChaseCameras` depend on it, and it knows neither. A game names it in its own project, so that other games do not carry it.
+- Only `Shvlchck.Cars`, `Shvlchck.ChaseCameras` and `Shvlchck.Floating` depend on it, and it knows none of them. A game names it in its own project, so that other games do not carry it.
 - It knows balls, bodies made of balls and bars, surfaces made of triangles, surfaces that a game moves, areas, and looking along a line. Wheels, engines and steering are in `Shvlchck.Cars`, which only pushes a body, and have [rules of their own](SHVLCHCK-Driving.agent.md). Add another shape or ability only when a game needs it, and ask the user first, because each one touches everything else.
 - Turning game data into surfaces stays in the game.
 

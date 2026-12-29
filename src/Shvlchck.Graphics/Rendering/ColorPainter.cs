@@ -45,7 +45,7 @@ internal readonly unsafe record struct ColorPainter(
 
         if (batch.Kind == DrawKind.Water)
         {
-            return scene.Water!.GetPipeline(isBright: false);
+            return scene.Water!.GetPipeline(scene.List.Waters[batch.First].Kind, isBright: false);
         }
 
         if (batch.Kind == DrawKind.Sprite)

@@ -18,6 +18,10 @@ internal sealed unsafe class WaterRenderer : IDisposable
 
     /// <summary>The first two belong to the light and the haze.</summary>
     private const uint UniformSlot = 2;
+    private const uint MovingUniformSlot = 3;
+
+    /// <summary>For the vertex shader of a sea. The first two say how to place everything.</summary>
+    private const uint MovingVertexSlot = 2;
 
     private readonly GraphicsDevice device;
     private readonly SdlGpuTextureFormat targetFormat;
@@ -28,11 +32,17 @@ internal sealed unsafe class WaterRenderer : IDisposable
     private readonly List<RingPicture> ringPictures = [];
     private readonly List<WaterRings> ringsOfFrame = [];
 
-    /// <summary>For plain colors and for bright light. Each exists only when it is needed.</summary>
-    private readonly SdlGpuPipeline*[] pipelines = new SdlGpuPipeline*[2];
+    /// <summary>For each kind of water, one for plain colors and one for bright light. Each exists only when it is needed.</summary>
+    private readonly SdlGpuPipeline*[] pipelines = new SdlGpuPipeline*[Enum.GetValues<WaterKind>().Length * 2];
+
+    /// <summary>Two for a sea that only hides what is behind it, on the pictures of plain and of bright light.</summary>
+    private readonly SdlGpuPipeline*[] hidingPipelines = new SdlGpuPipeline*[2];
     private readonly WaterMirror?[] mirrors = new WaterMirror?[2];
 
     private WaterSurroundings surroundings;
+
+    /// <summary>The mesh of every sea, from the first frame that has one.</summary>
+    private Mesh? seaNet;
     private WaterMirror? mirror;
     private float mirrorHeight;
 
@@ -60,6 +70,11 @@ internal sealed unsafe class WaterRenderer : IDisposable
 
         foreach (ref readonly WaterInstance water in list.Waters)
         {
+            if (water.Waves is not null)
+            {
+                seaNet ??= device.CreateMesh(SeaNet.Create());
+            }
+
             if (water.Rings is not WaterRings rings || ringsOfFrame.Contains(rings))
             {
                 continue;
@@ -95,19 +110,46 @@ internal sealed unsafe class WaterRenderer : IDisposable
         surroundings = newSurroundings;
     }
 
-    /// <summary>Gives the way to draw water in its colors.</summary>
-    public SdlGpuPipeline* GetPipeline(bool isBright)
+    /// <summary>Gives the way to draw a kind of water in its colors.</summary>
+    public SdlGpuPipeline* GetPipeline(WaterKind kind, bool isBright)
     {
-        ref SdlGpuPipeline* pipeline = ref pipelines[isBright ? 1 : 0];
+        ref SdlGpuPipeline* pipeline = ref pipelines[((int)kind * 2) + (isBright ? 1 : 0)];
 
         if (pipeline == null)
         {
-            pipeline = PipelineFactory.CreateForMeshes(device, new PipelineSettings("Water", isBright ? "BrightWater" : "Water")
+            (string vertexShader, string fragmentShader) = kind switch
             {
-                VertexUniformBufferCount = 2,
-                FragmentUniformBufferCount = UniformSlot + 1,
+                WaterKind.Patterned => ("Water", "PatternedWater"),
+                WaterKind.River => ("River", "River"),
+                WaterKind.Sea => ("Sea", "Sea"),
+                _ => ("Water", "Water"),
+            };
+            pipeline = PipelineFactory.CreateForMeshes(device, new PipelineSettings(vertexShader, isBright ? "Bright" + fragmentShader : fragmentShader)
+            {
+                VertexUniformBufferCount = kind == WaterKind.Sea ? MovingVertexSlot + 1 : 2,
+                FragmentUniformBufferCount = (kind == WaterKind.Still ? UniformSlot : MovingUniformSlot) + 1,
                 SamplerCount = DistancesSlot + 1,
                 ColorFormat = FindFormat(isBright),
+                DepthFormat = Canvas.DepthFormat,
+                SampleCount = sampleCount,
+            });
+        }
+
+        return pipeline;
+    }
+
+    /// <summary>Gives the way to draw a sea on the pictures of what shines, where it only hides what is behind it.</summary>
+    public SdlGpuPipeline* GetPipelineThatHides(bool isBright)
+    {
+        ref SdlGpuPipeline* pipeline = ref hidingPipelines[isBright ? 1 : 0];
+
+        if (pipeline == null)
+        {
+            pipeline = PipelineFactory.CreateForMeshes(device, new PipelineSettings("Sea", "DarkSea")
+            {
+                VertexUniformBufferCount = MovingVertexSlot + 1,
+                ColorFormat = FindFormat(isBright),
+                HasSecondPicture = true,
                 DepthFormat = Canvas.DepthFormat,
                 SampleCount = sampleCount,
             });
@@ -131,6 +173,12 @@ internal sealed unsafe class WaterRenderer : IDisposable
         WaterUniforms uniforms = WaterUniforms.From(water, surroundings, hasMirror);
         SdlGpu.PushFragmentUniformData(commandBuffer, UniformSlot, &uniforms, (uint)sizeof(WaterUniforms));
 
+        if (water.Kind != WaterKind.Still)
+        {
+            MovingWaterUniforms moving = MovingWaterUniforms.From(water, surroundings.Camera.Eye!.Value);
+            SdlGpu.PushFragmentUniformData(commandBuffer, MovingUniformSlot, &moving, (uint)sizeof(MovingWaterUniforms));
+        }
+
         SdlGpuSampler* smooth = device.GetPictureSampler();
         PicturePass.BindPicture(renderPass, PictureBehindSlot, canvas.PictureBehind, smooth);
         PicturePass.BindPicture(renderPass, MirrorSlot, hasMirror ? mirror!.Picture : white.Handle, smooth);
@@ -149,7 +197,15 @@ internal sealed unsafe class WaterRenderer : IDisposable
     /// <summary>Draws only the shape of a water, for a pass in which it hides what is behind it.</summary>
     public void DrawShape(SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in WaterInstance water)
     {
-        DrawCommands.DrawMesh(commandBuffer, renderPass, new MeshInstance(water.Mesh, white) { Position = water.Position });
+        if (water.Waves is not null)
+        {
+            MovingWaterUniforms moving = MovingWaterUniforms.From(water, surroundings.Camera.Eye!.Value);
+            SdlGpu.PushVertexUniformData(commandBuffer, MovingVertexSlot, &moving, (uint)sizeof(MovingWaterUniforms));
+            DrawCommands.DrawTriangles(renderPass, seaNet!, copies: 1);
+            return;
+        }
+
+        DrawCommands.DrawMesh(commandBuffer, renderPass, new MeshInstance(water.Mesh!, white) { Position = water.Position });
     }
 
     public void Dispose()
@@ -169,6 +225,12 @@ internal sealed unsafe class WaterRenderer : IDisposable
             SdlGpu.ReleasePipeline(device.Handle, pipeline);
         }
 
+        foreach (SdlGpuPipeline* pipeline in hidingPipelines)
+        {
+            SdlGpu.ReleasePipeline(device.Handle, pipeline);
+        }
+
+        seaNet?.Dispose();
         white.Dispose();
     }
 

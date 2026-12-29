@@ -25,6 +25,8 @@ internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, Glow
         return batch.Kind switch
         {
             DrawKind.Sprite => Pipelines.Sprites,
+            DrawKind.Water when scene.List.Waters[batch.First].Kind == WaterKind.Sea
+                => scene.Water!.GetPipelineThatHides(PaintingPass == PaintingPass.WhatShinesBrightly),
             DrawKind.SolidMesh or DrawKind.Water => Pipelines.SolidMeshes,
             DrawKind.Painting => scene.Paintings!.GetPipeline(PaintingPass, isLit: false, batch.IsOnSurface),
             DrawKind.Pattern => scene.Patterns!.GetPipeline(PaintingPass, isBall: batch.IsOnSurface),

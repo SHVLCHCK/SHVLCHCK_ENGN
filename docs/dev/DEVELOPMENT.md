@@ -311,6 +311,14 @@ dotnet test --project tests/Shvlchck.Cli.Tests
 
 Water is drawn by `Water.frag.hlsl`, and `WaterRenderer` in `src/Shvlchck.Graphics/Rendering` gives it what it needs: the picture behind it, the distances, the mirror, which `WaterMirror` draws, and the rings. `WaterRipples` has the 24 waves of which the ripples consist, and the same number is in the shader. `BrightWater.frag.hlsl` is the same for bright light. A new number of `WaterLook` goes through `WaterLookPose` and `WaterUniforms`, and for effects into `WaterValues` and `EffectWater`. Look at a change in SFXEDTR, close to the water and far away, because the tests only find what is wrong and not what is ugly.
 
+The sea and rivers have shaders of their own, `Sea`, `River` and `PatternedWater`, which compile `Water.frag.hlsl` with more switched on, so that a lake costs nothing for them. `SeaShape.hlsli` and `SeaWaves` work out the same waves from the same numbers, and a test compares the picture with C#: change both together. The number of waves is in both. `River` builds the mesh of a river, with the speed and the direction of the water at each corner. `MovingWater.hlsli` carries the ripples along, `Foam.hlsli` draws foam, and `LightPatterns.hlsli` the net of light on the ground.
+
+`src/Shvlchck.Floating` lets bodies of the physics float. It is a library of its own, because it needs the physics and the water, and neither needs the other:
+
+```sh
+dotnet test --project tests/Shvlchck.Floating.Tests
+```
+
 ## Change the parts for games seen from above
 
 Walking and finding a way (`src/Shvlchck.TopDown`), going between areas (`src/Shvlchck.Travel`), saved games (`src/Shvlchck.SavedGames`) and conversations (`src/Shvlchck.Conversations`) are four libraries that do not know each other. Only games that name them in their project carry them. [Games seen from above](../man/AI-Guide.md#games-seen-from-above) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) say what a change must keep. Their own tests need no game:
@@ -436,7 +444,7 @@ Things that lamps light have shaders of their own too, so that a picture without
 
 Honeycomb, cracks, runes and the other patterns of magic have no picture files. `MixedPatterns.hlsli` has a formula for each. A formula says only how high the pattern is at a place, from 0 to 1. Colors, edges, the three styles, mixing, masks, growing and hits are done for it, and the same formula works on the ground, a wall, a ball, a band and a figure. To add one, such as ripples of sand:
 
-1. Add a name and the next free number to `PatternForm` in `src/Shvlchck.Graphics/PatternForm.cs`, and the same name and number to `EffectPattern` in `src/Shvlchck.Effects/Files/PatternNames.cs`. That is 26. The sentence of the second one is shown in the editor. A test compares the two lists.
+1. Add a name and the next free number to `PatternForm` in `src/Shvlchck.Graphics/PatternForm.cs`, and the same name and number to `EffectPattern` in `src/Shvlchck.Effects/Files/PatternNames.cs`. That is 27. The sentence of the second one is shown in the editor. A test compares the two lists.
 2. Add the number at the top of `MixedPatterns.hlsli`, a function such as `FindSand`, and a `case` in `FindHeight`. 0 is nothing, 0.5 is the edge in a style with hard edges, and 1 is the brightest place.
 3. Choose where the function looks:
    - **`place.Solid`** is a place in a room. It has no seam on a ball, so take it when you can. `FindLumpsAt` and `FindCellAt` use it. Then name the pattern in `Lift`, so that it can flow up through a ball.

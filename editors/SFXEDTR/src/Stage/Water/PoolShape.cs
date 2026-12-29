@@ -41,10 +41,11 @@ internal static class PoolShape
         {
             Ground = CreateGround(waterHeight),
             GroundPicture = GroundPicture.PaintTiles(),
-            Things = CreateThings(),
+            Things = [CreateThings()],
             Water = WaterPlaceShape.CreateSheet(reach),
             IsWater = place => MathF.Abs(place.X) < HalfLength && MathF.Abs(place.Y) < HalfWidth,
-            Reach = reach,
+            Corner = -reach,
+            Size = reach * 2f,
         };
     }
 

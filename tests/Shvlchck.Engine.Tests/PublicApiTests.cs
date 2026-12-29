@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261226_documentation
 using System.Reflection;
 using Shvlchck.Animation;
@@ -10,6 +10,7 @@ using Shvlchck.Core;
 using Shvlchck.Dragging;
 using Shvlchck.Effects;
 using Shvlchck.Figures;
+using Shvlchck.Floating;
 using Shvlchck.Graphics;
 using Shvlchck.Grids;
 using Shvlchck.Menus;
@@ -50,6 +51,7 @@ public sealed class PublicApiTests
     private static readonly Assembly ConversationsLibrary = typeof(Conversation).Assembly;
     private static readonly Assembly CarsLibrary = typeof(Car).Assembly;
     private static readonly Assembly ChaseCamerasLibrary = typeof(ChaseCamera).Assembly;
+    private static readonly Assembly FloatingLibrary = typeof(FloatingBodies).Assembly;
     private static readonly Assembly ParticlesLibrary = typeof(ParticleCloud).Assembly;
     private static readonly Assembly EffectsLibrary = typeof(EffectPlayer).Assembly;
     private static readonly Assembly PanelsLibrary = typeof(ToolScreen).Assembly;
@@ -74,7 +76,7 @@ public sealed class PublicApiTests
         [
             CoreLibrary, AudioLibrary, PlatformLibrary, GraphicsLibrary, EngineLibrary, MenusLibrary, MusicLibrary,
             PhysicsLibrary, AnimationLibrary, TileMapsLibrary, TopDownLibrary, TravelLibrary, SavedGamesLibrary, ConversationsLibrary,
-            CarsLibrary, ChaseCamerasLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
+            CarsLibrary, ChaseCamerasLibrary, FloatingLibrary, RoadsLibrary, ParticlesLibrary, GridsLibrary, TurnPlanningLibrary, DraggingLibrary,
             VoicesLibrary, ScenesLibrary, FiguresLibrary, PanelsLibrary, EffectsLibrary,
         ];
 
@@ -110,6 +112,7 @@ public sealed class PublicApiTests
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Menus"], GetEngineReferences(ConversationsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Physics"], GetEngineReferences(CarsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(ChaseCamerasLibrary));
+        Assert.Equal(["Shvlchck.Graphics", "Shvlchck.Physics"], GetEngineReferences(FloatingLibrary));
         Assert.Equal(["Shvlchck.Core"], GetEngineReferences(RoadsLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(ParticlesLibrary));
         Assert.Equal(["Shvlchck.Core", "Shvlchck.Graphics"], GetEngineReferences(PanelsLibrary));

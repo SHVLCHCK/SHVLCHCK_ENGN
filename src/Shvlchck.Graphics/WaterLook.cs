@@ -155,4 +155,38 @@ public sealed class WaterLook
             field = value;
         }
     } = 0.08f;
+
+    /// <summary>
+    /// Gets or sets how strong the net of light is that the sun makes on the ground through the ripples and rings. 0 is none, and 1 as in a
+    /// real pool.
+    /// </summary>
+    /// <remarks>It gets weaker with the depth and is not in the shade. With 0, still water costs nothing more.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is not a number from 0 to 1.</exception>
+    public float LightPatterns
+    {
+        get;
+        set
+        {
+            NumberCheck.ThrowIfNotPart(value, nameof(LightPatterns));
+            field = value;
+        }
+    }
+
+    /// <summary>Gets or sets how much foam a sea and a river have. 0 is none, and 1 is usual. Still water has none.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is not an ordinary number of at least 0.</exception>
+    public float Foam
+    {
+        get;
+        set
+        {
+            NumberCheck.ThrowIfBelowZero(value, nameof(Foam));
+            field = value;
+        }
+    } = 1f;
+
+    /// <summary>Gets or sets the color of foam. The alpha makes no difference.</summary>
+    public Color FoamColor { get; set; } = new(0.95f, 0.97f, 0.98f);
+
+    /// <summary>Gets or sets the color of the light that comes through the crests of a sea. Black is none. The alpha makes no difference.</summary>
+    public Color CrestColor { get; set; } = new(0.1f, 0.5f, 0.45f);
 }

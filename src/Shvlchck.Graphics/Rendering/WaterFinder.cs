@@ -8,7 +8,7 @@ namespace Shvlchck.Graphics.Rendering;
 internal static class WaterFinder
 {
     /// <summary>
-    /// Finds the water whose mirror shows the world: the first one that mirrors, that the viewer sees from above, and that can be on the
+    /// Finds the water whose mirror shows the world: the first one that mirrors, that is no sea, that the viewer sees from above, and that can be on the
     /// picture.
     /// </summary>
     /// <returns>Its place in the list, or null when the frame needs no mirror.</returns>
@@ -25,7 +25,7 @@ internal static class WaterFinder
         {
             ref readonly WaterInstance water = ref waters[index];
 
-            if (water.Look.Mirror > 0f && eye.Y > water.Area.Height && CanBeSeen(water.Area, worldToClip))
+            if (water.Waves is null && water.Look.Mirror > 0f && eye.Y > water.Area.Height && CanBeSeen(water.Area, worldToClip))
             {
                 return index;
             }

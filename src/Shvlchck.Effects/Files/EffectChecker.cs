@@ -51,6 +51,7 @@ internal sealed class EffectChecker
     {
         EffectChecker checker = new(contents, displayName);
         checker.CheckFamily();
+        checker.CheckWater();
         checker.CheckColors();
         checker.CheckOwnCurves();
         checker.CheckCurveNames();
@@ -127,6 +128,47 @@ internal sealed class EffectChecker
                 string others = string.Join(", ", forms.Select(other => $"\"{other}\""));
                 AddProblem($"{family}.{value}", $"'{family}.{value}' changes nothing for \"{form}\", but only for {others}. Remove it, or change 'form'.");
             }
+        }
+    }
+
+    /// <summary>Finds waves that cannot be, and values that change nothing in this kind of water.</summary>
+    private void CheckWater()
+    {
+        if (file.Water is not WaterValues water)
+        {
+            return;
+        }
+
+        bool hasWaves = water.WaveHeight is not null;
+        bool flows = water.FlowSpeed is not null;
+
+        if (hasWaves && flows)
+        {
+            AddProblem("water.flowSpeed", "'water' has both 'waveHeight' and 'flowSpeed', but a sea does not flow. Remove one of them.");
+        }
+
+        if (hasWaves && water.WaveLength is null)
+        {
+            AddProblem("water.waveHeight", "'water.waveHeight' needs 'waveLength', which says how far it is from one wave to the next.");
+        }
+
+        if (water is { WaveHeight: float height, WaveLength: float length } && height > length * WaterValues.HighestWaveForLength)
+        {
+            AddProblem("water.waveHeight", FormattableString.Invariant(
+                $"'water.waveHeight' is {height}, but waves with a length of {length} break when they are higher than a seventh of that. Write at most {MathF.Floor(length * WaterValues.HighestWaveForLength * 100f) / 100f:0.##}, or make 'waveLength' longer."));
+        }
+
+        string[] needWaves = hasWaves ? [] : ["waveLength", "waveSteepness", "waveDegrees", "waveSpread", "crestColor"];
+        string[] needFoam = hasWaves || flows ? [] : ["foam", "foamColor"];
+
+        foreach (string name in needWaves.Where(name => json["water"]![name] is not null))
+        {
+            AddProblem($"water.{name}", $"'water.{name}' changes nothing without waves. Remove it, or add 'waveHeight'.");
+        }
+
+        foreach (string name in needFoam.Where(name => json["water"]![name] is not null))
+        {
+            AddProblem($"water.{name}", $"'water.{name}' changes nothing in still water. Remove it, or add 'waveHeight' for a sea or 'flowSpeed' for a river.");
         }
     }
 

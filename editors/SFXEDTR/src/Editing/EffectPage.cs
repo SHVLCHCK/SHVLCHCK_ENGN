@@ -337,6 +337,7 @@ internal sealed class EffectPage
         state.Add("changeShare", Stage.ChangeShare);
         state.Add("things", Stage.ThingCount);
         state.Add("rings", Stage.HasRings);
+        state.Add("balls", Stage.FloatingThings?.BallCount ?? 0);
         state.Add("way", controls.Way);
         state.Add("part", document.ChosenPart);
         state.Add("showsSaved", document.ShowsSaved);
@@ -370,6 +371,8 @@ internal sealed class EffectPage
             BackdropKind.Lake => "Lake",
             BackdropKind.Pool => "Swimming pool",
             BackdropKind.Puddles => "Yard with puddles",
+            BackdropKind.Sea => "Open sea",
+            BackdropKind.River => "River",
             _ => "3D floor",
         };
     }
@@ -919,17 +922,23 @@ internal sealed class EffectPage
             return;
         }
 
-        foreach (ref readonly EffectWish wish in heard.Wishes)
+        PlaySounds(heard.Wishes);
+        PlaySounds(heard.WaterWishes);
+
+        if (heard.NewSound is string soundOfChange)
+        {
+            mixer.PlayEffect(FindSound(soundOfChange), volume: 1f, pan: 0f, pitch: 1f);
+        }
+    }
+
+    private void PlaySounds(ReadOnlySpan<EffectWish> wishes)
+    {
+        foreach (ref readonly EffectWish wish in wishes)
         {
             if (wish is { Kind: EffectWishKind.Sound, File: string name })
             {
                 mixer.PlayEffect(FindSound(name), wish.Volume, pan: 0f, wish.Pitch);
             }
-        }
-
-        if (heard.NewSound is string soundOfChange)
-        {
-            mixer.PlayEffect(FindSound(soundOfChange), volume: 1f, pan: 0f, pitch: 1f);
         }
     }
 

@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 9,
+  "formatVersion": 10,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -376,7 +376,7 @@
     "hasBrightLight": true,
     "effectHeight": 1.5,
     "things": [],
-    "water": { "shape": "lake", "height": 0, "ringCellSize": 0.12, "touchRadius": 0.45, "touchDepth": 0.5 }
+    "water": { "shape": "lake", "height": 0, "ringCellSize": 0.12, "touchRadius": 0.45, "touchDepth": 0.5, "usualWater": "effects/water/mountain-lake.json" }
   },
   "pool": {
     "background": "#a9c4dc",
@@ -396,7 +396,7 @@
     "hasBrightLight": true,
     "effectHeight": 1.2,
     "things": [],
-    "water": { "shape": "pool", "height": -0.12, "ringCellSize": 0.05, "touchRadius": 0.3, "touchDepth": 0.4 }
+    "water": { "shape": "pool", "height": -0.12, "ringCellSize": 0.05, "touchRadius": 0.36, "touchDepth": 0.8, "usualWater": "effects/water/swimming-pool.json" }
   },
   "puddles": {
     "background": "#c4ccd4",
@@ -423,7 +423,53 @@
       { "x": -4.6, "z": 9.4, "width": 6.4, "height": 2.4, "depth": 0.35, "color": "#a59a8c" },
       { "x": 5, "z": 9.4, "width": 6.4, "height": 2.4, "depth": 0.35, "color": "#a59a8c" }
     ],
-    "water": { "shape": "puddles", "height": -0.014, "ringCellSize": 0.03, "touchRadius": 0.13, "touchDepth": 0.14 }
+    "water": { "shape": "puddles", "height": -0.014, "ringCellSize": 0.03, "touchRadius": 0.17, "touchDepth": 0.3, "usualWater": "effects/water/puddle.json" }
+  },
+  "sea": {
+    "background": "#a9c4dc",
+    "lightTile": "#8a9a84",
+    "darkTile": "#8a9a84",
+    "size": 180,
+    "tilesPerSide": 60,
+    "camera": {
+      "distance": 12, "height": 4.4, "targetHeight": 0.9, "startDegrees": 8, "turnDegreesPerSecond": 2,
+      "lowHeight": 3.2, "lowDistance": 11, "lowSeconds": 44
+    },
+    "sun": {
+      "turnDegrees": 196, "heightDegrees": 28, "color": "#ffeccc", "strength": 1.7, "shade": "#a4b8d6", "shadeStrength": 0.95,
+      "shadowDistance": 60
+    },
+    "sky": { "top": "#3a6fae", "horizon": "#cfdfe9", "below": "#7f95a6", "horizonDegrees": 24 },
+    "hasBrightLight": true,
+    "effectHeight": 1.5,
+    "things": [],
+    "water": {
+      "shape": "sea", "height": 0, "ringCellSize": 0.1, "touchRadius": 0.42, "touchDepth": 0.3,
+      "usualWater": "effects/water/gentle-sea.json", "splash": "effects/water/small-splash.json"
+    }
+  },
+  "river": {
+    "background": "#a9c4dc",
+    "lightTile": "#8a9a84",
+    "darkTile": "#8a9a84",
+    "size": 180,
+    "tilesPerSide": 60,
+    "camera": {
+      "distance": 12.5, "height": 5.4, "targetHeight": 0.6, "targetX": 1.6, "targetZ": 1.5, "startDegrees": 4,
+      "swingDegrees": 24, "swingSeconds": 50, "lowHeight": 2.8, "lowDistance": 10.5, "lowSeconds": 44
+    },
+    "sun": {
+      "turnDegrees": 118, "heightDegrees": 46, "color": "#fff1d8", "strength": 1.6, "shade": "#a9bcd8", "shadeStrength": 0.95,
+      "shadowDistance": 60
+    },
+    "sky": { "top": "#3f74b8", "horizon": "#c9dcea", "below": "#8d9a86", "horizonDegrees": 24 },
+    "hasBrightLight": true,
+    "effectHeight": 1.5,
+    "things": [],
+    "water": {
+      "shape": "river", "height": 0, "ringCellSize": 0.08, "touchRadius": 0.34, "touchDepth": 0.22,
+      "usualWater": "effects/water/quiet-river.json", "splash": "effects/water/small-splash.json", "waterfall": "effects/water/waterfall.json"
+    }
   },
   "shop": {
     "wall": { "wall": "#7d5f4c", "light": "#4a3d44" },

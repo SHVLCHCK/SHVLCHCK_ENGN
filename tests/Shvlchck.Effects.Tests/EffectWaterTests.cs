@@ -15,6 +15,9 @@ public sealed class EffectWaterTests
     private const string Hit = "effects/hits/heavy-hit.json";
     private const float StepSeconds = 1f / 60f;
 
+    /// <summary>The values of a sea.</summary>
+    private const string Sea = "\"clearDistance\": 2, \"rippleStrength\": 0.3, \"waveHeight\": 2, \"waveLength\": 20, \"waveSteepness\": 0.7, \"waveDegrees\": 30, \"waveSpread\": 20";
+
     private readonly GraphicsDevice graphics = GraphicsDevice.CreateWithoutCard();
     private readonly GameData library = GameData.OpenFolder(Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data"));
 
@@ -41,6 +44,7 @@ public sealed class EffectWaterTests
     [InlineData("bending", 0.4f)]
     [InlineData("shoreDepth", 0.3f)]
     [InlineData("glitter", 2.5f)]
+    [InlineData("lightPatterns", 0.6f)]
     [InlineData("ringSpeed", 3f)]
     [InlineData("ringHalfSeconds", 4f)]
     public void EveryOtherValueOfTheFileIsUsed(string name, float value)
@@ -61,11 +65,19 @@ public sealed class EffectWaterTests
             "bending" => water.Look.Bending,
             "shoreDepth" => water.Look.ShoreDepth,
             "glitter" => water.Look.Glitter,
+            "lightPatterns" => water.Look.LightPatterns,
             "ringSpeed" => rings.Speed,
             _ => rings.HalfSeconds,
         };
 
         Assert.Equal(value, used, 4);
+    }
+
+    /// <summary>The check of files knows no waves of the engine, so it has the limit as a number of its own.</summary>
+    [Fact]
+    public void TheCheckAllowsWavesAsHighAsTheEngineDoes()
+    {
+        Assert.Equal(SeaWaves.HighestForLength, WaterValues.HighestWaveForLength);
     }
 
     [Fact]
@@ -106,6 +118,99 @@ public sealed class EffectWaterTests
         water.IsCalm = false;
         water.Draw(frame, area);
         Assert.Equal(2f, water.Look.Glitter);
+    }
+
+    [Fact]
+    public void WhileItIsCalmTheLightOnTheGroundIsSoftAndTheWavesStay()
+    {
+        EffectWater water = Create(Sea + ", \"lightPatterns\": 1");
+        WaterPoint before = water.FindPoint(new Vector2(3f, 1f))!.Value;
+        Frame frame = new(graphics);
+
+        water.IsCalm = true;
+        water.DrawSea(frame);
+
+        Assert.Equal(water.CalmShare, water.Look.LightPatterns, 4);
+        Assert.Equal(before, water.FindPoint(new Vector2(3f, 1f)));
+    }
+
+    [Fact]
+    public void ASeaHasTheWavesOfItsFile()
+    {
+        EffectWater water = Create(Sea, "\"size\": 2,");
+        SeaWaves expected = SeaWaves.CreateWind(length: 40f, height: 4f, steepness: 0.7f, degrees: 30f, spreadDegrees: 20f);
+        water.Height = 5f;
+        water.Step(2f);
+
+        WaterPoint point = expected.FindPoint(new Vector2(3f, 1f), 2f);
+        Assert.Equal(point with { Height = point.Height + 5f }, water.FindPoint(new Vector2(3f, 1f)));
+        Assert.False(water.IsRiver);
+    }
+
+    /// <summary>A control can make waves higher than the check allows. They are then as high as they can be.</summary>
+    [Fact]
+    public void WavesThatWouldBreakAreLower()
+    {
+        EffectFile file = Read(Sea, "");
+        EffectWater water = new(file with { Water = file.Water! with { WaveHeight = 90f, WaveSteepness = 3f } });
+
+        Assert.Equal(SeaWaves.CreateWind(20f, 20f * SeaWaves.HighestForLength, 1f, 30f, 20f).Highest, water.Waves!.Highest, 0.001f);
+    }
+
+    [Fact]
+    public void ARiverFlowsAsFastAsTheFileSays()
+    {
+        EffectWater water = Create("\"clearDistance\": 2, \"rippleStrength\": 0.3, \"flowSpeed\": 1.5", "\"speed\": 2,");
+        River river = new([new RiverPoint(Vector3.Zero, 4f), new RiverPoint(new Vector3(10f, -1f, 0f), 4f)]);
+        water.River = river;
+
+        Assert.True(water.IsRiver);
+        Assert.Equal(3f, river.Speed);
+        Assert.Equal(river.FindPoint(new Vector2(5f, 0f)), water.FindPoint(new Vector2(5f, 0f)));
+        Assert.Null(water.FindPoint(new Vector2(5f, 9f)));
+    }
+
+    [Fact]
+    public void RingsLiftWhatFloats()
+    {
+        EffectWater water = Create("\"clearDistance\": 2, \"rippleStrength\": 0.3");
+        WaterRings rings = AddRings(water);
+        water.Touch(Vector2.Zero, radius: 0.4f, depth: 0.1f);
+        water.Step(StepSeconds);
+
+        Assert.True(MathF.Abs(rings.GetHeight(Vector2.Zero)) > 0.01f);
+        Assert.Equal(rings.GetHeight(Vector2.Zero), water.FindPoint(Vector2.Zero)!.Value.Height);
+    }
+
+    [Fact]
+    public void WaterWithoutWavesIsNoSea()
+    {
+        EffectWater water = EffectWater.Read(library, Lake);
+
+        Assert.Contains("waveHeight", Assert.Throws<InvalidOperationException>(() => water.DrawSea(new Frame(graphics))).Message);
+    }
+
+    [Theory]
+    [InlineData("\"waveHeight\": 1", "needs 'waveLength'")]
+    [InlineData("\"waveHeight\": 3, \"waveLength\": 20", "Write at most 2.85")]
+    [InlineData("\"waveHeight\": 1, \"waveLength\": 20, \"flowSpeed\": 1", "a sea does not flow")]
+    [InlineData("\"waveLength\": 20", "'water.waveLength' changes nothing without waves")]
+    [InlineData("\"waveSteepness\": 0.5", "'water.waveSteepness' changes nothing without waves")]
+    [InlineData("\"flowSpeed\": 1, \"waveSpread\": 5", "'water.waveSpread' changes nothing without waves")]
+    [InlineData("\"foam\": 1", "'water.foam' changes nothing in still water")]
+    public void WavesThatCannotBeAreMistakes(string values, string expected)
+    {
+        string json = Write("\"clearDistance\": 2, \"rippleStrength\": 0.3, " + values, "");
+
+        Assert.Contains(expected, Assert.Single(EffectChecker.Check(Encoding.UTF8.GetBytes(json), "test.json", otherFiles: null)).ToString());
+    }
+
+    [Theory]
+    [InlineData(Sea)]
+    [InlineData("\"clearDistance\": 2, \"rippleStrength\": 0.3, \"flowSpeed\": 1, \"foam\": 2, \"lightPatterns\": 0.5")]
+    public void AGoodSeaAndAGoodRiverHaveNoMistakes(string values)
+    {
+        Assert.Empty(EffectChecker.Check(Encoding.UTF8.GetBytes(Write(values, "")), "test.json", otherFiles: null));
     }
 
     [Fact]

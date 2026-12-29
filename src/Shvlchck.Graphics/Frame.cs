@@ -314,7 +314,7 @@ public sealed class Frame
         DrawList.Add(bend);
     }
 
-    /// <summary>Draws the surface of still water, which mirrors the world and shows the ground below it.</summary>
+    /// <summary>Draws the surface of still water or a river, which mirrors the world and shows the ground below it.</summary>
     /// <remarks>
     /// It needs a perspective camera, because a flat one sees no difference between looking along the water and looking down.
     /// </remarks>
@@ -333,6 +333,17 @@ public sealed class Frame
         WaterInstance instance = WaterInstance.Create(water, Blend);
         DrawableCheck.ThrowIfUnusable(water.Mesh, device);
         DrawList.Add(instance);
+    }
+
+    /// <summary>Draws a sea with waves that reaches the horizon.</summary>
+    /// <remarks>It needs a perspective camera. The camera can go below the water too.</remarks>
+    /// <param name="sea">The sea.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the waves or the look are missing, or one of the numbers is not possible.
+    /// </exception>
+    public void Draw(in Sea sea)
+    {
+        DrawList.Add(WaterInstance.Create(sea, Blend));
     }
 
     /// <summary>Draws something that the graphics card paints by itself, such as a cloud of smoke or a glow.</summary>

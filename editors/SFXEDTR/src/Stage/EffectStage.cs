@@ -48,6 +48,9 @@ internal sealed class EffectStage
     /// <summary>By then, drops run down the lens and a film has scratches.</summary>
     private const float SecondsToStillOfScreen = 2f;
 
+    /// <summary>By then, the waterfall has reached the river and the boat lies on its wave.</summary>
+    private const float SecondsToStillOfWater = 1.5f;
+
     private const float SecondsBetweenRepeats = 0.5f;
 
     /// <summary>How fast an effect moves that follows a path, in units each second.</summary>
@@ -99,20 +102,17 @@ internal sealed class EffectStage
     private EffectBlur? blur;
     private EffectScreen? screen;
     private EffectChange? change;
-    private EffectWater? water;
 
-    /// <summary>The rings of the place that is seen. They stay when a slider makes the water anew.</summary>
-    private WaterRings? rings;
-
-    /// <summary>For how long the water moves already, so that its ripples do not jump back while somebody drags a slider.</summary>
-    private float waterSeconds;
+    /// <summary>The water of the place that is seen, or null. It stays when a slider changes the effect.</summary>
+    private WaterScene? water;
+    private bool isWaterHeld;
     private PlayingEffect playing;
 
     /// <summary>Where somebody moved the effect, or null while it is where the backdrop wants it.</summary>
     private Vector3? movedPlace;
 
-    /// <summary>The way from the place to the second point.</summary>
-    private Vector3 secondWay = UsualSecondWay;
+    /// <summary>The way from the place to the second point, or null while it is as the backdrop wants it.</summary>
+    private Vector3? movedSecondWay;
     private EffectPathKind path;
     private ArtStyle usedStyle = ArtStyle.Realistic;
     private float seconds;
@@ -163,11 +163,23 @@ internal sealed class EffectStage
     /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
     public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater;
 
-    /// <summary>Whether it is water, on which a click makes rings and around which somebody can turn the camera.</summary>
-    public bool HasWater => water is not null && Space?.Water is not null;
+    /// <summary>Whether there is water, into which a click throws something and around which somebody can turn the camera.</summary>
+    public bool HasWater => water is not null;
+
+    /// <summary>Whether a click throws a ball into the water that floats. Otherwise it makes a ring.</summary>
+    public bool HasBalls => water?.HasBalls ?? false;
+
+    /// <summary>Finds the water at an X and Z, or null where there is none.</summary>
+    public WaterPoint? FindWater(Vector2 place)
+    {
+        return water?.FindWater(place);
+    }
 
     /// <summary>Whether rings run on the water.</summary>
-    public bool HasRings => rings is { IsCalm: false };
+    public bool HasRings => water?.HasRings ?? false;
+
+    /// <summary>What floats on the water, or null when nothing does.</summary>
+    public FloatingThings? FloatingThings => water?.Things;
 
     /// <summary>Whether it has parts, which cost time.</summary>
     public bool HasParts => effect is not null;
@@ -191,8 +203,8 @@ internal sealed class EffectStage
     /// <summary>The sound of a change that began in the last step, or null.</summary>
     public string? NewSound { get; private set; }
 
-    /// <summary>Whether the effect can be moved. A mood or a sky is everywhere.</summary>
-    public bool CanMove => effect is not null && Figures is null;
+    /// <summary>Whether the effect can be moved. A mood or a sky is everywhere, and in water a click throws something in instead.</summary>
+    public bool CanMove => effect is not null && Figures is null && water is null;
 
     /// <summary>Whether it can be raised too. A flat world has no height for it.</summary>
     public bool CanRaise => CanMove && Space is not null;
@@ -273,6 +285,9 @@ internal sealed class EffectStage
     /// <summary>What the effect wished for in the last step, for sounds.</summary>
     public ReadOnlySpan<EffectWish> Wishes => Player.Wishes;
 
+    /// <summary>What the splashes and the waterfall of the place wished for in the last step, for sounds.</summary>
+    public ReadOnlySpan<EffectWish> WaterWishes => water is null ? [] : water.Wishes;
+
     private EffectPlayer Player { get; set; }
 
     /// <summary>The place with depth that is seen, or null for a flat backdrop.</summary>
@@ -292,6 +307,8 @@ internal sealed class EffectStage
         BackdropKind.Lake => backdrops.File.Lake,
         BackdropKind.Pool => backdrops.File.Pool,
         BackdropKind.Puddles => backdrops.File.Puddles,
+        BackdropKind.Sea => backdrops.File.Sea,
+        BackdropKind.River => backdrops.File.River,
         _ => null,
     };
 
@@ -306,6 +323,11 @@ internal sealed class EffectStage
     private bool BeginsAtItsPlace => file?.Parts?.Any(part => part is ShapePart { Form: ShapeForm.Slice or ShapeForm.Strip }) ?? false;
 
     private Vector3 Place => movedPlace ?? FindUsualPlace();
+
+    private Vector3 SecondWay => movedSecondWay ?? FindUsualSecondWay();
+
+    /// <summary>Whether it is something that falls into water, for which the place makes a ring.</summary>
+    private bool FallsIntoWater => effect is not null && water is not null && IsWaterSpot(file?.Spot) && Spot != EffectSpot.Waterfall;
 
     /// <summary>Gives the backdrops in front of which an effect can be seen, with the best one first.</summary>
     public static IReadOnlyList<BackdropKind> FindBackdrops(EffectFile file)
@@ -325,11 +347,9 @@ internal sealed class EffectStage
             return FindShopBackdrops(file);
         }
 
-        if (file.Water is not null)
+        if (file.Water is not null || IsWaterSpot(file.Spot))
         {
-            BackdropKind bestWater = FindBestWater(file.Spot);
-            BackdropKind[] waters = [BackdropKind.Lake, BackdropKind.Pool, BackdropKind.Puddles];
-            return [bestWater, .. waters.Where(kind => kind != bestWater)];
+            return FindWaterBackdrops(file);
         }
 
         // Nobody sees a plain wall bend, or what happens to a picture of it.
@@ -347,14 +367,36 @@ internal sealed class EffectStage
         return [.. fitting.Where(kind => kind == best), .. fitting.Where(kind => kind != best)];
     }
 
-    private static BackdropKind FindBestWater(EffectSpot? spot)
+    /// <summary>Waves are only on a sea, and only a river flows. What falls into water can do so anywhere.</summary>
+    private static IReadOnlyList<BackdropKind> FindWaterBackdrops(EffectFile file)
     {
-        return spot switch
+        if (file.Water?.WaveHeight is not null)
+        {
+            return [BackdropKind.Sea];
+        }
+
+        if (file.Water?.FlowSpeed is not null || file.Spot == EffectSpot.Waterfall)
+        {
+            return [BackdropKind.River];
+        }
+
+        BackdropKind best = file.Spot switch
         {
             EffectSpot.Puddles => BackdropKind.Puddles,
             EffectSpot.Pool => BackdropKind.Pool,
+            EffectSpot.Sea when file.Water is null => BackdropKind.Sea,
+            EffectSpot.River when file.Water is null => BackdropKind.River,
             _ => BackdropKind.Lake,
         };
+        BackdropKind[] moving = file.Water is null ? [BackdropKind.Sea, BackdropKind.River] : [];
+        BackdropKind[] flat = file.Views.Contains(EffectWorld.Flat) ? [BackdropKind.Dark, BackdropKind.Bright, BackdropKind.Place] : [];
+        BackdropKind[] waters = [BackdropKind.Lake, BackdropKind.Pool, BackdropKind.Puddles, .. moving, .. flat];
+        return [best, .. waters.Where(kind => kind != best)];
+    }
+
+    private static bool IsWaterSpot(EffectSpot? spot)
+    {
+        return spot is EffectSpot.Lake or EffectSpot.Pool or EffectSpot.Puddles or EffectSpot.Sea or EffectSpot.River or EffectSpot.Waterfall;
     }
 
     private static IReadOnlyList<BackdropKind> FindBrickBackdrops(EffectFile file)
@@ -470,7 +512,11 @@ internal sealed class EffectStage
         float reached = seconds;
         SetUp(adjusted, style, backdrop);
         RestartEffect();
+
+        // The water never went back, so it must not go ahead either.
+        isWaterHeld = true;
         CatchUp(MathF.Min(reached, MostSecondsToCatchUp));
+        isWaterHeld = false;
     }
 
     /// <summary>Goes to the moment that shows best what the effect is.</summary>
@@ -486,6 +532,7 @@ internal sealed class EffectStage
 
         if (effect is null)
         {
+            CatchUp(water is null ? 0f : SecondsToStillOfWater);
             return;
         }
 
@@ -544,8 +591,9 @@ internal sealed class EffectStage
     /// <summary>Plays it again from the beginning. Water is calm again.</summary>
     public void Restart()
     {
-        rings?.Clear();
+        water?.Restart();
         RestartEffect();
+        MakeRingOfEffect();
     }
 
     private void RestartEffect()
@@ -579,12 +627,20 @@ internal sealed class EffectStage
         }
     }
 
+    private void MakeRingOfEffect()
+    {
+        if (FallsIntoWater)
+        {
+            water!.MakeRing(new Vector2(Place.X, Place.Z), strength: 1f);
+        }
+    }
+
     /// <summary>Puts a point back to where it was at first.</summary>
     public void PutBack(StagePoint point = StagePoint.Place)
     {
         if (point == StagePoint.Second)
         {
-            secondWay = UsualSecondWay;
+            movedSecondWay = null;
         }
         else
         {
@@ -671,7 +727,7 @@ internal sealed class EffectStage
     public void TakePlace(EffectStage other)
     {
         movedPlace = other.movedPlace;
-        secondWay = other.secondWay;
+        movedSecondWay = other.movedSecondWay;
         path = other.path;
         Restart();
     }
@@ -679,8 +735,13 @@ internal sealed class EffectStage
     /// <summary>Plays it with another number for chance.</summary>
     public void RestartWithNewChance()
     {
-        Chance = (Chance % 9999) + 1;
+        TakeNewChance();
         Restart();
+    }
+
+    private void TakeNewChance()
+    {
+        Chance = (Chance % 9999) + 1;
     }
 
     /// <summary>Goes on.</summary>
@@ -774,10 +835,12 @@ internal sealed class EffectStage
 
     private void SetUp(EffectFile adjusted, ArtStyle style, BackdropKind backdrop)
     {
-        if (backdrop != Backdrop)
+        bool isNewPlace = backdrop != Backdrop;
+
+        if (isNewPlace)
         {
             movedPlace = null;
-            rings = null;
+            movedSecondWay = null;
             spaceView.PutBack();
         }
 
@@ -800,14 +863,25 @@ internal sealed class EffectStage
         blur = adjusted.Blur is null ? null : new EffectBlur(adjusted);
         screen = adjusted.Screen is null ? null : new EffectScreen(adjusted);
         change = adjusted.Change is null ? null : new EffectChange(adjusted);
-        water = adjusted.Water is null ? null : new EffectWater(adjusted) { Rings = rings };
-        water?.GoTo(waterSeconds);
+        SetUpWater(isNewPlace, adjusted, fitting);
 
         if (change is not null)
         {
             changeShow.SetUp(change);
             ChangesFrom = ChangesFrom != backdrop ? ChangesFrom : backdrop == BackdropKind.Place ? BackdropKind.Street : BackdropKind.Place;
         }
+    }
+
+    private void SetUpWater(bool isNewPlace, EffectFile adjusted, ArtStyle style)
+    {
+        if (Space?.Water is not SpaceWaterEntry entry)
+        {
+            water = null;
+            return;
+        }
+
+        water = isNewPlace || water is null ? new WaterScene(backdrops, entry, graphics) : water;
+        water.SetUp(adjusted, effect, style);
     }
 
     private EffectPlayer GetPlayer(BackdropKind backdrop)
@@ -838,12 +912,12 @@ internal sealed class EffectStage
     {
         if (ChangesChance)
         {
-            RestartWithNewChance();
+            TakeNewChance();
         }
-        else
-        {
-            Restart();
-        }
+
+        // Rings and what floats go on.
+        RestartEffect();
+        MakeRingOfEffect();
     }
 
     private void RepeatChange()
@@ -898,11 +972,9 @@ internal sealed class EffectStage
             brightLight?.Step();
         }
 
-        if (water is not null)
+        if (!isWaterHeld)
         {
-            waterSeconds += stepSeconds;
-            water.IsCalm = IsCalm;
-            water.Step(stepSeconds);
+            water?.Step(stepSeconds, IsCalm);
         }
 
         if (screen is not null)
@@ -964,7 +1036,7 @@ internal sealed class EffectStage
 
     private Vector3 FindOnPath(float moment)
     {
-        return EffectPath.Find(path, Place, secondWay, PathSpeed, moment, isUpright: Space is null && Backdrop != BackdropKind.Place);
+        return EffectPath.Find(path, Place, SecondWay, PathSpeed, moment, isUpright: Space is null && Backdrop != BackdropKind.Place);
     }
 
     /// <summary>Moves the effect along its path, and points it where it goes or to the second point.</summary>
@@ -972,7 +1044,7 @@ internal sealed class EffectStage
     {
         const float Moment = 0.01f;
         Vector3 here = FindOnPath(seconds);
-        Vector3 ahead = path == EffectPathKind.StandsStill ? secondWay : FindOnPath(seconds + Moment) - here;
+        Vector3 ahead = path == EffectPathKind.StandsStill ? SecondWay : FindOnPath(seconds + Moment) - here;
         playing.MoveTo(here);
 
         // At a turning point, the two moments can be at the same place.
@@ -983,7 +1055,7 @@ internal sealed class EffectStage
 
         if (path == EffectPathKind.StandsStill)
         {
-            playing.ReachTo(here + secondWay);
+            playing.ReachTo(here + SecondWay);
         }
     }
 
@@ -996,21 +1068,19 @@ internal sealed class EffectStage
         }
     }
 
-    /// <summary>Throws something into the water, which makes a ring. Where there is no water, nothing happens.</summary>
+    /// <summary>Throws something into the water: a ball that floats, or what makes a ring. Where there is no water, nothing happens.</summary>
     /// <param name="spot">The spot in the view, in pixels.</param>
     /// <param name="view">The size of the view.</param>
     /// <returns>Whether there was water.</returns>
     public bool TouchWaterAt(Vector2 spot, ScreenSize view)
     {
-        return HasWater
-            && AimSpaceCamera().ScreenToGround(spot, view, Space!.Water!.Height) is Vector3 place
-            && TouchWater(new Vector2(place.X, place.Z));
+        return water?.FindClicked(AimSpaceCamera(), spot, view) is Vector2 place && water.Touch(place);
     }
 
     /// <summary>Throws something into the water where the camera looks.</summary>
     public bool TouchWaterInMiddle()
     {
-        return HasWater && TouchWater(new Vector2(Space!.Camera.TargetX ?? 0f, Space.Camera.TargetZ ?? 0f));
+        return water?.Touch(FindMiddleOfWater()) ?? false;
     }
 
     /// <summary>Turns the camera around the water.</summary>
@@ -1023,20 +1093,10 @@ internal sealed class EffectStage
         spaceView.Turn(-degrees.X, degrees.Y);
     }
 
-    private bool TouchWater(Vector2 place)
+    /// <summary>Gives the X and Z of the spot at which the camera looks.</summary>
+    private Vector2 FindMiddleOfWater()
     {
-        SpaceWaterEntry entry = Space!.Water!;
-        WaterPlace waterPlace = backdrops.GetWaterPlace(entry);
-
-        if (!waterPlace.IsWater(place))
-        {
-            return false;
-        }
-
-        rings ??= waterPlace.CreateRings();
-        water!.Rings = rings;
-        water.Touch(place, entry.TouchRadius, entry.TouchDepth);
-        return true;
+        return new Vector2(Space!.Camera.TargetX ?? 0f, Space.Camera.TargetZ ?? 0f);
     }
 
     /// <summary>Hits the effect at a place of the view, as something in a game would hit a shield.</summary>
@@ -1075,7 +1135,7 @@ internal sealed class EffectStage
 
     private Vector3 FindPoint(StagePoint point)
     {
-        return Place + (point == StagePoint.Second ? secondWay : FindLampOffset());
+        return Place + (point == StagePoint.Second ? SecondWay : FindLampOffset());
     }
 
     private void SetPoint(StagePoint point, Vector3 place)
@@ -1088,7 +1148,7 @@ internal sealed class EffectStage
 
         float farthest = backdrops.File.FarthestMove;
         Vector3 way = Vector3.Clamp(place - Place, new Vector3(-farthest), new Vector3(farthest));
-        secondWay = way.Length() < LeastSecondWay ? secondWay : way;
+        movedSecondWay = way.Length() < LeastSecondWay ? movedSecondWay : way;
         FollowPath();
     }
 
@@ -1139,8 +1199,33 @@ internal sealed class EffectStage
         return Backdrop == BackdropKind.Place ? new Vector2(place.X, place.Y) : new Vector2(0f, Space is null ? FlatGround : 0f);
     }
 
+    /// <summary>A waterfall falls the way that the river goes.</summary>
+    private Vector3 FindUsualSecondWay()
+    {
+        return Spot == EffectSpot.Waterfall && water?.Fall is RiverPlace fall
+            ? new Vector3(fall.Direction.X, 0f, fall.Direction.Y) * UsualSecondWay.Length()
+            : UsualSecondWay;
+    }
+
+    /// <summary>What falls into water begins on its surface, and a waterfall at its foot.</summary>
+    private Vector3 FindPlaceOnWater(WaterScene scene)
+    {
+        if (Spot == EffectSpot.Waterfall && scene.Fall is RiverPlace fall)
+        {
+            return fall.Position;
+        }
+
+        Vector2 middle = FindMiddleOfWater();
+        return new Vector3(middle.X, scene.FindWater(middle)?.Height ?? 0f, middle.Y);
+    }
+
     private Vector3 FindUsualPlace()
     {
+        if (water is not null)
+        {
+            return FindPlaceOnWater(water);
+        }
+
         SpotEntry place = backdrops.File.Place.Effect;
         PropsEntry props = backdrops.File.Props;
 
@@ -1149,6 +1234,7 @@ internal sealed class EffectStage
         {
             EffectSpot.Ground when BeginsAtItsPlace => (new Vector2(PlaceOfWarnings, 0f), 0f),
             EffectSpot.Ground or EffectSpot.House => (Vector2.Zero, 0f),
+            _ when IsWaterSpot(Spot) => (Vector2.Zero, 0f),
             EffectSpot.Post => (Vector2.Zero, props.Post.Height),
             EffectSpot.Chimney => (new Vector2(props.Chimney.X, props.Chimney.Z), (props.Chimney.Bottom ?? 0f) + props.Chimney.Height),
             _ => (Vector2.Zero, (float?)null),
@@ -1314,9 +1400,11 @@ internal sealed class EffectStage
         backdrops.DrawSpace(frame, space, isBlurred: blur is not null, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0));
         backdrops.DrawSolidProps(frame, Spot);
 
-        if (water is not null && space.Water is SpaceWaterEntry entry)
+        // While a change shows two places, the water belongs only to the one that was chosen.
+        if (space.Water is not null)
         {
-            water.Draw(frame, backdrops.GetWaterPlace(entry).Water, new Vector3(0f, entry.Height, 0f));
+            water?.DrawGround(frame);
+            water?.Draw(frame);
         }
 
         Figures?.Draw(frame, backdrops, layer: 0);

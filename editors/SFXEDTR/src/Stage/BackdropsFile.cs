@@ -47,6 +47,12 @@ internal enum BackdropKind
 
     /// <summary>An old yard after the rain.</summary>
     Puddles,
+
+    /// <summary>An open sea with a buoy and a small boat.</summary>
+    Sea,
+
+    /// <summary>A river with rocks, a small waterfall and logs that float.</summary>
+    River,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -55,7 +61,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 9, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 10, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -122,6 +128,12 @@ internal sealed record BackdropsFile
 
     [DataValue("An old yard after the rain, with puddles.")]
     public required SpaceEntry Puddles { get; init; }
+
+    [DataValue("An open sea with a buoy and a small boat.")]
+    public required SpaceEntry Sea { get; init; }
+
+    [DataValue("A river with rocks, a small waterfall and logs that float.")]
+    public required SpaceEntry River { get; init; }
 
     [DataValue("What is in the shop.")]
     public required ShopEntry Shop { get; init; }
@@ -518,6 +530,8 @@ internal enum WaterShape
     Lake,
     Pool,
     Puddles,
+    Sea,
+    River,
 }
 
 /// <summary>The water of a place with depth. What it looks like comes from the effect.</summary>
@@ -526,7 +540,7 @@ internal sealed record SpaceWaterEntry
     [DataValue("Which ground it is in.")]
     public required WaterShape Shape { get; init; }
 
-    [DataValue("How high its surface is. The water of a lake is always at 0, and that of the others below it.", Minimum = -10, Maximum = 0)]
+    [DataValue("How high its surface is. The water of a lake, a sea and a river is always at 0, and that of the others below it. A river comes from higher places.", Minimum = -10, Maximum = 0)]
     public required float Height { get; init; }
 
     [DataValue("How large the cells are in which rings run.", Minimum = 0.001, Maximum = 10)]
@@ -537,6 +551,15 @@ internal sealed record SpaceWaterEntry
 
     [DataValue("How far it pushes the water down.", Minimum = 0.0001, Maximum = 10)]
     public required float TouchDepth { get; init; }
+
+    [DataValue("The water of the library that is there while somebody looks at an effect that is no water, such as a splash.")]
+    public required string UsualWater { get; init; }
+
+    [DataValue("The effect of the library where a ball falls into the water. Without it, there is only a ring.")]
+    public string? Splash { get; init; }
+
+    [DataValue("The effect of the library where the river falls. Without it, nothing is seen there.")]
+    public string? Waterfall { get; init; }
 }
 
 /// <summary>A spot on a floor with depth.</summary>

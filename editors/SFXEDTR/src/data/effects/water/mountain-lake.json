@@ -19,6 +19,6 @@
   "water": {
     "deepColor": "water", "clearDistance": 1.6, "mirrorSize": 0.6,
     "rippleStrength": 0.22, "rippleSize": 1.4, "rippleSpeed": 0.7, "gusts": 0.75, "gustSize": 9,
-    "glitter": 1, "shoreDepth": 0.1, "ringSpeed": 1.6, "ringHalfSeconds": 1.6
+    "glitter": 1, "shoreDepth": 0.1, "lightPatterns": 0.6, "ringSpeed": 1.6, "ringHalfSeconds": 1.6
   }
 }

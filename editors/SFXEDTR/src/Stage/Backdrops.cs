@@ -45,12 +45,14 @@ internal sealed class Backdrops
     /// <summary>The places with water. Each has many corners, so it is made when somebody sees it first.</summary>
     private readonly Dictionary<SpaceWaterEntry, WaterPlace> waterPlaces = new(ReferenceEqualityComparer.Instance);
     private readonly GraphicsDevice graphics;
+    private readonly GameData data;
     private readonly Texture white;
 
     public Backdrops(BackdropsFile file, GameData data, GraphicsDevice graphics, int stepsPerSecond)
     {
         File = file;
         this.graphics = graphics;
+        this.data = data;
         Image whitePixel = new(1, 1);
         whitePixel.SetPixel(0, 0, Color.White);
         white = graphics.CreateTexture(whitePixel);
@@ -103,6 +105,20 @@ internal sealed class Backdrops
         }
 
         return place;
+    }
+
+    /// <summary>Reads water of the library, or gives null when its file is not there or has a mistake.</summary>
+    public EffectWater? ReadWater(string name)
+    {
+        try
+        {
+            return EffectWater.Read(data, name);
+        }
+        catch (ShvlchckException)
+        {
+            // The library already says what is wrong with it.
+            return null;
+        }
     }
 
     /// <summary>Draws a flat box.</summary>
@@ -281,15 +297,11 @@ internal sealed class Backdrops
     /// <param name="hasLamps">Whether the lamps of the place are on.</param>
     public void DrawSpace(Frame frame, SpaceEntry space, bool isBlurred, bool hasLamps)
     {
-        if (space.Water is SpaceWaterEntry water)
-        {
-            GetWaterPlace(water).Draw(frame);
-        }
-        else if (space.Road is RoadEntry road && !isBlurred)
+        if (space.Road is RoadEntry road && !isBlurred)
         {
             DrawRoad(frame, space, road);
         }
-        else
+        else if (space.Water is null)
         {
             solids.DrawFloor(frame, tiles[space], space.Size);
         }

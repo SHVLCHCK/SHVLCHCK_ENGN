@@ -27,6 +27,10 @@ internal readonly struct WaterLookPose
         Bending = look.Bending;
         Glitter = look.Glitter;
         ShoreDepth = look.ShoreDepth;
+        LightPatterns = look.LightPatterns;
+        Foam = look.Foam;
+        FoamLight = ColorScale.ToLinear(look.FoamColor);
+        CrestLight = ColorScale.ToLinear(look.CrestColor);
     }
 
     /// <summary>The color of deep water, on the linear scale.</summary>
@@ -54,6 +58,16 @@ internal readonly struct WaterLookPose
     public float Glitter { get; }
 
     public float ShoreDepth { get; }
+
+    public float LightPatterns { get; }
+
+    public float Foam { get; }
+
+    /// <summary>The color of foam, on the linear scale.</summary>
+    public Vector3 FoamLight { get; }
+
+    /// <summary>The color of the light that comes through a wave, on the linear scale.</summary>
+    public Vector3 CrestLight { get; }
 
     /// <summary>
     /// Water has the color of the light that it does not take away. So what is missing in deep water is what goes first, and the three

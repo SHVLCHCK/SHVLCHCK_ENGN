@@ -35,6 +35,24 @@ internal static class PlantShapes
         AddLeaves(shape, new Vector3(0f, height * 0.75f, 0f), new Vector3(half * 0.66f, height * 0.25f, half * 0.66f), color, random);
     }
 
+    /// <summary>Adds a few blades of grass.</summary>
+    public static void AddGrass(ShapeBuilder shape, Vector3 root, Color color, RandomNumbers random)
+    {
+        const int Blades = 4;
+        const float HalfWidth = 0.022f;
+
+        for (int blade = 0; blade < Blades; blade++)
+        {
+            (float sine, float cosine) = MathF.SinCos(random.NextFloat(0f, MathF.Tau));
+            Vector3 foot = root + new Vector3(random.NextFloat(-0.12f, 0.12f), -0.03f, random.NextFloat(-0.12f, 0.12f));
+            Vector3 toSide = new(cosine * HalfWidth, 0f, sine * HalfWidth);
+            Vector3 tip = foot + new Vector3(random.NextFloat(-0.1f, 0.1f), random.NextFloat(0.13f, 0.32f), random.NextFloat(-0.1f, 0.1f));
+            Color shade = Darken(color, random.NextFloat(0f, 0.22f));
+            shape.AddTriangle(foot - toSide, foot + toSide, tip, shade);
+            shape.AddTriangle(foot + toSide, foot - toSide, tip, shade);
+        }
+    }
+
     public static void AddPine(ShapeBuilder shape, float height, float width, Color color, RandomNumbers random)
     {
         const int Layers = 4;

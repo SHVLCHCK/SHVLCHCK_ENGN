@@ -83,6 +83,9 @@ public enum PatternForm
 
     /// <summary>A bright slanted band, such as the shine that runs over a card.</summary>
     Gleam = 25,
+
+    /// <summary>Long strands that hang down, such as falling water. Let it flow down for a waterfall.</summary>
+    Falls = 26,
 }
 
 /// <summary>How the two patterns of a <see cref="MixedPattern"/> come together.</summary>

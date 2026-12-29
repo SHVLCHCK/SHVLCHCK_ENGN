@@ -4483,7 +4483,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 3 have full step texts, and the others an outline. Steps 78 to 88 are done: the library has 177 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have still water.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 3 have full step texts, and the others an outline. Steps 78 to 89 are done: the library has 185 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, and things that float on them.
 
 ### What csb decided about SFXEDTR
 
@@ -5709,6 +5709,80 @@ Ours changes less, or about as much. Toward the sun, a few more pixels jump when
 - In the pool and the puddles, rings are faint when seen from high above.
 - Water looks realistic in every art style.
 
+### What step 89 settled
+
+Step 89 brings the sea, rivers, waterfalls, splashes and things that float, on 2026-12-29, as version 26.12.8.16. csb had not seen the water of step 88 yet, so instead of csb's wishes it corrected what step 88 itself had found.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| Large waves, in C# and in the picture | `SeaWaves`, `SeaWave` and `Sea` in `Shvlchck.Graphics`, and `SeaShape.hlsli` |
+| A river along a line, with rocks and falls | `River`, `RiverPoint` and `RiverRock`, drawn as the `River` of a `Water` |
+| How high the water is, which way it leans and flows | `WaterPoint`, from `FindPoint` of `SeaWaves`, `River` and `EffectWater` |
+| Foam, ripples that flow, and the net of light | `Foam.hlsli`, `MovingWater.hlsli` and `LightPatterns.hlsli` |
+| Things that float | `Shvlchck.Floating`, a library of its own, with `FloatingBodies` and `FloatShape` |
+| Waves, foam, flow and light in the file of an effect | New optional values of the family `water`, and the spots `sea`, `river` and `waterfall` |
+| Falling water | The painted pattern `falls`, and the effect `waterfall` |
+| Places, balls, logs and the boat | `Stage/Water` in `editors/SFXEDTR/src` |
+| Examples | [The guide](../man/AI-Guide.md#waves-rivers-and-things-that-float), with `SeaGame` and `RiverGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **The waves are worked out twice, from the same numbers.** `SeaWaves` and `SeaShape.hlsli` have the same sum. A test lets small plates float a little above and a little below the height in C#, and counts which ones the picture shows.
+- **A sea is up to 16 waves.** `CreateWind` makes them from a length, a height, a steepness and a direction. Their lengths and directions follow no round numbers, so nobody sees the sea repeat. Long waves run faster, as in nature.
+- **A limit for steepness makes loops impossible.** All waves together can push the water together by at most 95 percent. A wave can be a seventh as high as it is long, and the check of the file says which height would fit.
+- **A point on a wave moves to the side too,** so the height at a place cannot be calculated directly. C# searches for it, and needs a few steps.
+- **Foam remembers nothing.** The shader works out the waves of the last seconds again, and sees where the water was steep. So foam fades slowly, and a picture is the same whenever it is drawn.
+- **The sea is a round net that follows the viewer** and has wider cells far away. It does not turn with the view, because the waves would tremble. Its last ring lies less than a pixel below the horizon, where it has the color of the sky.
+- **Large waves mirror only the sky.** One picture from below cannot be right for waves that all look another way.
+- **A river has its speed in its mesh.** The width at each place decides it: the same water has to go through a narrow place in the same time. Ripples are carried along twice, half a cycle apart, and one fades in while the other fades out, so no jump is seen.
+- **No code is shared with `Shvlchck.Roads`.** Its road keeps its width and banks in curves, and a river has rocks, falls and a speed. Only the idea of a smooth line is the same.
+- **A waterfall is an effect of parts,** at a gap in the river. None of the painted patterns had long hanging threads, so there is a new one, `falls`.
+- **Light on the ground is worked out from the ripples** that are drawn above it: where they gather light like a lens, it is bright. It gets weaker with depth and in the shade.
+- **What floats asks a function for the water.** So the library knows neither the sea nor a river, and a game can give it a lake or a tide of its own. A shape is cut into small pieces, and each of them is lifted, slowed and pushed for itself. That turns a log along the slope of a wave.
+- **Calm effects make glitter and light on the ground weaker, and never the waves.** What floats would otherwise float somewhere else.
+- **`backdrops.json` has format 10,** because every place with water names the look it has without an effect of its own.
+
+**Corrected in the still water of step 88:** the snow on the mountains has no speckles, the ground at the shore is split along its line, so that no pale line is left, the floor of the pool and of the lake has moving light, and rings in the pool and the puddles are higher.
+
+**What it costs**
+
+In milliseconds for one picture, on an NVIDIA card, more than the same small world without water. The pool is seen with and without the light on its floor:
+
+| Size | Gentle sea | Stormy sea | Rapids | Pool | Pool with light |
+|---|---|---|---|---|---|
+| 1280 × 720 | 0.46 | 0.52 | 0.24 | 0.21 | 0.32 |
+| 1920 × 1080 | 0.91 | 1.04 | 0.48 | 0.58 | 0.71 |
+| 2560 × 1440 | 1.48 | 1.70 | 0.79 | 1.22 | 1.35 |
+
+The goal of step 88, 4 milliseconds at the largest size, is kept. The world is small, and it was never measured on a weak card.
+
+**Things that float** cost the processor and not the graphics card: 50 crates on the stormy sea take 1.2 milliseconds in each step, 200 take 5. Nearly all of it is the search for the height of the water, eight times for each crate.
+
+**Does it flicker?** Measured as in step 88: how much a color changes on average from one picture to the next, of 255, against pictures with nine times as many pixels.
+
+| View | Camera stands: ours / nine times | Camera moves: ours / nine times |
+|---|---|---|
+| Gentle sea | 1.73 / 2.07 | 4.45 / 4.87 |
+| Stormy sea | 8.05 / 7.86 | 11.68 / 11.56 |
+| Rapids | 2.00 / 2.00 | 2.98 / 2.88 |
+| Pool with light on its floor | 1.18 / 1.11 | 4.31 / 4.33 |
+
+Ours changes about as much. A sea and rapids move a lot by themselves, so the numbers are higher than for a lake. In the storm, a few more pixels jump when the camera stands: 4.9 percent against 4.0. They are fine lines of foam and glitter far away.
+
+**Other games** are the same: 48 pictures of 16 programs, from before and after, are equal byte for byte.
+
+**What it cannot do**
+
+- Waves do not break on a beach, and a sea has no shore of its own.
+- What floats makes no waves and leaves no trail. The game can start rings.
+- A boat does not keep the water out of its inside. The one in SFXEDTR has a deck.
+- Foam looks a little like threads from close by, and at the horizon of a stormy sea a few fine lines can be seen.
+- The waterfall is one flat band. From the side, one sees that it has no depth.
+- The sky over the stormy sea is sunny. Weather comes in round 4.
+- As in step 88, there is no haze under water, and water looks realistic in every art style.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5895,7 +5969,7 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Done, csb tweaks | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
 | [87b. Choose your keys](#step-87b-choose-your-keys) | Done, csb tries it | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
 | [88. Fill the lake](#step-88-fill-the-lake) | Done, csb judges the water | A lake that mirrors its shore, a pond, a pool and puddles, and rings that bounce off the shore. csb says whether it looks like water | Opus 5.6 | high | WickedEngine, three.js, DOOM-3-BFG |
-| [89. Raise the waves](#step-89-raise-the-waves) | Waiting | A river, a waterfall and the sea, and things that float. csb judges the water again | Opus 5.6 | high | raylib, WickedEngine, pixelfx |
+| [89. Raise the waves](#step-89-raise-the-waves) | Done, csb judges the water | A river, a waterfall and the sea, and things that float. csb judges the water again | Opus 5.6 | high | raylib, WickedEngine, pixelfx |
 | [90. Polish metal, glass and wood](#step-90-polish-metal-glass-and-wood) | Waiting | Metal, glass, wood, stone, lava and patterns for the ground. csb tweaks round 3 | Opus 5.6 | high | raylib, WickedEngine |
 | [91 to 100. Sky and weather, sound, the timeline, and a detailed manual](#sfxedtr-rounds-4-to-6-outline) | Outline | Rounds 4 to 6 of SFXEDTR | | | |
 
@@ -8242,6 +8316,8 @@ Tests compare the height in C# with the drawn one, check that a floating body co
 Done when csb can watch all of them on Windows. In your report, attach a short animated picture of the stormy sea, one of the river and one of a large splash, name the three controls that change the most, say what looks poor, and ask csb whether the water is good enough or should become more painted.
 ```
 
+**Result:** done on 2026-12-29 as version 26.12.8.16. The eight recipes and two places are in SFXEDTR, and `Shvlchck.Floating` lets things float. [What step 89 settled](#what-step-89-settled) has the decisions, the numbers and the limits. csb has not seen the water of steps 88 and 89 yet.
+
 ### Step 90: Polish metal, glass and wood
 
 **Model:** `claude-opus-5-6`, because it adds materials that every later 3D game will use, and a format for them · **Effort:** high, because light that is added up wrongly only looks "somehow odd"
@@ -8251,7 +8327,7 @@ Do step 90 of the SHVLCHCK game engine: materials for things and for the ground.
 
 The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR" with "More than effects", "SFXEDTR, round 3: Water and materials", "Light and shadows", "What step 81 settled", "What step 85 settled" with how a painted pattern is added, "What step 88 settled", "What step 89 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV\Engine at raylib\examples\shaders\shaders_basic_pbr.c and WickedEngine\WickedEngine\shaders.
 
-Add a material that a mesh can have: a color, how rough and how metallic it is, a clear coat such as on polished wood, a glow, and fine bumps. It shines in the light of the sun and of lamps. FindArrivingLight gives the way to a lamp and its light, and the uniform buffer b3 of the fragment shaders is free. Haze, shadows and bright light work with it. A mesh without a material is drawn by the same shaders as before.
+Add a material that a mesh can have: a color, how rough and how metallic it is, a clear coat such as on polished wood, a glow, and fine bumps. It shines in the light of the sun and of lamps. FindArrivingLight gives the way to a lamp and its light, and the uniform buffer b3 of the fragment shaders is free for meshes. Since step 89, water uses it. Haze, shadows and bright light work with it. A mesh without a material is drawn by the same shaders as before.
 
 It mirrors its surroundings from a picture of them that the engine takes at a place the game names, once, or again when asked. Rough things mirror softly. Say what it costs to take one, and let it be spread over several pictures if it is too much for one. Things do not mirror themselves or each other exactly. Glass shows what is behind it, bent and in its color, and its edge mirrors more. The order of several panes of glass follows the rules for see-through things. Say what glass cannot do.
 

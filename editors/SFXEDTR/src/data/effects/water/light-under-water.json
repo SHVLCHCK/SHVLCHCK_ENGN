@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Light under water",
+  "about": "The sun throws a bright net of light through the ripples onto the ground.",
+  "theme": "water",
+  "group": "Lake",
+  "tags": ["light", "caustics", "net", "pool", "lagoon", "clear", "sun"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "pool",
+  "colors": { "water": "#0c93b4" },
+  "controls": [
+    { "name": "Light", "about": "How strong the net of light on the ground is.", "changes": ["water.lightPatterns"] },
+    { "name": "Net size", "about": "How long the ripples are, which also makes the net of light finer or wider.", "changes": ["water.rippleSize"] },
+    { "name": "Movement", "about": "How fast the ripples run, and the light with them.", "changes": ["water.rippleSpeed"] },
+    { "name": "Clear", "about": "How far one sees into the water. The deeper the light comes, the more of it is seen.", "changes": ["water.clearDistance"] }
+  ],
+  "water": {
+    "deepColor": "water", "clearDistance": 6, "mirrorSize": 0.5, "mirror": 0.8,
+    "rippleStrength": 0.22, "rippleSize": 1.5, "rippleSpeed": 0.55, "gusts": 0.2, "gustSize": 4,
+    "bending": 0.6, "glitter": 0.6, "shoreDepth": 0.02, "lightPatterns": 1, "ringSpeed": 1.3, "ringHalfSeconds": 2
+  }
+}
