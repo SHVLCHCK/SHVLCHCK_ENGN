@@ -115,7 +115,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 
 All of it was made and tried on Windows.
 
-SFXEDTR has begun. After it come two games: FixinRunPong, and then Not Sett in Stone.
+SFXEDTR has begun. After it come a release, enemies and fights in the engine, and then [twelve games](#after-that-the-next-games), beginning with FixinRunPong and ActionRoguelite.
 
 ## Now: SFXEDTR
 
@@ -145,30 +145,72 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 3. **A game needs an effect that exists.** It uses the one in the engine.
 4. **A game needs a recipe that exists.** It copies the recipe from SFXEDTR.
 
-## After that: FixinRunPong
+## After that: the next games
 
-New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover. It can use many effects of SFXEDTR, such as fireworks when all blocks are broken. The three originals stay as they are. It starts when the whole editor is finished, and has no plan yet.
+When the whole editor is finished, there is a release. Then the engine gets enemies and fights that any game can use. After that come these games:
 
-## Then: Not Sett in Stone
+| # | Game | Kind | The big new thing | The little new things |
+|---|---|---|---|---|
+| 1 | FixinRunPong | Sequel to Fixin', Marble Run and Paddle Duel | Many effects in one game | Switching between three games, one shared score |
+| 2 | ActionRoguelite | New | Dungeons that change, figures moved at the joints | True inventory, a village that grows |
+| 3 | CarRacing2 | Sequel to Roadworks | Realistic 3D models | Engine sounds, rain on the road |
+| 4 | Adventure3D | New | 3D characters that move | A camera that avoids walls, climbing |
+| 5 | TurnBasedStrategy2 | Sequel to Turned Earth | XCOM style in 3D, with cover | Chance to hit, soldiers you keep between battles |
+| 6 | CoopBrawler | New | Two players, two gamepads | Combos, picking up and throwing things |
+| 7 | Platformer2 | Sequel to Spadework | Mega Man style, with weapons and big bosses | Weapons won from bosses, choosing the level order |
+| 8 | EndlessWorld2D | New | A generated world you can dig anywhere | Flowing water and sand, placing blocks |
+| 9 | CardGame2 | Sequel to Call a Spade | Building your own deck | Cards with special powers, a map with a choice of paths |
+| 10 | ShopLife | New | Shops, crafting, daily routines | Growing crops, seasons |
+| 11 | RolePlayingGame2 | Sequel to Deep Sett | A party of heroes and experience levels | Equipment, a world map |
+| 12 | RealTimeStrategy | New | Hundreds of units, building a camp | Fog over unexplored land, a small overview map |
 
-A dungeon game in the style of Cult of the Lamb. Its figures are 2D and stand in a 3D world. The dungeons are different each time, and between them a village grows. It uses much of what SFXEDTR brings, such as hits, magic, lamps in 3D and digging.
+Only the first four are firm. The list is looked at again after each game. These rules hold for it:
+
+- Sequels and new prototypes alternate.
+- Each game gets one big new thing and one or two little ones. ActionRoguelite is the exception, because its look needs the new figures.
+- The name of a prototype says what it is. A game can still have another title on its title screen.
+- The originals stay as they are.
+- Games 3, 4 and 5 stay in a row, because each needs the 3D models or characters of the one before. Game 8 needs the running and jumping of game 7, and game 11 needs the shops of game 10.
+
+### FixinRunPong
+
+New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover. It can use many effects of SFXEDTR, such as fireworks when all blocks are broken. It has no plan yet.
+
+### ActionRoguelite
+
+Formerly Not Sett in Stone. A dungeon game in the style of Cult of the Lamb. Its figures are 2D and stand in a 3D world. The dungeons are different each time, and between them a village grows. It uses much of what SFXEDTR brings, such as hits, magic, lamps in 3D and digging.
+
+### CarRacing2
+
+It builds on Roadworks, which may be called CarRacing one day. Its cars look realistic. They are made up and not real brands, and use the materials and reflections from SFXEDTR. For them the engine learns to load 3D models, which it cannot do today, and later 3D games use that too.
 
 ## Games to look at again later
 
-The goal is an engine that can make games as simple as Mega Man, Final Fantasy III, Streets of Rage and Vampire Survivors, and also larger ones in 2D and 3D like Cult of the Lamb, Armello and XCOM 2. These wait until the games above are done. Nothing about them is decided.
+The goal is an engine that can make games as simple as Mega Man, Final Fantasy III, Streets of Rage and Vampire Survivors, and also larger ones in 2D and 3D like Cult of the Lamb, Armello and XCOM 2. The table covers most of them. These are left, and nothing about them is decided:
 
-- **A small game with turns and moving 3D characters,** in the style of XCOM.
-- **Retro games,** in the style of the four named above.
+- **A game in the style of Vampire Survivors.**
 - **Larger 2D and 3D games,** such as one in the style of Armello.
-- **A sequel to Roadworks.** Two things could come with it:
-  - Cars that look realistic. They would be made up and not real brands, and use the materials and reflections from SFXEDTR.
-  - Loading 3D models into the engine, which it cannot do today. Then the shape of a car can come from a model file. Later 3D games could use that too.
+- **EndlessWorld3D,** a sequel to EndlessWorld2D in 3D.
 
 ## To revisit
 
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
 - **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
-- **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. It could be a reason for a sequel to Roadworks, perhaps with split screen. We would take the ideas, not the code.
+- **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. CarRacing2 can use it, perhaps with split screen. We would take the ideas, not the code.
+- **The voice synthesis editor.** Build it with SHVLCHCK too, next to SFXEDTR. The engine already [speaks with its voices](man/AI-Guide.md#speak-with-a-voice).
+- **A video intro.**
+- **Names of the older prototypes.** Their folders and projects could get names that say what they are. The titles inside the games can stay, and so can MarbleRun.
+
+  | Game | New name |
+  |---|---|
+  | Fixin' | BrickBreaker |
+  | Paddle Duel | PaddleGame |
+  | Spadework | Platformer |
+  | Deep Sett | RolePlayingGame |
+  | Roadworks | CarRacing |
+  | Turned Earth | TurnBasedStrategy |
+  | Call a Spade | CardGame |
+  | Well, Spoken | VisualNovel |
 
 ## Not planned for now
 

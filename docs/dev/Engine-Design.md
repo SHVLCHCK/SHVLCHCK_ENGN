@@ -6040,7 +6040,7 @@ The numbers are high because thin blades close to the camera really move. Ours a
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
 
-After it comes **Not Sett in Stone**, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#then-not-sett-in-stone) also lists the games that csb wants to look at again later, such as a sequel to Roadworks and a small game with turns and 3D characters.
+After it comes **ActionRoguelite**, formerly Not Sett in Stone, a dungeon game in the style of Cult of the Lamb: 2D figures in a 3D world, dungeons that change, and a village that grows. [The roadmap](../ROADMAP.md#after-that-the-next-games) lists the ten games after it, with the rules for their order and names, which csb agreed to on 2026-12-29.
 
 FixinRunPong is a good test of the four rules, because it can take a lot from the library:
 
@@ -6053,7 +6053,7 @@ FixinRunPong is a good test of the four rules, because it can take a lot from th
 | Changes from one of the three games to the next | 86 |
 | Polished metal, glass and wood for the marbles and courses | 90 |
 
-These are suggestions for that plan, and nothing here is built only for one game. A sequel to Roadworks could use wet roads, rain, sunsets and sounds that pass by, from rounds 3 to 5.
+These are suggestions for that plan, and nothing here is built only for one game. CarRacing2 could use wet roads, rain, sunsets and sounds that pass by, from rounds 3 to 5.
 
 ***
 
