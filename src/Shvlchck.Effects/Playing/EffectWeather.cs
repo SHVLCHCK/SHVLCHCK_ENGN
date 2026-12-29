@@ -382,7 +382,14 @@ public sealed class EffectWeather
 
         if (values.Thunder is string file && thunderCount < MostThunders)
         {
-            EffectWish thunder = new(EffectWishKind.Sound) { File = file, Volume = MathF.Min(weaker, 1f), Pitch = 1f, Place = ground };
+            EffectWish thunder = new(EffectWishKind.Sound)
+            {
+                File = file,
+                Volume = MathF.Min(weaker, 1f),
+                Pitch = 1f,
+                Distance = distance,
+                Place = ground,
+            };
             comingThunders[thunderCount] = (seconds + (distance / LightningPlan.SpeedOfSound), thunder);
             thunderCount++;
         }

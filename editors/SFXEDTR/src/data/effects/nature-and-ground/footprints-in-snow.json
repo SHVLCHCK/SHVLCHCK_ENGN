@@ -21,5 +21,6 @@
     "kind": "snow", "amount": 0.12, "color": "flake", "dropSize": 1, "sway": 1, "cover": 1, "secondsToChange": 40, "secondsToEnd": 150,
     "clouds": 0.3, "darkness": 0.04, "haze": 0.3, "hazeHalf": 80
   },
-  "marks": { "shape": "foot", "width": 0.13, "depth": 0.09, "edge": 0.22, "seconds": 90 }
+  "marks": { "shape": "foot", "width": 0.13, "depth": 0.09, "edge": 0.22, "seconds": 90 },
+  "sound": { "kind": "step", "ground": "snow", "strength": 0.5, "grains": 330, "variety": 0.6 }
 }

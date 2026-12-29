@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Step in snow",
+  "about": "Fresh snow is pressed together and creaks.",
+  "theme": "sounds",
+  "group": "Steps",
+  "tags": ["step", "walk", "foot", "shoe", "snow"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "From sneaking to stamping.", "most": 1.82, "changes": ["sound.strength"] },
+    { "name": "Weight", "about": "How heavy the person is.", "most": 3, "changes": ["sound.size"] },
+    { "name": "Crumbs", "about": "How much of the ground moves under the foot.", "most": 2.5, "changes": ["sound.grains"] },
+    { "name": "Difference", "about": "How different each step is.", "most": 2, "changes": ["sound.variety"] }
+  ],
+  "sound": { "kind": "step", "ground": "snow", "strength": 0.55, "size": 1, "grains": 330, "variety": 0.5 }
+}

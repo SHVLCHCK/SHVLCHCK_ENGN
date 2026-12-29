@@ -1,4 +1,4 @@
-// 261226_code
+// 261229_code
 // 261226_documentation
 using System.Numerics;
 using System.Text;
@@ -98,6 +98,23 @@ public sealed partial class DataFormatTests
         Assert.Throws<FormatException>(() => SchemaReader.Read(Encoding.UTF8.GetBytes(schema.Replace(original, changed))));
     }
 
+    [Theory]
+    [InlineData("sounds/bang.wav", null)]
+    [InlineData("effects/bang.json", null)]
+    [InlineData("sounds/bang.ogg", "Name a file that ends in .wav or .json.")]
+    [InlineData("sounds/other.json", "sounds/other.json")]
+    public void AValueCanNameTwoKindsOfFiles(string name, string? expected)
+    {
+        DataFormat<Named> format = new("a", 1, "A.", BadJson.Default.Named);
+        DataFileIndex files = new(["sounds/bang.wav", "effects/bang.json", "sounds/bang.ogg"]);
+        byte[] contents = Encoding.UTF8.GetBytes($$"""{ "formatVersion": 1, "sound": "{{name}}" }""");
+        AssertSurvivesSchema(format);
+        DataProblem? problem = DataFileChecker.Check(contents, "a.json", format.Shape, files).SingleOrDefault();
+
+        Assert.Equal(expected is null, problem is null);
+        Assert.Contains(expected ?? "", problem?.Message ?? "");
+    }
+
     [Fact]
     public void TypesThatCannotWorkAreExplainedToTheProgrammer()
     {
@@ -107,6 +124,7 @@ public sealed partial class DataFormatTests
         AssertRefused("contains itself", new DataFormat<Endless>("a", 1, "A.", BadJson.Default.Endless));
         AssertRefused("cannot be set", new DataFormat<Calculated>("a", 1, "A.", BadJson.Default.Calculated));
         AssertRefused("needs both Pattern and PatternMeaning", new DataFormat<Unexplained>("a", 1, "A.", BadJson.Default.Unexplained));
+        AssertRefused("has OtherFileExtension, but no FileExtension", new DataFormat<HalfNamed>("a", 1, "A.", BadJson.Default.HalfNamed));
         AssertRefused("DataEnumConverter<DayOfWeek>", new DataFormat<Weekly>("a", 1, "A.", BadJson.Default.Weekly));
         AssertRefused("must start with a lowercase letter", new DataFormat<Weekly>("a", 1, "A.", CapitalJson.Default.Weekly));
     }
@@ -147,6 +165,10 @@ public sealed partial class DataFormatTests
 
     internal sealed record Unexplained([property: DataValue("A name.", Pattern = "a")] string Name);
 
+    internal sealed record Named([property: DataValue("A sound.", FileExtension = ".wav", OtherFileExtension = ".json")] string Sound);
+
+    internal sealed record HalfNamed([property: DataValue("A sound.", OtherFileExtension = ".json")] string Sound);
+
     internal sealed record Weekly([property: DataValue("A day.")] DayOfWeek Day);
 
     [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
@@ -156,6 +178,8 @@ public sealed partial class DataFormatTests
     [JsonSerializable(typeof(Endless))]
     [JsonSerializable(typeof(Calculated))]
     [JsonSerializable(typeof(Unexplained))]
+    [JsonSerializable(typeof(Named))]
+    [JsonSerializable(typeof(HalfNamed))]
     [JsonSerializable(typeof(Weekly))]
     private sealed partial class BadJson : JsonSerializerContext;
 

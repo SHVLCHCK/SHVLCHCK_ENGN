@@ -387,7 +387,7 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers, P
                 : sources.Length == 0 ? "" : $"It begins wherever one of {string.Join(" or ", sources)} bursts.";
             Targets = [.. PartEdits.FindPossibleTargets(parts, id).Where(target => !((Typed as FlyingPart)?.BurstInto?.Contains(target) ?? false))];
             TargetNames = ["Choose a part", .. Targets.Select(ValueNames.MakeReadable)];
-            shownNames["file"] = [.. library.SoundNames.Select(name => ValueNames.MakeReadable(Path.GetFileNameWithoutExtension(name)))];
+            shownNames["file"] = [.. library.SoundNames.Select(library.DescribeSound)];
         }
 
         public string Id { get; }

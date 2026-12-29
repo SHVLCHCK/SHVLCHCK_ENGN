@@ -265,7 +265,10 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [Rain and snow](man/AI-Guide.md#rain-snow-and-thunderstorms) only know roofs from straight above: wind drives no rain in at the side. A roof that moves is found again only when the game asks.
 - Glass, sprites, 2D figures and meshes that take no light get neither wet nor white. Rings of rain are seen on water under a bridge too.
 - Puddles are hard to tell from wet paving, streaks of rain close to the camera are thick and blurred, and wet grass hardly looks different from dry grass.
-- Thunder is only a wish with the name of a sound. The library has no sound of thunder yet.
+- [Sounds that are made while they play](man/AI-Guide.md#sounds-that-are-made-while-they-play) were made by an AI model that cannot hear. They were compared with measurements of real rain, thunder, waves and steps, and csb has not listened to them yet.
+- Those sounds do not come from a place yet: a game can only choose left and right, and there are no rooms. That is the next step.
+- A sound that is made while it plays has no loop points and no pitch to change, and slow motion does not slow it.
+- The notes of a reward or a spell cannot be changed in SFXEDTR, only in the file.
 - [Marks in the ground](man/AI-Guide.md#footprints-tracks-and-fog-that-parts) are only seen. The ground keeps its shape for the physics, and from very low down one sees that a mark has no real depth. They lie on ground seen from above, so a steep slope stretches them, and a bridge has the same marks as the ground below it.
 - [Water in a flat game](man/AI-Guide.md#water-weather-slime-and-jelly-in-2d) has straight ends and one height at rest, and nothing floats on it by itself. Its mirror shows only what is in the picture, so what is high above the view is missing in it.
 - Rain and snow in a flat game do not know a ledge that moves until the game gives the ledges again. Snow lies on level ledges only, and not on slopes, plants or people. Nothing gets wet there.

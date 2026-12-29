@@ -376,7 +376,7 @@ public sealed record SoundPart : EffectPart
     internal override PartImportance UsualImportance => PartImportance.High;
 
     /// <summary>Gets the file.</summary>
-    [DataValue("The sound. When the effect is copied into a game, its sounds are copied too.", FileExtension = ".wav")]
+    [DataValue("The sound: a WAV file, or the file of an effect that is only heard, such as effects/sounds/far-thunder.json. When the effect is copied into a game, its sounds are copied too.", FileExtension = ".wav", OtherFileExtension = ".json")]
     public required string File { get; init; }
 
     /// <summary>Gets how loud it is, or null for 1.</summary>

@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
@@ -44,6 +44,21 @@ public sealed class EffectsCommandTests : IDisposable
         DataFolderReport report = DataFolderChecker.Check(Path.Combine(game, "src/data"));
         Assert.Empty(report.Problems);
         Assert.Equal(3, report.FileCount);
+    }
+
+    [Fact]
+    public void ThunderThatNeverEndsIsBadData()
+    {
+        string game = games.AddGame("First");
+        UseRealSchemas(game);
+        Assert.Equal(ExitCode.Success, Copy("thunderstorm", game));
+        string thunder = Path.Combine(game, "src/data/effects/sounds/thunder-over-the-hills.json");
+        Assert.Equal(ExitCode.Success, new CheckCommand(output, errors).Run(game));
+
+        File.Copy(Path.Combine(Engine, "editors/SFXEDTR/src/data/effects/sounds/steady-rain.json"), thunder, overwrite: true);
+
+        Assert.Equal(ExitCode.Failed, new CheckCommand(output, errors).Run(game));
+        Assert.Contains("goes on until a game stops it", errors.ToString());
     }
 
     [Fact]

@@ -309,6 +309,13 @@ dotnet test --project tests/Shvlchck.SFXEDTR.Tests
 dotnet test --project tests/Shvlchck.Cli.Tests
 ```
 
+Sounds that are made while they play are in `src/Shvlchck.SoundMaking`, and its folder `Making` has one class for each kind. The command line tool compiles that folder too. `SoundRules` in `src/Shvlchck.Effects` says which kind uses which values. After a change, run the tests, and then write a few sounds into WAV files and listen, because no test can say whether rain sounds like rain:
+
+```sh
+dotnet test --project tests/Shvlchck.SoundMaking.Tests
+dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/steady-rain.json artifacts/steady-rain.wav
+```
+
 Water is drawn by `Water.frag.hlsl`, and `WaterRenderer` in `src/Shvlchck.Graphics/Rendering` gives it what it needs: the picture behind it, the distances, the mirror, which `WaterMirror` draws, and the rings. `WaterRipples` has the 24 waves of which the ripples consist, and the same number is in the shader. `BrightWater.frag.hlsl` is the same for bright light. A new number of `WaterLook` goes through `WaterLookPose` and `WaterUniforms`, and for effects into `WaterValues` and `EffectWater`. Look at a change in SFXEDTR, close to the water and far away, because the tests only find what is wrong and not what is ugly.
 
 The sea and rivers have shaders of their own, `Sea`, `River` and `PatternedWater`, which compile `Water.frag.hlsl` with more switched on, so that a lake costs nothing for them. `SeaShape.hlsli` and `SeaWaves` work out the same waves from the same numbers, and a test compares the picture with C#: change both together. The number of waves is in both. `River` builds the mesh of a river, with the speed and the direction of the water at each corner. `MovingWater.hlsli` carries the ripples along, `Foam.hlsli` draws foam, and `LightPatterns.hlsli` the net of light on the ground.

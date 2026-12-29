@@ -11,7 +11,7 @@
   "spot": "river",
   "colors": { "water": "#24565a", "foam": "#f2f8f8" },
   "controls": [
-    { "name": "Flow", "about": "How fast the river flows. It is faster in the middle and in narrow places.", "changes": ["water.flowSpeed"] },
+    { "name": "Flow", "about": "How fast the river flows. It is faster in the middle and in narrow places.", "changes": ["water.flowSpeed", "sound.strength"] },
     { "name": "Foam", "about": "How much foam there is.", "changes": ["water.foam"] },
     { "name": "Ripples", "about": "How steep the ripples are.", "changes": ["water.rippleStrength"] },
     { "name": "Clear", "about": "How far one sees into the water.", "changes": ["water.clearDistance"] }
@@ -19,5 +19,8 @@
   "water": {
     "deepColor": "water", "clearDistance": 0.7, "rippleStrength": 0.7, "rippleSize": 1, "rippleSpeed": 1.1, "gusts": 0.3, "gustSize": 4,
     "flowSpeed": 2.4, "foam": 1.6, "foamColor": "foam", "lightPatterns": 0.4, "glitter": 0.7, "shoreDepth": 0.08, "ringSpeed": 1.6, "ringHalfSeconds": 0.4
+  },
+  "sound": {
+    "kind": "stream", "volume": 0.55, "strength": 0.9, "size": 1.7, "grains": 220, "rush": 0.85, "gusts": 0.25
   }
 }

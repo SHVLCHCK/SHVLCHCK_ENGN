@@ -12,11 +12,11 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions 26.12.8.0 to 26.12.8.24.
+Versions 26.12.8.0 to 26.12.8.25.
 
 ### Added
 
-- SFXEDTR, an editor for special effects, with 244 effects, new ones built from parts and a download for Windows.
+- SFXEDTR, an editor for special effects, with 309 effects, new ones built from parts and a download for Windows.
 - A library that plays an effect from one file, in 2D and 3D and in three art styles.
 - The `effects` command, which lists effects and copies one into a game.
 - A shelf that starts SFXEDTR or makes a new game with a double-click.
@@ -38,6 +38,7 @@ Versions 26.12.8.0 to 26.12.8.24.
 - Rain, snow and thunderstorms in 3D, and a world that gets wet or white.
 - Footprints, wheel tracks and fog that parts.
 - Water, weather, slime and jelly for flat games.
+- Sounds that are made while a game runs and never repeat: rain, wind, water, waves, fire, thunder, blasts, steps, hits, magic and rewards.
 - Gamepad vibration, and the test program Controls.
 - A page on which players choose their own keys and buttons, which new games have.
 - The engine's version in exported games, also as `EngineInfo.Version`.

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Distant thunder",
+  "about": "A deep growl from behind the horizon.",
+  "theme": "sounds",
+  "group": "Thunder",
+  "tags": ["thunder", "storm", "lightning", "weather", "far", "distant", "growl"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Distance", "about": "How far away the lightning strikes. Far thunder is softer, duller and longer.", "most": 5, "changes": ["sound.distance"] },
+    { "name": "Length", "about": "How long it rolls.", "most": 2, "changes": ["sound.seconds"] },
+    { "name": "Strength", "about": "How hard it bangs.", "most": 1.67, "changes": ["sound.strength"] },
+    { "name": "Size", "about": "How large the lightning is. A large one sounds deeper.", "most": 2.5, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "thunder", "strength": 0.6, "size": 1.4, "seconds": 11, "distance": 7000 }
+}

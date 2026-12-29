@@ -178,7 +178,7 @@ public sealed record ChangeValues
     public int? Count { get; init; }
 
     /// <summary>Gets its sound, or null for none.</summary>
-    [DataValue("The sound that the game plays when it starts. When the change is copied into a game, its sound is copied too.", FileExtension = ".wav")]
+    [DataValue("The sound that the game plays when it starts: a WAV file, or the file of an effect that is only heard. When the change is copied into a game, its sound is copied too.", FileExtension = ".wav", OtherFileExtension = ".json")]
     public string? Sound { get; init; }
 
     internal IEnumerable<(string ValueName, string? Color)> GetColorNames()

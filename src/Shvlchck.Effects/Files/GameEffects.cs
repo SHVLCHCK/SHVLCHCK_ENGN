@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -113,7 +113,7 @@ internal sealed class GameEffects
     {
         string effectPath = GetPath(effect);
         List<(string Path, byte[] Contents)> files = [(effectPath, Adapt(effect.Contents, effectPath))];
-        files.AddRange(effect.SoundNames.Select(name => (GetPath(name), read(name))));
+        files.AddRange(effect.SoundNames.Select(name => (GetPath(name), AdaptSound(read(name), GetPath(name)))));
         string[] inTheWay = [.. files.Where(file => IsInTheWay(file.Path, file.Contents)).Select(file => file.Path)];
 
         if (inTheWay.Length > 0 && !canReplace)
@@ -174,6 +174,12 @@ internal sealed class GameEffects
     {
         string way = Path.GetRelativePath(Path.GetDirectoryName(path)!, schemaPath).Replace('\\', '/');
         return Encoding.UTF8.GetBytes(EffectEdits.SetSchema(EffectEdits.ToText(contents), way));
+    }
+
+    /// <summary>A sound can be the file of an effect too, which names its schema.</summary>
+    private byte[] AdaptSound(byte[] contents, string path)
+    {
+        return path.EndsWith(".json", StringComparison.Ordinal) ? Adapt(contents, path) : contents;
     }
 
     private bool IsInTheWay(string path, byte[] contents)

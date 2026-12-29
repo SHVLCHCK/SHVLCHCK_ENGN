@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Fireplace",
+  "about": "A quiet fire of dry wood in a room.",
+  "theme": "sounds",
+  "group": "Fire that is heard",
+  "tags": ["fire", "fireplace", "room", "home", "cozy"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Fire", "about": "From embers to a blaze.", "most": 4, "changes": ["sound.strength"] },
+    { "name": "Crackles", "about": "How often the wood crackles.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Hiss", "about": "How much it hisses.", "most": 4, "changes": ["sound.rush"] },
+    { "name": "Size", "about": "How large the fire is. A large one roars deeper.", "most": 3, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "fire", "strength": 0.25, "size": 0.6, "grains": 7, "rush": 0.25, "gusts": 0.4, "high": 7000 }
+}

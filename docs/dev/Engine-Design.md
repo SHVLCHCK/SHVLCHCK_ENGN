@@ -115,6 +115,7 @@ src/
   Shvlchck.Animation/   pictures with many frames, only for games that ask for them
   Shvlchck.Particles/   dust, sparks and other little pictures that fly, only for games that ask for them
   Shvlchck.Effects/     effects from the library of SFXEDTR, only for games that ask for them
+  Shvlchck.SoundMaking/  rain, thunder, steps and more that are made while they play, only for games that ask for them
   Shvlchck.TopDown/     walking and finding the way seen from above, only for games that ask for it
   Shvlchck.Travel/      going from one area to another, only for games that ask for it
   Shvlchck.SavedGames/  saved games in slots, only for games that ask for them
@@ -4483,7 +4484,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 4 have full step texts, and the others an outline. Steps 78 to 91 are done: the library has 213 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, things that float on them, things made of metal, glass, wood and stone, and a sky with a time of day.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 5 have full step texts, and the last one an outline. Steps 78 to 91 are done: the library has 213 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, things that float on them, things made of metal, glass, wood and stone, and a sky with a time of day.
 
 ### What csb decided about SFXEDTR
 
@@ -4834,10 +4835,10 @@ csb asked on 2026-12-28 to build these during SFXEDTR, after a look through the 
 | 2. Hits, magic and rewards | 83 to 87b | The real version 1, with 49 groups and building from parts. And gamepads that vibrate, and keys that a player can choose | Written |
 | 3. Water and materials | 88 to 90 | Lake, river, sea, metal, glass, lava | Written |
 | 4. Sky, weather and ground | 91 to 95 | A whole storm over a lake, and fog that parts around you | Written |
-| 5. Sound | 96, 97 | Sounds of our own, and rooms for them | Still to be written |
+| 5. Sound | 96, 97 | Sounds of our own, and rooms for them | Written |
 | 6. Timeline and finish | 98 to 100 | The complete editor, and a detailed manual with pictures of every page | Still to be written |
 
-**All six rounds come before the next game.** After each one the work stops until csb has tweaked its effects and says that the next round may begin. Rounds 3, 4 and 5 can change places, except that a storm at the lake needs 3 and 4, and wet ground uses the materials of step 90.
+**All six rounds come before the next game.** After rounds 1 to 3 the work stopped until csb said that the next one may begin. Since 2026-12-29 it goes straight on, and csb tweaks later. Rounds 3, 4 and 5 can change places, except that a storm at the lake needs 3 and 4, and wet ground uses the materials of step 90.
 
 **Why this order:** fire, hits and magic appear in nearly every kind of game, and an editor is useful as soon as there are effects to change. The groundwork comes only where the next effects need it. Water was first in the old plan because it is the greatest risk. The editor is worth having even if the water should turn out more painted than real, so that risk can wait.
 
@@ -6237,6 +6238,60 @@ Counting in C# takes at most 0.05 milliseconds for each step. It was never measu
 - Snow lies on level ledges only, and nothing gets wet.
 - Slime does not know the walls beside it.
 
+### What step 96 settled
+
+Step 96 lets a game make its sounds while it runs, on 2026-12-29, as version 26.12.8.25. It is the first step of round 5.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| An effect that is made while it plays, in stereo | `LiveEffect` and `SoundMixer.PlayEffect` in `Shvlchck.Audio`, with 32 places of their own |
+| The sounds | `SoundMaker`, `SoundRecipe` and `OngoingSound` in the new library `Shvlchck.SoundMaking`. Its folder `Making` has a class for each of the 14 kinds |
+| The section "sound" of a file, and what each kind uses | `SoundValues` and `SoundRules` in `Shvlchck.Effects` |
+| Writing one into a WAV file | `sounds <effect> <wav> <seconds>` |
+| A picture of the tones, and weather, water and steps that are heard | `Listening` in SFXEDTR, and `backdrops.json` |
+| Examples | [The guide](../man/AI-Guide.md#sounds-that-are-made-while-they-play), with `WeatherGame` and `TrailGame` |
+
+**Decisions**
+
+- **`Share` changes how much there is, and not only how loud it is.** Half as much rain has fewer drops, and half as much wind howls lower. It goes from 0 to 2, and glides.
+- **`Start` for what goes on, `Play` for what plays once.** Using the wrong one, or starting rain in every step, is an error that says what to do.
+- **A sound that a file names must play once.** The thunder of a storm is now the name of a file that `check` looks for, a WAV file or a file that is only heard. Before, nobody checked it.
+- **Far thunder is made softer only once.** The generator makes it deeper and longer, and the wish of the weather says how loud it is.
+- **The library of effects still does not know the sound library.** `Shvlchck.SoundMaking` knows both.
+- **Sounds follow the loudspeakers and not the steps of the game,** so slow motion does not change them.
+- **Size, Speed and Strength in SFXEDTR** change a sound only when the file has nothing to see. Beside a picture, they belong to the picture.
+- **The WAV files of rounds 1 and 2 stay.** The new blasts, hits and rewards stand beside them, so that csb can compare.
+
+**What the sounds follow**
+
+| Sound | What is known | Ours |
+|---|---|---|
+| Thunder | Most of its strength is at 40 to 200 Hz ([measurements](https://apps.dtic.mil/sti/pdfs/ADA051954.pdf)). It seldom rolls longer than 30 to 40 seconds and is rarely heard beyond 20 km ([WMO](https://cloudatlas.wmo.int/en/thunder.html)) | 110 places along a crooked line bang at the same moment and arrive one after the other. Air takes the high tones first |
+| Waves | Even from 100 to 1600 Hz, then about 6 decibels less for each octave ([measurements](https://core.ac.uk/download/343434177.pdf)) | Each wave swells, breaks and runs back, with this slope |
+| Leaves in wind | About 500 to 10,000 Hz, and hardly heard below 3 to 4 meters in a second ([Boersma and Etienne](https://www.ioa.org.uk/system/files/proceedings/hf_boersma_rs_etienne_characterization_of_the_natural_ambient_sound_environment.pdf)) | Rustling in this range, which grows faster than the wind, so that a weak one hardly has any |
+| Streams | Most of it from 500 Hz to 16 kHz for small ones ([Galbrun and Ali](https://www.ioa.org.uk/system/files/proceedings/l_galbrun_tt_ali_acoustic_design_of_water_features_for_the_built_environment.pdf)), and from 125 to 2000 Hz for rivers | Bubbles and rushing, deeper with `size` |
+| Drops, streams and splashes | A bubble with a radius of 3 millimeters rings at about 1000 Hz, and rises while it dies away ([Sounding Liquids](https://gamma.cs.unc.edu/SoundingLiquids/soundingliquids.pdf), after Minnaert and van den Doel) | `Bubble` |
+| Fire | From 30 to over 1000 crackles in a minute ([NIST](https://www.nist.gov/publications/acoustic-emission-structural-materials-exposed-open-flames-0)) | `grains` is the number in a second, and they come in groups |
+| Steps | Hard ground rings once for the heel and once for the toe, and loose ground is many small grains | Both, for each ground |
+
+- **For rain on the ground, no measurement in air was found.** Those under water peak at 13 to 15 kHz and are something else. Our rain follows only how drops hit things, and is the first to listen to.
+
+**Measured**
+
+- **Loudness.** The loud ones that go on have an average of -16 to -19 decibels, the quietest, a trickle, -38. No peak is above 0.9, at both ends of every control.
+- **Time.** Most kinds need 5 to 50 millionths of a second for each hundredth of a second of sound, and rapids and white water about 100. Ten at once need about 5 percent of one processor core. No test checks this, because a busy computer would make it fail.
+- **Other games** sound the same, sample for sample. A test compares voices, songs and WAV files with and without the new sounds.
+
+**What it cannot do yet**
+
+- Sounds have no place, and there are no rooms or walls. Step 97 brings them.
+- Notes cannot be edited in SFXEDTR.
+- No sound of this step was heard by its maker. csb judges them.
+
+**For step 97:** `PlayingSound` and `OngoingSound` are what a game holds, so a place belongs there. `distance` of `SoundMaker.Play` changes only how a sound is made, and a place has to do the rest. The wish for thunder already has a `Place` and a `Distance`.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -6430,7 +6485,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [93. Let it rain and snow](#step-93-let-it-rain-and-snow) | Done, csb looks at it later | Rain, hail, snow, ash and thunderstorms, and ground that gets wet and white | Opus 5.6 | medium | WickedEngine |
 | [94. Let the ground remember](#step-94-let-the-ground-remember) | Done, csb looks at it later | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
 | [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Done, csb looks at it later | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
-| [96 to 100. Sound, the timeline, and a detailed manual](#sfxedtr-rounds-5-and-6-outline) | Outline | Rounds 5 and 6 of SFXEDTR | | | |
+| [96. Make the weather heard](#step-96-make-the-weather-heard) | Done, csb listens | Rain, wind, water, fire, thunder, blasts, steps, hits, magic and rewards that are made while they play | Opus 5.6 | high | godot |
+| [97. Put sounds into rooms](#step-97-put-sounds-into-rooms) | Next | A noise that csb drags from room to room, and one way for every game to say where a sound comes from | Opus 5.6 | high | godot, MonoSound, Duack, DOOM-3-BFG |
+| [98 to 100. The timeline and a detailed manual](#sfxedtr-round-6-outline) | Outline | Round 6 of SFXEDTR | | | |
 | [101. Settings and portable games](#step-101-settings-and-portable-games-outline) | Outline | One settings page for new games, portable mode, and a manual in the download | | | |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -8957,25 +9014,103 @@ Done when csb can play with all of them on Windows. In your report, show each in
 This is the last step of round 4. csb will tweak sky, weather, ground and 2D water with you in this thread, so leave it open until csb is happy. Before round 5 begins, its full step texts are written, with what round 4 settled.
 ```
 
-**Result:** done on 2026-12-29 as version 26.12.8.24. The twelve recipes are in SFXEDTR, at a flat pond with ledges and a cave, where the figure of Spadework jumps in with a click. [What step 95 settled](#what-step-95-settled) has the decisions, the numbers and the limits. Which of the three styles is the usual one is for csb to say. Until then it is pixel art. Round 4 is built.
+**Result:** done on 2026-12-29 as version 26.12.8.24. The twelve recipes are in SFXEDTR, at a flat pond with ledges and a cave, where the figure of Spadework jumps in with a click. [What step 95 settled](#what-step-95-settled) has the decisions, the numbers and the limits. The usual one of the three styles is pixel art, and csb can change that. Round 4 is built.
 
-### SFXEDTR, rounds 5 and 6: outline
+### SFXEDTR, round 5: Sound
 
-Both will be built before the next game. Each gets its full texts when the round before it is finished, with what that one settled. The old texts of steps 83 to 91 have many details that still hold. They are in the history of this document, last in version 26.12.7.8.
+csb said on 2026-12-29 to go straight on with rounds 5 and 6, and to commit each step as before. So no step waits for notes. csb likes the sounds so far, and may have thoughts later. The texts below were written that day, with what rounds 1 to 4 settled.
+
+What counts for both steps:
+
+- **Nobody here can listen.** So every sound is measured: how loud it is, how its tones fall from low to high, how long it lasts, whether it clicks, hums or repeats. What is known about the real thing is the goal, with its source. In the end only csb's ears count, and the report says which sounds to listen to first.
+- **We make all sounds ourselves.** No recording is used without asking csb.
+- **A game pays only for what it asks for.** The sounds that are made while they play are a library of their own. `Shvlchck.Effects` still does not need the sound library. All other games sound the same, sample for sample.
+- **New values are optional.** `formatVersion` stays 1, and the files of rounds 1 to 4 look and sound the same as before. The 97 sounds that are WAV files stay.
+- **The sound thread never waits and makes no garbage.** Whatever a game changes meanwhile glides to its new value, so that nothing clicks.
+- **The same number for chance gives the same samples,** in each run on the same kind of computer.
+- **Loud is limited twice:** each sound stays below its own limit, and the mixer bends what is still too loud together.
+- **Every number can be changed while it is heard.** A recipe has at most four controls, and each sounds sensible at both ends.
+- **Tests:** while working, run those of what changed and of what uses it. The mixer is used by all games, so run all of them once at the end if it changed. Tests and recordings never play from the speakers.
+
+### Step 96: Make the weather heard
+
+**Model:** `claude-opus-5-6`, because sounds that nobody here can hear have to be judged from measurements · **Effort:** high, because the calculations run while a game plays, and mistakes click or hum
+
+```text
+Do step 96 of the SHVLCHCK game engine: sounds of weather, water, fire, bangs, steps, hits, magic and rewards that are made while they play.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 5: Sound", "Sound and text", "What step 51 settled", "What step 71 settled", "What step 82 settled", "What step 92 settled", "What step 93 settled", "What step 94 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV at Engine\godot\scene\resources\audio\audio_stream_randomizer.cpp.
+
+Add to the mixer an effect that is made while it plays, in stereo. It either ends by itself or goes on until the game stops it, and it is listed for tests like every other sound. Voices, songs and WAV files keep their way through the mixer and sound as before, sample for sample.
+
+Build a library on top of it that only games with such sounds carry. Sounds that go on:
+- rain, from single drops to a roar, with what it falls on: leaves, grass, stone, wood, metal, cloth or water
+- wind with gusts, which can howl and rustle in leaves, and can follow the wind of step 92
+- streams from a trickle to rapids, waves on a beach, and drops that fall into water
+- fire with a roar, a hiss and crackles
+Each has a strength that a game can change at any time without a click, and never repeats audibly.
+
+Sounds that play once:
+- thunder, near and far, as long and as deep as its distance makes it
+- blasts, and rockets that whistle on their way up
+- steps on grass, leaves, stone, wood, gravel, sand, mud, snow, metal and water, for light and heavy people
+- hits on the same materials and on glass, and swings through the air
+- magic, and rewards made of notes
+Each is a little different each time, and never the same twice in a row.
+
+Describe all of them in a new optional section "sound" of the file of an effect, with a few plain numbers that mean the same in every kind, such as strength, size, low, high, seconds and distance. The section stands alone, in the theme "Sounds", or beside what one sees, so that rain is seen and heard from one file. A sound that a file names, such as the thunder of step 93 or a sound part, can be such a file as well as a WAV file, and is copied into a game with it. The checker names values that do nothing. The "sounds" command can also write one as a WAV file, to listen to it or for a game that wants a file.
+
+In SFXEDTR, a file that is only heard gets a place of its own: a moving picture of its tones from low to high, and of how loud it is. Its simple controls work as for all others. Rain, storms, water and fire that are seen are heard too, louder and softer with the wind and with how much falls, thunder comes after its light, and the figure that walks through snow, sand and grass is heard with each step. The switch for sound turns all of it off, and Pause silences it.
+
+Recipes in the theme "Sounds": at least three for each kind that goes on, three thunders, three blasts and rockets, one step for each ground and one for a heavy person, and a few hits, swings, kinds of magic and rewards. Add the section to the weather, wind and water of rounds 3 and 4. Leave the WAV files of rounds 1 and 2 as they are.
+
+Nobody here can listen. So compare with what is known: how the tones of wind, rain, waves and leaves fall from low to high, how high and how long thunder is, how many crackles a wood fire has, how a bubble rings. Name your sources in the plan. Look for clicks, hum, steady tones, repeats and moments that are too loud, in every recipe and at both ends of every control.
+
+Tests check the same samples for the same number, no clicks when the strength changes or a sound stops, no repeats, no two equal steps in a row, that every value does something, the limits for loudness, that nothing makes garbage, that ten sounds at once need less than a tenth of one processor core, and that no other game sounds different.
+
+Done when csb can listen on Windows. In your report, attach a few sounds as WAV files, and give a short list of those to listen to first, and say which are the weakest. Ask csb which are good and which need work. If a sound still isn't good after tweaking, csb wants to discuss it.
+```
+
+**Result:** done on 2026-12-29 as version 26.12.8.25. There are 65 sounds in the theme Sounds, and 20 effects of weather, water and footprints are heard too. [What step 96 settled](#what-step-96-settled) has the reasons and the measurements. csb has not listened yet.
+
+### Step 97: Put sounds into rooms
+
+**Model:** `claude-opus-5-6`, because it changes how sounds pass through the mixer · **Effort:** high, because a mistake in the mixer can be heard in every game
+
+```text
+Do step 97 of the SHVLCHCK game engine: rooms, walls, distance and movement for sounds, and one way for every game to say where a sound comes from.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 5: Sound", "More than effects", "Sound and text", "What step 71 settled" with the echo and the music that steps back, "What step 96 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV at Engine\godot (scene\3d\audio_stream_player_3d.cpp, servers\audio\effects\reverb_filter.cpp), Sound\MonoSound (Filters, Default), Sound\Duack\src\Duack (SpatialMath.cs, DuckMixer.cs) and, for the doorway, Engine\DOOM-3-BFG. The last one is GPL, so take only the idea. Record each idea that you use in docs/dev/Inspiration.md. The echo of Shvlchck.Music and SoundEcho have to stay exactly as they are, because songs must sound as in the editor, and finished games as before.
+
+Add to the engine, only for games that ask for it, a listener and sounds with a place, in 2D and in 3D. It works for all three kinds of effects: WAV files that play once, loops, and those of step 96 that are made while they play. Distance makes a sound quieter and duller, and the side makes it louder on one ear. A sound follows its place while it plays. Movement changes its pitch, as with a car that passes, and a far sound can come later. A sound that is wide, such as rain all around, has no place and gets none. A game says how far a sound is heard with one number, and an ordinary small game needs one line for each sound.
+
+Add rooms: one for the listener, with a size, a hardness and a strength, and a soft change from one room to the next. A sound in another room comes through the doorway: from the side of the door, duller, and as far away as the way through it is long. The game names the rooms and doors. Nothing is searched for.
+
+Add filters for one sound or for all: behind a wall, under water, old radio, telephone. Whether a wall is in between is something the game says. Music and chosen sounds can step back for a bang, as they do for a voice since step 71, and a slow motion lowers sounds together with the game, if the game wants that.
+
+Extend Shvlchck.Effects with an optional section for a room or a filter, with its schema and checks. In SFXEDTR, build one place seen from above with two rooms, a door and a yard, where csb drags a thing that makes a noise and the listener, and hears the change at once. Any recipe of step 96 can be that noise. Recipes in the theme "Sounds": cave, church, small room, forest and long corridor; behind a wall, under water, old radio and telephone; bee, passing car and far thunder; each with up to four controls. In the places with depth of rounds 3 and 4, a fire, a waterfall and the thunder are heard from where they are seen, and the cave with slime and the old room get their echo.
+
+Breakout, Marble Run and Roadworks work out left and right themselves and stay as they are. So do all other finished games.
+
+Tests check loudness, side, delay and pitch against calculated values, that an echo dies away and never grows, that nothing clicks when a source jumps, a door is passed or a room changes, that a sound without a place takes the same way as before, that nothing makes garbage, the cost of 64 effects, 32 loops and 10 sounds of step 96 in a room, and that no other game sounds different, sample for sample.
+
+Done when csb can drag a noise from room to room on Windows and listen with speakers and headphones. In your report, attach a few WAV files, among them the passing car and a walk through the door, give a short list of what to listen to first, and say what cannot work without measured data of human ears.
+
+This is the last step of round 5. Before round 6 begins, its full step texts are written, with what round 5 settled.
+```
+
+### SFXEDTR, round 6: outline
+
+It will be built before the next game, and gets its full texts when round 5 is finished, with what that one settled. The old text of step 91 has details that still hold. It is in the history of this document, last in version 26.12.7.8.
 
 | Step | Content | From old step | Model, effort |
 |---|---|---|---|
-| **Round 5** | **Sound** | | |
-| 96: Make the weather heard | Rain, wind, water, fire, bangs, steps, and short sounds for hits, magic and rewards, all made while they play | 89 | Opus, high |
-| 97: Put sounds into rooms | Rooms, walls, distance, movement, telephone, and sound that comes through the doorway. One way for every game to say where a sound comes from, and get left or right and how loud | 90 | Opus, high |
 | **Round 6** | **Timeline and finish** | | |
 | 98: Draw the time | A timeline with a bar for each part, and curves drawn by hand | New | Opus, high |
 | 99: Finish and release | Scenes with several effects, a tour through all of them, documents, release | 91 | Sonnet, medium |
 | 100: Write the manual | A very detailed manual with pictures and animations of every page and every control, and a few walkthroughs that make an effect from start to finish | New | Opus, medium |
 
 **Step 100, which csb asked for on 2026-12-28,** is the last one of SFXEDTR. It has Opus, because it has to explain every part of the editor clearly to somebody new, and medium, because the editor is finished by then. A program takes all pictures and animations, so that they can be made again when the editor changes. Until then, each step keeps the short [manual](../../editors/SFXEDTR/docs/manual.md) up to date.
-
-**For the full texts of these steps:** step 97 lets a sound follow its place while it plays, and shows it in a backdrop where a thing that makes a noise can be dragged around. Breakout, Marble Run and Roadworks already work out left and right themselves and stay as they are. For ideas, look at `Sound\Duack\src\Duack\SpatialMath.cs` in `SHVLCHCK_DEV`.
 
 **Where the rest of the old plan went:** 78 is now 79. 79 is now 80. The lamps of 82 are now 81. 86 is now 82 and 84. The lightning of 87 is now in 85. 88 is now 84 and 86. The command of 91 is now in 79.
 

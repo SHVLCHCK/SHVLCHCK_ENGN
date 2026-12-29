@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 
 namespace Shvlchck.Core.Data;
@@ -23,6 +23,9 @@ internal sealed record TextShape(
     public static TextShape Color { get; } =
         new(DataColorConverter.Pattern, DataColorConverter.PatternMeaning, EditorHint: "color-hex");
 
+    /// <summary>Gets another kind of data file that the text can name instead, or null.</summary>
+    public string? OtherFileExtension { get; init; }
+
     /// <summary>Gets whether a voice says the text aloud.</summary>
     public bool IsSpoken { get; init; }
 
@@ -32,9 +35,18 @@ internal sealed record TextShape(
     public override string Expected => (PatternMeaning, FileExtension) switch
     {
         (string meaning, _) => meaning,
+        (_, string extension) when OtherFileExtension is not null =>
+            $"the name of a {extension} or {OtherFileExtension} file in the data folder, such as folder/name{extension}",
         (_, string extension) => $"the name of a {extension} file in the data folder, such as folder/name{extension}",
         _ => "text in double quotes",
     };
+
+    /// <summary>Whether a text ends as one of the files that it can name.</summary>
+    public bool NamesFile(string text)
+    {
+        return (FileExtension is not null && text.EndsWith(FileExtension, StringComparison.Ordinal))
+            || (OtherFileExtension is not null && text.EndsWith(OtherFileExtension, StringComparison.Ordinal));
+    }
 }
 
 /// <summary>One name from a fixed list.</summary>

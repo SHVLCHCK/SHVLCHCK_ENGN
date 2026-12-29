@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Trickle",
+  "about": "A little water that runs over stones.",
+  "theme": "sounds",
+  "group": "Running water that is heard",
+  "tags": ["water", "trickle", "spring", "small", "stones", "quiet"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Water", "about": "How much water runs.", "most": 5, "changes": ["sound.strength"] },
+    { "name": "Bubbles", "about": "How many bubbles one hears one by one.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Rushing", "about": "How much of it only rushes.", "most": 4, "changes": ["sound.rush"] },
+    { "name": "Size", "about": "How large the water is. A large river sounds deeper.", "most": 2.5, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "stream", "strength": 0.2, "size": 0.7, "grains": 120, "rush": 0.12, "gusts": 0.5 }
+}

@@ -176,6 +176,23 @@ internal static partial class ValueNames
         ["marks.edge"] = "Raised beside them",
         ["marks.flatness"] = "Grass lies flat",
         ["marks.seconds"] = "Marks stay for",
+
+        // A sound can be in the file of an effect that has the same words for what one sees.
+        ["sound.volume"] = "Loudness",
+        ["sound.strength"] = "How much sound",
+        ["sound.size"] = "Sounds as large as",
+        ["sound.seconds"] = "Time of the sound",
+        ["sound.distance"] = "Sounds as far as",
+        ["sound.grains"] = "Small sounds",
+        ["sound.rush"] = "Even rushing",
+        ["sound.low"] = "Lowest tones",
+        ["sound.high"] = "Highest tones",
+        ["sound.tone"] = "Clear tone",
+        ["sound.pitch"] = "Height of the tone",
+        ["sound.rise"] = "Tone rises",
+        ["sound.gusts"] = "Sound comes, goes",
+        ["sound.width"] = "Left to right",
+        ["sound.variety"] = "Different each time",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>

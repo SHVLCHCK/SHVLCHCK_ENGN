@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -327,9 +327,9 @@ internal sealed class DataFileChecker
     /// <summary>Returns why the data file that a text names cannot be found, or null when nothing is wrong with it.</summary>
     private string? FindMissingFile(ref Utf8JsonReader reader, DataShape shape)
     {
-        bool isFileName = shape is TextShape { FileExtension: string extension }
+        bool isFileName = shape is TextShape text
             && reader.TokenType == JsonTokenType.String
-            && reader.GetString()!.EndsWith(extension, StringComparison.Ordinal);
+            && text.NamesFile(reader.GetString()!);
         return isFileName ? otherFiles?.FindMistake(reader.GetString()!)?.Message : null;
     }
 

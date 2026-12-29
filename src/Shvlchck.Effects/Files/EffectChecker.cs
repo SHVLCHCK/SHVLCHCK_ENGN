@@ -60,6 +60,7 @@ internal sealed class EffectChecker
         checker.CheckOnlyFlat("slime", "Slime", "In a world with depth, use a 'material' that shines and lets light through.");
         checker.CheckOnlyFlat("jelly", "Jelly", "It bends a picture, and a world with depth has none.");
         checker.CheckMarks();
+        checker.CheckSound();
         checker.CheckColors();
         checker.CheckOwnCurves();
         checker.CheckCurveNames();
@@ -82,12 +83,12 @@ internal sealed class EffectChecker
         // The sand of a storm flies in its own wind, and so does rain. Lightning is made of parts.
         bool canBeTogether = families is ["parts", "wind"] or ["parts", "weather"] or ["wind", "weather"] or ["parts", "wind", "weather"];
 
-        if (families.Length != 1 && !canBeTogether)
+        if (families.Length != 1 && !canBeTogether && !file.IsOnlyHeard)
         {
             string found = families.Length == 0
                 ? "The file does not say what the effect does"
                 : $"The file has {string.Join(" and ", families.Select(name => $"'{name}'"))}";
-            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}. Only 'wind' and 'weather' can be together, and with 'parts'.");
+            AddProblem("name", $"{found}. It needs exactly one of 'parts', {string.Join(", ", EffectText.SingleGroups.Select(name => $"'{name}'"))}. Only 'wind' and 'weather' can be together, and with 'parts'. A file that is only heard has a 'sound' instead.");
         }
 
         if (file.Parts is { Count: 0 or > MostParts })
@@ -105,7 +106,11 @@ internal sealed class EffectChecker
             AddProblem("views", "'views' is empty. Write \"2d\", \"3d\" or both.");
         }
 
-        if (file.Parts is null && file.Water is null && file.Material is null && file.Slime is null && file.Jelly is null)
+        if (file.IsOnlyHeard)
+        {
+            CheckMultipliersOfSound(file.Sound!);
+        }
+        else if (file.Parts is null && file.Water is null && file.Material is null && file.Slime is null && file.Jelly is null)
         {
             CheckUnusedMultiplier("size", file.Size);
 
@@ -413,6 +418,60 @@ internal sealed class EffectChecker
         CheckValueNeeds("marks", "flatness", file.Grass is not null, "'grass'");
     }
 
+    /// <summary>Finds values that this kind of sound does not use.</summary>
+    private void CheckSound()
+    {
+        if (file.Sound is not SoundValues sound)
+        {
+            return;
+        }
+
+        string kind = WriteName(sound.Kind);
+        SoundRules rules = SoundRules.Get(sound.Kind);
+
+        foreach (string value in json["sound"]!.AsObject().Select(value => value.Key).Where(value => !rules.Uses(value)))
+        {
+            string others = string.Join(", ", SoundRules.FindKinds(value).Select(other => $"\"{WriteName(other)}\""));
+            AddProblem($"sound.{value}", $"'sound.{value}' changes nothing for \"{kind}\", but only for {others}. Remove it, or change 'kind'.");
+        }
+
+        string grounds = string.Join(", ", rules.Grounds.Select(ground => $"\"{WriteName(ground)}\""));
+
+        if (rules.NeedsGround && sound.Ground is null)
+        {
+            AddProblem("sound", $"'sound' has no 'ground', which says on what one hears a \"{kind}\". Add one of {grounds}.");
+        }
+        else if (sound.Ground is SoundGround found && rules.Grounds.Count > 0 && !rules.Grounds.Contains(found))
+        {
+            AddProblem("sound.ground", $"'sound.ground' is \"{WriteName(found)}\", which \"{kind}\" does not have. Write one of {grounds}.");
+        }
+
+        if (sound.Notes is { Count: 0 or > SoundRules.MostNotes } notes)
+        {
+            AddProblem("sound.notes", $"'sound.notes' has {notes.Count} notes. It must have 1 to {SoundRules.MostNotes}.");
+        }
+
+        if (sound is { Low: float low, High: float high } && low >= high)
+        {
+            AddProblem("sound.low", "'sound.low' is not lower than 'sound.high', so nothing is left between them. Lower it, or raise 'high'.");
+        }
+    }
+
+    /// <summary>A sound alone uses the multipliers of the whole effect, except one for a time that it does not have.</summary>
+    private void CheckMultipliersOfSound(SoundValues sound)
+    {
+        if (!SoundRules.Get(sound.Kind).Uses("seconds"))
+        {
+            CheckUnusedMultiplier("speed", file.Speed);
+        }
+    }
+
+    private static string WriteName<TName>(TName name)
+        where TName : struct, Enum
+    {
+        return JsonNamingPolicy.CamelCase.ConvertName(name.ToString());
+    }
+
     private void CheckHasDepth(string what)
     {
         if (file.Views.Contains(EffectWorld.Flat))
@@ -550,7 +609,8 @@ internal sealed class EffectChecker
             if (!ids.Add(Parts[index].Id) || EffectText.ForbiddenIds.Contains(Parts[index].Id)
                 || (file.Wind is not null && Parts[index].Id == "wind")
                 || (file.Weather is not null && Parts[index].Id == "weather")
-                || (file.Marks is not null && Parts[index].Id == EffectText.MarksName))
+                || (file.Marks is not null && Parts[index].Id == EffectText.MarksName)
+                || (file.Sound is not null && Parts[index].Id == EffectText.SoundName))
             {
                 AddProblem($"{path}.id", $"'{path}.id' is \"{Parts[index].Id}\", which something else is called already. Choose another id.");
             }

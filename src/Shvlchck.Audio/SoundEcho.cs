@@ -1,9 +1,9 @@
 // 261227_code
-// 261228_documentation
+// 261229_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>
-/// The echo of a place, such as a hall, a well or a jar. Give it to <see cref="SoundMixer.PlayEffect"/>,
+/// The echo of a place, such as a hall, a well or a jar. Give it to <see cref="SoundMixer.PlayEffect(Sound, float, float, float, SoundEcho?)"/>,
 /// <see cref="SoundMixer.PlayLoop"/> or <see cref="SoundMixer.PlayVoice"/>, and only that sound echoes.
 /// </summary>
 /// <remarks>

@@ -721,12 +721,15 @@ storm.Weather.MirrorArea = new PuddleArea(new Vector2(-30f, -30f), new Vector2(3
 ```csharp
 foreach (EffectWish wish in storm.Wishes)
 {
-    // A real game plays the sound wish.File here, as loud as wish.Volume says.
-    ThundersHeard += wish.Kind == EffectWishKind.Sound ? 1 : 0;
+    if (wish.Kind == EffectWishKind.Sound)
+    {
+        sounds!.Play(thunder!, wish.Volume, distance: wish.Distance);
+    }
 }
 ```
 
-- **The library has no sound of thunder yet.** The file names `sounds/thunder.wav`. Bring your own, or leave the wish out.
+- **Thunder and rain are heard** with `Shvlchck.SoundMaking`, which makes them while they play. [Sounds that are made while they play](#sounds-that-are-made-while-they-play) shows the lines for it. Thunder from far away is deeper and rolls longer.
+- **`thunder` in the file** names what is heard: the file of an effect with a sound that plays once, or a WAV file of your own.
 - **`LightningDegrees` and `LightningSpread`** say where it strikes. Without them it is all around, and often behind the camera.
 - **Connect `IsCalm`** to the same setting as `EffectPlayer.IsCalm`. Then lightning lights the world only a little.
 
@@ -760,6 +763,7 @@ if (walked >= (steps + 1) * StepLength)
 {
     steps++;
     LeaveFootprint(isLeft: steps % 2 == 0);
+    sounds!.Play(stepInSnow!);
 }
 
 if (velocity != Vector2.Zero)
@@ -1274,7 +1278,7 @@ frame.UseEffects(world);
 ```
 
 - **`Ground`** is how high the ground is, for fog and for where lightning strikes.
-- **`Share`, `IsCalm` and the wish for thunder** work as in [a world with depth](#rain-snow-and-thunderstorms).
+- **`Share`, `IsCalm`, the wish for thunder and the sounds** work as in [a world with depth](#rain-snow-and-thunderstorms).
 
 **Slime** lies around its `Place`. With a `Ceiling`, which is how high above the ground that is, it drips. `Push` pushes it away, such as from feet. Where slime hurts somebody is a rule of your game. **Without a file,** `frame.Draw(slime, drops)` draws any drops that the game moves by itself.
 
@@ -1609,11 +1613,12 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
 - **Connect `IsCalm` to a setting** that players can find.
 - **To change an effect or build one from parts,** use SFXEDTR, or change your copy. `"isOff": true` leaves a part out. `check` finds mistakes. The library never changes your copy.
+- **Some files have a `sound`,** such as rain, the sea and footprints. The effect player does not play it, but a [`SoundMaker`](#sounds-that-are-made-while-they-play) does.
 - **Is the effect not there?** Then it belongs into the library too, as [the rules for a new game](../../.github/agents/SHVLCHCK-NewGame.agent.md#special-effects) say.
 
 ### What the library has
 
-The library has 244 effects in 69 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 309 effects. 244 of them are seen, in the 69 groups of this table, and [65 are only heard](#sounds-that-are-made-while-they-play). The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -1662,7 +1667,7 @@ The library has 244 effects in 69 groups. The cost is what the heaviest effect o
 | On the lens (2) | Weather on the camera | One or more passes over the whole picture | Leave every pixel of pixel art whole |
 | Picking up (3) | A reward that flies to its counter | 13 particles, 6% | Count. The game counts and says where the counter is |
 | Portals (3) | A way into another place | 37 particles, 97% | Carry anybody. The game does that |
-| Rain and snow (7) | Drizzle, a downpour, hail, soft snow, a blizzard, falling ash and a thunderstorm | No particles, but one for a bolt. Up to 0.6 milliseconds on a good graphics card | Come in at the side of a roof, or play the thunder |
+| Rain and snow (7) | Drizzle, a downpour, hail, soft snow, a blizzard, falling ash and a thunderstorm | No particles, but one for a bolt. Up to 0.6 milliseconds on a good graphics card | Come in at the side of a roof, or play its sounds by itself |
 | Rain and snow in 2D (4) | Drizzle, a downpour with lightning, soft snow and a blizzard for a flat level | No particles, but one for a bolt. Hardly to be measured on a good graphics card | Know the ledges. The game says where they are |
 | River (3) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
 | Scene changes (9) | From one scene to the next | One or more passes over the whole picture | Hold the game still. The game does that with `IsOver` |
@@ -4983,6 +4988,64 @@ public required IReadOnlyList<string> Lines { get; init; }
 
 A person has to judge how a voice sounds. Say in your report which file has the numbers. `games/prototypes/Voices` is a program for listening, which reads the files again with F5.
 
+### Sounds that are made while they play
+
+`Shvlchck.SoundMaking` makes rain, wind, running water, waves, drops, fire, thunder, blasts, rockets, steps, hits, swings, magic and rewards while the game runs. Nothing is recorded, so nothing repeats: rain never begins again, and no two steps are the same. A sound is described by a few numbers in the file of an effect, and the library has 65 to begin with. This copies one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects step-on-gravel games/StarCatch
+```
+
+Effects of weather and water, and the two of footprints, have a sound in the same file. A game in the engine's repository needs one more line in its `.csproj` file:
+
+<!-- from tests/Shvlchck.Samples.Tests/Shvlchck.Samples.Tests.csproj -->
+```xml
+<ProjectReference Include="../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
+```
+
+The parts below are from the game with [the thunderstorm](#rain-snow-and-thunderstorms). Make one `SoundMaker` in `Load`, read the recipes, and start what goes on:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+sounds = new SoundMaker(devices.Mixer);
+rain = sounds.Start(SoundRecipe.Read(start.Data, "effects/thunderstorm.json"), share: storm.Share);
+thunder = SoundRecipe.Read(start.Data, "effects/sounds/thunder-over-the-hills.json");
+```
+
+Then change it in `Update`:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/WeatherGame.cs -->
+```csharp
+// Less rain is not only softer, but has fewer drops.
+rain!.Share = storm.Share;
+```
+
+- **What goes on** is `rain`, `wind`, `stream`, `waves`, `drops` and `fire`. `Start` begins it, with a `volume` and a `pan` that stay, and gives an `OngoingSound` with `Share` and `Stop(fadeSeconds)`. At most 8 of one kind go on at once, and one more is an error.
+- **What plays once** is `thunder`, `blast`, `rocket`, `step`, `hit`, `swing`, `magic` and `reward`. `Play` starts it, with a `volume`, a `pan` and a `share`. Of one kind, 8 are heard at once. When there is one more, the oldest fades away.
+- **`Share` is how much of it there is,** from 0 to 2, and 1 is as in the file. A stronger wind howls higher, and a harder step has more crumbs. `volume` only makes it softer.
+- **`distance`** in meters makes thunder, blasts and rockets duller, as air does.
+- **Every game that runs with the same seed and input asks for the same sounds.** What is heard changes no rule, and `PlayedSounds` lists a sound by the file of its effect.
+- **They can echo,** like any other sound, and belong to `EffectsVolume`.
+- **Slow motion does not slow them.** They follow the clock of the loudspeakers.
+
+**The section `sound`** of a file has the numbers. This is all that a step on gravel needs:
+
+<!-- from editors/SFXEDTR/src/data/effects/sounds/step-on-gravel.json -->
+```json
+"sound": { "kind": "step", "ground": "gravel", "strength": 0.55, "size": 1, "grains": 170, "variety": 0.5 }
+```
+
+- **`kind`** is what is heard, and **`ground`** what it is made on: `leaves`, `grass`, `stone`, `wood`, `metal`, `cloth`, `water`, `gravel`, `sand`, `mud`, `snow` or `glass`. Steps and hits need one.
+- **`strength`, `size`, `low` and `high`** work for every kind. Something large sounds deeper. `low` and `high` cut off tones in Hertz, such as `"high": 900` for rain that is heard inside a house.
+- **The other values** are explained in `schemas/effect.schema.json`, and `check` names those that do nothing for a kind.
+- **To hear one without a game,** write it into a WAV file, here with 30 seconds:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds games/StarCatch/src/data/effects/thunderstorm.json artifacts/storm.wav 30
+```
+
+SFXEDTR plays all of them, with sliders and a picture of their tones. Say in your report that a person has to listen.
+
 ### Make sounds
 
 You cannot record sounds, but you can describe simple ones. Put a JSON file for each in `src/sounds` of the game, beside `data` and not in it, so that it is not exported. This one is a bumper, whose pitch goes up:
@@ -5096,6 +5159,7 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | Pixel art is blurred, shimmers, or has thin lines between tiles | Use `TextureFilter.Pixelated`, and turn on `pixelArt` in `data/game.json`. See [Pixel art](#pixel-art) |
 | Things are upside down or outside the picture | In the world Y points up and 0,0 is the middle. On the screen Y points down and 0,0 is the top left |
 | Moving or counting in `Draw` | `Draw` only shows. Do it in `Update` |
+| `SoundMaker` stops the game with an error that names `Start` or `Play` | Rain, wind, water, waves, drops and fire go on: call `Start` once, and keep what it returns. Everything else plays once, with `Play` |
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
 | A lamp stops the game with an error | Call `UseEffects` in every picture with lamps when the camera is flat, and `UseLight` when it shows depth. A lamp with a `Direction` needs a camera that shows depth |
@@ -5144,7 +5208,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Vehicles that are not [cars](#cars-and-roads).
 - Cloth that wraps around things, ground that really gets lower under a foot, waves that break on a beach, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
-- MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
+- MP3 and OGG files, recorded or human voices, sounds that come from a place in the world, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.
 - Hiding the mouse pointer, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Heavy swing",
+  "about": "An axe or a club that pushes the air aside.",
+  "theme": "sounds",
+  "group": "Swings that are heard",
+  "tags": ["swing", "swish", "air", "axe", "club", "slow"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How fast it swings.", "most": 1.18, "changes": ["sound.strength"] },
+    { "name": "Length", "about": "How long the swing takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Whistle", "about": "How clearly it whistles.", "most": 4, "changes": ["sound.tone"] },
+    { "name": "Size", "about": "How large the thing is.", "most": 3, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "swing", "strength": 0.85, "size": 2, "seconds": 0.5, "tone": 0.15, "pitch": 620, "variety": 0.5 }
+}

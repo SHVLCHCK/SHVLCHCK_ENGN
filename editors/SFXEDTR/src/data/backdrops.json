@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 16,
+  "formatVersion": 17,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -1036,5 +1036,14 @@
       { "kind": "metal", "color": "#8792a8", "effect": "effects/breaking-and-changing/bursting-metal.json" },
       { "kind": "earth", "color": "#76543a", "effect": "effects/breaking-and-changing/crumbling-earth.json" }
     ]
+  },
+  "tones": {
+    "background": "#12151d",
+    "soft": "#2b4a86",
+    "clear": "#33b3a6",
+    "strong": "#fff0a8",
+    "loudness": "#7f93bd",
+    "lines": "#5a637a",
+    "words": "#ffffff"
   }
 }

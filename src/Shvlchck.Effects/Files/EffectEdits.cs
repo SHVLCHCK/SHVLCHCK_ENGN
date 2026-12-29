@@ -122,6 +122,17 @@ internal static class EffectEdits
         return JsonTextPatch.Find(text, "change", "sound") is null ? text : JsonTextPatch.Remove(text, "change", "sound");
     }
 
+    /// <summary>Sets what a sound is made on, or takes it away for the usual one.</summary>
+    public static string SetGroundOfSound(string text, SoundGround? ground)
+    {
+        if (ground is SoundGround chosen)
+        {
+            return JsonTextPatch.Set(text, ["sound", "ground"], JsonTextPatch.Quote(JsonNamingPolicy.CamelCase.ConvertName(chosen.ToString())));
+        }
+
+        return JsonTextPatch.Find(text, "sound", "ground") is null ? text : JsonTextPatch.Remove(text, "sound", "ground");
+    }
+
     /// <summary>Sets an amount or a plain number of a part or of another family.</summary>
     /// <param name="text">The file.</param>
     /// <param name="group">The way to the part or other group, such as <c>parts</c> and <c>[2]</c>.</param>

@@ -108,11 +108,15 @@ public sealed class WeatherSceneTests : IDisposable
     public void ThunderWithoutASoundIsLeftOut()
     {
         Open("thunderstorm");
+        string storm = Document.History.Current;
+        Document.History.Change("Thunder", storm.Replace("effects/sounds/thunder-over-the-hills.json", "sounds/not-there.wav"));
+        editor.Play("wait 1 step");
         Stage.Restart();
 
         // The first strikes and their thunder come in this time.
         editor.Play("wait 720 steps");
-        Assert.False(editor.Game.Library.HasFile("sounds/thunder.wav"));
+        Assert.NotEqual(storm, Document.History.Current);
+        Assert.DoesNotContain(editor.PlayedSounds, sound => !sound.IsLoop);
     }
 
     [Fact]

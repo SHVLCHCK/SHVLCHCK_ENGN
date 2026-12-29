@@ -11,7 +11,7 @@
   "style": "pixelArt",
   "colors": { "rain": "#bcd6ee", "fog": "#66788a", "bolt": "#9db4ff", "white": "#f6f8ff" },
   "controls": [
-    { "name": "Rain", "about": "How much falls.", "most": 1.1, "changes": ["weather.amount"] },
+    { "name": "Rain", "about": "How much falls.", "most": 1.1, "changes": ["weather.amount", "sound.strength"] },
     { "name": "Wind", "about": "How strong the storm is.", "most": 2.5, "changes": ["wind.speed"] },
     { "name": "Lightning", "about": "How often it strikes.", "most": 2, "changes": ["weather.lightning"] },
     { "name": "Dark sky", "about": "How dark the storm makes the world.", "most": 1.7, "changes": ["weather.darkness"] }
@@ -25,6 +25,9 @@
   "weather": {
     "kind": "rain", "amount": 0.9, "dropSize": 1.1, "color": "rain", "clouds": 0.95, "darkness": 0.45, "haze": 0.3,
     "hazeColor": "fog", "fogSize": 4, "lightning": 9, "lightningColor": "bolt", "lightningLight": 0.8,
-    "lightningNear": 110, "lightningFar": 420, "thunder": "sounds/thunder.wav"
+    "lightningNear": 110, "lightningFar": 420, "thunder": "effects/sounds/near-thunder.json"
+  },
+  "sound": {
+    "kind": "rain", "volume": 0.65, "strength": 0.9, "size": 1.2, "grains": 560, "rush": 0.75, "gusts": 0.35
   }
 }

@@ -15,6 +15,7 @@ public sealed class SplashGameTests : IDisposable
         "splash-game",
         ("effects/water/calm-pond-2d.json", "effects/calm-pond-2d.json"),
         ("effects/weather-and-sky/downpour-2d.json", "effects/downpour-2d.json"),
+        ("effects/sounds/near-thunder.json", "effects/sounds/near-thunder.json"),
         ("effects/nature-and-ground/green-slime-2d.json", "effects/green-slime-2d.json"),
         ("effects/nature-and-ground/wobbling-jelly-2d.json", "effects/wobbling-jelly-2d.json"));
 

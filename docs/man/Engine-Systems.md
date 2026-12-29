@@ -63,6 +63,7 @@ These change nothing: giving a system another name, building only a small part o
 | Finished special effects, such as fire, smoke, explosions, fireworks, hits, moods and water | `Shvlchck.Effects` | [Play an effect](AI-Guide.md#play-an-effect-from-the-library) | |
 | Animations from a picture with many frames | `Shvlchck.Animation` | [An animation](AI-Guide.md#an-animation) | |
 | Sounds and music from files | `Shvlchck.Audio` | [Sound](AI-Guide.md#sound) | MP3 and OGG files |
+| Rain, wind, water, fire, thunder, blasts, steps, hits, magic and rewards that are made while they play and never repeat | `Shvlchck.SoundMaking` | [Sounds that are made while they play](AI-Guide.md#sounds-that-are-made-while-they-play) | Sounds that come from a place, and rooms |
 | Songs with states that the game can ask for | `Shvlchck.Music` | [Play a song](AI-Guide.md#play-a-song-of-the-soundtrack-editor) | It does not [choose the song or the state](#music-and-scores-until-then) |
 | Voices | `Shvlchck.Voices` | [Speak with a voice](AI-Guide.md#speak-with-a-voice) | Recorded or human voices |
 | Menus, settings, lists that scroll | `Shvlchck.Menus` | [Menus](AI-Guide.md#menus) | Columns and pages |

@@ -35,6 +35,7 @@
     <ProjectReference Include="../../src/Shvlchck.Roads/Shvlchck.Roads.csproj" />
     <ProjectReference Include="../../src/Shvlchck.SavedGames/Shvlchck.SavedGames.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Scenes/Shvlchck.Scenes.csproj" />
+    <ProjectReference Include="../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TileMaps/Shvlchck.TileMaps.csproj" />
     <ProjectReference Include="../../src/Shvlchck.TopDown/Shvlchck.TopDown.csproj" />
     <ProjectReference Include="../../src/Shvlchck.Travel/Shvlchck.Travel.csproj" />

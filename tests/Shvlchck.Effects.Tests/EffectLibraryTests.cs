@@ -35,8 +35,9 @@ public sealed class EffectLibraryTests
     {
         EffectFile file = data.Read(name, EffectFile.Format);
 
-        if (ReadForFlatView(name, file))
+        if (ReadForFlatView(name, file) || file.IsOnlyHeard)
         {
+            // Shvlchck.SoundMaking.Tests plays what is only heard.
             return;
         }
 

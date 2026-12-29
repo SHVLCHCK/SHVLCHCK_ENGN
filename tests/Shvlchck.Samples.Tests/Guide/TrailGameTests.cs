@@ -29,6 +29,7 @@ public sealed class TrailGameTests : IDisposable
 
         // Somebody who walks for two seconds takes four steps.
         game.Play("hold walk for 121 steps");
+        Assert.Equal(4, game.PlayedSounds.Count(sound => sound.File == "effects/footprints-in-snow.json"));
         Assert.True(game.Game.Memory.Find(new Vector2(0.72f, 0.1f)).Depth > 0.04f);
         Assert.True(game.Game.Memory.Find(new Vector2(1.42f, -0.1f)).Depth > 0.04f);
         Assert.Equal(0f, game.Game.Memory.Find(new Vector2(1.05f, 0.5f)).Depth);

@@ -6,6 +6,7 @@ using Shvlchck.Effects;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
 using Shvlchck.Particles;
+using Shvlchck.SoundMaking;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
@@ -28,11 +29,12 @@ internal sealed class WeatherGame(GameStart start) : Game
     private Mesh? roof;
     private EffectPlayer? effects;
     private EffectWeather? storm;
+    private SoundMaker? sounds;
+    private OngoingSound? rain;
+    private SoundRecipe? thunder;
 
     /// <summary>What a saved game keeps of the weather.</summary>
     public SavedWorld World => new(storm!.Weather.Wetness, storm.Weather.SnowCover);
-
-    public int ThundersHeard { get; private set; }
 
     /// <summary>Makes the world as it was in a saved game.</summary>
     public void LoadWorld(SavedWorld saved)
@@ -53,6 +55,10 @@ internal sealed class WeatherGame(GameStart start) : Game
         effects = new EffectPlayer(devices.Graphics, ParticleView.Space);
         storm = EffectWeather.Read(start.Data, "effects/thunderstorm.json");
         storm.Weather.MirrorArea = new PuddleArea(new Vector2(-30f, -30f), new Vector2(30f, 30f), Height: 0f);
+
+        sounds = new SoundMaker(devices.Mixer);
+        rain = sounds.Start(SoundRecipe.Read(start.Data, "effects/thunderstorm.json"), share: storm.Share);
+        thunder = SoundRecipe.Read(start.Data, "effects/sounds/thunder-over-the-hills.json");
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -64,10 +70,15 @@ internal sealed class WeatherGame(GameStart start) : Game
         storm.Step(time.StepSeconds, Eye, effects!);
         effects!.Step(time.StepSeconds);
 
+        // Less rain is not only softer, but has fewer drops.
+        rain!.Share = storm.Share;
+
         foreach (EffectWish wish in storm.Wishes)
         {
-            // A real game plays the sound wish.File here, as loud as wish.Volume says.
-            ThundersHeard += wish.Kind == EffectWishKind.Sound ? 1 : 0;
+            if (wish.Kind == EffectWishKind.Sound)
+            {
+                sounds!.Play(thunder!, wish.Volume, distance: wish.Distance);
+            }
         }
     }
 

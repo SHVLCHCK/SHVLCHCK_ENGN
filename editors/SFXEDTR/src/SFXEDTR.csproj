@@ -11,6 +11,7 @@
     <ProjectReference Include="../../../src/Shvlchck.Engine/Shvlchck.Engine.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Floating/Shvlchck.Floating.csproj" />
     <ProjectReference Include="../../../src/Shvlchck.Panels/Shvlchck.Panels.csproj" />
+    <ProjectReference Include="../../../src/Shvlchck.SoundMaking/Shvlchck.SoundMaking.csproj" />
     <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />
   </ItemGroup>
 

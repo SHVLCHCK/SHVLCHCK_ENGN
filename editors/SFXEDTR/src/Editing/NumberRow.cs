@@ -20,7 +20,7 @@ internal sealed class NumberRow
         CanRemove = canRemove;
         About = ValueNames.Explain(number.About);
         PartName = ValueNames.MakeReadable(number.Id);
-        ShownName = ValueNames.DescribeNumber(number.Id, number.Name);
+        ShownName = ValueNames.DescribeNumber(number.Group[0], number.Name);
         FromName = $"##{number.Place} from";
         ToName = $"##{number.Place} to";
         ChangeName = $"{PartName}: {ShownName}";

@@ -18,6 +18,8 @@
     <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
     <!-- Voices are a JSON file of another program too. -->
     <InternalsVisibleTo Include="Shvlchck.Voices" />
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking" />
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Voices.Tests" />
   </ItemGroup>
 

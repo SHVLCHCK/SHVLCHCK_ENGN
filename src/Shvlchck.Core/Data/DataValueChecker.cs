@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -45,9 +45,8 @@ internal static class DataValueChecker
             return "Change it to fit.";
         }
 
-        return shape.FileExtension is null || text.EndsWith(shape.FileExtension, StringComparison.Ordinal)
-            ? null
-            : $"Name a file that ends in {shape.FileExtension}.";
+        string endings = shape.OtherFileExtension is null ? $"{shape.FileExtension}" : $"{shape.FileExtension} or {shape.OtherFileExtension}";
+        return shape.FileExtension is null || shape.NamesFile(text) ? null : $"Name a file that ends in {endings}.";
     }
 
     private static bool IsWholeMatch(string text, string pattern)

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json;
 
 namespace Shvlchck.Core.Data;
@@ -68,6 +68,7 @@ internal static class SchemaReader
                     "patternErrorMessage",
                     "format",
                     SchemaWriter.FileKeyword,
+                    SchemaWriter.OtherFileKeyword,
                     SchemaWriter.SpokenKeyword,
                     SchemaWriter.VoiceKeyword);
                 return new TextShape(
@@ -76,6 +77,7 @@ internal static class SchemaReader
                     FindText(schema, SchemaWriter.FileKeyword),
                     FindText(schema, "format"))
                 {
+                    OtherFileExtension = FindText(schema, SchemaWriter.OtherFileKeyword),
                     IsSpoken = HasMark(schema, SchemaWriter.SpokenKeyword),
                     IsVoiceName = HasMark(schema, SchemaWriter.VoiceKeyword),
                 };

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Small blast",
+  "about": "A short, hard bang with some pieces.",
+  "theme": "sounds",
+  "group": "Blasts that are heard",
+  "tags": ["explosion", "boom", "blast", "small", "bang", "grenade"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Size", "about": "How large it is. A large blast sounds deeper.", "most": 2.5, "changes": ["sound.size"] },
+    { "name": "Length", "about": "How long the roar goes on.", "most": 2, "changes": ["sound.seconds"] },
+    { "name": "Pieces", "about": "How many pieces fall down again.", "most": 4, "changes": ["sound.grains"] },
+    { "name": "Distance", "about": "How far away it is.", "most": 10, "changes": ["sound.distance"] }
+  ],
+  "sound": { "kind": "blast", "strength": 0.7, "size": 0.6, "seconds": 1.4, "distance": 15, "grains": 40 }
+}

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 
@@ -14,7 +14,7 @@ public enum EffectWishKind
     /// <summary>Let a color flash over the picture, such as with <see cref="ViewFlash.Begin(in EffectWish)"/>.</summary>
     Flash,
 
-    /// <summary>Play a sound file.</summary>
+    /// <summary>Play a sound: a WAV file, or one that <c>Shvlchck.SoundMaking</c> makes from the file of an effect.</summary>
     Sound,
 
     /// <summary>Let the figures of the game stand still for some seconds, while effects go on. <see cref="EffectFeel"/> does it.</summary>
@@ -61,6 +61,12 @@ public readonly record struct EffectWish(EffectWishKind Kind)
 
     /// <summary>Gets how high the sound is. 1 is as in the file.</summary>
     public float Pitch { get; init; }
+
+    /// <summary>
+    /// Gets how far away the lightning was, in units, or null for every other sound. Give it to <c>SoundMaker.Play</c>, and near and far
+    /// thunder sound different.
+    /// </summary>
+    public float? Distance { get; init; }
 
     /// <summary>Gets where the effect is, such as to play the sound from there.</summary>
     public Vector3 Place { get; init; }

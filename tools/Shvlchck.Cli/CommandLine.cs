@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Cli.Effects;
@@ -60,6 +60,10 @@ internal sealed class CommandLine(
                              programs on a Mac.
           sounds <program>   Make a game's simple sounds from the descriptions in its src/sounds folder. They become WAV
                              files in src/data/sounds. Run it again after changing a description.
+          sounds <effect> <wav> <seconds>
+                             Write the sound that a game would make while it plays into a WAV file, to listen to it.
+                             <effect> is the file of an effect with a "sound", such as rain. Without <seconds>, a sound
+                             that goes on has 20.
           song <file> <wav>  Play a project file of the Soundtrack Editor into a WAV file, to listen to it: the intro, and
                              then the loop twice. Without <wav>, it is saved in artifacts/songs.
           effects            List the special effects of the library in SFXEDTR, each with a sentence that says what it is.
@@ -97,6 +101,12 @@ internal sealed class CommandLine(
 
             case ["sounds", string programPath]:
                 return sounds.Run(programPath);
+
+            case ["sounds", string effectPath, string wavPath]:
+                return sounds.WriteEffect(effectPath, wavPath);
+
+            case ["sounds", string effectPath, string wavPath, string seconds]:
+                return sounds.WriteEffect(effectPath, wavPath, seconds);
 
             case ["song", string songPath]:
                 return song.Run(AppContext.BaseDirectory, songPath);
@@ -139,7 +149,7 @@ internal sealed class CommandLine(
             ["check", ..] => "The check command takes one argument, the program's folder.",
             ["pack", ..] => "The pack command takes one argument, the program's folder.",
             ["export", ..] => "The export command takes one argument, the program's folder.",
-            ["sounds", ..] => "The sounds command takes one argument, the program's folder.",
+            ["sounds", ..] => "The sounds command takes the program's folder, or the file of an effect, the WAV file to save and the seconds.",
             ["song", ..] => "The song command takes the song's project file, and then the WAV file to save if you want to choose it.",
             ["effects", ..] => "The effects command takes nothing, or the name of an effect and the game's folder.",
             ["shaders", ..] => "The shaders command takes no arguments.",

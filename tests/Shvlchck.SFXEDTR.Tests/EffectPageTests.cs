@@ -33,8 +33,9 @@ public sealed class EffectPageTests : IDisposable
 
     private EffectDocument Document => Page.Document!;
 
-    public static TheoryData<string> Names =>
-        [.. HeadlessGame.Start(start => new EffectsEditor(start)).Game.Library.Effects.Select(effect => effect.Name)];
+    /// <summary>The folders with effects. One editor saves all files of one, because starting an editor for each file takes long.</summary>
+    public static TheoryData<string> Folders =>
+        [.. Directory.EnumerateDirectories(Path.Combine(SavedSchema.FindRepository(), "editors/SFXEDTR/src/data/effects")).Select(path => Path.GetFileName(path))];
 
     public void Dispose()
     {
@@ -260,14 +261,20 @@ public sealed class EffectPageTests : IDisposable
     }
 
     [Theory]
-    [MemberData(nameof(Names))]
-    public void SavingWithoutAChangeLeavesTheFileTheSame(string name)
+    [MemberData(nameof(Folders))]
+    public void SavingWithoutAChangeLeavesTheFilesTheSame(string folder)
     {
-        byte[] before = File.ReadAllBytes(PathTo(name));
+        string[] names = [.. editor.Game.Library.Effects.Select(effect => effect.Name).Where(name => name.StartsWith($"effects/{folder}/", StringComparison.Ordinal))];
+        Assert.NotEmpty(names);
 
-        editor.Game.Library.Save(name, new EffectDocument(editor.Game.Library.Find(name)!).History.Current);
+        foreach (string name in names)
+        {
+            byte[] before = File.ReadAllBytes(PathTo(name));
 
-        Assert.Equal(before, File.ReadAllBytes(PathTo(name)));
+            editor.Game.Library.Save(name, new EffectDocument(editor.Game.Library.Find(name)!).History.Current);
+
+            Assert.True(before.AsSpan().SequenceEqual(File.ReadAllBytes(PathTo(name))), $"{name} is different after it was saved.");
+        }
     }
 
     [Fact]

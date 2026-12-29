@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Forest stream",
+  "about": "A lively stream with many bubbles.",
+  "theme": "sounds",
+  "group": "Running water that is heard",
+  "tags": ["water", "stream", "creek", "forest", "brook"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Water", "about": "How much water runs.", "most": 2, "changes": ["sound.strength"] },
+    { "name": "Bubbles", "about": "How many bubbles one hears one by one.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Rushing", "about": "How much of it only rushes.", "most": 2.86, "changes": ["sound.rush"] },
+    { "name": "Size", "about": "How large the water is. A large river sounds deeper.", "most": 2.5, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "stream", "strength": 0.5, "size": 1, "grains": 150, "rush": 0.35, "gusts": 0.35 }
+}

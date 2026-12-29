@@ -5,6 +5,7 @@ using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
+using Shvlchck.SoundMaking;
 
 namespace Shvlchck.Samples.Tests.Guide;
 
@@ -27,6 +28,8 @@ internal sealed class TrailGame(GameStart start) : Game
     private GroundMemory? memory;
     private EffectMarks? footprints;
     private EffectWeather? snow;
+    private SoundMaker? sounds;
+    private SoundRecipe? stepInSnow;
     private Texture? white;
     private Mesh? ground;
     private float walked;
@@ -49,6 +52,9 @@ internal sealed class TrailGame(GameStart start) : Game
         memory = new GroundMemory(reach: 10f, cellSize: 0.025f);
         footprints = EffectMarks.Read(start.Data, "effects/footprints-in-snow.json");
         footprints.SetUp(memory);
+
+        sounds = new SoundMaker(devices.Mixer);
+        stepInSnow = SoundRecipe.Read(start.Data, "effects/footprints-in-snow.json");
     }
 
     protected override void Update(StepTime time, InputState input)
@@ -64,6 +70,7 @@ internal sealed class TrailGame(GameStart start) : Game
         {
             steps++;
             LeaveFootprint(isLeft: steps % 2 == 0);
+            sounds!.Play(stepInSnow!);
         }
 
         if (velocity != Vector2.Zero)

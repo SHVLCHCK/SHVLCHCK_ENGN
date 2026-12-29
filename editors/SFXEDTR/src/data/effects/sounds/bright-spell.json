@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Bright spell",
+  "about": "Clear notes that rise and sparkle.",
+  "theme": "sounds",
+  "group": "Magic that is heard",
+  "tags": ["magic", "spell", "bright", "good", "fairy", "light"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Height", "about": "How high it sounds.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long it takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Sparkles", "about": "How many small sparkles there are.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Air", "about": "How much air moves in it.", "most": 2.5, "changes": ["sound.rush"] }
+  ],
+  "sound": {
+    "kind": "magic", "strength": 0.65, "seconds": 1.8, "tone": 0.55, "pitch": 523, "rise": 0, "notes": [0, 7, 12, 16, 19],
+    "rush": 0.4, "grains": 26
+  }
+}

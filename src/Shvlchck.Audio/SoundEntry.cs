@@ -1,5 +1,5 @@
 // 261226_code
-// 261226_documentation
+// 261229_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Audio;
@@ -7,7 +7,7 @@ namespace Shvlchck.Audio;
 /// <summary>A sound file and its volume, for data files. Use it as the type of a property.</summary>
 /// <remarks>
 /// Load the sound with <see cref="Sound.Load"/> and <see cref="File"/>, and give <see cref="Volume"/> to
-/// <see cref="SoundMixer.PlayEffect"/> or <see cref="SoundMixer.PlayMusic(Sound, float, float)"/>.
+/// <see cref="SoundMixer.PlayEffect(Sound, float, float, float, SoundEcho?)"/> or <see cref="SoundMixer.PlayMusic(Sound, float, float)"/>.
 /// </remarks>
 public sealed record SoundEntry
 {

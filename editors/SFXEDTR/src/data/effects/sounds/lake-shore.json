@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Lake shore",
+  "about": "Tiny waves that lap at the shore of a lake.",
+  "theme": "sounds",
+  "group": "Waves that are heard",
+  "tags": ["waves", "sea", "lake", "shore", "lapping", "boat", "calm"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Waves", "about": "How strong the waves are.", "most": 4, "changes": ["sound.strength"] },
+    { "name": "Size", "about": "How high they are. High waves sound deeper.", "most": 2.5, "changes": ["sound.size"] },
+    { "name": "Between waves", "about": "How long it takes from one wave to the next.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Foam", "about": "How much the water hisses when it runs back.", "most": 4, "changes": ["sound.rush"] }
+  ],
+  "sound": { "kind": "waves", "strength": 0.25, "size": 0.35, "seconds": 2.6, "grains": 160, "rush": 0.15, "gusts": 0.7 }
+}

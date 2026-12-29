@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Ocean beach",
+  "about": "Long, large waves that break one after another.",
+  "theme": "sounds",
+  "group": "Waves that are heard",
+  "tags": ["waves", "sea", "ocean", "beach", "large", "surf"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Waves", "about": "How strong the waves are.", "most": 1.33, "changes": ["sound.strength"] },
+    { "name": "Size", "about": "How high they are. High waves sound deeper.", "most": 2.5, "changes": ["sound.size"] },
+    { "name": "Between waves", "about": "How long it takes from one wave to the next.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Foam", "about": "How much the water hisses when it runs back.", "most": 1.67, "changes": ["sound.rush"] }
+  ],
+  "sound": { "kind": "waves", "strength": 0.75, "size": 1.8, "seconds": 10, "grains": 60, "rush": 0.6, "gusts": 0.4 }
+}

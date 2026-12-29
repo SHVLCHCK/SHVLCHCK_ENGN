@@ -1,23 +1,23 @@
-// 261227_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Audio;
 
 /// <summary>
-/// An effect or a voice that was started, to ask how far it is or to stop it early. <see cref="SoundMixer.PlayEffect"/> and
-/// <see cref="SoundMixer.PlayVoice"/> return it.
+/// An effect or a voice that was started, to ask how far it is or to stop it. The methods <c>PlayEffect</c> and
+/// <see cref="SoundMixer.PlayVoice"/> of the mixer return it.
 /// </summary>
 /// <remarks>
-/// Most games do not need to keep it. After the end of the sound, <see cref="Stop"/> does nothing. The default value is a sound that
+/// Most games do not need to keep it, except for an effect that goes on until it is stopped. After the end of the sound, <see cref="Stop"/> does nothing. The default value is a sound that
 /// is over.
 /// </remarks>
 public readonly struct PlayingSound
 {
     private readonly SoundMixer? mixer;
 
-    internal PlayingSound(SoundMixer mixer, bool isVoice, int place, long number)
+    internal PlayingSound(SoundMixer mixer, SoundGroup group, int place, long number)
     {
         this.mixer = mixer;
-        IsVoice = isVoice;
+        Group = group;
         Place = place;
         Number = number;
     }
@@ -31,7 +31,10 @@ public readonly struct PlayingSound
     /// </summary>
     public float? SecondsPlayed => mixer?.FindSecondsPlayed(this);
 
-    internal bool IsVoice { get; }
+    /// <summary>Gets whether it was told to stop and still fades out.</summary>
+    internal bool IsStopping => mixer?.IsFadingOut(this) ?? false;
+
+    internal SoundGroup Group { get; }
 
     /// <summary>Which place of its group in the mixer it uses.</summary>
     internal int Place { get; }

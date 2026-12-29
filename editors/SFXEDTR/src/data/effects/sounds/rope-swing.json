@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Whirling rope",
+  "about": "Something that turns on a rope and hums.",
+  "theme": "sounds",
+  "group": "Swings that are heard",
+  "tags": ["swing", "swish", "air", "rope", "whirl", "hum", "lasso"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Strength", "about": "How fast it swings.", "most": 1.67, "changes": ["sound.strength"] },
+    { "name": "Length", "about": "How long the swing takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Whistle", "about": "How clearly it whistles.", "most": 1.33, "changes": ["sound.tone"] },
+    { "name": "Size", "about": "How large the thing is.", "most": 3, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "swing", "strength": 0.6, "size": 1.2, "seconds": 0.7, "tone": 0.75, "pitch": 480, "rise": 3, "variety": 0.4 }
+}

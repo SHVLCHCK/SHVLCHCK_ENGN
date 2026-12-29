@@ -149,7 +149,7 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
 
         if (numbers.Length > 0)
         {
-            screen.Heading(file!.Weather is null ? "Its wind" : "Its weather");
+            screen.Heading(file!.Weather is not null ? "Its weather" : file.Wind is not null ? "Its wind" : "Its sound");
             ShowNumbers(screen, input, document, style);
         }
     }
@@ -168,7 +168,7 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
 
         // Parts show their numbers themselves, but the wind in which they fly and the weather do not belong to one of them.
         numbers = [.. EffectNumber.List(text, style)
-            .Where(number => file.Parts is null || number.Id is "wind" or "weather" or "marks")
+            .Where(number => number.Group[0] != "parts")
             .Select(number => new NumberRow(number, file, canRemove: false))];
     }
 
@@ -191,6 +191,12 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         if (file.Slime is not null || file.Jelly is not null)
         {
             ShowMultipliersOfSlime(screen, document);
+            return;
+        }
+
+        if (file.IsOnlyHeard)
+        {
+            ShowMultipliersOfSound(screen, document, file.Sound!);
             return;
         }
 
@@ -232,6 +238,18 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         {
             ShowMultiplier(screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, "How far it wobbles. 0 is not at all.");
         }
+    }
+
+    private void ShowMultipliersOfSound(ToolScreen screen, EffectDocument document, SoundValues sound)
+    {
+        ShowMultiplier(screen, document, "Size", "size", file!.Size ?? 1f, LeastMultiplier, "How large that is what one hears. Larger things sound deeper.");
+
+        if (SoundRules.Get(sound.Kind).Uses("seconds"))
+        {
+            ShowMultiplier(screen, document, "Speed", "speed", file.Speed ?? 1f, LeastMultiplier, "How fast all of it runs.");
+        }
+
+        ShowMultiplier(screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, "How much of it there is. It changes how it sounds, not only how loud it is.");
     }
 
     private void ShowMultipliersOfMaterial(ToolScreen screen, EffectDocument document, MaterialValues material)
@@ -332,6 +350,11 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         {
             ShowSoundOfChange(screen, document, change);
         }
+
+        if (file.Sound is SoundValues sound)
+        {
+            ShowGroundOfSound(screen, document, sound);
+        }
     }
 
     private static void ShowCoversTexts(ToolScreen screen, EffectDocument document, ScreenValues shown)
@@ -346,12 +369,34 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
         screen.Hint("Whether texts and menus on the screen look like the rest. Without it, they stay as they are and can always be read.");
     }
 
+    private static void ShowGroundOfSound(ToolScreen screen, EffectDocument document, SoundValues sound)
+    {
+        SoundRules rules = SoundRules.Get(sound.Kind);
+
+        if (rules.Grounds.Count == 0)
+        {
+            return;
+        }
+
+        string[] names = [.. rules.NeedsGround ? (string[])[] : ["The usual"], .. rules.Grounds.Select(ground => ground.ToString())];
+        int offset = names.Length - rules.Grounds.Count;
+        int chosen = sound.Ground is SoundGround before ? offset + rules.Grounds.ToList().IndexOf(before) : 0;
+
+        if (screen.Choice("On", names, ref chosen))
+        {
+            SoundGround? ground = chosen < offset ? null : rules.Grounds[chosen - offset];
+            document.History.Change("What the sound is made on", EffectEdits.SetGroundOfSound(document.History.Current, ground));
+        }
+
+        screen.Hint("What rain falls on, a foot steps on, something hits, or wind blows through.");
+    }
+
     private void ShowSoundOfChange(ToolScreen screen, EffectDocument document, ChangeValues change)
     {
         if (!ReferenceEquals(soundFiles, library.SoundNames))
         {
             soundFiles = library.SoundNames;
-            soundNames = ["None", .. soundFiles.Select(name => ValueNames.MakeReadable(Path.GetFileNameWithoutExtension(name)))];
+            soundNames = ["None", .. soundFiles.Select(library.DescribeSound)];
         }
 
         int chosen = 1 + soundFiles.ToList().IndexOf(change.Sound ?? "");

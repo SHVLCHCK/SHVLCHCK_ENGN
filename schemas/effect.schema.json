@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "effect",
-  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use. SFXEDTR changes it.",
+  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use, or a sound that is made while it plays. SFXEDTR changes it.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -184,7 +184,7 @@
             "maximum": 10
           },
           "changes": {
-            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height, slime.rise, jelly.softness or marks.depth.",
+            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height, slime.rise, jelly.softness, marks.depth or sound.strength.",
             "type": "array",
             "items": {
               "type": "string"
@@ -273,7 +273,7 @@
       }
     },
     "parts": {
-      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass, weather, slime or jelly. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families.",
+      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass, weather, slime or jelly. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families. A 'sound' can be alone or together with any of them.",
       "type": "array",
       "items": {
         "x-kind": "kind",
@@ -3617,9 +3617,10 @@
                 ]
               },
               "file": {
-                "description": "The sound. When the effect is copied into a game, its sounds are copied too.",
+                "description": "The sound: a WAV file, or the file of an effect that is only heard, such as effects/sounds/far-thunder.json. When the effect is copied into a game, its sounds are copied too.",
                 "type": "string",
-                "x-dataFile": ".wav"
+                "x-dataFile": ".wav",
+                "x-otherDataFile": ".json"
               },
               "volume": {
                 "description": "How loud it is. 1 is as in the file, which also counts without this value.",
@@ -5736,9 +5737,10 @@
           "maximum": 64
         },
         "sound": {
-          "description": "The sound that the game plays when it starts. When the change is copied into a game, its sound is copied too.",
+          "description": "The sound that the game plays when it starts: a WAV file, or the file of an effect that is only heard. When the change is copied into a game, its sound is copied too.",
           "type": "string",
-          "x-dataFile": ".wav"
+          "x-dataFile": ".wav",
+          "x-otherDataFile": ".json"
         }
       },
       "required": [
@@ -6327,10 +6329,10 @@
           "maximum": 10000
         },
         "thunder": {
-          "description": "The name of the sound of thunder. The effect wishes for it as long after the light as the sound needs, and the game plays it. Nothing checks yet whether there is such a file.",
+          "description": "The sound of thunder: a WAV file, or the file of an effect that is only heard, such as effects/sounds/near-thunder.json. The effect wishes for it as long after the light as the sound needs, and the game plays it. When the weather is copied into a game, its thunder is copied too.",
           "type": "string",
-          "pattern": "\\S",
-          "patternErrorMessage": "a name that is not empty"
+          "x-dataFile": ".wav",
+          "x-otherDataFile": ".json"
         },
         "fogHeight": {
           "description": "How high fog reaches above the ground, in units. Only a flat view uses it. Without it, 'haze' is everywhere, and 'fog' reaches 2.5 units.",
@@ -6526,6 +6528,151 @@
       "required": [
         "shape",
         "width"
+      ],
+      "additionalProperties": false
+    },
+    "sound": {
+      "description": "A sound that the game makes while it plays, such as rain, wind, a step or thunder. It is alone in a file that is only heard, or beside what one sees, so that rain is seen and heard from one file.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "What is heard. These go on until the game stops them: 'rain', 'wind', 'stream', 'waves', 'drops' that fall into water, and 'fire'. These play once: 'thunder', 'blast', 'rocket', 'step', 'hit', 'swing', 'magic' and 'reward'.",
+          "enum": [
+            "rain",
+            "wind",
+            "stream",
+            "waves",
+            "drops",
+            "fire",
+            "thunder",
+            "blast",
+            "rocket",
+            "step",
+            "hit",
+            "swing",
+            "magic",
+            "reward"
+          ]
+        },
+        "ground": {
+          "description": "What rain falls on, a foot steps on, something hits, or wind blows through. Rain has leaves, grass, stone, wood, metal, cloth and water, and without this value it falls on earth. A step has grass, leaves, stone, wood, gravel, sand, mud, snow, metal and water, and a hit has these, cloth and glass. Both need it. Wind has leaves and grass, and without this value it is only air.",
+          "enum": [
+            "leaves",
+            "grass",
+            "stone",
+            "wood",
+            "metal",
+            "cloth",
+            "water",
+            "gravel",
+            "sand",
+            "mud",
+            "snow",
+            "glass"
+          ]
+        },
+        "volume": {
+          "description": "How loud it is, from 0 for silent to 1, which also counts without this value. It changes nothing else.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "strength": {
+          "description": "How much of it there is: from single drops to a roar, from a light breeze to a storm, from embers to a blaze, or how hard something hits. 0 is hardly anything, and 1 the most. It changes how it sounds, not only how loud it is, and a game can change it while it plays. Without it, this is 0.6.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "size": {
+          "description": "How large or heavy that is what makes the sound: the drops, the waves, the fire, the person or the thing. Larger things sound deeper. Without it, this is 1, which is the usual size.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10
+        },
+        "seconds": {
+          "description": "How long it takes, in seconds: the whole sound for one that plays once, and from one wave to the next for 'waves'. Without it, each kind has its usual time.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 60
+        },
+        "distance": {
+          "description": "How far away it happens, in meters. Far away, high tones are lost, and thunder and blasts get longer and softer. Without it, thunder is 1000 away, and a blast and a rocket 30.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "grains": {
+          "description": "About how many single small sounds there are in one second at full 'strength': drops, bubbles, crackles, crumbs under a foot, splinters or sparkles. Without it, each kind has its usual number.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "rush": {
+          "description": "How much even rushing there is behind the single sounds, such as many drops far away, the hiss of a fire or the air in a spell. 0 is none. Without it, this is 0.5.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "low": {
+          "description": "Tones that are lower than this get softer, in hertz. Take 200 or more for something thin, such as a small radio. Without it, all low tones stay.",
+          "type": "number",
+          "minimum": 20,
+          "maximum": 20000
+        },
+        "high": {
+          "description": "Tones that are higher than this get softer, in hertz. 1000 sounds dull, as from another room. Without it, all high tones stay.",
+          "type": "number",
+          "minimum": 20,
+          "maximum": 20000
+        },
+        "tone": {
+          "description": "How clearly one hears a single tone in it: the howl of wind, the whistle of a rocket or a blade, or how long a thing rings. 0 is none, and 1 the most. Without it, each kind has its usual amount.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pitch": {
+          "description": "How high that tone is, in hertz. 440 is the A in the middle of a piano, and twice as much is an octave higher. For 'rocket', 'magic' and 'reward', it is where the sound begins. Without it, each kind has its usual height.",
+          "type": "number",
+          "minimum": 20,
+          "maximum": 8000
+        },
+        "rise": {
+          "description": "By how much the tone rises until the end, in half tones. 12 is an octave, and less than 0 lets it fall. Without it, a rocket rises by 14, and a swing and a spell do not.",
+          "type": "number",
+          "minimum": -48,
+          "maximum": 48
+        },
+        "notes": {
+          "description": "The notes one after another, in half tones above 'pitch', such as [0, 4, 7, 12]. A reward plays them as a tune, and a spell lets them flow into each other. It can have up to 16.",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -36,
+            "maximum": 48
+          }
+        },
+        "gusts": {
+          "description": "How much it gets stronger and weaker by itself, as in gusts of wind. 0 is always the same, and 1 lets it almost stop now and then. Without it, each kind has its usual amount.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width": {
+          "description": "How wide it is. 0 comes from one point, and 1 from everywhere between left and right. Without it, each kind has its usual width.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "variety": {
+          "description": "How different it is each time it plays. 0 is almost the same, and 1 very different. Without it, this is 0.5.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "kind"
       ],
       "additionalProperties": false
     }

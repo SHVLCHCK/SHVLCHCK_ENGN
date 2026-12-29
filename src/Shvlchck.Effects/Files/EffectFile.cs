@@ -5,13 +5,14 @@ using Shvlchck.Core;
 
 namespace Shvlchck.Effects;
 
-/// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind and a weather can have parts too, and be together. Marks come with one of the others.</summary>
+/// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind and a weather can have parts too, and be together. Marks come with one of the others. A sound comes with any of them, or alone.</summary>
 /// <remarks>
 /// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
 /// <see cref="EffectBrightLight.Read"/>, <see cref="EffectBlur.Read"/>, <see cref="EffectScreen.Read"/>, <see cref="EffectChange.Read"/>,
 /// <see cref="EffectWater.Read"/>, <see cref="EffectSurface.Read"/>, <see cref="EffectWind.Read"/>,
 /// <see cref="EffectGrass.Read"/>, <see cref="EffectWeather.Read"/>, <see cref="EffectSideWater.Read"/>,
 /// <see cref="EffectFlatWeather.Read"/>, <see cref="EffectSlime.Read"/>, <see cref="EffectJelly.Read"/> or <see cref="EffectMarks.Read"/>, which also find mistakes that a schema cannot.
+/// The library <c>Shvlchck.SoundMaking</c> reads its sound.
 /// </remarks>
 public sealed record EffectFile
 {
@@ -24,7 +25,7 @@ public sealed record EffectFile
     public static DataFormat<EffectFile> Format { get; } = new(
         "effect",
         version: 1,
-        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use. SFXEDTR changes it.",
+        "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes, water, material, wind, grass, weather, slime or jelly that it can use, or a sound that is made while it plays. SFXEDTR changes it.",
         EffectsJson.Default.EffectFile);
 
     /// <summary>Gets the name that people read.</summary>
@@ -96,7 +97,7 @@ public sealed record EffectFile
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, Amount>>? Styles { get; init; }
 
     /// <summary>Gets what it is made of, or null for the other families.</summary>
-    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass, weather, slime or jelly. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families.")]
+    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass, weather, slime or jelly. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families. A 'sound' can be alone or together with any of them.")]
     public IReadOnlyList<EffectPart>? Parts { get; init; }
 
     /// <summary>Gets the light and colors of a whole flat or deep world, or null.</summary>
@@ -154,6 +155,17 @@ public sealed record EffectFile
     /// <summary>Gets the marks that something leaves in the ground, the grass or the fog, or null for none.</summary>
     [DataValue("The marks that something leaves, such as footprints. They come together with 'material' or 'weather' for the ground and the snow, with 'grass', or with a 'sky' that has 'groundFog'. They are only seen, and the ground keeps its shape.")]
     public MarksValues? Marks { get; init; }
+
+    /// <summary>Gets a sound that is made while it plays, or null for none.</summary>
+    [DataValue("A sound that the game makes while it plays, such as rain, wind, a step or thunder. It is alone in a file that is only heard, or beside what one sees, so that rain is seen and heard from one file.")]
+    public SoundValues? Sound { get; init; }
+
+    /// <summary>Gets whether there is nothing to see: the file has a sound and none of the other families.</summary>
+    internal bool IsOnlyHeard => Sound is not null && this is
+    {
+        Parts: null, Mood: null, Sky: null, BrightLight: null, Blur: null, Screen: null, Change: null, Water: null, Material: null,
+        Wind: null, Grass: null, Weather: null, Slime: null, Jelly: null, Marks: null,
+    };
 
     /// <summary>Gives every place that uses a color, as a path in the file, with the name of the color.</summary>
     internal IEnumerable<(string Path, string Color)> FindColorNames()
@@ -391,7 +403,7 @@ public sealed record EffectControl
     public float? Most { get; init; }
 
     /// <summary>Gets the values that it multiplies.</summary>
-    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height, slime.rise, jelly.softness or marks.depth.")]
+    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height, slime.rise, jelly.softness, marks.depth or sound.strength.")]
     public required IReadOnlyList<string> Changes { get; init; }
 }
 

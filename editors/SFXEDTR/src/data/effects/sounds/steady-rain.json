@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Steady rain",
+  "about": "Even rain that one can listen to for a long time.",
+  "theme": "sounds",
+  "group": "Rain that is heard",
+  "tags": ["rain", "steady", "calm", "sleep", "weather"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Rain", "about": "From single drops to a downpour.", "most": 1.67, "changes": ["sound.strength"] },
+    { "name": "Near drops", "about": "How many drops one hears one by one.", "most": 2.5, "changes": ["sound.grains"] },
+    { "name": "Rushing", "about": "How much of the many far drops there is.", "most": 1.82, "changes": ["sound.rush"] },
+    { "name": "Drop size", "about": "How large the drops are. Large ones sound deeper.", "most": 2.5, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "rain", "strength": 0.6, "size": 1, "grains": 420, "rush": 0.55, "gusts": 0.2 }
+}

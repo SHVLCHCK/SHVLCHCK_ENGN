@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -194,6 +194,10 @@ internal sealed class EffectsEditor : Game
         if (Page == EditorPage.Effect)
         {
             parts.EffectPage.Step();
+        }
+        else
+        {
+            parts.EffectPage.Silence();
         }
     }
 

@@ -11,7 +11,7 @@
   "spot": "sea",
   "colors": { "water": "#0d2f3a", "crest": "#3f8f86", "foam": "#eef4f5" },
   "controls": [
-    { "name": "Wave height", "about": "How high the waves are. They break when they are higher than a seventh of their length, so they stop there.", "changes": ["water.waveHeight"] },
+    { "name": "Wave height", "about": "How high the waves are. They break when they are higher than a seventh of their length, so they stop there.", "changes": ["water.waveHeight", "sound.strength"] },
     { "name": "Wave length", "about": "How far it is from one wave to the next.", "changes": ["water.waveLength"] },
     { "name": "Steepness", "about": "How sharp the tops of the waves are. Sharp ones have more foam.", "changes": ["water.waveSteepness"] },
     { "name": "Foam", "about": "How much foam the waves have.", "changes": ["water.foam"] }
@@ -20,5 +20,8 @@
     "deepColor": "water", "clearDistance": 1.6, "rippleStrength": 0.75, "rippleSize": 2.4, "rippleSpeed": 1.1, "gusts": 0.6, "gustSize": 12,
     "waveHeight": 3.2, "waveLength": 24, "waveSteepness": 0.95, "waveDegrees": 250, "waveSpread": 55,
     "foam": 2.2, "foamColor": "foam", "crestColor": "crest", "glitter": 0.4, "ringSpeed": 2, "ringHalfSeconds": 0.7
+  },
+  "sound": {
+    "kind": "waves", "volume": 0.8, "strength": 1, "size": 3, "seconds": 7, "grains": 40, "rush": 0.7, "gusts": 0.6
   }
 }

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text;
 using System.Text.Json;
 using Shvlchck.Audio;
@@ -148,11 +148,20 @@ internal sealed class DataFolderChecker
         if (shape is not null && otherProblems.Count == 0)
         {
             otherProblems = shape.Name == EffectFile.Format.Shape.Name
-                ? EffectChecker.CheckMeaning(contents, displayName)
+                ? CheckEffect(name, contents, displayName)
                 : voices.AddFile(contents, displayName, shape);
         }
 
         return schemaProblems.Concat(otherProblems);
+    }
+
+    /// <summary>Finds what a schema cannot say about an effect, also in the files that it names as its sounds.</summary>
+    private IReadOnlyList<DataProblem> CheckEffect(string name, byte[] contents, string displayName)
+    {
+        IReadOnlyList<DataProblem> problems = EffectChecker.CheckMeaning(contents, displayName);
+        return problems.Count > 0
+            ? problems
+            : [.. EffectShelf.FindWrongSounds(EffectShelf.Create(name, contents), source.Read).Select(problem => problem with { FileName = displayName })];
     }
 
     /// <summary>Reads the schema that the file names. Returns the shape, or what is wrong.</summary>

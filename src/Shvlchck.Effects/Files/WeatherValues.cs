@@ -110,8 +110,8 @@ public sealed record WeatherValues
     [DataValue("How far from the viewer the farthest lightning strikes, in units. The farther, the later one hears the thunder. Without it, this is 500.", Minimum = 1, Maximum = 10000)]
     public float? LightningFar { get; init; }
 
-    /// <summary>Gets the name of the sound of thunder, or null for none.</summary>
-    [DataValue("The name of the sound of thunder. The effect wishes for it as long after the light as the sound needs, and the game plays it. Nothing checks yet whether there is such a file.", Pattern = "\\S", PatternMeaning = "a name that is not empty")]
+    /// <summary>Gets the file with the sound of thunder, or null for none.</summary>
+    [DataValue("The sound of thunder: a WAV file, or the file of an effect that is only heard, such as effects/sounds/near-thunder.json. The effect wishes for it as long after the light as the sound needs, and the game plays it. When the weather is copied into a game, its thunder is copied too.", FileExtension = ".wav", OtherFileExtension = ".json")]
     public string? Thunder { get; init; }
 
     /// <summary>Gets how high the fog reaches, or null for all of the view.</summary>

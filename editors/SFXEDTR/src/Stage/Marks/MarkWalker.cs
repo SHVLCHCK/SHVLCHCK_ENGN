@@ -44,6 +44,9 @@ internal sealed class MarkWalker
     /// <summary>How long it takes to come back to where it began.</summary>
     public float SecondsForRound => Round / Speed;
 
+    /// <summary>How many times a foot came down since it began. A car and something round have none.</summary>
+    public long FootprintCount => shape == MarkShape.Foot ? marksLeft : 0;
+
     /// <summary>The X and Z of where it is.</summary>
     public Vector2 Place => FindPlace(gone, aside: 0f);
 

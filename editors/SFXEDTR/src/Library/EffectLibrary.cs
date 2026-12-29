@@ -66,11 +66,19 @@ internal sealed class EffectLibrary
     public void Reload()
     {
         files = FindFiles();
-        SoundNames = [.. files.Keys.Where(name => name.EndsWith(".wav", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
         EffectShelf shelf = EffectShelf.Read(files.Keys, Read);
         Effects = shelf.Effects;
+        SoundNames = [.. FindSoundNames()];
         Problems = shelf.DescribeProblems();
         Games = FindGames();
+    }
+
+    /// <summary>Gives the name of a sound that people read.</summary>
+    public string DescribeSound(string name)
+    {
+        return EffectShelf.IsMadeSound(name)
+            ? Find(name)?.File.Name ?? name
+            : ValueNames.MakeReadable(Path.GetFileNameWithoutExtension(name));
     }
 
     public byte[] Read(string name)
@@ -203,6 +211,14 @@ internal sealed class EffectLibrary
             // Nobody loses work when a favorite is forgotten.
             Console.Error.WriteLine($"Warning: {exception.Message}");
         }
+    }
+
+    /// <summary>Finds the WAV files, and after them the effects that are only heard and play once.</summary>
+    private IEnumerable<string> FindSoundNames()
+    {
+        return files.Keys.Where(name => name.EndsWith(".wav", StringComparison.Ordinal)).Order(StringComparer.Ordinal)
+            .Concat(Effects.Where(effect => effect.File.IsOnlyHeard && !SoundRules.GoesOn(effect.File.Sound!.Kind))
+                .Select(effect => effect.Name).Order(StringComparer.Ordinal));
     }
 
     private EditorMemory ReadMemory()

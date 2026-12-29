@@ -4,6 +4,7 @@ using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Graphics;
+using Shvlchck.SoundMaking;
 using Shvlchck.Particles;
 
 namespace Shvlchck.Editors.SFXEDTR;
@@ -125,6 +126,15 @@ internal sealed class EffectStage
     /// <summary>The flat pond with its water, weather, slime or jelly, or null at another place.</summary>
     private PondScene? pond;
 
+    /// <summary>The picture of the tones, or null while something else is seen.</summary>
+    private TonesScene? tones;
+
+    /// <summary>How many footprints there were after the last step.</summary>
+    private long footprintsSoFar;
+
+    /// <summary>Whether the effect began since the last step, and its sound did not yet.</summary>
+    private bool beginsSoundNext;
+
     /// <summary>Whether the water, the wind and what else belongs to the place stand still while an effect is played again.</summary>
     private bool isPlaceHeld;
     private PlayingEffect playing;
@@ -185,7 +195,7 @@ internal sealed class EffectStage
     public float MostPaintedSoFar { get; private set; }
 
     /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
-    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky || HasWeather || HasMarks || HasPond;
+    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky || HasWeather || HasMarks || HasPond || HeardFile is not null;
 
     /// <summary>Whether there is water, into which a click throws something and around which somebody can turn the camera.</summary>
     public bool HasWater => water is not null;
@@ -354,6 +364,26 @@ internal sealed class EffectStage
     /// <summary>Gets the thunder that one hears since the last step.</summary>
     public ReadOnlySpan<EffectWish> WeatherWishes => weather is not null ? weather.Wishes : pond is not null ? pond.Wishes : [];
 
+    /// <summary>The effect when it has a sound that is made while it plays, or null.</summary>
+    public EffectFile? HeardFile => file?.Sound is null ? null : file;
+
+    /// <summary>Whether that sound begins in this step, when it plays once: with the effect, or with each footprint.</summary>
+    public bool BeginsSound { get; private set; }
+
+    /// <summary>Whether the tones of the effect are seen, because it is only heard.</summary>
+    public bool ShowsTones => tones is not null;
+
+    /// <summary>The picture of the tones, or null.</summary>
+    public TonesScene? Tones => tones;
+
+    /// <summary>How much there is of that sound compared to its file. The gusts that one sees are heard too.</summary>
+    public float SoundShare => file?.Sound?.Kind == SoundKind.Wind && Wind is { Speed: > 0f } wind
+        ? Math.Clamp(wind.FindSpeed(Vector3.Zero) / wind.Speed, 0f, OngoingSound.MostShare)
+        : 1f;
+
+    /// <summary>The wind that is seen, or null.</summary>
+    private Wind? Wind => meadow?.Wind ?? weather?.Wind ?? pond?.Weather?.Wind?.Wind;
+
     private EffectPlayer Player { get; set; }
 
     /// <summary>The place with depth that is seen, or null for a flat backdrop.</summary>
@@ -409,6 +439,11 @@ internal sealed class EffectStage
     /// <summary>Gives the backdrops in front of which an effect can be seen, with the best one first.</summary>
     public static IReadOnlyList<BackdropKind> FindBackdrops(EffectFile file)
     {
+        if (file.IsOnlyHeard)
+        {
+            return [BackdropKind.Tones];
+        }
+
         if (TrainingScene.IsFor(file) || DuelScene.IsFor(file))
         {
             return FindTrainingBackdrops(file);
@@ -678,6 +713,17 @@ internal sealed class EffectStage
         float reached = seconds;
         float reachedOfSky = sky?.Seconds ?? 0f;
         SetUp(adjusted, style, backdrop);
+
+        if (tones is not null)
+        {
+            if (!tones.GoesOn)
+            {
+                tones.Step(reached);
+            }
+
+            return;
+        }
+
         RestartEffect();
 
         // The water never went back, so it must not go ahead either.
@@ -693,6 +739,12 @@ internal sealed class EffectStage
         Restart();
         SettlePlace();
         changeShow.Share = 0.5f;
+
+        if (tones is not null)
+        {
+            tones.GoToStill();
+            return;
+        }
 
         if (pond is not null)
         {
@@ -782,8 +834,15 @@ internal sealed class EffectStage
 
         LetWindBlow();
         sky?.GoTo(0.0);
+        BeginAgain();
+    }
+
+    private void BeginAgain()
+    {
         RestartEffect();
         MakeRingOfEffect();
+        tones?.Restart(Chance);
+        beginsSoundNext = marks?.Walker is null;
     }
 
     /// <summary>Makes the world as wet and as white as the weather can, and lets somebody go around once who leaves marks.</summary>
@@ -950,6 +1009,8 @@ internal sealed class EffectStage
         feel.Vibration = Vibration;
         NewSound = null;
         StepEffect(StepSeconds * speed);
+        FindBeginningOfSound(speed);
+        tones?.MakePicture(TonesScene.MostSecondsInOneStep);
         spaceView.Step(StepSeconds * speed);
 
         if (IsChange && speed > 0f && changeShow.IsOver && IsRepeated)
@@ -957,7 +1018,9 @@ internal sealed class EffectStage
             RepeatChange();
         }
 
-        if (speed > 0f && effect is not null && Player.EffectCount == 0 && (Figures?.IsOver ?? true) && IsRepeated)
+        bool isOver = tones is not null ? tones.IsOver : effect is not null && Player.EffectCount == 0 && (Figures?.IsOver ?? true);
+
+        if (speed > 0f && isOver && IsRepeated)
         {
             pause += StepSeconds * speed;
 
@@ -966,6 +1029,14 @@ internal sealed class EffectStage
                 Repeat();
             }
         }
+    }
+
+    private void FindBeginningOfSound(float speed)
+    {
+        long footprints = marks?.Walker?.FootprintCount ?? 0;
+        BeginsSound = speed > 0f && (beginsSoundNext || footprints > footprintsSoFar);
+        beginsSoundNext &= speed == 0f;
+        footprintsSoFar = footprints;
     }
 
     /// <summary>Draws the effect in front of its backdrop into a picture.</summary>
@@ -1065,6 +1136,7 @@ internal sealed class EffectStage
             movedPlace = null;
             movedSecondWay = null;
             pond = null;
+            tones = backdrop == BackdropKind.Tones ? new TonesScene() : null;
             spaceView.PutBack();
         }
 
@@ -1099,6 +1171,7 @@ internal sealed class EffectStage
         SetUpMeadow(isNewPlace, adjusted);
         SetUpMarks(isNewPlace, adjusted);
         SetUpPond(adjusted, fitting);
+        tones?.SetUp(adjusted, Chance);
 
         if (change is not null)
         {
@@ -1238,8 +1311,7 @@ internal sealed class EffectStage
         }
 
         // Rings and what floats go on.
-        RestartEffect();
-        MakeRingOfEffect();
+        BeginAgain();
     }
 
     private void RepeatChange()
@@ -1275,6 +1347,7 @@ internal sealed class EffectStage
 
         Player.IsCalm = IsCalm;
         StepWeather(stepSeconds);
+        tones?.Step(stepSeconds);
         Player.Step(stepSeconds);
         feel.Step(stepSeconds, HasFeel ? Player.Wishes : []);
         StepSurroundings(stepSeconds);
@@ -1763,6 +1836,12 @@ internal sealed class EffectStage
 
     private void DrawFlat(Frame frame)
     {
+        if (tones is not null)
+        {
+            tones.Draw(frame, backdrops, hasWords: ShowsTexts);
+            return;
+        }
+
         frame.Clear(Color.Black);
         frame.UseCamera(AimFlatCamera(frame.ScreenSize));
         feel.Show(frame, frame.Blend, world);

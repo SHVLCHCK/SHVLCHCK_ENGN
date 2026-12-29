@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Falling shell",
+  "about": "A whistle that gets lower and lower, before something hits.",
+  "theme": "sounds",
+  "group": "Rockets that are heard",
+  "tags": ["rocket", "firework", "whistle", "fall", "bomb", "cartoon", "war"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Whistle", "about": "How clearly it whistles.", "most": 1.11, "changes": ["sound.tone"] },
+    { "name": "Height", "about": "How high it whistles.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long it flies.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Hiss", "about": "How much it hisses.", "most": 6.67, "changes": ["sound.rush"] }
+  ],
+  "sound": { "kind": "rocket", "strength": 0.6, "seconds": 2, "tone": 0.9, "pitch": 1900, "rise": -20, "rush": 0.15, "grains": 0 }
+}

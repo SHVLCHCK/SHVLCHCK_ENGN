@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using System.Text;
 using Shvlchck.Core.Data;
 
@@ -17,6 +17,7 @@ internal sealed record ShelfEffect(string Name, byte[] Contents, EffectFile File
     /// <summary>Gets the sounds that the effect needs.</summary>
     public IEnumerable<string> SoundNames => (File.Parts ?? []).OfType<SoundPart>().Select(part => part.File)
         .Concat(File.Change?.Sound is string sound ? [sound] : [])
+        .Concat(File.Weather?.Thunder is string thunder ? [thunder] : [])
         .Distinct();
 }
 
@@ -54,7 +55,50 @@ internal sealed record EffectShelf(IReadOnlyList<ShelfEffect> Effects, IReadOnly
             problems.AddRange(found);
         }
 
+        problems.AddRange(effects.SelectMany(effect => FindWrongSounds(effect, read)));
         return new EffectShelf(effects, problems);
+    }
+
+    /// <summary>Whether the name of a sound is the file of an effect that is only heard, and not a WAV file.</summary>
+    public static bool IsMadeSound(string name)
+    {
+        return name.EndsWith(Ending, StringComparison.Ordinal);
+    }
+
+    /// <summary>Finds files that an effect names as its sound, but that have more than a sound, or none, or one that never ends.</summary>
+    /// <param name="effect">The effect.</param>
+    /// <param name="read">Reads a file of its data folder.</param>
+    public static IEnumerable<DataProblem> FindWrongSounds(ShelfEffect effect, Func<string, byte[]> read)
+    {
+        foreach (string name in effect.SoundNames.Where(IsMadeSound))
+        {
+            byte[] contents = read(name);
+
+            // Mistakes in that file are found where it is checked itself.
+            if (EffectChecker.Check(contents, name, otherFiles: null).Count > 0)
+            {
+                continue;
+            }
+
+            EffectFile sound = EffectText.ReadAsWritten(contents);
+
+            if (!sound.IsOnlyHeard)
+            {
+                yield return new DataProblem(
+                    effect.Name,
+                    Line: null,
+                    $"The sound \"{name}\" is the file of an effect that is not only heard. Name one that has 'sound' and none of the other "
+                        + "families, or a WAV file.");
+            }
+            else if (SoundRules.GoesOn(sound.Sound!.Kind))
+            {
+                yield return new DataProblem(
+                    effect.Name,
+                    Line: null,
+                    $"The sound \"{name}\" goes on until a game stops it, but here a sound is played once. Name one of another kind, or a "
+                        + "WAV file. A sound that goes on with the effect is written into 'sound' of its own file.");
+            }
+        }
     }
 
     /// <summary>Finds the first mistake in the contents of an effect, or gives null when a game could use it.</summary>

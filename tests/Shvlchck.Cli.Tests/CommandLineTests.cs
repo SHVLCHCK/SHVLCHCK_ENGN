@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261226_documentation
 using System.Net;
 using Shvlchck.Cli.Data;
@@ -69,7 +69,8 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("The export command takes one argument", "export")]
     [InlineData("The shaders command takes no arguments.", "shaders", "Sprite.vert")]
     [InlineData("The export command takes one argument", "export", "games/prototypes/Window", "now")]
-    [InlineData("The sounds command takes one argument", "sounds")]
+    [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds")]
+    [InlineData("The sounds command takes the program's folder, or the file of an effect", "sounds", "a.json", "a.wav", "5", "now")]
     [InlineData("The song command takes the song's project file", "song")]
     [InlineData("The song command takes the song's project file", "song", "a.json", "a.wav", "now")]
     public async Task AMistakeIsExplained(string expectedMessage, params string[] arguments)

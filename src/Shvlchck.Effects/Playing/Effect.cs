@@ -110,6 +110,7 @@ internal static class EffectFamilies
             { Slime: not null } => ("slime", nameof(EffectSlime)),
             { Jelly: not null } => ("jelly", nameof(EffectJelly)),
             { Wind: not null, Parts: null } => ("a wind", nameof(EffectWind)),
+            { IsOnlyHeard: true } => ("a sound", "SoundRecipe"),
             _ => ("an effect made of parts", nameof(Effect)),
         };
         return new ShvlchckException(

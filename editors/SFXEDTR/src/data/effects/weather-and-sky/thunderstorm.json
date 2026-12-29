@@ -13,7 +13,7 @@
   "controls": [
     { "name": "Wet world", "about": "From a dry world to a soaked one.", "most": 1, "changes": ["weather.wetness"] },
     { "name": "Lightning", "about": "How often it strikes.", "most": 2, "changes": ["weather.lightning"] },
-    { "name": "Rain", "about": "How much falls.", "most": 1.1, "changes": ["weather.amount"] },
+    { "name": "Rain", "about": "How much falls.", "most": 1.1, "changes": ["weather.amount", "sound.strength"] },
     { "name": "Wind", "about": "How strong the gusts are.", "most": 2, "changes": ["wind.speed"] }
   ],
   "parts": [
@@ -26,6 +26,9 @@
   "weather": {
     "kind": "rain", "amount": 0.85, "wetness": 1, "puddles": 0.45, "secondsToChange": 20, "clouds": 0.95, "darkness": 0.7, "haze": 0.45,
     "hazeHalf": 60, "lightning": 9, "lightningColor": "bolt", "lightningLight": 1, "lightningNear": 110, "lightningFar": 420,
-    "thunder": "sounds/thunder.wav"
+    "thunder": "effects/sounds/thunder-over-the-hills.json"
+  },
+  "sound": {
+    "kind": "rain", "volume": 0.6, "strength": 0.95, "size": 1.3, "grains": 600, "rush": 0.85, "gusts": 0.45
   }
 }

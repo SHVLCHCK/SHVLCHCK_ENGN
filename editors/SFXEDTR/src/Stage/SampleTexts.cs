@@ -38,7 +38,8 @@ internal static class SampleTexts
         }
     }
 
-    private static void Write(Frame frame, Font font, string content, Vector2 place, float height, Color color, TextAlignment alignment)
+    /// <summary>Writes a line with a dark shade, so that it can be read in front of everything.</summary>
+    public static void Write(Frame frame, Font font, string content, Vector2 place, float height, Color color, TextAlignment alignment)
     {
         Vector2 shade = new(MathF.Max(1f, height * 0.05f));
         Text text = new(font, content) { Position = new Vector3(place, 0f), LineHeight = height, Color = color, Alignment = alignment };

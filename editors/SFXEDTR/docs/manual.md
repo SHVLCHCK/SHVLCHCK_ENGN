@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 244 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, footprints and tracks, slime and jelly, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. More comes with the next steps.
+The library has 309 effects, and 65 of them are only [heard](#sounds). The others are fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, footprints and tracks, slime and jelly, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. More comes with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 244 effects: fire, smoke, explosions and fireworks, swings, shot
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), [rain and snow](#rain-and-snow), [footprints and tracks](#footprints-and-tracks), and [water and weather in 2D](#water-weather-slime-and-jelly-in-2d). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), [rain and snow](#rain-and-snow), [footprints and tracks](#footprints-and-tracks), [water and weather in 2D](#water-weather-slime-and-jelly-in-2d), and [sounds](#sounds) of weather, water and steps. To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -335,7 +335,7 @@ Seven kinds of weather are on the card **Rain and snow** in the theme **Weather 
 | Falling ash | **Gray world** and **Glow** |
 
 - **The street has the light of an evening** for these effects, because one sees no rain at night.
-- **You do not hear the thunder yet.** Its sound comes with a later step.
+- **You hear the rain, the wind and the thunder.** More rain is louder and has more drops, and thunder comes a moment after its light. The switch **Sound** turns it off.
 - **The switch Calm** makes the light of the lightning weak.
 - **Styles change nothing.** This weather always looks realistic. [Weather in 2D](#water-weather-slime-and-jelly-in-2d) has all three styles.
 
@@ -477,6 +477,33 @@ A ball, a block and a bar on a workbench wear the material and turn slowly. **Ba
 - **Lava lights nothing by itself.** The bench has a lamp beside it. In a game, the game places one.
 - **A material has no parts.** The page **Every number** has all of its numbers, and how wet it is can be set for each. To make a new one, open one and press **Save as a new one**.
 - **Styles change nothing.** Materials always look realistic, and there are none in a flat game.
+
+## Sounds
+
+The theme **Sounds** has 65 effects that are only heard. No recording is used: the editor makes them while they play, so rain never begins again and no two steps are the same.
+
+<img src="../img/Sound.png" alt="Near thunder as a picture of its tones, with bright bars at the beginning that get darker toward the right" width="720">
+
+The picture shows what you hear. Time runs from left to right. High tones are at the top and deep ones at the bottom, and the brighter a square is, the louder is that tone. The bars below show how loud everything together is.
+
+| Card | What it has |
+|---|---|
+| Rain that is heard | Light to heavy rain, and rain on leaves, wood, a tin roof, a tent and a lake |
+| Wind that is heard | Wind over grass and in leaves, a howling wind, a mountain wind and a storm |
+| Running water that is heard, waves that are heard, drops that are heard | From a trickle to rapids, from a lake shore to a storm, and a dripping tap |
+| Fire that is heard | A torch, a campfire, a fireplace and a large blaze |
+| Thunder, blasts that are heard, rockets that are heard | Near and far |
+| Steps | Ten grounds, such as gravel, snow and wood, and a heavy person on stone |
+| Hits that are heard, swings that are heard | Wood, stone, metal, glass, water and something soft, and blades and a rope |
+| Magic that is heard, rewards that are heard | Spells, and short tunes for something that went well |
+
+- **Each has up to four sliders,** such as **Near drops** and **Rushing** for rain, or **Distance** for thunder. **Size** makes everything deeper, as if it were larger.
+- **What goes on glides to a new number.** You hear a slider while you move it.
+- **What plays once is heard again and again with Repeat,** a little different each time, as in a game. Take **Each time new** away to hear the same one again.
+- **The page Every number** also has what it is made on, and the highest and lowest tones. `high` with 900 is rain heard from inside a house.
+- **Rain, storms, the sea and rivers that you see are heard too,** and so is each step of the figure that leaves footprints. Their sound is on the page **Every number**, and in the same file.
+- **Pause** makes it silent. **Slow motion** does not slow the sound.
+- The notes of a reward can only be changed in its file.
 
 ## Move an effect or a lamp
 

@@ -2,7 +2,6 @@
 // 261229_documentation
 using System.Globalization;
 using System.Numerics;
-using Shvlchck.Audio;
 using Shvlchck.Core;
 using Shvlchck.Effects;
 using Shvlchck.Engine;
@@ -31,7 +30,7 @@ internal sealed class EffectPage
     private readonly string[] materialNames;
     private readonly EditorFile file;
     private readonly GraphicsDevice graphics;
-    private readonly SoundMixer mixer;
+    private readonly HeardSounds sounds;
     private readonly GamepadVibration vibration;
     private readonly EffectControls controls;
     private readonly Variations variations;
@@ -39,7 +38,6 @@ internal sealed class EffectPage
     private readonly ViewGrip viewGrip = new();
     private readonly string[] redrawNames;
     private readonly Dictionary<string, EffectDocument> documents = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, Sound> sounds = new(StringComparer.Ordinal);
     private ShelfEffect? effect;
     private EffectDocument? document;
     private ShelfEffect[] versions = [];
@@ -77,7 +75,7 @@ internal sealed class EffectPage
         this.library = library;
         this.file = file;
         graphics = devices.Graphics;
-        mixer = devices.Mixer;
+        sounds = new HeardSounds(devices.Mixer, library);
         vibration = devices.Vibration;
         training = backdrops.Training;
         Stage = new EffectStage(backdrops, graphics);
@@ -105,6 +103,9 @@ internal sealed class EffectPage
     public EffectControls Controls => controls;
 
     public Variations Variations => variations;
+
+    /// <summary>What is heard on this page.</summary>
+    public HeardSounds Sounds => sounds;
 
     private bool ShowsVariations => controls.Way == EditingWay.Variations && variations.Texts.Count > 0;
 
@@ -207,6 +208,9 @@ internal sealed class EffectPage
         backdrops = [];
         FindBackdrops(EffectDocument.Read(document.History.Current));
         isPaused = false;
+
+        // The same step again and again says nothing about how different the steps of a game are.
+        Stage.ChangesChance = opened.File.IsOnlyHeard;
         isNaming = false;
         savingNote = "";
         Stage.PutBack();
@@ -217,7 +221,7 @@ internal sealed class EffectPage
     /// <summary>Takes over all files after they were read again.</summary>
     public void TakeOverFiles()
     {
-        sounds.Clear();
+        sounds.Forget();
         training.ForgetEffects();
 
         foreach (EffectDocument opened in documents.Values)
@@ -347,6 +351,7 @@ internal sealed class EffectPage
         state.Add("mistake", mistakeNote);
         state.Add("copying", Copies.LastNote);
         state.Add("cost", costNote);
+        state.Add("isHeard", sounds.Ongoing is not null);
     }
 
     private static string Describe(BackdropKind backdrop)
@@ -383,6 +388,7 @@ internal sealed class EffectPage
             BackdropKind.DryPlain => "Dry plain",
             BackdropKind.SnowField => "Snowy field",
             BackdropKind.Pond => "Pond in pixel art",
+            BackdropKind.Tones => "Picture of the tones",
             _ => "3D floor",
         };
     }
@@ -925,43 +931,15 @@ internal sealed class EffectPage
         }
     }
 
+    /// <summary>Lets everything be silent, because somebody looks at something else.</summary>
+    public void Silence()
+    {
+        sounds.Silence();
+    }
+
     private void PlaySounds(EffectStage? heard)
     {
-        if (heard is null || isPaused || !library.Memory.HasSound)
-        {
-            return;
-        }
-
-        PlaySounds(heard.Wishes);
-        PlaySounds(heard.WaterWishes);
-        PlaySounds(heard.WeatherWishes);
-
-        if (heard.NewSound is string soundOfChange)
-        {
-            mixer.PlayEffect(FindSound(soundOfChange), volume: 1f, pan: 0f, pitch: 1f);
-        }
-    }
-
-    private void PlaySounds(ReadOnlySpan<EffectWish> wishes)
-    {
-        foreach (ref readonly EffectWish wish in wishes)
-        {
-            if (wish is { Kind: EffectWishKind.Sound, File: string name } && library.HasFile(name))
-            {
-                mixer.PlayEffect(FindSound(name), wish.Volume, pan: 0f, wish.Pitch);
-            }
-        }
-    }
-
-    private Sound FindSound(string name)
-    {
-        if (!sounds.TryGetValue(name, out Sound? sound))
-        {
-            sound = library.LoadSound(name);
-            sounds.Add(name, sound);
-        }
-
-        return sound;
+        sounds.Step(isPaused || !library.Memory.HasSound ? null : heard);
     }
 
     /// <summary>Says at once what would keep the effect from being saved, and not only when somebody wants to save it.</summary>

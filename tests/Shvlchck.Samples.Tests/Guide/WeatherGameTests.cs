@@ -12,7 +12,8 @@ public sealed class WeatherGameTests : IDisposable
 {
     private readonly GuideGameData folder = new(
         "weather-game",
-        ("effects/weather-and-sky/thunderstorm.json", "effects/thunderstorm.json"));
+        ("effects/weather-and-sky/thunderstorm.json", "effects/thunderstorm.json"),
+        ("effects/sounds/thunder-over-the-hills.json", "effects/sounds/thunder-over-the-hills.json"));
 
     public void Dispose()
     {
@@ -28,7 +29,9 @@ public sealed class WeatherGameTests : IDisposable
         game.Play("wait 900 steps");
         float wet = game.Game.World.Wetness;
         Assert.InRange(wet, 0.4f, 1f);
-        Assert.InRange(game.Game.ThundersHeard, 1, 4);
+        Assert.InRange(game.PlayedSounds.Count(sound => sound.File == "effects/sounds/thunder-over-the-hills.json"), 1, 4);
+        PlayedSound rain = Assert.Single(game.PlayedSounds, sound => sound.File == "effects/thunderstorm.json");
+        Assert.True(rain is { IsLoop: true, StoppedStep: null });
 
         // Without rain, everything slowly dries.
         game.Play("hold fair for 600 steps");

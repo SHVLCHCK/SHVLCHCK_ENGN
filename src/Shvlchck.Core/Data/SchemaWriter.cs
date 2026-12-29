@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -11,6 +11,9 @@ internal static class SchemaWriter
 {
     /// <summary>The keyword of our own that says which kind of file a text names.</summary>
     public const string FileKeyword = "x-dataFile";
+
+    /// <summary>Another kind of data file that the text can name instead.</summary>
+    public const string OtherFileKeyword = "x-otherDataFile";
 
     /// <summary>The keyword of our own that says that a voice speaks a text.</summary>
     public const string SpokenKeyword = "x-spoken";
@@ -125,6 +128,11 @@ internal static class SchemaWriter
         if (text.FileExtension is not null)
         {
             writer.WriteString(FileKeyword, text.FileExtension);
+        }
+
+        if (text.OtherFileExtension is not null)
+        {
+            writer.WriteString(OtherFileKeyword, text.OtherFileExtension);
         }
 
         if (text.IsSpoken)

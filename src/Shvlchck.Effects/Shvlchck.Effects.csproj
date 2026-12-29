@@ -9,6 +9,9 @@
     <!-- Changing, saving and copying effects is only for the editor, so games do not see it. The check and effects commands
          share the source of the Files folder instead, because this library needs SDL3. -->
     <InternalsVisibleTo Include="SFXEDTR" />
+    <!-- Sounds that are made while they play read the same files. -->
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking" />
+    <InternalsVisibleTo Include="Shvlchck.SoundMaking.Tests" />
     <InternalsVisibleTo Include="Shvlchck.Effects.Tests" />
     <InternalsVisibleTo Include="Shvlchck.SFXEDTR.Tests" />
   </ItemGroup>

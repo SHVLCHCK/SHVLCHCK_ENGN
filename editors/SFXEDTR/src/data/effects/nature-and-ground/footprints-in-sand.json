@@ -17,5 +17,6 @@
     { "name": "Wet", "about": "From dry sand to sand that the sea has just left.", "value": 0, "most": 1, "changes": ["material.wetness"] }
   ],
   "material": { "color": "sand", "roughness": 0.95, "patternSize": 0.5, "bumps": 0.35, "wetness": 0.7 },
-  "marks": { "shape": "foot", "width": 0.125, "depth": 0.05, "edge": 0.4 }
+  "marks": { "shape": "foot", "width": 0.125, "depth": 0.05, "edge": 0.4 },
+  "sound": { "kind": "step", "ground": "sand", "strength": 0.5, "grains": 500, "variety": 0.6 }
 }

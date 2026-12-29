@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -165,8 +165,14 @@ internal sealed class DataShapeBuilder(JsonSerializerOptions options, DataFileOr
             throw new NotSupportedException($"{fullName} needs both Pattern and PatternMeaning, or neither.");
         }
 
+        if (rules.OtherFileExtension is not null && rules.FileExtension is null)
+        {
+            throw new NotSupportedException($"{fullName} has OtherFileExtension, but no FileExtension. Write that too, or use only that one.");
+        }
+
         return new TextShape(rules.Pattern, rules.PatternMeaning, rules.FileExtension)
         {
+            OtherFileExtension = rules.OtherFileExtension,
             IsSpoken = rules.IsSpoken,
             IsVoiceName = rules.IsVoiceName,
         };

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Good news",
+  "about": "Four notes that go up.",
+  "theme": "sounds",
+  "group": "Rewards that are heard",
+  "tags": ["reward", "win", "chime", "level", "up"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Height", "about": "How high the notes are.", "most": 2, "changes": ["sound.pitch"] },
+    { "name": "Length", "about": "How long the tune takes.", "most": 2.5, "changes": ["sound.seconds"] },
+    { "name": "Brightness", "about": "From soft wood to bright metal.", "most": 2, "changes": ["sound.tone"] },
+    { "name": "Strength", "about": "How strongly the notes are played.", "most": 1.54, "changes": ["sound.strength"] }
+  ],
+  "sound": { "kind": "reward", "strength": 0.65, "seconds": 1.2, "tone": 0.5, "pitch": 659, "notes": [0, 4, 7, 12] }
+}

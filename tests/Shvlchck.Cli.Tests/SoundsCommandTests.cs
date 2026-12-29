@@ -1,5 +1,6 @@
-// 261228_code
+// 261229_code
 // 261226_documentation
+using Shvlchck.Audio;
 using Shvlchck.Cli.Sounds;
 using Shvlchck.Tests.Shared;
 
@@ -91,6 +92,38 @@ public sealed class SoundsCommandTests : IDisposable
         Assert.Contains("There is no .json file in", errors.ToString());
     }
 
+    [Fact]
+    public void TheSoundOfAnEffectBecomesAFileToListenTo()
+    {
+        string effect = WriteEffect("rain");
+        string wavPath = folder.PathTo("listen", "rain.wav");
+
+        Assert.Equal(ExitCode.Success, new SoundsCommand(output, errors).WriteEffect(effect, wavPath, "1.5"));
+
+        byte[] first = File.ReadAllBytes(wavPath);
+        Sound sound = Sound.FromWav(first, "rain.wav");
+        Assert.Equal((2, 1.5f), (sound.ChannelCount, sound.Seconds));
+        Assert.Contains("It has 1.5 seconds.", output.ToString());
+
+        new SoundsCommand(output, errors).WriteEffect(effect, wavPath, "1.5");
+        Assert.Equal(first, File.ReadAllBytes(wavPath));
+    }
+
+    [Theory]
+    [InlineData("rain", "a.wav", "0", "The seconds must be more than 0 and at most 600.")]
+    [InlineData("rain", "a.wav", "soon", "soon")]
+    [InlineData("rain", "a.json", null, "Its name must end in .wav.")]
+    [InlineData("blast", "a.wav", "2", "plays once and has its own length.")]
+    [InlineData("noise", "a.wav", null, "'sound.kind' is")]
+    public void AMistakeWithTheSoundOfAnEffectIsExplained(string kind, string wavName, string? seconds, string expected)
+    {
+        string wavPath = folder.PathTo(wavName);
+
+        Assert.Equal(ExitCode.Failed, new SoundsCommand(output, errors).WriteEffect(WriteEffect(kind), wavPath, seconds));
+        Assert.Contains(expected, errors.ToString());
+        Assert.False(File.Exists(wavPath));
+    }
+
     /// <summary>A sound that was changed by hand, or whose description changed later, would be lost the next time.</summary>
     [Theory]
     [InlineData("games/prototypes/MarbleRun")]
@@ -103,6 +136,16 @@ public sealed class SoundsCommandTests : IDisposable
             File.Exists(sound.Path) && File.ReadAllBytes(sound.Path).AsSpan().SequenceEqual(sound.Contents),
             $"{sound.Path} does not match its description. Run this from the repository folder:\n"
                 + $"dotnet run --project tools/Shvlchck.Cli -- sounds {program}"));
+    }
+
+    private string WriteEffect(string kind)
+    {
+        string path = folder.PathTo("effect.json");
+        File.WriteAllText(path, $$"""
+            { "formatVersion": 1, "name": "Test", "about": "For tests.", "theme": "sounds", "group": "Tests", "tags": [],
+              "views": ["2d"], "style": "realistic", "colors": {}, "sound": { "kind": "{{kind}}" } }
+            """);
+        return path;
     }
 
     private int Run()

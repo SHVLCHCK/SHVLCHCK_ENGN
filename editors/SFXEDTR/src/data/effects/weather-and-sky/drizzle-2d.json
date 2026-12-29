@@ -11,7 +11,7 @@
   "style": "pixelArt",
   "colors": { "rain": "#c4d8e6", "fog": "#9fb0bb" },
   "controls": [
-    { "name": "Rain", "about": "How much falls.", "most": 3, "changes": ["weather.amount"] },
+    { "name": "Rain", "about": "How much falls.", "most": 3, "changes": ["weather.amount", "sound.strength"] },
     { "name": "Fog", "about": "How much the fog hides.", "most": 3, "changes": ["weather.haze"] },
     { "name": "Wind", "about": "How fast the wind blows and drives the drops along.", "most": 5, "changes": ["wind.speed"] },
     { "name": "Gray sky", "about": "How dark the day is.", "most": 2.5, "changes": ["weather.darkness"] }
@@ -22,5 +22,8 @@
   "weather": {
     "kind": "rain", "amount": 0.3, "dropSize": 0.8, "color": "rain", "clouds": 0.7, "darkness": 0.18, "haze": 0.22,
     "hazeColor": "fog", "fogSize": 4
+  },
+  "sound": {
+    "kind": "rain", "strength": 0.35, "size": 0.8, "grains": 420, "rush": 0.4, "gusts": 0.25
   }
 }

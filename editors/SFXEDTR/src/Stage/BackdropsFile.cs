@@ -83,6 +83,9 @@ internal enum BackdropKind
 
     /// <summary>A flat pond with ledges and a cave, seen from the side.</summary>
     Pond,
+
+    /// <summary>A moving picture of the tones of an effect that is only heard.</summary>
+    Tones,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -91,7 +94,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 16, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 17, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -206,6 +209,9 @@ internal sealed record BackdropsFile
 
     [DataValue("The row of bricks that a glowing ball breaks.")]
     public required BricksEntry Bricks { get; init; }
+
+    [DataValue("The picture of the tones of an effect that is only heard.")]
+    public required TonesEntry Tones { get; init; }
 }
 
 /// <summary>A small shop: its wall, and where things are in it. All places are to the right of the middle and above the ground.</summary>

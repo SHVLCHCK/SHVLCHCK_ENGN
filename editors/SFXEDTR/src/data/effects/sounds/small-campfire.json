@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Campfire",
+  "about": "A friendly fire that crackles.",
+  "theme": "sounds",
+  "group": "Fire that is heard",
+  "tags": ["fire", "campfire", "crackle", "camp", "warm"],
+  "views": ["2d", "3d"],
+  "style": "realistic",
+  "colors": {},
+  "controls": [
+    { "name": "Fire", "about": "From embers to a blaze.", "most": 2.5, "changes": ["sound.strength"] },
+    { "name": "Crackles", "about": "How often the wood crackles.", "most": 3, "changes": ["sound.grains"] },
+    { "name": "Hiss", "about": "How much it hisses.", "most": 2.5, "changes": ["sound.rush"] },
+    { "name": "Size", "about": "How large the fire is. A large one roars deeper.", "most": 3, "changes": ["sound.size"] }
+  ],
+  "sound": { "kind": "fire", "strength": 0.4, "size": 0.8, "grains": 11, "rush": 0.4, "gusts": 0.4 }
+}

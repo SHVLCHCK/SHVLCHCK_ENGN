@@ -64,6 +64,7 @@ When a command cannot do its job, it says why. It returns 0 when all went well, 
 | [`pack <program>`](#pack) | Puts a game's data into one file |
 | [`export <program>`](#export) | Makes the zip that you give to players |
 | [`sounds <program>`](#sounds) | Makes simple sounds from descriptions |
+| [`sounds <effect> <wav> <seconds>`](#sounds) | Writes the sound of an effect into a WAV file |
 | [`song <file> <wav>`](#song) | Turns a song into a WAV file |
 | [`effects <effect> <program>`](#effects) | Lists the special effects of the library, or copies one into a game |
 | [`shaders`](#shaders) | Converts the engine's shaders |
@@ -175,6 +176,12 @@ Makes WAV files from the sound descriptions in a game's `src/sounds` folder, and
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- sounds games/prototypes/MarbleRun
+```
+
+With the file of an effect, it writes the sound that a game would make [while it plays](AI-Guide.md#sounds-that-are-made-while-they-play), such as rain or a step, so that you can listen to it. The last number is how many seconds of it you want. Without it, a sound that goes on has 20:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- sounds editors/SFXEDTR/src/data/effects/sounds/heavy-rain.json artifacts/rain.wav 30
 ```
 
 ## song
