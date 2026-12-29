@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 
@@ -41,6 +41,7 @@ internal sealed class InputRecorder
             Wheel = input.WheelTurn == Vector2.Zero ? null : new RecordedWheel { X = input.WheelTurn.X, Y = input.WheelTurn.Y },
             FileAnswers = input.FileAnswers.Count > 0 ? [.. input.FileAnswers.Select(ToolInputRecords.Record)] : null,
             CloseRequested = input.WasCloseRequested ? true : null,
+            PressedControl = input.PressedControl,
         };
 
         if (change != new RecordedChange { Step = stepCount })

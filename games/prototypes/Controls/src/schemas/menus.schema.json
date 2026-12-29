@@ -13,7 +13,7 @@
       "const": 1
     },
     "style": {
-      "description": "The sizes and colors that both menus share.",
+      "description": "The sizes and colors that all menus share.",
       "type": "object",
       "properties": {
         "font": {
@@ -269,7 +269,10 @@
                   "quickMotor",
                   "longShudder",
                   "severalAtOnce",
+                  "chooseKeys",
+                  "tryKeys",
                   "continue",
+                  "leaveKeys",
                   "licenses",
                   "quit"
                 ]
@@ -308,6 +311,241 @@
         "noteTop",
         "items",
         "itemsTop"
+      ],
+      "additionalProperties": false
+    },
+    "keys": {
+      "description": "The page on which players choose their keys and buttons.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "actions": {
+          "description": "The actions that can be changed, from top to bottom. All others stay as they are in input.json.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "description": "The name of the action in input.json, such as \"jump\". Those that start with \"menu-\" cannot be here, because nobody could use the menus without them.",
+                "type": "string"
+              },
+              "text": {
+                "description": "What players read, such as \"Jump\".",
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "listTop": {
+          "description": "Where the top of the first line is. The names of the devices are above it.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "visibleLines": {
+          "description": "How many lines show at once. There is one for each action, and two more to reset everything and to go back. When there are more, the list scrolls.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "rowHeight": {
+          "description": "The height of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rowWidth": {
+          "description": "The width of a line. The three devices share what the name and the reset button leave.",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 10000
+        },
+        "nameWidth": {
+          "description": "The width for the name of an action, at the left end of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "resetWidth": {
+          "description": "The width for the button that resets one action, at the right end of a line.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "messageTop": {
+          "description": "Where the top of the message is, such as the one that asks for a key.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "warningColor": {
+          "description": "The color of a key or button that does two things, and of the message about it.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        },
+        "texts": {
+          "description": "The texts.",
+          "type": "object",
+          "properties": {
+            "keyboard": {
+              "description": "The title above the keys.",
+              "type": "string"
+            },
+            "mouse": {
+              "description": "The title above the mouse buttons.",
+              "type": "string"
+            },
+            "gamepad": {
+              "description": "The title above the buttons of the gamepad.",
+              "type": "string"
+            },
+            "reset": {
+              "description": "The button that resets one action. It shows only where something was changed.",
+              "type": "string"
+            },
+            "resetAll": {
+              "description": "The line that resets all actions.",
+              "type": "string"
+            },
+            "back": {
+              "description": "The line that leaves the page.",
+              "type": "string"
+            },
+            "press": {
+              "description": "The message that asks for a key or button. {action} becomes the text of the action, and {seconds} the time that is left. Say that Escape leaves everything as it is.",
+              "type": "string"
+            },
+            "usedTwice": {
+              "description": "The message when a key or button does two things. {control} becomes its name, and {action} the text of the other action.",
+              "type": "string"
+            },
+            "usedElsewhere": {
+              "description": "The same for another action that is not on the page. {control} becomes the name of the key or button.",
+              "type": "string"
+            },
+            "neededInMenus": {
+              "description": "The message when a key or button cannot pause the game, because it moves or chooses in menus. {control} becomes its name. The page then waits for another one.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "keyboard",
+            "mouse",
+            "gamepad",
+            "reset",
+            "resetAll",
+            "back",
+            "press",
+            "usedTwice",
+            "usedElsewhere",
+            "neededInMenus"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "actions",
+        "listTop",
+        "visibleLines",
+        "rowHeight",
+        "rowWidth",
+        "nameWidth",
+        "resetWidth",
+        "messageTop",
+        "warningColor",
+        "texts"
+      ],
+      "additionalProperties": false
+    },
+    "try": {
+      "description": "The screen on which players try them.",
+      "type": "object",
+      "properties": {
+        "heading": {
+          "description": "The large text.",
+          "type": "string"
+        },
+        "headingTop": {
+          "description": "Where the top of the heading is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "help": {
+          "description": "A help line. {jump} and {pause} become the names of the keys or buttons that do this now.",
+          "type": "string"
+        },
+        "helpTop": {
+          "description": "Where the top of the help line is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "listTop": {
+          "description": "Where the top of the first action is.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "nameLeft": {
+          "description": "Where the names of the actions begin.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "controlLeft": {
+          "description": "Where the names of the keys and buttons begin.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "heldLeft": {
+          "description": "Where the text next to a held action begins.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "held": {
+          "description": "The text next to an action while it is held.",
+          "type": "string"
+        },
+        "heldColor": {
+          "description": "The color of an action while it is held.",
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "patternErrorMessage": "a color such as \"#2b2b2b\", or \"#2b2b2b80\" for one that is half see-through",
+          "format": "color-hex"
+        }
+      },
+      "required": [
+        "heading",
+        "headingTop",
+        "help",
+        "helpTop",
+        "listTop",
+        "nameLeft",
+        "controlLeft",
+        "heldLeft",
+        "held",
+        "heldColor"
       ],
       "additionalProperties": false
     },
@@ -355,7 +593,10 @@
                   "quickMotor",
                   "longShudder",
                   "severalAtOnce",
+                  "chooseKeys",
+                  "tryKeys",
                   "continue",
+                  "leaveKeys",
                   "licenses",
                   "quit"
                 ]
@@ -409,6 +650,8 @@
     "formatVersion",
     "style",
     "main",
+    "keys",
+    "try",
     "paused",
     "background"
   ],

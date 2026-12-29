@@ -1,5 +1,5 @@
-// 261226_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
@@ -34,6 +34,13 @@ internal static class ControlTable
     public static InputControl? Find(SdlGamepadButton button)
     {
         return (int)button < GamepadButtons.Length ? GamepadButtons[(int)button] : null;
+    }
+
+    /// <summary>Finds the place of a key on the keyboard, or null for everything that is not a key.</summary>
+    public static SdlScancode? FindScancode(InputControl control)
+    {
+        int index = Array.IndexOf(Keys, control);
+        return index < 0 ? null : (SdlScancode)index;
     }
 
     private static InputControl?[] CreateKeys()

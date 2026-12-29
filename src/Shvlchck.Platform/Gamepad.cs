@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
 
@@ -34,6 +34,31 @@ internal sealed unsafe class Gamepad : IDisposable
             InputControl.GamepadRightStickSteerUp => Math.Max(-rightStick.GetSteering().Y, 0f),
             InputControl.GamepadRightStickSteerDown => Math.Max(rightStick.GetSteering().Y, 0f),
             _ => strengths.Get(control),
+        };
+    }
+
+    /// <summary>Gives what is printed on one of the four large buttons, or null for everything else.</summary>
+    public string? FindPrint(InputControl control)
+    {
+        // SDL and the engine list these four in the same order.
+        int button = control - InputControl.GamepadSouth;
+
+        if (button is < 0 or > 3 || handle == null)
+        {
+            return null;
+        }
+
+        return SdlPlatform.GetGamepadButtonLabel(handle, button) switch
+        {
+            SdlGamepadButtonLabel.A => "A button",
+            SdlGamepadButtonLabel.B => "B button",
+            SdlGamepadButtonLabel.X => "X button",
+            SdlGamepadButtonLabel.Y => "Y button",
+            SdlGamepadButtonLabel.Cross => "Cross button",
+            SdlGamepadButtonLabel.Circle => "Circle button",
+            SdlGamepadButtonLabel.Square => "Square button",
+            SdlGamepadButtonLabel.Triangle => "Triangle button",
+            _ => null,
         };
     }
 

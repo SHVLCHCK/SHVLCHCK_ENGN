@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -104,7 +104,7 @@ public static class GameRunner
 
         IStepInput CreateLiveInput(PlatformWindow window, GameWindow gameWindow)
         {
-            return new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit, gameWindow);
+            return new LiveInput(window, start.Controls, settings.ArtPixelsPerUnit, gameWindow);
         }
     }
 
@@ -113,13 +113,14 @@ public static class GameRunner
     {
         int seed = ChooseSeed();
         InputRecorder recorder = new(settings.ActionNames, settings.StepsPerSecond, seed);
+        GameStart start = CreateRepeatableStart(data, seed);
 
         new RecordingSession(path, Console.Error).Run(recorder, () => RunInWindow(
-            createGame(CreateRepeatableStart(data, seed)),
+            createGame(start),
             data,
             settings,
             (window, gameWindow) => new RecordingInput(
-                new LiveInput(window, settings.Input, settings.ArtPixelsPerUnit, gameWindow), recorder)));
+                new LiveInput(window, start.Controls, settings.ArtPixelsPerUnit, gameWindow), recorder)));
     }
 
     private static void RunInWindow(

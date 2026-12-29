@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Shvlchck.Core;
@@ -17,6 +17,9 @@ internal sealed class InputDevices : IDisposable
     private readonly Dictionary<uint, Gamepad> gamepads = [];
     private bool isDisposed;
 
+    /// <summary>The gamepad on which something was pressed last, or null when it was the keyboard or the mouse.</summary>
+    private Gamepad? gamepadInUse;
+
     public InputDevices(uint windowId)
     {
         this.windowId = windowId;
@@ -31,6 +34,9 @@ internal sealed class InputDevices : IDisposable
 
     /// <summary>Where the mouse last was, in units of the window, or null when it has not been over the window.</summary>
     public Vector2? MousePosition { get; private set; }
+
+    /// <summary>Gets whether something was last pressed on a gamepad. Moving the mouse is not enough to change it back.</summary>
+    public bool IsGamepadInUse => gamepadInUse is not null;
 
     /// <summary>Gets whether the window lost the focus since the last <see cref="EndStep"/>.</summary>
     public bool HasLostFocus { get; private set; }
@@ -75,6 +81,19 @@ internal sealed class InputDevices : IDisposable
         return strength;
     }
 
+    /// <summary>Gives what is printed on a key or button of the player, or null when that is not known.</summary>
+    /// <returns>A single character for a key, and a name for a button.</returns>
+    public string? FindPrint(InputControl control)
+    {
+        if (ControlTable.FindScancode(control) is SdlScancode scancode)
+        {
+            return IsPrintedWithACharacter(control) ? FindCharacter(scancode) : null;
+        }
+
+        Gamepad? gamepad = gamepadInUse ?? gamepads.Values.FirstOrDefault();
+        return gamepad?.FindPrint(control);
+    }
+
     /// <summary>Runs the motors of all gamepads for a short while, because they work together as if they were one.</summary>
     /// <param name="slow">How strongly the slow motor runs, from 0 to 1.</param>
     /// <param name="quick">The same for the quick motor.</param>
@@ -112,11 +131,10 @@ internal sealed class InputDevices : IDisposable
                 RemoveGamepad(sdlEvent.GamepadId);
                 break;
             case SdlEventType.GamepadButtonDown or SdlEventType.GamepadButtonUp:
-                gamepads.GetValueOrDefault(sdlEvent.GamepadId)
-                    ?.SetButton(sdlEvent.GamepadButton, sdlEvent.Type == SdlEventType.GamepadButtonDown);
+                SetGamepadButton(sdlEvent);
                 break;
             case SdlEventType.GamepadAxisMotion:
-                gamepads.GetValueOrDefault(sdlEvent.GamepadId)?.SetAxis(sdlEvent.GamepadAxis, sdlEvent.GamepadAxisValue);
+                MoveGamepadAxis(sdlEvent);
                 break;
             case SdlEventType.DropFile when sdlEvent.WindowId == windowId:
                 AddDroppedFile(sdlEvent.DropData);
@@ -154,6 +172,42 @@ internal sealed class InputDevices : IDisposable
     private static void LeaveOutDirectInput()
     {
         SdlPlatform.SetHint(SdlPlatform.DirectInputHint, "0");
+    }
+
+    /// <summary>All other keys, such as Space, are called the same on every keyboard.</summary>
+    private static bool IsPrintedWithACharacter(InputControl key)
+    {
+        return key is <= InputControl.Key0 or (>= InputControl.KeyMinus and <= InputControl.KeySlash);
+    }
+
+    private static string? FindCharacter(SdlScancode scancode)
+    {
+        uint character = SdlPlatform.GetKeyFromScancode(scancode, SdlKeyModifiers.None, isForKeyEvent: true);
+        return character is > ' ' and <= char.MaxValue && !char.IsControl((char)character) ? ((char)character).ToString() : null;
+    }
+
+    private void SetGamepadButton(in SdlEvent sdlEvent)
+    {
+        if (!gamepads.TryGetValue(sdlEvent.GamepadId, out Gamepad? gamepad))
+        {
+            return;
+        }
+
+        bool isDown = sdlEvent.Type == SdlEventType.GamepadButtonDown;
+        gamepad.SetButton(sdlEvent.GamepadButton, isDown);
+        gamepadInUse = isDown ? gamepad : gamepadInUse;
+    }
+
+    private void MoveGamepadAxis(in SdlEvent sdlEvent)
+    {
+        // A stick that rests is never quite still, so only a real push means that the player uses it.
+        const int RealPush = short.MaxValue / 2;
+
+        if (gamepads.TryGetValue(sdlEvent.GamepadId, out Gamepad? gamepad))
+        {
+            gamepad.SetAxis(sdlEvent.GamepadAxis, sdlEvent.GamepadAxisValue);
+            gamepadInUse = Math.Abs((int)sdlEvent.GamepadAxisValue) > RealPush ? gamepad : gamepadInUse;
+        }
     }
 
     private void HandleKeyboardAndMouse(in SdlEvent sdlEvent)
@@ -206,6 +260,7 @@ internal sealed class InputDevices : IDisposable
         if (control is InputControl knownControl)
         {
             keyboardAndMouse.Set(knownControl, isDown ? 1f : 0f);
+            gamepadInUse = isDown ? null : gamepadInUse;
         }
     }
 
@@ -222,6 +277,7 @@ internal sealed class InputDevices : IDisposable
         if (gamepads.Remove(id, out Gamepad? gamepad))
         {
             gamepad.Dispose();
+            gamepadInUse = gamepadInUse == gamepad ? null : gamepadInUse;
         }
     }
 }

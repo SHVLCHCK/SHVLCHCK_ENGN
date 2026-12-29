@@ -217,7 +217,8 @@ Step 5 built this. What it settled:
 - **Recordings and scripts keep the path of such a file and not its contents.** Copying the contents would put the player's files into a recording and make it large. So a recording with a dropped file plays the same only while that file is there and unchanged, and one that is gone is an error before the game starts. In a script, `drop file castle.txt` drops a file. A path that is not whole starts at the folder of the recording or script, so tests can keep the files beside it. This works in a window and without one.
 - **Typing, the mouse wheel, copying and pasting, and windows for choosing files** came with [step 78](#what-step-78-settled).
 - **Vibration** came with [step 84b](#what-step-84b-settled).
-- **Not there yet:** changing keys inside a game (step 87b), and hiding or holding on to the mouse pointer.
+- **Players choosing their own keys** came with [step 87b](#what-step-87b-settled).
+- **Not there yet:** hiding or holding on to the mouse pointer.
 
 #### Why DirectInput is left out
 
@@ -565,6 +566,7 @@ Step 17 moved the menus from Breakout into the engine, when Marble Run needed th
 - **Settings** are in `PlayerSettings`, and `SettingsKeeper` keeps them for the player. A game ships those of a new player in `data/settings.json`. All games share `schemas/settings.schema.json`. Volumes go from 0 to 100, and their loudness is the square of that, so that a slider sounds even.
 - **`SafePlayerFiles` is in `Core`,** because a game without menus needs it too. A damaged file or a full disk gives a warning, and the game goes on.
 - **A list that scrolls** came with [step 46](#what-step-46-settled), as `ScrollingList` and `ScrollingListPainter`. It is not a menu: the game says what its lines are. `DesignFit` fits anything that a game draws on the screen into every window, as `MenuPainter` does.
+- **A page for keys and buttons** came with [step 87b](#what-step-87b-settled), as `ControlsMenu`.
 - **Not there yet:** columns, pages and settings of a game's own. Text fields are in [`Shvlchck.Panels`](#what-step-78-settled), which is for tools and not for a gamepad.
 
 ### Physics
@@ -5586,6 +5588,47 @@ Step 87 brought rewards and signs, and the first full version of SFXEDTR, on 202
 - The shine and the soft pulse are for 2D.
 - Nothing was tried on a Mac or on a weak graphics card, and nobody has listened to the new sounds yet.
 
+### What step 87b settled
+
+Step 87b lets players choose their own keys and buttons, on 2026-12-29, as version 26.12.8.14.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| What does each action now, changing and resetting it, and the names of keys | `ChosenControls` in `Shvlchck.Core`, which a game gets as `start.Controls` |
+| Looking for any key or button while a page waits for one | `ControlListener` in `Shvlchck.Engine`, and `InputState.PressedControl` |
+| Which device was used last, and what is printed on a key or button | `InputDevices` in `Shvlchck.Platform` |
+| The page, its data, and the player's file `controls.json` | `ControlsMenu`, `ControlsScreen` and `ControlsKeeper` in `Shvlchck.Menus` |
+| The page, and a screen to try the keys | `games/prototypes/Controls` |
+| An example | [The guide](../man/AI-Guide.md#let-players-choose-their-keys), with `KeysGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **A new key takes the place of all old ones of its device.** Choosing a gamepad button never changes the keyboard. This needs only one press, and no second question about which of several keys is meant.
+- **`controls.json` has only what differs from `input.json`,** for each action and device. A later version of a game can still change the rest. The names in it are plain texts, so one that is unknown is left out and the others count.
+- **The `menu-` actions are fixed.** A page that lists one is an error when the game starts. `pause` can be changed, but it cannot get a key that moves or chooses in menus, because games look at `pause` there too.
+- **Using a key twice is allowed and said.** Some players want it. Keys of menus do not count, and neither does what `input.json` itself uses twice.
+- **Escape cannot be chosen,** because it leaves everything as it is. After 8 seconds the page stops waiting too, for somebody who has only a gamepad.
+- **While a page waits, nothing does an action,** and the chosen key does none until it is let go. So a new key for jumping does not jump at once, and the key that opened the page does not choose itself. A page asks again in every step, so one that is left can never block the keys.
+- **A recording also holds the pressed key while a page waits,** as the optional `pressedControl`. Old recordings and those without such a page have nothing new.
+- **Keys are named as they are printed** on the player's keyboard, and buttons as on their gamepad, where the system knows it. A font that lacks a letter gets the name of the US keyboard. The names are English.
+- **A help line asks for the name in every picture.** It is only for drawing, because a recording does not know which device was used.
+
+**What it would take to give Starter and new games the page**
+
+- A `ControlsScreen` in `menus.json` and `MenusFile`, with the game's actions and their names.
+- A line "Keys and buttons" in the settings, with a value in the enum for it and a screen more in `GameFlow`.
+- A `ControlsKeeper` where the settings are read, and `GetName` wherever a text names a key.
+- The new schema, tests for the line, and a sentence in the manual. The same counts for each finished game, whose help lines are mostly fixed texts in data files.
+
+**What it cannot do**
+
+- It has not been tried with a real gamepad. The tests use one that exists only inside SDL.
+- A player cannot remove a key, or add a second one to the first.
+- All gamepads are one, so two players cannot choose different buttons.
+- The names of keys are only in English.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5768,9 +5811,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [84. Strike](#step-84-strike) | Done | Swings, hits, shots, marks and flying numbers | Opus 5.6 | medium | pixelfx, 00GameDevs-VFX-Library, OpenVFX, Quake-III-Arena |
 | [84b. Feel the hits](#step-84b-feel-the-hits) | Done, csb tweaks | Hits that can be felt in a gamepad, and a small test program | Sonnet 5.6 | medium | FNA |
 | [85. Cast the magic](#step-85-cast-the-magic) | Done, csb tweaks | Beams, lightning, shields, portals, conditions and a black hole | Opus 5.6 | high | 00GameDevs-VFX-Library, OpenVFX, UnityVisualizations, TsubuNova, Quake-III-Arena |
-| [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Next | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
-| [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Waiting | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
-| [87b. Choose your keys](#step-87b-choose-your-keys) | Waiting | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
+| [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Done, csb tweaks | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
+| [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Done, csb tweaks | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
+| [87b. Choose your keys](#step-87b-choose-your-keys) | Done, csb tries it | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
 | [88 to 100. Water, sky and weather, sound, the timeline, and a detailed manual](#sfxedtr-rounds-3-to-6-outline) | Outline | Rounds 3 to 6 of SFXEDTR | | | |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -8045,6 +8088,8 @@ Tests check choosing, resetting, double use, a broken or old file, that the menu
 
 Done when csb can change keys and buttons on Windows and they are still changed after a restart. In your report, say what csb should try with a gamepad.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.14. The page is in `Shvlchck.Menus`, and the program Controls shows it. [What step 87b settled](#what-step-87b-settled) has the decisions and the limits. csb has not tried it yet.
 
 ### SFXEDTR, rounds 3 to 6: outline
 

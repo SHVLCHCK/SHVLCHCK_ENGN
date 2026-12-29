@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 using Shvlchck.Core.Data;
 
@@ -29,6 +29,8 @@ internal sealed class InputScript
           answer open-song with songs/castle.txt
           cancel open-song
           ask to close
+        On a page where the player chooses keys and buttons:
+          press control keyJ
         """;
 
     private readonly string name;
@@ -163,6 +165,7 @@ internal sealed class InputScript
         {
             ["wait", string count, "step" or "steps"] => Hold([], count),
             ["press", "key", not "and", ..] => PressKey(words[2..]),
+            ["press", "control", not "and", ..] => PressControl(words[2..]),
             ["press", .. string[] actions] => Press(actions),
             ["hold", .. string[] actions, "for", string count, "step" or "steps"] => Hold(actions, count),
             ["move", "mouse", "to", string x, string y] => MoveMouse(x, y),
@@ -187,6 +190,22 @@ internal sealed class InputScript
     {
         (RecordedKeystroke? keystroke, string? mistake) = WrittenKeystrokes.ReadKey(words);
         return mistake ?? AddSteps([], 1, new RecordedChange { Step = stepCount, Keystrokes = [keystroke!] });
+    }
+
+    /// <summary>Presses a key or button itself, by its name in <c>input.json</c>, and not an action.</summary>
+    private string? PressControl(string[] words)
+    {
+        string written = string.Join(' ', words);
+
+        if (ControlNames.FindByNameInFiles(written) is InputControl control)
+        {
+            return AddSteps([], 1, new RecordedChange { Step = stepCount, PressedControl = control });
+        }
+
+        string advice = CloseName.Find(written, ControlNames.InFiles) is string closeName
+            ? $"Did you mean '{closeName}'?"
+            : "Use a name from schemas/input.schema.json, such as keyJ or gamepadSouth.";
+        return $"There is no key or button named '{written}'. {advice}";
     }
 
     private string? TurnWheel(string notches, float direction)

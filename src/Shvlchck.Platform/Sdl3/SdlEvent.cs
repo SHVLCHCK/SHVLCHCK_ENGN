@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Platform.Sdl3;
@@ -178,6 +178,20 @@ internal enum SdlGamepadButton : byte
     Back = 4,
     Start = 6,
     DpadRight = 14,
+}
+
+/// <summary>SDL_GamepadButtonLabel: what is printed on a button.</summary>
+internal enum SdlGamepadButtonLabel
+{
+    Unknown,
+    A,
+    B,
+    X,
+    Y,
+    Cross,
+    Circle,
+    Square,
+    Triangle,
 }
 
 /// <summary>SDL_GamepadAxis, as the one byte that events use.</summary>

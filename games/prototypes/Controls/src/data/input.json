@@ -2,6 +2,10 @@
   "$schema": "../../../../../schemas/input.schema.json",
   "formatVersion": 1,
   "actions": {
+    "move-left": ["keyA", "keyLeft", "gamepadLeftStickLeft"],
+    "move-right": ["keyD", "keyRight", "gamepadLeftStickRight"],
+    "jump": ["keySpace", "gamepadSouth"],
+    "shoot": ["keyF", "mouseLeft", "gamepadRightTrigger"],
     "pause": ["keyP", "keyEscape", "gamepadStart"],
     "menu-up": ["keyUp", "keyW", "gamepadUp", "gamepadLeftStickUp"],
     "menu-down": ["keyDown", "keyS", "gamepadDown", "gamepadLeftStickDown"],

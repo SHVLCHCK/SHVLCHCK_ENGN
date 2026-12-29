@@ -287,6 +287,8 @@ The engine has menus that work with the keyboard, the mouse and a gamepad. A men
 
 Texts, places, sizes and colors are in a data file, so you can change the look without code. Menus are in a library of their own, `Shvlchck.Menus`, so a game without them does not carry it. [Menus](AI-Guide.md#menus) shows a whole title screen.
 
+Players can also choose their own keys and buttons on a page of this library. It keeps them, and it never lets anybody lock themselves out of the menus. [Let players choose their keys](AI-Guide.md#let-players-choose-their-keys) shows a small game with it, and [Controls](../../games/prototypes/Controls/docs/manual.md) is a program to try it.
+
 The same library has a list that scrolls, for lines that change while the game runs. [A list that scrolls](AI-Guide.md#a-list-that-scrolls) shows one.
 
 ## Buttons and text fields

@@ -1,4 +1,4 @@
-// 261226_code
+// 261229_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -116,6 +116,46 @@ public sealed unsafe class InputDevicesTests : IDisposable
 
         Assert.Equal(0f, Read(InputControl.GamepadSouth));
         Assert.Equal(0f, Read(InputControl.GamepadLeftStickLeft));
+    }
+
+    [Fact]
+    public void TheDeviceInUseIsTheOneThatWasPressedLast()
+    {
+        using (PretendGamepad gamepad = new())
+        {
+            Read(InputControl.GamepadSouth);
+            Assert.False(window.Input.IsGamepadInUse);
+
+            // A stick that is not quite still is not used.
+            gamepad.SetAxis(SdlGamepadAxis.LeftX, 6000);
+            Read(InputControl.GamepadSouth);
+            Assert.False(window.Input.IsGamepadInUse);
+
+            gamepad.SetButton(SdlGamepadButton.South, isDown: true);
+            Read(InputControl.GamepadSouth);
+            Assert.True(window.Input.IsGamepadInUse);
+
+            SdlTestControl.SendKey(SdlScancode.Space, windowId, isDown: true);
+            Read(InputControl.KeySpace);
+            Assert.False(window.Input.IsGamepadInUse);
+
+            gamepad.SetAxis(SdlGamepadAxis.LeftX, short.MinValue);
+            Read(InputControl.GamepadSouth);
+            Assert.True(window.Input.IsGamepadInUse);
+        }
+
+        Read(InputControl.GamepadSouth);
+        Assert.False(window.Input.IsGamepadInUse);
+    }
+
+    [Fact]
+    public void OnlyKeysWithACharacterHaveAPrint()
+    {
+        Assert.Equal("7", window.Input.FindPrint(InputControl.Key7));
+        Assert.NotNull(window.Input.FindPrint(InputControl.KeyQ));
+        Assert.Null(window.Input.FindPrint(InputControl.KeySpace));
+        Assert.Null(window.Input.FindPrint(InputControl.MouseLeft));
+        Assert.Null(window.Input.FindPrint(InputControl.GamepadSouth));
     }
 
     [Fact]

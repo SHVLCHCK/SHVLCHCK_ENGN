@@ -1,7 +1,6 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
-using Shvlchck.Core.Data;
 using Shvlchck.Core.Input;
 
 namespace Shvlchck.Core;
@@ -98,6 +97,16 @@ public sealed class InputState
     /// </remarks>
     public bool WasCloseRequested { get; private set; }
 
+    /// <summary>
+    /// Gets the key, button or direction of a stick that went down since the step before, or null. It is there only after
+    /// <see cref="ChosenControls.ListenInNextStep"/>.
+    /// </summary>
+    /// <remarks>
+    /// It is for a page on which players choose their keys. A stick has its plain direction here, such as
+    /// <see cref="InputControl.GamepadLeftStickLeft"/>.
+    /// </remarks>
+    public InputControl? PressedControl { get; private set; }
+
     internal IReadOnlyList<string> ActionNames => actionNames;
 
     internal ReadOnlySpan<float> Strengths => strengths;
@@ -172,6 +181,7 @@ public sealed class InputState
         WheelTurn = toolInput.WheelTurn;
         FileAnswers = toolInput.FileAnswers;
         WasCloseRequested = toolInput.IsCloseRequested;
+        PressedControl = toolInput.PressedControl;
         DroppedFiles = droppedFiles ?? [];
         WasFocusLost = wasFocusLost;
         (previousStrengths, strengths) = (strengths, previousStrengths);
@@ -184,21 +194,6 @@ public sealed class InputState
     private int FindIndex(string action)
     {
         ArgumentNullException.ThrowIfNull(action);
-        return indexesByName.TryGetValue(action, out int index) ? index : throw CreateUnknownActionError(action);
-    }
-
-    private ShvlchckException CreateUnknownActionError(string action)
-    {
-        string advice = CloseName.Find(action, actionNames) is string closeName
-            ? $"Did you mean '{closeName}'?"
-            : $"Add it to {InputFile.FileName} in the game's data folder, or correct the name in the code. {DescribeActions()}";
-        return new ShvlchckException(InputErrorCodes.UnknownAction, $"There is no action named '{action}'. {advice}");
-    }
-
-    private string DescribeActions()
-    {
-        return actionNames.Length == 0
-            ? "The game has no actions yet."
-            : $"The game's actions are: {string.Join(", ", actionNames)}.";
+        return indexesByName.TryGetValue(action, out int index) ? index : throw UnknownAction.CreateError(action, actionNames);
     }
 }

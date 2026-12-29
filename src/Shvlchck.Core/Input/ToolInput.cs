@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 
 namespace Shvlchck.Core.Input;
@@ -17,4 +17,7 @@ internal sealed record ToolInput
     public IReadOnlyList<FileAnswer> FileAnswers { get; init; } = [];
 
     public bool IsCloseRequested { get; init; }
+
+    /// <summary>What went down while the program listened for any key or button, or null.</summary>
+    public InputControl? PressedControl { get; init; }
 }

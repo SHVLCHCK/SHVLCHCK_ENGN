@@ -1,5 +1,5 @@
-// 261226_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Engine;
@@ -13,6 +13,7 @@ public sealed class GameStart
         PlayerFiles = playerFiles;
         Random = random;
         IsExported = isExported;
+        Controls = new ChosenControls(data.ReadInputFile());
     }
 
     /// <summary>Gets the game's data files.</summary>
@@ -28,6 +29,10 @@ public sealed class GameStart
 
     /// <summary>Gets the random numbers for the game's rules. They are different each time someone plays.</summary>
     public RandomNumbers Random { get; }
+
+    /// <summary>Gets the keys and buttons that do each action, which the player can change when the game has a page for it.</summary>
+    /// <remarks>A help line asks it for the name of a key. While a recording plays, it has what <c>input.json</c> says.</remarks>
+    public ChosenControls Controls { get; }
 
     /// <summary>Gets whether this is the exported game that players have, and not the one that is still being made.</summary>
     /// <remarks>

@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 namespace Shvlchck.Core.Input;
 
@@ -64,6 +64,11 @@ internal sealed record RecordedChange
 
     [DataValue("True when the player wanted to close the window just before this step. It counts for this step only.")]
     public bool? CloseRequested { get; init; }
+
+    [DataValue(
+        "The key or button that was pressed just before this step, while the player was choosing one for an action. It counts for this "
+            + "step only.")]
+    public InputControl? PressedControl { get; init; }
 }
 
 /// <summary>One thing that was typed. Exactly one of the first four values is there.</summary>

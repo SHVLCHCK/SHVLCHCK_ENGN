@@ -118,7 +118,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 
 ## Input
 
-- There is no vibration, hiding or holding the mouse pointer, or changing of keys inside a game.
+- There is no hiding or holding the mouse pointer.
+- [The page for keys and buttons](man/AI-Guide.md#let-players-choose-their-keys) is only in the test program Controls. Keys and buttons have English names there. A player can replace what does an action on a device, but not remove it or add a second one. Escape cannot be chosen, and only a reset brings it back to an action that had it.
+- Choosing buttons was tested with a gamepad that exists only inside the tests, and not yet with a real one.
 - A file that is dragged onto the window can have at most 64 MB, and a game reads it as a whole. A folder cannot be dragged. The same size counts for a file that is chosen in a window of the system.
 - A game does not see where on the window a file was dropped, or that one is being dragged over it.
 - A recording holds only the paths of dragged files. It cannot be played when they are gone, and plays differently when they changed.

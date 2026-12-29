@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 
@@ -41,7 +41,7 @@ internal static class ToolInputRecords
     /// <param name="files">Reads and writes the files that were chosen.</param>
     public static ToolInput? Play(RecordedChange change, ChosenFiles files)
     {
-        if (change is { Keystrokes: null, Wheel: null, FileAnswers: null, CloseRequested: null })
+        if (change is { Keystrokes: null, Wheel: null, FileAnswers: null, CloseRequested: null, PressedControl: null })
         {
             return null;
         }
@@ -54,6 +54,7 @@ internal static class ToolInputRecords
                 ? []
                 : [.. change.FileAnswers.Select(answer => new FileAnswer(answer.Question, answer.Path, answer.Problem, files))],
             IsCloseRequested = change.CloseRequested ?? false,
+            PressedControl = change.PressedControl,
         };
     }
 

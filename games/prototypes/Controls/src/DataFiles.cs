@@ -1,12 +1,12 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Controls;
 
-/// <summary>What a line of a menu does. All but the last three make the gamepad vibrate.</summary>
+/// <summary>What a line of a menu does. The first seven make the gamepad vibrate.</summary>
 [JsonConverter(typeof(DataEnumConverter<ControlsAction>))]
 internal enum ControlsAction
 {
@@ -17,7 +17,10 @@ internal enum ControlsAction
     QuickMotor,
     LongShudder,
     SeveralAtOnce,
+    ChooseKeys,
+    TryKeys,
     Continue,
+    LeaveKeys,
     Licenses,
     Quit,
 }
@@ -81,6 +84,40 @@ internal sealed record VibrationsFile
     }
 }
 
+/// <summary>The texts and places of the screen on which the player tries the keys.</summary>
+internal sealed record TryTexts
+{
+    [DataValue("The large text.")]
+    public required string Heading { get; init; }
+
+    [DataValue("Where the top of the heading is.", Minimum = 0, Maximum = 10000)]
+    public required float HeadingTop { get; init; }
+
+    [DataValue("A help line. {jump} and {pause} become the names of the keys or buttons that do this now.")]
+    public required string Help { get; init; }
+
+    [DataValue("Where the top of the help line is.", Minimum = 0, Maximum = 10000)]
+    public required float HelpTop { get; init; }
+
+    [DataValue("Where the top of the first action is.", Minimum = 0, Maximum = 10000)]
+    public required float ListTop { get; init; }
+
+    [DataValue("Where the names of the actions begin.", Minimum = 0, Maximum = 10000)]
+    public required float NameLeft { get; init; }
+
+    [DataValue("Where the names of the keys and buttons begin.", Minimum = 0, Maximum = 10000)]
+    public required float ControlLeft { get; init; }
+
+    [DataValue("Where the text next to a held action begins.", Minimum = 0, Maximum = 10000)]
+    public required float HeldLeft { get; init; }
+
+    [DataValue("The text next to an action while it is held.")]
+    public required string Held { get; init; }
+
+    [DataValue("The color of an action while it is held.")]
+    public required Color HeldColor { get; init; }
+}
+
 /// <summary>The contents of <c>menus.json</c>: the texts, places, sizes and colors of the menus.</summary>
 internal sealed record MenusFile
 {
@@ -89,11 +126,17 @@ internal sealed record MenusFile
     public static DataFormat<MenusFile> Format { get; } = new(
         "menus", version: 1, "The menus of the program.", ControlsJson.Default.MenusFile);
 
-    [DataValue("The sizes and colors that both menus share.")]
+    [DataValue("The sizes and colors that all menus share.")]
     public required MenuStyle Style { get; init; }
 
     [DataValue("The screen with a line for each kind of vibration.")]
     public required MenuScreen<ControlsAction> Main { get; init; }
+
+    [DataValue("The page on which players choose their keys and buttons.")]
+    public required ControlsScreen Keys { get; init; }
+
+    [DataValue("The screen on which players try them.")]
+    public required TryTexts Try { get; init; }
 
     [DataValue("The pause menu.")]
     public required MenuScreen<ControlsAction> Paused { get; init; }

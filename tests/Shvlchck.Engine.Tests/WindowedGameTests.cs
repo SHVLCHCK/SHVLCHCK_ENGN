@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Audio;
 using Shvlchck.Audio.Tests;
@@ -48,7 +48,7 @@ public sealed class WindowedGameTests : IDisposable
     [Fact]
     public void KeysAndButtonsReachTheGameAsActions()
     {
-        WindowedGame windowedGame = Create(new LiveInput(window, Input));
+        WindowedGame windowedGame = Create(new LiveInput(window, new ChosenControls(Input)));
 
         SdlTestControl.SendKey(SdlScancode.Space, WindowId, isDown: true);
         RunStep(windowedGame);
@@ -62,9 +62,86 @@ public sealed class WindowedGameTests : IDisposable
     }
 
     [Fact]
+    public void AKeyThatWasChosenDoesNothingUntilItIsLetGo()
+    {
+        ChosenControls controls = new(Input);
+        LiveInput input = new(window, controls);
+
+        // The key that opened the page is still held when it begins to listen, and does not choose itself.
+        SdlTestControl.SendKey(SdlScancode.Space, WindowId, isDown: true);
+        Assert.Equal(1f, NextStep(input).GetStrength("jump"));
+        Assert.Null(Listen(input, controls).PressedControl);
+        Assert.Null(Listen(input, controls).PressedControl);
+
+        SdlTestControl.SendMouseButton(SdlMouseButton.Left, WindowId, isDown: true);
+        InputState pressed = Listen(input, controls);
+        Assert.Equal(InputControl.MouseLeft, pressed.PressedControl);
+        Assert.Equal(0f, pressed.GetStrength("jump"));
+
+        InputState after = NextStep(input);
+        Assert.Null(after.PressedControl);
+        Assert.Equal(0f, after.GetStrength("jump"));
+
+        SdlTestControl.SendMouseButton(SdlMouseButton.Left, WindowId, isDown: false);
+        NextStep(input);
+        SdlTestControl.SendMouseButton(SdlMouseButton.Left, WindowId, isDown: true);
+        Assert.Equal(1f, NextStep(input).GetStrength("jump"));
+    }
+
+    [Fact]
+    public void AChangedKeyDoesTheActionAndTheOldOneDoesNot()
+    {
+        ChosenControls controls = new(Input);
+        LiveInput input = new(window, controls);
+        controls.Change("jump", ControlDevice.Keyboard, [InputControl.KeyJ]);
+
+        SdlTestControl.SendKey(SdlScancode.Space, WindowId, isDown: true);
+        Assert.Equal(0f, NextStep(input).GetStrength("jump"));
+
+        SdlTestControl.SendKey((SdlScancode)13, WindowId, isDown: true);
+        Assert.Equal(1f, NextStep(input).GetStrength("jump"));
+    }
+
+    /// <summary>Typed text and shortcuts are keystrokes, and no chosen key changes them.</summary>
+    [Fact]
+    public void AChangedKeyChangesNothingAboutTyping()
+    {
+        ChosenControls controls = new(Input);
+        LiveInput input = new(window, controls, gameWindow: gameWindow);
+        controls.Change("jump", ControlDevice.Keyboard, [InputControl.KeyJ]);
+        gameWindow.Typing = TypingMode.Text;
+
+        SdlTestControl.SendKey((SdlScancode)13, WindowId, isDown: true);
+        SdlTestControl.TypeText("j", WindowId, window.ProcessEvents);
+        InputState state = NextStep(input);
+
+        Assert.Equal([Keystroke.ForText("j")], state.Keystrokes);
+        Assert.Equal(0f, state.GetStrength("jump"));
+    }
+
+    [Fact]
+    public void ARecordingPlaysTheSameWhateverThePlayerChose()
+    {
+        ChosenControls controls = new(Input);
+        InputRecorder recorder = new(controls.ActionNames, stepsPerSecond: 60, seed: 0);
+        RecordingInput input = new(new LiveInput(window, controls), recorder);
+        SdlTestControl.SendKey(SdlScancode.Space, WindowId, isDown: true);
+        window.ProcessEvents();
+        input.Next();
+        SdlTestControl.SendKey(SdlScancode.Space, WindowId, isDown: false);
+        window.ProcessEvents();
+        input.Next();
+
+        // Nothing but the actions is in the recording, so there is nothing that a chosen key could change.
+        controls.Change("jump", ControlDevice.Keyboard, [InputControl.KeyJ]);
+
+        Assert.Equal([1f, 0f], recorder.Finish().Play().Select(state => state.GetStrength("jump")));
+    }
+
+    [Fact]
     public void TheMouseAndTheSizeOfThePictureReachTheGame()
     {
-        LiveInput input = new(window, Input);
+        LiveInput input = new(window, new ChosenControls(Input));
         SdlTestControl.SendMouseMove(30f, 40f, WindowId);
         window.ProcessEvents();
 
@@ -77,7 +154,7 @@ public sealed class WindowedGameTests : IDisposable
     [Fact]
     public void ThePictureOfAWindowCanBePixelArt()
     {
-        LiveInput input = new(window, Input, artPixelsPerUnit: 16);
+        LiveInput input = new(window, new ChosenControls(Input), artPixelsPerUnit: 16);
 
         Assert.Equal(new ScreenSize(320, 200) { ArtPixelsPerUnit = 16 }, input.Next().ScreenSize);
     }
@@ -95,7 +172,7 @@ public sealed class WindowedGameTests : IDisposable
     public void TheGameIsToldOnceThatTheWindowLostTheFocus()
     {
         InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);
-        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, Input), recorder));
+        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, new ChosenControls(Input)), recorder));
         RunStep(windowedGame);
         SdlTestControl.SendWindowEvent(SdlEventType.WindowFocusLost, WindowId);
         RunStep(windowedGame);
@@ -118,7 +195,7 @@ public sealed class WindowedGameTests : IDisposable
     {
         string path = typeof(WindowedGameTests).Assembly.Location;
         InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);
-        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, Input), recorder));
+        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, new ChosenControls(Input)), recorder));
         RunStep(windowedGame);
         SdlTestControl.DropFile(path, WindowId, window.ProcessEvents);
         RunStep(windowedGame);
@@ -141,7 +218,7 @@ public sealed class WindowedGameTests : IDisposable
     public void ARecordedGameGetsTheSameInputAgain()
     {
         InputRecorder recorder = new(Input.Actions.Keys, stepsPerSecond: 60, seed: 0);
-        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, Input), recorder));
+        WindowedGame windowedGame = Create(new RecordingInput(new LiveInput(window, new ChosenControls(Input)), recorder));
         RunStep(windowedGame);
         SdlTestControl.SendKey(SdlScancode.Space, WindowId, isDown: true);
         RunStep(windowedGame);
@@ -168,7 +245,7 @@ public sealed class WindowedGameTests : IDisposable
     [Fact]
     public void AGameThatClosesItselfGetsNoMoreSteps()
     {
-        WindowedGame windowedGame = Create(new LiveInput(window, Input));
+        WindowedGame windowedGame = Create(new LiveInput(window, new ChosenControls(Input)));
         RunStep(windowedGame);
         Assert.False(windowedGame.IsCloseRequested);
 
@@ -186,7 +263,7 @@ public sealed class WindowedGameTests : IDisposable
         SoundMixer mixer = new();
         CountingMusic music = new([0.5f, 0.5f]);
         mixer.PlayMusic(music);
-        WindowedGame windowedGame = Create(new LiveInput(window, Input), new SilentSpeakers(mixer, stepsPerSecond: 60));
+        WindowedGame windowedGame = Create(new LiveInput(window, new ChosenControls(Input)), new SilentSpeakers(mixer, stepsPerSecond: 60));
 
         RunStep(windowedGame);
         RunStep(windowedGame);
@@ -199,7 +276,7 @@ public sealed class WindowedGameTests : IDisposable
     [Fact]
     public void WhatThePlayerTypesReachesTheGame()
     {
-        LiveInput input = new(window, Input, gameWindow: gameWindow);
+        LiveInput input = new(window, new ChosenControls(Input), gameWindow: gameWindow);
         gameWindow.Typing = TypingMode.Text;
 
         SdlTestControl.TypeText("ä", WindowId, window.ProcessEvents);
@@ -216,7 +293,7 @@ public sealed class WindowedGameTests : IDisposable
     [Fact]
     public void AProgramCanAskBeforeItCloses()
     {
-        LiveInput input = new(window, Input, gameWindow: gameWindow);
+        LiveInput input = new(window, new ChosenControls(Input), gameWindow: gameWindow);
         WindowedGame windowedGame = Create(input);
         gameWindow.AsksBeforeClosing = true;
         SdlTestControl.SendWindowEvent(SdlEventType.WindowCloseRequested, WindowId);
@@ -274,6 +351,18 @@ public sealed class WindowedGameTests : IDisposable
         return new WindowedGame(
             game, window, gameWindow, input, renderer: null!, frame: null!, soundDevice: null, silentSpeakers,
             new VibrationSender(new GamepadVibration(), motors: null));
+    }
+
+    private InputState NextStep(LiveInput input)
+    {
+        window.ProcessEvents();
+        return input.Next();
+    }
+
+    private InputState Listen(LiveInput input, ChosenControls controls)
+    {
+        controls.ListenInNextStep();
+        return NextStep(input);
     }
 
     private static void RunStep(WindowedGame windowedGame)

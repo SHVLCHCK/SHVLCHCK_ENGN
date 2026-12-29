@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Engine;
 using Shvlchck.Graphics;
@@ -7,7 +7,7 @@ using Shvlchck.Menus;
 
 namespace Shvlchck.Games.Controls;
 
-/// <summary>A test program: a menu with a line for each kind of vibration.</summary>
+/// <summary>A test program: a line for each kind of vibration, and a page to choose keys and buttons.</summary>
 internal sealed class ControlsGame : Game
 {
     private readonly GameData data;
@@ -16,6 +16,11 @@ internal sealed class ControlsGame : Game
     private readonly SettingsKeeper settings;
     private readonly Menu<ControlsAction> main;
     private readonly Menu<ControlsAction> paused;
+    private readonly ControlsKeeper controls;
+    private readonly TryScreen tryScreen;
+
+    /// <summary>The page for keys and buttons, while it is open.</summary>
+    private ControlsMenu? controlsMenu;
     private Devices? devices;
 
     public ControlsGame(GameStart start)
@@ -23,13 +28,17 @@ internal sealed class ControlsGame : Game
         data = start.Data;
         menus = data.Read(MenusFile.FileName, MenusFile.Format);
         vibrations = data.Read(VibrationsFile.FileName, VibrationsFile.Format);
-        settings = new SettingsKeeper(
-            new SafePlayerFiles(start.PlayerFiles), data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        SafePlayerFiles playerFiles = new(start.PlayerFiles);
+        settings = new SettingsKeeper(playerFiles, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        controls = new ControlsKeeper(playerFiles, start.Controls, menus.Keys);
+        tryScreen = new TryScreen(menus.Try, menus.Keys, menus.Style, start.Controls);
         main = new Menu<ControlsAction>(menus.Main, menus.Style, settings);
         paused = new Menu<ControlsAction>(menus.Paused, menus.Style, settings);
     }
 
     public bool IsPaused { get; private set; }
+
+    public bool IsTrying { get; private set; }
 
     private Menu<ControlsAction> Shown => IsPaused ? paused : main;
 
@@ -37,13 +46,19 @@ internal sealed class ControlsGame : Game
     {
         Font font = Font.Load(data, menus.Style.Font, gameDevices.Graphics);
         devices = new Devices(
-            gameDevices.Window, gameDevices.Vibration, new MenuPainter(menus.Style, font, gameDevices.Graphics));
+            gameDevices.Window, gameDevices.Vibration, new MenuPainter(menus.Style, font, gameDevices.Graphics), font);
         devices.Window.IsFullScreen = settings.Current.IsFullScreen;
         devices.Vibration.PlayerStrength = settings.Current.VibrationShare;
     }
 
     protected override void Update(StepTime time, InputState input)
     {
+        if (controlsMenu is not null)
+        {
+            controlsMenu = controlsMenu.Step(time, input).IsLeaving ? null : controlsMenu;
+            return;
+        }
+
         Devices loaded = GetDevices();
         MenuInput menuInput = MenuInput.Read(input);
         bool wasFullScreen = settings.Current.IsFullScreen;
@@ -55,6 +70,10 @@ internal sealed class ControlsGame : Game
         else if (menuInput.WasFocusLost && !IsPaused)
         {
             SetPaused(loaded, true);
+        }
+        else if (IsTrying && !IsPaused)
+        {
+            tryScreen.Step(input);
         }
         else if (Shown.Step(menuInput).Chosen is ControlsAction action)
         {
@@ -72,13 +91,39 @@ internal sealed class ControlsGame : Game
     protected override void Draw(Frame frame)
     {
         frame.Clear(menus.Background);
-        GetDevices().MenuPainter.Draw(frame, Shown);
+        Devices loaded = GetDevices();
+
+        if (controlsMenu is not null)
+        {
+            loaded.MenuPainter.Draw(frame, controlsMenu);
+        }
+        else if (IsTrying && !IsPaused)
+        {
+            tryScreen.Draw(frame, loaded.MenuPainter, loaded.Font);
+        }
+        else
+        {
+            loaded.MenuPainter.Draw(frame, Shown);
+        }
     }
 
     protected override void ReportState(GameState state)
     {
         state.Add("isPaused", IsPaused);
-        Shown.ReportState(state);
+
+        if (controlsMenu is not null)
+        {
+            controlsMenu.ReportState(state);
+        }
+        else if (IsTrying && !IsPaused)
+        {
+            tryScreen.ReportState(state.AddGroup("held"));
+        }
+        else
+        {
+            Shown.ReportState(state);
+        }
+
         settings.Current.ReportState(state.AddGroup("settings"));
     }
 
@@ -94,8 +139,25 @@ internal sealed class ControlsGame : Game
                 loaded.Vibration.Vibrate(buzz.Slow, buzz.Quick, buzz.Seconds);
             }
         }
-        else if (action == ControlsAction.Continue)
+        else
         {
+            DoWithoutVibration(loaded, action);
+        }
+    }
+
+    private void DoWithoutVibration(Devices loaded, ControlsAction action)
+    {
+        if (action == ControlsAction.ChooseKeys)
+        {
+            controlsMenu = new ControlsMenu(controls, menus.Style);
+        }
+        else if (action == ControlsAction.TryKeys)
+        {
+            IsTrying = true;
+        }
+        else if (action is ControlsAction.Continue or ControlsAction.LeaveKeys)
+        {
+            IsTrying = IsTrying && action == ControlsAction.Continue;
             SetPaused(loaded, false);
         }
         else if (action == ControlsAction.Licenses)
@@ -123,5 +185,5 @@ internal sealed class ControlsGame : Game
     }
 
     /// <summary>What exists only after loading.</summary>
-    private sealed record Devices(GameWindow Window, GamepadVibration Vibration, MenuPainter MenuPainter);
+    private sealed record Devices(GameWindow Window, GamepadVibration Vibration, MenuPainter MenuPainter, Font Font);
 }

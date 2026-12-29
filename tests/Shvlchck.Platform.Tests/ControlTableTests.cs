@@ -1,4 +1,4 @@
-// 261226_code
+// 261229_code
 // 261226_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform.Sdl3;
@@ -36,6 +36,21 @@ public sealed class ControlTableTests
     public void KeysAreConnected(int scancode, InputControl expected)
     {
         Assert.Equal(expected, ControlTable.Find((SdlScancode)scancode));
+    }
+
+    [Fact]
+    public void EveryKeyHasTheScancodeThatFindsIt()
+    {
+        foreach (InputControl control in Enum.GetValues<InputControl>())
+        {
+            SdlScancode? scancode = ControlTable.FindScancode(control);
+            Assert.Equal(control < InputControl.MouseLeft, scancode is not null);
+
+            if (scancode is SdlScancode found)
+            {
+                Assert.Equal(control, ControlTable.Find(found));
+            }
+        }
     }
 
     [Theory]

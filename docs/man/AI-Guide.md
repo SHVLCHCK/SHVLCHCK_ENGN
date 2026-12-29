@@ -126,6 +126,7 @@ wait 1 step
 - `move mouse` takes no step, so another instruction must follow. The numbers are pixels from the left and from the top.
 - `drop file songs/castle.txt` is the player dragging a file onto the window. The path starts at the folder of the script, or is a whole one, and can have spaces. It takes no step either. [Files that the player drags onto the window](#files-that-the-player-drags-onto-the-window) says what a game does with it.
 - `lose focus` is the player switching to another window. It takes no step either. In the next step, `input.WasFocusLost` is true, and a game that can be paused should pause then. It must not go on by itself when the player comes back.
+- `press control keyJ` presses a key while a page waits for one. Only [the page for choosing keys](#let-players-choose-their-keys) needs it.
 - Programs with text fields also have [instructions for typing, the mouse wheel and files](#type-without-a-window).
 
 A person can also record a game with `dotnet run --project games/StarCatch/src -- --record my-game.json`, and `--play my-game.json` shows it again. Runs, recordings and tests always start like a new player. They never read or change the player's real files.
@@ -1383,6 +1384,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - `input.GetStrength("move-left")` is from 0 to 1, for movement that a stick can control.
 - A stick can be read in two ways. `gamepadLeftStickLeft` and its three neighbors ignore a small movement to the side, which suits menus and games that move along one line. `gamepadLeftStickSteerLeft`, `Right`, `Up` and `Down` keep the exact direction, which suits moving freely in every direction. Use all four of them together, and the plain ones for the `menu-` actions. [Marble Run](../../games/prototypes/MarbleRun/src/data/input.json) does both.
 - The names of all keys, mouse buttons and gamepad buttons are in `schemas/input.schema.json`. The left mouse button is `mouseLeft`.
+- Players can [choose their own keys](#let-players-choose-their-keys), if you give them the page for it.
 - `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
 - For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
 - To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
@@ -1857,6 +1859,148 @@ internal sealed class MenuGame : Game
 - To put a number into the text below the heading, give `painter.Draw` a `note`. `painter.Write` draws more texts, such as high scores.
 - To make lines in code, such as one for each level, use `menus.Title with { Items = [...] }`. The `Value` of a line is a second text at its right end.
 - In a script, use `press menu-down` and `press menu-select`.
+
+### Let players choose their keys
+
+`Shvlchck.Menus` has a page on which players see what each action is on the keyboard, the mouse and the gamepad, choose an action, and press the new key or button. `data/input.json` stays what a new player starts with.
+
+Say in a data file which actions can be changed, and what players read. This is the page of a game with two:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/keys-game/keys.json -->
+```json
+  "page": {
+    "heading": "Keys and buttons",
+    "headingTop": 40,
+    "actions": [
+      { "action": "jump", "text": "Jump" },
+      { "action": "pause", "text": "Keys" }
+    ],
+    "listTop": 210,
+    "visibleLines": 4,
+    "rowHeight": 50,
+    "rowWidth": 1160,
+    "nameWidth": 230,
+    "resetWidth": 120,
+    "messageTop": 610,
+    "warningColor": "#ffb454",
+    "texts": {
+      "keyboard": "Keyboard",
+      "mouse": "Mouse",
+      "gamepad": "Gamepad",
+      "reset": "Reset",
+      "resetAll": "Reset all",
+      "back": "Back",
+      "press": "Press a key or button for \"{action}\". Escape or waiting {seconds} seconds changes nothing.",
+      "usedTwice": "{control} is also used for \"{action}\".",
+      "usedElsewhere": "{control} also does something else.",
+      "neededInMenus": "{control} is needed in the menus. Press something else."
+    }
+  }
+```
+
+The class for this file has the `MenuStyle` of your other menus, and a `ControlsScreen`. In a new game, add the page to `MenusFile` instead:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/KeysGame.cs -->
+```csharp
+internal sealed record KeysFile
+{
+    public static DataFormat<KeysFile> Format { get; } = new(
+        "keys", version: 1, "The page for keys and buttons.", KeysFileJson.Default.KeysFile);
+
+    [DataValue("The sizes and colors that all menus share.")]
+    public required MenuStyle Style { get; init; }
+
+    [DataValue("The page for keys and buttons.")]
+    public required ControlsScreen Page { get; init; }
+
+    [DataValue("The help line. {jump} becomes the name of the key or button.")]
+    public required string Help { get; init; }
+}
+```
+
+The game makes a `ControlsKeeper` when it starts, and the player's choices count from then on. It makes a new `ControlsMenu` each time the page opens:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/KeysGame.cs -->
+```csharp
+internal sealed class KeysGame : Game
+{
+    private readonly GameData data;
+    private readonly KeysFile keys;
+    private readonly ChosenControls controls;
+    private readonly ControlsKeeper keeper;
+    private MenuPainter? painter;
+    private Font? font;
+
+    // Null while the game is played.
+    private ControlsMenu? page;
+
+    public KeysGame(GameStart start)
+    {
+        data = start.Data;
+        keys = data.Read("keys.json", KeysFile.Format);
+        controls = start.Controls;
+        keeper = new ControlsKeeper(new SafePlayerFiles(start.PlayerFiles), controls, keys.Page);
+    }
+
+    public int Jumps { get; private set; }
+
+    protected override void Load(GameDevices devices)
+    {
+        font = Font.Load(data, keys.Style.Font, devices.Graphics);
+        painter = new MenuPainter(keys.Style, font, devices.Graphics);
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        if (page is not null)
+        {
+            page = page.Step(time, input).IsLeaving ? null : page;
+        }
+        else if (input.WasPressed("pause"))
+        {
+            page = new ControlsMenu(keeper, keys.Style);
+        }
+        else if (input.WasPressed("jump"))
+        {
+            Jumps++;
+        }
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.Clear(new Color(0.18f, 0.49f, 0.36f));
+
+        if (page is not null)
+        {
+            painter!.Draw(frame, page);
+            return;
+        }
+
+        string help = keys.Help.Replace("{jump}", controls.GetName("jump", font!.CanDraw), StringComparison.Ordinal);
+        painter!.Write(frame, help, keys.Style.Note, keys.Style.DesignWidth / 2f, 60f);
+    }
+```
+
+- The new key takes the place of all that did the action on the same device. The other devices stay as they are.
+- **Name keys in help lines with `start.Controls.GetName("jump", font.CanDraw)`,** and ask again in every picture. It gives the key that is chosen now, or the button while the player uses a gamepad. Use it only for what is drawn, never for the rules, because a recording does not know it.
+- The page says when a key does two things. Players may keep that.
+- Nobody can lock themselves out. The `menu-` actions cannot be on the page, and `pause` cannot get a key that menus need. Escape and waiting 8 seconds change nothing.
+- Step the page **or** the game in one `Update`, never both.
+- The choices are in `controls.json` among [the player's files](#what-is-kept-for-the-player). It has only what differs from `input.json`, so you can still change everything else in a new version. An action or key that the game no longer has is left out, and a damaged file counts as none.
+- [Text fields](#buttons-sliders-and-text-fields) and shortcuts are typed and are no actions, so a chosen key changes nothing about them.
+- Recordings hold actions and not keys, so they play the same whatever a player chose.
+- In a script, `press control keyJ` presses a key while the page waits for one. The names are those of `input.json`. Everywhere else, use `press` and the name of the action:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/KeysGameTests.cs -->
+```csharp
+            game.Play(
+                """
+                press pause            # opens the page, where "Jump" is selected
+                press menu-select      # now the page waits for a key
+                press control keyJ
+                wait 1 step
+                """);
+```
 
 ### A list that scrolls
 
@@ -4274,7 +4418,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.
-- Hiding the mouse pointer, changing keys inside the game, and several players with gamepads of their own.
+- Hiding the mouse pointer, and several players with gamepads of their own.
 - Networks, phones, browsers and Linux.
 
 ## Larger examples

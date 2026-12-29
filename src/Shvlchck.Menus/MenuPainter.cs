@@ -1,5 +1,5 @@
-// 261228_code
-// 261226_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -13,6 +13,7 @@ public sealed class MenuPainter : IDisposable
     private readonly MenuStyle style;
     private readonly PlainTexts plainTexts;
     private readonly PlainBoxes boxes;
+    private readonly ControlsMenuPainter controlsPainter;
 
     /// <summary>Prepares for drawing. Call this while the game loads.</summary>
     /// <param name="style">The sizes and colors.</param>
@@ -26,6 +27,7 @@ public sealed class MenuPainter : IDisposable
         this.style = style;
         plainTexts = new PlainTexts(font);
         boxes = new PlainBoxes(graphics);
+        controlsPainter = new ControlsMenuPainter(this, font, style);
     }
 
     /// <summary>Frees what it needs on the graphics card. The font stays.</summary>
@@ -47,8 +49,7 @@ public sealed class MenuPainter : IDisposable
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(menu);
         MenuScreen<TAction> screen = menu.Screen;
-        Vector2 wholeScreen = new(frame.ScreenSize.Width, frame.ScreenSize.Height);
-        boxes.DrawPixels(frame, wholeScreen / 2f, wholeScreen, style.Shade);
+        DrawShade(frame);
         Write(frame, screen.Heading, style.Heading, style.DesignWidth / 2f, screen.HeadingTop);
 
         if ((note ?? screen.Note) is string shownNote)
@@ -60,6 +61,17 @@ public sealed class MenuPainter : IDisposable
         {
             DrawItem(frame, menu, index);
         }
+    }
+
+    /// <summary>Covers the game with the shade, and draws the page for keys and buttons on it.</summary>
+    /// <param name="frame">The picture to draw on.</param>
+    /// <param name="menu">The page. A text that is too long for its place is written smaller.</param>
+    public void Draw(Frame frame, ControlsMenu menu)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        ArgumentNullException.ThrowIfNull(menu);
+        DrawShade(frame);
+        controlsPainter.Draw(frame, menu);
     }
 
     /// <summary>Tells the player that something could not be read or saved. Draws nothing when all is well.</summary>
@@ -92,6 +104,12 @@ public sealed class MenuPainter : IDisposable
         DesignFit fit = DesignFit.Create(style.DesignWidth, style.DesignHeight, frame.ScreenSize);
 
         plainTexts.Draw(frame, fit, content, textStyle, textStyle.Color, new Vector2(x, top), alignment);
+    }
+
+    private void DrawShade(Frame frame)
+    {
+        Vector2 wholeScreen = new(frame.ScreenSize.Width, frame.ScreenSize.Height);
+        boxes.DrawPixels(frame, wholeScreen / 2f, wholeScreen, style.Shade);
     }
 
     private void DrawItem<TAction>(Frame frame, Menu<TAction> menu, int index)
@@ -155,7 +173,7 @@ public sealed class MenuPainter : IDisposable
         DrawBox(frame, slider with { Width = slider.Width * fullPart }, style.Slider.FullColor);
     }
 
-    private void DrawBox(Frame frame, MenuBox box, Color color)
+    internal void DrawBox(Frame frame, MenuBox box, Color color)
     {
         boxes.Draw(frame, DesignFit.Create(style.DesignWidth, style.DesignHeight, frame.ScreenSize), box, color);
     }

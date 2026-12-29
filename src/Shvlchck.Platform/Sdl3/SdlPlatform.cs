@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Platform.Sdl3;
@@ -201,6 +201,18 @@ internal static unsafe partial class SdlPlatform
     /// <summary>Makes SDL send events for a gamepad. Returns null when it was unplugged or cannot be read.</summary>
     [LibraryImport(LibraryName, EntryPoint = "SDL_OpenGamepad")]
     public static partial SdlGamepad* OpenGamepad(uint id);
+
+    /// <summary>Gives what is printed on one of the four large buttons, or 0 when SDL does not know.</summary>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_GetGamepadButtonLabel")]
+    public static partial SdlGamepadButtonLabel GetGamepadButtonLabel(SdlGamepad* gamepad, int button);
+
+    /// <summary>Gives the letter that a key writes on the player's keyboard, as a number of Unicode, or something else for other keys.</summary>
+    /// <param name="scancode">The place of the key.</param>
+    /// <param name="modifiers">What is held together with it.</param>
+    /// <param name="isForKeyEvent">Whether to give the same number as an event has, in which the upper row of a French keyboard has digits.</param>
+    [LibraryImport(LibraryName, EntryPoint = "SDL_GetKeyFromScancode")]
+    public static partial uint GetKeyFromScancode(
+        SdlScancode scancode, SdlKeyModifiers modifiers, [MarshalAs(UnmanagedType.U1)] bool isForKeyEvent);
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_CloseGamepad")]
     public static partial void CloseGamepad(SdlGamepad* gamepad);

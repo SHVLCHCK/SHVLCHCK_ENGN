@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Cli.Tests;
@@ -50,6 +50,38 @@ public sealed class ToolInputTests : IDisposable
         Assert.Equal(
             [new Vector2(0f, 1f), new Vector2(0f, -2.5f), Vector2.Zero],
             recording.Play().Select(input => input.WheelTurn));
+    }
+
+    [Fact]
+    public void AScriptPressesAKeyWhileTheGameWaitsForOne()
+    {
+        InputRecording recording = Read("press control keyJ\nwait 1 step\npress control gamepadSouth");
+
+        Assert.Equal(
+            [InputControl.KeyJ, null, InputControl.GamepadSouth],
+            recording.Play().Select(input => input.PressedControl).ToArray());
+
+        string path = folder.PathTo("chosen.json");
+        recording.Save(path);
+        Assert.Equal(
+            [InputControl.KeyJ, null, InputControl.GamepadSouth],
+            InputRecording.Load(path).Play().Select(input => input.PressedControl).ToArray());
+    }
+
+    [Fact]
+    public void AMisspelledKeyIsExplained()
+    {
+        Assert.Contains("keyJ", Assert.Throws<ShvlchckException>(() => Read("press control keJ")).Message);
+        Assert.Throws<ShvlchckException>(() => Read("press control"));
+    }
+
+    [Fact]
+    public void ARecordingWithoutAChosenKeySaysNothingAboutIt()
+    {
+        string path = folder.PathTo("plain.json");
+        Read("press key enter\nwait 1 step").Save(path);
+
+        Assert.DoesNotContain("pressedControl", File.ReadAllText(path));
     }
 
     [Fact]

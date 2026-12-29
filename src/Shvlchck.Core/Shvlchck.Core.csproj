@@ -10,6 +10,9 @@
     <!-- The engine fills in what the player does, which games can only read. -->
     <InternalsVisibleTo Include="Shvlchck.Engine" />
     <InternalsVisibleTo Include="Shvlchck.Engine.Tests" />
+    <!-- The page for keys and buttons keeps their names in the player's files, and its tests make controls without a game. -->
+    <InternalsVisibleTo Include="Shvlchck.Menus" />
+    <InternalsVisibleTo Include="Shvlchck.Menus.Tests" />
     <!-- Songs are JSON files of another program, and are checked like the engine's own. -->
     <InternalsVisibleTo Include="Shvlchck.Music" />
     <InternalsVisibleTo Include="Shvlchck.Music.Tests" />
