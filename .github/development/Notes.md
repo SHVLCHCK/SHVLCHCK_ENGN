@@ -1,21 +1,33 @@
-# SHVLSHCK_ENGN: Development notes
+# SHVLCHCK: Development notes
 
-## Prototypes
+## Todo
 
-These games are still small, are built on the original games, and add new stuff (effects, etc.).
+### Update agent files
 
-- Super Breakout
-- Super Pong
-- Super Marble Run
-- Super Deep Sett
+Update/cleanup all of these, and are there any we should create?
 
-- Atherfall III
-- Footballs 2
-- Gloom & Glitter 3
-- NOXXAZ II
-- Survive This! 3!
-- Racing Street 3!
-- Super Fighting Fight II Turbo
-- Sanctum of Ashes III
-- The Lamp of Brinewick III
+- `AGENTS.md`
+- `.github/agents/*`
+- `.github/copilot-instructions.md`
+
+
+
+
+
+- Verify games are portable
+    - Nothing outside of the .exe folder
+    - `data/`
+        - `data/config/*` <-- configuration files
+        - `data/save/*` <--save files
+    - `docs/`
+
+
+
+
+
+
+
+
+
+
 

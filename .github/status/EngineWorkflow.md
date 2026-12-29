@@ -1,4 +1,4 @@
-# How the engine, the prototypes and Common Ground fit together
+# SHVLCHCK: Engine workflow
 
 Written on December 28, 2026. Common Ground is **planned** and does not exist yet. Everything else here exists today, unless it says otherwise.
 
