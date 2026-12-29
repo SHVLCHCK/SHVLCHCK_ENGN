@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -20,9 +20,9 @@ internal sealed class NumberRow
         CanRemove = canRemove;
         About = ValueNames.Explain(number.About);
         PartName = ValueNames.MakeReadable(number.Id);
-        ShownName = ValueNames.Describe(number.Name);
-        FromName = $"##{number.Name} from";
-        ToName = $"##{number.Name} to";
+        ShownName = ValueNames.DescribeNumber(number.Id, number.Name);
+        FromName = $"##{number.Place} from";
+        ToName = $"##{number.Place} to";
         ChangeName = $"{PartName}: {ShownName}";
         string? curve = number.Amount.Curve;
         Curves = [.. CurveNames, .. (file.Curves?.Keys ?? []).Where(name => !CurveNames.Contains(name))];

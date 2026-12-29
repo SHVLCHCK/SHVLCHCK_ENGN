@@ -168,7 +168,7 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
 
         // Parts show their numbers themselves, but the wind in which they fly and the weather do not belong to one of them.
         numbers = [.. EffectNumber.List(text, style)
-            .Where(number => file.Parts is null || number.Id is "wind" or "weather")
+            .Where(number => file.Parts is null || number.Id is "wind" or "weather" or "marks")
             .Select(number => new NumberRow(number, file, canRemove: false))];
     }
 

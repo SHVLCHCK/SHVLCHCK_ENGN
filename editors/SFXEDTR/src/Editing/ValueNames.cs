@@ -153,6 +153,13 @@ internal static partial class ValueNames
         ["lightningNear"] = "Nearest strike",
         ["lightningFar"] = "Farthest strike",
         ["thunder"] = "Sound of thunder",
+
+        // Marks are shown below the numbers of their grass or their fog, which have a width and an edge too.
+        ["marks.width"] = "Width of marks",
+        ["marks.depth"] = "Depth of marks",
+        ["marks.edge"] = "Raised beside them",
+        ["marks.flatness"] = "Grass lies flat",
+        ["marks.seconds"] = "Marks stay for",
     };
 
     /// <summary>The names so far, because they are shown in every step.</summary>
@@ -162,6 +169,14 @@ internal static partial class ValueNames
     public static string Describe(string name)
     {
         return Described.GetOrAdd(name, static name => Short.GetValueOrDefault(name) ?? MakeReadable(name));
+    }
+
+    /// <summary>Gives the name of a number of an effect. A few groups have words of their own, so that no two numbers are called the same.</summary>
+    /// <param name="group">The part or the group of the file, such as marks.</param>
+    /// <param name="name">The name of the number in it, such as width.</param>
+    public static string DescribeNumber(string group, string name)
+    {
+        return Short.GetValueOrDefault($"{group}.{name}") ?? Describe(name);
     }
 
     /// <summary>Gives the name of the field for a color, which stands beside the choice of its name.</summary>

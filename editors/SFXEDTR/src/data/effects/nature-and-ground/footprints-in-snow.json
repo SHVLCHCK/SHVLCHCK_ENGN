@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Footprints in snow",
+  "about": "Deep prints of shoes in fresh snow. While it snows, they fill up again.",
+  "theme": "natureAndGround",
+  "group": "Footprints and tracks",
+  "tags": ["tracks", "steps", "trail", "winter", "white", "walk"],
+  "views": ["3d"],
+  "spot": "meadow",
+  "style": "realistic",
+  "colors": { "flake": "#f4f7fc" },
+  "controls": [
+    { "name": "Depth", "about": "How deep somebody sinks in.", "most": 2, "changes": ["marks.depth"] },
+    { "name": "Size", "about": "How large the shoes are.", "most": 2, "changes": ["marks.width"] },
+    { "name": "Time", "about": "How long it takes until the snow has filled a print.", "most": 4, "changes": ["marks.seconds"] },
+    { "name": "Snow", "about": "How much falls.", "most": 6, "changes": ["weather.amount"] }
+  ],
+  "wind": { "speed": 0.6, "degrees": 180, "gusts": 0.3, "gustSize": 16 },
+  "weather": {
+    "kind": "snow", "amount": 0.12, "color": "flake", "dropSize": 1, "sway": 1, "cover": 1, "secondsToChange": 40, "secondsToEnd": 150,
+    "clouds": 0.3, "darkness": 0.04, "haze": 0.3, "hazeHalf": 80
+  },
+  "marks": { "shape": "foot", "width": 0.13, "depth": 0.09, "edge": 0.22, "seconds": 90 }
+}

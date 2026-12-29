@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Wheel marks in mud",
+  "about": "The tracks of a car in wet earth, with the bars of its tires and mud pushed up beside them.",
+  "theme": "natureAndGround",
+  "group": "Footprints and tracks",
+  "tags": ["tracks", "tires", "car", "trail", "dirt", "rally"],
+  "views": ["3d"],
+  "spot": "floor",
+  "style": "realistic",
+  "colors": { "mud": "#5b432f" },
+  "controls": [
+    { "name": "Depth", "about": "How deep the wheels sink in.", "most": 2, "changes": ["marks.depth"] },
+    { "name": "Edge", "about": "How high the mud is pushed up beside them.", "most": 1.6, "changes": ["marks.edge"] },
+    { "name": "Width", "about": "How wide the tires are.", "most": 1.8, "changes": ["marks.width"] },
+    { "name": "Wet", "about": "From dry earth to mud after a long rain.", "most": 2, "changes": ["material.wetness"] }
+  ],
+  "material": { "color": "mud", "roughness": 0.9, "patternSize": 0.6, "bumps": 1, "wetness": 0.35 },
+  "marks": { "shape": "wheel", "width": 0.16, "depth": 0.07, "edge": 0.6 }
+}

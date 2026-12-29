@@ -1,6 +1,10 @@
 // What a mesh is made of, and what all materials of a picture need to know. All colors but those of the sky are on the linear scale.
 // SDL's rules for Direct3D 12: the uniform buffers of a fragment shader are in space3.
 
+#ifdef HAS_MARKS
+#include "GroundMemoryNumbers.hlsli"
+#endif
+
 cbuffer MaterialView : register(b2, space3)
 {
     // These come from MaterialViewUniforms.cs, in the same order.
@@ -26,6 +30,9 @@ cbuffer MaterialView : register(b2, space3)
     float PictureHeight;
 #ifdef HAS_WEATHER
     WeatherNow Weather;
+#endif
+#ifdef HAS_MARKS
+    MemoryNow Memory;
 #endif
 };
 

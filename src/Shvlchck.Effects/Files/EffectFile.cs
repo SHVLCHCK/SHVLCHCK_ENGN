@@ -5,12 +5,12 @@ using Shvlchck.Core;
 
 namespace Shvlchck.Effects;
 
-/// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind and a weather can have parts too, and be together.</summary>
+/// <summary>The file of an effect. Every family begins the same way, and exactly one of the last values says what it does. Only a wind and a weather can have parts too, and be together. Marks come with one of the others.</summary>
 /// <remarks>
 /// Read it with <see cref="Effect.Read"/>, <see cref="EffectMood.Read"/>, <see cref="EffectSky.Read"/>,
 /// <see cref="EffectBrightLight.Read"/>, <see cref="EffectBlur.Read"/>, <see cref="EffectScreen.Read"/>, <see cref="EffectChange.Read"/>,
 /// <see cref="EffectWater.Read"/>, <see cref="EffectSurface.Read"/>, <see cref="EffectWind.Read"/>,
-/// <see cref="EffectGrass.Read"/> or <see cref="EffectWeather.Read"/>, which also find mistakes that a schema cannot.
+/// <see cref="EffectGrass.Read"/>, <see cref="EffectWeather.Read"/> or <see cref="EffectMarks.Read"/>, which also find mistakes that a schema cannot.
 /// </remarks>
 public sealed record EffectFile
 {
@@ -95,7 +95,7 @@ public sealed record EffectFile
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, Amount>>? Styles { get; init; }
 
     /// <summary>Gets what it is made of, or null for the other families.</summary>
-    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass or weather. Only 'wind' and 'weather' can be together with parts.")]
+    [DataValue("What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass or weather. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families.")]
     public IReadOnlyList<EffectPart>? Parts { get; init; }
 
     /// <summary>Gets the light and colors of a whole flat or deep world, or null.</summary>
@@ -141,6 +141,10 @@ public sealed record EffectFile
     /// <summary>Gets what falls from the sky in a world with depth, and how wet and white that makes it, or null.</summary>
     [DataValue("Rain, hail, snow or ash in a world with depth, and how wet and white it gets. It can be together with 'wind', and with 'parts', which are one strike when it has 'lightning'.")]
     public WeatherValues? Weather { get; init; }
+
+    /// <summary>Gets the marks that something leaves in the ground, the grass or the fog, or null for none.</summary>
+    [DataValue("The marks that something leaves, such as footprints. They come together with 'material' or 'weather' for the ground and the snow, with 'grass', or with a 'sky' that has 'groundFog'. They are only seen, and the ground keeps its shape.")]
+    public MarksValues? Marks { get; init; }
 
     /// <summary>Gives every place that uses a color, as a path in the file, with the name of the color.</summary>
     internal IEnumerable<(string Path, string Color)> FindColorNames()
@@ -370,7 +374,7 @@ public sealed record EffectControl
     public float? Most { get; init; }
 
     /// <summary>Gets the values that it multiplies.</summary>
-    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed or grass.height.")]
+    [DataValue("The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height or marks.depth.")]
     public required IReadOnlyList<string> Changes { get; init; }
 }
 

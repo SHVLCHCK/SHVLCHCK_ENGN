@@ -17,6 +17,9 @@ internal sealed unsafe class FoliageRenderer : IDisposable
     private const uint LightUniformSlot = 2;
     private const uint RoofsSlot = 2;
 
+    /// <summary>Where the shader that places the blades reads which of them were trodden down.</summary>
+    private const uint TroddenSlot = 0;
+
     /// <summary>Blades that are about to go get narrower over this part of those that stay. Grass.vert.hlsl has the same number.</summary>
     private const float FadingPart = 0.15f;
 
@@ -36,6 +39,9 @@ internal sealed unsafe class FoliageRenderer : IDisposable
     private readonly SdlGpuTextureFormat targetFormat;
     private readonly SdlGpuSampleCount sampleCount;
 
+    /// <summary>For grass that was trodden down, one for each <see cref="FoliagePass"/>. Each exists only when it is needed.</summary>
+    private readonly SdlGpuPipeline*[] troddenPipelines = new SdlGpuPipeline*[PassCount];
+
     /// <summary>One for each <see cref="FoliageKind"/> and each <see cref="FoliagePass"/>. Each exists only when it is needed.</summary>
     private readonly SdlGpuPipeline*[] pipelines =
         new SdlGpuPipeline*[KindCount * PassCount];
@@ -47,6 +53,9 @@ internal sealed unsafe class FoliageRenderer : IDisposable
 
     /// <summary>How white the world is. Snow presses the grass down.</summary>
     private float snowCover;
+
+    /// <summary>What remembers who trod on the grass, or null when nothing does.</summary>
+    private GroundMemoryRenderer? memory;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the player's picture.</param>
@@ -86,14 +95,31 @@ internal sealed unsafe class FoliageRenderer : IDisposable
         snowCover = cover;
     }
 
+    /// <summary>Says what remembers who trod on the grass, or null for nothing. Do this once for each frame.</summary>
+    public void UseMemory(GroundMemoryRenderer? newMemory)
+    {
+        memory = newMemory;
+    }
+
     /// <summary>Gives the way to draw one thing.</summary>
     public SdlGpuPipeline* GetPipeline(FoliageKind kind, FoliagePass pass)
     {
         ref SdlGpuPipeline* pipeline = ref pipelines[((int)kind * PassCount) + (int)pass];
 
+        if (kind == FoliageKind.Grass && memory is not null)
+        {
+            pipeline = ref troddenPipelines[(int)pass];
+        }
+
         if (pipeline == null)
         {
             PipelineSettings settings = CreateSettings(kind, pass);
+
+            if (kind == FoliageKind.Grass && memory is not null)
+            {
+                settings = settings with { VertexShader = "Trodden" + settings.VertexShader, VertexSamplerCount = TroddenSlot + 1 };
+            }
+
             pipeline = kind switch
             {
                 FoliageKind.CopiedMesh => PipelineFactory.CreateForCopiedMeshes(device, settings),
@@ -212,6 +238,11 @@ internal sealed unsafe class FoliageRenderer : IDisposable
         {
             SdlGpu.ReleasePipeline(device.Handle, pipeline);
         }
+
+        foreach (SdlGpuPipeline* pipeline in troddenPipelines)
+        {
+            SdlGpu.ReleasePipeline(device.Handle, pipeline);
+        }
     }
 
     /// <summary>Says how many blades of a group are drawn at a distance. The others would have no width.</summary>
@@ -320,14 +351,29 @@ internal sealed unsafe class FoliageRenderer : IDisposable
         SdlGpu.BindVertexBuffers(renderPass, firstSlot: 0, in blades, bindingCount: 1);
         float nextLess = float.PositiveInfinity;
 
+        if (memory is not null)
+        {
+            SdlGpuTextureSamplerBinding trodden = memory.Grass;
+            SdlGpu.BindVertexSamplers(renderPass, TroddenSlot, in trodden, bindingCount: 1);
+        }
+
         // The nearest first, so that they hide the others before those are colored.
         foreach ((float pixels, int segments) in SegmentsForPixels)
         {
             uniforms.Segments = segments;
-            SdlGpu.PushVertexUniformData(commandBuffer, UniformSlot, &uniforms, (uint)sizeof(GrassUniforms));
+            PushGrass(commandBuffer, uniforms);
             DrawBlades(renderPass, instance.Field, uniforms, segments, pixels, nextLess);
             nextLess = pixels;
         }
+    }
+
+    private void PushGrass(SdlGpuCommandBuffer* commandBuffer, in GrassUniforms uniforms)
+    {
+        TroddenGrassUniforms pushed = new() { Grass = uniforms, Memory = memory?.Uniforms ?? default };
+
+        // Without a memory, the shader knows only the first part.
+        int length = memory is null ? sizeof(GrassUniforms) : sizeof(TroddenGrassUniforms);
+        SdlGpu.PushVertexUniformData(commandBuffer, UniformSlot, &pushed, (uint)length);
     }
 
     /// <summary>Draws the groups whose blades are at least as high on the picture as the first number of pixels, and lower than the second.</summary>

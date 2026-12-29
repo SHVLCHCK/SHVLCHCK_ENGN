@@ -21,6 +21,12 @@ internal static class EffectText
     /// <summary>The families whose values are in one group instead of in parts.</summary>
     public static IReadOnlyList<string> SingleGroups { get; } = ["mood", "sky", "brightLight", "blur", "screen", "change", "water", "material", "wind", "grass", "weather"];
 
+    /// <summary>The group with the marks, which come together with a family and are none themselves.</summary>
+    public const string MarksName = "marks";
+
+    /// <summary>All groups with values of their own.</summary>
+    public static IReadOnlyList<string> AllGroups { get; } = [.. SingleGroups, MarksName];
+
     /// <summary>No part can have these names. Files from before a family existed can have a part with its name, so the newer ones are missing.</summary>
     public static IReadOnlyList<string> ForbiddenIds { get; } = ["mood", "sky", "brightLight", "blur"];
 
@@ -70,7 +76,7 @@ internal static class EffectText
             return null;
         }
 
-        (JsonObject? group, DataShape? shape) = SingleGroups.Contains(steps[0]) && file[steps[0]] is JsonObject single
+        (JsonObject? group, DataShape? shape) = AllGroups.Contains(steps[0]) && file[steps[0]] is JsonObject single
             ? (single, FindShape(EffectFile.Format.Shape.Contents, steps[0]))
             : FindPart(file, steps[0]);
         DataProperty? property = (shape as GroupShape)?.Properties.FirstOrDefault(property => property.Name == steps[1]);

@@ -605,7 +605,7 @@ frame.Draw(new Grass(lawn!, grass.Look) { Wind = wind!.Wind }, pushes);
 ```
 
 - **`GrassPlan.FindAmount`** says for each place how much grows there, from 0 to 1, for paths and bare spots. The same `Chance` gives the same meadow in each run.
-- **Up to eight things push the grass aside.** It stands up again as soon as they are gone. For a trace, give older places of a thing with less and less `Strength`.
+- **Up to eight things push the grass aside.** It stands up again as soon as they are gone. For grass that stays down, use [a memory of the ground](#footprints-tracks-and-fog-that-parts).
 - **In the distance there are fewer and wider blades,** without a jump. `FullDistance` is where that begins, and `Reach` where they end. Color the ground with `GroundColor`, and nobody sees that end.
 - **How much a game can afford:** a million blades around the camera cost under half a millisecond at 2560 by 1440 on a good graphics card. Without one, begin with 100,000. 20 bytes on the graphics card for each blade, at most 2 million in one field. Making a million takes about a quarter of a second, so do it in `Load`.
 - Grass throws no shadow unless `ThrowsShadow` is set, which costs about as much again. It always takes shadows.
@@ -731,6 +731,103 @@ foreach (EffectWish wish in storm.Wishes)
 - **Connect `IsCalm`** to the same setting as `EffectPlayer.IsCalm`. Then lightning lights the world only a little.
 
 **A weather without a file** is a `Weather` with a `Kind`, an `Amount` and, if you like, the `Wind` of the world. Call its `Step` in each step, and `frame.UseWeather(weather)` in each picture. Change the `Kind` only while the `Amount` is 0.
+
+### Footprints, tracks and fog that parts
+
+A `GroundMemory` remembers what went over the ground around a place, mostly around the player. Three things show it: snow, sand, mud and soil get dents with a raised edge, [grass](#wind-grass-trees-and-flags) stays down, and [fog on the ground](#sun-moon-clouds-and-the-time-of-day) opens and swirls. The library has five to begin with: `footprints-in-snow`, `footprints-in-sand`, `wheel-marks-in-mud`, `trampled-grass` and `fog-that-parts`:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects footprints-in-snow games/StarCatch
+```
+
+The parts below are from a game in which somebody walks over a snowy field with low fog:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
+```csharp
+memory = new GroundMemory(reach: 10f, cellSize: 0.025f);
+footprints = EffectMarks.Read(start.Data, "effects/footprints-in-snow.json");
+footprints.SetUp(memory);
+```
+
+In each step, the memory follows the player, and the game presses a foot whenever one comes down:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
+```csharp
+// The area goes along with the player. What gets too far away is forgotten.
+memory!.Follow(Player);
+
+if (walked >= (steps + 1) * StepLength)
+{
+    steps++;
+    LeaveFootprint(isLeft: steps % 2 == 0);
+}
+
+if (velocity != Vector2.Zero)
+{
+    memory.Stir(Player, velocity, Opening);
+}
+
+memory.Step(time.StepSeconds);
+```
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
+```csharp
+private void LeaveFootprint(bool isLeft)
+{
+    Vector2 left = new(Direction.Y, -Direction.X);
+    Vector2 foot = Player + (left * (isLeft ? FootAside : -FootAside));
+    footprints!.Press(memory!, foot - Direction, foot, isLeft);
+}
+```
+
+Each picture gets the memory, and the ground says that it shows marks:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/TrailGame.cs -->
+```csharp
+frame.UseGroundMemory(memory!);
+frame.Draw(new MeshInstance(ground!, white!) { Position = new Vector3(0f, -0.5f, 0f), Marks = GroundMarks.InSnow });
+```
+
+- **The marks are only seen.** Light and shadow show them, but the ground keeps its shape. Nothing in the physics sinks in, stumbles over an edge or gets slower. When mud should slow a car down, that is a rule of your game. `memory.Find(place)` says what is there.
+- **`Marks` is for the ground only.** `InSnow` shows marks where a [weather](#rain-snow-and-thunderstorms) has made it white, such as on a street. `InGround` shows them in the ground itself, for sand, mud and soil. Grass and fog need nothing but the memory.
+- **It needs a perspective camera,** and ground that takes light. Low light from the side shows marks best, and light from straight above hardly shows them.
+
+**What to press.** Without a file, give `Press` a shape with a `Depth`, and `Flattens` for the grass:
+
+| Shape | For | When |
+|---|---|---|
+| `GroundPress.Foot` | Shoes and paws | Once, when the foot comes down |
+| `GroundPress.Wheel` | Wheels, with a tread. One for each wheel | In each step, from where the wheel was to where it is |
+| `GroundPress.Round` | Balls, bodies, and whoever walks through high grass | In each step, from the last place to this one |
+
+`Stir` opens the fog. Call it in each step in which somebody moves.
+
+**How long marks stay.** `SecondsToFill` is for dents, and null means for good, which is how it begins. `SecondsToRise` is for grass, and `SecondsToClose` for fog. Pressing the same place twice makes it no deeper than the deepest press, and nothing gets deeper than `MostDepth`.
+
+**How large and how fine.** A memory is a square, and `reach` is how far it goes to each side. It has at most 1024 cells along one side:
+
+| Size of a cell | Reaches at most | Good for |
+|---|---|---|
+| 0.01 | 4.8 | Paws of small animals, close to the camera |
+| 0.025, the usual one | 12 | Shoes, wheels |
+| 0.05 | 24 | Trucks, tanks, giants |
+| 0.1 | 48 | Grass, fog and wide tracks |
+
+- **A foot needs cells of at most a tenth of its length,** or it looks like a box with steps.
+- **What leaves the square is forgotten.** The marks fade out before its end, and the rest do not move or get softer when it goes along. Somebody who comes back finds fresh snow.
+- **One picture has one memory.** With several players, put it in the middle of them, or around the one who is seen.
+- **The usual size takes about 10 MB,** and half of that on the graphics card. Make it once in `Load`. Then it makes no garbage.
+- **It is the same in each run,** because it lives in the steps of the game. A saved game does not keep it.
+- **What it costs:** nothing while nothing changes, and under 0.2 milliseconds for each step while a car, a figure and fog move at once. Snow, grass and fog each added at most 0.41 milliseconds to a picture on a good graphics card.
+
+**Or a mark of an effect?** Effects can leave [marks](#make-a-hit-feel-strong) too, such as burned ground, cracks and bullet holes. They are painted colors and lie on anything solid, also on walls and roofs:
+
+| Take a mark of an effect | Take a `GroundMemory` |
+|---|---|
+| Something hits or burns a place, now and then | Something walks or rolls on and on |
+| On a wall, a floor or a thing | On level ground, in grass or in fog |
+| At most 64 at once, unless the game asks for more | Any number, but only around one place |
+| In 2D and 3D | Only in 3D |
 
 ### Night, lamps and glow
 
@@ -1417,7 +1514,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 227 effects in 64 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 232 effects in 65 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -1440,9 +1537,10 @@ The library has 227 effects in 64 groups. The cost is what the heaviest effect o
 | Fire (4) | Flames that go on | 222 particles, 122% | Spread. The game starts one effect for each place |
 | Fireworks (4) | Parties and finales | 541 particles, 5% | Light a world by day |
 | Flying magic (5) | Missiles that the game moves | 136 particles, 63% | Aim or hit. The game moves it with `MoveTo` and ends it |
-| Fog and sunbeams (3) | Mist over a lake, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
+| Fog and sunbeams (4) | Mist over a lake, fog that parts, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
+| Footprints and tracks (4) | Marks of shoes and wheels in snow, sand and mud, and trodden grass | No particles. Under half a millisecond on a good graphics card | Change the ground for the physics, or press by itself. The game says where a foot is |
 | Glass (3) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
-| Grass (2) | A meadow or dry grass that moves in the wind | No particles. Under half a millisecond for a million blades on a good graphics card | Stay down where somebody walked. The game says what pushes it |
+| Grass (2) | A meadow or dry grass that moves in the wind | No particles. Under half a millisecond for a million blades on a good graphics card | Know what pushes it, or stay down by itself. The game says both |
 | Ground (4) | Gravel, grass, paving and soil, dry or wet | No particles, but every pixel of it costs | Have blades or stones that stand out at the edge |
 | Healing and strength (4) | Good and bad changes to a figure | 26 particles, 70% | Change a number of the game |
 | Heavy hit (2) | A blow that stops the game for a moment | 40 particles, 34% | Freeze a game that does not leave out its steps |
@@ -4941,7 +5039,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
 - Vehicles that are not [cars](#cars-and-roads).
-- Cloth that wraps around things, grass that stays down, waves that break on a beach, rain in a flat game, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
+- Cloth that wraps around things, ground that really gets lower under a foot, waves that break on a beach, rain in a flat game, clouds that one can fly through, and a day longer in summer than in winter. There are [skies with a time of day](#sun-moon-clouds-and-the-time-of-day), [lakes](#water-that-mirrors-the-world), and [the sea and rivers](#waves-rivers-and-things-that-float).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, things that mirror each other while they move, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.

@@ -8916,19 +8916,19 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
         _29623 = 0.119999997317790985107421875;
     }
     float _29630 = precise::max((_29617 > Material.Coat) ? 0.0199999995529651641845703125 : 0.039999999105930328369140625, 0.070000000298023223876953125 * _29348);
-    float3 _29634 = (_27872 * (Material.Bumps * _29623)) + (_29477 * _29541);
-    float3 _29637 = _29634 - (_555 * dot(_555, _29634));
-    float _29638 = length(_29637);
-    float3 _29644 = fast::normalize(_555 - (_29637 * (precise::min(_29638, 2.5) / precise::max(_29638, 9.9999997473787516355514526367188e-06))));
-    float _29645 = dot(_29644, _29510);
-    float3 _29654;
-    if (_29645 < 0.0199999995529651641845703125)
+    float3 _29637 = (_27872 * (Material.Bumps * _29623)) + (_29477 * _29541);
+    float3 _29642 = _29637 - (_555 * dot(_555, _29637));
+    float _29643 = length(_29642);
+    float3 _29649 = fast::normalize(_555 - (_29642 * (precise::min(_29643, 2.5) / precise::max(_29643, 9.9999997473787516355514526367188e-06))));
+    float _29650 = dot(_29649, _29510);
+    float3 _29659;
+    if (_29650 < 0.0199999995529651641845703125)
     {
-        _29654 = fast::normalize(_29644 + (_29510 * (0.0199999995529651641845703125 - _29645)));
+        _29659 = fast::normalize(_29649 + (_29510 * (0.0199999995529651641845703125 - _29650)));
     }
     else
     {
-        _29654 = _29644;
+        _29659 = _29649;
     }
     float _29663 = precise::min(sqrt(9.0000003183376975357532501220703e-06 + (2.0 * ((((_29521 * _29623) * _29623) + _29517) + (_29478 * _29541)))), 1.0);
     float3 _29674 = float3(_28668);
@@ -9122,7 +9122,7 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
     if (_30086)
     {
         float _30091 = sqrt(_29663);
-        float _30093 = 1.0 - fast::clamp(fast::clamp(dot(_29654, _29510), 0.0, 1.0), 0.0, 1.0);
+        float _30093 = 1.0 - fast::clamp(fast::clamp(dot(_29659, _29510), 0.0, 1.0), 0.0, 1.0);
         float _30094 = _30093 * _30093;
         float3 _30095 = float3(1.0, _30093, _30094);
         float _30096 = _30091 * _30091;
@@ -9131,7 +9131,7 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
         float3 _30107 = float3(_30093, _30105, _30105 * _30094);
         float _30113 = fast::clamp(dot(float3(dot(float3(-0.0430000014603137969970703125, 0.2619999945163726806640625, 0.8450000286102294921875), _30107), dot(float3(0.0199999995529651641845703125, 0.597999989986419677734375, -3.0680000782012939453125), _30107), dot(float3(0.0439999997615814208984375, -1.03299999237060546875, 2.4549999237060546875), _30107)), _30101), 0.0, 1.0);
         float _30119 = _29689 * dot(float2(fast::clamp(1.0 - (_30096 * dot(float3(dot(float3(-1.03100001811981201171875, 1.69900000095367431640625, 1.25100004673004150390625), _30095), dot(float3(3.618999958038330078125, -1.236999988555908203125, -6.723000049591064453125), _30095), dot(float3(-1.91299998760223388671875, -0.4339999854564666748046875, 4.908999919891357421875), _30095)), _30101)), _30113, 1.0) - _30113, _30113), float2(_29630, 1.0));
-        float3 _30126 = fast::normalize(mix(reflect(-_29510, _29654), _29654, float3((_29663 * _29663) * 0.60000002384185791015625)));
+        float3 _30126 = fast::normalize(mix(reflect(-_29510, _29659), _29659, float3((_29663 * _29663) * 0.60000002384185791015625)));
         float3 _30371;
         do
         {
@@ -9224,7 +9224,7 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
                 break;
             }
             float2 _30310 = float2(1.0 - (gl_FragCoord.x / MaterialView.PictureWidth), gl_FragCoord.y / MaterialView.PictureHeight);
-            float2 _30324 = float2(dot(_29654, fast::normalize(float3(MaterialView.ToRightEdge))) * (-0.3499999940395355224609375), dot(_29654.xz, fast::normalize(float2(MaterialView.Forward[0], MaterialView.Forward[2]) + float2(9.9999997473787516355514526367188e-06))) * 0.5);
+            float2 _30324 = float2(dot(_29659, fast::normalize(float3(MaterialView.ToRightEdge))) * (-0.3499999940395355224609375), dot(_29659.xz, fast::normalize(float2(MaterialView.Forward[0], MaterialView.Forward[2]) + float2(9.9999997473787516355514526367188e-06))) * 0.5);
             float _30326 = precise::min(_30091 * 0.4199999868869781494140625, 0.2199999988079071044921875);
             float _30332 = fract(sin(dot(floor(gl_FragCoord.xy), float2(12.98980045318603515625, 78.233001708984375))) * 43758.546875) - 0.5;
             float _30334;
@@ -9313,7 +9313,7 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
             float3 _30600;
             if (_30086)
             {
-                float _30535 = fast::clamp(dot(_29654, float3(Lighting.TowardLight)), 0.0, 1.0);
+                float _30535 = fast::clamp(dot(_29659, float3(Lighting.TowardLight)), 0.0, 1.0);
                 float3 _30536 = float3(_29630);
                 float3 _30537 = float3(1.0) - _30536;
                 float _30539 = 1.0 - fast::clamp(_30535, 0.0, 1.0);
@@ -9325,9 +9325,9 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
                     float2 _30553 = precise::max(float2(_29663), float2(0.02199999988079071044921875));
                     float _30555 = _30553.x;
                     float _30558 = _30553.y;
-                    float3 _30561 = float3(dot(_30469, _29686) / _30555, dot(_30469, _29687) / _30558, dot(_30469, _29654));
+                    float3 _30561 = float3(dot(_30469, _29686) / _30555, dot(_30469, _29687) / _30558, dot(_30469, _29659));
                     float _30562 = dot(_30561, _30561);
-                    float _30567 = precise::max(dot(_29654, _29510), 0.00999999977648258209228515625);
+                    float _30567 = precise::max(dot(_29659, _29510), 0.00999999977648258209228515625);
                     float _30586 = 1.0 - fast::clamp(_30471, 0.0, 1.0);
                     float _30587 = _30586 * _30586;
                     _30599 = _30548 + float3(precise::min((_29689 * (_30536 + (_30537 * ((_30587 * _30587) * _30586))).x) * ((0.5 / (((_30555 * _30558) * _30562) * _30562)) / ((_30567 * length(float3(_30555 * dot(_29686, float3(Lighting.TowardLight)), _30558 * dot(_29687, float3(Lighting.TowardLight)), _30535))) + (_30535 * length(float3(_30555 * dot(_29686, _29510), _30558 * dot(_29687, _29510), _30567))))), 80.0) * _30535);
@@ -9387,7 +9387,7 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
                 float3 _30795;
                 if (_30086)
                 {
-                    float _30730 = fast::clamp(dot(_29654, _30630), 0.0, 1.0);
+                    float _30730 = fast::clamp(dot(_29659, _30630), 0.0, 1.0);
                     float3 _30731 = float3(_29630);
                     float3 _30732 = float3(1.0) - _30731;
                     float _30734 = 1.0 - fast::clamp(_30730, 0.0, 1.0);
@@ -9399,9 +9399,9 @@ fragment main0_out main0(main0_in in [[stage_in]], constant type_Lighting& Light
                         float2 _30748 = precise::max(float2(_29663), float2(0.02199999988079071044921875));
                         float _30750 = _30748.x;
                         float _30753 = _30748.y;
-                        float3 _30756 = float3(dot(_30664, _29686) / _30750, dot(_30664, _29687) / _30753, dot(_30664, _29654));
+                        float3 _30756 = float3(dot(_30664, _29686) / _30750, dot(_30664, _29687) / _30753, dot(_30664, _29659));
                         float _30757 = dot(_30756, _30756);
-                        float _30762 = precise::max(dot(_29654, _29510), 0.00999999977648258209228515625);
+                        float _30762 = precise::max(dot(_29659, _29510), 0.00999999977648258209228515625);
                         float _30781 = 1.0 - fast::clamp(_30666, 0.0, 1.0);
                         float _30782 = _30781 * _30781;
                         _30794 = _30743 + float3(precise::min((_29689 * (_30731 + (_30732 * ((_30782 * _30782) * _30781))).x) * ((0.5 / (((_30750 * _30753) * _30757) * _30757)) / ((_30762 * length(float3(_30750 * dot(_29686, _30630), _30753 * dot(_29687, _30630), _30730))) + (_30730 * length(float3(_30750 * dot(_29686, _29510), _30753 * dot(_29687, _29510), _30762))))), 80.0) * _30730);

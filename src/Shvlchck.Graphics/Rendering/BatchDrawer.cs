@@ -91,7 +91,8 @@ internal static unsafe class BatchDrawer
             if (painter.ShowsMaterials && IsMeshWithMaterial(batch, scene))
             {
                 scene.Materials!.Draw(
-                    commandBuffer, renderPass, canvas, scene.List, batch.First, painter.HasShadowMap, FindWeatherOf(scene, painter));
+                    commandBuffer, renderPass, canvas, scene.List, batch.First, painter.HasShadowMap, FindWeatherOf(scene, painter),
+                    FindMemoryOf(batch, scene, painter));
                 continue;
             }
 
@@ -103,7 +104,7 @@ internal static unsafe class BatchDrawer
 
             if (IsWeatheredMesh(batch, scene, painter))
             {
-                scene.Weather!.DrawMesh(commandBuffer, renderPass, scene.List.Meshes[batch.First]);
+                scene.Weather!.DrawMesh(commandBuffer, renderPass, scene.List.Meshes[batch.First], FindMemoryOf(batch, scene, painter));
                 continue;
             }
 
@@ -154,12 +155,20 @@ internal static unsafe class BatchDrawer
         return painter.ShowsWeather && scene.Weather is { ChangesSurfaces: true } weather ? weather : null;
     }
 
-    /// <summary>Whether something is a mesh without a material that is wet or white. Only one that takes the light can be.</summary>
+    /// <summary>Gives what remembers the marks of a mesh, or null when it shows none on this picture.</summary>
+    private static GroundMemoryRenderer? FindMemoryOf<TPainter>(in DrawBatch batch, in Scene scene, in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
+        return painter.ShowsWeather && scene.ShowsMarks(scene.List.Meshes[batch.First]) ? scene.Memory : null;
+    }
+
+    /// <summary>Whether something is a mesh without a material that is wet or white or shows marks. Only one that takes the light can be.</summary>
     private static bool IsWeatheredMesh<TPainter>(in DrawBatch batch, in Scene scene, in TPainter painter)
         where TPainter : struct, IBatchPainter
     {
         return batch.Kind is DrawKind.SolidMesh or DrawKind.SeeThroughMesh && painter.Light is not null
-            && FindWeatherOf(scene, painter) is not null && scene.List.Meshes[batch.First].IsLit;
+            && scene.List.Meshes[batch.First].IsLit
+            && (FindWeatherOf(scene, painter) is not null || FindMemoryOf(batch, scene, painter) is not null);
     }
 
     /// <summary>Looks for the next thing that needs a new pass.</summary>

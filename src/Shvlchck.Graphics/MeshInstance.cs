@@ -57,6 +57,13 @@ public readonly record struct MeshInstance(Mesh Mesh, Texture Texture)
     /// </remarks>
     public float OwnLight { get; init; }
 
+    /// <summary>Gets whether it is ground that shows the marks of a <see cref="GroundMemory"/>. Without <see cref="Frame.UseGroundMemory"/> it makes no difference.</summary>
+    /// <remarks>
+    /// Marks lie only on what faces up and takes the light. They change neither the shape of the mesh nor its outline. Glass and things that are
+    /// flat in 2D show none.
+    /// </remarks>
+    public GroundMarks Marks { get; init; }
+
     /// <summary>Gets the draw layer. A higher layer always covers a lower one, whatever their positions are.</summary>
     public int Layer { get; init; }
 }

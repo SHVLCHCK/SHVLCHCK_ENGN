@@ -323,6 +323,8 @@ The wind is in `Rendering/WindState.cs` for C# and in `Wind.hlsli` for shaders. 
 
 What falls is worked out in `Falling.vert.hlsl` from a number for each drop, and `WeatherRenderer` draws it. `RoofMap` is a picture of the world from straight above, taken once, and `OpenSky.hlsli` asks it what has no roof. Only pictures with a weather use the shaders whose names have `Weathered` in them, which share their formulas in `WeatheredGround.hlsli` and `SnowOnSurface.hlsli`. The others are untouched, so games without a weather look as before.
 
+What the ground remembers is kept in C#, in three layers on one square of tiles: `DentLayer`, `TroddenLayer` and `StirredLayer`. A tile has a fixed place in the world and only changes its owner when the square moves, so nothing is ever copied. `GroundMemoryRenderer` sends the tiles that changed to the graphics card, and `GroundMemoryNumbers.hlsli` finds the cell for a place. `GroundMarks.hlsli` turns depths into light and shadow. Only pictures with a memory use the shaders with `Marked`, `Stirred` or `Trodden` in their names.
+
 `src/Shvlchck.Floating` lets bodies of the physics float. It is a library of its own, because it needs the physics and the water, and neither needs the other:
 
 ```sh

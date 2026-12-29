@@ -113,6 +113,7 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 | 91 | [Sun, moon, clouds, a time of day, fog on the ground and beams of light](man/AI-Guide.md#sun-moon-clouds-and-the-time-of-day), for any game with depth |
 | 92 | [Wind with gusts, grass, swaying trees and flags](man/AI-Guide.md#wind-grass-trees-and-flags), for any game with depth |
 | 93 | [Rain, snow, hail, ash and thunderstorms](man/AI-Guide.md#rain-snow-and-thunderstorms), and a world that gets wet and white |
+| 94 | [Footprints, wheel tracks, trodden grass and fog that parts](man/AI-Guide.md#footprints-tracks-and-fog-that-parts), for any game with depth |
 
 All of it was made and tried on Windows.
 
@@ -122,9 +123,9 @@ SFXEDTR has begun. After it come a release, enemies and fights in the engine, an
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. You can also build one from parts. It takes the place of the planned "Demo Scenes".
 
-Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 227 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
+Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downloaded and has a library with 232 effects, such as fire, explosions, fireworks, swings, shots, hits, magic, things that shatter or burn away, lamps, moods, scene changes and rewards. They can be changed, saved and copied into a game. The engine can now show light that is brighter than white, blur the background, bend the picture for hot air and shock waves, and light a world with depth with lamps. A shelf of cartridges starts it or makes a new game.
 
-The second round is built: an effect can be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, scene changes and rewards. The third round is built too: [water](../editors/SFXEDTR/docs/manual.md#water), with a lake, a pond, a pool and puddles, the sea, rivers with a waterfall, splashes, and things that float, and [materials](../editors/SFXEDTR/docs/manual.md#materials), such as metal, glass, wood, stone, lava and grass. The fourth round has begun with [skies](../editors/SFXEDTR/docs/manual.md#skies), fog and beams of light, with [wind and grass](../editors/SFXEDTR/docs/manual.md#wind-and-grass), and with [rain and snow](../editors/SFXEDTR/docs/manual.md#rain-and-snow). Footprints and trampled grass come next.
+The second round is built: an effect can be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, scene changes and rewards. The third round is built too: [water](../editors/SFXEDTR/docs/manual.md#water), with a lake, a pond, a pool and puddles, the sea, rivers with a waterfall, splashes, and things that float, and [materials](../editors/SFXEDTR/docs/manual.md#materials), such as metal, glass, wood, stone, lava and grass. The fourth round has begun with [skies](../editors/SFXEDTR/docs/manual.md#skies), fog and beams of light, with [wind and grass](../editors/SFXEDTR/docs/manual.md#wind-and-grass), with [rain and snow](../editors/SFXEDTR/docs/manual.md#rain-and-snow), and with [footprints and tracks](../editors/SFXEDTR/docs/manual.md#footprints-and-tracks). Water and weather in 2D come next.
 
 It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
 

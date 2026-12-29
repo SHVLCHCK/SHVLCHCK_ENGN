@@ -6105,6 +6105,84 @@ Wet and white ground is calmer than dry ground, and close to the finer pictures.
 - Wet grass hardly looks different from dry grass.
 - Flat games have no rain. That is step 95.
 
+### What step 94 settled
+
+Step 94 lets the ground remember footprints, wheel tracks and trodden grass, and lets fog part, on 2026-12-29, as version 26.12.8.23.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| The memory of the ground around a place | `GroundMemory` in `Shvlchck.Graphics`, used with `Frame.UseGroundMemory` |
+| What a game presses into it | `GroundPress.Foot`, `Wheel` and `Round` |
+| Its three layers: dents, grass and air | `DentLayer`, `TroddenLayer` and `StirredLayer`, on one `MemoryArea` |
+| The way to the graphics card | `GroundMemoryRenderer`, which sends only tiles that changed |
+| Dents in light and shadow | `GroundMarks.hlsli`, in the shaders with `Marked` in their names. A mesh says with `Marks` whether it shows them |
+| Grass that lies, and fog that opens | The shaders `TroddenGrass` and `StirredAirSamples` |
+| The section `marks` in the file of an effect | `EffectMarks` in `Shvlchck.Effects` |
+| A field of snow, a walking figure, a small car and a trail from the mouse | `Stage/Marks` and `backdrops.json` in SFXEDTR, which has format 15 |
+| Examples | [The guide](../man/AI-Guide.md#footprints-tracks-and-fog-that-parts), with `TrailGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **It lives in C#, like the rings.** So it is the same in each run on every graphics card, tests need no card, and a game can ask with `Find` what is at a place. On the graphics card, the copy that follows the player would have had to be made again and again. The price is that changed tiles are sent over, and that is measured below.
+- **Cells are fixed to the world.** The square is made of tiles, and a tile that falls out on one side is used again on the other. Nothing is copied when it moves, so no mark swims or gets softer.
+- **The usual cell is 2.5 centimeters,** and there are at most 1024 along one side, which reaches 12 units. Grass has a quarter of the cells along each side and air an eighth.
+- **Dents are light and shadow only.** The mesh keeps its shape, and so does the physics. The guide says so first.
+- **Pressing twice is no deeper than the deepest press,** and nothing is deeper than `MostDepth`.
+- **Dents fill evenly.** Grass lies still at first and then gets up. Fog closes evenly, because an opening that closed faster at first was gone before one had seen it.
+- **Marks of an effect stay as they are.** They are for hits, on anything solid, and in 2D. The memory is for what walks and rolls.
+- **A picture without a memory keeps its old shaders.** A memory that is empty changes no picture.
+- **The game presses, not the effect.** A file says only how deep, how wide and how long. The game knows where a foot is.
+- **In SFXEDTR, grass that the ball rolled over stays down for a minute.** Before, it stood up behind the ball at once.
+- **A slider keeps the trail** and presses it again with the new number, so one sees what the number does.
+
+**What it costs**
+
+Counting in C#, for each step: nothing while nothing changes, 0.03 milliseconds for the two wheels of one side of a car, 0.08 with snow that fills, 0.02 for grass that gets up, 0.10 for fog, and 0.18 for all of it.
+
+More than the same picture without a memory, in milliseconds on an NVIDIA RTX 4070. "Still" is a finished trail, and "busy" has new marks in each step:
+
+| What | 1280 × 720 | 1920 × 1080 | 2560 × 1440 |
+|---|---|---|---|
+| The memory alone, still | 0.00 | 0.00 | 0.00 |
+| The memory alone, busy | 0.25 | 0.17 | 0.05 |
+| Snow, still | 0.12 | 0.15 | 0.14 |
+| Snow, busy | 0.41 | 0.32 | 0.21 |
+| Mud, still | 0.04 | 0.09 | 0.17 |
+| Mud, busy | 0.08 | 0.14 | 0.19 |
+| Grass, still | 0.03 | 0.08 | 0.16 |
+| Grass, busy | 0.29 | 0.13 | 0.19 |
+| Fog, still | 0.08 | 0.17 | 0.32 |
+| Fog, busy | 0.40 | 0.26 | 0.38 |
+
+Busy numbers get smaller in a large picture because the processor sends the tiles while the graphics card is still drawing. It was never measured on a weak card.
+
+**Does it flicker?** Measured as in step 88, with an old trail 9 units away and a camera that moves sideways:
+
+| Ground | Ours | Nine times | Jumps | Nine times |
+|---|---|---|---|---|
+| Snow without a trail | 0.458 | 0.488 | 0.063% | 0.059% |
+| Snow with a trail | 0.506 | 0.524 | 0.092% | 0.075% |
+| Mud without a trail | 4.415 | 4.505 | 0.313% | 0.198% |
+| Mud with a trail | 4.639 | 4.717 | 0.443% | 0.322% |
+| Sand without a trail | 0.703 | 0.713 | 0.038% | 0.035% |
+| Sand with a trail | 0.745 | 0.745 | 0.059% | 0.047% |
+
+A trail changes no more than in pictures with nine times the pixels. When the camera stands still, nothing changes at all.
+
+**Other games** are the same: 48 pictures of 16 programs, from before and after, are equal byte for byte.
+
+**What it cannot do**
+
+- From very low down, one sees that a dent has no real depth. Its rim hides nothing behind it.
+- A steep slope stretches marks, and a bridge has the same ones as the ground below it, because the memory looks from above.
+- A `CopiedMesh` shows no marks.
+- A saved game does not keep them, and what leaves the square is gone.
+- Where a wheel turns sharply, the edge of its track has small steps.
+- Wet mud in the distance looks much like water.
+- Flat games have none of this.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -6296,8 +6374,8 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [91. Paint the sky](#step-91-paint-the-sky) | Done, csb looks at it later | Sun, moon, stars, clouds, ground fog, sunbeams and a whole day | Opus 5.6 | high | three.js, WickedEngine |
 | [92. Let the wind blow](#step-92-let-the-wind-blow) | Done, csb looks at it later | One wind for everything, grass, trees, flags, a whirlwind and a sandstorm | Opus 5.6 | medium | raylib |
 | [93. Let it rain and snow](#step-93-let-it-rain-and-snow) | Done, csb looks at it later | Rain, hail, snow, ash and thunderstorms, and ground that gets wet and white | Opus 5.6 | medium | WickedEngine |
-| [94. Let the ground remember](#step-94-let-the-ground-remember) | Next | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
-| [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Waiting | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
+| [94. Let the ground remember](#step-94-let-the-ground-remember) | Done, csb looks at it later | Footprints, wheel marks, trampled grass and fog that parts | Opus 5.6 | high | 00GameDevs-VFX-Library |
+| [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Next | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
 | [96 to 100. Sound, the timeline, and a detailed manual](#sfxedtr-rounds-5-and-6-outline) | Outline | Rounds 5 and 6 of SFXEDTR | | | |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -8790,6 +8868,8 @@ Tests check that a mark is where the foot was, that it does not move or change w
 
 Done when csb can draw a trail into the snow with the mouse on Windows. In your report, attach a short animated picture of the footprints, one of the wheel marks and one of the fog, name the three controls that change the most, and say what looks poor.
 ```
+
+**Result:** done on 2026-12-29 as version 26.12.8.23. The five recipes are in SFXEDTR, with a walking figure, a small car and a snowy field, and a drag with the mouse draws a trail. [What step 94 settled](#what-step-94-settled) has the decisions, the numbers and the limits. csb looks at the effects later.
 
 ### Step 95: Bring water and weather to 2D
 

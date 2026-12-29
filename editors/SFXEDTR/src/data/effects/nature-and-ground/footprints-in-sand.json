@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Footprints in sand",
+  "about": "Prints of shoes on a beach or in a desert, with a soft edge around them.",
+  "theme": "natureAndGround",
+  "group": "Footprints and tracks",
+  "tags": ["tracks", "steps", "trail", "beach", "desert", "walk"],
+  "views": ["3d"],
+  "spot": "floor",
+  "style": "realistic",
+  "colors": { "sand": "#d3b482" },
+  "controls": [
+    { "name": "Depth", "about": "How deep somebody sinks in.", "most": 2, "changes": ["marks.depth"] },
+    { "name": "Edge", "about": "How high the sand is pushed up around a print.", "most": 2.4, "changes": ["marks.edge"] },
+    { "name": "Size", "about": "How large the shoes are.", "most": 2, "changes": ["marks.width"] },
+    { "name": "Wet", "about": "From dry sand to sand that the sea has just left.", "value": 0, "most": 1, "changes": ["material.wetness"] }
+  ],
+  "material": { "color": "sand", "roughness": 0.95, "patternSize": 0.5, "bumps": 0.35, "wetness": 0.7 },
+  "marks": { "shape": "foot", "width": 0.125, "depth": 0.05, "edge": 0.4 }
+}

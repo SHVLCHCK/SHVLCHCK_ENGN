@@ -2,6 +2,9 @@
 // light of the sun, and green is how dense the fog is there because of its lumps. Each pixel begins its walk at another place, and the
 // next pass mixes 16 neighbors, which began at 16 different ones.
 
+#ifdef HAS_MEMORY
+#include "GroundMemoryNumbers.hlsli"
+#endif
 #include "Air.hlsli"
 #include "PictureNoise.hlsli"
 
@@ -9,7 +12,15 @@ Texture2D<float> ShadowMap : register(t1, space2);
 SamplerComparisonState ShadowSampler : register(s1, space2);
 
 static const int BeamSteps = 24;
+#ifdef HAS_MEMORY
+static const int FogSteps = 20; // What opens the fog is smaller than its lumps.
+
+// How open the fog is, and how far the air was carried along X and Z.
+Texture2D<float4> StirredAir : register(t2, space2);
+SamplerState StirredSampler : register(s2, space2);
+#else
 static const int FogSteps = 10;
+#endif
 
 // Gives 16 different numbers from 0 to 1 for 4 by 4 neighbors, with far numbers side by side. They stay the same in each picture.
 float FindStart(uint2 pixel)
@@ -60,6 +71,20 @@ float FindBeams(ViewWay way, float start)
     return sum * 2.0 * length / (BeamSteps * BeamReach);
 }
 
+#ifdef HAS_MEMORY
+
+// From the side, the fog in front of an opening would hide most of it. So one sees more of what stands in an opening than real fog would show.
+static const float SeenThrough = 0.8;
+
+// Gives how open the fog is at a place, and how far the air there was carried. Somebody who walks opens it up to about their own height.
+float3 FindStirred(float3 place)
+{
+    float3 stirred = StirredAir.SampleLevel(StirredSampler, place.xz * Memory.PicturesPerUnit, 0.0).xyz;
+    return stirred * (FindShareOfMemory(Memory, place.xz) * (1.0 - smoothstep(1.2, 2.4, place.y - (FogTop - 0.3))));
+}
+
+#endif
+
 float FindFogLumps(ViewWay way, float start)
 {
     // Most of what one sees of the fog is in front of where it has halved a color three times.
@@ -71,17 +96,32 @@ float FindFogLumps(ViewWay way, float start)
     {
         float3 place = Eye + (way.Direction * (length * (index + start) / FogSteps));
         float weight = exp2(-max(place.y - FogTop, 0.0) / FogFadeHeight);
+#ifdef HAS_MEMORY
+        float3 stirred = FindStirred(place);
+        float2 onLumps = (place.xz - stirred.yz - FogOffset) * LumpsPerUnit;
+#else
         float2 onLumps = (place.xz - FogOffset) * LumpsPerUnit;
+#endif
         float up = place.y * LumpsPerUnit;
 
         // The smaller lumps move faster, so that the banks change their shape.
         float lumps = (FindSoftLumps(onLumps + (up * float2(0.6, 0.4)), 81) * 0.62)
             + (FindSoftLumps((onLumps * 2.3) - (FogOffset * LumpsPerUnit * 0.7) + (up * float2(-0.9, 1.3)), 82) * 0.38);
+#ifdef HAS_MEMORY
+        float dense = lerp(1.0, smoothstep(0.28, 0.72, lumps) * 2.0, FogLumps);
+        sum += weight * dense * (1.0 - stirred.x);
+#else
         sum += weight * smoothstep(0.28, 0.72, lumps) * 2.0;
+#endif
         weights += weight;
     }
 
+#ifdef HAS_MEMORY
+    float openAtEnd = saturate(FindStirred(Eye + (way.Direction * way.Length)).x);
+    return sum / weights * (1.0 - (SeenThrough * openAtEnd));
+#else
     return sum / weights;
+#endif
 }
 
 float4 main(float2 textureCoordinates : TEXCOORD0) : SV_Target0
@@ -90,6 +130,10 @@ float4 main(float2 textureCoordinates : TEXCOORD0) : SV_Target0
     ViewWay way = FindWay(int2(pixel) * 2);
     float start = FindStart(pixel);
     float beams = any(BeamLight > 0.0) ? FindBeams(way, start) : 0.0;
+#ifdef HAS_MEMORY
+    float lumps = FindFogLumps(way, start);
+#else
     float lumps = FogStrength > 0.0 && FogLumps > 0.0 ? FindFogLumps(way, start) : 1.0;
+#endif
     return float4(beams, lumps, 0.0, 1.0);
 }

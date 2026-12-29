@@ -194,6 +194,9 @@ float3 FindLightOfSurface(Surface surface, float3 position)
     {
         float facing = saturate(dot(surface.Smooth, TowardLight));
         float arriving = facing > 0.0 ? FindLightThatArrives(position, surface.Smooth, facing) : 0.0;
+#ifdef HAS_MARKS
+        arriving *= MarkHere.Sun;
+#endif
 
         if (arriving > 0.0)
         {

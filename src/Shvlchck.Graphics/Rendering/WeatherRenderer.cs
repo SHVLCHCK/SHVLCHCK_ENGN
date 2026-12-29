@@ -28,8 +28,8 @@ internal sealed unsafe class WeatherRenderer : IDisposable
     /// <summary>For plain colors and for bright light. Each exists only when it is needed.</summary>
     private readonly SdlGpuPipeline*[] fallingPipelines = new SdlGpuPipeline*[2];
 
-    /// <summary>For solid and for see-through meshes, each in plain colors and in bright light.</summary>
-    private readonly SdlGpuPipeline*[] meshPipelines = new SdlGpuPipeline*[4];
+    /// <summary>For solid and for see-through meshes, each in plain colors and in bright light, without and with marks.</summary>
+    private readonly SdlGpuPipeline*[] meshPipelines = new SdlGpuPipeline*[8];
     private readonly WaterMirror?[] mirrors = new WaterMirror?[2];
 
     private WeatherPose weather;
@@ -67,6 +67,13 @@ internal sealed unsafe class WeatherRenderer : IDisposable
         weather = newWeather;
         mirror = null;
         roofs.Prepare(commandBuffer, weather, frame, scene, size);
+    }
+
+    /// <summary>Gets ready for a frame without a weather, on which ground without a material still shows marks.</summary>
+    public void PrepareWithoutWeather()
+    {
+        weather = default;
+        mirror = null;
     }
 
     /// <summary>Gives the mirror for the puddles of the frame. The world is drawn there next.</summary>
@@ -115,19 +122,20 @@ internal sealed unsafe class WeatherRenderer : IDisposable
         return pipeline;
     }
 
-    /// <summary>Gives the way to draw a lit mesh without a material that is wet or white.</summary>
-    public SdlGpuPipeline* GetMeshPipeline(bool isSolid, bool isBright)
+    /// <summary>Gives the way to draw a lit mesh without a material that is wet or white or shows marks.</summary>
+    public SdlGpuPipeline* GetMeshPipeline(bool isSolid, bool isBright, bool isMarked)
     {
-        ref SdlGpuPipeline* pipeline = ref meshPipelines[(isSolid ? 0 : 2) + (isBright ? 1 : 0)];
+        ref SdlGpuPipeline* pipeline = ref meshPipelines[(isSolid ? 0 : 2) + (isBright ? 1 : 0) + (isMarked ? 4 : 0)];
 
         if (pipeline == null)
         {
+            string fragmentShader = isMarked ? "MarkedMesh" : "WeatheredMesh";
             pipeline = PipelineFactory.CreateForMeshes(
-                device, new PipelineSettings("BrightMesh", isBright ? "BrightWeatheredMesh" : "WeatheredMesh")
+                device, new PipelineSettings("BrightMesh", isBright ? "Bright" + fragmentShader : fragmentShader)
                 {
                     VertexUniformBufferCount = 2,
                     FragmentUniformBufferCount = ViewUniformSlot + 1,
-                    SamplerCount = WeatherSlots.Count,
+                    SamplerCount = isMarked ? WeatherSlots.Marks + 1 : WeatherSlots.Count,
                     ColorFormat = FindFormat(isBright),
                     DepthFormat = Canvas.DepthFormat,
                     SampleCount = sampleCount,
@@ -164,20 +172,35 @@ internal sealed unsafe class WeatherRenderer : IDisposable
     }
 
     /// <summary>Draws a lit mesh without a material. Its pipeline is chosen already.</summary>
-    public void DrawMesh(SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in MeshInstance mesh)
+    /// <param name="commandBuffer">Where the commands go.</param>
+    /// <param name="renderPass">The pass.</param>
+    /// <param name="mesh">The mesh.</param>
+    /// <param name="memory">What remembers its marks, or null when it shows none.</param>
+    public void DrawMesh(SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in MeshInstance mesh, GroundMemoryRenderer? memory)
     {
-        PushView(commandBuffer);
+        PushView(commandBuffer, mesh, memory);
+        memory?.BindDents(renderPass, WeatherSlots.Marks);
         DrawCommands.BindTexture(renderPass, mesh.Texture);
         PicturePass.BindPicture(renderPass, SurroundingsSlot, surroundings, device.GetSampler(TextureFilter.Smooth, hasSmallerCopies: true));
         BindRoofsAndMirror(renderPass);
         DrawCommands.DrawMesh(commandBuffer, renderPass, mesh);
     }
 
-    /// <summary>Gives the shaders of meshes the weather, and how the world is seen.</summary>
-    public void PushView(SdlGpuCommandBuffer* commandBuffer)
+    /// <summary>Gives the shaders of meshes the weather, how the world is seen, and where the marks are.</summary>
+    /// <param name="commandBuffer">Where the commands go.</param>
+    /// <param name="mesh">The mesh that is drawn next.</param>
+    /// <param name="memory">What remembers its marks, or null when it shows none.</param>
+    public void PushView(SdlGpuCommandBuffer* commandBuffer, in MeshInstance mesh, GroundMemoryRenderer? memory)
     {
-        WeatheredViewUniforms pushed = view;
-        SdlGpu.PushFragmentUniformData(commandBuffer, ViewUniformSlot, &pushed, (uint)sizeof(WeatheredViewUniforms));
+        if (memory is null)
+        {
+            WeatheredViewUniforms pushed = view;
+            SdlGpu.PushFragmentUniformData(commandBuffer, ViewUniformSlot, &pushed, (uint)sizeof(WeatheredViewUniforms));
+            return;
+        }
+
+        MarkedWeatheredViewUniforms marked = new() { View = view, Memory = memory.Uniforms.For(mesh) };
+        SdlGpu.PushFragmentUniformData(commandBuffer, ViewUniformSlot, &marked, (uint)sizeof(MarkedWeatheredViewUniforms));
     }
 
     /// <summary>Lets the shaders of meshes read where the roofs are and what puddles mirror.</summary>
@@ -228,4 +251,7 @@ internal static class WeatherSlots
     public const uint Roofs = 3;
     public const uint Mirror = 4;
     public const uint Count = 5;
+
+    /// <summary>Only ground that shows marks has this one.</summary>
+    public const uint Marks = 5;
 }

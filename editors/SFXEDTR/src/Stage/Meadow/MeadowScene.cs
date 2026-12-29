@@ -15,7 +15,7 @@ internal sealed class MeadowScene
     private readonly MeadowPlace place;
     private readonly MeadowBall ball;
     private readonly MeadowSky sky = new();
-    private readonly GrassPush[] pushes = new GrassPush[Grass.MostPushes];
+    private readonly GrassPush[] pushes = new GrassPush[2];
     private GrassLook grass = new();
     private Haze? dust;
 
@@ -36,6 +36,8 @@ internal sealed class MeadowScene
     public Haze? Dust => dust;
 
     public MeadowBall Ball => ball;
+
+    public MeadowLand Land => place.Land;
 
     /// <summary>The sky with its light and haze.</summary>
     public MeadowSky Sky => sky;
@@ -80,18 +82,20 @@ internal sealed class MeadowScene
     /// <summary>Draws the ground and everything that stands there.</summary>
     /// <param name="frame">The picture.</param>
     /// <param name="whirl">Where an effect stands that blows the grass aside, or null.</param>
-    public void Draw(Frame frame, Vector3? whirl)
+    /// <param name="hasWeather">Whether snow can lie here, in which the ball leaves its trace.</param>
+    public void Draw(Frame frame, Vector3? whirl, bool hasWeather)
     {
         const float WhirlRadius = 0.9f;
         const float WhirlStrength = 0.7f;
-        int count = ball.FindPushes(pushes, frame.Blend);
+        int count = 1;
+        pushes[0] = ball.FindPush(frame.Blend);
 
         if (whirl is Vector3 middle)
         {
             pushes[count++] = new GrassPush(middle, WhirlRadius) { Strength = WhirlStrength };
         }
 
-        place.Draw(frame, grass, Wind, pushes.AsSpan(0, count));
+        place.Draw(frame, grass, Wind, pushes.AsSpan(0, count), hasWeather ? GroundMarks.InSnow : GroundMarks.None);
         ball.Draw(frame, place);
     }
 
@@ -113,20 +117,11 @@ internal sealed class MeadowScene
     /// <summary>Pulls the ball to where the mouse is on the ground. Above the horizon, the ball stays where it was pulled to.</summary>
     public void PullBall(Camera camera, Vector2 spot, ScreenSize view)
     {
-        const int Searches = 6;
-        float height = ball.Position.Y;
-
-        for (int search = 0; search < Searches; search++)
+        if (place.Land.FindBelow(camera, spot, view, ball.Radius) is Vector3 found)
         {
-            if (camera.ScreenToGround(spot, view, height) is not Vector3 found)
-            {
-                return;
-            }
-
             Vector2 target = new(found.X, found.Z);
             float distance = target.Length();
             ball.Target = distance > MeadowBall.Farthest ? target * (MeadowBall.Farthest / distance) : target;
-            height = place.Land.FindHeight(ball.Target.Value) + ball.Radius;
         }
     }
 }

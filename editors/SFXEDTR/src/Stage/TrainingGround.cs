@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Animation;
@@ -23,7 +23,7 @@ internal sealed class TrainingGround
         Places = data.Read(WeaponPlacesFile.FileName, WeaponPlacesFile.Format).Weapons;
         Fighter = AnimationSheet.Load(data, "animations/fighter.json", [.. entry.Weapons.Select(weapon => weapon.Motion)]);
         FighterPicture = new AnimationPicture(Fighter, graphics);
-        Walker = AnimationSheet.Load(data, "animations/heroine.json", "stand-right", "stand-left", "walk-right");
+        Walker = AnimationSheet.Load(data, "animations/heroine.json", "stand-right", "stand-left", "walk-right", "walk-left", "walk-up", "walk-down");
         WalkerPicture = new AnimationPicture(Walker, graphics);
         Words = Font.LoadTrueType(data, "fonts/roboto-bold.ttf", LetterHeight, graphics);
     }

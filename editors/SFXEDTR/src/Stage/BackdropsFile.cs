@@ -77,6 +77,9 @@ internal enum BackdropKind
 
     /// <summary>A dry plain with hardly any grass.</summary>
     DryPlain,
+
+    /// <summary>A field without grass, for marks in the snow.</summary>
+    SnowField,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -85,7 +88,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 14, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 15, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -182,6 +185,9 @@ internal sealed record BackdropsFile
 
     [DataValue("The same on a dry plain with hardly any grass.")]
     public required SpaceEntry DryPlain { get; init; }
+
+    [DataValue("A field without grass, which gets white when it snows.")]
+    public required SpaceEntry SnowField { get; init; }
 
     [DataValue("What is in the shop.")]
     public required ShopEntry Shop { get; init; }
@@ -587,6 +593,28 @@ internal sealed record SpaceEntry
 
     [DataValue("Its meadow, which brings the ground instead of the floor and everything that moves in the wind. Without it, there is no wind.")]
     public SpaceMeadowEntry? Meadow { get; init; }
+
+    [DataValue("Where a figure walks, or a small car drives, while an effect brings marks. Without it, nobody does.")]
+    public WalkEntry? Walk { get; init; }
+}
+
+/// <summary>A circle around which somebody goes, to show marks in the ground.</summary>
+internal sealed record WalkEntry
+{
+    [DataValue("How far its middle is to the right.")]
+    public required float X { get; init; }
+
+    [DataValue("How far its middle is to the front.")]
+    public required float Z { get; init; }
+
+    [DataValue("How far the figure is from the middle.", Minimum = 0.5, Maximum = 10)]
+    public required float Radius { get; init; }
+
+    [DataValue("The same for the small car.", Minimum = 0.8, Maximum = 10)]
+    public required float CarRadius { get; init; }
+
+    [DataValue("From where it is seen then.")]
+    public required CameraEntry Camera { get; init; }
 }
 
 /// <summary>Land with grass, trees, bushes, a flag and a ball, over which the wind blows.</summary>

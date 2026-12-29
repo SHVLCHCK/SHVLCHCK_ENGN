@@ -74,7 +74,9 @@ internal sealed class MaterialScene
     }
 
     /// <summary>Draws the things, the floor and the lamps beside what glows.</summary>
-    public void Draw(Frame frame)
+    /// <param name="frame">The picture.</param>
+    /// <param name="marks">Whether the floor shows what went over it.</param>
+    public void Draw(Frame frame, GroundMarks marks)
     {
         if (surface is null)
         {
@@ -85,7 +87,7 @@ internal sealed class MaterialScene
 
         if (entry.IsOnFloor ?? false)
         {
-            frame.Draw(new MeshInstance(floor, surface.Material) { Position = new Vector3(0f, -entry.FloorSize / 200f, 0f) });
+            frame.Draw(new MeshInstance(floor, surface.Material) { Position = new Vector3(0f, -entry.FloorSize / 200f, 0f), Marks = marks });
         }
 
         float turn = (float)(double.Lerp(previousSeconds, seconds, frame.Blend) / entry.TurnSeconds % 1d) * MathF.Tau;

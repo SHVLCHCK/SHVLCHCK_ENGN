@@ -134,10 +134,16 @@ internal sealed unsafe class EffectsRenderer : IDisposable
 
     /// <summary>Lays the fog and the beams of light of a frame over the pictures of the world and of what shines in it.</summary>
     public void DrawAir(
-        SdlGpuCommandBuffer* commandBuffer, Frame frame, SdlGpuTexture* distances, ScreenSize size, LightRenderer? light, in EffectsPictures pictures)
+        SdlGpuCommandBuffer* commandBuffer,
+        Frame frame,
+        SdlGpuTexture* distances,
+        ScreenSize size,
+        LightRenderer? light,
+        GroundMemoryRenderer? memory,
+        in EffectsPictures pictures)
     {
         airRenderer ??= new AirRenderer(device, worldFormat);
-        airRenderer.Prepare(commandBuffer, frame, size, distances, light, nothing.Handle);
+        airRenderer.Prepare(commandBuffer, frame, size, distances, light, memory, nothing.Handle);
         airRenderer.LayOver(commandBuffer, pictures.World, distances, isOwnColors: false);
 
         if (pictures.OwnColors != nothing.Handle)

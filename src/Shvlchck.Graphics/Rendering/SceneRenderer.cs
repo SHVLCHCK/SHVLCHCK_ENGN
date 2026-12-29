@@ -34,6 +34,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private MaterialRenderer? materialRenderer;
     private FoliageRenderer? foliageRenderer;
     private WeatherRenderer? weatherRenderer;
+    private GroundMemoryRenderer? memoryRenderer;
     private SurroundingsRenderer? surroundingsRenderer;
 
     /// <summary>What things mirror on the frame that is being drawn, or null for only the sky.</summary>
@@ -82,6 +83,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         changeRenderer?.Dispose();
         looksRenderer?.Dispose();
         surroundingsRenderer?.Dispose();
+        memoryRenderer?.Dispose();
         weatherRenderer?.Dispose();
         foliageRenderer?.Dispose();
         materialRenderer?.Dispose();
@@ -152,7 +154,9 @@ internal sealed unsafe class SceneRenderer : IDisposable
             PrepareWater(commandBuffer, frame),
             PrepareMaterials(frame),
             PrepareFoliage(commandBuffer, frame),
-            FindWeather(frame));
+            FindWeather(frame),
+            PrepareMemory(commandBuffer, frame));
+        world.Foliage?.UseMemory(world.Memory);
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
         PrepareWeather(commandBuffer, frame, world, targetSize);
         TakeSurroundings(commandBuffer, frame, world, light);
@@ -265,16 +269,38 @@ internal sealed unsafe class SceneRenderer : IDisposable
     }
 
     /// <summary>Gives what draws the weather, or null when there is none on this frame. A flat view has no distances, so nothing can fall in it.</summary>
+    /// <remarks>It also draws ground without a material that shows marks, because the snow on it has the same shaders.</remarks>
     private WeatherRenderer? FindWeather(Frame frame)
     {
-        return frame.DrawList.Weather is null || !frame.IsInSpace
-            ? null
-            : weatherRenderer ??= new WeatherRenderer(device, targetFormat, sampleCount);
+        bool hasMarks = frame.DrawList.Memory is not null && frame.DrawList.HasGroundWithMarks;
+        return frame.IsInSpace && (hasMarks || frame.DrawList.Weather is not null)
+            ? weatherRenderer ??= new WeatherRenderer(device, targetFormat, sampleCount)
+            : null;
+    }
+
+    /// <summary>Gives what shows the memory of the ground, or null when there is none on this frame. A flat view shows none of it.</summary>
+    private GroundMemoryRenderer? PrepareMemory(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (frame.DrawList.Memory is not GroundMemory memory || !frame.IsInSpace)
+        {
+            return null;
+        }
+
+        memoryRenderer ??= new GroundMemoryRenderer(device);
+        memoryRenderer.Prepare(commandBuffer, memory);
+        return memoryRenderer;
     }
 
     private static void PrepareWeather(SdlGpuCommandBuffer* commandBuffer, Frame frame, in Scene world, ScreenSize size)
     {
-        world.Weather?.Prepare(commandBuffer, frame.DrawList.Weather!.Value, frame, world, size);
+        if (frame.DrawList.Weather is WeatherPose weather)
+        {
+            world.Weather?.Prepare(commandBuffer, weather, frame, world, size);
+        }
+        else
+        {
+            world.Weather?.PrepareWithoutWeather();
+        }
     }
 
     /// <summary>Gives the area whose puddles mirror the world, or null when nobody can see that now.</summary>
@@ -342,7 +368,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
 
         if (frame.HasVisibleAir)
         {
-            renderer.DrawAir(commandBuffer, frame, distances, targetSize, light, pictures);
+            renderer.DrawAir(commandBuffer, frame, distances, targetSize, light, world.Memory, pictures);
         }
 
         if (frame.VisibleBlur is BackgroundBlurPose blur)
@@ -463,7 +489,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null, Materials: null, Foliage: null, Weather: null, Memory: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

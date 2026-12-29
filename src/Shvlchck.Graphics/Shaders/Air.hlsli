@@ -34,6 +34,9 @@ cbuffer Air : register(b0, space3)
     float IsLinear; // 1 when the world is on the linear scale.
     float IsOwnColors; // 1 for the picture of what shines by itself, from which fog only takes away.
     float2 UnusedByAir;
+#ifdef HAS_MEMORY
+    MemoryNow Memory;
+#endif
 };
 
 // Farther than this, everything counts as equally far away.

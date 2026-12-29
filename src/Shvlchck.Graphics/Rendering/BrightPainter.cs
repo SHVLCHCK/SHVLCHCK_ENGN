@@ -73,19 +73,20 @@ internal readonly unsafe record struct BrightPainter(
 
         ref readonly MeshInstance mesh = ref scene.List.Meshes[batch.First];
         bool isWeathered = scene.Weather is { ChangesSurfaces: true };
+        bool isMarked = scene.ShowsMarks(mesh);
 
         if (mesh.Material is not null)
         {
-            return scene.Materials!.GetPipeline(MaterialRenderer.FindLook(batch.Kind), isBright: true, isWeathered);
+            return scene.Materials!.GetPipeline(MaterialRenderer.FindLook(batch.Kind), isBright: true, isWeathered, isMarked);
         }
 
         bool isSolid = batch.Kind == DrawKind.SolidMesh;
 
         if (Light is not null && mesh.IsLit)
         {
-            if (isWeathered)
+            if (isWeathered || isMarked)
             {
-                return scene.Weather!.GetMeshPipeline(isSolid, isBright: true);
+                return scene.Weather!.GetMeshPipeline(isSolid, isBright: true, isMarked);
             }
 
             BrightLitMeshes meshes = Light.HasLamps ? Pipelines.MeshesWithLamps : Pipelines.MeshesWithoutLamps;

@@ -35,7 +35,7 @@ internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, Glow
             && scene.List.Meshes[batch.First].Material is not null)
         {
             MaterialLook look = batch.Kind == DrawKind.SolidMesh ? MaterialLook.Glow : MaterialLook.FaintGlow;
-            return scene.Materials!.GetPipeline(look, isBright: true, isWeathered: false);
+            return scene.Materials!.GetPipeline(look, isBright: true, isWeathered: false, isMarked: false);
         }
 
         return batch.Kind switch

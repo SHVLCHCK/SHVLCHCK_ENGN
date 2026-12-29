@@ -64,7 +64,12 @@ float FindSnowOf(float3 position, float up, float low, float footprint, out floa
 Weathered FindWeathered(float3 position, float3 normal, float low)
 {
     float footprint = max(length(ddx(position)), length(ddy(position)));
+#ifdef HAS_MARKS
+    // A world without a weather has no picture of its roofs.
+    float open = Weather.Wetness > 0.0 || Weather.Cover > 0.0 ? FindOpenSky(Weather, position, normal, LooksUp) : 0.0;
+#else
     float open = FindOpenSky(Weather, position, normal, LooksUp);
+#endif
     float up = normal.y;
 
     Weathered result;

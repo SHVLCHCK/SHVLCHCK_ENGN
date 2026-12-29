@@ -145,29 +145,19 @@ public sealed class MeadowSceneTests : IDisposable
     }
 
     [Fact]
-    public void ARollingBallLeavesATraceThatFades()
+    public void GrassStaysDownWhereTheBallRolledAndGetsUpMuchLater()
     {
-        MeadowBall ball = new(new MeadowLand(hillHeight: 0f), Vector2.Zero, radius: 0.35f);
-        GrassPush[] pushes = new GrassPush[Grass.MostPushes];
-        ball.Target = new Vector2(5f, 0f);
+        Open("nature-and-ground/meadow");
+        Vector2 start = Meadow.Ball.Place;
+        Vector2 middle = start + new Vector2(-1f, 0f);
+        Meadow.Ball.Target = start + new Vector2(-3f, 0f);
+        Step(seconds: 2f);
 
-        for (int step = 0; step < 60; step++)
-        {
-            ball.Step(1f / 60f);
-        }
-
-        // One place stays free for something else, such as a whirlwind.
-        int count = ball.FindPushes(pushes, blend: 1f);
-        Assert.InRange(count, 3, Grass.MostPushes - 1);
-        Assert.Equal(1f, pushes[0].Strength);
-        Assert.All(pushes[1..count], push => Assert.InRange(push.Strength, 0f, 0.8f));
-
-        for (int step = 0; step < 180; step++)
-        {
-            ball.Step(1f / 60f);
-        }
-
-        Assert.InRange(ball.FindPushes(pushes, blend: 1f), 1, 2);
+        Assert.True(Stage.Marks!.Memory.Find(middle).Trodden.Length() > 0.8f);
+        Step(seconds: 15f);
+        Assert.True(Stage.Marks.Memory.Find(middle).Trodden.Length() > 0.5f);
+        Step(seconds: 60f);
+        Assert.Equal(Vector2.Zero, Stage.Marks.Memory.Find(middle).Trodden);
     }
 
     [Fact]

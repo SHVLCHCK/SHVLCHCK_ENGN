@@ -293,6 +293,20 @@ public sealed class Frame
         DrawList.Use(weather.GetPose(Blend));
     }
 
+    /// <summary>Shows what a memory of the ground knows: marks in the ground and the snow, grass that was trodden down, and fog that opens.</summary>
+    /// <remarks>
+    /// One memory counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts. The
+    /// picture shows what the memory knows when it is drawn, which is after the last step.<br/>
+    /// It needs a perspective camera, and a flat one shows none of it. Only a mesh with <see cref="MeshInstance.Marks"/> shows dents.
+    /// <see cref="Grass"/> and a <see cref="GroundFog"/> need nothing else.
+    /// </remarks>
+    /// <param name="memory">The memory.</param>
+    public void UseGroundMemory(GroundMemory memory)
+    {
+        ArgumentNullException.ThrowIfNull(memory);
+        DrawList.Memory = memory;
+    }
+
     /// <summary>Blurs the world far away from the camera. It needs a perspective camera, because nothing is far from a flat one.</summary>
     /// <remarks>
     /// One blur counts for the whole picture, also for what was drawn before this call. If a game calls this again, the last one counts.

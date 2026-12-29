@@ -50,6 +50,11 @@ public sealed class EffectLibraryTests
             Assert.Equal(file.Name, EffectWeather.Read(data, name).Name);
         }
 
+        if (file.Marks is not null)
+        {
+            Assert.Equal(file.Name, EffectMarks.Read(data, name).Name);
+        }
+
         if (file.Parts is null && (file.Wind is not null || file.Grass is not null || file.Weather is not null))
         {
             return;

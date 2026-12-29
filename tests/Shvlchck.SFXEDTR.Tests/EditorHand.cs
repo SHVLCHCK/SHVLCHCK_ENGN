@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -114,17 +114,20 @@ internal sealed class EditorHand(HeadlessGame<EffectsEditor> editor)
         Play("press key home\n" + string.Concat(Enumerable.Repeat("press key down\n", line)) + "wait 2 steps");
     }
 
-    /// <summary>Sets a number in its field, or in its two fields.</summary>
+    /// <summary>Sets a number of the chosen part in its field, or in its two fields.</summary>
     public void SetNumber(string value, float from, float? to = null)
     {
-        string name = $"##{value} from";
+        // As on the page, the first part is chosen when nobody chose one that is still there.
+        string[] parts = [.. File.Parts!.Select(part => part.Id)];
+        string chosen = Array.Find(parts, part => part == Document.ChosenPart) ?? parts[0];
+        string name = $"##{chosen}.{value} from";
 
         // The larger one comes first when it grows, because the field below would otherwise move along.
         Type(name, Write(from));
 
         if (to is float largest)
         {
-            Type($"##{value} to", Write(largest));
+            Type($"##{chosen}.{value} to", Write(largest));
         }
     }
 

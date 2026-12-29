@@ -66,10 +66,11 @@ internal sealed class MeadowPlace
     /// <param name="look">What the grass looks like.</param>
     /// <param name="wind">The wind.</param>
     /// <param name="pushes">What goes through the grass.</param>
-    public void Draw(Frame frame, GrassLook look, Wind wind, ReadOnlySpan<GrassPush> pushes)
+    /// <param name="marks">Whether the ground shows what went over it.</param>
+    public void Draw(Frame frame, GrassLook look, Wind wind, ReadOnlySpan<GrassPush> pushes, GroundMarks marks)
     {
         const float LightThroughLeaves = 0.3f;
-        frame.Draw(new MeshInstance(ground, white) { Tint = entry.LandColor ?? look.GroundColor });
+        frame.Draw(new MeshInstance(ground, white) { Tint = entry.LandColor ?? look.GroundColor, Marks = marks });
         Sway tree = new(MeadowShapes.TreeHeight, Bend: 9f);
         frame.Draw(new CopiedMesh(trunk, white, trunks) { Wind = wind, Sway = tree });
         frame.Draw(new CopiedMesh(crown, white, crowns) { Wind = wind, Sway = tree with { Flutter = 0.07f }, LightFromBehind = LightThroughLeaves });

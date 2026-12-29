@@ -57,6 +57,7 @@ internal sealed class EffectChecker
         checker.CheckWind();
         checker.CheckGrass();
         checker.CheckWeather();
+        checker.CheckMarks();
         checker.CheckColors();
         checker.CheckOwnCurves();
         checker.CheckCurveNames();
@@ -352,6 +353,29 @@ internal sealed class EffectChecker
         }
     }
 
+    /// <summary>Finds marks without anything in which they could be, and values that change nothing there.</summary>
+    private void CheckMarks()
+    {
+        if (file.Marks is null)
+        {
+            return;
+        }
+
+        bool isInSnow = file.Weather is { Kind: not WeatherKind.Rain };
+        bool isInGround = file.Material is { Clearness: null or 0f } || isInSnow;
+        CheckHasDepth("The ground with marks");
+
+        if (!isInGround && file.Grass is null && file.Sky?.GroundFog is null)
+        {
+            AddProblem("marks", "'marks' needs something in which one sees them: a 'material' that is no glass, a 'weather' of the kind \"snow\", \"hail\" or \"ash\", 'grass', or a 'sky' with 'groundFog'.");
+            return;
+        }
+
+        CheckValueNeeds("marks", "depth", isInGround, "a 'material' or a 'weather'");
+        CheckValueNeeds("marks", "edge", isInGround, "a 'material' or a 'weather'");
+        CheckValueNeeds("marks", "flatness", file.Grass is not null, "'grass'");
+    }
+
     private void CheckHasDepth(string what)
     {
         if (file.Views.Contains(EffectWorld.Flat))
@@ -463,7 +487,8 @@ internal sealed class EffectChecker
 
             if (!ids.Add(Parts[index].Id) || EffectText.ForbiddenIds.Contains(Parts[index].Id)
                 || (file.Wind is not null && Parts[index].Id == "wind")
-                || (file.Weather is not null && Parts[index].Id == "weather"))
+                || (file.Weather is not null && Parts[index].Id == "weather")
+                || (file.Marks is not null && Parts[index].Id == EffectText.MarksName))
             {
                 AddProblem($"{path}.id", $"'{path}.id' is \"{Parts[index].Id}\", which something else is called already. Choose another id.");
             }
@@ -599,7 +624,7 @@ internal sealed class EffectChecker
     {
         IEnumerable<(string Id, JsonObject Group)> groups = (json["parts"] as JsonArray ?? [])
             .Select(part => (part!["id"]!.GetValue<string>(), part.AsObject()))
-            .Concat(EffectText.SingleGroups.Where(name => json[name] is not null).Select(name => (name, json[name]!.AsObject())));
+            .Concat(EffectText.AllGroups.Where(name => json[name] is not null).Select(name => (name, json[name]!.AsObject())));
         return groups.SelectMany(group => group.Group.Select(value => $"{group.Id}.{value.Key}"));
     }
 

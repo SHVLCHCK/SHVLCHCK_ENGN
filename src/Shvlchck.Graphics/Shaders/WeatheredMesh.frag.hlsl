@@ -21,6 +21,9 @@ static const float IsLit = 1.0;
 #include "SoftWaves.hlsli"
 #include "MirroredSurroundings.hlsli"
 #include "WeatheredGround.hlsli"
+#ifdef HAS_MARKS
+#include "GroundMarks.hlsli"
+#endif
 #include "MaterialLight.hlsli"
 
 // How much a thing of an unknown material keeps of its color when it is soaked.
@@ -77,17 +80,35 @@ float4 main(BrightMeshCorner input) : SV_Target0
     float3 normal = normalize(input.Normal);
     PixelHere = input.Position.xy;
     Weathered weathered = FindWeathered(position, normal, 0.0);
+#ifdef HAS_MARKS
+    MarkHere = FindMark(position, normal, normalize(Viewer - position));
+    MarkHere = WeakenMark(MarkHere, lerp(1.0, weathered.Snow, Memory.IsOnlyInSnow));
+    weathered = PressSnow(weathered, MarkHere);
+#endif
     float wet = weathered.Wet * (1.0 - weathered.Snow);
 
+#ifdef HAS_MARKS
+    normal = normalize(normal - lerp(MarkHere.Slope, weathered.SnowSlope, weathered.Snow));
+#else
     normal = normalize(normal - (weathered.SnowSlope * weathered.Snow));
+#endif
 
     float facing = saturate(dot(normal, TowardLight));
     float arriving = FindLightThatArrives(position, normal, facing);
+#ifdef HAS_MARKS
+    arriving *= MarkHere.Sun;
+    float3 light = (AmbientLight * MarkHere.Open) + (DirectLight * facing * arriving) + AddUpLamps(position, normal, 0.0);
+#else
     float3 light = AmbientLight + (DirectLight * facing * arriving) + AddUpLamps(position, normal, 0.0);
+#endif
 
     // The color must not be scaled by its alpha while the light changes it. The small number prevents a division by 0.
     float3 surface = ToLinear(color.rgb / max(color.a, 0.0001)) * lerp(1.0, ColorOfWet, wet) * lerp(1.0, ColorBelowPuddle, weathered.Puddle);
+#ifdef HAS_MARKS
+    surface = lerp(surface * (1.0 - (0.14 * MarkHere.Pressed)), FindSnowColor(weathered, MarkHere), weathered.Snow);
+#else
     surface = lerp(surface, Weather.SnowColor * weathered.SnowShade, weathered.Snow);
+#endif
 #ifdef HAS_BRIGHT_LIGHT
     float3 sum = surface * (light + (input.OwnLight.x * (1.0 - weathered.Snow)));
 #else

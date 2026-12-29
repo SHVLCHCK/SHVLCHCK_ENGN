@@ -14,6 +14,9 @@ internal sealed unsafe class MaterialRenderer : IDisposable
     private const uint PictureBehindSlot = 3;
     private const uint DistancesSlot = 4;
 
+    /// <summary>Where the marks in the ground are in a dry world. In a wet or white one, they come after what belongs to the weather.</summary>
+    private const uint MarksSlot = 3;
+
     /// <summary>The first two belong to the light and the haze.</summary>
     private const uint ViewUniformSlot = 2;
     private const uint UniformSlot = 3;
@@ -25,8 +28,8 @@ internal sealed unsafe class MaterialRenderer : IDisposable
     /// <summary>Stands for the surroundings on a frame without them.</summary>
     private readonly SdlGpuTexture* noSurroundings;
 
-    /// <summary>One for each <see cref="MaterialLook"/>, in plain colors and in bright light, dry and in a weather. Each exists only when it is needed.</summary>
-    private readonly SdlGpuPipeline*[] pipelines = new SdlGpuPipeline*[Enum.GetValues<MaterialLook>().Length * 4];
+    /// <summary>One for each <see cref="MaterialLook"/>, in plain colors and in bright light, dry and in a weather, without and with marks. Each exists only when it is needed.</summary>
+    private readonly SdlGpuPipeline*[] pipelines = new SdlGpuPipeline*[Enum.GetValues<MaterialLook>().Length * 8];
 
     private MaterialViewUniforms view;
     private SdlGpuTexture* surroundings;
@@ -76,14 +79,16 @@ internal sealed unsafe class MaterialRenderer : IDisposable
     /// <param name="look">How to draw it.</param>
     /// <param name="isBright">Whether light can be brighter than white.</param>
     /// <param name="isWeathered">Whether the world is wet or white. Glass stays as it is.</param>
-    public SdlGpuPipeline* GetPipeline(MaterialLook look, bool isBright, bool isWeathered)
+    /// <param name="isMarked">Whether it is ground that shows marks. Glass never does.</param>
+    public SdlGpuPipeline* GetPipeline(MaterialLook look, bool isBright, bool isWeathered, bool isMarked)
     {
         isWeathered &= look != MaterialLook.Glass;
-        ref SdlGpuPipeline* pipeline = ref pipelines[((int)look * 4) + (isBright ? 1 : 0) + (isWeathered ? 2 : 0)];
+        isMarked &= look != MaterialLook.Glass;
+        ref SdlGpuPipeline* pipeline = ref pipelines[((int)look * 8) + (isBright ? 1 : 0) + (isWeathered ? 2 : 0) + (isMarked ? 4 : 0)];
 
         if (pipeline == null)
         {
-            pipeline = PipelineFactory.CreateForMeshes(device, CreateSettings(look, isBright, isWeathered));
+            pipeline = PipelineFactory.CreateForMeshes(device, CreateSettings(look, isBright, isWeathered, isMarked));
         }
 
         return pipeline;
@@ -97,6 +102,7 @@ internal sealed unsafe class MaterialRenderer : IDisposable
     /// <param name="index">The place of the mesh in the list.</param>
     /// <param name="hasShadowMap">Whether the graphics card has a shadow map already.</param>
     /// <param name="weather">What makes the world wet or white, or null when nothing does.</param>
+    /// <param name="memory">What remembers the marks of the mesh, or null when it shows none.</param>
     public void Draw(
         SdlGpuCommandBuffer* commandBuffer,
         SdlGpuRenderPass* renderPass,
@@ -104,14 +110,14 @@ internal sealed unsafe class MaterialRenderer : IDisposable
         DrawList list,
         int index,
         bool hasShadowMap,
-        WeatherRenderer? weather)
+        WeatherRenderer? weather,
+        GroundMemoryRenderer? memory)
     {
         ref readonly MeshInstance mesh = ref list.Meshes[index];
         MaterialUniforms uniforms = list.Materials[index];
-        MaterialViewUniforms viewUniforms = view;
 
         // Water and guises keep other numbers in the same places.
-        SdlGpu.PushFragmentUniformData(commandBuffer, ViewUniformSlot, &viewUniforms, (uint)sizeof(MaterialViewUniforms));
+        PushView(commandBuffer, mesh, uniforms.IsGlass ? null : memory);
         SdlGpu.PushFragmentUniformData(commandBuffer, UniformSlot, &uniforms, (uint)sizeof(MaterialUniforms));
 
         SdlGpuSampler* smooth = device.GetPictureSampler();
@@ -126,8 +132,13 @@ internal sealed unsafe class MaterialRenderer : IDisposable
 
         if (weather is not null && !uniforms.IsGlass)
         {
-            weather.PushView(commandBuffer);
+            weather.PushView(commandBuffer, mesh, memory);
             weather.BindRoofsAndMirror(renderPass);
+        }
+
+        if (memory is not null && !uniforms.IsGlass)
+        {
+            memory.BindDents(renderPass, weather is null ? MarksSlot : WeatherSlots.Marks);
         }
 
         if (uniforms.IsGlass)
@@ -149,16 +160,49 @@ internal sealed unsafe class MaterialRenderer : IDisposable
         SdlGpu.ReleaseTexture(device.Handle, noSurroundings);
     }
 
-    private PipelineSettings CreateSettings(MaterialLook look, bool isBright, bool isWeathered)
+    private void PushView(SdlGpuCommandBuffer* commandBuffer, in MeshInstance mesh, GroundMemoryRenderer? memory)
+    {
+        MarkedViewUniforms uniforms = new() { View = view, Memory = memory?.Uniforms.For(mesh) ?? default };
+
+        // Without marks, the shader knows only the first part.
+        int length = memory is null ? sizeof(MaterialViewUniforms) : sizeof(MarkedViewUniforms);
+        SdlGpu.PushFragmentUniformData(commandBuffer, ViewUniformSlot, &uniforms, (uint)length);
+    }
+
+    private static string FindFragmentShader(MaterialLook look, bool isWeathered, bool isMarked)
+    {
+        return (look, isWeathered, isMarked) switch
+        {
+            (MaterialLook.Glass, _, _) => "Glass",
+            (MaterialLook.Glow or MaterialLook.FaintGlow, _, _) => "GlowingMaterial",
+            (_, true, true) => "MarkedWeatheredMaterial",
+            (_, true, false) => "WeatheredMaterial",
+            (_, false, true) => "MarkedMaterial",
+            _ => "Material",
+        };
+    }
+
+    private static uint CountSamplers(MaterialLook look, bool isWeathered, bool isMarked)
+    {
+        if (look == MaterialLook.Glass)
+        {
+            return DistancesSlot + 1;
+        }
+
+        uint first = isWeathered ? WeatherSlots.Count : SurroundingsSlot + 1;
+        return isMarked ? first + 1 : first;
+    }
+
+    private PipelineSettings CreateSettings(MaterialLook look, bool isBright, bool isWeathered, bool isMarked)
     {
         bool isGlow = look is MaterialLook.Glow or MaterialLook.FaintGlow;
-        string fragmentShader = look == MaterialLook.Glass ? "Glass" : isGlow ? "GlowingMaterial" : isWeathered ? "WeatheredMaterial" : "Material";
+        string fragmentShader = FindFragmentShader(look, isWeathered, isMarked);
 
         return new PipelineSettings("BrightMesh", isBright ? "Bright" + fragmentShader : fragmentShader)
         {
             VertexUniformBufferCount = 2,
             FragmentUniformBufferCount = UniformSlot + 1,
-            SamplerCount = look == MaterialLook.Glass ? DistancesSlot + 1 : isWeathered ? WeatherSlots.Count : SurroundingsSlot + 1,
+            SamplerCount = CountSamplers(look, isWeathered, isMarked),
             ColorFormat = isBright ? LampRenderer.LightFormat : targetFormat,
             HasSecondPicture = isGlow,
             DepthFormat = Canvas.DepthFormat,

@@ -13,7 +13,8 @@ namespace Shvlchck.Graphics.Rendering;
 /// <param name="Water">What draws water, or null when there is none.</param>
 /// <param name="Materials">What draws meshes with a material, or null when there are none.</param>
 /// <param name="Foliage">What draws copied meshes, grass and flags, or null when there are none.</param>
-/// <param name="Weather">What draws rain, snow and what they do to the world, or null when there is no weather.</param>
+/// <param name="Weather">What draws rain, snow and what they do to the world, or null when there is no weather and nothing else needs it.</param>
+/// <param name="Memory">What shows marks in the ground, trodden grass and opened fog, or null when there is no memory of the ground.</param>
 internal readonly record struct Scene(
     DrawList List,
     DrawPlan Plan,
@@ -25,4 +26,13 @@ internal readonly record struct Scene(
     WaterRenderer? Water,
     MaterialRenderer? Materials,
     FoliageRenderer? Foliage,
-    WeatherRenderer? Weather);
+    WeatherRenderer? Weather,
+    GroundMemoryRenderer? Memory)
+{
+    /// <summary>Whether a mesh is ground that shows marks on this frame.</summary>
+    public bool ShowsMarks(in MeshInstance mesh)
+    {
+        return Memory is not null && mesh.IsLit
+            && (mesh.Marks == GroundMarks.InGround || (mesh.Marks == GroundMarks.InSnow && Weather is { Cover: > 0f }));
+    }
+}

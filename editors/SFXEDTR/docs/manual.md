@@ -6,7 +6,7 @@
 
 SFXEDTR is an editor for special effects. You open the library, find an effect, change it while it plays, and save it or copy it into a game. You can also build one from nothing.
 
-The library has 227 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. More comes with the next steps.
+The library has 232 effects: fire, smoke, explosions and fireworks, swings, shots and hits, numbers that pop up, marks on the ground, warning areas, lamps, street lamps and torches, dust and sparks, moods for a whole picture, skies, wind and grass, rain and snow, footprints and tracks, light that dazzles, soft backgrounds, hot air and shock waves, magic from beams and lightning to shields and portals, things that break and dissolve, old screens, changes from one scene to the next, and rewards and signs, such as coins, confetti, a countdown and a shine on a card, and water: lakes, rivers, the sea and splashes, and materials: metal, glass, wood, stone, lava and ground. More comes with the next steps.
 
 ## Start the editor
 
@@ -15,7 +15,7 @@ The library has 227 effects: fire, smoke, explosions and fireworks, swings, shot
 
 It needs 64-bit Windows 10 or newer and a graphics card with Direct3D 12. The program is not signed, so Windows can [warn you or block it](../../../docs/man/Exporting.md#what-players-see-on-windows). There is no version for Macs yet.
 
-The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), and [rain and snow](#rain-and-snow). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+The download is version 26.12.8.13 and has everything that this manual describes, except for [water](#water), [materials](#materials), [skies](#skies), [wind and grass](#wind-and-grass), [rain and snow](#rain-and-snow), and [footprints and tracks](#footprints-and-tracks). To build the newest effects of the source, double-click `start/Windows/SFXEDTR.cmd` in the engine's folder, or `start/MacOS/SFXEDTR.command` on a Mac. That needs the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 **To change the library of the engine itself,** start the editor from the folder of the repository. It then saves into the library:
 
@@ -298,7 +298,7 @@ Five winds, from a breeze to a sandstorm, are on the card **Wind** in the theme 
 
 <img src="../img/Meadow.png" alt="A meadow in the wind with trees, a flag and a ball in high grass, and the controls of the gusts on the right" width="720">
 
-- **Drag the ball** to roll it through the grass, which bends away and comes up again. Let it go, and it rolls on. With the keyboard, confirm the view, and the ball gets a push.
+- **Drag the ball** to roll it through the grass, which bends away and stays down behind it for a while. Let it go, and it rolls on. With the keyboard, confirm the view, and the ball gets a push.
 - **Hold the mouse button beside the ball and drag** to look from another side.
 - **Changing a number does not begin the gusts again,** and Play does. Play also puts the ball back.
 
@@ -338,6 +338,31 @@ Seven kinds of weather are on the card **Rain and snow** in the theme **Weather 
 - **You do not hear the thunder yet.** Its sound comes with a later step.
 - **The switch Calm** makes the light of the lightning weak.
 - **Styles change nothing.** Weather always looks realistic.
+
+## Footprints and tracks
+
+The ground remembers what went over it. Four effects are on the card **Footprints and tracks** in the theme **Nature and ground**: footprints in snow and in sand, wheel marks in mud, and trampled grass. The fifth, fog that parts, is on the card **Fog and sunbeams** in **Weather and sky**.
+
+<img src="../img/Footprints.png" alt="A figure walks in a circle through a snowy field and leaves footprints, and more prints were drawn with the mouse" width="720">
+
+- **Drag over the ground** to draw a trail of your own. In mud it is the track of a wheel, in grass a trodden path, and in fog an opening.
+- **Drag in the sky or far away** to look from another side. On the meadow and the snowy field, the ball can be rolled too.
+- **A figure walks in a circle,** and in mud a small car drives a loop. The marks of their first round are there from the beginning.
+- **Play begins again** on fresh ground, without any marks. A slider keeps the trail and presses it again with the new number.
+
+<img src="../img/Marks.png" alt="Footprints in sand, the tracks of a small car in wet mud, a trodden circle in high grass, and fog that has opened behind a figure" width="720">
+
+| Effect | What changes it the most |
+|---|---|
+| Footprints in snow | **Depth** and **Size**, and **Time** for how soon they are full again |
+| Footprints in sand | **Depth** and **Edge** |
+| Wheel marks in mud | **Depth**, and then **Wet** |
+| Trampled grass | **Path** and **Flatness** |
+| Fog that parts | **Opening** and **Time** |
+
+- **Backdrop** has four places for marks: the open ground, the clearing, the meadow and the snowy field. An effect can be shown where its ground, its grass or its fog is.
+- **Marks are only seen.** In a game, nothing stumbles over them.
+- **Styles change nothing.** Marks always look realistic.
 
 ## Water
 

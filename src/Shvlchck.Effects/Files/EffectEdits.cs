@@ -15,7 +15,7 @@ internal static class EffectEdits
     private const int MostDigits = 5;
 
     /// <summary>The multipliers of the whole effect, in the order of the file.</summary>
-    private static readonly string[] BeforeControls = ["controls", "curves", "styles", "parts", .. EffectText.SingleGroups];
+    private static readonly string[] BeforeControls = ["controls", "curves", "styles", "parts", .. EffectText.AllGroups];
 
     public static string ToText(byte[] contents)
     {

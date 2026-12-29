@@ -19,6 +19,9 @@ SamplerState MeshSampler : register(s0, space2);
 #ifdef HAS_WEATHER
 #include "WeatheredGround.hlsli"
 #endif
+#ifdef HAS_MARKS
+#include "GroundMarks.hlsli"
+#endif
 #include "MaterialLight.hlsli"
 #include "MaterialSurface.hlsli"
 #ifdef HAS_WEATHER
@@ -33,9 +36,16 @@ float4 main(BrightMeshCorner input) : SV_Target0
     float3 textureColor = ToLinear(texel.rgb / max(texel.a, 0.0001));
     float3 normal = normalize(input.Normal);
     Covering covering = FindCovering(input.WorldPosition, normal);
+#ifdef HAS_MARKS
+    MarkHere = FindMark(input.WorldPosition, normal, FindWayToViewer(input.WorldPosition));
+#endif
 #ifdef HAS_WEATHER
     PixelHere = input.Position.xy;
     Weathered weathered = FindWeathered(input.WorldPosition, normal, covering.Average.Low);
+#ifdef HAS_MARKS
+    MarkHere = WeakenMark(MarkHere, lerp(1.0, weathered.Snow, Memory.IsOnlyInSnow));
+    weathered = PressSnow(weathered, MarkHere);
+#endif
     WetnessHere = max(Wetness, weathered.Wet);
     PuddleHere = weathered.Puddle;
     RingsHere = weathered.Rings;

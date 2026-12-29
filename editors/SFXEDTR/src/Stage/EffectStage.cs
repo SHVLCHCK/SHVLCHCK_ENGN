@@ -119,6 +119,9 @@ internal sealed class EffectStage
     /// <summary>The weather of the effect, or null when it brings none.</summary>
     private WeatherScene? weather;
 
+    /// <summary>What went over the ground of the place that is seen, or null for a place that forgets it.</summary>
+    private MarksScene? marks;
+
     /// <summary>Whether the water, the wind and what else belongs to the place stand still while an effect is played again.</summary>
     private bool isPlaceHeld;
     private PlayingEffect playing;
@@ -176,7 +179,7 @@ internal sealed class EffectStage
     public float MostPaintedSoFar { get; private set; }
 
     /// <summary>Whether something plays, comes or goes. The other families are only there.</summary>
-    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky || HasWeather;
+    public bool CanPlay => effect is not null || IsChange || screen is not null || HasWater || HasMaterial || HasMeadow || HasMovingSky || HasWeather || HasMarks;
 
     /// <summary>Whether there is water, into which a click throws something and around which somebody can turn the camera.</summary>
     public bool HasWater => water is not null;
@@ -189,6 +192,12 @@ internal sealed class EffectStage
 
     /// <summary>The meadow, or null.</summary>
     public MeadowScene? Meadow => meadow;
+
+    /// <summary>Whether the effect leaves marks in the ground, which somebody can do with the mouse too.</summary>
+    public bool HasMarks => marks?.HasMarks ?? false;
+
+    /// <summary>What went over the ground, or null for a place that forgets it.</summary>
+    public MarksScene? Marks => marks;
 
     /// <summary>Gets whether the effect brings a weather.</summary>
     public bool HasWeather => weather is not null;
@@ -364,6 +373,7 @@ internal sealed class EffectStage
         BackdropKind.DustyRoom => backdrops.File.DustyRoom,
         BackdropKind.Meadow => backdrops.File.Meadow,
         BackdropKind.DryPlain => backdrops.File.DryPlain,
+        BackdropKind.SnowField => backdrops.File.SnowField,
         _ => null,
     };
 
@@ -400,6 +410,11 @@ internal sealed class EffectStage
         if (ShopScene.IsFor(file))
         {
             return FindShopBackdrops(file);
+        }
+
+        if (file.Marks is not null)
+        {
+            return FindBackdropsForMarks(file);
         }
 
         if (file.Sky is not null)
@@ -444,7 +459,15 @@ internal sealed class EffectStage
         return [.. fitting.Where(kind => kind == best), .. fitting.Where(kind => kind != best)];
     }
 
-    /// <summary>Waves are only on a sea, and only a river flows. What falls into water can do so anywhere.</summary>
+    /// <summary>Gives the places in which somebody walks and whose ground can show it.</summary>
+    private static IReadOnlyList<BackdropKind> FindBackdropsForMarks(EffectFile file)
+    {
+        return file.Weather is not null ? [BackdropKind.SnowField, BackdropKind.Meadow]
+            : file.Grass is not null ? [BackdropKind.Meadow]
+            : file.Sky is not null ? [BackdropKind.Clearing, BackdropKind.Meadow]
+            : [BackdropKind.Ground];
+    }
+
     /// <summary>Gives the places with a small shelter, below which it stays dry.</summary>
     private static IReadOnlyList<BackdropKind> FindWeatherBackdrops(EffectSpot? spot)
     {
@@ -454,10 +477,11 @@ internal sealed class EffectStage
             EffectSpot.Lake => BackdropKind.Lake,
             _ => BackdropKind.Street,
         };
-        BackdropKind[] fitting = [BackdropKind.Street, BackdropKind.Lake, BackdropKind.Meadow];
+        BackdropKind[] fitting = [BackdropKind.Street, BackdropKind.Lake, BackdropKind.Meadow, BackdropKind.SnowField];
         return [best, .. fitting.Where(kind => kind != best)];
     }
 
+    /// <summary>Waves are only on a sea, and only a river flows. What falls into water can do so anywhere.</summary>
     private static IReadOnlyList<BackdropKind> FindWaterBackdrops(EffectFile file)
     {
         if (file.Water?.WaveHeight is not null)
@@ -622,7 +646,7 @@ internal sealed class EffectStage
         Chance = chance ?? Chance;
         SetUp(adjusted, style, backdrop);
         Restart();
-        weather?.Settle();
+        SettlePlace();
     }
 
     /// <summary>Shows a changed effect at the same moment, so that a slider shows what it does while it is dragged.</summary>
@@ -644,7 +668,7 @@ internal sealed class EffectStage
     public void GoToStill()
     {
         Restart();
-        weather?.Settle();
+        SettlePlace();
         changeShow.Share = 0.5f;
 
         if (screen is not null)
@@ -654,7 +678,7 @@ internal sealed class EffectStage
 
         if (effect is null)
         {
-            CatchUp(water is not null || meadow is not null || weather is not null ? SecondsToStillOfWater : HasMovingSky ? SecondsToStillOfSky : 0f);
+            CatchUp(water is not null || meadow is not null || weather is not null || HasMarks ? SecondsToStillOfWater : HasMovingSky ? SecondsToStillOfSky : 0f);
             return;
         }
 
@@ -716,11 +740,26 @@ internal sealed class EffectStage
         water?.Restart();
         wearing?.Restart();
         meadow?.Restart();
+        marks?.Restart();
         weather?.Restart();
+
+        if (HasMarks)
+        {
+            // Without snow there would be no footprints to see for the first half a minute.
+            weather?.Settle();
+        }
+
         LetWindBlow();
         sky?.GoTo(0.0);
         RestartEffect();
         MakeRingOfEffect();
+    }
+
+    /// <summary>Makes the world as wet and as white as the weather can, and lets somebody go around once who leaves marks.</summary>
+    private void SettlePlace()
+    {
+        weather?.Settle();
+        marks?.Settle();
     }
 
     private void RestartEffect()
@@ -857,7 +896,7 @@ internal sealed class EffectStage
         movedSecondWay = other.movedSecondWay;
         path = other.path;
         Restart();
-        weather?.Settle();
+        SettlePlace();
     }
 
     /// <summary>Plays it with another number for chance.</summary>
@@ -1022,6 +1061,7 @@ internal sealed class EffectStage
         SetUpMaterial(adjusted);
         SetUpWeather(isNewPlace, adjusted);
         SetUpMeadow(isNewPlace, adjusted);
+        SetUpMarks(isNewPlace, adjusted);
 
         if (change is not null)
         {
@@ -1086,6 +1126,18 @@ internal sealed class EffectStage
             : isNewPlace || meadow is null ? new MeadowScene(backdrops, entry) : meadow;
         meadow?.SetUp(adjusted);
         LetWindBlow();
+    }
+
+    private void SetUpMarks(bool isNewPlace, EffectFile adjusted)
+    {
+        if (meadow is null && adjusted.Marks is null)
+        {
+            marks = null;
+            return;
+        }
+
+        marks = isNewPlace || marks is null ? new MarksScene(Space?.Walk, meadow) : marks;
+        marks.SetUp(adjusted);
     }
 
     /// <summary>Takes what flies along with the wind of the place, or with none.</summary>
@@ -1198,6 +1250,7 @@ internal sealed class EffectStage
         if (!isPlaceHeld)
         {
             meadow?.Step(stepSeconds);
+            marks?.Step(stepSeconds);
             water?.Step(stepSeconds, IsCalm);
             wearing?.Step(stepSeconds);
             StepSky(stepSeconds);
@@ -1379,6 +1432,21 @@ internal sealed class EffectStage
         }
     }
 
+    /// <summary>Begins to leave marks in the ground with the mouse.</summary>
+    /// <param name="spot">The spot in the view, in pixels.</param>
+    /// <param name="view">The size of the view.</param>
+    /// <returns>Whether there is ground that can show them.</returns>
+    public bool BeginMarks(Vector2 spot, ScreenSize view)
+    {
+        return marks?.BeginDrawing(AimSpaceCamera(), spot, view) ?? false;
+    }
+
+    /// <summary>Leaves marks up to a spot of the view. Call it once in every step.</summary>
+    public void DrawMarks(Vector2 spot, ScreenSize view)
+    {
+        marks?.DrawTo(AimSpaceCamera(), spot, view);
+    }
+
     /// <summary>Turns the camera around the water or the things that wear a material.</summary>
     /// <param name="way">How far the mouse went, in pixels.</param>
     /// <param name="view">The size of the view.</param>
@@ -1492,6 +1560,7 @@ internal sealed class EffectStage
     private CameraEntry FindCamera(SpaceEntry space)
     {
         return Backdrop == BackdropKind.CloseUp ? backdrops.File.CloseUp
+            : file?.Marks is not null && space.Walk is WalkEntry walk ? walk.Camera
             : file?.Sky is { IsPainted: true } || file?.Weather?.Lightning is not null ? space.SkyCamera ?? space.Camera
             : space.Camera;
     }
@@ -1708,6 +1777,15 @@ internal sealed class EffectStage
         }
 
         blur?.Use(frame);
+
+        // While a change shows two places, the marks belong only to the one that was chosen.
+        bool showsMarks = marks is not null && (space.Meadow is not null || space.Walk is not null);
+
+        if (showsMarks)
+        {
+            frame.UseGroundMemory(marks!.Memory);
+        }
+
         backdrops.DrawSpace(frame, space, hasLamps: !((space.LampsMakeRoom ?? false) && CountCones(file!) > 0), HasWeather);
         backdrops.DrawSolidProps(frame, Spot);
 
@@ -1720,12 +1798,17 @@ internal sealed class EffectStage
 
         if (space.Material is not null)
         {
-            wearing?.Draw(frame);
+            wearing?.Draw(frame, HasMarks ? GroundMarks.InGround : GroundMarks.None);
         }
 
         if (space.Meadow is not null)
         {
-            meadow?.Draw(frame, Spot == EffectSpot.Meadow && Player.EffectCount > 0 ? FindOnPath(seconds) : null);
+            meadow?.Draw(frame, Spot == EffectSpot.Meadow && Player.EffectCount > 0 ? FindOnPath(seconds) : null, HasWeather);
+        }
+
+        if (showsMarks)
+        {
+            marks!.Draw(frame, backdrops, spaceView.Eye);
         }
 
         Figures?.Draw(frame, backdrops, layer: 0);

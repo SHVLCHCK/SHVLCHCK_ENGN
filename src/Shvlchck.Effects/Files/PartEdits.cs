@@ -62,7 +62,7 @@ internal static class PartEdits
         }
 
         string wanted = id.Length == 0 ? usual : id.ToString();
-        HashSet<string> used = [.. taken, .. EffectText.SingleGroups];
+        HashSet<string> used = [.. taken, .. EffectText.AllGroups];
 
         if (!used.Contains(wanted))
         {
@@ -506,7 +506,7 @@ internal static class PartEdits
         string control = $"{{ \"name\": {JsonTextPatch.Quote(name)}, \"about\": {JsonTextPatch.Quote(about)}, "
             + $"\"{Changes}\": {WriteNames([place])} }}";
         text = JsonTextPatch.Find(text, Controls) is null
-            ? JsonTextPatch.Set(text, [Controls], "[]", FindFirst(text, ["curves", Styles, Parts, .. EffectText.SingleGroups]))
+            ? JsonTextPatch.Set(text, [Controls], "[]", FindFirst(text, ["curves", Styles, Parts, .. EffectText.AllGroups]))
             : text;
         return JsonTextPatch.AddToList(text, [Controls], control, ControlGap);
     }

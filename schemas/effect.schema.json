@@ -182,7 +182,7 @@
             "maximum": 10
           },
           "changes": {
-            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed or grass.height.",
+            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds, water.clearDistance, material.roughness, wind.speed, grass.height or marks.depth.",
             "type": "array",
             "items": {
               "type": "string"
@@ -271,7 +271,7 @@
       }
     },
     "parts": {
-      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass or weather. Only 'wind' and 'weather' can be together with parts.",
+      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change, water, material, wind, grass or weather. Only 'wind' and 'weather' can be together with parts, and 'marks' come with one of the other families.",
       "type": "array",
       "items": {
         "x-kind": "kind",
@@ -6299,6 +6299,55 @@
       "required": [
         "kind",
         "amount"
+      ],
+      "additionalProperties": false
+    },
+    "marks": {
+      "description": "The marks that something leaves, such as footprints. They come together with 'material' or 'weather' for the ground and the snow, with 'grass', or with a 'sky' that has 'groundFog'. They are only seen, and the ground keeps its shape.",
+      "type": "object",
+      "properties": {
+        "shape": {
+          "description": "What leaves the marks: a 'foot', a 'wheel', or something 'round' that rolls or goes through.",
+          "enum": [
+            "foot",
+            "wheel",
+            "round"
+          ]
+        },
+        "width": {
+          "description": "How wide a mark is, in units. A shoe has about 0.12 and is 2.6 times as long, a wheel of a car has 0.2, and somebody who walks opens fog for about 1.6.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 10
+        },
+        "depth": {
+          "description": "How deep a mark is in the ground or in the snow, in units. Without it, this is 0.05.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "edge": {
+          "description": "How high the ground rises beside a mark, as a part of 'depth'. Snow has about 0.2, dry sand 0.4 and mud 0.6. Without it, this is 0.35.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "flatness": {
+          "description": "How flat the grass lies. 1 is on the ground, which also counts without this value.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "seconds": {
+          "description": "After how many seconds a mark is full again, the grass stands again or the fog is closed. Without it, marks stay, and fog needs 6.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 36000
+        }
+      },
+      "required": [
+        "shape",
+        "width"
       ],
       "additionalProperties": false
     }

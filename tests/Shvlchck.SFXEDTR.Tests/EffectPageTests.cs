@@ -451,7 +451,7 @@ public sealed class EffectPageTests : IDisposable
         string lamp = EffectDocument.Read(before).Parts!.First(part => part is LampPart).Id;
         Document.ChosenPart = lamp;
         editor.Play("wait 1 step");
-        GiveKeyboardTo("##reach from");
+        GiveKeyboardTo($"##{lamp}.reach from");
         editor.Play("press key a with control\ntype \"2\"\npress key enter\nwait 1 step");
 
         Assert.NotEqual(before, Document.History.Current);

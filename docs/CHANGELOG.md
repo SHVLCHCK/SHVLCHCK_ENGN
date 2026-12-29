@@ -12,10 +12,11 @@
 
 > Please see the [release notes](rn/rn26.12.md) for more details.
 
-This covers versions 26.12.0.1 to 26.12.8.22.
+This covers versions 26.12.0.1 to 26.12.8.23.
 
 | Version | What it brought |
 |---|---|
+| 26.12.8.23 | The ground remembers what went over it. Feet, wheels and balls leave marks with a raised edge in snow, sand, mud and soil, grass stays down where somebody went, and fog on the ground opens, swirls and closes again. The marks go along with the player, stay sharp, and fill up after a time that the game sets, or never. SFXEDTR has 5 new effects for it, a figure that walks, a small car, and a new place, a snowy field. Draw your own trail with the mouse. A game that uses none of this looks as before |
 | 26.12.8.22 | Rain, hail, snow and falling ash in 3D. Nothing falls under a roof, and it stays dry there. The world slowly gets wet, with puddles that mirror, or white, and dries and melts again. Thunderstorms have lightning that lights the clouds. SFXEDTR has 7 new effects for it, from drizzle to a blizzard, and a shelter on the street, at the lake and on the meadow. A game that uses none of this looks as before |
 | 26.12.8.21 | One wind for the whole world, with gusts that travel over the land. Grass blade by blade on any ground, trees and bushes that sway, and flags all move in it, and so can clouds, ripples and flying things. The rules of a game ask the same wind. Many equal things are drawn with one command. SFXEDTR has 7 new effects for it, from a light breeze to a storm, a whirlwind and a sandstorm, and two new places: a meadow with a ball to roll through the grass, and a dry plain. A game that uses none of this looks as before |
 | 26.12.8.20 | A sky with a sun, a moon, stars, clouds, northern lights, shooting stars and a rainbow, for any game with depth. A time of day gives the sky, the light, the haze and the mood that belong together, and goes through a whole day and night without a jump, by itself, by hand or with the clock of the player. Fog lies on the ground and drifts, and sunlight is seen in the air between trees or behind a window. Lakes and the sea mirror the new sky. SFXEDTR has 11 new effects for it, from a clear noon to a dusty room, and two new places, a clearing in a wood and an old room. A game that uses none of this looks as before |

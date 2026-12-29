@@ -34,6 +34,33 @@ internal sealed class MeadowLand(float hillHeight)
         return new Vector3(x, FindHeight(new Vector2(x, z)), z);
     }
 
+    /// <summary>Finds which place of the ground is at a spot of the view.</summary>
+    /// <param name="camera">The camera.</param>
+    /// <param name="spot">The spot, in pixels.</param>
+    /// <param name="view">The size of the view.</param>
+    /// <param name="above">How far above the ground it is.</param>
+    /// <returns>The place, or null above the horizon.</returns>
+    public Vector3? FindBelow(Camera camera, Vector2 spot, ScreenSize view, float above)
+    {
+        const int Searches = 6;
+        Vector3? found = null;
+        float height = above;
+
+        for (int search = 0; search < Searches; search++)
+        {
+            found = camera.ScreenToGround(spot, view, height);
+
+            if (found is not Vector3 place)
+            {
+                return null;
+            }
+
+            height = FindHeight(new Vector2(place.X, place.Z)) + above;
+        }
+
+        return found;
+    }
+
     /// <summary>Gives the way that the ground looks. Its X and Z point down the slope.</summary>
     public Vector3 FindNormal(Vector2 place)
     {

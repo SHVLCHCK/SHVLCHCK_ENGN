@@ -5,7 +5,7 @@ using Shvlchck.Graphics;
 
 namespace Shvlchck.Editors.SFXEDTR;
 
-/// <summary>A ball that somebody can roll over the meadow with the mouse. It parts the grass, which comes up again behind it.</summary>
+/// <summary>A ball that somebody can roll over the meadow with the mouse. It parts the grass, and <see cref="MarksScene"/> lets it lie down behind it.</summary>
 internal sealed class MeadowBall
 {
     /// <summary>How far it can roll from the middle, so that nobody loses it.</summary>
@@ -21,21 +21,14 @@ internal sealed class MeadowBall
     private const float PullSlowing = 9f;
     private const float MostSpeed = 14f;
 
-    /// <summary>How far apart the places are at which the grass still lies, and how long it takes to come up.</summary>
-    private const float TraceDistance = 0.3f;
-    private const float SecondsToComeUp = 1.6f;
-    private const float FirstStrength = 0.75f;
-
     private readonly MeadowLand land;
     private readonly Vector2 start;
     private readonly float radius;
-    private readonly (Vector3 Place, float Age)[] trace = new (Vector3, float)[Grass.MostPushes - 2];
     private Vector2 place;
     private Vector2 previousPlace;
     private Vector2 velocity;
     private Quaternion rotation;
     private Quaternion previousRotation;
-    private int nextTrace;
 
     public MeadowBall(MeadowLand land, Vector2 start, float radius)
     {
@@ -51,6 +44,14 @@ internal sealed class MeadowBall
     /// <summary>Where its middle is.</summary>
     public Vector3 Position => FindPosition(place);
 
+    /// <summary>Where it touches the ground, as an X and Z.</summary>
+    public Vector2 Place => place;
+
+    /// <summary>The same before the last step.</summary>
+    public Vector2 PreviousPlace => previousPlace;
+
+    public bool HasMoved => place != previousPlace;
+
     public float Radius => radius;
 
     public Vector2 Velocity => velocity;
@@ -64,7 +65,6 @@ internal sealed class MeadowBall
         rotation = Quaternion.Identity;
         previousRotation = Quaternion.Identity;
         Target = null;
-        Array.Fill(trace, (Vector3.Zero, float.PositiveInfinity));
     }
 
     /// <summary>Gives it a push.</summary>
@@ -78,11 +78,6 @@ internal sealed class MeadowBall
     {
         previousPlace = place;
         previousRotation = rotation;
-
-        for (int index = 0; index < trace.Length; index++)
-        {
-            trace[index].Age += seconds;
-        }
 
         Vector3 slope = land.FindNormal(place);
         velocity += new Vector2(slope.X, slope.Z) * (FallSpeed * seconds);
@@ -102,28 +97,13 @@ internal sealed class MeadowBall
         place += velocity * seconds;
         TurnBackAtTheEdge();
         Roll(place - previousPlace);
-        LeaveTrace();
     }
 
     /// <summary>Says where it pushes the grass aside.</summary>
-    /// <param name="pushes">Gets the places. It needs room for all of them.</param>
     /// <param name="blend">How far the moment is between the last two steps.</param>
-    /// <returns>How many there are.</returns>
-    public int FindPushes(Span<GrassPush> pushes, float blend)
+    public GrassPush FindPush(float blend)
     {
-        const float RadiusOfTrace = 0.8f;
-        pushes[0] = new GrassPush(FindShownPosition(blend), radius);
-        int count = 1;
-
-        foreach ((Vector3 left, float age) in trace)
-        {
-            if (age < SecondsToComeUp)
-            {
-                pushes[count++] = new GrassPush(left, radius * RadiusOfTrace) { Strength = FirstStrength * (1f - (age / SecondsToComeUp)) };
-            }
-        }
-
-        return count;
+        return new GrassPush(FindShownPosition(blend), radius);
     }
 
     public void Draw(Frame frame, MeadowPlace meadow)
@@ -167,17 +147,6 @@ internal sealed class MeadowBall
         {
             Vector3 axis = new(way.Y / distance, 0f, -way.X / distance);
             rotation = Quaternion.Normalize(Quaternion.CreateFromAxisAngle(axis, distance / radius) * rotation);
-        }
-    }
-
-    private void LeaveTrace()
-    {
-        int last = (nextTrace + trace.Length - 1) % trace.Length;
-
-        if (trace[last].Age > SecondsToComeUp || Vector3.Distance(trace[last].Place, Position) > TraceDistance)
-        {
-            trace[nextTrace] = (Position, 0f);
-            nextTrace = (nextTrace + 1) % trace.Length;
         }
     }
 

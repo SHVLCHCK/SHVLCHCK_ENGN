@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 14,
+  "formatVersion": 15,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -658,7 +658,8 @@
       { "shape": "tree", "x": 9, "z": 14, "width": 3.4, "height": 7, "color": "#4c7a3c" },
       { "shape": "tree", "x": -12, "z": 17, "width": 3.6, "height": 8, "color": "#44703a" }
     ],
-    "material": { "isOnFloor": true, "floorSize": 1600, "things": [], "turnSeconds": 40, "mirrorPlace": { "x": 0, "z": 0, "height": 1.6 }, "roomSize": 60, "roomHeight": 40 }
+    "material": { "isOnFloor": true, "floorSize": 1600, "things": [], "turnSeconds": 40, "mirrorPlace": { "x": 0, "z": 0, "height": 1.6 }, "roomSize": 60, "roomHeight": 40 },
+    "walk": { "x": 0.1, "z": 1.5, "radius": 1.5, "carRadius": 2.1, "camera": { "distance": 5, "height": 2.5, "targetHeight": 0.35, "targetZ": 1.4, "swingDegrees": 14, "swingSeconds": 60 } }
   },
   "clearing": {
     "background": "#b9cbb0",
@@ -746,7 +747,8 @@
       { "shape": "cone", "x": -2.39, "z": -10.17, "width": 0.48, "height": 0.33, "color": "#4d7a30" },
       { "shape": "cone", "x": -3.56, "z": -3.11, "width": 0.77, "height": 0.53, "color": "#5f8a34" },
       { "shape": "cone", "x": -5.98, "z": -7.28, "width": 0.61, "height": 0.41, "color": "#4d7a30" }
-    ]
+    ],
+    "walk": { "x": 0, "z": 2, "radius": 1.7, "carRadius": 2, "camera": { "distance": 6.6, "height": 2.7, "targetHeight": 0.9, "targetZ": 1.2, "swingDegrees": 9, "swingSeconds": 44 } }
   },
   "dustyRoom": {
     "background": "#c8d8e4",
@@ -839,7 +841,8 @@
       "bladesPerUnit": 230, "hillHeight": 9, "trees": 70, "treeColor": "#a5c763", "bushes": 46, "bushColor": "#a9c468",
       "flagX": -2.7, "flagZ": -2.2, "poleHeight": 4.2, "flagColor": "#c8352c",
       "ballX": 0.7, "ballZ": 2.4, "ballWidth": 0.7, "ballColor": "#e2662a"
-    }
+    },
+    "walk": { "x": -0.2, "z": 0, "radius": 1.6, "carRadius": 1.9, "camera": { "distance": 6, "height": 3, "targetHeight": 0.45, "targetZ": 0, "swingDegrees": 12, "swingSeconds": 60 } }
   },
   "dryPlain": {
     "background": "#e6dcc6",
@@ -859,6 +862,35 @@
       "flagX": -2.7, "flagZ": -2.2, "poleHeight": 4.2, "flagColor": "#2c5fa8",
       "ballX": 0.7, "ballZ": 2.4, "ballWidth": 0.7, "ballColor": "#2f8f8a"
     }
+  },
+  "snowField": {
+    "background": "#cfe2ee",
+    "lightTile": "#6d7f40",
+    "darkTile": "#66783c",
+    "size": 200,
+    "tilesPerSide": 100,
+    "camera": { "distance": 8.6, "height": 1.75, "targetHeight": 1.15, "targetX": 0, "targetZ": -0.6, "swingDegrees": 12, "swingSeconds": 60 },
+    "sun": { "turnDegrees": -125, "heightDegrees": 30, "color": "#ffe9c4", "strength": 1.7, "shade": "#a9c4e8", "shadeStrength": 0.5, "shadowDistance": 46 },
+    "sky": { "top": "#3f7dc2", "horizon": "#cfe2ee", "below": "#7f8c66", "horizonDegrees": 26 },
+    "hasBrightLight": true,
+    "effectHeight": 1,
+    "shelter": [
+      { "x": 1.8, "z": -3.3, "width": 0.13, "height": 2.4, "depth": 0.13, "bottom": 0, "color": "#6b5138" },
+      { "x": 4.2, "z": -3.3, "width": 0.13, "height": 2.4, "depth": 0.13, "bottom": 0, "color": "#6b5138" },
+      { "x": 1.8, "z": -1.5, "width": 0.13, "height": 2.4, "depth": 0.13, "bottom": 0, "color": "#6b5138" },
+      { "x": 4.2, "z": -1.5, "width": 0.13, "height": 2.4, "depth": 0.13, "bottom": 0, "color": "#6b5138" },
+      { "x": 3, "z": -2.4, "width": 3.1, "height": 0.12, "depth": 2.5, "bottom": 2.4, "color": "#7d5a3c" },
+      { "x": 3, "z": -2.4, "width": 2.6, "height": 0.22, "depth": 2, "bottom": 0, "color": "#a08056" },
+      { "x": 3, "z": -3, "width": 1.6, "height": 0.1, "depth": 0.4, "bottom": 0.62, "color": "#8a6440" }
+    ],
+    "things": [],
+    "meadow": {
+      "usualWind": "effects/weather-and-sky/gusts.json", "usualGrass": "effects/nature-and-ground/meadow.json",
+      "bladesPerUnit": 0, "landColor": "#6f6a4a", "hillHeight": 11, "trees": 60, "treeColor": "#7f8f5a", "bushes": 20, "bushColor": "#8a8a5c",
+      "flagX": -2.7, "flagZ": -2.2, "poleHeight": 4.2, "flagColor": "#c8352c",
+      "ballX": 2.2, "ballZ": 1.7, "ballWidth": 0.7, "ballColor": "#e2662a"
+    },
+    "walk": { "x": -0.4, "z": 0.4, "radius": 1.6, "carRadius": 2.1, "camera": { "distance": 5.6, "height": 2.7, "targetHeight": 0.35, "targetZ": 0.4, "swingDegrees": 12, "swingSeconds": 60 } }
   },
   "shop": {
     "wall": { "wall": "#7d5f4c", "light": "#4a3d44" },

@@ -73,6 +73,12 @@ internal sealed class DrawList
     /// <summary>The weather, or null when the frame has none.</summary>
     public WeatherPose? Weather { get; private set; }
 
+    /// <summary>What remembers who went over the ground, or null when the frame has none.</summary>
+    public GroundMemory? Memory { get; set; }
+
+    /// <summary>True when at least one mesh is ground that can show marks.</summary>
+    public bool HasGroundWithMarks { get; private set; }
+
     /// <summary>True when at least one sprite is upright. Without any, nobody has to look for them.</summary>
     public bool HasUprightSprites { get; private set; }
 
@@ -104,6 +110,7 @@ internal sealed class DrawList
         bool isSeeThrough = mesh.Mesh.IsSeeThrough || mesh.Texture.IsSeeThrough || mesh.Tint.Alpha < 1f;
         DrawKind kind = isGlass ? DrawKind.Glass : isSeeThrough ? DrawKind.SeeThroughMesh : DrawKind.SolidMesh;
         HasGlass |= isGlass;
+        HasGroundWithMarks |= mesh.Marks != GroundMarks.None;
         items.Add(new DrawItem(kind, meshes.Count, mesh.Layer));
         meshes.Add(mesh);
     }
@@ -243,6 +250,8 @@ internal sealed class DrawList
         glows.Clear();
         materials.Clear();
         Weather = null;
+        Memory = null;
+        HasGroundWithMarks = false;
         HasGlass = false;
         BendsPicture = false;
         HasUprightSprites = false;

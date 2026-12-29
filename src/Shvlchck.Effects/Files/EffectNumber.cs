@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Text;
 using System.Text.Json;
@@ -75,7 +75,7 @@ internal sealed record EffectNumber(
             }
         }
 
-        foreach (string name in EffectText.SingleGroups)
+        foreach (string name in EffectText.AllGroups)
         {
             if (file[name] is JsonObject group)
             {

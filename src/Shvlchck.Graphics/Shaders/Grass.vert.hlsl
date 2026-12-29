@@ -5,6 +5,14 @@
 #include "Swaying.hlsli"
 #include "FoliageCorner.hlsli"
 
+#ifdef HAS_MEMORY
+#include "GroundMemoryNumbers.hlsli"
+
+// SDL's rules for Direct3D 12: the textures and samplers of a vertex shader are in space0. It says where the grass lies to, along X and Z.
+Texture2D<float2> TroddenGrass : register(t0, space0);
+SamplerState TroddenSampler : register(s0, space0);
+#endif
+
 cbuffer Scene : register(b0, space1)
 {
     float4x4 WorldToClip;
@@ -36,6 +44,9 @@ cbuffer Grass : register(b1, space1)
     float Unused;
     float4 Pushes[8]; // Places, and how far each one reaches.
     float4 PushStrengths[2];
+#ifdef HAS_MEMORY
+    MemoryNow Memory;
+#endif
 };
 
 struct BladeInput
@@ -108,6 +119,14 @@ FoliageCorner main(BladeInput input, uint corner : SV_VertexID)
     bend += float2(-windDirection.y, windDirection.x) * (windBend * 0.12 * sin((3.0 * Wind.Flutter) + (phase * 1.7)));
 
     float2 push = FindPush(input.Root, Height, ownDirection);
+#ifdef HAS_MEMORY
+    // No blade falls exactly as its neighbors do.
+    float2 trodden = TroddenGrass.SampleLevel(TroddenSampler, input.Root.xz * Memory.PicturesPerUnit, 0.0);
+    trodden *= FindShareOfMemory(Memory, input.Root.xz) * (0.82 + (0.18 * input.Chances.y));
+    trodden += ownDirection * (length(trodden) * 0.35);
+    push += trodden * (1.0 - (0.7 * length(push)));
+    push /= max(length(push), 1.0);
+#endif
     bend = (bend * (1.0 - length(push))) + (push * 1.5);
     float bendLength = length(bend);
     float2 bendDirection = bendLength > 0.0001 ? bend / bendLength : ownDirection;
@@ -117,6 +136,12 @@ FoliageCorner main(BladeInput input, uint corner : SV_VertexID)
     float up = min(float(corner / 2u) / Segments, 1.0);
     float side = up >= 1.0 ? 0.0 : (corner % 2u == 0u ? -1.0 : 1.0);
     Bent bent = FindBent(up * height, bendLength / max(height, 0.0001));
+#ifdef HAS_MEMORY
+    // What was trodden down is broken near its root, so it lies on the ground instead of making a bow.
+    float lying = min(length(trodden), 1.0) * 0.85;
+    bent.Along = lerp(bent.Along, up * height * 0.97, lying);
+    bent.Up = lerp(bent.Up, up * height * (0.1 + (0.14 * input.Chances.w)), lying);
+#endif
 
     // Far away, all blades show their broad side, because a narrow one would come and go.
     float2 broad = float2(-ownDirection.y, ownDirection.x);

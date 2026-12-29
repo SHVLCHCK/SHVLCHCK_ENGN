@@ -42,6 +42,14 @@ Surface CreateSurface(Covering covering, float3 textureColor, float3 position, f
     float3 perPixelY = ddy(normal);
     float turning = min(0.25 * (dot(perPixelX, perPixelX) + dot(perPixelY, perPixelY)), 0.1);
 
+#ifdef HAS_MARKS
+    // What was pressed is smoother than before, a little darker, and the place where water gathers.
+    float troddenBumps = 1.0 - (0.65 * MarkHere.Pressed);
+    color *= 1.0 - (0.14 * MarkHere.Pressed);
+    found.Low = saturate(max(found.Low * troddenBumps, MarkHere.Deep * 1.4));
+    found.Lost *= troddenBumps * troddenBumps;
+    covering.Slope *= troddenBumps;
+#endif
     float lost = found.Lost * Bumps * Bumps;
     float roughness = saturate(Roughness + (found.Rougher * PatternStrength));
 #ifdef HAS_WEATHER
@@ -61,7 +69,11 @@ Surface CreateSurface(Covering covering, float3 textureColor, float3 position, f
     dryBumps *= 1.0 - (0.8 * PuddleHere);
 #endif
 
+#ifdef HAS_MARKS
+    surface.Normal = BendNormal(normal, (covering.Slope * (Bumps * dryBumps)) + MarkHere.Slope, surface.ToViewer);
+#else
     surface.Normal = BendNormal(normal, covering.Slope * (Bumps * dryBumps), surface.ToViewer);
+#endif
     float spread = AddSpread(roughness * roughness, lost + turning);
     surface.SpreadAlong = spread;
     surface.SpreadAcross = spread;
@@ -87,15 +99,23 @@ Surface CreateSurface(Covering covering, float3 textureColor, float3 position, f
 #ifdef HAS_WEATHER
     surface.CoatMirrored = max(surface.CoatMirrored, MirroredByPuddle * PuddleHere);
 #endif
+    float3 slopeOfCoat = covering.Slope * (Bumps * bumpsInCoat);
+    float lostInCoat = (lost * bumpsInCoat * bumpsInCoat) + turning;
 #ifdef HAS_WEATHER
-    surface.CoatNormal = BendNormal(normal, (covering.Slope * (Bumps * bumpsInCoat)) + (RingsHere * filled), surface.ToViewer);
-    surface.CoatSpread = AddSpread(0.003, (lost * bumpsInCoat * bumpsInCoat) + turning + (LostRingsHere * filled));
-#else
-    surface.CoatNormal = BendNormal(normal, covering.Slope * (Bumps * bumpsInCoat), surface.ToViewer);
-    surface.CoatSpread = AddSpread(0.003, (lost * bumpsInCoat * bumpsInCoat) + turning);
+    slopeOfCoat += RingsHere * filled;
+    lostInCoat += LostRingsHere * filled;
 #endif
+#ifdef HAS_MARKS
+    // The water in a mark lies flat, and that beside it follows the ground.
+    slopeOfCoat += MarkHere.Slope * (1.0 - filled);
+#endif
+    surface.CoatNormal = BendNormal(normal, slopeOfCoat, surface.ToViewer);
+    surface.CoatSpread = AddSpread(0.003, lostInCoat);
 
     // Low places see less of the surroundings, but water in them mirrors those as well as elsewhere.
     surface.Open = 1.0 - (0.45 * found.Low * saturate(Bumps) * (int(PatternNumber) == PatternScratches ? 0.0 : 1.0));
+#ifdef HAS_MARKS
+    surface.Open *= MarkHere.Open;
+#endif
     return surface;
 }

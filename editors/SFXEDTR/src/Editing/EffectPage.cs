@@ -381,6 +381,7 @@ internal sealed class EffectPage
             BackdropKind.DustyRoom => "Old room",
             BackdropKind.Meadow => "Meadow",
             BackdropKind.DryPlain => "Dry plain",
+            BackdropKind.SnowField => "Snowy field",
             _ => "3D floor",
         };
     }
