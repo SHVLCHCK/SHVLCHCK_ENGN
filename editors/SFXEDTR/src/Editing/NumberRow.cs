@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using Shvlchck.Core;
 using Shvlchck.Effects;
 
@@ -26,11 +26,10 @@ internal sealed class NumberRow
         ChangeName = $"{PartName}: {ShownName}";
         string? curve = number.Amount.Curve;
         Curves = [.. CurveNames, .. (file.Curves?.Keys ?? []).Where(name => !CurveNames.Contains(name))];
-        CurveChoices = ["Stays the same", .. Curves.Select(ValueNames.MakeReadable)];
+        CurveChoices = ["Stays the same", .. Curves.Select(ValueNames.MakeReadable), "Draw a new one"];
+        Points = curve is null ? null : file.Curves?.GetValueOrDefault(curve) ?? LibraryValues.UsualCurves.GetValueOrDefault(curve);
         Curve = curve is null ? 0 : 1 + Array.IndexOf(Curves, curve);
-        Picture = new AmountPicture(
-            number.Amount,
-            curve is null ? null : file.Curves?.GetValueOrDefault(curve) ?? LibraryValues.UsualCurves.GetValueOrDefault(curve));
+        Picture = new AmountPicture(number.Amount, Points);
         Control = 1 + (file.Controls ?? []).ToList().FindIndex(control => control.Changes.Contains(number.Place));
         ControlChoices =
         [
@@ -65,7 +64,10 @@ internal sealed class NumberRow
     /// <summary>The curves that it can have, by their names in the file.</summary>
     public string[] Curves { get; }
 
-    /// <summary>What can be chosen for its course over time. The first choice is no curve.</summary>
+    /// <summary>The points of its curve, or null when it stays the same.</summary>
+    public IReadOnlyList<CurvePoint>? Points { get; }
+
+    /// <summary>What can be chosen for its course over time. The first choice is no curve, and the last one a new curve.</summary>
     public string[] CurveChoices { get; }
 
     public int Curve { get; }

@@ -4484,7 +4484,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 5 have full step texts, and the last one an outline. Steps 78 to 91 are done: the library has 213 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, things that float on them, things made of metal, glass, wood and stone, and a sky with a time of day.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). All of them have full step texts. Steps 78 to 91 are done: the library has 213 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have lakes, rivers and the sea, things that float on them, things made of metal, glass, wood and stone, and a sky with a time of day.
 
 ### What csb decided about SFXEDTR
 
@@ -4561,7 +4561,7 @@ A small program that shows cartridges and does what the chosen one stands for. c
 | Library | Themes on the left, cards in the middle, search on top. Cards are still, and only the one under the mouse moves | 1 |
 | Effect | A large view with a backdrop, and a few simple controls beside it | 1 |
 | Parts | The same view with the list of parts, and the numbers of the chosen part | 2 |
-| Timeline | A bar for each part, and curves that can be bent | 6 |
+| Timeline | A bar for each part below the view of that page, and curves that can be bent | 6 |
 
 **What helps with every effect:**
 
@@ -4836,7 +4836,7 @@ csb asked on 2026-12-28 to build these during SFXEDTR, after a look through the 
 | 3. Water and materials | 88 to 90 | Lake, river, sea, metal, glass, lava | Written |
 | 4. Sky, weather and ground | 91 to 95 | A whole storm over a lake, and fog that parts around you | Written |
 | 5. Sound | 96, 97 | Sounds of our own, and rooms for them | Written |
-| 6. Timeline and finish | 98 to 100 | The complete editor, and a detailed manual with pictures of every page | Still to be written |
+| 6. Timeline and finish | 98 to 100 | The complete editor, and a detailed manual with pictures of every page | Written |
 
 **All six rounds come before the next game.** After rounds 1 to 3 the work stopped until csb said that the next one may begin. Since 2026-12-29 it goes straight on, and csb tweaks later. Rounds 3, 4 and 5 can change places, except that a storm at the lake needs 3 and 4, and wet ground uses the materials of step 90.
 
@@ -6333,6 +6333,45 @@ Step 97 gives sounds a place, on 2026-12-29, as version 26.12.8.26. It is the la
 - Sounds do not go through walls by themselves, and do not come back from single ones.
 - No sound of this step was heard by its maker. csb judges them.
 
+### What step 98 settled
+
+Step 98 gives SFXEDTR a timeline and curves that one draws, on 2026-12-29, as version 26.12.8.27. It is the first step of round 6.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| The timeline, its bars and its scale | `Timeline`, `TimelinePainter` and `TimeScale` in `editors/SFXEDTR/src/Editing` |
+| When each part begins and ends, and what dragging changes | `PartTimes` and `TimeValue`, from `EffectTimes` in `Shvlchck.Effects` |
+| Moving through the time, and ending an effect | `EffectStage.GoTo` and `EffectStage.EndEffect` |
+| The picture of a curve with its points | `CurveEditor`, and `CurveEdits` in `Shvlchck.Effects` for the text of the file |
+| Scrolling an area to a line of an own control | `ToolScreen.ScrollTo` in `Shvlchck.Panels` |
+
+**Decisions**
+
+- **The bars show what plays, and dragging writes what gives that result.** When a simple control doubles a time, a bar is twice as long as the number in the file, and dragging it divides by two again.
+- **An endless effect gets a line where the game would end it:** after everything else has ended, and after at least 3 seconds. The time waits there, because nobody knows when a game does it. What waits for the end stands behind the line.
+- **The end that really happened counts.** A missile or a shield ends its own effect when it arrives or breaks, and the line of the time then jumps to the end.
+- **Moving back starts the effect again and plays up to the moment,** without a picture in between. So it shows exactly what playing shows. This works for the first 20 seconds.
+- **In a storm, the weather begins the parts** with each lightning. Then there is no time to move through, and the numbers on top are switched off.
+- **A chosen part is scrolled into sight once.** After that, somebody can scroll away from it.
+- **While somebody drags, the order of the lines and the scale stay.** Both would otherwise run away under the mouse.
+- **A key that is pressed again within half a second belongs to the same change,** as with sliders.
+- **Fire has the color of its glow in the timeline,** and not that of the smoke that it becomes. All colors are a little lighter there, because dark smoke could not be seen.
+- **A drawn curve gets the name of its number,** such as smokeSize. It stays in the file when the number gets another curve, so that it can be chosen again.
+- **A curve has at most 24 points in the editor.** More of them could not be told apart. A file can have more.
+
+**Checked**
+
+- The bars were compared with the player for every effect that has parts, in steps of a sixtieth of a second and for up to 15 seconds each. The beginnings match.
+- An effect of three parts that follow each other was built only with the timeline, by a test that uses the mouse.
+
+**What it cannot do**
+
+- It does not know how long a sound file is, and shows only its beginning.
+- What begins where something bursts or is hit has one bar at the earliest moment, although it can begin many times.
+- Several parts cannot be moved together, except by letting one wait for the other.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -6528,7 +6567,9 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [95. Bring water and weather to 2D](#step-95-bring-water-and-weather-to-2d) | Done, csb looks at it later | Ponds, splashes, rain, snow, fog, slime and jelly in 2D. csb tweaks round 4 | Opus 5.6 | medium | Nez, InnoGames |
 | [96. Make the weather heard](#step-96-make-the-weather-heard) | Done, csb listens | Rain, wind, water, fire, thunder, blasts, steps, hits, magic and rewards that are made while they play | Opus 5.6 | high | godot |
 | [97. Put sounds into rooms](#step-97-put-sounds-into-rooms) | Done, csb listens | A noise that csb drags from room to room, and one way for every game to say where a sound comes from | Opus 5.6 | high | godot, MonoSound, Duack, DOOM-3-BFG |
-| [98 to 100. The timeline and a detailed manual](#sfxedtr-round-6-outline) | Outline | Round 6 of SFXEDTR | | | |
+| [98. Draw the time](#step-98-draw-the-time) | Done, csb looks at it later | A timeline with a bar for each part, and curves drawn by hand | Opus 5.6 | high | |
+| [99. Finish and release](#step-99-finish-and-release) | Waiting | Scenes with several effects, a tour through all of them, documents and the release | Sonnet 5.6 | medium | |
+| [100. Write the manual](#step-100-write-the-manual) | Waiting | A very detailed manual with pictures and animations of every page and control | Opus 5.6 | medium | |
 | [101. Settings and portable games](#step-101-settings-and-portable-games-outline) | Outline | One settings page for new games, portable mode, and a manual in the download | | | |
 
 Status is one of Waiting, Next, In progress or Done.
@@ -9142,18 +9183,147 @@ This is the last step of round 5. Before round 6 begins, its full step texts are
 
 **Result:** done on 2026-12-29 as version 26.12.8.26. Every game can give a sound a place, a room, a door and a filter. SFXEDTR has a house with two rooms and a yard, and 12 new sounds, rooms and filters. [What step 97 settled](#what-step-97-settled) has the reasons.
 
-### SFXEDTR, round 6: outline
+### SFXEDTR, round 6: Timeline and finish
 
-It will be built before the next game, and gets its full texts when round 5 is finished, with what that one settled. The old text of step 91 has details that still hold. It is in the history of this document, last in version 26.12.7.8.
+The texts below were written on 2026-12-29, before step 98 began, with what rounds 1 to 5 settled. csb said that day to go on without waiting for notes, and to commit each step as before.
 
-| Step | Content | From old step | Model, effort |
-|---|---|---|---|
-| **Round 6** | **Timeline and finish** | | |
-| 98: Draw the time | A timeline with a bar for each part, and curves drawn by hand | New | Opus, high |
-| 99: Finish and release | Scenes with several effects, a tour through all of them, documents, release | 91 | Sonnet, medium |
-| 100: Write the manual | A very detailed manual with pictures and animations of every page and every control, and a few walkthroughs that make an effect from start to finish | New | Opus, medium |
+What counts for all three steps:
 
-**Step 100, which csb asked for on 2026-12-28,** is the last one of SFXEDTR. It has Opus, because it has to explain every part of the editor clearly to somebody new, and medium, because the editor is finished by then. A program takes all pictures and animations, so that they can be made again when the editor changes. Until then, each step keeps the short [manual](../../editors/SFXEDTR/docs/manual.md) up to date.
+- **A file is text, and stays the text that somebody wrote.** The timeline and the curves change single values in it, as every other control does. One undo takes back one change, and one drag is one change.
+- **Looking changes nothing.** Moving through the time of an effect, letting it end and showing a part alone are only in the editor.
+- **`formatVersion` stays 1.** The files of rounds 1 to 5 already have everything that the timeline shows: beginnings, times and own curves.
+- **Everything works with the keyboard alone,** in any size of the window, and also at 1280 x 720, where the editor opens first.
+- **No new kinds of effects.** What an effect lacks goes into the list for later.
+- **Finished games stay as they are.**
+- **Tests:** while working, run those of what changed and of what uses it. Run all of them once at the end only if the engine or `Shvlchck.Effects` changed in a way that games can notice, and always before the release that goes to `main`.
+
+### Step 98: Draw the time
+
+**Model:** `claude-opus-5-6`, because a timeline has to show beginnings that depend on each other, on bursts and on the game, and still look simple · **Effort:** high, because it is a new kind of control and changes files that people wrote
+
+```text
+Do step 98 of the SHVLCHCK game engine: a timeline for the parts of an effect, and curves that one draws by hand, in SFXEDTR.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, .github/agents/SHVLCHCK-Panels.agent.md, editors/SFXEDTR/docs/manual.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 6: Timeline and finish", "What step 79 settled", "What step 83 settled" and "Rules for every step".
+
+Add a timeline to the page "Parts", below the view. It has a line for each part, in the order of the list on the left, and a bar from its beginning to its end. A bar shows in different shades the time in which chance lets the part begin, the time in which new things come, and the time in which the last ones fade. A line runs through all bars and shows where the effect is now.
+
+- A click on a bar chooses its part, in the list too.
+- Dragging a bar moves its beginning. Dragging its end changes how long the part goes on, or how long each thing lives. What waits for the part moves along. Bars catch on the beginnings and ends of others, so that two things can happen together.
+- Dragging along the numbers on top moves through the time. The effect stops and shows that moment, also backward.
+- With the keyboard, one chooses parts, moves them and changes their ends too.
+
+Some parts have no beginning or end of their own, and the timeline must say so instead of inventing one: parts that begin where another one bursts, or when something hits the effect, bands that follow other things, sounds, and parts that go on until the game ends the effect. Until now, nobody could see in the editor what a part does that waits for that end. So an effect without an end gets a button that ends it as a game does, and the timeline shows the end as a line that the time does not pass before.
+
+The time is that of the file, so that the bars match the numbers beside them, also when the speed of the effect, a simple control or another style changes them. A change in another style counts only in that style, as for all numbers.
+
+Curves: where a number has a course over time, a large picture shows it with its points. A click adds a point, dragging moves one, and a key or a button removes one. The first and the last point stay at the beginning and the end. The chosen point also has two fields for exact numbers. One of the usual curves never changes: whoever draws on it gets a copy that belongs to this number. The same counts for a curve of the file that another number uses too. A new curve can also begin as a straight line.
+
+Nothing in a file changes except the value that somebody moved, and the curve that somebody drew. Colors and sizes come from the data files.
+
+Tests check that every action can be undone and done again and passes the check, with the mouse and with keys, that one drag is one change, that the bars match what the player really does, also at another speed and after the end, that moving through the time shows the same picture as playing to that moment, that curves of other numbers and all usual curves stay as they are, that looking at the timeline of every effect changes nothing, that any size of the window works, and that an untouched timeline makes no garbage.
+
+Try it as a user would: build an effect of three parts that follow each other, only with the timeline, and correct what was in the way.
+
+Export the editor for Windows. Done when csb can move, stretch and bend the parts of an effect without typing a number. In your report, show a picture of the timeline, say what is new and what csb should try first, and ask csb what was hard to find.
+```
+
+**Result:** done on 2026-12-29 as version 26.12.8.27. The page "Parts" of SFXEDTR has a timeline on which parts are moved and stretched, and one draws curves by hand. [What step 98 settled](#what-step-98-settled) has the reasons and the limits. csb has not tried it yet.
+
+### Step 99: Finish and release
+
+**Model:** `claude-sonnet-5-6`, because everything that it needs exists · **Effort:** medium, because it touches scenes, documents and the export at once
+
+```text
+Do step 99 of the SHVLCHCK game engine: finish SFXEDTR and get it ready for its release.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, .github/agents/SHVLCHCK-Export.agent.md, .github/agents/SHVLCHCK-NewGame.agent.md, docs/man/AI-Guide.md, docs/man/Exporting.md and docs/dev/Engine-Design.md, above all "SFXEDTR" with everything that its steps settled, "SFXEDTR, round 6: Timeline and finish", "Exporting a game" and "Rules for every step".
+
+Build scenes in which several effects play together, only from recipes of the library: a storm at the lake with rain, wind, lightning and thunder; a winter evening with snow and lamps; a night with fireworks and a crowd of lanterns; and a cave with drops, a torch and an echo. A scene is a small data file that names its effects, their places and when they begin, with a schema and checks. What one hears belongs to it: the thunder comes after its light, and the cave echoes. SFXEDTR shows the scenes on a page of their own, and a click on one of its effects opens that effect. Say in the plan whether games can use such a file too. If that needs more than a small class, leave it out and note it.
+
+Add a tour that shows all scenes and one effect of each theme by itself, and stops at any key or click. It obeys the switches for calm effects, sound and vibration.
+
+Go through all recipes. Each has a clear name, a sentence and sensible sliders at both ends, and none is a near copy of another. Correct small things. What needs more goes into the list of weak effects that csb keeps, if csb gave you leave to write there, and otherwise into the report.
+
+Write into the guide a table of all effects, by theme: what each is for, what it costs, and what it cannot do. A program makes it from the files, and a test compares the two. Beside it goes a short, tested example of a game that uses a recipe. The command that lists and copies recipes exists since step 79. Check that the four rules in SHVLCHCK-NewGame.agent.md match how recipes and the command work now. Correct explanations around the rules if needed, but not csb's words.
+
+Tell AI agents about the effects. csb agreed to this on 2026-12-29. In docs/man/New-Game-Prompt.md, put this part into the prompt, between ONLY THE ENGINE'S SYSTEMS and RULES:
+
+    SPECIAL EFFECTS:
+    The engine has a library of finished effects with sounds: hits, things that break, explosions, fire, magic, damage numbers, rewards, weather, water, scene changes and more. Use it. Do not build an effect that it already has.
+    1. List all effects. Run this in the engine's folder:
+       dotnet run --project tools/Shvlchck.Cli -- effects
+    2. Before you write code, make a list of the moments in the game that deserve an effect, such as a hit, something that breaks, points, a win and a loss, and choose one for each. Effects that the description names come first.
+    3. Copy each one into the game, also from the engine's folder:
+       dotnet run --project tools/Shvlchck.Cli -- effects <effect> "<folder for the game>"
+    4. Play it as "Play an effect from the library" in docs/man/AI-Guide.md shows, with its sound, shake and flash.
+    - Something that breaks must fall into pieces of itself, not vanish behind particles. "Break, dissolve and change the picture" in the same guide shows how.
+    - Do not use everything at once. Small things get small effects, and the player must always see what is going on.
+    - If an effect is missing, use the closest one and say so at the end.
+
+Under WHEN YOU ARE DONE in the prompt, add one more line:
+
+    - List which effect plays at which moment.
+
+After the prompt, add a section for people, and name it in the contents of the page:
+
+    ## Choosing special effects
+
+    The AI agent picks effects that fit your game. To choose them yourself, open SFXEDTR, look around, and name the ones you like in the description: "Bricks of glass break with Shattering glass, and every hit shows a Damage number." To change one, edit it in SFXEDTR and copy it into your game.
+
+The effects that this section names must have exactly these names in the library, or it names others. "Shattering glass" does, but the one for numbers is called "Damage" as this is written. The shelf reads its prompt from this page and fills in the blanks, so check that it still does that correctly, with a test and by copying a prompt out of the shelf. Two tests need care. AgentGuideTests expects that no blank is left, but <effect> is one that the agent fills in itself. ThePromptAndTheNewGameHaveTheSameRuleAboutMissingSystems compares everything between ONLY THE ENGINE'S SYSTEMS and RULES, so the new part must not count as that rule. Neither test may become weaker than it is.
+
+Mac: when files came as a ZIP from a browser, macOS says "Apple could not verify" that they are free of malware and does not open them. csb met this with shelf.command. Explain it wherever somebody starts something on a Mac for the first time: the shelf, SFXEDTR and exported games. The way past it is to try once, open System Settings > Privacy & Security, scroll down to Security and click Open Anyway. A clone made with GitHub Desktop does not have the problem, so name that first. Check the wording against Apple's own page, and never advise anybody to turn off the protection as a whole.
+
+Bring everything up to date: the README of the editor, the short manual, the guide, the roadmap, known issues, games/README.md where it names the editor, and the notes for the release. Check that every license is in the export. Make the download in the repository new, as a ZIP for Windows, and say what is missing for a Mac.
+
+Tests start every scene, run the whole tour without a window, check every scene for the limit of three flashes in one second, also where effects overlap, copy a recipe into a new game that then draws it, and compare the filled in prompt of the shelf with the page. This step is the last one with changes to the program before the release, so run all tests at the end.
+
+Done when the exported program runs on Windows from an empty folder and all tests pass. In your report, name the heaviest scenes with their cost, the recipes that you changed and those that are still weak, and what csb should try on a Mac.
+```
+
+### Step 100: Write the manual
+
+**Model:** `claude-opus-5-6`, because it has to explain every part of the editor clearly to somebody who has never seen one · **Effort:** medium, because the editor is finished, and the pictures come from a program
+
+```text
+Do step 100 of the SHVLCHCK game engine: a very detailed manual for SFXEDTR, with pictures and animations of every aspect.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/Dotnet-CSharp-TechnicalDocumentationAndManuals.agent.md, .github/agents/SHVLCHCK-Effects.agent.md, editors/SFXEDTR/docs/manual.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR" with everything that its steps settled and "SFXEDTR, round 6: Timeline and finish". Open the editor and use every page before you write about it.
+
+csb asked for this manual on 2026-12-28. It is for somebody who has never seen the editor and does not program. The short manual stays as the first page to read, and links to the detailed one.
+
+It explains, each with a picture or an animation:
+- starting the editor on Windows and on a Mac, and the first five minutes
+- the library, its themes, searching and favorites
+- the page of an effect: playing, slow motion, chance, repeating, backdrops, styles, calm effects, sound and vibration, and every handle in the view
+- the simple controls, colors, and setting up this page
+- the parts: the list, every kind of part with what it is good for, every value that one can change, bursts, bands, and what waits for what
+- the timeline, and curves drawn by hand
+- variations, and what they leave alone
+- undo, comparing with the saved version, saving, new effects, and the copy for bad moments
+- water, sky, weather, ground, materials, and sounds with places, rooms and filters
+- scenes and the tour
+- copying an effect into a game, and what to tell an AI agent so that it uses it
+- every key, in one table
+- what to do when something goes wrong, with every message that the editor can show
+
+Add walkthroughs that make an effect from start to finish, with a picture for each step: one from a ready part, one from nothing with the timeline, one that changes a recipe for pixel art, and one sound. Follow each of them yourself, by a script that uses only the mouse and the keyboard. The result must be the effect that the manual shows.
+
+A program takes all pictures and animations, with the scripts of the tests, so that they can be made again when the editor changes. One command makes all of them, and a test says when a control that the manual names no longer exists. Pictures are sharp and show only what the text is about, with numbers or frames where a reader has to find something. Animations are short, loop, and stay below 2 MB each. No picture flashes more than three times in one second. Every picture has a text for people who cannot see it.
+
+Write simply, in short sentences, as in the other manuals. Explain a word where it comes first, and put all of them into a short list at the end. The numbers and limits of values come from the schema and are not typed by hand.
+
+Decide where it lives so that it can be read on GitHub, and offline from the export. The manual that each game brings along comes in step 101, so choose a form that fits it.
+
+Tests check that every link and picture exists, that every page, tab and kind of part is mentioned, that the walkthroughs still give the same effects, and that the export has the manual.
+
+Done when csb can hand it to somebody who has never seen the editor. In your report, link to it, say which part was hardest to explain, since that is often a weak spot of the editor and not of the text, and ask csb whether it is clear.
+
+This is the last step of SFXEDTR. Before step 101 begins, its full text is written.
+```
+
+**Until step 100,** each step keeps the short [manual](../../editors/SFXEDTR/docs/manual.md) up to date.
 
 **Where the rest of the old plan went:** 78 is now 79. 79 is now 80. The lamps of 82 are now 81. 86 is now 82 and 84. The lightning of 87 is now in 85. 88 is now 84 and 86. The command of 91 is now in 79.
 

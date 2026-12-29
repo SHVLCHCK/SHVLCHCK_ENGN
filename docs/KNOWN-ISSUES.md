@@ -292,7 +292,9 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - [Heat haze and shock waves](man/AI-Guide.md#blur-the-background-and-bend-the-picture) can hardly be seen in front of something plain, such as a clear sky. Above a fire at night, lit windows behind it show the heat well.
 - Moods, skies, bright light and background blur are not changed by the art styles.
 - SFXEDTR cannot say how long the graphics card needs for an effect, because the graphics library has no clock for it. It shows how many particles there are and how much they paint.
-- In SFXEDTR, a curve is chosen from a list. Drawing one by hand, and a line of time for all parts, come at the end of its plan. Skies, moods, bright light and blur have no parts, and begin as a copy of one that exists.
+- The timeline of SFXEDTR does not know how long a sound file is, and shows only when it begins. What begins where something bursts or is hit is shown at the earliest moment. One can move through the first 20 seconds of an effect.
+- A curve in SFXEDTR has at most 24 points with straight lines between them. A drawn curve stays in the file when its number gets another one.
+- Skies, moods, bright light and blur have no parts, and begin as a copy of one that exists.
 - Some effects read less well in one art style: the candle and the gem are only a small shape in pixel art, and the light of soft pulsing is a flat circle in cartoon and pixel art.
 - The card shine and soft pulsing are for 2D only.
 - Building with parts was tried only on Windows.

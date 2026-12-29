@@ -2871,6 +2871,7 @@ screen.Hint("How large the title is printed.");
 | `AlignsNamesRight` | Puts the names of fields against their fields, as in a form |
 | `BeginDisabled` | Everything up to `EndDisabled` is faint and cannot be used |
 | `AddOwnControl`, `AddNamedOwnControl`, `PaintBox`, `PaintText`, `PaintSprite` | A control of your own. The second has its name beside it |
+| `ScrollTo` | Scrolls the area to a place in an own control, such as the line of something that was just chosen |
 
 - The name of a control also tells it apart from the others in its area. Write `Delete##smoke` when the same word comes twice. Only what is before `##` is shown.
 - Everything works with the keyboard alone: Tab goes on, the arrow keys move, Enter and the space bar press.

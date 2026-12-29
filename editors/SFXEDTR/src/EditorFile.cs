@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Text.Json.Serialization;
 using Shvlchck.Core;
 
@@ -11,7 +11,7 @@ internal sealed record EditorFile
     public const string FileName = "editor.json";
 
     public static DataFormat<EditorFile> Format { get; } = new(
-        "editor", version: 3, "The screens of SFXEDTR.", EditorJson.Default.EditorFile);
+        "editor", version: 4, "The screens of SFXEDTR.", EditorJson.Default.EditorFile);
 
     [DataValue("The width of the themes and versions on the left at the start, in pixels of a screen at 100 percent.", Minimum = 50, Maximum = 2000)]
     public required float LibraryWidth { get; init; }
@@ -24,6 +24,12 @@ internal sealed record EditorFile
 
     [DataValue("The height of the buttons for playing below an effect.", Minimum = 20, Maximum = 2000)]
     public required float PlayingHeight { get; init; }
+
+    [DataValue("The height of the timeline below a view with parts, at the start.", Minimum = 20, Maximum = 2000)]
+    public required float TimelineHeight { get; init; }
+
+    [DataValue("How low the timeline can be made.", Minimum = 20, Maximum = 2000)]
+    public required float LeastTimelineHeight { get; init; }
 
     [DataValue("The height of the part for undoing and saving below the controls, at the start.", Minimum = 20, Maximum = 2000)]
     public required float SavingHeight { get; init; }

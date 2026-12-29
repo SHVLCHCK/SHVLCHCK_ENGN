@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Effects;
@@ -83,21 +83,23 @@ internal static class EffectTimes
 
     /// <summary>Gives when each part begins at the earliest, in seconds. A part that waits for the game has an infinite one.</summary>
     /// <param name="parts">Parts that do not wait for themselves.</param>
-    public static float[] FindEarliestBegins(IReadOnlyList<EffectPart> parts)
+    /// <param name="gameEnd">When the game ends the effect, in seconds. Without it, the game never does.</param>
+    public static float[] FindEarliestBegins(IReadOnlyList<EffectPart> parts, float gameEnd = float.PositiveInfinity)
     {
         return FindBegins(
             parts,
             GetLength,
             source => MathF.Min(source.BurstAfter?.From ?? source.Life.From, source.Life.From),
             start => start.From,
-            moments => moments.Min());
+            moments => moments.Min(),
+            gameEnd);
     }
 
     /// <summary>Gives when nothing of an effect is left at the latest, in seconds. It is infinite when only the game can end it.</summary>
     /// <param name="parts">Parts that do not wait for themselves.</param>
     public static float FindLatestEnd(IReadOnlyList<EffectPart> parts)
     {
-        float[] begins = FindBegins(parts, GetLength, GetLength, start => start.To, moments => moments.Max());
+        float[] begins = FindBegins(parts, GetLength, GetLength, start => start.To, moments => moments.Max(), float.PositiveInfinity);
         return parts.Select((part, index) => begins[index] + (IsOff(part) ? 0f : GetLength(part) + GetLengthOfRibbon(parts, part))).Max();
     }
 
@@ -171,7 +173,8 @@ internal static class EffectTimes
         Func<EffectPart, float> getLength,
         Func<FlyingPart, float> getSecondsToBurst,
         Func<Amount, float> chooseStart,
-        Func<IEnumerable<float>, float> chooseMoment)
+        Func<IEnumerable<float>, float> chooseMoment,
+        float gameEnd)
     {
         float[] begins = new float[parts.Count];
 
@@ -183,7 +186,7 @@ internal static class EffectTimes
             if ((part.StartWith ?? part.StartAfter) is string awaitedId)
             {
                 int awaited = parts.ToList().FindIndex(other => other.Id == awaitedId);
-                moment = begins[awaited] + (part.StartAfter is null ? 0f : getLength(parts[awaited]));
+                moment = part.StartAfter is null ? begins[awaited] : FindEnd(parts[awaited], begins[awaited], getLength(parts[awaited]), gameEnd);
             }
             else if (FindSources(parts, part.Id).Any())
             {
@@ -194,5 +197,11 @@ internal static class EffectTimes
         }
 
         return begins;
+    }
+
+    /// <summary>Gives when a part is over. One without an end stops with the game, and its last things then live on for their time.</summary>
+    private static float FindEnd(EffectPart part, float begin, float length, float gameEnd)
+    {
+        return float.IsFinite(length) ? begin + length : MathF.Max(begin, gameEnd) + ((part as FlyingPart)?.Life.To ?? 0f);
     }
 }

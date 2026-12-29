@@ -1,10 +1,12 @@
 {
   "$schema": "../schemas/editor.schema.json",
-  "formatVersion": 3,
+  "formatVersion": 4,
   "libraryWidth": 250,
   "controlsWidth": 400,
   "leastAreaWidth": 160,
   "playingHeight": 154,
+  "timelineHeight": 150,
+  "leastTimelineHeight": 54,
   "savingHeight": 180,
   "leastCardWidth": 230,
   "cardPictureWidth": 480,

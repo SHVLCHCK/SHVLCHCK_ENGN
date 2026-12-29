@@ -10,7 +10,7 @@
     },
     "formatVersion": {
       "description": "The version of this file format. It changes only when older files stop working.",
-      "const": 3
+      "const": 4
     },
     "libraryWidth": {
       "description": "The width of the themes and versions on the left at the start, in pixels of a screen at 100 percent.",
@@ -32,6 +32,18 @@
     },
     "playingHeight": {
       "description": "The height of the buttons for playing below an effect.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "timelineHeight": {
+      "description": "The height of the timeline below a view with parts, at the start.",
+      "type": "number",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "leastTimelineHeight": {
+      "description": "How low the timeline can be made.",
       "type": "number",
       "minimum": 20,
       "maximum": 2000
@@ -111,6 +123,8 @@
     "controlsWidth",
     "leastAreaWidth",
     "playingHeight",
+    "timelineHeight",
+    "leastTimelineHeight",
     "savingHeight",
     "leastCardWidth",
     "cardPictureWidth",

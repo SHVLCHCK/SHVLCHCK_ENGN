@@ -32,6 +32,8 @@ Each of these has tests.
 - **`Files` needs nothing but `Core`.** The command line tool compiles this folder, because it must build before SDL3 is installed.
 - **The editor changes the text of a file,** one value at a time. Everything else stays, byte for byte. It never writes a file that `check` would refuse, and never replaces a file of a game without asking.
 - **Every change in the editor can be undone and done again,** also on the page for parts and in variations. It goes through `EffectDocument.History`, and the change of the text is in `PartEdits` or `EffectEdits`. Looking at an effect never changes it.
+- **The timeline shows what the player does.** `PartTimes` takes its beginnings and ends from `EffectTimes`. When the player begins or ends a part in another way, change both, and `TimelineTests` compares them for every effect.
+- **A usual curve never changes in a file.** Drawing goes through `CurveEdits`, which gives a number its own curve when another number uses the same one.
 - **What refers to a part, a number or a color goes along** when it gets another name or is removed: controls, styles, and parts that wait.
 - **A game pays only for what it asks for.** Bright light, distances and the copy of the picture exist only from the first frame that needs them. A game without them is drawn by the same shaders as before, and its pictures stay the same byte for byte. Compare all games before and after a change.
 - **In pixel art, everything keeps to whole pixels.** Something that turns turns its pattern and not its pixels, and a band is a row of squares.

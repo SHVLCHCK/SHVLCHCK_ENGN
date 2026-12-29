@@ -366,7 +366,7 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers, P
             IReadOnlyList<PartValue> all = [.. PartValues.List(json).Select(value => value with { About = ValueNames.Explain(value.About) })];
             Numbers = EffectNumber.List(text, style).Where(number => number.Id == id).ToDictionary(
                 number => number.Name, number => new NumberRow(number, File, PartValues.CanRemove(json, number.Name, isTarget)));
-            Wait = Numbers.GetValueOrDefault("start") ?? CreateWait(parts, all);
+            Wait = Numbers.GetValueOrDefault("start") ?? CreateWait(parts);
             PartValue[] present = [.. all.Where(value => value.Value is not null && !IsShownElsewhere(value.Name))];
             Main = [.. kind.MainValues.Select(name => present.FirstOrDefault(value => value.Name == name)).OfType<PartValue>()];
             Others = [.. present.Where(value => !kind.MainValues.Contains(value.Name))];
@@ -462,11 +462,10 @@ internal sealed class PartDetails(EffectLibrary library, NumberEditor numbers, P
             return name is "id" or "kind" or "start" or "startWith" or "startAfter" or "behind" or "burstInto" or "isOff";
         }
 
-        private NumberRow CreateWait(IReadOnlyList<EffectPart> parts, IReadOnlyList<PartValue> all)
+        private NumberRow CreateWait(IReadOnlyList<EffectPart> parts)
         {
-            PartValue start = all.First(value => value.Name == "start");
             int index = parts.ToList().FindIndex(part => part.Id == Id);
-            return new NumberRow(new EffectNumber(["parts", $"[{index}]"], Id, start.Name, start.About, default, start.Shape), File, canRemove: false);
+            return new NumberRow(EffectNumber.CreateStart(index, Id), File, canRemove: false);
         }
 
         private void FindStarts(IReadOnlyList<EffectPart> parts)

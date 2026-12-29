@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -60,6 +60,17 @@ internal sealed record EffectNumber(
         }
 
         return numbers;
+    }
+
+    /// <summary>Gives when a part begins that begins at once. The file then says nothing about it, but somebody can still change it.</summary>
+    /// <param name="index">The place of the part in the file.</param>
+    /// <param name="id">Its id.</param>
+    public static EffectNumber CreateStart(int index, string id)
+    {
+        // Every kind of part has this value.
+        const string AnyKind = "particles";
+        DataProperty start = EffectText.FindPartShape(AnyKind).Properties.First(property => property.Name == "start");
+        return new EffectNumber(["parts", $"[{index}]"], id, start.Name, start.Description, default, start.Shape);
     }
 
     private NumberShape Limits => Shape as NumberShape ?? ((AmountShape)Shape).Number;

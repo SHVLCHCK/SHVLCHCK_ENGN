@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Text;
 using System.Text.Json.Nodes;
@@ -338,7 +338,7 @@ public sealed class PartEditsTests
         return random.Pick(all);
     }
 
-    private static void AssertIsRight(string text)
+    internal static void AssertIsRight(string text)
     {
         Assert.Empty(EffectChecker.Check(Encoding.UTF8.GetBytes(text), "test.json", otherFiles: null));
     }

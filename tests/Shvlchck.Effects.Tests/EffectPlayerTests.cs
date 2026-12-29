@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -47,6 +47,24 @@ public sealed class EffectPlayerTests
         Assert.True(playing.IsPlaying);
         Step(player, 0.6f);
         Assert.False(playing.IsPlaying);
+    }
+
+    [Fact]
+    public void TheLastOneOfAnEffectIsTheOneThatBeganLast()
+    {
+        EffectPlayer player = new(graphics, ParticleView.Flat);
+        Effect effect = EffectSamples.Read(EffectSamples.Sparks);
+
+        // Its place was used before, which says nothing about when an effect began.
+        player.Start(effect, Vector3.Zero).Stop();
+        player.Start(effect, Vector3.Zero);
+        Step(player, 0.5f);
+        player.Start(effect, Vector3.One);
+        player.Step(StepSeconds);
+
+        Assert.Equal(StepSeconds, player.FindLast(effect)!.Seconds, 0.001f);
+        Step(player, 1.5f);
+        Assert.Null(player.FindLast(effect));
     }
 
     [Fact]

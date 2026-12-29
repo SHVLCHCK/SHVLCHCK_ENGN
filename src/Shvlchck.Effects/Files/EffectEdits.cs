@@ -143,6 +143,14 @@ internal static class EffectEdits
         return JsonTextPatch.Set(text, [.. group, name], Write(amount));
     }
 
+    /// <summary>Sets a number as somebody sees it in an art style. In another style than that of the effect, it then counts only there.</summary>
+    public static string SetNumber(string text, ArtStyleName style, EffectNumber number, Amount amount)
+    {
+        return style == EffectText.ReadAsWritten(ToContents(text)).Style
+            ? SetAmount(text, number.Group, number.Name, amount)
+            : SetForStyle(text, style, number.Place, amount);
+    }
+
     /// <summary>Sets many numbers at once, which is much faster than one after the other.</summary>
     public static string SetAmounts(string text, IEnumerable<(EffectNumber Number, Amount Amount)> amounts)
     {

@@ -33,6 +33,9 @@ internal sealed class EffectStage
     /// <summary>After a change, an effect without an end is played for so long before it is shown. By then it looks as it always does.</summary>
     private const float MostSecondsToCatchUp = 8f;
 
+    /// <summary>The same when somebody moves through the time. Few effects are longer.</summary>
+    private const float MostSecondsToGoTo = 20f;
+
     /// <summary>How long the focus of a blur rests before it moves again.</summary>
     private const float SecondsBetweenFocusMoves = 1.5f;
 
@@ -147,6 +150,9 @@ internal sealed class EffectStage
     private bool isPlaceHeld;
     private PlayingEffect playing;
 
+    /// <summary>When the effect ends as if a game ended it, in its own time, or null for never.</summary>
+    private float? endsAt;
+
     /// <summary>Where somebody moved the effect, or null while it is where the backdrop wants it.</summary>
     private Vector3? movedPlace;
 
@@ -181,6 +187,24 @@ internal sealed class EffectStage
 
     /// <summary>How long the effect has played since it began.</summary>
     public float Seconds => seconds;
+
+    /// <summary>
+    /// How far the effect is in its own time, in which its file is written, or null before it begins and when it is over. Its speed makes no
+    /// difference, and figures can need a while until they hit.
+    /// </summary>
+    public float? OwnSeconds => PlayingNow?.Seconds;
+
+    /// <summary>The effect while it plays, or null before it begins and when it is over.</summary>
+    internal PlayingSlot? PlayingNow => effect is null ? null : Player.FindLast(effect);
+
+    /// <summary>Whether somebody can move through the time of the effect. Weather with lightning lets its bolt begin whenever one strikes.</summary>
+    public bool HasMoments => effect is not null;
+
+    /// <summary>When the effect was ended, in its own time, or null. Somebody can do that, and also what is around it, such as when it arrives.</summary>
+    public float? EndedAt => PlayingNow is PlayingSlot slot ? slot.EndedAt : endsAt;
+
+    /// <summary>Whether somebody can end the effect here. Figures decide themselves how long theirs goes on.</summary>
+    public bool CanEnd => effect is { Seconds: null } && Figures is null;
 
     /// <summary>How much of a flat world is seen from top to bottom, in units.</summary>
     public float ViewHeight { get; init; }
@@ -780,13 +804,63 @@ internal sealed class EffectStage
             return;
         }
 
+        float? end = endsAt;
         RestartEffect();
+        endsAt = end;
 
         // The water never went back, so it must not go ahead either.
         isPlaceHeld = true;
         CatchUp(MathF.Min(reached, MostSecondsToCatchUp));
         isPlaceHeld = false;
         sky?.GoTo(reachedOfSky);
+    }
+
+    /// <summary>Ends the effect softly, as a game does with one that goes on by itself.</summary>
+    public void EndEffect()
+    {
+        if (CanEnd)
+        {
+            endsAt = OwnSeconds;
+        }
+    }
+
+    /// <summary>Goes to a moment of the effect, also backward. What is around it stays as it is.</summary>
+    /// <param name="moment">The moment on the timeline, in seconds.</param>
+    /// <param name="times">What the timeline shows. The effect ends at its line when nothing else ended it before.</param>
+    public void GoTo(float moment, PartTimes times)
+    {
+        const float Tolerance = 0.0001f;
+
+        if (effect is null)
+        {
+            return;
+        }
+
+        float? end = CanEnd && moment > times.GameEnd ? times.GameEnd : null;
+
+        if (end != endsAt || FindMoment() is not float now || now > moment)
+        {
+            RestartEffect();
+            endsAt = end;
+        }
+
+        // What is skipped over is not felt, and the water never goes back.
+        feel.Vibration = null;
+        isPlaceHeld = true;
+        bool hasBegun = OwnSeconds is not null;
+
+        while (seconds < MostSecondsToGoTo && !(FindMoment() >= moment - Tolerance) && !(hasBegun && OwnSeconds is null))
+        {
+            hasBegun |= OwnSeconds is not null;
+            StepEffect(StepSeconds);
+        }
+
+        isPlaceHeld = false;
+
+        float? FindMoment()
+        {
+            return OwnSeconds is float own ? times.FindShown(own, EndedAt) : null;
+        }
     }
 
     /// <summary>Goes to the moment that shows best what the effect is.</summary>
@@ -919,6 +993,7 @@ internal sealed class EffectStage
     {
         seconds = 0f;
         pause = 0f;
+        endsAt = null;
         MostThingsSoFar = 0;
         MostPaintedSoFar = 0f;
         feel.Clear();
@@ -1419,6 +1494,11 @@ internal sealed class EffectStage
         else
         {
             FollowPath();
+        }
+
+        if (endsAt is float end && OwnSeconds >= end)
+        {
+            playing.End();
         }
 
         Player.IsCalm = IsCalm;

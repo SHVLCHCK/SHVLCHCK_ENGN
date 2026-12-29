@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Effects;
@@ -18,7 +18,6 @@ internal sealed class NumberEditor
     private const float NamePart = 0.5f;
 
     private const float PictureWidth = 44f;
-    private const float LargePictureHeight = 56f;
 
     /// <summary>How many units of the screen double a number that is dragged.</summary>
     private const float UnitsToDouble = 120f;
@@ -27,6 +26,11 @@ internal sealed class NumberEditor
     private const float LeastDrag = 4f;
 
     private static readonly string[] RangeChoices = ["One number", "By chance between two"];
+
+    /// <summary>A new curve changes nothing yet, so nothing jumps when somebody begins to draw.</summary>
+    private static readonly CurvePoint[] StraightCurve = [new CurvePoint { At = 0f, Value = 1f }, new CurvePoint { At = 1f, Value = 1f }];
+
+    private readonly CurveEditor curveEditor = new();
 
     /// <summary>The number whose other choices are open.</summary>
     private string? openPlace;
@@ -37,7 +41,10 @@ internal sealed class NumberEditor
     private bool wasDragged;
 
     /// <summary>Whether somebody drags a number at the moment. All of it counts as one change.</summary>
-    public bool IsDragging => draggedPlace is not null && wasDragged;
+    public bool IsDragging => (draggedPlace is not null && wasDragged) || curveEditor.IsDragging;
+
+    /// <summary>Where the picture of the open curve is on the screen, for tests.</summary>
+    public ScreenArea CurvePicture => curveEditor.Picture;
 
     /// <summary>Closes what is open, such as for another part.</summary>
     public void Close()
@@ -67,7 +74,7 @@ internal sealed class NumberEditor
 
         if (isOpen)
         {
-            ShowChoices(screen, document, style, row);
+            ShowChoices(screen, input, document, style, row);
         }
     }
 
@@ -93,13 +100,7 @@ internal sealed class NumberEditor
 
     private static void Change(EffectDocument document, ArtStyleName style, NumberRow row, Amount amount)
     {
-        string text = document.History.Current;
-        EffectNumber number = row.Number;
-        document.History.Change(
-            row.ChangeName,
-            style == EffectDocument.Read(text).Style
-                ? EffectEdits.SetAmount(text, number.Group, number.Name, amount)
-                : EffectEdits.SetForStyle(text, style, number.Place, amount));
+        document.History.Change(row.ChangeName, EffectEdits.SetNumber(document.History.Current, style, row.Number, amount));
     }
 
     private void ShowName(ToolScreen screen, InputState input, EffectDocument document, ArtStyleName style, NumberRow row, float width)
@@ -230,7 +231,7 @@ internal sealed class NumberEditor
         return amount with { From = to > amount.From ? amount.From : along, To = to };
     }
 
-    private void ShowChoices(ToolScreen screen, EffectDocument document, ArtStyleName style, NumberRow row)
+    private void ShowChoices(ToolScreen screen, InputState input, EffectDocument document, ArtStyleName style, NumberRow row)
     {
         screen.Note(row.About);
 
@@ -241,7 +242,7 @@ internal sealed class NumberEditor
 
         if (row.Number.CanUseCurve)
         {
-            ShowCurve(screen, document, style, row);
+            ShowCurve(screen, input, document, style, row);
         }
 
         ShowControl(screen, document, row);
@@ -285,23 +286,33 @@ internal sealed class NumberEditor
         Change(document, style, row, Limit(row, changed));
     }
 
-    private static void ShowCurve(ToolScreen screen, EffectDocument document, ArtStyleName style, NumberRow row)
+    private void ShowCurve(ToolScreen screen, InputState input, EffectDocument document, ArtStyleName style, NumberRow row)
     {
         int curve = row.Curve;
 
         if (screen.Choice("Over time", row.CurveChoices, ref curve))
         {
-            Change(document, style, row, row.Amount with { Curve = curve == 0 ? null : row.Curves[curve - 1] });
+            if (curve > row.Curves.Length)
+            {
+                Draw(document, style, row, StraightCurve);
+            }
+            else
+            {
+                Change(document, style, row, row.Amount with { Curve = curve == 0 ? null : row.Curves[curve - 1] });
+            }
         }
 
-        screen.Hint("How the number changes from the beginning on the left to the end on the right.");
+        screen.Hint("How the number changes from the beginning on the left to the end on the right. The number is multiplied by the height of the curve.");
 
-        if (row.Picture.HasCurve)
+        if (row.Points is not null && curveEditor.Show(screen, input, row.Number.Place, row.Points) is CurvePoint[] drawn)
         {
-            OwnControl picture = screen.AddOwnControl("Curve", 0f, LargePictureHeight);
-            row.Picture.Paint(screen, picture.Area);
-            screen.Hint("The course of the number, from the beginning on the left to the end on the right.");
+            Draw(document, style, row, drawn);
         }
+    }
+
+    private static void Draw(EffectDocument document, ArtStyleName style, NumberRow row, IReadOnlyList<CurvePoint> points)
+    {
+        document.History.Change($"Curve of {row.ChangeName}", CurveEdits.Draw(document.History.Current, style, row.Number, points));
     }
 
     private static void ShowControl(ToolScreen screen, EffectDocument document, NumberRow row)

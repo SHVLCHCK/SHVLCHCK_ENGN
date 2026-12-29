@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -303,6 +303,13 @@ public sealed partial class ToolScreen
     {
         Region region = Current;
         region.Scroller.Fit(region.ContentHeight, region.Outer.Height);
+
+        if (region.Wanted is (float top, float bottom))
+        {
+            region.Scroller.Reveal(top, bottom, region.Outer.Height);
+            region.Wanted = null;
+        }
+
         painter.Clip = region.Outer.Intersect(regions.Count > 1 ? regions[^2].View : screenArea);
         RunScroller(region.Scroller, ControlName.Combine(region.Id, 1), region.Outer, region.ContentHeight);
         regions.RemoveAt(regions.Count - 1);
@@ -407,6 +414,17 @@ public sealed partial class ToolScreen
             float most = area.MostSize / Look.Scale;
             area.Size = Math.Clamp(size, Math.Min(area.LeastSize, most), most);
         }
+    }
+
+    /// <summary>
+    /// Scrolls the current area just as far as needed to show a place in it, such as a line of an own control. It counts from the next step on.
+    /// Call it once when something is chosen. In every step, the player could not scroll away.
+    /// </summary>
+    /// <param name="place">The place on the screen, in pixels, as it is now.</param>
+    public void ScrollTo(ScreenArea place)
+    {
+        float top = place.Top - (Current.Outer.Top - Current.Scroller.Position);
+        Current.Wanted = (top, top + place.Height);
     }
 
     /// <summary>Scrolls every area around a control so that it can be seen.</summary>

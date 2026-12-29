@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -58,6 +58,39 @@ public sealed class AreaTests
 
         // Two steps of 10 to the right and ten steps back, but never smaller than the smallest size.
         Assert.Equal(120f, seen["left"].Width);
+    }
+
+    [Fact]
+    public void AnAreaScrollsToAPlaceOnlyWhenTheProgramSaysSo()
+    {
+        const float LineHeight = 50f;
+        int? wanted = 15;
+        float top = 0f;
+        using TestTool tool = new(screen =>
+        {
+            screen.BeginArea("area", AreaSide.Rest, options: AreaOptions.NoPadding);
+            ScreenArea lines = screen.AddOwnControl("lines", 100f, 20f * LineHeight).Area;
+            top = lines.Top;
+
+            if (wanted is int line)
+            {
+                screen.ScrollTo(lines with { Top = lines.Top + (line * LineHeight), Height = LineHeight });
+                wanted = null;
+            }
+
+            screen.EndArea();
+        });
+
+        // It also works in the first step, in which nobody knows yet how much there is.
+        tool.Play("wait 1 step");
+        Assert.Equal(600f, top + (16f * LineHeight));
+
+        tool.MoveTo(new Vector2(50f, 100f));
+        tool.Play("turn wheel up 20\nwait 2 steps");
+        float atTop = top;
+        wanted = 3;
+        tool.Play("wait 2 steps");
+        Assert.Equal(atTop, top);
     }
 
     [Theory]

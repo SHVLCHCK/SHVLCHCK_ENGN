@@ -49,6 +49,15 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
     /// <summary>Whether somebody drags a number. All of it is one change.</summary>
     public bool IsDragging => numberEditor.IsDragging;
 
+    /// <summary>Where the picture of the open curve is on the screen, for tests.</summary>
+    public ScreenArea CurvePicture => numberEditor.CurvePicture;
+
+    /// <summary>Gives the part whose numbers are shown, or null when there is none.</summary>
+    public string? FindChosenPart(EffectDocument document)
+    {
+        return partsList.FindChosen(document);
+    }
+
     /// <summary>Draws the small pictures that the controls show. Call it while the program draws.</summary>
     public void Draw()
     {

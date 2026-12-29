@@ -261,6 +261,22 @@ public sealed class EffectPlayer
         return slot.Effect is not null && slot.Number == number ? slot : null;
     }
 
+    /// <summary>Finds the one of an effect that began last and is still playing, such as for showing in an editor how far it is.</summary>
+    internal PlayingSlot? FindLast(Effect effect)
+    {
+        PlayingSlot? found = null;
+
+        foreach (PlayingSlot slot in state.Slots)
+        {
+            if (ReferenceEquals(slot.Effect, effect) && slot.Seconds < (found?.Seconds ?? float.PositiveInfinity))
+            {
+                found = slot;
+            }
+        }
+
+        return found;
+    }
+
     internal string GetText(int number)
     {
         return state.Words.GetText(number);

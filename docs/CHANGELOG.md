@@ -12,11 +12,12 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions 26.12.8.0 to 26.12.8.26.
+Versions 26.12.8.0 to 26.12.8.27.
 
 ### Added
 
 - SFXEDTR, an editor for special effects, with 321 effects, new ones built from parts and a download for Windows.
+- A timeline for the parts of an effect in SFXEDTR, and curves drawn by hand.
 - A library that plays an effect from one file, in 2D and 3D and in three art styles.
 - The `effects` command, which lists effects and copies one into a game.
 - A shelf that starts SFXEDTR or makes a new game with a double-click.

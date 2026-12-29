@@ -785,7 +785,8 @@ internal static class PartEdits
         return JsonSerializer.SerializeToNode(dark, EffectsJson.Default.Color)!.GetValue<string>();
     }
 
-    private static string EnsureGroup(string text, string name, params string[] next)
+    /// <summary>Adds an empty group in front of the first of some others when the file does not have it yet.</summary>
+    internal static string EnsureGroup(string text, string name, params string[] next)
     {
         return JsonTextPatch.Find(text, name) is null ? JsonTextPatch.Set(text, [name], "{}", FindFirst(text, next)) : text;
     }

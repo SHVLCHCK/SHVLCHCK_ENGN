@@ -95,9 +95,30 @@ The page **Parts** shows what an effect is made of. The list on the left has all
 
 - **The numbers that matter most come first.** **Show everything** has the rest. Rest the mouse on a name to read what it does.
 - **Drag a name to the side** to change its number, or type into the field.
-- **Click a name** to open it. A number can be always the same, or by chance between two. It can also change over time, with a curve to choose from. The small picture beside the name shows this.
+- **Click a name** to open it. A number can be always the same, or by chance between two. It can also change over time, with a curve that you choose or [draw](#draw-a-curve). The small picture beside the name shows this.
 - **Begins** lets a part start with the effect, or after another part begins or ends. When you make the flash longer, the smoke then waits for it.
 - **Colors have names.** Everything with the same name changes together. **A new color** gives a part its own.
+
+### Move parts in time
+
+The timeline below the view has a bar for each part, from its beginning to its end. Drag its upper edge to make it higher.
+
+<img src="../img/Timeline.png" alt="The timeline of a campfire after its end, with the curve of its flames beside it" width="720">
+
+- **Drag a bar** to move its beginning. What waits for this part moves along. Bars catch where another one begins or ends.
+- **Drag the end of a bar** to change how long the part goes on. When a bar has two shades, new things come in the bright part, and the last ones fade in the dark part. Both ends can be dragged. A pale beginning means that chance decides when it starts.
+- **Drag along the numbers on top** to move through the time, also backward. The effect stops there. **Play** goes on from the beginning.
+- **End it** is there for effects that go on until a game ends them, such as a campfire. It shows how the effect goes out. The time waits at the blue line until then.
+
+Some bars cannot be moved, such as a band that follows something else. Rest the mouse on a bar to read why. A sound is only a short mark, because the timeline does not know how long it is.
+
+### Draw a curve
+
+1. Click the name of a number, such as **Size**. Not every number can change over time.
+2. Under **Over time**, choose a curve, or **Draw a new one** for a straight line.
+3. Click into the large picture to add a point, and drag a point to move it. **Remove it** takes the chosen one away.
+
+The beginning is on the left and the end on the right. The number is multiplied by the height of the curve, so the thin line at 1 is the number itself. **When** and **Times** take exact values for the chosen point. What you draw belongs only to this number, and the curves of the list stay as they are.
 
 ## Make your own simple controls
 
@@ -586,7 +607,10 @@ Under **Copy into a game**, choose a game and press **Copy**. The game gets a co
 | Ctrl and Y, or Ctrl, Shift and Z | Does it again |
 | Tab, Shift and Tab | Go to the next or the previous control. A blue frame shows where you are |
 | Arrow keys | Move a slider, a line between two areas or the choice in a list, or go to the control beside this one. With Shift, a slider moves ten times as far |
-| Enter, space bar | Press a button, or open a choice |
+| Enter, space bar | Press a button, or open a choice. In the picture of a curve, they go to the next point |
+| On the bars of the timeline | Up and down choose a part, left and right move it, and Page Up and Page Down make it longer or shorter |
+| On the numbers of the timeline | Left and right move through the time. Home goes to the beginning, and End to the end |
+| In the picture of a curve | The arrow keys move the chosen point, and Delete removes it |
 | Escape | Closes what is open. In a field, it brings back the text from before |
 
 On a Mac, use the Command key instead of Ctrl.

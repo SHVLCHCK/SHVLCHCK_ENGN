@@ -36,6 +36,7 @@ internal sealed class EffectPage
     private readonly Variations variations;
     private readonly PlaceGrip placeGrip = new();
     private readonly ViewGrip viewGrip = new();
+    private readonly Timeline timeline = new();
     private readonly string[] redrawNames;
     private readonly Dictionary<string, EffectDocument> documents = new(StringComparer.Ordinal);
     private ShelfEffect? effect;
@@ -104,10 +105,15 @@ internal sealed class EffectPage
 
     public EffectControls Controls => controls;
 
+    public Timeline Timeline => timeline;
+
     public Variations Variations => variations;
 
     /// <summary>What is heard on this page.</summary>
     public HeardSounds Sounds => sounds;
+
+    /// <summary>Whether somebody is in the middle of a change that is one step for undo.</summary>
+    private bool IsDragging => controls.IsDragging || timeline.IsDragging;
 
     private bool ShowsVariations => controls.Way == EditingWay.Variations && variations.Texts.Count > 0;
 
@@ -270,6 +276,12 @@ internal sealed class EffectPage
 
         ShowControls(screen, input);
         ShowPlaying(screen, input);
+
+        if (controls.ShowsParts)
+        {
+            ShowTimeline(screen, input);
+        }
+
         ShowView(screen, input);
         KeepHistory(screen);
         FindMistake(screen);
@@ -343,6 +355,7 @@ internal sealed class EffectPage
         state.Add("chance", Stage.Chance);
         state.Add("moves", Stage.Path);
         state.Add("changeShare", Stage.ChangeShare);
+        state.Add("seconds", Stage.OwnSeconds ?? -1f);
         state.Add("things", Stage.ThingCount);
         state.Add("rings", Stage.HasRings);
         state.Add("balls", Stage.FloatingThings?.BallCount ?? 0);
@@ -594,6 +607,15 @@ internal sealed class EffectPage
 
     /// <summary>Whether files changed, so that the library must look again. The editor sets it back.</summary>
     public bool WasSaved { get; set; }
+
+    private void ShowTimeline(ToolScreen screen, InputState input)
+    {
+        ScreenArea area = screen.BeginArea("timeline", AreaSide.Bottom, file.TimelineHeight, file.LeastTimelineHeight, AreaOptions.NoPadding);
+
+        // Whoever looks for a moment wants to see it stand still.
+        isPaused = timeline.Show(screen, input, document!, Style, Stage, area, controls.FindChosenPart(document!)) ?? isPaused;
+        screen.EndArea();
+    }
 
     private void ShowPlaying(ToolScreen screen, InputState input)
     {
@@ -965,7 +987,7 @@ internal sealed class EffectPage
     {
         string text = document!.History.Current;
 
-        if (screen.IsChanging || controls.IsDragging || ReferenceEquals(text, checkedText))
+        if (screen.IsChanging || IsDragging || ReferenceEquals(text, checkedText))
         {
             return;
         }
@@ -977,7 +999,7 @@ internal sealed class EffectPage
     /// <summary>Everything that belongs to one drag or one word counts as one change.</summary>
     private void KeepHistory(ToolScreen screen)
     {
-        if (!screen.IsChanging && !controls.IsDragging)
+        if (!screen.IsChanging && !IsDragging)
         {
             document!.History.Settle();
         }

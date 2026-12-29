@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Panels;
@@ -34,6 +34,9 @@ internal sealed class Region(uint id, string name)
 
     /// <summary>How the area is scrolled.</summary>
     public Scroller Scroller { get; } = new();
+
+    /// <summary>What the program wants to be seen, as distances from the top of the contents, or null for nothing.</summary>
+    public (float Top, float Bottom)? Wanted { get; set; }
 
     /// <summary>The size that the player or the program gave it, in units, or null before it was there the first time.</summary>
     public float? Size { get; set; }
