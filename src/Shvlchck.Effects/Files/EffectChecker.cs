@@ -93,7 +93,7 @@ internal sealed class EffectChecker
             AddProblem("views", "'views' is empty. Write \"2d\", \"3d\" or both.");
         }
 
-        if (file.Parts is null)
+        if (file.Parts is null && file.Water is null)
         {
             CheckUnusedMultiplier("size", file.Size);
             CheckUnusedMultiplier("speed", file.Speed);

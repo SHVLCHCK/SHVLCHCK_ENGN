@@ -29,6 +29,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     private SilhouetteRenderer? silhouetteRenderer;
     private PatternRenderer? patternRenderer;
     private GuiseRenderer? guiseRenderer;
+    private WaterRenderer? waterRenderer;
     private PictureLooksRenderer? looksRenderer;
     private ChangeRenderer? changeRenderer;
 
@@ -72,6 +73,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
     {
         changeRenderer?.Dispose();
         looksRenderer?.Dispose();
+        waterRenderer?.Dispose();
         guiseRenderer?.Dispose();
         patternRenderer?.Dispose();
         silhouetteRenderer?.Dispose();
@@ -134,7 +136,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
             PreparePaintings(commandBuffer, frame),
             PrepareSilhouettes(frame),
             PreparePatterns(commandBuffer, frame),
-            PrepareGuises(frame, targetSize));
+            PrepareGuises(frame, targetSize),
+            PrepareWater(commandBuffer, frame));
         LightRenderer? light = worldRenderer.PrepareLight(commandBuffer, frame, targetSize, world);
 
         if (effects is EffectsPose usedEffects)
@@ -152,7 +155,8 @@ internal sealed unsafe class SceneRenderer : IDisposable
     /// <summary>Gives the effects of the frame. Some things need the world on a picture of its own even when a game has set none.</summary>
     private static EffectsPose? FindEffects(Frame frame)
     {
-        bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || frame.DrawList.BendsPicture;
+        bool needsOwnPicture = frame.BrightLightPose is not null || frame.VisibleBlur is not null || frame.DrawList.BendsPicture
+            || !frame.DrawList.Waters.IsEmpty;
         return frame.EffectsPose ?? (needsOwnPicture ? EffectsPose.Neutral : null);
     }
 
@@ -209,6 +213,19 @@ internal sealed unsafe class SceneRenderer : IDisposable
         return guiseRenderer;
     }
 
+    /// <summary>Gives what draws water, or null when there is none on this frame.</summary>
+    private WaterRenderer? PrepareWater(SdlGpuCommandBuffer* commandBuffer, Frame frame)
+    {
+        if (frame.DrawList.Waters.IsEmpty)
+        {
+            return null;
+        }
+
+        waterRenderer ??= new WaterRenderer(device, targetFormat, sampleCount);
+        waterRenderer.Upload(commandBuffer, frame.DrawList);
+        return waterRenderer;
+    }
+
     private static GlowSearch ChooseGlowSearch(Frame frame)
     {
         if (frame.BrightLightPose is not null)
@@ -231,7 +248,9 @@ internal sealed unsafe class SceneRenderer : IDisposable
     {
         EffectsRenderer renderer = GetEffectsRenderer(frame);
         renderer.Prepare(commandBuffer, world, targetSize);
+        DrawMirror(commandBuffer, renderer, targetSize, frame, world, light);
         SdlGpuTexture* distances = DrawDistances(commandBuffer, targetSize, frame, world);
+        world.Water?.UseSurroundings(new WaterSurroundings(frame, targetSize, distances));
         BendSurroundings surroundings = new(
             frame.CameraPose, targetSize, distances == null ? renderer.Nothing : distances, hasDistances: distances != null);
 
@@ -265,6 +284,32 @@ internal sealed unsafe class SceneRenderer : IDisposable
         worldRenderer.DrawAboveEffects(commandBuffer, renderPass, canvas, targetSize, frame, world, light);
     }
 
+    /// <summary>Draws the world once more as water mirrors it. A frame without such water needs nothing.</summary>
+    private void DrawMirror(
+        SdlGpuCommandBuffer* commandBuffer, EffectsRenderer renderer, ScreenSize size, Frame frame, in Scene world, LightRenderer? light)
+    {
+        CameraPose camera = frame.CameraPose;
+
+        if (WaterFinder.FindMirror(world.List.Waters, camera, size.AspectRatio) is not int index)
+        {
+            return;
+        }
+
+        ref readonly WaterInstance water = ref world.List.Waters[index];
+
+        if (WorldView.InMirror(camera, size.AspectRatio, water.Area.Height) is not WorldView view)
+        {
+            return;
+        }
+
+        WaterMirror mirror = world.Water!.PrepareMirror(commandBuffer, water, size, frame.HasBrightLight);
+
+        // DrawDistances gives them the right ones for the player's view after this.
+        world.Paintings?.UseDistances(mirror.EmptyDistances);
+        world.Patterns?.UseDistances(mirror.EmptyDistances);
+        worldRenderer.DrawInMirror(commandBuffer, mirror.Canvas, view, frame, world, renderer.Glows, light);
+    }
+
     /// <summary>Draws how far away solid things are. Returns null when nothing on the frame needs that.</summary>
     private SdlGpuTexture* DrawDistances(
         SdlGpuCommandBuffer* commandBuffer, ScreenSize size, Frame frame, in Scene world)
@@ -272,7 +317,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // In a flat view, the draw layers say what is behind something that bends the picture.
         bool hasBendsInSpace = frame.CameraPose.Eye is not null && world.List.BendsPicture;
 
-        if (frame.VisibleBlur is null && !hasBendsInSpace && !world.List.HasSoftPaintings)
+        if (frame.VisibleBlur is null && !hasBendsInSpace && !world.List.HasSoftPaintings && world.List.Waters.IsEmpty)
         {
             return null;
         }
@@ -328,7 +373,7 @@ internal sealed unsafe class SceneRenderer : IDisposable
         // The new pass forgets the depth of the world, so that no mesh hides what is on the screen.
         SdlGpuRenderPass* renderPass = screenCanvas.BeginNextPass(
             commandBuffer, BatchDrawer.FindFirstPassEnd(screenPlan, part, painter));
-        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null);
+        Scene screen = new(frame.ScreenDrawList, screenPlan, screenSprites, Paintings: null, Silhouettes: null, Patterns: null, Guises: null, Water: null);
         BatchDrawer.Draw(commandBuffer, renderPass, screenCanvas, screen, part, painter);
     }
 }

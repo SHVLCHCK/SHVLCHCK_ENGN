@@ -309,6 +309,8 @@ dotnet test --project tests/Shvlchck.SFXEDTR.Tests
 dotnet test --project tests/Shvlchck.Cli.Tests
 ```
 
+Water is drawn by `Water.frag.hlsl`, and `WaterRenderer` in `src/Shvlchck.Graphics/Rendering` gives it what it needs: the picture behind it, the distances, the mirror, which `WaterMirror` draws, and the rings. `WaterRipples` has the 24 waves of which the ripples consist, and the same number is in the shader. `BrightWater.frag.hlsl` is the same for bright light. A new number of `WaterLook` goes through `WaterLookPose` and `WaterUniforms`, and for effects into `WaterValues` and `EffectWater`. Look at a change in SFXEDTR, close to the water and far away, because the tests only find what is wrong and not what is ugly.
+
 ## Change the parts for games seen from above
 
 Walking and finding a way (`src/Shvlchck.TopDown`), going between areas (`src/Shvlchck.Travel`), saved games (`src/Shvlchck.SavedGames`) and conversations (`src/Shvlchck.Conversations`) are four libraries that do not know each other. Only games that name them in their project carry them. [Games seen from above](../man/AI-Guide.md#games-seen-from-above) in the guide shows how a game uses them, and [their rules](../../.github/agents/SHVLCHCK-SeenFromAbove.agent.md) say what a change must keep. Their own tests need no game:

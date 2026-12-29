@@ -1,6 +1,6 @@
 {
   "$schema": "../schemas/backdrops.schema.json",
-  "formatVersion": 8,
+  "formatVersion": 9,
   "viewHeight": 8,
   "cardViewHeight": 5,
   "effectHeight": -0.6,
@@ -357,6 +357,73 @@
       { "x": 3.5, "z": -2.3, "width": 0.3, "height": 0.45, "bottom": 2.42, "color": "#c9a24e" },
       { "x": -4.4, "z": -1.4, "width": 0.9, "height": 0.9, "turnDegrees": 18, "color": "#7b5a3e" }
     ]
+  },
+  "lake": {
+    "background": "#a9c4dc",
+    "lightTile": "#6f8246",
+    "darkTile": "#667840",
+    "size": 400,
+    "tilesPerSide": 200,
+    "camera": {
+      "distance": 10.5, "height": 4.2, "targetHeight": 2.2, "startDegrees": 14, "turnDegreesPerSecond": 3,
+      "lowHeight": 0.7, "lowDistance": 9, "lowSeconds": 44
+    },
+    "sun": {
+      "turnDegrees": 172, "heightDegrees": 38, "color": "#fff0d8", "strength": 1.7, "shade": "#a9bcd8", "shadeStrength": 1,
+      "shadowDistance": 70
+    },
+    "sky": { "top": "#3f74b8", "horizon": "#c9dcea", "below": "#8d9a86", "horizonDegrees": 24 },
+    "hasBrightLight": true,
+    "effectHeight": 1.5,
+    "things": [],
+    "water": { "shape": "lake", "height": 0, "ringCellSize": 0.12, "touchRadius": 0.45, "touchDepth": 0.5 }
+  },
+  "pool": {
+    "background": "#a9c4dc",
+    "lightTile": "#d8ccb4",
+    "darkTile": "#d0c4ac",
+    "size": 180,
+    "tilesPerSide": 100,
+    "camera": {
+      "distance": 7.6, "height": 4.2, "targetHeight": 0, "startDegrees": -62, "turnDegreesPerSecond": 3,
+      "lowHeight": 1.1, "lowDistance": 7, "lowSeconds": 44
+    },
+    "sun": {
+      "turnDegrees": 128, "heightDegrees": 48, "color": "#fff4e0", "strength": 1.2, "shade": "#a8bede", "shadeStrength": 0.55,
+      "shadowDistance": 50
+    },
+    "sky": { "top": "#3d7cc9", "horizon": "#cfe3f0", "below": "#8d9a86", "horizonDegrees": 26 },
+    "hasBrightLight": true,
+    "effectHeight": 1.2,
+    "things": [],
+    "water": { "shape": "pool", "height": -0.12, "ringCellSize": 0.05, "touchRadius": 0.3, "touchDepth": 0.4 }
+  },
+  "puddles": {
+    "background": "#c4ccd4",
+    "lightTile": "#857f78",
+    "darkTile": "#7d7770",
+    "size": 80,
+    "tilesPerSide": 80,
+    "camera": {
+      "distance": 4.2, "height": 1.35, "targetHeight": 0.25, "startDegrees": 10, "turnDegreesPerSecond": 3,
+      "lowHeight": 0.4, "lowDistance": 3.2, "lowSeconds": 40
+    },
+    "sun": {
+      "turnDegrees": 48, "heightDegrees": 40, "color": "#ffe9c8", "strength": 1.5, "shade": "#b4bfce", "shadeStrength": 0.85,
+      "shadowDistance": 30
+    },
+    "sky": { "top": "#7391b5", "horizon": "#e4e0d6", "below": "#8b8880", "horizonDegrees": 32 },
+    "hasBrightLight": true,
+    "effectHeight": 0.8,
+    "things": [
+      { "shape": "townHouse", "x": -5.6, "z": -10.5, "width": 8, "height": 6.4, "depth": 5, "color": "#c9a27c", "roofColor": "#8a4a3a", "lightColor": "#ffd890", "ownLight": 0.8 },
+      { "shape": "townHouse", "x": 3.8, "z": -10.9, "width": 9, "height": 8, "depth": 5.6, "color": "#a8b0a4", "roofColor": "#5c6068", "lightColor": "#ffd890", "ownLight": 0.8 },
+      { "shape": "townHouse", "x": -11, "z": -1.2, "width": 10, "height": 7, "depth": 5, "turnDegrees": 90, "color": "#d8c8a8", "roofColor": "#8a4a3a" },
+      { "shape": "townHouse", "x": 11.2, "z": -0.6, "width": 11, "height": 5.6, "depth": 5, "turnDegrees": -90, "color": "#b98468", "roofColor": "#5c6068" },
+      { "x": -4.6, "z": 9.4, "width": 6.4, "height": 2.4, "depth": 0.35, "color": "#a59a8c" },
+      { "x": 5, "z": 9.4, "width": 6.4, "height": 2.4, "depth": 0.35, "color": "#a59a8c" }
+    ],
+    "water": { "shape": "puddles", "height": -0.014, "ringCellSize": 0.03, "touchRadius": 0.13, "touchDepth": 0.14 }
   },
   "shop": {
     "wall": { "wall": "#7d5f4c", "light": "#4a3d44" },

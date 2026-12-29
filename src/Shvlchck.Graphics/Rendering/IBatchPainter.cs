@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -12,6 +12,9 @@ internal unsafe interface IBatchPainter
 
     /// <summary>Whether <see cref="StartPass"/> gave a shadow map to the graphics card.</summary>
     bool HasShadowMap { get; }
+
+    /// <summary>Whether water is drawn with its mirror and its colors. Otherwise it only hides what is behind it, or is left out.</summary>
+    bool ShowsWater { get; }
 
     /// <summary>Gives the graphics card what all things of a pass share. Each new pass needs this again.</summary>
     void StartPass(SdlGpuRenderPass* renderPass);

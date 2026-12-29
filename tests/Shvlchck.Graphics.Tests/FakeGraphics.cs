@@ -1,4 +1,4 @@
-// 261227_code
+// 261229_code
 // 261226_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -20,7 +20,7 @@ internal static unsafe class FakeGraphics
 
     public static MeshInstance CreateMesh(int layer = 0, float z = 0f, bool isSeeThrough = false)
     {
-        return new MeshInstance(new Mesh(null!, null, null, indexCount: 3, isSeeThrough: false), CreateTexture())
+        return new MeshInstance(new Mesh(null!, null, null, indexCount: 3, isSeeThrough: false, levelArea: null), CreateTexture())
         {
             Position = new Vector3(0f, 0f, z),
             Tint = new Color(1f, 1f, 1f, isSeeThrough ? 0.5f : 1f),

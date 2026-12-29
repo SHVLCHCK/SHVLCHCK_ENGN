@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Mountain lake",
+  "about": "A clear lake that mirrors the mountains. Wind draws ripples over it in gusts.",
+  "theme": "water",
+  "group": "Lake",
+  "tags": ["lake", "mirror", "mountains", "clear", "wind", "sun"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "lake",
+  "colors": { "water": "#0c3a44" },
+  "controls": [
+    { "name": "Clear", "about": "How far one sees into the water.", "changes": ["water.clearDistance"] },
+    { "name": "Wind", "about": "How steep the ripples are, and how fast they run.", "changes": ["water.rippleStrength", "water.rippleSpeed"] },
+    { "name": "Ripple size", "about": "How long the ripples are.", "changes": ["water.rippleSize"] },
+    { "name": "Glitter", "about": "How strongly the sun glitters on the water.", "changes": ["water.glitter"] }
+  ],
+  "water": {
+    "deepColor": "water", "clearDistance": 1.6, "mirrorSize": 0.6,
+    "rippleStrength": 0.22, "rippleSize": 1.4, "rippleSpeed": 0.7, "gusts": 0.75, "gustSize": 9,
+    "glitter": 1, "shoreDepth": 0.1, "ringSpeed": 1.6, "ringHalfSeconds": 1.6
+  }
+}

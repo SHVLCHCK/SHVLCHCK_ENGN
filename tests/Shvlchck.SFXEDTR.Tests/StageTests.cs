@@ -38,6 +38,10 @@ public sealed class StageTests
     [InlineData("rewards-and-signs/gem", nameof(BackdropKind.Shop))]
     [InlineData("rewards-and-signs/opening-chest", nameof(BackdropKind.Shop))]
     [InlineData("rewards-and-signs/card-shine", nameof(BackdropKind.Shop))]
+    [InlineData("water/mountain-lake", nameof(BackdropKind.Lake))]
+    [InlineData("water/muddy-pond", nameof(BackdropKind.Lake))]
+    [InlineData("water/swimming-pool", nameof(BackdropKind.Pool))]
+    [InlineData("water/puddle", nameof(BackdropKind.Puddles))]
     public void AnEffectIsShownWhereItIsSeenBest(string name, string backdrop)
     {
         Assert.Equal(backdrop, FindBackdrops(name)[0].ToString());
@@ -51,8 +55,8 @@ public sealed class StageTests
             string name = Path.GetRelativePath(Path.Combine(LibraryFolder, "effects"), path).Replace('\\', '/')[..^".json".Length];
             EffectFile file = Library.Read($"effects/{name}.json", EffectFile.Format);
 
-            // A figure with a post, two figures and a row of bricks have no room there, and a shop stays a shop.
-            bool isFor3D = file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
+            // A figure with a post, two figures and a row of bricks have no room there, a shop stays a shop, and water needs ground around it.
+            bool isFor3D = file.Water is null && file.Views.Contains(EffectWorld.Space) && !TrainingScene.IsFor(file) && !DuelScene.IsFor(file) && !BrickScene.IsFor(file) && !ShopScene.IsFor(file);
             IReadOnlyList<BackdropKind> backdrops = FindBackdrops(name);
 
             Assert.Equal(isFor3D, backdrops.Contains(BackdropKind.Street));

@@ -4483,7 +4483,7 @@ For each of them: name `Shvlchck.Voices` in the project, copy `data/voices` from
 
 ## SFXEDTR
 
-An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 and 2 have full step texts, and the others an outline. Steps 78 to 81 are done: the editor opens with its library, effects can be changed, saved and copied into a game, light can be brighter than white, and lamps light a world with depth.
+An editor for special effects, planned on 2026-12-28. It takes the place of "Demo Scenes", which was planned a day earlier and never built. Steps 78 to 100 build it in six rounds. Step 82b also gives the engine a [shelf of cartridges](#the-shelf-of-cartridges). Steps 84b, 87b, 90 and 97 also give the engine [four things that are no effects](#more-than-effects). Rounds 1 to 3 have full step texts, and the others an outline. Steps 78 to 88 are done: the library has 177 effects, they can be changed, built from parts, saved and copied into a game, and players can feel hits and choose their own keys. Any game with depth can have still water.
 
 ### What csb decided about SFXEDTR
 
@@ -4695,7 +4695,7 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 - **A theme without effects is not shown,** so round 1 does not look empty.
 - **A command does the same without the window:** `effects` lists them, says what each is for and copies one into a game, also into one outside the engine's folder. An AI model can use it as easily as csb.
 
-### The effects of rounds 1 and 2
+### The effects of rounds 1 to 3
 
 "There" means that the engine can do it already, and SFXEDTR adds the versions.
 
@@ -4758,6 +4758,21 @@ Water, sky and other surroundings are made for one look, and get styles only whe
 | Treasure | Light above it, opening chest | Both | 87 |
 | Shine | Shine that runs over a card, soft pulsing | 2D | 87 |
 
+#### Round 3
+
+| Group | Versions | View | Step |
+|---|---|---|---|
+| Lake | Mountain lake, muddy pond, swimming pool, puddle | 3D | 88 |
+| Sea | Gentle sea, stormy sea | 3D | 89 |
+| River | Quiet river, rapids, waterfall | 3D | 89 |
+| Splashes | Small splash, large splash | Both | 89 |
+| Light under water | Light patterns on the ground | 3D | 89 |
+| Metal | Polished, brushed, scratched, gold | 3D | 90 |
+| Glass | Clear, colored | 3D | 90 |
+| Wood and stone | Polished wood, raw wood, dry stone, wet stone | 3D | 90 |
+| Lava | Lava | 3D | 90 |
+| Ground | Gravel, grass, paving, soil | 3D | 90 |
+
 The versions are a goal and not a promise. If one doesn't look good, the step says so and leaves it out.
 
 **Left out on purpose:** a health bar that follows late. It is no effect, and a `BlendedValue` already does it. Step 87 adds a short example to the guide.
@@ -4802,7 +4817,7 @@ csb asked on 2026-12-28 to build these during SFXEDTR, after a look through the 
 |---|---|---|---|
 | 1. The editor opens | 78 to 82b | A first editor with 14 groups. Pick, change, save, copy into a game. And a shelf of cartridges to start it, or to make a new game | Written |
 | 2. Hits, magic and rewards | 83 to 87b | The real version 1, with 49 groups and building from parts. And gamepads that vibrate, and keys that a player can choose | Written |
-| 3. Water and materials | 88 to 90 | Lake, river, sea, metal, glass, lava | Still to be written |
+| 3. Water and materials | 88 to 90 | Lake, river, sea, metal, glass, lava | Written |
 | 4. Sky, weather and ground | 91 to 95 | A whole storm over a lake, and fog that parts around you | Still to be written |
 | 5. Sound | 96, 97 | Sounds of our own, and rooms for them | Still to be written |
 | 6. Timeline and finish | 98 to 100 | The complete editor, and a detailed manual with pictures of every page | Still to be written |
@@ -5629,6 +5644,71 @@ Step 87b lets players choose their own keys and buttons, on 2026-12-29, as versi
 - All gamepads are one, so two players cannot choose different buttons.
 - The names of keys are only in English.
 
+### What step 88 settled
+
+Step 88 brings still water in 3D, on 2026-12-29, as version 26.12.8.15.
+
+**What there is now**
+
+| Part | Place |
+|---|---|
+| The surface, what it looks like, and rings | `Water`, `WaterLook` and `WaterRings` in `Shvlchck.Graphics`, drawn with `Frame.Draw` |
+| The shader | `Water.frag.hlsl`, and `BrightWater.frag.hlsl` for bright light |
+| The mirror, the ripples and the order of drawing | `WaterMirror`, `MirrorPainter`, `WaterRipples`, `WaterRenderer` and `WaterFinder` in `Rendering` |
+| Water in the file of an effect | The family `water`, `EffectWater` in `Shvlchck.Effects`, and the spots `lake`, `pool` and `puddles` |
+| Places, clicks and the camera | `Stage/Water` and `WaterGrip` in `editors/SFXEDTR/src` |
+| An example | [The guide](../man/AI-Guide.md#water-that-mirrors-the-world), with `LakeGame` in `tests/Shvlchck.Samples.Tests/Guide` |
+
+**Decisions**
+
+- **The mirror is the world, drawn a second time by a mirrored camera.** What is below the surface is cut off there. A mirror that only uses the finished picture would miss everything outside of it, such as the tops of trees. All waters at one height share it, and the first one in view decides the height. At another height, water mirrors the sky.
+- **Ripples are the sum of 24 waves,** calculated for each pixel. There is no picture that repeats. The waves are half as long after every few of them, and short ones run slower, as in nature.
+- **What is smaller than a pixel is not thrown away.** Each wave that gets too short for the pixels goes over into one number: how rough the water is. It makes the mirror softer, mostly up and down, and the glitter wider. So water far away is calm for the eye and does not flicker.
+- **How far a mirrored thing is behind the water decides how much a ripple moves it.** The shader finds this with nine steps through the distances of the picture. Before that, the far shore was torn apart by the ripples close to it.
+- **The bent look at the ground asks the distances first.** When a bent place belongs to something in front of the water or rising out of it, the shader bends less, and at last not at all.
+- **The color comes from one color and one distance.** `DeepColor` says which light the water takes away first, and `ClearDistance` after how far half of it is gone.
+- **Haze is counted once.** The pictures behind the water and in the mirror have theirs already, so only the light of the water itself gets more.
+- **Rings are waves on a grid of heights** and need no memory after they are made. They count in seconds and not in steps, so that slow motion and a pause work. A long step is cut into short ones, because a wave that runs too far at once would grow without end. When all are flat enough, the grid stops and costs nothing.
+- **The surface stays flat.** Rings and ripples change only how it is seen. `GetHeight` tells a game how high a ring lifts something. Real waves come with step 89.
+- **A flat camera is refused** with a message, because nobody can look along the water there.
+- **A place in the editor follows from `spot`.** At first it followed from the length of the ripples, and then a slider moved the lake into the pool.
+- **The first view looks toward the sun.** Glitter is seen only where the sun is mirrored. Before, the slider for it did nothing in the first view. A test now moves every simple control of water and counts how many pixels change.
+
+**What it costs**
+
+A frame of the test world in milliseconds, on an NVIDIA card, seen from the shore. In brackets is a look straight down, which costs the most:
+
+| Size | Without water | Mirror of half the size | Mirror of full size |
+|---|---|---|---|
+| 1280 × 720 | 0.31 (0.21) | 0.58 (0.58) | 0.65 (0.66) |
+| 1920 × 1080 | 0.48 (0.40) | 0.86 (0.92) | 1.15 (1.42) |
+| 2560 × 1440 | 0.76 (0.65) | 1.42 (1.56) | 1.97 (2.54) |
+
+This is far below the goal of 4 milliseconds. The world is small, though. A game with many things pays for them a second time in the mirror. It was never measured on a weak card.
+
+**Does it flicker?** 24 pictures in a row were compared with pictures of nine times as many pixels. The numbers say how much a color changes on average from one picture to the next, of 255:
+
+| View | Camera stands: ours / nine times | Camera moves: ours / nine times |
+|---|---|---|
+| From the shore | 0.18 / 0.29 | 0.90 / 1.14 |
+| Close to the water | 0.54 / 0.71 | 1.77 / 2.26 |
+| Toward the sun | 0.62 / 0.75 | 1.57 / 1.90 |
+| From above | 0.03 / 0.05 | 0.52 / 0.49 |
+| From far away | 0.01 / 0.02 | 0.32 / 0.30 |
+
+Ours changes less, or about as much. Toward the sun, a few more pixels jump when the camera stands: 0.27 percent against 0.22.
+
+**Other games** are the same: 48 pictures of 16 programs, from before and after, are equal byte for byte.
+
+**What it cannot do**
+
+- Marks on the ground, shields and bends are not in the mirror. Smoke has hard edges there, and lamps have no halo in it or through the water.
+- Under water there is no haze and no mirror. The surface shows what is above it only for a steep look.
+- The ground of the pool has no moving patterns of light. Step 89 brings them.
+- At a far shore, a thin pale line can be seen.
+- In the pool and the puddles, rings are faint when seen from high above.
+- Water looks realistic in every art style.
+
 ### After SFXEDTR
 
 csb decided the order on 2026-12-28: the whole editor first, then **FixinRunPong**, which puts Fixin' (formerly Breakout), Marble Run and Paddle Duel into one game with a big makeover. The three originals stay as they are. It gets a plan of its own when the editor is finished.
@@ -5814,7 +5894,10 @@ csb set these rules for models and effort on 2026-12-26. `AGENTS.md` has them fo
 | [86. Break, bend and dissolve](#step-86-break-bend-and-dissolve) | Done, csb tweaks | Shattering, dissolving, old TV and changes of scene | Opus 5.6 | high | Nez, UnityVisualizations, pixelfx, OpenVFX |
 | [87. Hand out the rewards](#step-87-hand-out-the-rewards) | Done, csb tweaks | Coins, confetti and treasure, and version 1 of SFXEDTR. csb tweaks rounds 1 and 2 | Sonnet 5.6 | medium | pixelfx, OpenVFX |
 | [87b. Choose your keys](#step-87b-choose-your-keys) | Done, csb tries it | A page on which players choose their own keys and buttons | Opus 5.6 | medium | godot, MLEM |
-| [88 to 100. Water, sky and weather, sound, the timeline, and a detailed manual](#sfxedtr-rounds-3-to-6-outline) | Outline | Rounds 3 to 6 of SFXEDTR | | | |
+| [88. Fill the lake](#step-88-fill-the-lake) | Done, csb judges the water | A lake that mirrors its shore, a pond, a pool and puddles, and rings that bounce off the shore. csb says whether it looks like water | Opus 5.6 | high | WickedEngine, three.js, DOOM-3-BFG |
+| [89. Raise the waves](#step-89-raise-the-waves) | Waiting | A river, a waterfall and the sea, and things that float. csb judges the water again | Opus 5.6 | high | raylib, WickedEngine, pixelfx |
+| [90. Polish metal, glass and wood](#step-90-polish-metal-glass-and-wood) | Waiting | Metal, glass, wood, stone, lava and patterns for the ground. csb tweaks round 3 | Opus 5.6 | high | raylib, WickedEngine |
+| [91 to 100. Sky and weather, sound, the timeline, and a detailed manual](#sfxedtr-rounds-4-to-6-outline) | Outline | Rounds 4 to 6 of SFXEDTR | | | |
 
 Status is one of Waiting, Next, In progress or Done.
 
@@ -7769,7 +7852,7 @@ In SFXEDTR, build the library with themes, cards, filters and search, and the pa
 
 Saving changes the file or makes a new one with a name. Run from the repository, it writes into the data folder of SFXEDTR, keeps the order and layout of the file so that Git shows only what changed, and never writes a file that check would refuse. An exported program writes into the player's folder. It says where. "Copy into a game" puts a file into data/effects of a game that csb chooses, never over another one without asking, and the library shows when a game's copy differs. The new command "effects" lists them all with their sentences and copies one, also into a game outside the engine's folder, with the same code. Document it in Command-Line.md.
 
-Fill the library with what the engine has, as listed for step 79 in "The effects of rounds 1 and 2". Copy art from finished games where it helps, and do not change those games. The switch for calm effects works here. Echoes and music that gets quieter wait for round 5.
+Fill the library with what the engine has, as listed for step 79 in "The effects of rounds 1 to 3". Copy art from finished games where it helps, and do not change those games. The switch for calm effects works here. Echoes and music that gets quieter wait for round 5.
 
 Write a short tested example into the guide: a game that loads an effect and starts it with a click. Put the four rules of csb from "SFXEDTR", word for word, into .github/agents/SHVLCHCK-NewGame.agent.md.
 
@@ -8091,16 +8174,106 @@ Done when csb can change keys and buttons on Windows and they are still changed 
 
 **Result:** done on 2026-12-29 as version 26.12.8.14. The page is in `Shvlchck.Menus`, and the program Controls shows it. [What step 87b settled](#what-step-87b-settled) has the decisions and the limits. csb has not tried it yet.
 
-### SFXEDTR, rounds 3 to 6: outline
+### SFXEDTR, round 3: Water and materials
 
-All four will be built before the next game. Each gets its full texts when the round before it is finished, with what that one settled. The old texts of steps 79 to 91 have many details that still hold, such as known mistakes with water. They are in the history of this document, last in version 26.12.7.8.
+csb said on 2026-12-29 that round 3 may begin, while the effects of rounds 1 and 2 still wait to be tweaked. The texts below were written that night, with what those rounds settled. csb judges the water after step 88 and again after step 89, and tweaks the whole round after step 90.
+
+What counts for all three steps:
+
+- **A new family, and not a new part.** Water is a section `water` in the file of an effect, and a material will be a section `material`. Both are optional additions, so `formatVersion` stays 1 and old files stay good. They need no art styles.
+- **Every number can be changed while it is seen,** on the page of the effect, as with a sky.
+- **A game pays only for what it asks for.** The mirror, the distances and the copy of the picture exist only from the first picture that needs them. All other games give the same pictures, byte for byte.
+- **Both ways to draw count:** with bright light and without. The shaders for both share their formulas in `.hlsli` files, as those for meshes do.
+
+### Step 88: Fill the lake
+
+**Model:** `claude-opus-5-6`, because water is new and the greatest risk of this plan · **Effort:** high, because mirror, color and shore have to fit together before it looks like water
+
+```text
+Do step 88 of the SHVLCHCK game engine: still water in 3D that looks real.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 3: Water and materials", "Sky and haze", "What step 80 settled", "What step 81 settled", "What step 86 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV at Engine\WickedEngine\WickedEngine\shaders\oceanSurfacePS.hlsl, Extension\three.js\examples\jsm\objects (Water.js, Reflector.js) and, for rings on a grid of heights, Engine\DOOM-3-BFG\neo\renderer\Model_liquid.cpp.
+
+Add water to Shvlchck.Graphics. Its surface is flat and level, and is a mesh that the game gives, so a pond can have any outline. A frame draws it with one call. It is made of these things, and each has a number that can change at any time:
+- It mirrors the world, which is drawn a second time from below for it, at a size that the water sets. Looking along it, one sees more of the mirror, and looking down, more of the ground.
+- Looking down, one sees the ground through it, bent by small ripples. The color gets deeper with the way that light goes through the water, and red goes first. The distances of step 80 tell how long this way is.
+- Ripples move over it, in gusts, so that some places are smoother than others. The sun glitters on them. Haze, shadows and lamps reach the water.
+- The shore has a soft edge, without a hard line.
+One mirror in a picture is enough. Several areas at the same height share it. Say clearly in the guide what a second height does, and what happens under water and with a flat camera.
+
+Avoid the known mistakes: things in front of the water must not bleed into the bent picture, and neither must things that rise out of it. Nothing below the water may show up in the mirror. Ripples far away must not flicker: what is smaller than a pixel becomes a softer mirror and a wider glitter, and does not vanish. The edge of the picture must not smear. Things that one can see through, such as smoke over the lake, are drawn after the water, and those below its surface before it.
+
+Add rings: a grid of heights on which waves run, cross and bounce off the shore, rocks and posts. The game says once which places are water, and starts a ring with one call. It counts in the steps of the game, makes no garbage, is the same in each run, and costs nothing once the water is calm again.
+
+Add the family "water" to Shvlchck.Effects, with its schema, checks and a class that a game uses for the look, the time and the rings. "Size", "Speed" and "Strength" on the simple page change the ripples. The switch for calm effects softens the glitter. The effects command copies water into a game like any other effect.
+
+In SFXEDTR, build the backdrop "Lake" with rocks, a pier, a hut and trees, a swimming pool with tiles, and a yard with puddles. Copy shapes from finished games. The camera goes around the water, close to it and up, and a click on the water makes rings. Recipes in the theme "Water", group "Lake": mountain lake, muddy pond, swimming pool and puddle, each with up to four controls.
+
+Tests check the mirror with known shapes, that nothing from below the water is in it, the color at known depths, that nothing in front bleeds, that rings are the same in each run, bounce and come to rest, that nothing makes garbage, that every value of the file does something, and that all other games give the same pictures. Compare 24 moving pictures in a row with ones that have nine times as many pixels, as step 50 did, and report the flicker. Measure the cost at 1280 by 720, 1920 by 1080 and 2560 by 1440. The goal is below 4 milliseconds at the largest.
+
+Done when csb can look at the lake from all sides on Windows and make rings. In your report, show the four recipes, also from close to the shore and far away, and one of them as a short animated picture, name the three controls that change the most, say honestly what looks wrong, and ask csb whether it looks like water. Step 89 waits for the answer.
+```
+
+**Result:** done on 2026-12-29 as version 26.12.8.15. The four recipes and three places are in SFXEDTR, and any game with depth can have such water. [What step 88 settled](#what-step-88-settled) has the decisions, the numbers and the limits. csb has not seen it yet, and step 89 waits for that.
+
+### Step 89: Raise the waves
+
+**Model:** `claude-opus-5-6`, because what floats and what is seen have to agree exactly · **Effort:** high, because foam and large waves show every mistake
+
+```text
+Do step 89 of the SHVLCHCK game engine: rivers, waterfalls and the sea.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, .github/agents/SHVLCHCK-Physics.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR", "SFXEDTR, round 3: Water and materials", "Physics", "What step 82 settled", "What step 88 settled" with what csb said about the lake, and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV at Engine\raylib\examples\shaders\shaders_gerstner_waves.c, Engine\WickedEngine\WickedEngine\shaders (oceanSurfaceVS.hlsl, oceanSurfacePS.hlsl) and Effect\pixelfx\src\fx\water\waterfall.js.
+
+First correct what csb did not like about the water of step 88. Then extend it. Still water stays as it is, byte for byte, unless csb asked for a change.
+
+A sea is a sum of waves with a length, a height, a direction and a steepness. The shader and C# work it out from the same numbers, so that a game can ask how high the water is at a place and time, and which way it leans. Waves never cut through themselves: limit the steepness, and let the check refuse what is too much. Light shines through thin crests, foam appears where waves get steep and fades slowly, and a sea reaches the horizon without a visible edge, a seam or a pattern that repeats. Large waves mirror the sky, with the sun and its colors, and not every single thing. Say so in the guide.
+
+Water can also flow. A river follows a line of points with a width, is faster in the middle and in narrow places, and carries its ripples along without a visible jump when they begin again. Foam hangs behind rocks and where the river falls. Look at how Shvlchck.Roads builds its ground from a line, and share code only if it fits. A waterfall is a painted band of falling water that ends in foam, spray and mist, made of parts that exist.
+
+Light patterns move over the ground below shallow water that lies in the sun, and get weaker with depth and in the shade. Water without them costs nothing more. Add splashes for something that falls in: a small and a large one, with drops, a ring on the grid of step 88 and a crown for the large one. They are effects made of parts, and the game starts the ring.
+
+Things float: a body of Shvlchck.Physics is lifted by the water it is in, slowed down, turned by the slope of the waves, and carried along by a river. Keep this in a library or class of its own, so that a game with water alone does not carry the physics, and one with physics alone does not carry the water. It has fixed steps and is the same in each run.
+
+In SFXEDTR, add two backdrops: an open sea with a buoy and a small boat, and a river with rocks, a small waterfall and floating logs. A click drops a ball into the water, which floats. Recipes: gentle sea, stormy sea, quiet river, rapids, waterfall, small splash, large splash and light under water. The lake of step 88 gets the light under water where it fits. The switch for calm effects does not change how high waves are, because things float on them, but softens glitter and moving light.
+
+Tests compare the height in C# with the drawn one, check that a floating body comes to rest at the right depth, that a storm never throws it out of the world or under it, that a river carries a log to its end, that runs are the same each time, that nothing makes garbage, and that all other games are unchanged. Measure flicker and cost as in step 88, and the cost of 50 floating bodies.
+
+Done when csb can watch all of them on Windows. In your report, attach a short animated picture of the stormy sea, one of the river and one of a large splash, name the three controls that change the most, say what looks poor, and ask csb whether the water is good enough or should become more painted.
+```
+
+### Step 90: Polish metal, glass and wood
+
+**Model:** `claude-opus-5-6`, because it adds materials that every later 3D game will use, and a format for them · **Effort:** high, because light that is added up wrongly only looks "somehow odd"
+
+```text
+Do step 90 of the SHVLCHCK game engine: materials for things and for the ground.
+
+The engine is in D:\Repositories\SHVLCHCK\SHVLCHCK_ENGN. Before you start, read AGENTS.md, .github/agents/SHVLCHCK-Effects.agent.md, docs/man/AI-Guide.md and docs/dev/Engine-Design.md, above all "SFXEDTR" with "More than effects", "SFXEDTR, round 3: Water and materials", "Light and shadows", "What step 81 settled", "What step 85 settled" with how a painted pattern is added, "What step 88 settled", "What step 89 settled" and "Rules for every step". For ideas only, and only by reading, look in D:\Repositories\SHVLCHCK_DEV\Engine at raylib\examples\shaders\shaders_basic_pbr.c and WickedEngine\WickedEngine\shaders.
+
+Add a material that a mesh can have: a color, how rough and how metallic it is, a clear coat such as on polished wood, a glow, and fine bumps. It shines in the light of the sun and of lamps. FindArrivingLight gives the way to a lamp and its light, and the uniform buffer b3 of the fragment shaders is free. Haze, shadows and bright light work with it. A mesh without a material is drawn by the same shaders as before.
+
+It mirrors its surroundings from a picture of them that the engine takes at a place the game names, once, or again when asked. Rough things mirror softly. Say what it costs to take one, and let it be spread over several pictures if it is too much for one. Things do not mirror themselves or each other exactly. Glass shows what is behind it, bent and in its color, and its edge mirrors more. The order of several panes of glass follows the rules for see-through things. Say what glass cannot do.
+
+A texture gets smaller copies for far away only when a game asks for them, so that old pictures stay the same.
+
+Patterns are formulas and not pictures: wood grain, scratches, brushed metal, stone, cracks that glow, and for the ground gravel, grass, paving and soil. They have no seams, do not repeat visibly, and look right near and far: what is smaller than a pixel becomes its average color and a rougher surface. They need no texture and fit any mesh, also a steep one. Lava is a material that moves slowly, with a dark crust and glowing cracks, and lights nothing by itself; a recipe can put a lamp beside it. Anything can be wet: darker and smoother, with a number that goes from dry to wet, because rain will need it in step 93.
+
+Add the family "material" to Shvlchck.Effects, with its schema, checks and a class that a game uses. In SFXEDTR, add a workbench with balls and blocks that wear the material and that turn slowly, in the sun, under a lamp and at night, and a floor on which the ground patterns are seen from close by to the horizon. Roadworks stays as it is. Recipes: polished, brushed and scratched metal, gold, clear and colored glass, polished and raw wood, dry and wet stone, lava, gravel, grass, paving and soil. Replace the trick with the wet road in the street backdrop if the real thing looks better, and say which one stayed.
+
+Tests check known values: a white rough ball gives back no more light than it gets, a perfect mirror shows the surroundings, two lamps add up, and the average color of a pattern is the same near and far. Meshes without a material look as before, and so do all other games. Compare 24 moving pictures of the floor with ones that have nine times as many pixels, and report the flicker. Measure the cost with 1, 8 and 32 lamps, and of taking a picture of the surroundings.
+
+Done when csb can look at every material on Windows. In your report, show all of them in one picture and the floor in another, name the three controls that change the most, say what looks like plastic although it should not, and name what glass cannot do.
+
+This is the last step of round 3. csb will tweak the lake, the river, the sea and the materials with you in this thread. Commit only the recipes that csb likes, and leave the thread open until csb is happy. Round 4 waits for csb's word. Before it begins, its full step texts are written, with what round 3 settled.
+```
+
+### SFXEDTR, rounds 4 to 6: outline
+
+All three will be built before the next game. Each gets its full texts when the round before it is finished, with what that one settled. The old texts of steps 83 to 91 have many details that still hold. They are in the history of this document, last in version 26.12.7.8.
 
 | Step | Content | From old step | Model, effort |
 |---|---|---|---|
-| **Round 3** | **Water and materials** | | |
-| 88: Fill the lake | A lake that mirrors its shore and gets deeper in color. Rings on a grid of heights, so that they cross and bounce off the shore. Mountain lake, pond, pool, puddle | 80 | Opus, high |
-| 89: Raise the waves | River, rapids, sea, storm, painted waterfall, splashes, light patterns under water, things that float | 81 | Opus, high |
-| 90: Polish metal, glass and wood | Materials that mirror their surroundings, glass, wet stone, smaller copies of textures, lava. Patterns for the ground, such as gravel, grass and paving, that look right near and far | 82 | Opus, high |
 | **Round 4** | **Sky, weather and ground** | | |
 | 91: Paint the sky | Sun, moon, stars, clouds, ground fog, sunbeams, a whole day, northern lights, shooting stars, rainbow | 83 | Opus, high |
 | 92: Let the wind blow | One wind for everything, grass, trees, flags by formula, whirlwind, sandstorm | 84 | Opus, medium |
@@ -8117,7 +8290,7 @@ All four will be built before the next game. Each gets its full texts when the r
 
 **Step 100, which csb asked for on 2026-12-28,** is the last one of SFXEDTR. It has Opus, because it has to explain every part of the editor clearly to somebody new, and medium, because the editor is finished by then. A program takes all pictures and animations, so that they can be made again when the editor changes. Until then, each step keeps the short [manual](../../editors/SFXEDTR/docs/manual.md) up to date.
 
-**For the full texts of these steps:** step 90 shows the ground patterns on a floor in SFXEDTR, and Roadworks stays as it is. Step 97 lets a sound follow its place while it plays, and shows it in a backdrop where a thing that makes a noise can be dragged around. Breakout, Marble Run and Roadworks already work out left and right themselves and stay as they are. For ideas, look at `Sound\Duack\src\Duack\SpatialMath.cs` in `SHVLCHCK_DEV`.
+**For the full texts of these steps:** step 97 lets a sound follow its place while it plays, and shows it in a backdrop where a thing that makes a noise can be dragged around. Breakout, Marble Run and Roadworks already work out left and right themselves and stay as they are. For ideas, look at `Sound\Duack\src\Duack\SpatialMath.cs` in `SHVLCHCK_DEV`.
 
 **Where the rest of the old plan went:** 78 is now 79. 79 is now 80. The lamps of 82 are now 81. 86 is now 82 and 84. The lightning of 87 is now in 85. 88 is now 84 and 86. The command of 91 is now in 79.
 

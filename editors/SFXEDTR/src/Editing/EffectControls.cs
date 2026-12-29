@@ -166,16 +166,20 @@ internal sealed class EffectControls(EffectLibrary library, Variations variation
     {
         screen.Heading("The whole effect");
 
-        if (file!.Parts is not null)
+        bool isWater = file!.Water is not null;
+
+        if (file.Parts is not null || isWater)
         {
-            ShowMultiplier(screen, document, "Size", "size", file.Size ?? 1f, LeastMultiplier, "How large all of it is.");
-            ShowMultiplier(screen, document, "Speed", "speed", file.Speed ?? 1f, LeastMultiplier, "How fast all of it runs.");
+            ShowMultiplier(
+                screen, document, "Size", "size", file.Size ?? 1f, LeastMultiplier, isWater ? "How long the ripples and how wide the gusts are." : "How large all of it is.");
+            ShowMultiplier(
+                screen, document, "Speed", "speed", file.Speed ?? 1f, LeastMultiplier, isWater ? "How fast the ripples and the rings run." : "How fast all of it runs.");
         }
 
         if (file.Sky is null || file.Sky.Haze is not null)
         {
             ShowMultiplier(
-                screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, "How much of everything there is. 0 is none.");
+                screen, document, "Strength", "strength", file.Strength ?? 1f, 0f, isWater ? "How steep the ripples are. 0 is water like glass." : "How much of everything there is. 0 is none.");
         }
     }
 

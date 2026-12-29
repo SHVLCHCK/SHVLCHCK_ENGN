@@ -71,6 +71,12 @@ public sealed class EffectLibraryTests
             return;
         }
 
+        if (file.Water is not null)
+        {
+            Assert.Equal(file.Name, EffectWater.Read(data, name).Name);
+            return;
+        }
+
         foreach (ArtStyleName style in Enum.GetValues<ArtStyleName>())
         {
             Effect effect = Effect.Read(data, name, ArtStyle.Get(style));
@@ -119,6 +125,10 @@ public sealed class EffectLibraryTests
                 else if (adjusted.Change is not null)
                 {
                     AssertEndsOnNewPicture(new EffectChange(adjusted));
+                }
+                else if (adjusted.Water is not null)
+                {
+                    Assert.True(new EffectWater(adjusted).Look.ClearDistance > 0f);
                 }
             }
         }

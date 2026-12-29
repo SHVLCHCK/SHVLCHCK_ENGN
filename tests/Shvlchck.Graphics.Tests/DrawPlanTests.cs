@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using Shvlchck.Graphics.Rendering;
@@ -166,7 +166,7 @@ public sealed class DrawPlanTests
         frame.Draw(solid with { Texture = FakeGraphics.CreateTexture(isSeeThrough: true) });
         unsafe
         {
-            frame.Draw(solid with { Mesh = new Mesh(null!, null, null, indexCount: 3, isSeeThrough: true) });
+            frame.Draw(solid with { Mesh = new Mesh(null!, null, null, indexCount: 3, isSeeThrough: true, levelArea: null) });
         }
 
         Assert.Equal(

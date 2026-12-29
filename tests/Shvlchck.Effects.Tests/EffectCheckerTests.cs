@@ -84,7 +84,7 @@ public sealed class EffectCheckerTests
     {
         string json = EffectSamples.Write(EffectSamples.Sparks).Replace("\"parts\"", "\"mood\": { \"light\": \"hot\" }, \"parts\"");
 
-        Assert.StartsWith("The file has 'parts' and 'mood'. It needs exactly one of 'parts', 'mood', 'sky', 'brightLight', 'blur', 'screen', 'change'.", EffectSamples.FindMistake(json));
+        Assert.StartsWith("The file has 'parts' and 'mood'. It needs exactly one of 'parts', 'mood', 'sky', 'brightLight', 'blur', 'screen', 'change', 'water'.", EffectSamples.FindMistake(json));
     }
 
     [Fact]

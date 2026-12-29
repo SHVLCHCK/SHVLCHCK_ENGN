@@ -30,6 +30,9 @@ internal enum DrawKind : byte
 
     /// <summary>A sprite or a mesh that only bends the picture behind it.</summary>
     Shimmer,
+
+    /// <summary>The surface of water, which mirrors the world and shows what is below it.</summary>
+    Water,
 }
 
 /// <summary>One thing that the game asked to draw.</summary>

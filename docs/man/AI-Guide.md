@@ -675,6 +675,77 @@ frame.Draw(new Bend(BendShape.Heat, new Vector2(2.4f, 2f))
 - With `UseEffects`, a bend cannot be on a layer above `LastLayer`.
 - Finished versions of all this are in [the library of effects](#play-an-effect-from-the-library), such as sun glare, a toy world, heat haze and a shock wave.
 
+### Water that mirrors the world
+
+A lake, a pool or a puddle in a world with depth: water mirrors what stands around it, and shows its ground where one looks down. The library has four, and this copies one:
+
+```sh
+dotnet run --project tools/Shvlchck.Cli -- effects mountain-lake games/StarCatch
+```
+
+The parts below are from a game in which each click throws a stone into the lake. The game gives the outline of the water as a mesh, so a pond can have any shape:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
+```csharp
+// The outline of the water: a flat mesh whose corners all have the same Y. Seen from above, they run counterclockwise.
+private static MeshData CreateShore()
+{
+    Vector2 end = LakeCorner + LakeSize;
+    return new MeshData(
+        [
+            new MeshVertex(new Vector3(LakeCorner.X, 0f, end.Y), Vector2.Zero, Color.White),
+            new MeshVertex(new Vector3(end.X, 0f, end.Y), Vector2.Zero, Color.White),
+            new MeshVertex(new Vector3(end.X, 0f, LakeCorner.Y), Vector2.Zero, Color.White),
+            new MeshVertex(new Vector3(LakeCorner.X, 0f, LakeCorner.Y), Vector2.Zero, Color.White),
+        ],
+        [0, 1, 2, 0, 2, 3]);
+}
+```
+
+Read the water, and say where rings can run:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
+```csharp
+lake = EffectWater.Read(start.Data, "effects/mountain-lake.json");
+lake.AddRings(LakeCorner, LakeSize, cellSize: 0.1f, IsWater);
+```
+
+Step it, and touch it where something hits it:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
+```csharp
+if (input.WasPressed("throw") && input.MousePosition is Vector2 mouse
+    && camera.ScreenToGround(mouse, input.ScreenSize, height: 0f) is Vector3 place)
+{
+    lake!.Touch(new Vector2(place.X, place.Z), radius: 0.4f, depth: 0.3f);
+}
+
+lake!.Step(time.StepSeconds);
+```
+
+Draw it like everything else. The ground belongs to the game:
+
+<!-- from tests/Shvlchck.Samples.Tests/Guide/LakeGame.cs -->
+```csharp
+// The ground of the lake is drawn too, 1.5 units below the water. The water shows it.
+frame.Draw(new MeshInstance(box!, white!) { Position = new Vector3(0f, -2f, 0f), Scale = new Vector3(20f, 1f, 12f), Tint = Sand });
+frame.Draw(new MeshInstance(box!, white!) { Position = new Vector3(0f, 0f, -6.5f), Scale = new Vector3(20f, 5f, 1f), Tint = Red });
+frame.Draw(new MeshInstance(box!, white!) { Position = new Vector3(4f, -0.5f, 0f), Scale = new Vector3(0.5f, 3f, 0.5f) });
+
+lake!.Draw(frame, shore!);
+```
+
+- **It needs `CameraView.Perspective`.** With a flat camera, drawing water is an error that says so. For water in a flat game, paint it.
+- **`Look` has its numbers,** and all can change at any time: how clear it is, its color, how steep and long the ripples are, how strongly it mirrors, and how soft the shore is. Without a file, use `Water` with a `WaterLook` and `Frame.Draw`.
+- **The mirror draws the world a second time.** That costs about as much as the world itself at `MirrorSize`, so 0.5 has a quarter of the pixels. `Mirror = 0` draws it only once.
+- **All water at the same height shares one mirror,** such as all puddles of a yard. Water at a second height mirrors only the sky. The first water that is drawn and in view has the mirror, so draw the most important one first.
+- **Under water there is no special picture.** Seen from below, the surface shows what is above it for a steep look, and the color of the deep water for a flat one. Nothing under water gets hazy or blue. Keep the camera above it, or use a haze of your own.
+- **The surface stays flat.** It has ripples, but no waves that lift a boat. `Rings.GetHeight` says how high a ring lifts something that swims.
+- **Rings** are the same in each run. Call `Touch` in every step a little for a wake. Calm water costs nothing. A ring is smooth when it is at least six cells wide, and one side can have 512 cells.
+- **Smoke and sparks above the water** are drawn after it, and those below its surface before it. Give the water the layer of the ground, and flat things that belong on top of it a higher one.
+- **Not in the mirror:** marks on the ground, shields, bends and the soft edges of smoke. Lamps glitter on the water, but have no glow of their own in it.
+- **`IsCalm`** makes the glitter weaker. Connect it to the setting that the effects use.
+
 ### Particles and shaking
 
 `Shvlchck.Particles` lets many little pictures fly: dust, sparks, smoke, leaves or fireflies. It works in 2D and 3D, and needs a line in the `.csproj` file:
@@ -821,7 +892,7 @@ frame.Draw(new Ribbon(), points[..tail.Count]);
 
 ### Play an effect from the library
 
-[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens and scene changes. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
+[SFXEDTR](../../editors/SFXEDTR/docs/manual.md) has a library of finished effects, such as fire, smoke, explosions, fireworks, swings, shots and hits, magic, things that break and dissolve, lamps, moods, old screens, scene changes and still water. A game takes a copy of one and plays it with `Shvlchck.Effects`. This lists all of them, and copies one with its sounds into `data/effects` and `data/sounds`:
 
 ```sh
 dotnet run --project tools/Shvlchck.Cli -- effects
@@ -906,6 +977,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 - **Fire goes on until you call `End`.** An explosion ends by itself. The files say in `height` how high an effect is, in units, so that you can choose a fitting `Adjust`.
 - **Lamps need `UseEffects` in 2D and `UseLight` in 3D.** Without it, they do not shine, and the rest of the effect plays. Moods are read with `EffectMood.Read` and used with `Apply` on a `WorldEffects`. A sky with haze and sun is read with `EffectSky.Read` and used with `Use(frame)`.
 - **[Bright light](#light-that-is-brighter-than-white) and [background blur](#blur-the-background-and-bend-the-picture)** are read with `EffectBrightLight.Read` and `EffectBlur.Read`. Both have a `Step` for `Update` and a `Use(frame)` for `Draw`. `FocusOn` of the blur moves the focus softly to another distance. A file does not make things bright: give your lamps and hot things a high `Glow` or `OwnLight`.
+- **[Water](#water-that-mirrors-the-world)** is read with `EffectWater.Read`. It has a `Step` for `Update`, and `Draw` for each area.
 - **Bends are drawn with the particles.** In 2D, the `layer` that you give to `Draw` decides what they bend: everything on it and below it.
 - **Connect `IsCalm` to a setting** that players can find.
 - **To change an effect or build one from parts,** use SFXEDTR, or change your copy. `"isOff": true` leaves a part out. `check` finds mistakes. The library never changes your copy.
@@ -913,7 +985,7 @@ effects!.Draw(frame, frame.Blend, layer: 1);
 
 ### What the library has
 
-The library has 173 effects in 49 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 177 effects in 50 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -942,6 +1014,7 @@ The library has 173 effects in 49 groups. The cost is what the heaviest effect o
 | Hit on a figure (4) | A sign on the figure that was hit | No particles | Work without a `FigureLook` |
 | Hit sparks (5) | What flies off the material that is hit | 43 particles, 5% | Know the material. The game picks the effect |
 | Ice (3) | Cold that freezes what it meets | 76 particles, 138% | Slow anybody. That is a rule of the game |
+| Lake (4) | A lake, a pond, a pool and puddles in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera |
 | Lamps and glow (4) | Small lights in a flat world | 35 particles, 4% | Cast shadows |
 | Lamps in 3D (3) | Lamps that light a world with depth | 170 particles, 14% | Light a flat picture |
 | Lightning (4) | A strike between places | 29 particles, 118% | Pick who is hit |
@@ -4376,6 +4449,8 @@ private static HeadlessGame<StarterGame> Start(PlayerFiles? playerFiles = null)
 | Making a texture, font or sound in `Update` or `Draw` | Make it once, in `Load`, or in `Update` when a new level starts. Free the old ones with `Dispose` |
 | `ObjectDisposedException` when drawing | A texture or mesh was used after `Dispose`. Forget it when you free it, and never free anything in `Draw` |
 | A lamp stops the game with an error | Call `UseEffects` in every picture with lamps when the camera is flat, and `UseLight` when it shows depth. A lamp with a `Direction` needs a camera that shows depth |
+| Water stops the game with an error | Its camera is flat. Water needs `CameraView.Perspective` |
+| Water cannot be seen at all | The corners of its mesh run the wrong way around, or do not have the same Y. Seen from above, they run counterclockwise |
 | Marks, bars or letters are too dark at night | Give them a `Glow`, put them above `LastLayer`, or use `DrawOnScreen` |
 | A model is black or very dark | The light comes from the other side, or `AmbientStrength` is 0. `Direction` is the way that the light travels, so Y is negative for a sun |
 | A ball falls through the floor | The corners of the triangles run the wrong way around. Seen from above, they must run counterclockwise |
@@ -4415,6 +4490,7 @@ These do not exist either, so do not look for them. Choose something else or lea
 - Entities, components, trees of scenes and nodes as in other engines, and finding a way through a level that is seen from the side. [Seen from above](#find-the-way-around-walls) there is one.
 - Hexagons, more than two sides that take turns, and an opponent for chess. [Games with turns on a grid](#games-with-turns-on-a-grid) says what there is.
 - Vehicles that are not [cars](#cars-and-roads).
+- Water with waves that lift things, rivers, waterfalls and rain. There is [still water](#water-that-mirrors-the-world).
 - More than one light from a direction, shadows of [lamps](#lamps-in-a-world-with-depth), walls that stop their light, model files such as glTF, and shaders made by a game.
 - MP3 and OGG files, recorded or human voices, and choosing which sound belongs to what happens.
 - Menus with columns or pages. Buttons and text fields are [a library for tools](#buttons-sliders-and-text-fields), without a gamepad. `games/prototypes/Jukebox` draws buttons of its own.

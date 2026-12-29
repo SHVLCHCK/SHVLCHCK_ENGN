@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Numerics;
 using Shvlchck.Graphics;
 
@@ -12,6 +12,10 @@ internal sealed class SpaceView
     private const float SecondsToSwitch = 0.25f;
 
     private const float UsualSwingSeconds = 20f;
+    private const float UsualLowSeconds = 40f;
+
+    /// <summary>How far somebody can raise the camera, in degrees around the spot at which it looks.</summary>
+    private const float MostRaisedDegrees = 80f;
 
     private readonly Camera camera = new() { View = CameraView.Perspective };
     private readonly Light light = new();
@@ -19,6 +23,8 @@ internal sealed class SpaceView
     private float previousCameraSeconds;
     private float cameraSeconds;
     private float seconds;
+    private float ownTurn;
+    private float ownRaise;
 
     /// <summary>The camera as it was aimed last.</summary>
     public Camera Camera => camera;
@@ -34,6 +40,22 @@ internal sealed class SpaceView
         cameraSeconds += IsCameraHeld ? 0f : stepSeconds;
     }
 
+    /// <summary>Turns the camera around its spot, and raises or lowers it, on top of how it moves by itself.</summary>
+    /// <param name="turn">How many degrees farther around.</param>
+    /// <param name="raise">How many degrees higher.</param>
+    public void Turn(float turn, float raise)
+    {
+        ownTurn = (ownTurn + turn) % 360f;
+        ownRaise = Math.Clamp(ownRaise + raise, -MostRaisedDegrees, MostRaisedDegrees);
+    }
+
+    /// <summary>Forgets how somebody turned the camera.</summary>
+    public void PutBack()
+    {
+        ownTurn = 0f;
+        ownRaise = 0f;
+    }
+
     /// <summary>Lets the camera look from where it is at a moment between the last two steps.</summary>
     /// <param name="entry">Where it is.</param>
     /// <param name="blend">How far the moment is between the steps.</param>
@@ -42,12 +64,42 @@ internal sealed class SpaceView
     {
         entry = seen is (float bottom, float seenHeight) ? Fit(entry, bottom, seenHeight) : entry;
         float moment = float.Lerp(previousCameraSeconds, cameraSeconds, blend);
+        entry = Lower(entry, moment);
+        entry = ownRaise == 0f ? entry : Raise(entry, ownRaise);
         float swing = MathF.Sin(moment * MathF.Tau / (entry.SwingSeconds ?? UsualSwingSeconds)) * (entry.SwingDegrees ?? 0f);
-        float degrees = (entry.StartDegrees ?? 0f) + ((entry.TurnDegreesPerSecond ?? 0f) * moment) + swing;
+        float degrees = (entry.StartDegrees ?? 0f) + ((entry.TurnDegreesPerSecond ?? 0f) * moment) + swing + ownTurn;
         (float sine, float cosine) = MathF.SinCos(float.DegreesToRadians(degrees));
         Vector3 spot = new(entry.TargetX ?? 0f, 0f, entry.TargetZ ?? 0f);
         camera.LookFrom(
             spot + new Vector3(sine * entry.Distance, entry.Height, cosine * entry.Distance), spot with { Y = entry.TargetHeight });
+    }
+
+    /// <summary>Finds how low the camera is at a moment, when it goes down and up again.</summary>
+    internal static CameraEntry Lower(CameraEntry entry, float moment)
+    {
+        if (entry.LowHeight is not float low)
+        {
+            return entry;
+        }
+
+        float share = (1f - MathF.Cos(moment * MathF.Tau / (entry.LowSeconds ?? UsualLowSeconds))) / 2f;
+        return entry with
+        {
+            Height = float.Lerp(entry.Height, low, share),
+            Distance = float.Lerp(entry.Distance, entry.LowDistance ?? entry.Distance, share),
+        };
+    }
+
+    /// <summary>Goes up or down around the spot. The camera never goes to the ground or straight above the spot.</summary>
+    internal static CameraEntry Raise(CameraEntry entry, float degrees)
+    {
+        float above = entry.Height - entry.TargetHeight;
+        float distance = MathF.Sqrt((entry.Distance * entry.Distance) + (above * above));
+        float lowest = MathF.Asin(Math.Clamp(((entry.LowHeight ?? entry.Height) - entry.TargetHeight) / distance, -1f, 1f));
+        float highest = float.DegreesToRadians(MostRaisedDegrees);
+        float angle = Math.Clamp(MathF.Atan2(above, entry.Distance) + float.DegreesToRadians(degrees), MathF.Min(lowest, highest), highest);
+        (float sine, float cosine) = MathF.SinCos(angle);
+        return entry with { Height = entry.TargetHeight + (sine * distance), Distance = cosine * distance };
     }
 
     /// <summary>Goes so near or far that something fills most of the view.</summary>

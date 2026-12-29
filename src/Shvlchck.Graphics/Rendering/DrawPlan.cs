@@ -1,5 +1,6 @@
 // 261229_code
 // 261229_documentation
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -7,7 +8,8 @@ namespace Shvlchck.Graphics.Rendering;
 /// <summary>Decides the order in which to draw a frame, and puts neighbors with the same texture and light together.</summary>
 /// <remarks>
 /// Layers go from low to high. In each layer, the solid meshes come first and fill the depth buffer. The sprites and
-/// see-through meshes follow from back to front, and the depth buffer hides the parts that are behind a solid mesh.
+/// see-through meshes follow from back to front, and the depth buffer hides the parts that are behind a solid mesh. Water comes between
+/// those that are behind its surface and those in front of it.
 /// </remarks>
 internal sealed class DrawPlan
 {
@@ -81,48 +83,76 @@ internal sealed class DrawPlan
             ulong key = item.Kind switch
             {
                 DrawKind.SolidMesh => SortEntry.CreateSolidKey(item.Layer),
-                DrawKind.SeeThroughMesh => SortEntry.CreateSeeThroughKey(
-                    item.Layer, camera.GetDistance(list.Meshes[item.Index].Position)),
+                DrawKind.SeeThroughMesh => CreateMeshKey(list, list.Meshes[item.Index], camera),
+                DrawKind.Water => SortEntry.CreateWaterKey(item.Layer),
                 DrawKind.Bend or DrawKind.Shimmer => SortEntry.CreateBendKey(item.Layer),
-                DrawKind.Guise => CreateGuiseKey(list.Guises[item.Index], camera),
-                DrawKind.Silhouette => CreateSilhouetteKey(list.Silhouettes[item.Index], camera),
-                DrawKind.Painting => SortEntry.CreateSeeThroughKey(item.Layer, camera.GetDistance(list.Paintings[item.Index].Center)),
-                DrawKind.Pattern => SortEntry.CreateSeeThroughKey(item.Layer, FindPatternDistance(list.Patterns[item.Index], camera)),
-                _ => SortEntry.CreateSeeThroughKey(item.Layer, GetDistance(list.Sprites[item.Index], camera)),
+                DrawKind.Guise => CreateGuiseKey(list, list.Guises[item.Index], camera),
+                DrawKind.Silhouette => CreateSilhouetteKey(list, list.Silhouettes[item.Index], camera),
+                DrawKind.Painting => CreatePaintingKey(list, list.Paintings[item.Index], item.Layer, camera),
+                DrawKind.Pattern => CreatePatternKey(list, list.Patterns[item.Index], item.Layer, camera),
+                _ => CreateSpriteKey(list, list.Sprites[item.Index], item.Layer, camera),
             };
 
             entries.Add(new SortEntry(key, itemIndex));
         }
     }
 
+    /// <summary>Gives the place of a see-through thing in the order. Water covers it when it is on the other side of the surface.</summary>
+    /// <param name="list">What has the waters.</param>
+    /// <param name="layer">The layer of the thing.</param>
+    /// <param name="center">Where the thing is.</param>
+    /// <param name="distance">How far away it counts.</param>
+    /// <param name="camera">The camera.</param>
+    private static ulong CreateSeeThroughKey(DrawList list, int layer, Vector3 center, float distance, in CameraPose camera)
+    {
+        bool isAfterWater = !list.Waters.IsEmpty && camera.Eye is Vector3 eye && !WaterFinder.IsBehindWater(list.Waters, eye, center, layer);
+        return isAfterWater ? SortEntry.CreateKeyAfterWater(layer, distance) : SortEntry.CreateSeeThroughKey(layer, distance);
+    }
+
+    private static ulong CreateMeshKey(DrawList list, in MeshInstance mesh, in CameraPose camera)
+    {
+        return CreateSeeThroughKey(list, mesh.Layer, mesh.Position, camera.GetDistance(mesh.Position), camera);
+    }
+
+    private static ulong CreateSpriteKey(DrawList list, in SpriteInstance sprite, int layer, in CameraPose camera)
+    {
+        return CreateSeeThroughKey(list, layer, sprite.Center, GetDistance(sprite, camera), camera);
+    }
+
+    private static ulong CreatePaintingKey(DrawList list, in PaintingInstance painting, int layer, in CameraPose camera)
+    {
+        return CreateSeeThroughKey(list, layer, painting.Center, camera.GetDistance(painting.Center), camera);
+    }
+
     /// <summary>A figure in a shield is behind its front, so a ball counts as near as its nearest place.</summary>
-    private static float FindPatternDistance(in PatternInstance pattern, in CameraPose camera)
+    private static ulong CreatePatternKey(DrawList list, in PatternInstance pattern, int layer, in CameraPose camera)
     {
         float distance = camera.GetDistance(pattern.Center);
-        return pattern.IsBall && camera.Eye is not null ? MathF.Max(distance - pattern.Surroundings.X, 0f) : distance;
+        float nearest = pattern.IsBall && camera.Eye is not null ? MathF.Max(distance - pattern.Surroundings.X, 0f) : distance;
+        return CreateSeeThroughKey(list, layer, pattern.Center, nearest, camera);
     }
 
     /// <summary>What shows through walls comes last, because everything else on the layer would cover it.</summary>
-    private static ulong CreateSilhouetteKey(in SilhouetteInstance silhouette, in CameraPose camera)
+    private static ulong CreateSilhouetteKey(DrawList list, in SilhouetteInstance silhouette, in CameraPose camera)
     {
         if (silhouette.ShowsOnlyWhatIsHidden)
         {
             return SortEntry.CreateBendKey(silhouette.Layer);
         }
 
-        float distance = silhouette.IsMesh ? camera.GetDistance(silhouette.Mesh.Position) : GetDistance(silhouette.Sprite, camera);
-        return SortEntry.CreateSeeThroughKey(silhouette.Layer, distance);
+        return silhouette.IsMesh
+            ? CreateMeshKey(list, silhouette.Mesh, camera)
+            : CreateSpriteKey(list, silhouette.Sprite, silhouette.Layer, camera);
     }
 
-    private static ulong CreateGuiseKey(in GuiseInstance guise, in CameraPose camera)
+    private static ulong CreateGuiseKey(DrawList list, in GuiseInstance guise, in CameraPose camera)
     {
         if (guise.IsSolid)
         {
             return SortEntry.CreateSolidKey(guise.Layer);
         }
 
-        float distance = guise.IsMesh ? camera.GetDistance(guise.Mesh.Position) : GetDistance(guise.Sprite, camera);
-        return SortEntry.CreateSeeThroughKey(guise.Layer, distance);
+        return guise.IsMesh ? CreateMeshKey(list, guise.Mesh, camera) : CreateSpriteKey(list, guise.Sprite, guise.Layer, camera);
     }
 
     private static float GetDistance(in SpriteInstance sprite, in CameraPose camera)
@@ -155,13 +185,19 @@ internal sealed class DrawPlan
             bool clearsDepth = isDepthUsed && item.Layer != currentLayer;
             bool isNewLayer = item.Layer != currentLayer;
             currentLayer = item.Layer;
-            isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind == DrawKind.SolidMesh
+            isDepthUsed = (isDepthUsed && !clearsDepth) || item.Kind is DrawKind.SolidMesh or DrawKind.Water
                 || (item.Kind == DrawKind.Guise && list.Guises[item.Index].IsSolid);
 
             if (item.Kind is DrawKind.Bend or DrawKind.Shimmer)
             {
                 bool isFirstBend = isNewLayer || batches.Count == 0 || batches[^1].Kind is not (DrawKind.Bend or DrawKind.Shimmer);
                 batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = isFirstBend });
+                batchTexture = null;
+            }
+            else if (item.Kind == DrawKind.Water)
+            {
+                bool isFirstWater = isNewLayer || batches.Count == 0 || batches[^1].Kind != DrawKind.Water;
+                batches.Add(new DrawBatch(item.Kind, item.Index, Count: 1, clearsDepth) { NeedsPictureBehind = isFirstWater });
                 batchTexture = null;
             }
             else if (item.Kind is DrawKind.Painting or DrawKind.Pattern)
@@ -234,7 +270,7 @@ internal sealed class DrawPlan
 
     private void RememberGlow(DrawList list, in DrawItem item, GlowSearch glowSearch)
     {
-        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer)
+        if (item.Kind is DrawKind.Bend or DrawKind.Shimmer or DrawKind.Water)
         {
             return;
         }

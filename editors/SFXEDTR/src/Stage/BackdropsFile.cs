@@ -38,6 +38,15 @@ internal enum BackdropKind
 
     /// <summary>The same shop with depth.</summary>
     ShopRoom,
+
+    /// <summary>A lake between mountains, with a pier and a hut.</summary>
+    Lake,
+
+    /// <summary>A garden with a swimming pool.</summary>
+    Pool,
+
+    /// <summary>An old yard after the rain.</summary>
+    Puddles,
 }
 
 /// <summary>The places in which effects are shown.</summary>
@@ -46,7 +55,7 @@ internal sealed record BackdropsFile
     public const string FileName = "backdrops.json";
 
     public static DataFormat<BackdropsFile> Format { get; } = new(
-        "backdrops", version: 8, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
+        "backdrops", version: 9, "The places in which SFXEDTR shows effects.", EditorJson.Default.BackdropsFile);
 
     [DataValue("How much of a flat world is seen from top to bottom, in units.", Minimum = 1, Maximum = 100)]
     public required float ViewHeight { get; init; }
@@ -104,6 +113,15 @@ internal sealed record BackdropsFile
 
     [DataValue("A small shop with depth, for rewards.")]
     public required SpaceEntry ShopRoom { get; init; }
+
+    [DataValue("A lake between mountains.")]
+    public required SpaceEntry Lake { get; init; }
+
+    [DataValue("A garden with a swimming pool.")]
+    public required SpaceEntry Pool { get; init; }
+
+    [DataValue("An old yard after the rain, with puddles.")]
+    public required SpaceEntry Puddles { get; init; }
 
     [DataValue("What is in the shop.")]
     public required ShopEntry Shop { get; init; }
@@ -488,6 +506,37 @@ internal sealed record SpaceEntry
 
     [DataValue("A wet road along the middle, in which everything is mirrored that shines by itself. Without it, there is only the floor.")]
     public RoadEntry? Road { get; init; }
+
+    [DataValue("Its water, which also brings the ground around and below it instead of the floor. Without it, there is no water.")]
+    public SpaceWaterEntry? Water { get; init; }
+}
+
+/// <summary>Which ground the water of a place is in. The program builds each of them.</summary>
+[JsonConverter(typeof(DataEnumConverter<WaterShape>))]
+internal enum WaterShape
+{
+    Lake,
+    Pool,
+    Puddles,
+}
+
+/// <summary>The water of a place with depth. What it looks like comes from the effect.</summary>
+internal sealed record SpaceWaterEntry
+{
+    [DataValue("Which ground it is in.")]
+    public required WaterShape Shape { get; init; }
+
+    [DataValue("How high its surface is. The water of a lake is always at 0, and that of the others below it.", Minimum = -10, Maximum = 0)]
+    public required float Height { get; init; }
+
+    [DataValue("How large the cells are in which rings run.", Minimum = 0.001, Maximum = 10)]
+    public required float RingCellSize { get; init; }
+
+    [DataValue("How wide something is that a click throws into the water, from its middle to its edge.", Minimum = 0.001, Maximum = 10)]
+    public required float TouchRadius { get; init; }
+
+    [DataValue("How far it pushes the water down.", Minimum = 0.0001, Maximum = 10)]
+    public required float TouchDepth { get; init; }
 }
 
 /// <summary>A spot on a floor with depth.</summary>
@@ -576,6 +625,15 @@ internal sealed record CameraEntry
 
     [DataValue("How long it takes to swing to both sides and back. Without it, this is 20 seconds.", Minimum = 1, Maximum = 600)]
     public float? SwingSeconds { get; init; }
+
+    [DataValue("How low the camera gets when it goes down and up again. Without it, it stays at its height.", Minimum = 0.05, Maximum = 100)]
+    public float? LowHeight { get; init; }
+
+    [DataValue("How far it is from the spot when it is that low. Without it, the distance stays the same.", Minimum = 1, Maximum = 100)]
+    public float? LowDistance { get; init; }
+
+    [DataValue("How long it takes to go down and up again. Without it, this is 40 seconds.", Minimum = 1, Maximum = 600)]
+    public float? LowSeconds { get; init; }
 }
 
 /// <summary>The light of a place with depth.</summary>

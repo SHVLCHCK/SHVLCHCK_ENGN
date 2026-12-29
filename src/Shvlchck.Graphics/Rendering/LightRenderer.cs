@@ -33,6 +33,7 @@ internal sealed unsafe class LightRenderer : IDisposable
     private bool hasLitSprites;
     private bool hasLitPaintings;
     private bool hasGuises;
+    private bool hasWater;
 
     /// <param name="device">The device to draw with.</param>
     /// <param name="targetFormat">The kind of pixels in the pictures that will be drawn on.</param>
@@ -90,6 +91,7 @@ internal sealed unsafe class LightRenderer : IDisposable
         PrepareLitSprites(commandBuffer, scene);
         hasLitPaintings = scene.List.HasLitPaintings;
         hasGuises = !scene.List.Guises.IsEmpty;
+        hasWater = !scene.List.Waters.IsEmpty;
         ShadowPose shadow = new(light, camera, ShadowMap.Size);
         DrawCommands.PushScene(commandBuffer, SceneUniforms.ForShadows(shadow));
         SdlGpuRenderPass* renderPass = shadowMap.BeginPass(commandBuffer);
@@ -111,9 +113,9 @@ internal sealed unsafe class LightRenderer : IDisposable
     {
         LampLightUniforms pushed = uniforms;
 
-        // The shaders for meshes without lamps read only the start. Lit sprites, paintings and guises have only one shader, which always reads
-        // all of it.
-        int length = HasLamps || hasLitSprites || hasLitPaintings || hasGuises ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
+        // The shaders for meshes without lamps read only the start. Lit sprites, paintings, guises and water have only one shader, which always
+        // reads all of it.
+        int length = HasLamps || hasLitSprites || hasLitPaintings || hasGuises || hasWater ? sizeof(LampLightUniforms) : sizeof(LightUniforms);
         SdlGpu.PushFragmentUniformData(commandBuffer, LightUniformSlot, &pushed, (uint)length);
 
         if (hasLitPaintings)

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Muddy pond",
+  "about": "Brown, slow water. After a hand's width, nobody sees the ground any more.",
+  "theme": "water",
+  "group": "Lake",
+  "tags": ["pond", "swamp", "brown", "mud", "mirror", "still"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "lake",
+  "colors": { "water": "#3a2e18" },
+  "controls": [
+    { "name": "Mud", "about": "How far one sees into the water. Less is more mud.", "changes": ["water.clearDistance"] },
+    { "name": "Mirror", "about": "How strongly the trees and the sky are mirrored.", "changes": ["water.mirror"] },
+    { "name": "Wind", "about": "How steep the ripples are.", "changes": ["water.rippleStrength"] },
+    { "name": "Soft shore", "about": "How far the water gets softly thinner at its edge.", "changes": ["water.shoreDepth"] }
+  ],
+  "water": {
+    "deepColor": "water", "clearDistance": 0.1, "mirror": 0.8, "mirrorSize": 0.5,
+    "rippleStrength": 0.09, "rippleSize": 0.9, "rippleSpeed": 0.45, "gusts": 0.85, "gustSize": 6,
+    "glitter": 0.6, "shoreDepth": 0.14, "ringSpeed": 1.1, "ringHalfSeconds": 0.7
+  }
+}

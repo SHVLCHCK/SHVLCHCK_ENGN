@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "effect",
-  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen or change of scenes that it can use. SFXEDTR changes it.",
+  "description": "An effect that a game can play, or a mood, sky, bright light, blur, look of the screen, change of scenes or water that it can use. SFXEDTR changes it.",
   "type": "object",
   "properties": {
     "$schema": {
@@ -81,7 +81,10 @@
         "brick",
         "pickup",
         "chest",
-        "card"
+        "card",
+        "lake",
+        "pool",
+        "puddles"
       ]
     },
     "weapon": {
@@ -171,7 +174,7 @@
             "maximum": 10
           },
           "changes": {
-            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength or change.seconds.",
+            "description": "The values that it multiplies: the id of a part, a dot and the name of the value, such as smoke.count. For the other families, it is mood.contrast, sky.haze, brightLight.brightness, blur.strength, screen.strength, change.seconds or water.clearDistance.",
             "type": "array",
             "items": {
               "type": "string"
@@ -260,7 +263,7 @@
       }
     },
     "parts": {
-      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen or change.",
+      "description": "What it is made of, for an effect that plays at a place. A file has either parts or one of the other families: mood, sky, brightLight, blur, screen, change or water.",
       "type": "array",
       "items": {
         "x-kind": "kind",
@@ -5476,6 +5479,100 @@
       "required": [
         "form",
         "seconds"
+      ],
+      "additionalProperties": false
+    },
+    "water": {
+      "description": "What the water of a world with depth looks like, such as a lake or a puddle.",
+      "type": "object",
+      "properties": {
+        "deepColor": {
+          "description": "The name of the color of water that is so deep that nobody sees its ground. It also says which light goes first: red in blue and green water, and blue in brown water.",
+          "type": "string"
+        },
+        "clearDistance": {
+          "description": "On which way through the water half of the light gets lost, in units. A clear lake has 2 or more, and a muddy pond 0.1.",
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 100000
+        },
+        "mirror": {
+          "description": "How strongly the water mirrors. 1 is as real water does, which also counts without this value. With 0, the world is not drawn a second time.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mirrorSize": {
+          "description": "How wide and high the picture in the mirror is, as a part of the whole picture. Very calm water needs more than ripples do. Without it, this is 0.5.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "rippleStrength": {
+          "description": "How steep the ripples are. 0 is water like glass, and 1 a windy day.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rippleSize": {
+          "description": "How long the largest ripples are, in units. There are smaller ones on them. Without it, this is 1.2.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "rippleSpeed": {
+          "description": "How fast the ripples run. 1 is as fast as real ones when a unit is a meter. Without it, this is 0.7.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "gusts": {
+          "description": "How much the wind comes in gusts. With 0, the ripples are the same everywhere, and with 1, some places are quite smooth. Without it, this is 0.6.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "gustSize": {
+          "description": "How wide a gust is, in units. Without it, this is 9.",
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10000
+        },
+        "bending": {
+          "description": "How much ripples and rings bend the ground that is seen through the water. 1 is as real water does, which also counts without this value.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "glitter": {
+          "description": "How strongly the sun and lamps glitter on the water. 1 is as on real water, which also counts without this value.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "shoreDepth": {
+          "description": "How deep the water is where its edge has faded in, in units. 0 gives the shore a hard line. Without it, this is 0.08.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "ringSpeed": {
+          "description": "How far rings run over the water in one second, in units. Without it, this is 1.5.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 1000
+        },
+        "ringHalfSeconds": {
+          "description": "After how many seconds rings are half as high. Mud has little, and a calm pool much. Without it, this is 1.2.",
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 600
+        }
+      },
+      "required": [
+        "deepColor",
+        "clearDistance",
+        "rippleStrength"
       ],
       "additionalProperties": false
     }

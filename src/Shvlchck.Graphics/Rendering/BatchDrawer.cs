@@ -15,7 +15,7 @@ internal static unsafe class BatchDrawer
     public static PassEnd FindFirstPassEnd<TPainter>(DrawPlan plan, in DrawPart part, in TPainter painter)
         where TPainter : struct, IBatchPainter
     {
-        return FindPassEnd(GetBatches(plan, part), painter.Bends is not null);
+        return FindPassEnd(GetBatches(plan, part), painter);
     }
 
     /// <summary>Draws the part. It ends the pass, and all others that it needs.</summary>
@@ -43,12 +43,12 @@ internal static unsafe class BatchDrawer
         for (int index = 0; index < batches.Length; index++)
         {
             DrawBatch batch = batches[index];
-            bool needsPictureBehind = batch.NeedsPictureBehind && bends is not null;
+            bool needsPictureBehind = ReadsPictureBehind(batch, painter);
 
             if (batch.ClearsDepth || needsPictureBehind)
             {
                 SdlGpu.EndRenderPass(renderPass);
-                PassEnd end = FindPassEnd(batches[(index + 1)..], bends is not null);
+                PassEnd end = FindPassEnd(batches[(index + 1)..], painter);
                 renderPass = BeginPass(commandBuffer, canvas, batch.ClearsDepth, needsPictureBehind, end);
                 boundPipeline = null;
                 painter.StartPass(renderPass);
@@ -82,6 +82,12 @@ internal static unsafe class BatchDrawer
                 boundPipeline = pipeline;
             }
 
+            if (batch.Kind == DrawKind.Water)
+            {
+                DrawWater(commandBuffer, renderPass, canvas, scene, batch, painter);
+                continue;
+            }
+
             DrawBatchOf(commandBuffer, renderPass, canvas, scene, batch, painter.HasShadowMap);
 
             if (batch.Kind == DrawKind.Shimmer)
@@ -108,12 +114,20 @@ internal static unsafe class BatchDrawer
         return plan.Batches.Slice(part.FirstBatch, part.BatchCount);
     }
 
+    /// <summary>Whether a new pass must begin here, because the next thing reads the picture so far.</summary>
+    private static bool ReadsPictureBehind<TPainter>(in DrawBatch batch, in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
+        return batch.NeedsPictureBehind && (batch.Kind == DrawKind.Water ? painter.ShowsWater : painter.Bends is not null);
+    }
+
     /// <summary>Looks for the next thing that needs a new pass.</summary>
-    private static PassEnd FindPassEnd(ReadOnlySpan<DrawBatch> batches, bool drawsBends)
+    private static PassEnd FindPassEnd<TPainter>(ReadOnlySpan<DrawBatch> batches, in TPainter painter)
+        where TPainter : struct, IBatchPainter
     {
         foreach (ref readonly DrawBatch batch in batches)
         {
-            if (batch.NeedsPictureBehind && drawsBends)
+            if (ReadsPictureBehind(batch, painter))
             {
                 return PassEnd.PictureBehind;
             }
@@ -136,6 +150,27 @@ internal static unsafe class BatchDrawer
         }
 
         return clearsDepth ? canvas.BeginNextPass(commandBuffer, end) : canvas.ContinuePass(commandBuffer, end);
+    }
+
+    private static void DrawWater<TPainter>(
+        SdlGpuCommandBuffer* commandBuffer,
+        SdlGpuRenderPass* renderPass,
+        Canvas canvas,
+        in Scene scene,
+        in DrawBatch batch,
+        in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
+        WaterRenderer water = scene.Water!;
+
+        if (painter.ShowsWater)
+        {
+            water.Draw(commandBuffer, renderPass, canvas, scene.List, batch.First, painter.HasShadowMap);
+            return;
+        }
+
+        DrawCommands.BindTexture(renderPass, water.White);
+        water.DrawShape(commandBuffer, renderPass, scene.List.Waters[batch.First]);
     }
 
     private static void DrawBatchOf(

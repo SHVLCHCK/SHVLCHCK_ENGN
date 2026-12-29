@@ -42,12 +42,18 @@ internal sealed class Backdrops
     private readonly Dictionary<SpaceEntry, Texture> tiles = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<RoadEntry, Texture> roads = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>The places with water. Each has many corners, so it is made when somebody sees it first.</summary>
+    private readonly Dictionary<SpaceWaterEntry, WaterPlace> waterPlaces = new(ReferenceEqualityComparer.Instance);
+    private readonly GraphicsDevice graphics;
+    private readonly Texture white;
+
     public Backdrops(BackdropsFile file, GameData data, GraphicsDevice graphics, int stepsPerSecond)
     {
         File = file;
+        this.graphics = graphics;
         Image whitePixel = new(1, 1);
         whitePixel.SetPixel(0, 0, Color.White);
-        Texture white = graphics.CreateTexture(whitePixel);
+        white = graphics.CreateTexture(whitePixel);
         plain = new SpriteSheet(white, pixelsPerUnit: 1f);
         grounds = LoadSheet("art/grounds.png");
         things = LoadSheet("art/things.png");
@@ -86,6 +92,18 @@ internal sealed class Backdrops
 
     /// <summary>The pictures of the small shop.</summary>
     public ShopPictures Shop { get; }
+
+    /// <summary>Gives the ground of a place with water, and what stands there.</summary>
+    public WaterPlace GetWaterPlace(SpaceWaterEntry entry)
+    {
+        if (!waterPlaces.TryGetValue(entry, out WaterPlace? place))
+        {
+            place = new WaterPlace(entry, graphics, white);
+            waterPlaces.Add(entry, place);
+        }
+
+        return place;
+    }
 
     /// <summary>Draws a flat box.</summary>
     public void DrawBox(Frame frame, Vector2 middle, Vector2 size, Color color, int layer)
@@ -263,7 +281,11 @@ internal sealed class Backdrops
     /// <param name="hasLamps">Whether the lamps of the place are on.</param>
     public void DrawSpace(Frame frame, SpaceEntry space, bool isBlurred, bool hasLamps)
     {
-        if (space.Road is RoadEntry road && !isBlurred)
+        if (space.Water is SpaceWaterEntry water)
+        {
+            GetWaterPlace(water).Draw(frame);
+        }
+        else if (space.Road is RoadEntry road && !isBlurred)
         {
             DrawRoad(frame, space, road);
         }

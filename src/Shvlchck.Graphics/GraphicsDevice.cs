@@ -1,4 +1,4 @@
-// 261228_code
+// 261229_code
 // 261228_documentation
 using System.Numerics;
 using System.Runtime.InteropServices;
@@ -198,12 +198,12 @@ public sealed unsafe class GraphicsDevice : IDisposable
 
         if (!hasCard)
         {
-            return new Mesh(this, null, null, data.Indices.Length, isSeeThrough);
+            return new Mesh(this, null, null, data.Indices.Length, isSeeThrough, LevelArea.Find(data));
         }
 
         SdlGpuBuffer* vertexBuffer = CreateBuffer(SdlGpuBufferUsages.Vertex, vertices.Length * sizeof(GpuMeshVertex));
         SdlGpuBuffer* indexBuffer = CreateBuffer(SdlGpuBufferUsages.Index, data.Indices.Length * sizeof(int));
-        Mesh mesh = new(this, vertexBuffer, indexBuffer, data.Indices.Length, isSeeThrough);
+        Mesh mesh = new(this, vertexBuffer, indexBuffer, data.Indices.Length, isSeeThrough, LevelArea.Find(data));
         meshes.Add(mesh);
 
         GpuUpload.ToBuffer(this, vertexBuffer, MemoryMarshal.AsBytes<GpuMeshVertex>(vertices));

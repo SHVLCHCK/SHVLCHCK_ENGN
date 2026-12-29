@@ -18,6 +18,7 @@ internal sealed class DrawList
     private readonly List<SilhouetteInstance> silhouettes = [];
     private readonly List<PatternInstance> patterns = [];
     private readonly List<GuiseInstance> guises = [];
+    private readonly List<WaterInstance> waters = [];
 
     /// <summary>Stays empty until something shines, so that other games do not fill it.</summary>
     private readonly List<Glow> glows = [];
@@ -43,10 +44,12 @@ internal sealed class DrawList
 
     public ReadOnlySpan<GuiseInstance> Guises => CollectionsMarshal.AsSpan(guises);
 
+    public ReadOnlySpan<WaterInstance> Waters => CollectionsMarshal.AsSpan(waters);
+
     /// <summary>How each sprite in <see cref="Sprites"/> shines by itself, or nothing when none of them does.</summary>
     public ReadOnlySpan<Glow> Glows => CollectionsMarshal.AsSpan(glows);
 
-    /// <summary>True when something needs to read the picture behind it.</summary>
+    /// <summary>True when something bends the picture behind it. Water does that by itself.</summary>
     public bool BendsPicture { get; private set; }
 
     /// <summary>True when at least one sprite is upright. Without any, nobody has to look for them.</summary>
@@ -123,6 +126,12 @@ internal sealed class DrawList
         guises.Add(guise);
     }
 
+    public void Add(in WaterInstance water)
+    {
+        items.Add(new DrawItem(DrawKind.Water, waters.Count, water.Layer));
+        waters.Add(water);
+    }
+
     /// <summary>Whether something in the list shows a texture.</summary>
     public bool Uses(Texture texture)
     {
@@ -173,6 +182,7 @@ internal sealed class DrawList
         silhouettes.Clear();
         patterns.Clear();
         guises.Clear();
+        waters.Clear();
         glows.Clear();
         BendsPicture = false;
         HasUprightSprites = false;

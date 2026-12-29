@@ -314,6 +314,27 @@ public sealed class Frame
         DrawList.Add(bend);
     }
 
+    /// <summary>Draws the surface of still water, which mirrors the world and shows the ground below it.</summary>
+    /// <remarks>
+    /// It needs a perspective camera, because a flat one sees no difference between looking along the water and looking down.
+    /// </remarks>
+    /// <param name="water">The water.</param>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the mesh or look is missing, the mesh is not flat and level, or one of the numbers is not possible.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// Thrown when the mesh was freed.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the mesh belongs to another run of the game.
+    /// </exception>
+    public void Draw(in Water water)
+    {
+        WaterInstance instance = WaterInstance.Create(water, Blend);
+        DrawableCheck.ThrowIfUnusable(water.Mesh, device);
+        DrawList.Add(instance);
+    }
+
     /// <summary>Draws something that the graphics card paints by itself, such as a cloud of smoke or a glow.</summary>
     /// <remarks>Call <see cref="UseCamera"/> before, because the camera decides which way it faces.</remarks>
     /// <param name="painting">What to paint.</param>
@@ -712,7 +733,7 @@ public sealed class Frame
 
     /// <summary>Notices mistakes that show only when the whole picture is known. The engine asks after the game has drawn.</summary>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when the picture has lamps that cannot shine, or something that cannot bend it.
+    /// Thrown when the picture has lamps that cannot shine, something that cannot bend it, or water that cannot be drawn.
     /// </exception>
     /// <exception cref="ObjectDisposedException">
     /// Thrown when something on this picture no longer exists.
@@ -722,6 +743,7 @@ public sealed class Frame
         ThrowIfSomethingWasFreed();
         ThrowIfLampsCannotShine();
         ThrowIfBendsAreAboveEffects();
+        ThrowIfWaterCannotBeDrawn();
     }
 
     /// <summary>Notices a texture or mesh that was drawn on this picture and then freed.</summary>
@@ -835,6 +857,25 @@ public sealed class Frame
             {
                 throw new InvalidOperationException(
                     $"This picture has a bend on layer {bend.Layer}, but the effects end at layer {EffectsPose?.LastLayer}. Draw it on that "
+                        + "layer or a lower one, or raise effects.LastLayer.");
+            }
+        }
+    }
+
+    private void ThrowIfWaterCannotBeDrawn()
+    {
+        foreach (ref readonly WaterInstance water in DrawList.Waters)
+        {
+            if (!IsInSpace)
+            {
+                throw new InvalidOperationException(
+                    "This picture has water, but its camera is flat. Water needs CameraView.Perspective. In a flat world, draw a picture of water.");
+            }
+
+            if (water.Layer > EffectsPose?.LastLayer)
+            {
+                throw new InvalidOperationException(
+                    $"This picture has water on layer {water.Layer}, but the effects end at layer {EffectsPose?.LastLayer}. Draw it on that "
                         + "layer or a lower one, or raise effects.LastLayer.");
             }
         }

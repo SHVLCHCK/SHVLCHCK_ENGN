@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -32,11 +32,11 @@ internal sealed unsafe class SkyRenderer : IDisposable
 
     /// <summary>Draws the sky of a frame that has one. Do this before the uniforms of the world, which use the same places.</summary>
     public void Draw(
-        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in SkyPose sky, Frame frame, float aspectRatio)
+        SdlGpuCommandBuffer* commandBuffer, SdlGpuRenderPass* renderPass, in SkyPose sky, Frame frame, in WorldView view)
     {
-        SkyViewUniforms view = SkyViewUniforms.From(frame.CameraPose, aspectRatio);
-        SdlGpu.PushVertexUniformData(commandBuffer, UniformSlot, &view, (uint)sizeof(SkyViewUniforms));
-        PushColors(commandBuffer, sky, frame);
+        SkyViewUniforms directions = view.Sky;
+        SdlGpu.PushVertexUniformData(commandBuffer, UniformSlot, &directions, (uint)sizeof(SkyViewUniforms));
+        PushColors(commandBuffer, sky, frame, hasSun: view.HasSun && view.Eye is not null);
         SdlGpu.BindPipeline(renderPass, pipeline);
         PicturePass.DrawWholePicture(renderPass);
     }
@@ -46,11 +46,11 @@ internal sealed unsafe class SkyRenderer : IDisposable
         SdlGpu.ReleasePipeline(device.Handle, pipeline);
     }
 
-    private static void PushColors(SdlGpuCommandBuffer* commandBuffer, in SkyPose sky, Frame frame)
+    private static void PushColors(SdlGpuCommandBuffer* commandBuffer, in SkyPose sky, Frame frame, bool hasSun)
     {
         if (frame.BrightLightPose is BrightLightPose bright)
         {
-            BrightSkyUniforms brightColors = BrightSkyUniforms.From(sky, bright, frame.CameraPose.Eye is null ? null : frame.LightPose);
+            BrightSkyUniforms brightColors = BrightSkyUniforms.From(sky, bright, hasSun ? frame.LightPose : null);
             SdlGpu.PushFragmentUniformData(commandBuffer, UniformSlot, &brightColors, (uint)sizeof(BrightSkyUniforms));
             return;
         }

@@ -36,6 +36,7 @@ internal sealed class EffectPage
     private readonly EffectControls controls;
     private readonly Variations variations;
     private readonly PlaceGrip placeGrip = new();
+    private readonly WaterGrip waterGrip = new();
     private readonly string[] redrawNames;
     private readonly Dictionary<string, EffectDocument> documents = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Sound> sounds = new(StringComparer.Ordinal);
@@ -335,6 +336,7 @@ internal sealed class EffectPage
         state.Add("moves", Stage.Path);
         state.Add("changeShare", Stage.ChangeShare);
         state.Add("things", Stage.ThingCount);
+        state.Add("rings", Stage.HasRings);
         state.Add("way", controls.Way);
         state.Add("part", document.ChosenPart);
         state.Add("showsSaved", document.ShowsSaved);
@@ -365,6 +367,9 @@ internal sealed class EffectPage
             BackdropKind.Bricks => "Row of bricks",
             BackdropKind.Shop => "Small shop",
             BackdropKind.ShopRoom => "Shop with depth",
+            BackdropKind.Lake => "Lake",
+            BackdropKind.Pool => "Swimming pool",
+            BackdropKind.Puddles => "Yard with puddles",
             _ => "3D floor",
         };
     }
@@ -777,6 +782,7 @@ internal sealed class EffectPage
 
         placeGrip.Show(screen, input, Stage, area);
         HitWithClick(screen, input, area);
+        waterGrip.Show(screen, input, Stage, area);
 
         if (Stage.HasParts)
         {

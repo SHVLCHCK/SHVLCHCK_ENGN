@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using System.Runtime.InteropServices;
 
 namespace Shvlchck.Graphics.Sdl3;
@@ -9,6 +9,9 @@ internal enum SdlGpuTextureFormat
 {
     Invalid = 0,
     Rgba8 = 4,
+
+    /// <summary>Two numbers of 16 bits each, such as a slope.</summary>
+    RgFloat16 = 28,
 
     /// <summary>Four numbers of 16 bits each, which can be above 1 and have far more steps than a byte.</summary>
     RgbaFloat16 = 29,

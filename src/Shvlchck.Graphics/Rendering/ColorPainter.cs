@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -13,6 +13,8 @@ internal readonly unsafe record struct ColorPainter(
     ScenePipelines PlainPipelines, LightRenderer? Light, HazeRenderer? Haze, BendRenderer? Bends) : IBatchPainter
 {
     public bool HasShadowMap => Light is not null;
+
+    public bool ShowsWater => true;
 
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
@@ -39,6 +41,11 @@ internal readonly unsafe record struct ColorPainter(
         if (batch.Kind is DrawKind.Guise or DrawKind.Shimmer)
         {
             return scene.Guises!.GetPipeline(PaintingPass.Colors, scene.List.Guises[batch.First]);
+        }
+
+        if (batch.Kind == DrawKind.Water)
+        {
+            return scene.Water!.GetPipeline(isBright: false);
         }
 
         if (batch.Kind == DrawKind.Sprite)

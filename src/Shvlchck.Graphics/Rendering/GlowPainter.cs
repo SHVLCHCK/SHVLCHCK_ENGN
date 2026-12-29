@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -13,6 +13,8 @@ internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, Glow
 {
     public bool HasShadowMap => false;
 
+    public bool ShowsWater => false;
+
     public void StartPass(SdlGpuRenderPass* renderPass)
     {
         Glows.Bind(renderPass);
@@ -23,7 +25,7 @@ internal readonly unsafe record struct GlowPainter(GlowPipelines Pipelines, Glow
         return batch.Kind switch
         {
             DrawKind.Sprite => Pipelines.Sprites,
-            DrawKind.SolidMesh => Pipelines.SolidMeshes,
+            DrawKind.SolidMesh or DrawKind.Water => Pipelines.SolidMeshes,
             DrawKind.Painting => scene.Paintings!.GetPipeline(PaintingPass, isLit: false, batch.IsOnSurface),
             DrawKind.Pattern => scene.Patterns!.GetPipeline(PaintingPass, isBall: batch.IsOnSurface),
             DrawKind.Silhouette => scene.Silhouettes!.GetPipeline(PaintingPass, scene.List.Silhouettes[batch.First]),

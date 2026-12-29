@@ -63,6 +63,48 @@ internal sealed unsafe class WorldRenderer : IDisposable
         BendRenderer? bends)
     {
         ColorPainter painter = new(PlainPipelines, light, GetHaze(frame), bends);
+        DrawView(commandBuffer, canvas, WorldView.Through(frame.CameraPose, size.AspectRatio), frame, world, light, painter);
+    }
+
+    /// <summary>Draws what is seen in the mirror of water, in plain colors or in bright light.</summary>
+    /// <param name="commandBuffer">Where the commands go.</param>
+    /// <param name="canvas">Where the mirrored world is drawn.</param>
+    /// <param name="view">What the mirror shows.</param>
+    /// <param name="frame">The frame.</param>
+    /// <param name="world">The world.</param>
+    /// <param name="glows">How each sprite shines, for bright light.</param>
+    /// <param name="light">What <see cref="PrepareLight"/> gave.</param>
+    public void DrawInMirror(
+        SdlGpuCommandBuffer* commandBuffer,
+        Canvas canvas,
+        in WorldView view,
+        Frame frame,
+        in Scene world,
+        GlowBuffer glows,
+        LightRenderer? light)
+    {
+        if (frame.BrightLightPose is null)
+        {
+            MirrorPainter<ColorPainter> painter = new(new ColorPainter(PlainPipelines, light, GetHaze(frame), Bends: null));
+            DrawView(commandBuffer, canvas, view, frame, world, light, painter);
+            return;
+        }
+
+        brightPipelines ??= new BrightPipelines(device, sampleCount);
+        MirrorPainter<BrightPainter> brightPainter = new(new BrightPainter(brightPipelines, glows, light, Bends: null));
+        DrawBrightView(commandBuffer, canvas, view, frame, world, light, brightPainter);
+    }
+
+    private void DrawView<TPainter>(
+        SdlGpuCommandBuffer* commandBuffer,
+        Canvas canvas,
+        in WorldView view,
+        Frame frame,
+        in Scene world,
+        LightRenderer? light,
+        in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
         DrawPart part = world.Plan.MainPart;
         SdlGpuRenderPass* renderPass = canvas.BeginFirstPass(
             commandBuffer, frame.BackgroundColor, BatchDrawer.FindFirstPassEnd(world.Plan, part, painter));
@@ -70,10 +112,10 @@ internal sealed unsafe class WorldRenderer : IDisposable
         if (frame.SkyPose is SkyPose sky)
         {
             skyRenderer ??= new SkyRenderer(device, targetFormat, sampleCount, isBright: false);
-            skyRenderer.Draw(commandBuffer, renderPass, sky, frame, size.AspectRatio);
+            skyRenderer.Draw(commandBuffer, renderPass, sky, frame, view);
         }
 
-        PushSurroundings(commandBuffer, frame, size, light);
+        PushSurroundings(commandBuffer, frame, view, light);
         BatchDrawer.Draw(commandBuffer, renderPass, canvas, world, part, painter);
     }
 
@@ -98,6 +140,19 @@ internal sealed unsafe class WorldRenderer : IDisposable
     {
         brightPipelines ??= new BrightPipelines(device, sampleCount);
         BrightPainter painter = new(brightPipelines, glows, light, bends);
+        DrawBrightView(commandBuffer, canvas, WorldView.Through(frame.CameraPose, size.AspectRatio), frame, world, light, painter);
+    }
+
+    private void DrawBrightView<TPainter>(
+        SdlGpuCommandBuffer* commandBuffer,
+        Canvas canvas,
+        in WorldView view,
+        Frame frame,
+        in Scene world,
+        LightRenderer? light,
+        in TPainter painter)
+        where TPainter : struct, IBatchPainter
+    {
         DrawPart part = world.Plan.MainPart;
         SdlGpuRenderPass* renderPass = canvas.BeginFirstPass(
             commandBuffer, ColorScale.ToLight(frame.BackgroundColor), BatchDrawer.FindFirstPassEnd(world.Plan, part, painter));
@@ -105,13 +160,12 @@ internal sealed unsafe class WorldRenderer : IDisposable
         if (frame.SkyPose is SkyPose sky)
         {
             brightSkyRenderer ??= new SkyRenderer(device, LampRenderer.LightFormat, sampleCount, isBright: true);
-            brightSkyRenderer.Draw(commandBuffer, renderPass, sky, frame, size.AspectRatio);
+            brightSkyRenderer.Draw(commandBuffer, renderPass, sky, frame, view);
         }
 
-        PushCamera(commandBuffer, frame.CameraPose, size);
+        DrawCommands.PushScene(commandBuffer, view.Scene);
         PushLight(commandBuffer, frame, light);
-        HazeRenderer.Push(
-            commandBuffer, HazeUniforms.ForBrightLight(frame.HazePose, frame.CameraPose.Eye, FindHorizonColor(frame)));
+        HazeRenderer.Push(commandBuffer, HazeUniforms.ForBrightLight(frame.HazePose, view.Eye, FindHorizonColor(frame)));
         BatchDrawer.Draw(commandBuffer, renderPass, canvas, world, part, painter);
     }
 
@@ -125,7 +179,7 @@ internal sealed unsafe class WorldRenderer : IDisposable
         in Scene world,
         LightRenderer? light)
     {
-        PushSurroundings(commandBuffer, frame, size, light);
+        PushSurroundings(commandBuffer, frame, WorldView.Through(frame.CameraPose, size.AspectRatio), light);
         BatchDrawer.Draw(
             commandBuffer, renderPass, canvas, world, world.Plan.PartAboveEffects, CreatePainterAboveEffects(frame, light));
     }
@@ -158,31 +212,32 @@ internal sealed unsafe class WorldRenderer : IDisposable
 
     /// <summary>Gives the camera, the light and the haze to the shaders.</summary>
     /// <remarks>This comes after the sky and after the effects, because their shaders keep other numbers in the same places.</remarks>
-    private static void PushSurroundings(SdlGpuCommandBuffer* commandBuffer, Frame frame, ScreenSize size, LightRenderer? light)
+    private static void PushSurroundings(SdlGpuCommandBuffer* commandBuffer, Frame frame, in WorldView view, LightRenderer? light)
     {
-        PushCamera(commandBuffer, frame.CameraPose, size);
+        DrawCommands.PushScene(commandBuffer, view.Scene);
         PushLight(commandBuffer, frame, light);
 
         // A flat view has no distances, so it has no haze.
-        if (frame.HazePose is HazePose haze && frame.CameraPose.Eye is Vector3 eye)
+        if (frame.HazePose is HazePose haze && view.Eye is Vector3 eye)
         {
             HazeRenderer.Push(commandBuffer, HazeUniforms.From(haze, eye, FindHorizonColor(frame)));
         }
-        else if (!frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Patterns.IsEmpty || !frame.DrawList.Guises.IsEmpty)
+        else if (!frame.DrawList.Paintings.IsEmpty || !frame.DrawList.Patterns.IsEmpty || !frame.DrawList.Guises.IsEmpty
+            || !frame.DrawList.Waters.IsEmpty)
         {
-            // The shaders of paintings, patterns and guises always have a haze. This one changes nothing.
+            // The shaders of paintings, patterns, guises and water always have a haze. This one changes nothing.
             HazeRenderer.Push(commandBuffer, default);
         }
     }
 
-    /// <summary>The shaders of guises always have a light, but do not use it on a frame without one.</summary>
+    /// <summary>The shaders of guises and water always have a light, but do not use it on a frame without one.</summary>
     private static void PushLight(SdlGpuCommandBuffer* commandBuffer, Frame frame, LightRenderer? light)
     {
         if (light is not null)
         {
             light.Push(commandBuffer);
         }
-        else if (!frame.DrawList.Guises.IsEmpty)
+        else if (!frame.DrawList.Guises.IsEmpty || !frame.DrawList.Waters.IsEmpty)
         {
             LightRenderer.PushNothing(commandBuffer);
         }

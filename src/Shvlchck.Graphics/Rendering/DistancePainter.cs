@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 using Shvlchck.Graphics.Sdl3;
 
 namespace Shvlchck.Graphics.Rendering;
@@ -12,6 +12,8 @@ internal readonly unsafe struct DistancePainter(SdlGpuPipeline* sprites, SdlGpuP
     public BendRenderer? Bends => null;
 
     public bool HasShadowMap => false;
+
+    public bool ShowsWater => false;
 
     public void StartPass(SdlGpuRenderPass* renderPass)
     {

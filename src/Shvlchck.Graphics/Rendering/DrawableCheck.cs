@@ -1,5 +1,5 @@
 // 261229_code
-// 261228_documentation
+// 261229_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>Finds the mistakes in what a game wants to draw, so that <see cref="Frame"/> can stop them where they are made.</summary>
@@ -88,6 +88,11 @@ internal static class DrawableCheck
             {
                 ThrowIfFreed(silhouette.Mesh.Mesh, Remedy);
             }
+        }
+
+        foreach (ref readonly WaterInstance water in list.Waters)
+        {
+            ThrowIfFreed(water.Mesh, Remedy);
         }
 
         foreach (ref readonly GuiseInstance guise in list.Guises)

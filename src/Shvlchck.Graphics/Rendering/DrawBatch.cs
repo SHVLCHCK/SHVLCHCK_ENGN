@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261229_code
+// 261229_documentation
 namespace Shvlchck.Graphics.Rendering;
 
 /// <summary>One command for the graphics card: many sprites that share a texture, many paintings or patterns, one mesh, or one place that bends the picture.</summary>
@@ -18,6 +18,9 @@ internal record struct DrawBatch(DrawKind Kind, int First, int Count, bool Clear
     /// <summary>True when the paintings lie on what is solid there, or the patterns cover balls. All of a batch do, or none.</summary>
     public bool IsOnSurface { get; init; }
 
-    /// <summary>True for something that bends the picture and is the first one after other things. The next ones can use the same picture.</summary>
+    /// <summary>
+    /// True for water or something that bends the picture, when it is the first one after other things. The next ones of the same kind can use
+    /// the same picture.
+    /// </summary>
     public bool NeedsPictureBehind { get; init; }
 }

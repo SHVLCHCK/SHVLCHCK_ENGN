@@ -92,6 +92,7 @@ internal static class EffectFamilies
             { Blur: not null } => ("a background blur", nameof(EffectBlur)),
             { Screen: not null } => ("a look of the screen", nameof(EffectScreen)),
             { Change: not null } => ("a change of scenes", nameof(EffectChange)),
+            { Water: not null } => ("water", nameof(EffectWater)),
             _ => ("an effect made of parts", nameof(Effect)),
         };
         return new ShvlchckException(

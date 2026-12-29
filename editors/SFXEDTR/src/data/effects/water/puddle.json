@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../../schemas/effect.schema.json",
+  "formatVersion": 1,
+  "name": "Puddle",
+  "about": "Shallow water between the stones of a yard, as smooth as a mirror.",
+  "theme": "water",
+  "group": "Lake",
+  "tags": ["puddle", "rain", "street", "mirror", "yard", "wet"],
+  "views": ["3d"],
+  "style": "realistic",
+  "spot": "puddles",
+  "colors": { "water": "#4a4034" },
+  "controls": [
+    { "name": "Mirror", "about": "How strongly the houses and the sky are mirrored.", "changes": ["water.mirror"] },
+    { "name": "Breeze", "about": "How steep the small ripples are.", "changes": ["water.rippleStrength"] },
+    { "name": "Mud", "about": "How far one sees into the water. Less is more mud.", "changes": ["water.clearDistance"] },
+    { "name": "Soft edge", "about": "How far the water gets softly thinner at its edge.", "changes": ["water.shoreDepth"] }
+  ],
+  "water": {
+    "deepColor": "water", "clearDistance": 0.12, "mirror": 0.9, "mirrorSize": 0.8,
+    "rippleStrength": 0.05, "rippleSize": 0.16, "rippleSpeed": 0.6, "gusts": 0.8, "gustSize": 1.2,
+    "glitter": 0.7, "shoreDepth": 0.008, "ringSpeed": 0.7, "ringHalfSeconds": 1
+  }
+}
