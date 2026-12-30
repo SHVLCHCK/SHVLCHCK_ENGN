@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 using System.Numerics;
 
 namespace Shvlchck.Effects;
@@ -188,7 +188,8 @@ public readonly struct PlayingEffect
         Slot?.End();
     }
 
-    /// <summary>Ends it at once. Nothing of it is left.</summary>
+    /// <summary>Ends it at once, with its words. Only the marks that it left on the ground or a wall stay.</summary>
+    /// <remarks>Once it is over, this does nothing, also when a word of it still flies.</remarks>
     public void Stop()
     {
         if (IsPlaying)

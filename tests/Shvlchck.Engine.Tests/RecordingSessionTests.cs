@@ -1,4 +1,4 @@
-// 261226_code
+// 261230_code
 // 261226_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core;
@@ -111,7 +111,7 @@ public sealed class RecordingSessionTests : IDisposable
     /// <summary>A folder with the name of the temporary file makes the write fail on every system.</summary>
     private void MakeSavingFail()
     {
-        Directory.CreateDirectory(RecordingPath + ".unfinished");
+        Directory.CreateDirectory(RecordingPath + "~unfinished");
     }
 
     private void AssertGameFails(int stepCount, Action? beforeError = null)

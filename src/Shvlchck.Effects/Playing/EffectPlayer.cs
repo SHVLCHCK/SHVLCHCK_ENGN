@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -282,7 +282,15 @@ public sealed class EffectPlayer
         return state.Words.GetText(number);
     }
 
+    /// <summary>Ends an effect at once because the game asked for it, so that its words go too.</summary>
     internal void Stop(int index)
+    {
+        state.Words.Remove(index, state.Slots[index].Number);
+        Remove(index);
+    }
+
+    /// <summary>Takes everything of an effect away except for its words, which fly on when another effect only needs its place.</summary>
+    private void Remove(int index)
     {
         state.Things.KeepOnly(static (ref EffectThing thing, int slot) => thing.Slot != slot, index);
         state.Moments.RemoveSlot(index);
@@ -325,7 +333,7 @@ public sealed class EffectPlayer
 
         if (found >= 0)
         {
-            Stop(found);
+            Remove(found);
         }
 
         return found;
@@ -501,7 +509,7 @@ public sealed class EffectPlayer
         }
         else if (part.Word is ReadyWord word)
         {
-            AddWord(slot, moment.Part, word, moment.Place);
+            AddWord(moment.Slot, moment.Part, word, moment.Place);
         }
         else if (part.Mark is ReadyMark mark)
         {
@@ -628,7 +636,7 @@ public sealed class EffectPlayer
         {
             if (isNew)
             {
-                AddWord(slot, partIndex, word, burstPlace: null);
+                AddWord(slotIndex, partIndex, word, burstPlace: null);
             }
 
             return slot.Seconds < progress.Begin + word.Seconds;
@@ -648,8 +656,10 @@ public sealed class EffectPlayer
     }
 
     /// <summary>Lets a word fly that the game or the file gave. It goes on by itself.</summary>
-    private void AddWord(PlayingSlot slot, int partIndex, ReadyWord word, Vector3? burstPlace)
+    private void AddWord(int slotIndex, int partIndex, ReadyWord word, Vector3? burstPlace)
     {
+        PlayingSlot slot = state.Slots[slotIndex];
+
         if ((slot.Said ?? word.Text) is not string text)
         {
             return;
@@ -670,6 +680,8 @@ public sealed class EffectPlayer
             Size = word.Size.Choose(random) * size,
             Opacity = word.Opacity.Choose(random),
             Speed = slot.TotalSpeed,
+            Slot = slotIndex,
+            EffectNumber = slot.Number,
         });
     }
 

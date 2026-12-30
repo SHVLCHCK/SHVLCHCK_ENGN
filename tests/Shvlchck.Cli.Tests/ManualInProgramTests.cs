@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
@@ -101,6 +101,18 @@ public sealed class ManualInProgramTests : IDisposable
 
         Assert.Equal(ExitCode.Failed, Check());
         Assert.Contains("the manual has no such heading", errors.ToString());
+    }
+
+    /// <summary>A copy of game.json that was kept beside it must not say what the game shows.</summary>
+    [Fact]
+    public void ACopyOfTheGameFileDoesNotTurnOffTheChecksOfTheManual()
+    {
+        Directory.Delete(ManualFolder, recursive: true);
+        Assert.NotEmpty(DataFolderChecker.Check(Path.Combine(game.ProgramFolder, "data")).Problems);
+
+        game.WriteData("old-game.json", PretendGame.GoodGameFile.Replace("../../../schemas", "../../../../schemas"));
+
+        Assert.NotEmpty(DataFolderChecker.Check(Path.Combine(game.ProgramFolder, "data")).Problems);
     }
 
     [Fact]

@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Manuals;
@@ -18,7 +18,11 @@ public sealed class GameManual
         Pages = ScreenPages.Split(source.Manual);
     }
 
-    /// <summary>Gets the titles of all pages on the screen, in their order. The first one is what stands before the first main heading.</summary>
+    /// <summary>Gets the titles of all pages on the screen, in their order.</summary>
+    /// <remarks>
+    /// What stands before the first main heading of a file is a page of its own only when it has more than titles, such as a sentence or a
+    /// picture. A title alone is on the page of the first main heading.
+    /// </remarks>
     public IReadOnlyList<string> PageTitles => [.. Pages.Select(page => page.Title)];
 
     internal IManualSource Source { get; }

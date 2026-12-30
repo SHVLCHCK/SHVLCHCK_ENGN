@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 namespace Shvlchck.Core.Portable;
 
 /// <summary>The folder <c>data</c> beside a game, which has the saved games in <c>save</c> and the settings in <c>config</c>.</summary>
@@ -30,10 +30,10 @@ internal sealed class PortableFolder(string path, string gameName)
         return new PortableFolder(Path.Combine(programFolder, FolderName), gameName);
     }
 
-    /// <summary>Gives a folder of the same game with an ending after its name.</summary>
-    public PortableFolder WithEnding(string ending)
+    /// <summary>Gives a folder of the same game somewhere else.</summary>
+    public PortableFolder WithPath(string otherPath)
     {
-        return new PortableFolder(FullPath + ending, gameName);
+        return new PortableFolder(otherPath, gameName);
     }
 
     /// <summary>Finds out whether something in the folder is what the game itself makes there.</summary>

@@ -1,11 +1,14 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 namespace Shvlchck.Core;
 
 /// <summary>What came of making a game portable, or of ending that.</summary>
 public enum PortableChange
 {
-    /// <summary>All files were copied and read back, and the game uses the copies from now on.</summary>
+    /// <summary>
+    /// The game is now as it was asked to be: portable, or not. When that changed, all files were copied and read back first, and the game
+    /// uses the copies from now on. When it was so already, nothing was copied.
+    /// </summary>
     Done,
 
     /// <summary>

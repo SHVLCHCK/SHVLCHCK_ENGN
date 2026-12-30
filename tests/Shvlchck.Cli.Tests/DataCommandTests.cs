@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261228_documentation
 using Shvlchck.Cli.Data;
 using Shvlchck.Core;
@@ -375,6 +375,20 @@ public sealed class DataCommandTests : IDisposable
 
         Assert.Equal(ExitCode.Failed, Check());
         Assert.Contains(expected, errors.ToString());
+    }
+
+    /// <summary>A copy of game.json that was kept beside it must not say what the game can do.</summary>
+    [Fact]
+    public void OnlyTheGameFileItselfSaysWhetherTheGameCanBePortable()
+    {
+        CopyStarter();
+        string gameFile = Path.Combine(game.ProgramFolder, "data", "game.json");
+        string contents = File.ReadAllText(gameFile);
+        File.WriteAllText(gameFile, contents.Replace("\"canBePortable\": true", "\"canBePortable\": false"));
+        File.WriteAllText(Path.Combine(game.ProgramFolder, "data", "old-game.json"), contents);
+
+        Assert.Equal(ExitCode.Failed, Check());
+        Assert.Contains("the game cannot be portable", errors.ToString());
     }
 
     [Fact]

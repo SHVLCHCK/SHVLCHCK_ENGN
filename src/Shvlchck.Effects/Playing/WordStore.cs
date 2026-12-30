@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Globalization;
 using System.Numerics;
 
@@ -23,6 +23,10 @@ internal struct EffectWord
 
     /// <summary>Which place beside the others it has, so that they do not cover each other. 0 is its own place.</summary>
     public int Lane;
+
+    /// <summary>The place in the player of the effect that said it, and the number of that effect, which has the place only for a while.</summary>
+    public int Slot;
+    public long EffectNumber;
 
     public readonly float Share => Math.Clamp(Age / Part.Seconds, 0f, 1f);
 }
@@ -81,6 +85,23 @@ internal sealed class WordStore
             if (word.Age < word.Part.Seconds)
             {
                 words[kept] = word;
+                kept++;
+            }
+        }
+
+        count = kept;
+    }
+
+    /// <summary>Removes the words of one effect, and keeps the order of the others.</summary>
+    public void Remove(int slot, long effectNumber)
+    {
+        int kept = 0;
+
+        for (int index = 0; index < count; index++)
+        {
+            if (words[index].Slot != slot || words[index].EffectNumber != effectNumber)
+            {
+                words[kept] = words[index];
                 kept++;
             }
         }

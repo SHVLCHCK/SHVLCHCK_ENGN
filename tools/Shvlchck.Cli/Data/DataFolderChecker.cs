@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Text;
 using System.Text.Json;
@@ -152,8 +152,13 @@ internal sealed class DataFolderChecker
 
         if (shape is not null && otherProblems.Count == 0)
         {
-            settingsPage.AddFile(contents, displayName, shape);
-            manual.AddFile(contents, displayName, shape);
+            // Only game.json itself counts. Another file of the same kind, such as a copy that was kept, says nothing about the game.
+            if (name == GameFile.FileName || shape.Name != GameFile.Format.Shape.Name)
+            {
+                settingsPage.AddFile(contents, displayName, shape);
+                manual.AddFile(contents, displayName, shape);
+            }
+
             otherProblems = shape.Name == EffectFile.Format.Shape.Name
                 ? CheckEffect(name, contents, displayName)
                 : voices.AddFile(contents, displayName, shape);

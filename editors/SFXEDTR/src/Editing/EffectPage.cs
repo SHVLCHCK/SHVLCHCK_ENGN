@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Globalization;
 using System.Numerics;
@@ -571,7 +571,7 @@ internal sealed class EffectPage
             // Somebody else could have written a file with this name since the effect was begun.
             string place = isNew && library.Find(document.Name) is not null
                 ? throw new ShvlchckException(EffectLibrary.NameNotAllowed, "Another effect has this name now. Save it as a new one.")
-                : library.Save(document.Name, document.History.Current);
+                : library.Save(document.Name, document.History.Current, isNew);
 
             if (isNew)
             {

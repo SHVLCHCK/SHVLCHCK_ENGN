@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 using Shvlchck.Core.Data;
 using Shvlchck.Core.Portable;
 
@@ -43,7 +43,10 @@ public sealed class PlayerFiles
     }
 
     /// <summary>Gets the whole path of the folder. It is empty when the files are only in memory, and then nothing outside may change.</summary>
-    /// <remarks>An editor needs it to say where it saved something. The folder does not exist before the first file is written.</remarks>
+    /// <remarks>
+    /// An editor needs it to say where it saved something. The player's own folder may not exist before the first file is written. The
+    /// folder beside a portable game is there from the moment it is portable.
+    /// </remarks>
     public string Folder => IsPortable ? data!.FullPath : ownFolder;
 
     /// <summary>Gets whether the files are in a folder beside the game, so that they move along with it.</summary>

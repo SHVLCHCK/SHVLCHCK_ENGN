@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261226_documentation
 using System.Text.Json.Nodes;
 using Shvlchck.Cli.Tests;
@@ -233,6 +233,44 @@ public sealed class SettingsTests : IDisposable
             (PlayerSettings.Format.CreateSchema(), "schemas/settings.schema.json"),
             (SettingsScreen.Format.CreateSchema(), "schemas/settings-page.schema.json"),
             (ManualScreen.Format.CreateSchema(), "schemas/manual-page.schema.json"));
+    }
+
+    [Fact]
+    public void ASizeSpeedOrWayToSpeakThatThePageNoLongerHasBecomesThatOfANewPlayer()
+    {
+        PlayerSettings newPlayer = TestSettingsPage.NewPlayer with { TextSize = ReadingSize.Large };
+        PlayerSettings saved = newPlayer with
+        {
+            TextSize = ReadingSize.Largest,
+            TextSpeed = ReadingSpeed.AtOnce,
+            Voices = VoicesSetting.Silent,
+        };
+        SettingsScreen page = TestSettingsPage.WithLines(
+            TestSettingsPage.Line("Text size", SettingsLineKind.TextSize, "normal", "large"),
+            TestSettingsPage.Line("Text speed", SettingsLineKind.TextSpeed, "slow", "normal"),
+            TestSettingsPage.Line("People speak", SettingsLineKind.Voices, "wordsAndMurmurs", "onlyMurmurs"));
+
+        SettingsKeeper keeper = Keep(saved, newPlayer, page);
+
+        Assert.Equal(
+            (ReadingSize.Large, ReadingSpeed.Normal, VoicesSetting.WordsAndMurmurs),
+            (keeper.Current.TextSize, keeper.Current.TextSpeed!.Value, keeper.Current.Voices!.Value));
+    }
+
+    [Fact]
+    public void ASettingWithoutALineOnThePageStaysAsItWasSaved()
+    {
+        PlayerSettings saved = TestSettingsPage.NewPlayer with { TextSize = ReadingSize.Largest };
+        SettingsScreen page = TestSettingsPage.WithLines(TestSettingsPage.Line("Full screen", SettingsLineKind.FullScreen));
+
+        Assert.Equal(ReadingSize.Largest, Keep(saved, TestSettingsPage.NewPlayer, page).Current.TextSize);
+    }
+
+    private static SettingsKeeper Keep(PlayerSettings saved, PlayerSettings newPlayer, SettingsScreen page)
+    {
+        PlayerFiles player = PlayerFiles.InMemory();
+        player.Write(PlayerSettings.FileName, saved, PlayerSettings.Format);
+        return new SettingsKeeper(new SafePlayerFiles(player, TextWriter.Null), newPlayer, page);
     }
 
     private SettingsKeeper Open(PlayerSettings? newPlayer = null)

@@ -1,5 +1,6 @@
-// 261229_code
+// 261230_code
 // 261228_documentation
+using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Editors.SFXEDTR;
 using Shvlchck.Editors.SFXEDTR.Manual;
@@ -90,6 +91,30 @@ public sealed class NewEffectTests : IDisposable
         hand.Type("Name", "My torch");
         hand.Click("Make it");
         Assert.Equal(EditorPage.Effect, editor.Game.Page);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ANewEffectNeverTakesThePlaceOfAFileThatCannotBeRead(bool isKnown)
+    {
+        EffectLibrary library = editor.Game.Library;
+        ShelfEffect torch = library.Find(TorchName)!;
+        string draft = player.PathTo("effects/light-and-moods/draft.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(draft)!);
+        File.WriteAllText(draft, "{ broken");
+
+        // Or somebody writes it after the editor looked last.
+        if (isKnown)
+        {
+            library.Reload();
+        }
+
+        ShvlchckException problem = Assert.Throws<ShvlchckException>(
+            () => library.SaveAsNew(torch, Encoding.UTF8.GetString(library.Read(torch.Name)), "Draft"));
+
+        Assert.Equal(EffectLibrary.NameNotAllowed, problem.Code);
+        Assert.Equal("{ broken", File.ReadAllText(draft));
     }
 
     [Fact]

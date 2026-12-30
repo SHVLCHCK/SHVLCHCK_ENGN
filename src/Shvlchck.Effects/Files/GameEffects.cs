@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Text;
 using Shvlchck.Core;
 using Shvlchck.Core.Data;
@@ -136,12 +136,12 @@ internal sealed class GameEffects
 
     /// <summary>Writes a file of an effect whole or not at all.</summary>
     /// <exception cref="ShvlchckException">Thrown when it cannot be written. An old one is still as it was.</exception>
-    public static void Write(string path, byte[] contents)
+    public static void Write(string path, byte[] contents, bool canReplace = true)
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            FileReplacement.Write(path, contents);
+            FileReplacement.Write(path, contents, canReplace);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

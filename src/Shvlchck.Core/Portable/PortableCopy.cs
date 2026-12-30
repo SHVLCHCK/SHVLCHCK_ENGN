@@ -1,11 +1,11 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 namespace Shvlchck.Core.Portable;
 
 /// <summary>Copies a player's files to the folder beside the game and back.</summary>
 /// <remarks>
 /// All copies are written next to their goal and read back first. Only when every one of them is good do they take their place, so a
-/// copy that stops halfway changes nothing that the game reads.
+/// copy that fails changes nothing. The folder for the copies is always a new one, so nothing that was there before is deleted.
 /// </remarks>
 internal static class PortableCopy
 {
@@ -24,25 +24,33 @@ internal static class PortableCopy
     /// <exception cref="UnauthorizedAccessException">The same, because the system does not allow it.</exception>
     public static void CopyBesideGame(string ownFolder, PortableFolder data)
     {
-        PortableFolder copies = data.WithEnding(CopyingEnding);
-        DeleteUnfinishedCopies(copies.FullPath);
-        copies.Prepare();
+        PortableFolder copies = data.WithPath(PlayerFileTree.FindFreePath(data.FullPath + CopyingEnding));
 
-        foreach (string name in PlayerFileTree.FindNames(ownFolder))
+        try
         {
-            PlayerFileTree.Copy(PlayerFileTree.GetPath(ownFolder, name), copies.GetPath(name));
-        }
+            copies.Prepare();
 
-        if (!data.Exists)
+            foreach (string name in PlayerFileTree.FindNames(ownFolder))
+            {
+                PlayerFileTree.Copy(PlayerFileTree.GetPath(ownFolder, name), copies.GetPath(name));
+            }
+
+            if (!data.Exists)
+            {
+                Move(copies.FullPath, data.FullPath);
+                return;
+            }
+
+            string replaced = PlayerFileTree.FindFreePath(data.FullPath + ReplacedEnding);
+            Move(data.FullPath, replaced);
+            TakePlace(copies.FullPath, data.FullPath, replaced);
+            BringBackOtherFiles(replaced, data.FullPath);
+        }
+        finally
         {
-            Move(copies.FullPath, data.FullPath);
-            return;
+            // After a success it has taken its place and is not there any more.
+            TryDeleteCopies(copies.FullPath);
         }
-
-        string replaced = PlayerFileTree.FindFreePath(data.FullPath + ReplacedEnding);
-        Move(data.FullPath, replaced);
-        TakePlace(copies.FullPath, data.FullPath, replaced);
-        BringBackOtherFiles(replaced, data.FullPath);
     }
 
     /// <summary>Finds out whether copying back would replace files that are different.</summary>
@@ -58,38 +66,65 @@ internal static class PortableCopy
     }
 
     /// <summary>
-    /// Copies the files beside the game into the player's own folder, and gives the folder beside the game another name. Nothing is deleted.
+    /// Copies the files beside the game into the player's own folder, and gives the folder beside the game another name. The files that
+    /// they replace are kept until everything worked. After that they are gone, and the folder beside the game is not deleted.
     /// </summary>
-    /// <exception cref="IOException">It did not work, and the folder beside the game is as it was.</exception>
+    /// <exception cref="IOException">It did not work, and both folders have their files as before.</exception>
     /// <exception cref="UnauthorizedAccessException">The same, because the system does not allow it.</exception>
     public static void CopyBack(PortableFolder data, string ownFolder)
     {
-        string copies = ownFolder + CopyingEnding;
-        DeleteUnfinishedCopies(copies);
-        IReadOnlyList<string> names = data.FindNames();
+        string copies = PlayerFileTree.FindFreePath(ownFolder + CopyingEnding);
 
-        foreach (string name in names)
+        try
         {
-            PlayerFileTree.Copy(data.GetPath(name), PlayerFileTree.GetPath(copies, name));
-        }
+            IReadOnlyList<string> names = data.FindNames();
 
-        foreach (string name in names)
+            foreach (string name in names)
+            {
+                PlayerFileTree.Copy(data.GetPath(name), PlayerFileTree.GetPath(copies, name));
+            }
+
+            OwnFileReplacement replacement = new(copies, ownFolder, PlayerFileTree.FindFreePath(ownFolder + ReplacedEnding));
+
+            try
+            {
+                foreach (string name in names)
+                {
+                    replacement.Replace(name);
+                }
+
+                Move(data.FullPath, PlayerFileTree.FindFreePath(data.FullPath + UnusedEnding));
+            }
+            catch
+            {
+                replacement.Undo();
+                throw;
+            }
+
+            replacement.ForgetOldFiles();
+        }
+        finally
         {
-            string ownPath = PlayerFileTree.GetPath(ownFolder, name);
-            Directory.CreateDirectory(Path.GetDirectoryName(ownPath)!);
-            File.Move(PlayerFileTree.GetPath(copies, name), ownPath, overwrite: true);
+            TryDeleteCopies(copies);
         }
-
-        DeleteUnfinishedCopies(copies);
-        Move(data.FullPath, PlayerFileTree.FindFreePath(data.FullPath + UnusedEnding));
     }
 
-    /// <summary>Only copies are deleted, and the files that they were made from are still there.</summary>
-    private static void DeleteUnfinishedCopies(string folder)
+    /// <summary>
+    /// Deletes a folder for copies that this class made. The files that they were made from are still there, so it does not matter when
+    /// this does not work.
+    /// </summary>
+    private static void TryDeleteCopies(string folder)
     {
-        if (Directory.Exists(folder))
+        try
         {
-            Directory.Delete(folder, recursive: true);
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // A folder is left beside the goal. The next copy takes another name.
         }
     }
 

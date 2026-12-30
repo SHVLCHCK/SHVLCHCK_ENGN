@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Text;
 using Shvlchck.Audio;
 using Shvlchck.Core;
@@ -116,9 +116,12 @@ internal sealed class EffectLibrary
     }
 
     /// <summary>Saves the text of an effect. A file with mistakes is never written.</summary>
+    /// <param name="name">The name of the file from the data folder.</param>
+    /// <param name="text">What it will hold.</param>
+    /// <param name="isNew">Whether the effect has no file yet. Then it never takes the place of one that is there.</param>
     /// <returns>Where it is now.</returns>
     /// <exception cref="ShvlchckException">Thrown when it has mistakes or cannot be written. The old file is still as it was.</exception>
-    public string Save(string name, string text)
+    public string Save(string name, string text, bool isNew = false)
     {
         if (FindMistake(name, text) is string mistake)
         {
@@ -128,6 +131,12 @@ internal sealed class EffectLibrary
         byte[] contents = Encoding.UTF8.GetBytes(text);
         string place = name;
 
+        // Also one that cannot be read, which may be all that is left of somebody's work.
+        if (isNew && (files.ContainsKey(name) || (folder is not null && File.Exists(GetPath(folder, name)))))
+        {
+            throw new ShvlchckException(NameNotAllowed, "There is a file with this name already. Choose another name.");
+        }
+
         if (folder is null)
         {
             unwritten[name] = contents;
@@ -135,7 +144,7 @@ internal sealed class EffectLibrary
         else
         {
             place = GetPath(folder, name);
-            GameEffects.Write(place, contents);
+            GameEffects.Write(place, contents, canReplace: !isNew);
         }
 
         Reload();
@@ -148,7 +157,7 @@ internal sealed class EffectLibrary
     public string SaveAsNew(ShelfEffect original, string text, string newName)
     {
         string name = CreateName(original.File.Theme, newName);
-        Save(name, EffectEdits.SetName(text, newName.Trim()));
+        Save(name, EffectEdits.SetName(text, newName.Trim()), isNew: true);
         RememberOwn(name);
         return name;
     }
@@ -177,6 +186,13 @@ internal sealed class EffectLibrary
         {
             throw new ShvlchckException(
                 NameNotAllowed, $"There is already an effect with this name, in \"{existing.File.Group}\". Choose another name.");
+        }
+
+        // A file that cannot be read is none of the effects, but its name is taken all the same.
+        if (files.Keys.FirstOrDefault(known => EffectShelf.Holds(known) && known.EndsWith($"/{fileName}", StringComparison.Ordinal)) is string taken)
+        {
+            throw new ShvlchckException(
+                NameNotAllowed, $"The file {taken} has this name already, and it has a mistake. Choose another name.");
         }
 
         return $"{EffectShelf.Folder}{EffectNames.GetFolder(theme)}/{fileName}";

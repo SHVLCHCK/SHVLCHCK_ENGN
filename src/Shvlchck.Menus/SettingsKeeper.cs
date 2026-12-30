@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Core;
 
 namespace Shvlchck.Menus;
@@ -27,7 +27,7 @@ public sealed class SettingsKeeper
         PlayerSettings kept = files.Read(PlayerSettings.FileName, PlayerSettings.Format) ?? newPlayerSettings;
 
         // An older version of the game may have saved the file, before it had all of these.
-        saved = kept with
+        saved = ReplaceRemovedChoices(page, newPlayerSettings, kept with
         {
             VoicesVolume = kept.VoicesVolume ?? newPlayerSettings.VoicesVolume,
             VibrationStrength = kept.VibrationStrength ?? newPlayerSettings.VibrationStrength,
@@ -38,7 +38,7 @@ public sealed class SettingsKeeper
             TextSize = kept.TextSize ?? newPlayerSettings.TextSize,
             TextSpeed = kept.TextSpeed ?? newPlayerSettings.TextSpeed,
             Choices = MergeChoices(kept.Choices, newPlayerSettings.Choices, page),
-        };
+        });
         Current = saved;
     }
 
@@ -77,6 +77,25 @@ public sealed class SettingsKeeper
             saved = Current;
             files.Write(PlayerSettings.FileName, Current, PlayerSettings.Format);
         }
+    }
+
+    /// <summary>
+    /// Takes what a new player has for a setting of the engine, such as the size of the texts, when the page no longer offers what was
+    /// saved. A setting without a line on the page stays as it is.
+    /// </summary>
+    private static PlayerSettings ReplaceRemovedChoices(SettingsScreen? page, PlayerSettings ofNewPlayer, PlayerSettings settings)
+    {
+        foreach (SettingsLine line in page?.Lines.Where(line => line.Name is null && line.Choices is not null) ?? [])
+        {
+            string? chosen = SettingsValues.GetChoice(line, settings);
+
+            if (line.Choices!.All(choice => choice.Id != chosen) && SettingsValues.GetChoice(line, ofNewPlayer) is string first)
+            {
+                settings = SettingsValues.WithChoice(line, settings, first);
+            }
+        }
+
+        return settings;
     }
 
     /// <summary>Takes only lines that the game still has, and those that are new from the settings of a new player.</summary>

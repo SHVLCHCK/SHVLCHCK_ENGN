@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Core;
@@ -82,6 +82,36 @@ public sealed class EffectPlayerTests
         Assert.True(second.IsPlaying);
         Assert.Equal(10, player.ThingCount);
         Assert.Equal(1, player.EffectCount);
+    }
+
+    [Fact]
+    public void StoppingRemovesItsWordsAndKeepsTheOthers()
+    {
+        EffectPlayer player = new(graphics, ParticleView.Flat) { WordFont = EffectSamples.LoadFont(graphics) };
+        Effect effect = EffectSamples.Read("""{ "id": "word", "kind": "word", "color": "hot", "size": 0.5, "seconds": 1 }""");
+        PlayingEffect first = player.Start(effect, Vector3.Zero);
+        first.Say("First");
+        player.Start(effect, Vector3.One).Say("Second");
+        player.Step(StepSeconds);
+        Assert.Equal(2, player.WordCount);
+
+        first.Stop();
+
+        Assert.Equal(1, player.WordCount);
+    }
+
+    /// <summary>A word can fly on when its effect is over, and another one has its place by then.</summary>
+    [Fact]
+    public void OnlyTheWordsOfThatOneEffectAreRemovedFromItsPlace()
+    {
+        WordStore words = new();
+        words.Add(new EffectWord { Text = "old", Slot = 1, EffectNumber = 1 });
+        words.Add(new EffectWord { Text = "new", Slot = 1, EffectNumber = 2 });
+        words.Add(new EffectWord { Text = "other", Slot = 2, EffectNumber = 2 });
+
+        words.Remove(1, 2);
+
+        Assert.Equal(["old", "other"], words.Words.ToArray().Select(word => word.Text));
     }
 
     [Fact]

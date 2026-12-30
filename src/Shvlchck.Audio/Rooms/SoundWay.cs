@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 
 namespace Shvlchck.Audio;
@@ -131,7 +131,14 @@ internal sealed class SoundWay
     {
         Aim(space);
         int pairs = output.Length / SoundMixer.ChannelCount;
-        int done = voice.IsStopping ? 0 : SkipUntilHere(pairs);
+
+        if (voice.IsStopping && secondsUntilHere > 0f)
+        {
+            PlayUnheard(voice, space, pairs);
+            return;
+        }
+
+        int done = SkipUntilHere(pairs);
 
         while (done < pairs)
         {
@@ -200,6 +207,20 @@ internal sealed class SoundWay
             volume * float.Lerp(1f, LoudnessAroundCorner, corner) * float.Lerp(1f, LoudnessThroughDoor, closed),
             pan,
             (corner * OctavesOfCorner) + (closed * OctavesOfDoor));
+    }
+
+    /// <summary>
+    /// Lets a sound that was stopped before it arrived come to its end. Nothing of it is heard, neither now nor as an echo.
+    /// </summary>
+    private void PlayUnheard(IMixedVoice voice, SoundSpace space, int pairs)
+    {
+        for (int done = 0; done < pairs; done += BlockLength)
+        {
+            int count = Math.Min(pairs - done, BlockLength);
+            Span<float> samples = space.PulledSamples.AsSpan(0, count * SoundMixer.ChannelCount);
+            samples.Clear();
+            voice.AddTo(samples, space.GroupVolumes.AsSpan(0, count));
+        }
     }
 
     /// <summary>Lets time go by while the sound is still on its way.</summary>

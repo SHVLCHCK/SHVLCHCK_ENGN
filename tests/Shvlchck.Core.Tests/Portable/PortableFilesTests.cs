@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Cli.Tests;
 using Shvlchck.Core.Portable;
 using Shvlchck.Core.Tests.Data;
@@ -115,7 +115,7 @@ public sealed class PortableFilesTests : IDisposable
     {
         WriteOwnFiles();
         File.WriteAllText(Path.Combine(OwnFolder, "settings.json.unreadable"), "an old one");
-        File.WriteAllText(Path.Combine(OwnFolder, "settings.json.unfinished"), "half of o");
+        File.WriteAllText(Path.Combine(OwnFolder, "settings.json~unfinished"), "half of o");
         PlayerFiles files = Open();
         Assert.Equal(PortableObstacle.None, files.FindPortableObstacle());
 
@@ -125,7 +125,7 @@ public sealed class PortableFilesTests : IDisposable
         Assert.Equal((3, 5), (Read(files, SaveName), Read(files, SettingsName)));
         Assert.Equal(4, Directory.GetFiles(OwnFolder, "*", SearchOption.AllDirectories).Length);
         Assert.Equal("an old one", File.ReadAllText(PortableSettings + ".unreadable"));
-        Assert.False(File.Exists(PortableSettings + ".unfinished"));
+        Assert.False(File.Exists(PortableSettings + "~unfinished"));
         Assert.Equal([DataFolder], Directory.GetFileSystemEntries(ProgramFolder));
 
         Write(files, SaveName, lives: 1);
@@ -336,6 +336,72 @@ public sealed class PortableFilesTests : IDisposable
         Assert.True(files.IsPortable);
         Assert.Equal(1, Read(files, SaveName));
         Assert.True(Open().IsPortable);
+    }
+
+    /// <summary>A folder with the name that the copies would like may be anybody's.</summary>
+    [Fact]
+    public void FoldersWithTheNamesForCopiesAreLeftAlone()
+    {
+        WriteOwnFiles();
+        string besideGame = Path.Combine(DataFolder + ".copying", "notes.txt");
+        string besideOwn = Path.Combine(OwnFolder + ".copying", "notes.txt");
+        string oldBesideOwn = Path.Combine(OwnFolder + ".before", "notes.txt");
+
+        foreach (string note in new[] { besideGame, besideOwn, oldBesideOwn })
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(note)!);
+            File.WriteAllText(note, "keep");
+        }
+
+        PlayerFiles files = Open();
+        Assert.Equal(PortableChange.Done, files.MakePortable());
+        Write(files, SaveName, lives: 1);
+        Assert.Equal(PortableChange.Done, files.StopBeingPortable(canReplaceFiles: true));
+
+        Assert.All([besideGame, besideOwn, oldBesideOwn], note => Assert.Equal("keep", File.ReadAllText(note)));
+        Assert.False(Directory.Exists(DataFolder + ".copying-2"));
+        Assert.False(Directory.Exists(OwnFolder + ".copying-2"));
+        Assert.False(Directory.Exists(OwnFolder + ".before-2"));
+        Assert.Equal(1, Read(files, SaveName));
+    }
+
+    /// <summary>The last file cannot take its place, after others already did.</summary>
+    [Fact]
+    public void GoingBackThatFailsHalfwayChangesNothingInTheOwnFolder()
+    {
+        WriteOwnFiles();
+        PlayerFiles files = Open();
+        files.MakePortable();
+        Write(files, SaveName, lives: 1);
+        Write(files, SettingsName, lives: 2);
+        Write(files, "saves/new.json", lives: 4);
+        Write(files, "saves/zz.json", lives: 6);
+        Directory.CreateDirectory(Path.Combine(OwnFolder, "saves", "zz.json"));
+
+        Assert.Equal(PortableChange.Failed, files.StopBeingPortable(canReplaceFiles: true));
+
+        PlayerFiles own = PlayerFiles.InFolder(OwnFolder);
+        Assert.Equal((3, 5), (Read(own, SaveName), Read(own, SettingsName)));
+        Assert.False(File.Exists(Path.Combine(OwnFolder, "saves", "new.json")));
+        Assert.False(Directory.Exists(OwnFolder + ".before"));
+        Assert.False(Directory.Exists(OwnFolder + ".copying"));
+        Assert.True(files.IsPortable);
+        Assert.Equal((1, 2), (Read(files, SaveName), Read(files, SettingsName)));
+    }
+
+    /// <summary>A game may choose such a name, so it must not be taken for what is left of a write.</summary>
+    [Fact]
+    public void AFileWhoseNameEndsInUnfinishedTravelsWithTheGame()
+    {
+        const string Name = "slot.unfinished";
+        PlayerFiles files = Open();
+        Write(files, "slot", lives: 2);
+        Write(files, Name, lives: 3);
+        Write(files, "slot", lives: 4);
+
+        Assert.Equal(PortableChange.Done, files.MakePortable());
+
+        Assert.Equal((4, 3), (Read(files, "slot"), Read(files, Name)));
     }
 
     [Fact]

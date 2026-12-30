@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Numerics;
 using Shvlchck.Tests.Shared;
@@ -163,6 +163,19 @@ public sealed class SoundSpaceTests
         ear.Listen(seconds: 0.1f);
 
         Assert.False(thunder.IsPlaying);
+    }
+
+    [Fact]
+    public void OneThatIsStoppedBeforeItIsHereIsNeverHeard()
+    {
+        space.ArrivesLate = true;
+        PlayingSound shot = space.Play(Ear.CreateSteady(), new SoundPlace(new Vector2(0f, 171.5f), reach: 1000f));
+        Assert.All(ear.Listen(seconds: 0.1f), sample => Assert.Equal(0f, sample));
+
+        shot.Stop(fadeSeconds: 0.2f);
+
+        Assert.All(ear.Listen(seconds: 1f), sample => Assert.Equal(0f, sample));
+        Assert.False(shot.IsPlaying);
     }
 
     [Fact]
