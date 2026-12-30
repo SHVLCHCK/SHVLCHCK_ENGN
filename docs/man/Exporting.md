@@ -8,7 +8,7 @@
 
 </div>
 
-Exporting turns a game into one program that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it. The game's manual is inside the game, and comes along as a web page too.
+Exporting turns a game into one program that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it. A game made with `new` includes its manual both inside the game and as a web page. You can choose each copy separately.
 
 **Windows is tested. On a Mac, only the editor SFXEDTR has been exported and started, on 2026-12-28. No game has been started on a real Mac yet.**
 
@@ -69,7 +69,7 @@ A new export replaces the zip for its system. Give players only this zip. The zi
 | `docs/manual.html` | The whole manual as one web page with its pictures inside. It opens in every browser, also without a connection |
 | `README.txt` | How to start the game, and where its saves and settings are. It is for somebody who only wants to play |
 
-The command makes the manual anew each time from the `.md` files in the game's `docs/man/`. [What such a file can have](Command-Line.md#manual) is on the page about the tool. A game without a `docs/man/README.md` is exported without a manual, and the command says so.
+The command makes the manual anew each time from the `.md` files in the game's `docs/man/`. [What such a file can have](Command-Line.md#manual) is on the page about the tool. If `docs/man/README.md` is missing, the command skips the web page and says so. With `"showsManual": true` the missing file stops the export.
 
 The manual makes the download larger by about the size of its pictures. To leave the web page out, add this line to `game.json`:
 
@@ -110,7 +110,7 @@ Players often want to take a game with them, such as on a USB stick. A game made
 "canBePortable": true
 ```
 
-The line **Make portable** on [the page for settings](AI-Guide.md#a-page-for-settings) does everything with one click. Making an empty folder `data` beside the game does the same at the next start.
+The line **Make portable** on [the page for settings](AI-Guide.md#a-page-for-settings) does everything with one click. You can also make an empty folder `data` beside the exported game. At the next start, if you already have saves or settings in your own folder, choose **Copy them** to take them along or **Start anew** to leave them there and begin with an empty folder.
 
 | Folder | What is in it |
 |---|---|
@@ -157,7 +157,7 @@ A new version replaces the old file. It uses its own data at once, and the playe
 ## Before you give it to players
 
 1. Raise `version` in `game.json`, and export.
-2. Unpack the zip in another folder, better still on another computer, and play it. Open `docs/manual.html` too.
+2. Unpack the zip in another folder, better still on another computer, and play it. If you included the web page, open `docs/manual.html` too.
 3. Put it over an older version, and check that your settings and saves are still there.
 4. Bring `docs/man/README.md` in the game's folder up to date before you export. It explains the game and its controls to players, and becomes the page **How to play** and the manual in the zip.
 5. Tell players what the game needs, and which warning to expect. The next two sections have the facts.

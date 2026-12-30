@@ -46,9 +46,11 @@ The game can keep your files beside itself, so that you can play on another comp
 
 - Your files are then in the folder `data` beside the game. To take everything with you, copy the whole folder that has the game.
 - To install a new version, replace only the program and leave `data` where it is.
-- **Stop being portable** is in the same place. It copies your files back to your own folder on this computer. Nothing is ever deleted.
+- **Stop being portable** is in the same place. It copies your files back to your own folder on this computer. If your own folder has different files, the game asks before replacing them. Keep a copy first if you want both sets. The old `data` folder stays beside the game under a name such as `data-unused`.
 
 ## Start the game
+
+Only an exported game can keep files beside itself. When you run from the source, use **Open the save folder** to find your files.
 
 Unpack the zip that you downloaded, and start the program inside. It is for 64-bit Windows 10 or newer, and nothing needs to be installed. The export command makes this zip in the folder `release`.
 

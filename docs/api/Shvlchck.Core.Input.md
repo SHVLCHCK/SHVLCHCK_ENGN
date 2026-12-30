@@ -24,6 +24,9 @@ These [Core](Shvlchck.Core.md) types describe game controls, input playback and 
 | [FileQuestion](#filequestion) | Describes a request for a system file dialog. |
 | [FileQuestionKind](#filequestionkind) | Identifies the file dialog to open. |
 | [FileAnswer](#fileanswer) | Carries the player’s response to a file request. |
+| [ChosenControls](#chosencontrols) | The keys and buttons that do each action now. |
+| [ControlDevice](#controldevice) | What a player holds in their hands. |
+| [GamepadVibration](#gamepadvibration) | Makes the gamepad vibrate. |
 
 ## InputState
 
@@ -51,6 +54,10 @@ Read the instance provided on each update. The engine reuses it, so copy any val
 | `float GetStrength(string action)` | Action strength from 0 to 1. |
 
 All action methods throw `ArgumentNullException` for null names or `ShvlchckException` for an unknown action.
+
+| Member | Behavior |
+| --- | --- |
+| `InputControl? PressedControl { get; }` | Gets the key, button or direction of a stick that went down since the step before, or null. It is there only after `ChosenControls.ListenInNextStep`. It is for a page on which players choose their keys. A stick has its plain direction here, such as `InputControl.GamepadLeftStickLeft`. |
 
 ```csharp
 float steer = input.GetStrength("move-right") - input.GetStrength("move-left");
@@ -365,6 +372,65 @@ if (answer.Path is not null)
 {
     answer.WriteBytes(contents);
 }
+```
+
+## ChosenControls
+
+[Source](../../src/Shvlchck.Core/ChosenControls.cs) · [AI guide](../man/AI-Guide.md#let-players-choose-their-keys)
+
+The keys and buttons that do each action now. A game gets it as `start.Controls`. It begins with what `input.json` says. The library `Shvlchck.Menus` has a page on which players change it, and keeps their choices. A game that does nothing with it is steered as `input.json` says. Use `GetName` for help lines, such as "Space jumps". Never let the rules of a game depend on anything here, because a recording has the actions and not the keys.
+
+| Member | Behavior |
+| --- | --- |
+| `IReadOnlyList<string> ActionNames { get; }` | Gets the names of the game's actions, in the order of `input.json`. |
+| `bool IsGamepadInUse { get; }` | Gets whether the player last pressed something on a gamepad, and not on the keyboard or the mouse. It is false in a run without a window and while a recording plays. Use it only for what is drawn. |
+| `static ControlDevice FindDevice(InputControl control)` | Says to which device a key or button belongs. `control` — The key, button or direction of a stick. Returns the device. |
+| `IReadOnlyList<InputControl> GetControls(string action)` | Gives everything that does an action now. `action` — The name of the action in `input.json`. Returns the keys, buttons and directions of sticks. `ShvlchckException` — Thrown when there is no action with this name. |
+| `IReadOnlyList<InputControl> GetFirstControls(string action)` | Gives what does an action before the player changes anything. `action` — The name of the action in `input.json`. Returns the keys, buttons and directions of sticks in `input.json`. `ShvlchckException` — Thrown when there is no action with this name. |
+| `bool IsChanged(string action)` | Says whether an action has other controls than in `input.json`. `action` — The name of the action in `input.json`. Returns true when something is different on at least one device. `ShvlchckException` — Thrown when there is no action with this name. |
+| `void Change(string action, ControlDevice device, IReadOnlyList<InputControl> newControls)` | Changes what does an action on one device. The other devices stay as they are. `action` — The name of the action in `input.json`. `device` — The device. `newControls` — What does the action on this device from the next step on. There must be at least one. `ArgumentException` — Thrown when there are no controls, or when one belongs to another device. `ShvlchckException` — Thrown when there is no action with this name. Passing null for `newControls` throws `ArgumentNullException`. |
+| `void Reset(string action)` | Gives an action the controls of `input.json` again. `action` — The name of the action in `input.json`. `ShvlchckException` — Thrown when there is no action with this name. |
+| `void ListenInNextStep()` | Asks for any key or button in the next step, which `InputState.PressedControl` then has. Call it in every step for as long as you wait for one. Meanwhile, nothing does an action, and what was pressed does none until it is let go. What is held already when you begin does not count. The page in `Shvlchck.Menus` does all this. |
+| `string GetName(string action, Func<string, bool>? canDraw = null)` | Gives the name of the key or button that does an action now, for a help line. Ask again in every picture, because the player can change it, or take the gamepad into their hands. While a gamepad is in use, it is the name of a button. When the device in use has none for this action, it is that of another device. `action` — The name of the action in `input.json`. `canDraw` — See `Describe`. Returns the name, such as "Space" or "A button". It is "none" for an action without any control. `ShvlchckException` — Thrown when there is no action with this name. |
+| `string Describe(InputControl control, Func<string, bool>? canDraw = null)` | Gives the name of a key or button, as it is printed on the player's own keyboard or gamepad where that is known. `control` — The key, button or direction of a stick. `canDraw` — Says whether the font has a text, such as `font.CanDraw`. Without it, letters outside A to Z are not used, and the key has the name that it has on a US keyboard. Returns the name, in English. |
+
+Example from the AI guide
+
+```csharp
+keys = new ControlsKeeper(files, start.Controls, menus.Page);
+```
+
+## ControlDevice
+
+[Source](../../src/Shvlchck.Core/ControlDevice.cs) · [AI guide](../man/AI-Guide.md#let-players-choose-their-keys)
+
+What a player holds in their hands. Each `InputControl` belongs to one of them.
+
+| Value | Behavior |
+| --- | --- |
+| `Keyboard` | The keyboard with its keypad. |
+| `Mouse` | The buttons of the mouse. |
+| `Gamepad` | The buttons, sticks and triggers of a gamepad. |
+
+## GamepadVibration
+
+[Source](../../src/Shvlchck.Core/GamepadVibration.cs) · [AI guide](../man/AI-Guide.md#make-the-gamepad-vibrate)
+
+Makes the gamepad vibrate. A game gets it as `devices.Vibration` and asks it for each thing that should be felt. A gamepad has a slow motor, which is felt as a heavy shudder, and a quick motor, which is felt as a fine buzz. A request counts in the steps of the game and stops by itself. Several at once do not add up: each motor runs as strongly as the strongest request. The engine stops everything when the window is minimized or loses the focus, and when the game ends. It does not know when a game pauses, so call `Stop` then. Nothing is felt without a gamepad, with one that cannot vibrate, in a run without a window or while a recording plays. A game does not have to care.
+
+Create with `new GamepadVibration()`.
+
+| Member | Behavior |
+| --- | --- |
+| `float PlayerStrength { get; set; } = 1f` | Gets or sets how strongly the player wants to feel it, from 0 for not at all to 1 for as the game asks. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
+| `bool IsVibrating { get; }` | Gets whether a request goes on. |
+| `void Vibrate(float slow, float quick, float seconds)` | Asks the gamepad to vibrate from this step on. `slow` — How strongly the slow motor runs, from 0 to 1. More than 1 counts as 1. `quick` — How strongly the quick motor runs, from 0 to 1. More than 1 counts as 1. `seconds` — For how long. It is at least one step. A motor needs about 0.05 seconds to be felt. `ArgumentOutOfRangeException` — Thrown when a value is below 0 or not an ordinary number. |
+| `void Stop()` | Ends all vibration at once, such as when the game pauses. |
+
+Example from the AI guide
+
+```csharp
+loaded.Vibration.Vibrate(buzz.Slow, buzz.Quick, buzz.Seconds);
 ```
 
 ***

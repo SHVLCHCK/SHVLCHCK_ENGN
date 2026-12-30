@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -42,7 +42,7 @@ public sealed class EffectJelly
 
     /// <summary>Reads jelly from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/wobbling-jelly.json</c>.</param>
+    /// <param name="name">The name of the file, such as <c>effects/wobbling-jelly-2d.json</c>.</param>
     /// <param name="style">How the game is drawn, or null for the style that the file was made for.</param>
     /// <returns>The jelly, at rest.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file is missing, has mistakes or is no jelly.</exception>

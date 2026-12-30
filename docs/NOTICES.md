@@ -10,7 +10,7 @@
 
 SHVLCHCK uses the software below. Each part keeps its own license.
 
-An exported game contains all of it, so the export command puts the full license texts in the game, together with the license of the engine. [Exporting a game](man/Exporting.md#licenses) says how players read them.
+An exported game includes SDL3 and the parts of .NET it uses, so the export command puts the full license texts in the game, together with the license of the engine. [Exporting a game](man/Exporting.md#licenses) says how players read them.
 
 ## SDL3
 

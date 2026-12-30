@@ -8,7 +8,7 @@
 
 </div>
 
-This library lays out interactive controls, handles keyboard and mouse input, and draws the result. It also keeps editable versions for undo and redo. It depends on [Shvlchck.Core](../../src/Shvlchck.Core/) and [Shvlchck.Graphics](../../src/Shvlchck.Graphics/).
+This library lays out interactive controls, handles keyboard and mouse input, and draws the result. It also keeps editable versions for undo and redo. It depends on [Shvlchck.Core](../../src/Shvlchck.Core/), [Shvlchck.Graphics](../../src/Shvlchck.Graphics/) and [Shvlchck.Manuals](Shvlchck.Manuals.md).
 
 | Type | What it does |
 | --- | --- |
@@ -22,6 +22,9 @@ This library lays out interactive controls, handles keyboard and mouse input, an
 | [OwnControl](#owncontrol) | Reports one custom control’s actual bounds and input. |
 | [ChangeHistory](#changehistory) | Keeps whole versions for undo, redo and tracking unsaved work. |
 | [PanelsErrorCodes](#panelserrorcodes) | Names stable error codes for panel failures. |
+| [ManualPanel](#manualpanel) | The manual of a program such as an editor. |
+| [ManualPanelResponse](#manualpanelresponse) | What the player did in the manual during one step. |
+| [ManualPanelTexts](#manualpaneltexts) | The words around the manual. |
 
 ## ToolScreen
 
@@ -88,7 +91,7 @@ The boolean controls return true when clicked or when their referenced value cha
 | `bool NumberField(string name, ref float value, float least, float most, float step = 0f)` | Numeric entry by itself. Typed values commit on Enter or loss of focus and are clamped to the range. Unreadable entries leave the value alone. |
 | `bool TextField(string name, ref string text, string example = "", int mostCharacters = 1000)` | Single-line text entry. The example is placeholder text. Returns true when the text changes. |
 | `bool SearchField(string name, ref string text, string example)` | Search text entry with a clear control and an example. |
-| `bool TextArea(string name, ref string text, string example = "", int lines = 6, int mostCharacters = 4000)` | Multiline entry, with the specified number of visible lines and character limit. |
+| `bool TextArea(string name, ref string text, string example = "", int lines = 6, int mostCharacters = 4000, int mostLines = 0, bool isNameBeside = false)` | Shows a field for text of several lines, with its name above it or beside it. Long lines break between words, and the text scrolls with the cursor and the mouse wheel. Enter begins a new line, Tab goes on to the next control, and Escape brings back the text from before. The value changes with every letter, and its lines end with `\n`. `name` — Its name. One that begins with `##` is not shown. `text` — The text. `example` — What an empty field shows in a pale color. `lines` — How many lines can be seen at once. `mostCharacters` — The most characters that fit. `mostLines` — Up to how many lines the field grows with its text, after which it scrolls. 0 keeps it at `lines`. `lines` and `mostCharacters` must each be at least 1. A nonzero `mostLines` must be at least `lines`. Violations throw `ArgumentOutOfRangeException`. `isNameBeside` — Whether the name is beside the field, as for a field of one line. Returns true when the player changed the text in this step. Passing null for `text` or `example` throws `ArgumentNullException`. |
 | `bool ColorField(string name, ref Color color, bool hasAlpha = false)` | Color editor. Enable alpha to edit transparency. Returns true when the color changes. |
 | `bool List(string name, IReadOnlyList<string> lines, ref int chosen, float height)` | Scrollable list. Use a zero-based choice or −1 for none. Height 0 uses the remaining room. True means selection changed. |
 | `bool Choice(string name, IReadOnlyList<string> options, ref int chosen)` | Pop-up selection list. Use zero-based choice or −1 for none. True means a different option was selected. |
@@ -103,6 +106,16 @@ The boolean controls return true when clicked or when their referenced value cha
 Null text, examples and collections throw `ArgumentNullException` where required. Text character limits and line counts below 1, empty answer lists, and negative or nonfinite list and custom-control sizes throw `ArgumentOutOfRangeException`. Numeric controls require finite values and bounds with `least < most`, or throw `ArgumentException`. Negative or nonfinite numeric increments throw `ArgumentOutOfRangeException`.
 
 [Buttons and custom drawing](../../src/Shvlchck.Panels/ToolScreen.Buttons.cs) · [Numeric controls](../../src/Shvlchck.Panels/ToolScreen.Sliders.cs) · [Text fields](../../src/Shvlchck.Panels/ToolScreen.Fields.cs) · [Text areas](../../src/Shvlchck.Panels/ToolScreen.TextAreas.cs) · [Color](../../src/Shvlchck.Panels/ToolScreen.Colors.cs) · [Lists](../../src/Shvlchck.Panels/ToolScreen.Lists.cs) · [Pop-ups](../../src/Shvlchck.Panels/ToolScreen.Popups.cs)
+
+[Layout](../../src/Shvlchck.Panels/ToolScreen.Areas.cs) · [Custom controls](../../src/Shvlchck.Panels/ToolScreen.Buttons.cs) · [Manual](../../src/Shvlchck.Panels/ToolScreen.Manual.cs) · [Names](../../src/Shvlchck.Panels/ToolScreen.cs)
+
+| Member | Behavior |
+| --- | --- |
+| `void LeaveRoomRight(float width)` | Leaves room at the right of the next control that has its name beside it, such as for a button that `SameLine` then puts there. The name stays as wide as in the other lines, so that a form stays straight. `width` — How wide the control beside it is, in units. The space between the two comes on top. |
+| `void ScrollTo(ScreenArea place)` | Scrolls the current area just as far as needed to show a place in it, such as a line of an own control. It counts from the next step on. Call it once when something is chosen. In every step, the player could not scroll away. `place` — The place on the screen, in pixels, as it is now. |
+| `OwnControl AddNamedOwnControl(string name, float height)` | The same as `AddOwnControl`, with its name beside it as for a field. The control itself takes the rest of the line. `name` — Its name, which is shown. `height` — Its height in units. Returns where it is, without its name, and what the player does with it. |
+| `ManualPanelResponse Manual(ManualPanel manual)` | Shows the manual in all the room that is left in the area: buttons for going through it, and the page below them. Give it an area of its own, or all of the window. On the page, the up and down arrows go through the text and select each link on the way, the left and right ones turn pages, Enter follows a link, and Backspace or Escape goes back. All of it works with the mouse too. `manual` — The manual. Returns whether the player wants to leave it, and a page on the web to open. Passing null for `manual` throws `ArgumentNullException`. |
+| `bool AlignsNamesRight { get; set; }` | Gets or sets whether the names beside fields and other controls stand against their control, as in a form, and not at the left side of the line. It counts for the controls that are described after it. |
 
 ```csharp
 screen.Begin(time, input);
@@ -240,6 +253,57 @@ history.Undo();
 [Source](../../src/Shvlchck.Panels/PanelsErrorCodes.cs) · [AI guide](../man/AI-Guide.md#buttons-sliders-and-text-fields)
 
 Look at `ShvlchckException.Code`. `const string SameNameTwice = "SHV17001"` identifies a repeated area or control identity. `const string WrongOrder = "SHV17002"` identifies an invalid begin/end sequence.
+
+## ManualPanel
+
+[Source](../../src/Shvlchck.Panels/ManualPanel.cs) · [AI guide](../man/AI-Guide.md#the-manual-in-an-editor)
+
+The manual of a program such as an editor. `ToolScreen.Manual` shows it and lets the player use it. The game uses `ManualMenu` of `Shvlchck.Menus` instead, which looks like its menus and works with a gamepad.
+
+ Dispose it when you finish using it.
+
+| Member | Behavior |
+| --- | --- |
+| `ManualPanel(GameManual manual, GraphicsDevice graphics, ManualPanelTexts? texts = null)` | Creates the panel. It shows the list of all pages. `manual` — The manual, which `GameManual.Open` reads. `graphics` — The graphics card, which gets the pictures of the page that shows. `texts` — The words around the manual, or null for the English ones. Passing null for `manual` or `graphics` throws `ArgumentNullException`. |
+| `string? PageTitle { get; }` | Gets the title of the page that shows, or null before the panel was on the screen. |
+| `string? SelectedLink { get; }` | Gets the words of the selected link, or null when none is selected. |
+| `string? AskedAddress { get; }` | Gets the address on the web that the page asks about now, or null. |
+| `void Dispose()` | Frees the pictures. |
+| `void Open(string? page = null)` | Opens the manual anew, such as with F1. It gets the keyboard in the next step. `page` — The page, as a link would name it from `README.md`, such as "#tips" or "Keys.md#mouse". Without it, the list of all pages shows. `ArgumentException` — Thrown when the manual does not have the page. |
+| `void ReportState(GameState state)` | Adds what the player sees to what a program reports about itself. `state` — What the program adds the rest to. Passing null for `state` throws `ArgumentNullException`. |
+
+Example from the AI guide
+
+```csharp
+ManualPanelResponse response = parts.Screen.Manual(parts.ManualPanel);
+```
+
+## ManualPanelResponse
+
+[Source](../../src/Shvlchck.Panels/ManualPanel.cs) · [AI guide](../man/AI-Guide.md#the-manual-in-an-editor)
+
+What the player did in the manual during one step. `IsLeaving` — Whether the player wants to leave the manual. The program then shows what was there before. `AddressToOpen` — The page on the web that the player wants to see, and null in every other step. The player was asked already. Give it to `GameWindow.ShowWebPage`.
+
+Construct with `ManualPanelResponse(bool IsLeaving, string? AddressToOpen)`. The arguments are init-only properties and deconstruct in that order.
+
+## ManualPanelTexts
+
+[Source](../../src/Shvlchck.Panels/ManualPanel.cs) · [AI guide](../man/AI-Guide.md#the-manual-in-an-editor)
+
+The words around the manual. Each one is English until the program gives another one.
+
+Use `new ManualPanelTexts { … }` and set the properties you need.
+
+| Member | Behavior |
+| --- | --- |
+| `string Heading { get; init; } = "Manual"` | Gets the heading of the list of all pages. |
+| `string Back { get; init; } = "Back"` | Gets the button that goes back, and in the end out of the manual. |
+| `string Contents { get; init; } = "All pages"` | Gets the button for the list of all pages. |
+| `string Previous { get; init; } = "< Previous"` | Gets the button for the page before. |
+| `string Next { get; init; } = "Next >"` | Gets the button for the next page. |
+| `string WebQuestion { get; init; } = "Open this page in your browser?"` | Gets the question before an address on the web is opened. |
+| `string OpenWeb { get; init; } = "Open it"` | Gets the answer that opens it. |
+| `string Stay { get; init; } = "Stay here"` | Gets the answer that does not. |
 
 ***
 

@@ -1,6 +1,6 @@
 # SHVLCHCK: Special effects
 
-The library has 173 effects in 49 groups. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
+The library has 321 effects in 86 groups. Of these, 244 are visible and 77 are sound effects, including five rooms and four filters. See the [AI guide](../../docs/man/AI-Guide.md) for recipe names and the [editor manual](../../editors/SFXEDTR/docs/man/README.md) to try them. The cost is what the heaviest effect of a group had in the air at once, and how much of the view it painted, as the editor shows it under the view. A group with no particles costs little: its parts are shapes, words and changes to a figure. A look of the whole picture costs one or more passes over all of it, so use few at once.
 
 | Group (effects) | For | Cost at most | It cannot |
 |---|---|---|---|
@@ -53,4 +53,40 @@ The library has 173 effects in 49 groups. The cost is what the heaviest effect o
 | Treasure (2) | Something precious and a chest that opens | 48 particles, 38% | Draw the chest. The game draws it and picks the moment |
 | Views (5) | A look through something | One or more passes over the whole picture | Keep texts clear when its file covers them |
 | Warning areas (3) | A hit that is announced | 0 particles, 30% | Damage anybody when it fills |
-
+| Blasts that are heard (3) | Bangs from small to far away | No particles. At most 8 of a kind at once | Hurt anybody or shake the view. The game does that |
+| Drops that are heard (3) | Single drops in a cave, at a tap or after rain | No particles. At most 8 of a kind at once | Ring where a drop is seen to fall. The game does that |
+| Filters (4) | Behind a wall, under water, on a radio and on a telephone | No particles. One filter | Know where the wall or the water is. The game says it |
+| Fire that is heard (4) | Fires from a torch to a burning house | No particles. At most 8 of a kind at once | Be louder near a fire that is seen unless the game gives it a place |
+| Fog and sunbeams (4) | Mist over a lake, fog that parts, and light that is seen in the air | No particles. Passes over the picture at half its size | Be seen in mirrors, or come from lamps |
+| Fog in 2D (1) | Fog that lies on the ground of a flat level | No particles. At most 0.1 milliseconds on a good graphics card | Flow around walls |
+| Footprints and tracks (4) | Marks of shoes and wheels in snow, sand and mud, and trodden grass | No particles. Under half a millisecond on a good graphics card | Change the ground for the physics, or press by itself. The game says where a foot is |
+| Glass (3) | Clear, colored and frosted glass | No particles, but every pixel of it costs | Show its back, or throw a shadow |
+| Grass (2) | A meadow or dry grass that moves in the wind | No particles. Under half a millisecond for a million blades on a good graphics card | Know what pushes it, or stay down by itself. The game says both |
+| Ground (4) | Gravel, grass, paving and soil, dry or wet | No particles, but every pixel of it costs | Have blades or stones that stand out at the edge |
+| Hits that are heard (6) | Blows on wood, stone, metal, glass, water and something soft | No particles. At most 8 of a kind at once | Know the material. The game picks the sound |
+| Lake (5) | A lake, a pond, a pool, puddles and light on the ground under water, in a world with depth | No particles. The world is drawn a second time for the mirror | Have waves, flow, or work with a flat camera. "Seen from the side" does |
+| Lava (2) | Lava that moves, and a crust with glowing cracks | No particles, but it is the most expensive material | Light anything. The game puts a lamp beside it |
+| Magic that is heard (4) | Spells that glitter, sink or heal | No particles. At most 8 of a kind at once | Cast anything. The game does that |
+| Metal (4) | Polished, brushed and scratched metal, and gold | No particles | Mirror what moves |
+| Rain and snow (7) | Drizzle, a downpour, hail, soft snow, a blizzard, falling ash and a thunderstorm | No particles, but one for a bolt. Up to 0.6 milliseconds on a good graphics card | Come in at the side of a roof, or play its sounds by itself |
+| Rain and snow in 2D (4) | Drizzle, a downpour with lightning, soft snow and a blizzard for a flat level | No particles, but one for a bolt. Hardly to be measured on a good graphics card | Know the ledges. The game says where they are |
+| Rain that is heard (8) | Rain on earth, leaves, cloth, tin, wood and water | No particles. At most 8 of a kind at once | Know what it falls on. The game picks the sound |
+| Rewards that are heard (4) | Short tunes for good news and wins | No particles. At most 8 of a kind at once | Be a song. The Soundtrack Editor makes those |
+| River (3) | Water that flows, and a waterfall | 143 particles, 75% | Know its way. The game brings the line |
+| Rockets that are heard (3) | Whistling and hissing before a bang | No particles. At most 8 of a kind at once | Bang by itself. The game plays a blast after it |
+| Rooms (5) | The echo of a room, a church, a cave, a corridor or a forest | No particles. One echo, for the room of the listener | Know the walls. The game says who is in which room |
+| Running water that is heard (4) | A trickle, a stream, rapids and a wide river | No particles. At most 8 of a kind at once | Follow a river on the screen. The game gives it places |
+| Sea (2) | Waves up to the horizon | No particles, but every pixel of the water costs | Break on a beach |
+| Seen from the side (4) | A calm pond, a stream, waves with splashes, and a view from under water, for a flat level | No particles. Up to 0.4 milliseconds when water fills the view | Let things float, or know who falls in. The game says it |
+| Sky at night (3) | Stars, northern lights and shooting stars | Little. Northern lights cost the most | Light the ground in the colors of the northern lights |
+| Sky by day (5) | Noon, sunset, clouds, a rainbow and a whole day | Little | Rain by itself, or throw the shadows of clouds |
+| Slime and jelly (3) | Green slime, slime of lava, and jelly that wobbles, for a flat game | No particles. Under 0.1 milliseconds | Hurt anybody, or change the size that counts for hits |
+| Sounds that move (3) | A bee, a car that passes and thunder that comes late | No particles. At most 8 of a kind at once | Follow a figure by itself. The game moves it |
+| Splash (2) | Something falls into water | 628 particles, 23% | Make the ring. The game does that |
+| Steps (11) | Steps on the ground that the game names | No particles. At most 8 of a kind at once | Know the ground or the moment of a step. The game says both |
+| Swings that are heard (3) | A blade, an axe or a rope that pushes the air | No particles. At most 8 of a kind at once | Hit. The game plays a hit too |
+| Thunder (3) | Thunder that is near or far away | No particles. At most 8 of a kind at once | Flash. The game shows the lightning first |
+| Waves that are heard (4) | Small waves on a shore up to a storm | No particles. At most 8 of a kind at once | Break where a wave is seen |
+| Wind (5) | A breeze, gusts, a storm, a whirlwind and a sandstorm | Whirlwind 421 particles, 138%. Sandstorm 171 particles, 342%. The others nearly nothing | Move the things of the game. The rules ask the wind and do that |
+| Wind that is heard (5) | A breeze, a howling wind and a storm | No particles. At most 8 of a kind at once | Bend the grass. The wind of the engine does that |
+| Wood and stone (4) | Varnished and raw wood, dry and wet stone | No particles, but every pixel of it costs | Change the outline of a thing |

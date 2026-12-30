@@ -56,7 +56,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p><img src="../../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK" width="179" height="179"></p>
 <h1 id="exporting-a-game">Exporting a game</h1>
 </header>
-<p>Exporting turns a game into one program that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it. The game's manual comes along as a web page.</p>
+<p>Exporting turns a game into one program that players start by its own name. They need neither .NET nor anything else, and the engine's name does not appear unless the game shows it. A game made with <code>new</code> includes its manual both inside the game and as a web page. You can choose each copy separately.</p>
 <p><strong>Windows is tested. On a Mac, only the editor SFXEDTR has been exported and started, on 2026-12-28. No game has been started on a real Mac yet.</strong></p>
 <div class="table"><table>
 <tr><th>CONTENTS</th></tr>
@@ -101,9 +101,12 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><code>docs/manual.html</code></td><td>The whole manual as one web page with its pictures inside. It opens in every browser, also without a connection</td></tr>
 <tr><td><code>README.txt</code></td><td>How to start the game, and where its saves and settings are. It is for somebody who only wants to play</td></tr>
 </table></div>
-<p>The command makes the manual anew each time from the <code>.md</code> files in the game's <code>docs/man/</code>. <a href="Command-Line.html#manual">What such a file can have</a> is on the page about the tool. A game without a <code>docs/man/README.md</code> is exported without a manual, and the command says so.</p>
-<p>The manual makes the download larger by about the size of its pictures. To leave it out, add this line to <code>game.json</code>:</p>
+<p>The command makes the manual anew each time from the <code>.md</code> files in the game's <code>docs/man/</code>. <a href="Command-Line.html#manual">What such a file can have</a> is on the page about the tool. If <code>docs/man/README.md</code> is missing, the command skips the web page and says so. With <code>&quot;showsManual&quot;: true</code> the missing file stops the export.</p>
+<p>The manual makes the download larger by about the size of its pictures. To leave the web page out, add this line to <code>game.json</code>:</p>
 <pre><code>&quot;bringsManual&quot;: false</code></pre>
+<p>The page <strong>How to play</strong> inside the game is something else, and has a line of its own:</p>
+<pre><code>&quot;showsManual&quot;: true</code></pre>
+<p>With it, the export puts the manual into the program: its text, its pictures, and the first picture of each animation. The game can then always show it, also without a connection and when the folder <code>docs</code> is gone. The program grows by about the size of these pictures. New games have this line. <a href="AI-Guide.html#the-manual-inside-the-game">The manual inside the game</a> says how a game shows it.</p>
 <p><code>README.txt</code> always comes along. It takes everything it says from <code>game.json</code> and the page for settings, so there is nothing to write. The games in <code>games/</code> get both files when they are exported the next time.</p>
 <h2 id="name-version-and-icon">Name, version and icon</h2>
 <p>They come from the game's <code>data/game.json</code>:</p>
@@ -119,7 +122,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <h2 id="a-game-that-can-be-taken-along">A game that can be taken along</h2>
 <p>Players often want to take a game with them, such as on a USB stick. A game made with the <code>new</code> command can do that. It then keeps the player's files in a folder <code>data</code> beside itself. This line in <code>game.json</code> allows it:</p>
 <pre><code>&quot;canBePortable&quot;: true</code></pre>
-<p>The line <strong>Make portable</strong> on <a href="AI-Guide.html#a-page-for-settings">the page for settings</a> does everything with one click. Making an empty folder <code>data</code> beside the game does the same at the next start.</p>
+<p>The line <strong>Make portable</strong> on <a href="AI-Guide.html#a-page-for-settings">the page for settings</a> does everything with one click. You can also make an empty folder <code>data</code> beside the exported game. At the next start, if you already have saves or settings in your own folder, choose <strong>Copy them</strong> to take them along or <strong>Start anew</strong> to leave them there and begin with an empty folder.</p>
 <div class="table"><table>
 <tr><th>Folder</th><th>What is in it</th></tr>
 <tr><td><code>data/save/</code></td><td>Saved games</td></tr>
@@ -167,11 +170,11 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <ol>
 <li>Raise <code>version</code> in <code>game.json</code>, and export.
 </li>
-<li>Unpack the zip in another folder, better still on another computer, and play it. Open <code>docs/manual.html</code> too.
+<li>Unpack the zip in another folder, better still on another computer, and play it. If you included the web page, open <code>docs/manual.html</code> too.
 </li>
 <li>Put it over an older version, and check that your settings and saves are still there.
 </li>
-<li>Bring <code>docs/man/README.md</code> in the game's folder up to date before you export. It explains the game and its controls to players, and becomes the manual in the zip.
+<li>Bring <code>docs/man/README.md</code> in the game's folder up to date before you export. It explains the game and its controls to players, and becomes the page <strong>How to play</strong> and the manual in the zip.
 </li>
 <li>Tell players what the game needs, and which warning to expect. The next two sections have the facts.
 </li>

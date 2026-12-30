@@ -12,7 +12,7 @@ Look up the public types and members a SHVLCHCK game can use. The reference cove
 
 The Platform entry links to its source because the library has no public types of its own.
 
-These pages were last checked against commit `23d45a9`.
+These pages were last checked against commit `6d0449370f6affa9137890d5950e622e70db9c69`.
 
 | Library | What it does |
 | --- | --- |
@@ -26,8 +26,10 @@ These pages were last checked against commit `23d45a9`.
 | [Shvlchck.Effects](Shvlchck.Effects.md) | Loads and plays timed special effects. |
 | [Shvlchck.Engine](Shvlchck.Engine.md) | Runs a game and gives it access to its devices. |
 | [Shvlchck.Figures](Shvlchck.Figures.md) | Draws and animates figures with expressions. |
+| [Shvlchck.Floating](Shvlchck.Floating.md) | Floats physics bodies on water and reports splashes. |
 | [Shvlchck.Graphics](Shvlchck.Graphics.md) | Draws sprites, text and 3D objects. |
 | [Shvlchck.Grids](Shvlchck.Grids.md) | Finds reach and sight on a grid and helps point at tiles. |
+| [Shvlchck.Manuals](Shvlchck.Manuals.md) | Opens manual pages for games and editors. |
 | [Shvlchck.Menus](Shvlchck.Menus.md) | Builds menus, settings pages and scrolling lists. |
 | [Shvlchck.Music](Shvlchck.Music.md) | Plays songs from Soundtrack Editor projects. |
 | [Shvlchck.Panels](Shvlchck.Panels.md) | Provides controls such as buttons, sliders and text fields. |
@@ -37,6 +39,7 @@ These pages were last checked against commit `23d45a9`.
 | [Shvlchck.Roads](Shvlchck.Roads.md) | Builds roads and nearby ground from points. |
 | [Shvlchck.SavedGames](Shvlchck.SavedGames.md) | Saves and restores game state. |
 | [Shvlchck.Scenes](Shvlchck.Scenes.md) | Reads and runs story scenes with choices. |
+| [Shvlchck.SoundMaking](Shvlchck.SoundMaking.md) | Makes sounds as they play and reads room and filter recipes. |
 | [Shvlchck.TileMaps](Shvlchck.TileMaps.md) | Builds 2D levels from tiles and checks movement against them. |
 | [Shvlchck.TopDown](Shvlchck.TopDown.md) | Moves characters and finds paths in games seen from above. |
 | [Shvlchck.Travel](Shvlchck.Travel.md) | Moves the player between areas. |

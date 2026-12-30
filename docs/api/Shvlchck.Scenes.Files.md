@@ -97,6 +97,15 @@ Read it from a scene line or build it with an initializer. All properties are op
 | `float? Wait` | How long nothing else happens, in seconds. The button ends it. Range 0.05 to 10. |
 | `string? PlaySound` | The sound that is heard, by its name. |
 
+A game adds directions of its own, such as opening a jar, in a record that inherits this one. It overrides these protected methods for them, so that skipping, going back, saved games and `StoryExplorer` know them. What the player sees and hears of them is done by an `IDirectionHandler`.
+
+| Method to override | Meaning |
+| --- | --- |
+| `IReadOnlyList<StageAction> ListActions()` | Everything that can happen in a direction, of which exactly one must be there. Add your own to those of the engine, such as `[.. base.ListActions(), new("open", Open)]`. |
+| `IReadOnlyList<StageAction> ListPeople()` | The people that a direction of your own is about, each with a name from the cast or null. Each has to be in the cast, and on the stage when it happens. Empty by default. |
+| `Stage Change(Stage stage)` | The stage as it is after your direction, such as with `Stage.Mark`. It must follow only from the direction and the stage, because it is done again after loading and going back. By default, the stage stays as it is. |
+| `string? FindMistake(Stage stage)` | Why your direction cannot happen on this stage and how to correct it, or null when it can. Null by default. |
+
 ## StorySettings
 
 [Source](../../src/Shvlchck.Scenes/Telling/StorySettings.cs) · [AI guide](../man/AI-Guide.md#a-scene)

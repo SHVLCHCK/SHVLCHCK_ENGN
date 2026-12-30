@@ -258,7 +258,7 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The shaders of materials with patterns are large. The first time that something with a material is drawn, a game may stop for a moment. On a Mac, this was never tried.
 - Large waves mirror only the sky, and not the boat on them. Waves do not break on a beach, and what floats makes no waves of its own.
 - The foam of a sea and of rapids looks a little like threads from close by. A waterfall is one flat band, and is made for the size of the one in SFXEDTR.
-- The sky over the stormy sea is as sunny as over the gentle one. A sky and a sea can be used together in a game, but the editor shows one effect at a time.
+- The sky over the stormy sea is as sunny as over the gentle one. A sky and a sea can be used together in a game, but the Effect page previews one effect at a time. [Scenes](../editors/SFXEDTR/docs/man/Scenes.md) can show several together.
 - Clouds are painted on the sky: they throw no shadows, and nobody can fly through them. Northern lights do not color the ground.
 - Fog and beams of light are not seen in mirrors, and something see-through gets the fog of what is behind it. Beams come only from the light that throws shadows, and only as far as shadows are drawn.
 - [Wind](man/AI-Guide.md#wind-grass-trees-and-flags) is level and the same at every height, and hills and houses do not stop it. When it turns fast, ripples on water far from the middle of the world slide.
@@ -328,7 +328,8 @@ SHVLCHCK is at an early stage. This page lists what is untested, what is awkward
 - The export does not notice a game that never lets the player read the licenses of the software inside it. Every game has to [offer that itself](man/Exporting.md#licenses).
 - [Portable games](man/Exporting.md#a-game-that-can-be-taken-along) were tried only on Windows. On a Mac, nobody has checked where the folder `data` lands, or what happens in a freshly downloaded app.
 - A portable game on a slow stick can take a moment to become portable, because everything is copied and read back first.
-- The manual in a download is as large as its pictures. That of SFXEDTR has about 15 MB of them, and 6 MB more are inside the program for F1.
+- Older downloads can contain just the program, with no manual as a web page and no page for settings. Those of the finished games and of Starter are like this.
+- The manual in a new download is as large as its pictures. That of SFXEDTR has about 15 MB of them, and 6 MB more are inside the program for F1.
 - The manual inside a program shows only the first picture of an animation, and it cannot be searched. The web page in the download plays them.
 - The page **How to play** and F1 in the editors were not tried on a Mac yet.
 - An exported program holds the paths of the folders it was built in.

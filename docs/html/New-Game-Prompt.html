@@ -73,6 +73,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td><a href="#when-the-engine-lacks-something">When the engine lacks something</a></td></tr>
 <tr><td><a href="#an-example">An example</a></td></tr>
 <tr><td><a href="#what-you-get">What you get</a></td></tr>
+<tr><td><a href="#a-manual-that-is-good-to-read-on-a-screen">A manual that is good to read on a screen</a></td></tr>
 <tr><td><a href="#what-the-ai-agent-cannot-do">What the AI agent cannot do</a></td></tr>
 </table></div>
 <hr>
@@ -209,7 +210,7 @@ HOW TO WORK:
 
 WHEN YOU ARE DONE:
 - Run the game's tests and &quot;check&quot;.
-- Bring docs/man/README.md up to date, for somebody who only plays. An export puts it into the download as a web page. Run dotnet run --project engine -- manual . artifacts/manual.html to see whether it can become one.
+- Bring docs/man/README.md up to date, for somebody who only plays. The game shows it under &quot;How to play&quot;, one page for each heading with ##, and an export also puts it into the download as a web page. Keep pages short, name every key, and leave out what only programmers need. &quot;check&quot; finds what the page cannot show.
 - Then say how to play it, which values change how it feels, what you could not check, and what you missed in the engine.
 - List every system that is in the game's own code, or say that there is none.
 - List which effect plays at which moment.</code></pre>
@@ -303,7 +304,7 @@ Folder for the game: C:\Games\StarCatch</code></pre>
 <tr><th>Path</th><th>What it is</th></tr>
 <tr><td><code>src/</code></td><td>The game: its code, and its data in <code>src/data/</code></td></tr>
 <tr><td><code>tests/</code></td><td>The tests of its rules</td></tr>
-<tr><td><code>docs/man/README.md</code></td><td>How to play it. In the zip for players it is the web page <code>docs/manual.html</code></td></tr>
+<tr><td><code>docs/man/README.md</code></td><td>How to play it. The game shows it under <strong>How to play</strong>, and in the zip for players it is also the web page <code>docs/manual.html</code></td></tr>
 <tr><td><code>AGENTS.md</code></td><td>What an AI model must know to work on it. Many find it by themselves, so you can also ask for changes later without this page</td></tr>
 <tr><td><code>engine-folder.txt</code></td><td>Where the engine is. This is the only line to change when you move the engine</td></tr>
 <tr><td><code>engine/</code> and the other files</td><td>They connect the game to the engine. Leave them as they are</td></tr>
@@ -318,6 +319,24 @@ dotnet run --project engine -- check .
 dotnet run --project engine -- run . --steps 120 --screenshots end
 dotnet run --project engine -- export .</code></pre>
 <p>The first one plays the game. <a href="Command-Line.html">The command line tool</a> explains the others. Building the game needs the engine's folder, but the zip for players does not.</p>
+<h2 id="a-manual-that-is-good-to-read-on-a-screen">A manual that is good to read on a screen</h2>
+<p>Players read <code>docs/man/README.md</code> inside the game, often with a gamepad and from a sofa. Ask for these:</p>
+<ul>
+<li><strong>A few words at the top</strong> about what the game is and how it is won. They are the first page.
+</li>
+<li><strong>A main heading, with <code>##</code>, for each thing that a player looks up,</strong> such as Controls, Rules and Tips. Each one becomes a page and a line in the list of contents, so it needs a short and clear name.
+</li>
+<li><strong>Short pages.</strong> What fits on one screen is read. A long page scrolls.
+</li>
+<li><strong>Tables with two to four narrow columns.</strong> A wider one is shown as a list of small blocks when the text is large.
+</li>
+<li><strong>The keys of a new player.</strong> The game adds a table with the keys that this player has now at the top of the page <strong>Controls</strong>.
+</li>
+<li><strong>Pictures as PNG, only where they help.</strong> They make the game larger. Of an animation, only the first picture is seen.
+</li>
+<li><strong>Few links to web pages.</strong> The game has to open a browser for them, and asks before it does.
+</li>
+</ul>
 <h2 id="what-the-ai-agent-cannot-do">What the AI agent cannot do</h2>
 <ul>
 <li><strong>Without the internet</strong>, it cannot get the engine, and the first build of a game cannot download SDL3 and the packages that .NET needs for tests and exports. Once a game was built, tested and exported on your computer, all of this also works offline.

@@ -5,7 +5,10 @@ using System.Numerics;
 namespace Shvlchck.Effects;
 
 /// <summary>An effect that an <see cref="EffectPlayer"/> started. Keep it to move or end the effect.</summary>
-/// <remarks>Everything here does nothing once the effect is over, so nobody has to remember whether it still plays.</remarks>
+/// <remarks>
+/// Once the effect is over, its methods do nothing, so nobody has to remember whether it still plays. They still refuse an argument that is
+/// not allowed.
+/// </remarks>
 public readonly struct PlayingEffect
 {
     private readonly EffectPlayer? player;

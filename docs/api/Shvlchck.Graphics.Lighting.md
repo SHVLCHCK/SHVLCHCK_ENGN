@@ -51,6 +51,7 @@ Construct with `new Light()`.
 | `float AmbientStrength { get; set; }` | Gets or sets how much light every surface gets, also in a shadow and on the side that faces away. `ArgumentOutOfRangeException` — Thrown when the strength is not an ordinary number of at least 0. Defaults to `0.25f`. |
 | `bool HasShadows { get; set; } = true` | Gets or sets whether things throw shadows. Solid lit meshes and `SpriteFacing.Upright` sprites throw shadows, and every lit mesh and sprite shows them. A `Lamp` throws none. |
 | `float? ShadowDistance { get; set; }` | Gets or sets how far from the camera's target shadows are drawn, or null for twice the height that the camera shows there. Shadows fade out just before this distance. A smaller distance makes their edges sharper. Set it when the camera zooms, because the edges move a little whenever the distance changes. `ArgumentOutOfRangeException` — Thrown when the distance is not an ordinary number above 0. |
+| `Vector3? TurnAxis { get; set; }` | Gets or sets the axis around which the light turns, or null for a light that stays or turns in no order. Set it for a sun that moves, and keep it the same. The edges of the shadows then move only the way that the shadows go, and do not crawl to the side. `TimeOfDay` sets it. Only the part of it that is at a right angle to `Direction` counts. `ArgumentException` — Thrown when the value is not a direction, such as when all its parts are 0. |
 
 ```csharp
 frame.UseLight(new Light { AmbientStrength = 0.4f });
@@ -70,6 +71,15 @@ Construct with `new Sky()`.
 | `Color HorizonColor { get; set; } = new(0.8f, 0.88f, 0.95f)` | Gets or sets the color at the horizon. A `Haze` without a color of its own has this one. |
 | `Color GroundColor { get; set; } = new(0.55f, 0.6f, 0.62f)` | Gets or sets the color straight below, where a game draws no ground. |
 | `float HorizonDegrees { get; set; }` | Gets or sets how many degrees above and below the horizon half of its color is gone. At twice as many degrees, a quarter is left. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number above 0. Defaults to `12f`. |
+| `SkySun? Sun { get; set; }` | Gets or sets the sun, or null for none. It takes the place of the one from `BrightLight.SunBrightness`. |
+| `SkyMoon? Moon { get; set; }` | Gets or sets the moon, or null for none. |
+| `SkyStars? Stars { get; set; }` | Gets or sets the stars, or null for none. |
+| `SkyClouds? Clouds { get; set; }` | Gets or sets the clouds, or null for a clear sky. |
+| `SkyNorthernLights? NorthernLights { get; set; }` | Gets or sets the northern lights, or null for none. |
+| `SkyShootingStars? ShootingStars { get; set; }` | Gets or sets the shooting stars, or null for none. |
+| `SkyRainbow? Rainbow { get; set; }` | Gets or sets the rainbow, or null for none. It needs a `Sun`. |
+| `SkyFlash? Flash { get; set; }` | Gets or sets the lightning that lights its `Clouds` from inside, or null for none. |
+| `float Seconds { get; set; }` | Gets or sets for how many seconds everything on it has moved. Add the length of a step in each step. `ArgumentOutOfRangeException` — Thrown when the value is not an ordinary number of at least 0. |
 
 ```csharp
 frame.UseSky(new Sky());
@@ -111,6 +121,8 @@ Construct with `new WorldEffects()`.
 | `float HaloStrength { get; set; }` | Gets or sets how strong all halos are. 0 turns them off, and 1 is a good start. `ArgumentOutOfRangeException` — Thrown when the strength is not an ordinary number of at least 0. Defaults to `1f`. |
 | `float HaloReach { get; set; }` | Gets or sets how far a halo reaches around what shines, in units of the world. With a perspective camera, it is that far at the camera's target. `ArgumentOutOfRangeException` — Thrown when the distance is not an ordinary number above 0. Defaults to `1f`. |
 | `int? LastLayer { get; set; }` | Gets or sets the highest draw layer that the effects change, or null for all of them. Higher layers are drawn afterwards and keep their colors, such as health bars above people. |
+| `float BlackAndWhite { get; set; }` | Gets or sets how much of the world is only black and white with hard edges, from 0 for no change to 1 for nothing else. What is brighter than the picture is on the whole gets white. It is for the moment of a heavy hit, for a few hundredths of a second. It counts as a flash: never use it more than three times in one second, and leave it out for players who want calm effects. `ArgumentOutOfRangeException` — Thrown when the value is not a number from 0 to 1. |
+| `bool IsBlackAndWhiteSwapped { get; set; }` | Gets or sets whether black and white change places, so that what is bright gets black. |
 
 ```csharp
 frame.UseEffects(new WorldEffects { LightColor = new Color(0.2f, 0.3f, 0.5f) });
@@ -323,6 +335,9 @@ Construct with `Painting(PaintingPattern Pattern, Vector2 Size)`.
 | `bool IsLit { get; init; }` | Gets whether it takes the light of the world, as `Sprite.IsLit`. Without that, light comes from above. |
 | `PaintingLook Look { get; init; }` | Gets how it is drawn. |
 | `int Layer { get; init; }` | Gets the draw layer. |
+| `float SurfaceReach { get; init; }` | Gets how far above and below its middle something solid can be to get painted, in units of the world. 0 is for something that floats. Above 0, it is a mark on whatever is solid there: it follows the ground, does not flicker, and nothing of it hangs over an edge, because only places are painted that look the way of `SurfaceDirection`. It also paints other solid things that stand there and look that way. See-through things get no marks. It needs a perspective camera, and with a flat one it is painted as if this was 0. |
+| `Vector3 SurfaceDirection { get; init; } = Vector3.UnitY` | Gets which way the surface looks that gets the mark, such as up for the ground. It counts with `SurfaceReach`. |
+| `float Opening { get; init; } = MathF.PI / 2f` | Gets how wide a `PaintingPattern.Slice` is open, in radians. The others do not use it. |
 
 ```csharp
 frame.Draw(new Painting(PaintingPattern.Cloud, new Vector2(2f)));
@@ -340,6 +355,13 @@ What a `Painting` shows. The graphics card works it out with a formula, so it is
 | `Glow = 1` | Light that gets weaker toward its edge. |
 | `Ring = 2` | A ring that is sharp outside and soft inside, such as the front of a blast. |
 | `Star = 3` | A star whose rays get thin toward their tips. |
+| `Scorch = 6` | Burned ground with a ragged edge. With `Painting.Heat`, its middle still glows. 4 and 5 are bands, which only `Ribbon` uses. |
+| `Crack = 7` | Lines that run from the middle to all sides and break into smaller ones, as in ground that something heavy hit. |
+| `Hole = 8` | The hole of a bullet, with a pale ring and short cracks. |
+| `Circle = 9` | A circle that fills from its middle, to warn of a hit. `Painting.Detail` says how full it is. |
+| `Slice = 10` | A piece of a circle that points to the right and fills from its corner. `Painting.Opening` says how wide it is. |
+| `Strip = 11` | A strip that fills from its left end to the right. |
+| `Lines = 12` | Lines that run from all sides toward the middle, which stays free. In 3D, they lie in front of everything. |
 
 ## PaintingLook
 

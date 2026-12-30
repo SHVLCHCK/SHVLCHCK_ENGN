@@ -1,6 +1,6 @@
 # SHVLCHCK: Engine workflow
 
-Written on December 28, 2026. Common Ground is **planned** and does not exist yet. Everything else here exists today, unless it says otherwise.
+Reviewed for 26.12.9.0. Common Ground is **planned** and does not exist yet. Everything else here exists today, unless it says otherwise.
 
 ## Like you're five
 
@@ -16,11 +16,11 @@ Other people get the box and the example. They build their own models, but they 
 
 | Piece | In the brick world | What it really is | Its one job |
 |---|---|---|---|
-| **Engine** | The box of bricks | The libraries in `src/`, the tools in `tools/`, and the editor SFXEDTR in `editors/` | Hold systems that work and that any game can use |
-| **Prototypes** | Our own models | Our 15 programs in `games/prototypes/`: 11 games, such as Spadework and Deep Sett, and 4 small test programs | Invent new systems, prove them, and later warn us when something breaks |
+| **Engine** | The box of bricks | The libraries in `src/`, the tools in `tools/`, and the shelf and the editor SFXEDTR in `editors/` | Hold systems that work and that any game can use |
+| **Prototypes** | Our own models | Our [16 programs](../../games/README.md) in `games/prototypes/`: 11 games, such as Spadework and Deep Sett, and 5 small test programs | Invent new systems, prove them, and later warn us when something breaks |
 | **Common Ground** (planned) | The example model | One example game: a village with a small corner for each system | Show the right way to use each system, so that AI models copy from it |
 
-The prototypes are moving from `games/` to `games/prototypes/` today.
+The prototypes now live in `games/prototypes/`. [The shelf](../../editors/Shelf/docs/man/README.md) makes a separate game from Starter outside the engine. The [new command](../../docs/man/Command-Line.md#new) can also put a game beside `prototypes/`.
 
 ### What goes in the box, and what doesn't?
 
@@ -88,7 +88,7 @@ Spadework is our game about a hero who runs, jumps and digs. It shows a trip tha
 | **People who make games with an AI model** | Describe their game, and choose what to do when a system is missing: make the game without it, or send us a request |
 | **Their AI model** | Builds the game using only the engine's systems. If one is missing, it stops, says so and writes the request |
 
-The rule for other people's games is new since today. It is in [What the engine has](../../docs/man/Engine-Systems.md) and in [the prompt for new games](../../docs/man/New-Game-Prompt.md).
+The rule for other people's games is in [What the engine has](../../docs/man/Engine-Systems.md) and in [the prompt for new games](../../docs/man/New-Game-Prompt.md).
 
 Our prototypes are the only exception. They may carve new bricks, because that is what they are for.
 
@@ -101,7 +101,7 @@ Our prototypes are the only exception. They may carve new bricks, because that i
 
 ## Two questions that come up
 
-**Why not only Common Ground, instead of 15 games?**
+**Why not only Common Ground, instead of 16 programs?**
 Because they do opposite jobs. Common Ground keeps growing, so it always changes. A good test must *not* change, or you can't tell what broke. Inventing is also messy, and an example should be tidy.
 
 **Do we still make new prototypes once Common Ground exists?**

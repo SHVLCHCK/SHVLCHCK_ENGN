@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -42,7 +42,7 @@ public sealed class EffectChange
 
     /// <summary>Reads a change from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/change-burning.json</c>.</param>
+    /// <param name="name">The name of the file, such as <c>effects/burning-picture.json</c>.</param>
     /// <returns>The change. It can be started as often as needed.</returns>
     /// <exception cref="ShvlchckException">
     /// Thrown when the file is missing, has mistakes or is no change of scenes.

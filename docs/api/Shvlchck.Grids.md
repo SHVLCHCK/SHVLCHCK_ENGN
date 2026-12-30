@@ -82,7 +82,7 @@ Construct `GridWays(int columns, int rows)` with positive map dimensions. Reuse 
 
 | Member | Meaning |
 | --- | --- |
-| `const int Closed = -1` | Cost value for a tile that cannot be entered. |
+| `const int Closed = -1` | Cost value for a tile that cannot be entered. Any negative cost also closes a tile. |
 | `ReadOnlySpan<GridPlace> Reached { get; }` | Read-only view of the latest results, in increasing path cost, starting with the start tile. Copy it to keep it across searches. |
 | `void Find<TGround>(TGround ground, GridPlace start, int mostSteps)` | Searches for a single-tile mover with maximum total cost `mostSteps`. |
 | `void Find<TGround>(TGround ground, GridArea from, int mostSteps)` | Searches for a square mover. Results give the lower-left tile of each reached square. |

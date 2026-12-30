@@ -8,7 +8,7 @@
 
 </div>
 
-This manual is for people who make games with SHVLCHCK. If you would rather not type commands, start [the shelf](../../editors/Shelf/docs/man/README.md) with `start/Windows/Shelf.cmd`. This manual starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI agent make a whole game, follow [this page](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
+This manual is for people who make games with SHVLCHCK. If you would rather not type commands, start [the shelf](../../editors/Shelf/docs/man/README.md) with `start/Windows/Shelf.cmd` or, on a Mac, `start/MacOS/Shelf.command`. Open `docs/index.html` in a browser to find the engine and editor manuals offline. The links to game manuals there go to GitHub. This manual starts with a first game and then explains each part of the engine. [The guide for AI models](AI-Guide.md) has the complete examples and the rules of thumb, and is short enough for people too. [The command line tool](Command-Line.md) lists every command with an example. To let an AI agent make a whole game, follow [this page](New-Game-Prompt.md). [What the engine has](Engine-Systems.md) lists every system, and those that are missing.
 
 | CONTENTS |
 |---|

@@ -1,5 +1,5 @@
 // 261228_code
-// 261228_documentation
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -28,6 +28,10 @@ public sealed partial class ToolScreen
     /// </param>
     /// <param name="isNameBeside">Whether the name is beside the field, as for a field of one line.</param>
     /// <returns>True when the player changed the text in this step.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// Thrown when <paramref name="lines"/> or <paramref name="mostCharacters"/> is below 1, or when <paramref name="mostLines"/> is
+    /// not 0 and below <paramref name="lines"/>.
+    /// </exception>
     public bool TextArea(
         string name,
         ref string text,

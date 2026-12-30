@@ -8,7 +8,7 @@ This page starts the editor and changes a first effect. You need nothing else to
 2. Click the file with the right mouse button and choose "Extract All", so that the program is in a folder of its own.
 3. Double-click `SFXEDTR.exe` in that folder. Nothing has to be installed.
 
-You need 64-bit Windows 10 or newer, and a graphics card with Direct3D 12. The download is version 26.12.8.29. Nothing that this manual describes works differently since then.
+You need 64-bit Windows 10 or newer, and a graphics card with Direct3D 12. The download is version 26.12.9.0.
 
 The program is not signed, which means that Windows does not know who made it. So Windows can [warn you or block it](../../../../docs/man/Exporting.md#what-players-see-on-windows).
 
@@ -77,7 +77,7 @@ You cannot break anything. **Undo** takes back every change, and nothing is save
 
 The size of everything can be changed too. **Size** at the top right makes all texts and controls larger or smaller. It comes on top of the size that is set in Windows. **Licenses** beside it shows whose work is in the program.
 
-**Manual** at the top right opens this manual inside the editor. The key F1 opens it at the page about what is on the screen now.
+**Manual** at the top right opens this manual inside the editor. The key F1 opens it at the page about what is on the screen now. Press F1 again to return. To see an animation move, open the web page of the manual. The editor shows its first picture.
 
 ***
 

@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -102,7 +102,7 @@ public sealed class EffectSlime
 
     /// <summary>Reads slime from a file of the game.</summary>
     /// <param name="data">The game's data.</param>
-    /// <param name="name">The name of the file, such as <c>effects/green-slime.json</c>.</param>
+    /// <param name="name">The name of the file, such as <c>effects/green-slime-2d.json</c>.</param>
     /// <param name="style">How the game is drawn, or null for the style that the file was made for.</param>
     /// <returns>The slime, at the middle of the world.</returns>
     /// <exception cref="ShvlchckException">Thrown when the file is missing, has mistakes or is no slime.</exception>

@@ -37,6 +37,8 @@ The shelf is not a download of its own, because it needs the engine's source.
 
 Use the mouse, or the keyboard: **Tab** goes from one control to the next, **Enter** presses it, and **Escape** goes back to the shelf.
 
+Press **F1** for this manual. On the pages for a new game and an AI agent it opens at the steps for that page. Press **F1** again to return. If a question is open, answer it first.
+
 ## SFXEDTR
 
 The editor for special effects. It starts from the source, so that what you save goes into the engine's folder. The first start builds it, and the line below the cartridges says so while it works. A second click does not start it twice. [The manual of SFXEDTR](../../../SFXEDTR/docs/man/README.md) explains the editor.
@@ -45,7 +47,7 @@ The editor for special effects. It starts from the source, so that what you save
 
 Choose the **Starter** cartridge. Give the game a name and say where its folder goes. The page shows the whole path of the game's folder before anything is made, and says at once when a name or a folder cannot be used.
 
-- A name starts with a capital letter and has only the letters A to Z and digits, such as `StarCatch`.
+- A name starts with a capital letter and has only English letters and digits, such as `StarCatch`.
 - The game gets a folder of its own inside the folder you chose. It is never inside the engine's folder, and nothing is written over.
 
 <div align="center">

@@ -118,8 +118,8 @@ Changes the road surface or adds walls between named points. Read it from game d
 | `string From` | The name of the point where it begins, in the direction of driving. |
 | `string To` | The name of the point where it ends. |
 | `string? Surface` | Optional surface change. Null leaves any earlier stretch’s surface change in force. |
-| `bool? LeftWall` | True adds a wall on the left. Null or false adds none for this stretch. |
-| `bool? RightWall` | True adds a wall on the right. Null or false adds none for this stretch. |
+| `bool? LeftWall` | True adds a wall on the left. Null or false adds none and leaves any wall from an earlier stretch in place. |
+| `bool? RightWall` | True adds a wall on the right. Null or false adds none and leaves any wall from an earlier stretch in place. |
 
 ## GroundHill
 

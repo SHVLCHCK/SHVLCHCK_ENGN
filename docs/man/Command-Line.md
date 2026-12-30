@@ -223,7 +223,7 @@ This writes `data/effects/heavy-hit.json` and the sounds that the effect uses. T
 
 ## manual
 
-Makes web pages from the `.md` files in a folder `docs/man`, which always begin with `README.md`. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because [export](#export) puts the manual into the download by itself, and [into the game](AI-Guide.md#the-manual-inside-the-game) too.
+Makes web pages from the `.md` files in a folder `docs/man`, which always begin with `README.md`. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because [export](#export) puts the manual into the download by default. In `game.json`, `bringsManual` controls the web page and `showsManual` controls the copy [inside the game](AI-Guide.md#the-manual-inside-the-game). A new game has both.
 
 Give the folder that has `docs` in it. For the engine's own manual, that is a dot:
 

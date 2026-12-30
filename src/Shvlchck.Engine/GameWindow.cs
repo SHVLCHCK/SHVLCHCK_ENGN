@@ -1,5 +1,5 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform;
 
@@ -94,7 +94,7 @@ public sealed class GameWindow
     /// <param name="address">The whole address, such as "https://example.com/". Never one that comes from another player or the internet.</param>
     /// <returns>Whether it was opened, or would be if there was a window.</returns>
     /// <exception cref="ArgumentException">
-    /// Thrown when it does not begin with http:// or https://. The system would start programs for some other addresses.
+    /// Thrown when it is not a whole address that begins with http:// or https://. The system would start programs for some other addresses.
     /// </exception>
     public bool ShowWebPage(string address)
     {

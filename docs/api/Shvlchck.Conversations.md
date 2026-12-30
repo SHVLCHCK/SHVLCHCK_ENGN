@@ -282,6 +282,10 @@ Read this record from game data or set it on `ConversationStyle.Typing`. All pro
 | `float SecondsPerScrolledLine` | Delay per scrolled line, 0 to 5 seconds. |
 | `float SecondsBeforeChoosing` | Delay after answers appear before the box accepts a choice, 0 to 5 seconds. |
 
+| Member | Behavior |
+| --- | --- |
+| `TypingSpeed At(ReadingSpeed? speed)` | Pass [the player’s reading speed](Shvlchck.Menus.md#readingspeed). `Slow` multiplies the rate by 0.6 and `Fast` doubles it. `AtOnce` uses 10,000 letters per second and removes the sentence delay. Other values, including null, return the original record. Scrolling and the delay before choosing stay the same. |
+
 ***
 
 ❰ [Back to the API reference](README.md)

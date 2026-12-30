@@ -243,6 +243,9 @@ Construct with `MeshInstance(Mesh Mesh, Texture Texture)`.
 | `bool HasHaze { get; init; } = true` | Gets whether a haze changes the mesh. Without `Frame.UseHaze` it makes no difference. Turn it off for what belongs to the sky, such as clouds. |
 | `float OwnLight { get; init; }` | Gets how much light the mesh gives off by itself, in a picture with `Frame.UseBrightLight`. 0 is none. With 1, it has the color of its texture even in the dark. Glowing metal has about 5, and more than that looks white. It does not light other things. |
 | `int Layer { get; init; }` | Gets the draw layer. A higher layer always covers a lower one, whatever their positions are. |
+| `MeshInstance(Mesh mesh, Material material)` | Creates a mesh that has only the color of its material, without a texture. `mesh` — The shape. `material` — What it is made of. `ArgumentNullException` — Thrown when one of the two is missing. |
+| `Material? Material { get; init; }` | Gets what the mesh is made of, or null for a dull thing with the colors of its texture. A `Silhouette` and a `Guise` show only the texture. A mesh without a material is drawn exactly as before there were any. |
+| `GroundMarks Marks { get; init; }` | Gets whether it is ground that shows the marks of a `GroundMemory`. Without `Frame.UseGroundMemory` it makes no difference. Marks lie only on what faces up and takes the light. They change neither the shape of the mesh nor its outline. Glass and things that are flat in 2D show none. |
 
 ```csharp
 frame.Draw(new MeshInstance(mesh, texture) { Position = Vector3.UnitY });

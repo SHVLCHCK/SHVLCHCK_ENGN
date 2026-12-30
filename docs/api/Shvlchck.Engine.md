@@ -20,6 +20,7 @@ This library starts a game and runs its fixed simulation steps and drawing. It a
 | [HeadlessGame](#headlessgame) | Starts and loads a game without a window. |
 | [HeadlessGame&lt;TGame&gt;](#headlessgame-of-tgame) | Runs a loaded game without a window and exposes its results. |
 | [PlayedSound](#playedsound) | Records a sound started during windowless play. |
+| [PlayedVibration](#playedvibration) | A vibration that a game asked for while it ran without a window. |
 
 ## Game
 
@@ -63,6 +64,10 @@ Receive this object in the factory passed to the runner. The game can retain its
 | `RandomNumbers Random { get; }` | Random stream for game rules. Normal play chooses a seed. Windowless and recorded play use the supplied or recorded seed. |
 | `bool IsExported { get; }` | Whether the run has exported-game behavior. Windowless tests can request this value. |
 
+| Member | Behavior |
+| --- | --- |
+| `ChosenControls Controls { get; }` | Gets the keys and buttons that do each action, which the player can change when the game has a page for it. A help line asks it for the name of a key. While a recording plays, it has what `input.json` says. |
+
 ```csharp
 GameData data = start.Data;
 RandomNumbers random = start.Random;
@@ -79,6 +84,10 @@ Receive this object when the engine loads the game. Keep the devices you need du
 | `GraphicsDevice Graphics { get; }` | Creates drawing resources while loading. Windowless play without screenshots uses a device without a graphics card. |
 | `SoundMixer Mixer { get; }` | Plays sounds. Playback advances even if the speakers are unavailable. |
 | `GameWindow Window { get; }` | Controls the active window or records the corresponding requests during windowless play. |
+
+| Member | Behavior |
+| --- | --- |
+| `GamepadVibration Vibration { get; }` | Gets what makes the gamepad vibrate. Without a gamepad it works the same, but nothing is felt. |
 
 ```csharp
 SoundMixer mixer = devices.Mixer;
@@ -101,6 +110,12 @@ Get it from `GameDevices.Window`. Work with it on the game thread.
 | `void AskForFile(FileQuestion question)` | Asks for a file or folder without waiting for a reply. Read `InputState.FileAnswers` in later steps. A live window permits one open question at a time and ignores another request while it is open. Windowless and playback runs use scripted replies. Null throws `ArgumentNullException`. |
 | `void ShowLicenses()` | Shows the packaged software notices in a text program. Without a window it has no visible effect. A development build shows a notice about its export status. |
 | `void Close()` | Requests the game to end. The current update finishes. The windowed runner can still draw that frame before shutdown. |
+
+| Member | Behavior |
+| --- | --- |
+| `bool IsSilentInBackground { get; set; }` | Gets or sets whether nothing is heard while the player uses another program. Sounds and music go on unheard. While the window is minimized, the sound always stops. |
+| `bool ShowFolder(string folder)` | Shows a folder in the program that the system has for folders, such as the one with the player's saved games. The folder is made when it does not exist yet. Without a window, and while a recording plays, nothing opens and nothing is made. A test finds the path in `HeadlessGame<TGame>.OpenedFolders`. `folder` — The whole path of the folder. An empty path, as with in-memory player files, returns false without recording a request. Failure to create the directory due to an I/O or permission error also returns false. Returns whether it was opened, or would be if there was a window. Passing null for `folder` throws `ArgumentNullException`. |
+| `bool ShowWebPage(string address)` | Shows a page on the web in the player's browser. Ask the player first, because the game goes behind another window. Without a window, and while a recording plays, nothing opens. A test finds the address in `HeadlessGame<TGame>.OpenedWebPages`. `address` — The whole address, such as "https://example.com/". Never one that comes from another player or the internet. Returns whether it was opened, or would be if there was a window. `ArgumentException` — Supply an absolute HTTP or HTTPS URI. A malformed address or another scheme throws this exception. Passing null for `address` throws `ArgumentNullException`. |
 
 ```csharp
 window.AsksBeforeClosing = true;
@@ -148,6 +163,12 @@ Both `Play` overloads stop advancing once the game closes. When supplied, `after
 
 [Writing scripts](../man/AI-Guide.md#play-without-a-window)
 
+| Member | Behavior |
+| --- | --- |
+| `IReadOnlyList<PlayedVibration> PlayedVibrations { get; }` | Gets every vibration that the game has asked for so far, in order. A real gamepad never vibrates here. |
+| `IReadOnlyList<string> OpenedFolders { get; }` | Gets the folders that the program would have shown with `GameWindow.ShowFolder` so far, in order. |
+| `IReadOnlyList<string> OpenedWebPages { get; }` | Gets the pages on the web that the program would have shown with `GameWindow.ShowWebPage` so far, in order. |
+
 ```csharp
 using HeadlessGame<MyGame> running = HeadlessGame.Start(createGame);
 running.Play("wait 3 steps");
@@ -175,6 +196,18 @@ Read these records from `HeadlessGame<TGame>.PlayedSounds`. Their positional con
 ```csharp
 bool played = running.PlayedSounds.Any(sound => sound.Step == running.StepCount && sound.File == "sounds/hit.wav");
 ```
+
+## PlayedVibration
+
+[Source](../../src/Shvlchck.Engine/PlayedVibration.cs) · [AI guide](../man/AI-Guide.md#make-the-gamepad-vibrate)
+
+A vibration that a game asked for while it ran without a window. `HeadlessGame<TGame>.PlayedVibrations` lists them. `Step` — The step in which it started, where 1 is the first one. 0 means that it was asked for while the game was loading. `Slow` — How strongly the slow motor was asked to run, from 0 to 1. The player's setting is not in it. `Quick` — The same for the quick motor. `Seconds` — For how long it was asked for.
+
+Construct with `PlayedVibration(long Step, float Slow, float Quick, float Seconds)`. The arguments are init-only properties and deconstruct in that order.
+
+| Member | Behavior |
+| --- | --- |
+| `long? StoppedStep { get; init; }` | Gets the step in which the game stopped all vibration while this one still went on, or null when it did not. |
 
 ***
 

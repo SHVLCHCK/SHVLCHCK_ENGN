@@ -2270,7 +2270,7 @@ internal sealed partial class MenusFileJson : JsonSerializerContext;</code></pre
       &quot;neededInMenus&quot;: &quot;{control} is needed in the menus. Press something else.&quot;
     }
   }</code></pre>
-<p><strong>A game made with <code>new</code> has the page already,</strong> as <strong>Keys and buttons</strong> on its title screen and in its pause menu. It is <code>keys</code> in <code>data/menus.json</code>. When you add, rename or remove an action in <code>input.json</code>, change its <code>actions</code> to match, and <code>helpText</code> in <code>data/art/look.json</code>, which names the keys under the field. An action on the page that <code>input.json</code> does not have stops the game at the start with a message.</p>
+<p><strong>A game made with <code>new</code> has the page already,</strong> under <strong>Settings</strong> on its title screen and in its pause menu. Choose <strong>Keys and buttons</strong> there. It is <code>keys</code> in <code>data/menus.json</code>. When you add, rename or remove an action in <code>input.json</code>, change its <code>actions</code> to match, and <code>helpText</code> in <code>data/art/look.json</code>, which names the keys under the field. An action on the page that <code>input.json</code> does not have stops the game at the start with a message.</p>
 <p>For another game, the class of the data file has the <code>MenuStyle</code> of your other menus, and a <code>ControlsScreen</code>:</p>
 <pre><code>internal sealed record KeysFile
 {
@@ -2552,6 +2552,150 @@ internal sealed class SettingsGame : Game
 <li>There are no lines for the quality of the picture, the size of the window, a choice of screen or languages.
 </li>
 </ul>
+<h3 id="the-manual-inside-the-game">The manual inside the game</h3>
+<p>A new game has a line <strong>How to play</strong> on its title screen and in its pause menu. It shows <code>docs/man/README.md</code>, the same file that GitHub shows and that becomes <code>docs/manual.html</code> in the download. You write it once, and an export puts it into the program. This is in <code>Shvlchck.Menus</code>, and the library <code>Shvlchck.Manuals</code> reads the text.</p>
+<ul>
+<li>Each main heading, a line with <code>##</code>, begins a page. What stands before the first one is the first page. Smaller headings stay inside their page, and a long page scrolls.
+</li>
+<li>When the manual has more <code>.md</code> files, their headings become pages too, in the order in which <code>README.md</code> leads to them.
+</li>
+<li>The page works with the keyboard, the mouse and its wheel, and a gamepad. It uses the actions of the menus: up and down go through the text and its links, left and right turn the pages, <code>menu-select</code> follows a link and <code>menu-back</code> goes back.
+</li>
+<li>The player's own keys and buttons are a table at the top of the page <strong>Controls</strong>. They come from <a href="#let-players-choose-their-keys">the page for keys</a>, so the text may name the keys that a new player has.
+</li>
+<li><a href="New-Game-Prompt.html#a-manual-that-is-good-to-read-on-a-screen">What a manual should have</a> to be good to read on a screen is on another page.
+</li>
+</ul>
+<p>A game needs three things. <code>game.json</code> says that the manual belongs into the program:</p>
+<pre><code>  &quot;showsManual&quot;: true</code></pre>
+<p><code>data/manual-page.json</code> says where the page is and how it looks. Copy it from <code>games/prototypes/Starter/src/data</code>. <code>&quot;keysHeading&quot;</code> names the heading that gets the table with the keys, when yours is not <strong>Controls</strong>. These are its places and colors:</p>
+<pre><code>  &quot;heading&quot;: &quot;How to play&quot;,
+  &quot;font&quot;: &quot;fonts/plain.json&quot;,
+  &quot;left&quot;: 140,
+  &quot;top&quot;: 40,
+  &quot;width&quot;: 1000,
+  &quot;height&quot;: 580,
+  &quot;buttonsTop&quot;: 644,
+  &quot;buttonsHeight&quot;: 52,
+  &quot;title&quot;: { &quot;lineHeight&quot;: 60, &quot;color&quot;: &quot;#ffffff&quot; },
+  &quot;smallHeading&quot;: { &quot;lineHeight&quot;: 38, &quot;color&quot;: &quot;#ffffff&quot; },
+  &quot;text&quot;: { &quot;lineHeight&quot;: 32, &quot;color&quot;: &quot;#c9d1e6&quot; },
+  &quot;colors&quot;: {
+    &quot;bold&quot;: &quot;#ffd257&quot;,
+    &quot;code&quot;: &quot;#9fe0c0&quot;,
+    &quot;codeBack&quot;: &quot;#ffffff14&quot;,
+    &quot;link&quot;: &quot;#8fc4ff&quot;,
+    &quot;label&quot;: &quot;#ffffff&quot;,
+    &quot;line&quot;: &quot;#ffffff30&quot;
+  },</code></pre>
+<p>Then the game opens the page. This is a whole game with nothing else. It takes the sizes, the colors and the page for keys from <a href="#let-players-choose-their-keys">an example before</a>:</p>
+<pre><code>/// &lt;summary&gt;Time passes, and the player can stop it to read the manual.&lt;/summary&gt;
+internal sealed class ManualGame : Game
+{
+    private readonly GameData data;
+    private readonly KeysFile menus;
+    private readonly ManualScreen screen;
+    private readonly GameManual manual;
+    private readonly SettingsKeeper settings;
+    private readonly ControlsKeeper keys;
+    private GameDevices? devices;
+    private MenuPainter? painter;
+    private ManualMenu? page;
+
+    public ManualGame(GameStart start)
+    {
+        data = start.Data;
+        menus = data.Read(&quot;keys.json&quot;, KeysFile.Format);
+        screen = data.Read(ManualScreen.FileName, ManualScreen.Format);
+
+        // This reads the whole manual, so a mistake in it stops the game here and not later.
+        manual = GameManual.Open(data);
+
+        SafePlayerFiles files = new(start.PlayerFiles);
+        settings = new SettingsKeeper(files, data.Read(PlayerSettings.FileName, PlayerSettings.Format));
+        keys = new ControlsKeeper(files, start.Controls, menus.Page);
+    }
+
+    public float Seconds { get; private set; }
+
+    public bool IsReading { get; private set; }
+
+    public ManualMenu Page =&gt; page!;
+
+    protected override void Load(GameDevices gameDevices)
+    {
+        devices = gameDevices;
+        painter = new MenuPainter(menus.Style, Font.Load(data, menus.Style.Font, devices.Graphics), devices.Graphics);
+        Font font = Font.Load(data, screen.Font, devices.Graphics);
+        page = new ManualMenu(manual, screen, menus.Style, font, devices.Graphics, settings, keys);
+    }
+
+    protected override void Update(StepTime time, InputState input)
+    {
+        if (IsReading)
+        {
+            ManualMenuResponse response = page!.Step(time, input);
+
+            // The page asked the player already.
+            if (response.AddressToOpen is string address)
+            {
+                devices!.Window.ShowWebPage(address);
+            }
+
+            IsReading = !response.IsLeaving;
+        }
+        else if (input.WasPressed(&quot;pause&quot;))
+        {
+            // With the name of a page, such as page.Open(&quot;#tips&quot;), it begins there.
+            page!.Open();
+            IsReading = true;
+        }
+        else
+        {
+            Seconds += time.StepSeconds;
+        }
+    }
+
+    protected override void Draw(Frame frame)
+    {
+        frame.Clear(new Color(0.06f, 0.16f, 0.13f));
+
+        if (IsReading)
+        {
+            painter!.Draw(frame, page!);
+        }
+        else
+        {
+            painter!.Write(frame, $&quot;{Seconds:0} seconds&quot;, menus.Style.Note, menus.Style.DesignWidth / 2f, 60f);
+        }
+    }
+
+    protected override void ReportState(GameState state)
+    {
+        state.Add(&quot;seconds&quot;, Seconds);
+
+        if (IsReading)
+        {
+            page!.ReportState(state);
+        }
+    }
+}</code></pre>
+<ul>
+<li>Step the page <strong>or</strong> the game in one <code>Update</code>, never both. The game stands still behind the page, and goes on where it was.
+</li>
+<li>Bold words have a color, <code>bold</code> in <code>manual-page.json</code>, so one font is enough.
+</li>
+<li>A table that is too wide for the page becomes a small block of lines for each row, for example with the largest texts.
+</li>
+<li>Of an animation, the page shows the first picture. JPEG pictures cannot be shown, so save them as PNG.
+</li>
+<li><strong>check</strong> finds what the page could not show: a character that the font does not have, a missing picture, a link that leads nowhere, and Markdown that the engine does not know. An export stops at the same mistakes.
+</li>
+<li>In a script, use <code>press menu-down</code>, <code>press menu-right</code> and <code>press menu-select</code>. The state report has <code>manualPage</code>, <code>selectedLink</code> and <code>askedAddress</code>. Without a window no browser opens: <code>OpenedWebPages</code> of the <code>HeadlessGame</code> lists what would have.
+</li>
+<li>The page plays no animations and has no search.
+</li>
+</ul>
 <h3 id="a-list-that-scrolls">A list that scrolls</h3>
 <p>A menu always has the same lines. For lines that the game knows only while it runs, such as what somebody carries, use a <code>ScrollingList</code>. It only counts, and a <code>ScrollingListPainter</code> draws it. Keeping what somebody carries is an inventory, which <a href="Engine-Systems.html#systems-that-are-missing">the engine does not have</a>. For the mouse, <code>FindLine</code> says which line is at a place in the picture, and <code>Select</code> selects it. How it looks is a <code>ScrollingListStyle</code> in a data file. These are parts of <code>tests/Shvlchck.Samples.Tests/Guide/BagGame.cs</code>:</p>
 <pre><code>  &quot;list&quot;: {
@@ -2666,6 +2810,10 @@ screen.Hint(&quot;How large the title is printed.&quot;);</code></pre>
 <li><code>editors/SFXEDTR/src/ControlsPage.cs</code> uses every control once, apart from <code>TextArea</code>, which <code>editors/Shelf/src/ShelfProgram.Agent.cs</code> uses in a form.
 </li>
 </ul>
+<h3 id="the-manual-in-an-editor">The manual in an editor</h3>
+<p>An editor shows its manual with <code>ManualPanel</code>, as SFXEDTR does with F1. <code>game.json</code> needs <code>&quot;showsManual&quot;: true</code>, and the program a line for <code>Shvlchck.Manuals</code> in its project file. Make the panel once in <code>Load</code>, and describe it in place of the other controls while the manual is open:</p>
+<pre><code>ManualPanelResponse response = parts.Screen.Manual(parts.ManualPanel);</code></pre>
+<p>The response says when the person leaves, and which web page to open with <code>Window.ShowWebPage</code>. <code>Open</code> takes the name of a page, such as <code>&quot;Library.md&quot;</code> or <code>&quot;Keys.md#with-the-mouse&quot;</code>, so F1 can lead to what is on the screen now.</p>
 <h3 id="undo-a-change">Undo a change</h3>
 <p><code>ChangeHistory</code> keeps a value and the ones before it. Use a record that is never changed, only replaced by a new one:</p>
 <pre><code>private readonly ChangeHistory&lt;Note&gt; history = new(new Note(&quot;New note&quot;, 1f));</code></pre>
@@ -4402,6 +4550,12 @@ Space.StepBack(new MusicDip { Volume = 0.4f, SecondsDown = 0.05f, SecondsHeld = 
     state.Add(&quot;screen&quot;, Flow.Screen);
     Flow.Menu?.ReportState(state);
     Flow.SettingsPage?.ReportState(state);
+
+    if (Flow.Screen == GameScreen.Manual)
+    {
+        ManualPage.ReportState(state);
+    }
+
     state.Add(&quot;note&quot;, Flow.GetNote());
     state.Add(&quot;secondsLeft&quot;, Flow.Match.SecondsLeft);
     state.Add(&quot;position&quot;, Flow.Match.Position);

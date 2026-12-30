@@ -12,7 +12,9 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions 26.12.8.0 to 26.12.8.36.
+## [26.12.9.0] - 2026-12-30
+
+Versions 26.12.8.0 to 26.12.9.0.
 
 ### Added
 
@@ -54,6 +56,8 @@ Versions 26.12.8.0 to 26.12.8.36.
 - The manual and a short text for players in the download of every game that is exported from now on.
 - The manual inside the game, on a page "How to play" that new games have, and inside SFXEDTR and the shelf with F1.
 - The engine's version in exported games, also as `EngineInfo.Version`.
+- The manuals of the engine, the editors and the shelf as a website.
+- Reference pages for the new libraries and for materials, water, weather and whole-picture looks.
 
 ### Changed
 

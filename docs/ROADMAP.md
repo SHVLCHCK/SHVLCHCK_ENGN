@@ -125,9 +125,9 @@ SHVLCHCK is built in steps, and each one ends with something to see. There are n
 
 All of it was made and tried on Windows.
 
-SFXEDTR has begun. After it come a release, enemies and fights in the engine, and then [twelve games](#after-that-the-next-games), beginning with FixinRunPong and ActionRoguelite.
+All six rounds of SFXEDTR are complete, and with steps 101 and 102 they are released as 26.12.9.0. Next are [enemies and fights, and games whose files players can change](#after-that-the-next-games), and then [eleven games](#after-that-the-next-games), beginning with ActionRoguelite.
 
-## Now: SFXEDTR
+## The special effects editor
 
 SFXEDTR is an editor for special effects. You open a library, pick an effect, change it while it plays, and save it or copy it into a game. You can also build one from parts. It takes the place of the planned "Demo Scenes".
 
@@ -135,7 +135,7 @@ Its first round is done: [the editor](../editors/SFXEDTR/README.md) can be downl
 
 The second round is built: an effect can be built from nothing, out of parts that are ready, and there are swings, shots, hits, magic, things that break and dissolve, scene changes and rewards. The third round is built too: [water](../editors/SFXEDTR/docs/man/Water.md), with a lake, a pond, a pool and puddles, the sea, rivers with a waterfall, splashes, and things that float, and [materials](../editors/SFXEDTR/docs/man/Materials.md), such as metal, glass, wood, stone, lava and grass. The fourth round is built as well, with [skies](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#skies), fog and beams of light, with [wind and grass](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#wind-and-grass), with [rain and snow](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#rain-and-snow), and with [footprints and tracks](../editors/SFXEDTR/docs/man/Sky-and-Weather.md#footprints-and-tracks). [Water and weather in 2D](../editors/SFXEDTR/docs/man/Flat-Games.md) are the last part of it. The fifth round is built, with [sounds](../editors/SFXEDTR/docs/man/Sounds.md) of weather, water, fire, thunder and steps, and with rooms for them. The sixth and last round has given [a timeline](../editors/SFXEDTR/docs/man/Timeline-and-Curves.md), curves drawn by hand, [scenes](../editors/SFXEDTR/docs/man/Scenes.md), a tour, and [a detailed manual](../editors/SFXEDTR/docs/man/README.md) with pictures and animations.
 
-It is built in six rounds. After each one the work stops, so that the effects can be tried and tweaked.
+The six rounds left time after each one to try the effects and adjust them.
 
 | Round | Steps | What it will give |
 |---|---|---|
@@ -152,6 +152,8 @@ It is built in six rounds. After each one the work stops, so that the effects ca
 - **Portable mode.** When a folder `data/` is beside the game, saves and settings go in there, and the whole game can be moved with them. A button in the settings turns it on and off.
 - **The manual as a web page, and a short `README.txt`,** beside the game in its download. The engine and the editors get their manuals as web pages too, also here in the repository.
 
+Open `docs/index.html` for the engine and editor manuals and links to the games on GitHub. [The manual command](man/Command-Line.md#manual) makes this start page.
+
 Step 102 has put the manual inside: a "How to play" page in new games, and the manual inside SFXEDTR and the shelf.
 
 Only new games get the settings page, portable mode and "How to play", and Starter, because new games are copied from it. The finished games stay as they are. **Graphics quality** in low, medium and high comes soon after it. Without a date yet: window size, choice of screen, a limit for pictures per second, colors for color-blind players, stick sensitivity, and languages.
@@ -167,34 +169,34 @@ An effect is something the engine can do, such as rain. A recipe is a file with 
 
 ## After that: the next games
 
-When the whole editor is finished, there is a release. Then the engine gets enemies and fights that any game can use. After that come these games:
+After the release of 26.12.9.0, two things come first:
+
+1. **Enemies and fights in the engine,** in nine steps, that any game can use. A small example game, Common Ground, grows along with them.
+2. **Players can change a game's files.** In a game that is not portable, the values it was exported with count, unless the player adds files to a folder `mods/`. A portable game puts everything that can be changed into `data/game/`, the story too, beside its saves and settings. The C# code and the shaders stay inside. An update keeps the files that the player really changed and renews the rest, and `mods/` counts before `data/`. When the game stops being portable, the saves and settings go back to their usual place, `data/` is packed into an archive beside the game, and only then deleted. Best scores are the same with and without changed files.
+
+After that come these games, with the [rebuild of the Soundtrack Editor](#to-revisit) beside the first:
 
 | # | Game | Kind | The big new thing | The little new things |
 |---|---|---|---|---|
-| 1 | FixinRunPong | Sequel to Fixin', Marble Run and Paddle Duel | Many effects in one game | Switching between three games, one shared score |
-| 2 | ActionRoguelite | New | Dungeons that change, figures moved at the joints | True inventory, a village that grows |
-| 3 | CarRacing2 | Sequel to Roadworks | Realistic 3D models | Engine sounds, rain on the road |
-| 4 | Adventure3D | New | 3D characters that move | A camera that avoids walls, climbing |
-| 5 | TurnBasedStrategy2 | Sequel to Turned Earth | XCOM style in 3D, with cover | Chance to hit, soldiers you keep between battles |
-| 6 | CoopBrawler | New | Two players, two gamepads | Combos, picking up and throwing things |
-| 7 | Platformer2 | Sequel to Spadework | Mega Man style, with weapons and big bosses | Weapons won from bosses, choosing the level order |
-| 8 | EndlessWorld2D | New | A generated world you can dig anywhere | Flowing water and sand, placing blocks |
-| 9 | CardGame2 | Sequel to Call a Spade | Building your own deck | Cards with special powers, a map with a choice of paths |
-| 10 | ShopLife | New | Shops, crafting, daily routines | Growing crops, seasons |
-| 11 | RolePlayingGame2 | Sequel to Deep Sett | A party of heroes and experience levels | Equipment, a world map |
-| 12 | RealTimeStrategy | New | Hundreds of units, building a camp | Fog over unexplored land, a small overview map |
+| 1 | ActionRoguelite | New | Dungeons that change, figures moved at the joints | True inventory, a village that grows |
+| 2 | CarRacing2 | Sequel to Roadworks | Realistic 3D models | Engine sounds, rain on the road |
+| 3 | Adventure3D | New | 3D characters that move | A camera that avoids walls, climbing |
+| 4 | TurnBasedStrategy2 | Sequel to Turned Earth | XCOM style in 3D, with cover | Chance to hit, soldiers you keep between battles |
+| 5 | CoopBrawler | New | Two players, two gamepads | Combos, picking up and throwing things |
+| 6 | Platformer2 | Sequel to Spadework | Mega Man style, with weapons and big bosses | Weapons won from bosses, choosing the level order |
+| 7 | EndlessWorld2D | New | A generated world you can dig anywhere | Flowing water and sand, placing blocks |
+| 8 | CardGame2 | Sequel to Call a Spade | Building your own deck | Cards with special powers, a map with a choice of paths |
+| 9 | ShopLife | New | Shops, crafting, daily routines | Growing crops, seasons |
+| 10 | RolePlayingGame2 | Sequel to Deep Sett | A party of heroes and experience levels | Equipment, a world map |
+| 11 | RealTimeStrategy | New | Hundreds of units, building a camp | Fog over unexplored land, a small overview map |
 
-Only the first four are firm. The list is looked at again after each game. These rules hold for it:
+Only the first three are firm. The list is looked at again after each game. These rules hold for it:
 
 - Sequels and new prototypes alternate.
 - Each game gets one big new thing and one or two little ones. ActionRoguelite is the exception, because its look needs the new figures.
 - The name of a prototype says what it is. A game can still have another title on its title screen.
 - The originals stay as they are.
-- Games 3, 4 and 5 stay in a row, because each needs the 3D models or characters of the one before. Game 8 needs the running and jumping of game 7, and game 11 needs the shops of game 10.
-
-### FixinRunPong
-
-New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover. It can use many effects of SFXEDTR, such as fireworks when all blocks are broken. It has no plan yet.
+- Games 2, 3 and 4 stay in a row, because each needs the 3D models or characters of the one before. Game 7 needs the running and jumping of game 6, and game 10 needs the shops of game 9.
 
 ### ActionRoguelite
 
@@ -214,6 +216,7 @@ The goal is an engine that can make games as simple as Mega Man, Final Fantasy I
 
 ## To revisit
 
+- **FixinRunPong.** New versions of Fixin' (formerly Breakout), Marble Run and Paddle Duel in one game, with a big makeover and many effects of SFXEDTR, such as fireworks when all blocks are broken. It has no plan yet.
 - **Comparing Windows and Mac.** GitHub built and tested on a Mac after each push, and compared the physics with Windows. We stopped for now, because GitHub often had no free Mac. Find a long-term answer, so that nobody has to watch for differences between the two.
 - **The Soundtrack Editor.** Rebuild it (repository `SHVLCHCK_SNDTRKEDTR`) with SHVLCHCK, in this repository next to SFXEDTR. Today it is based on MonoGame, and we want to go on with SHVLCHCK only. The engine now has most of what such a program uses, such as typed text, scrolling, buttons, tabs and windows for files. [What is still missing](dev/Engine-Design.md#what-step-78-settled) is tables, text with several lines and drawing lines. SoundFonts wait for this rebuild, so that songs in a sampled style sound as intended. [NAudio](https://github.com/naudio/NAudio) (MIT) has a sampler to learn from.
 - **Realistic engine sounds.** [firing-order](https://github.com/Meenic/firing-order) (MIT) makes the sound of an engine while it runs, from the order in which its cylinders fire, its exhaust pipe and where the listener is. CarRacing2 can use it, perhaps with split screen. We would take the ideas, not the code.

@@ -45,6 +45,7 @@ Create one with a nonnegative capacity and a particle view. A zero-capacity clou
 | `void Step(float seconds)` | Moves all of them on, and removes those whose time is over. Call it once in every step in which the game goes on. When some of them burst, call `ParticleMaker.Step` instead. `seconds` — The length of the step. `ArgumentOutOfRangeException` — Thrown when the length is below 0 or not a number. |
 | `void Draw(Frame frame, SpriteSheet sheet, float blend, int layer = 0)` | Draws all of them on one layer. `frame` — The picture. It already uses the camera. `sheet` — The picture file, such as one white pixel. `blend` — How far the drawn moment is between the last two steps, or 1 while everything stands still. `layer` — The layer. |
 | `Sprite CreateSprite(int index, SpriteSheet sheet, float blend)` | Gives the sprite of one particle, for a game that draws each by itself, such as between the people that stand in front of it and behind it. `index` — Which one of `Particles`. `sheet` — The picture file. `blend` — How far the drawn moment is between the last two steps, or 1 while everything stands still. Returns the sprite. |
+| `void UseWind(Wind newWind)` | Lets the wind of the world blow from now on, with its gusts. Each particle gets the wind of its own place. It takes only those with a `ParticleHabits.WindShare`. `newWind` — The wind. The game calls its `Wind.Step`, once in each step and before the cloud's. Passing null for `newWind` throws `ArgumentNullException`. |
 
 ```csharp
 cloud.Draw(frame, sheet, frame.Blend, layer: 1);
@@ -131,6 +132,7 @@ Construct with `new ParticleHabits()`.
 | `float WindShare { get; init; }` | Scales the cloud wind. Use 0 for no wind and 1 for full wind. The cloud accepts any finite multiplier. A negative value reverses the wind. |
 | `ParticleBurst? Burst { get; init; }` | Gets what it bursts into, or null. `ParticleMaker.Step` does it. |
 | `float? BurstAfter { get; init; }` | Gets after how many seconds it bursts, or null for when its time is over. |
+| `float CircleWidening { get; init; }` | Gets how fast its circle gets wider while it circles, in units each second. Below 0, it gets narrower and ends at the axis. |
 
 ```csharp
 ParticleHabits burstsAtTheTop = new() { Burst = stars, WindShare = 0.5f };

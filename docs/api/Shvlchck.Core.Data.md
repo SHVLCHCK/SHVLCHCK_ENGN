@@ -26,6 +26,8 @@ These [Core](Shvlchck.Core.md) types read game data, describe its format and sto
 | [DataColorConverter](#datacolorconverter) | Reads and writes colors in hex notation. |
 | [DataAmountConverter](#dataamountconverter) | Reads and writes amount values in compact notation. |
 | [DataEnumConverter](#dataenumconverter) | Reads enum names in the engine’s JSON naming style. |
+| [PortableChange](#portablechange) | What came of making a game portable, or of ending that. |
+| [PortableObstacle](#portableobstacle) | Why a game cannot become portable now. |
 
 ## GameData
 
@@ -81,6 +83,10 @@ Apply `DataValueAttribute(string description)` to a property used by `DataFormat
 | `bool IsSpoken { get; set; }` | Marks text that a scene or other data can speak. Defaults to false. |
 | `bool IsVoiceName { get; set; }` | Marks a voice name. Defaults to false. |
 
+| Member | Behavior |
+| --- | --- |
+| `string? OtherFileExtension { get; set; }` | Gets or sets another kind of file that the text can name instead, such as ".json" for a sound that is made while it plays. It needs `FileExtension` too. |
+
 ```csharp
 [DataValue("The starting score.", Minimum = 0)]
 public int StartingScore { get; init; }
@@ -104,6 +110,12 @@ Read it with `GameData.ReadGameFile` or `static DataFormat<GameFile> Format { ge
 | `required int StepsPerSecond` | How many simulation steps make one second of game time. Range 1 to 1000. |
 | `bool? SmoothEdges` | Whether the edges of 3D shapes are smooth, or null when the file does not say so. They are not smooth then. |
 | `PixelArtSettings? PixelArt` | How the game is drawn as pixel art, or null when the file does not say so. It is drawn as usual then. |
+
+| Member | Behavior |
+| --- | --- |
+| `bool? CanBePortable { get; init; }` | Gets whether players can keep their saves beside the game, or null when the file does not say so. They cannot then. |
+| `bool? BringsManual { get; init; }` | Include `docs/manual.html` in the download. Null means yes if the manual exists. This is independent of `ShowsManual`. |
+| `bool? ShowsManual { get; init; }` | Gets whether the program shows its manual on a page of its own, or null when the file does not say so. It has no such page then. |
 
 ## WindowSize
 
@@ -130,7 +142,7 @@ Read it from `GameFile.PixelArt` or initialize the required pixels-per-unit prop
 
 [Source](../../src/Shvlchck.Core/PlayerFiles.cs) · [AI guide](../man/AI-Guide.md#data-files)
 
-Get it at game startup, or create an isolated store with `static PlayerFiles InMemory()`. Use `static PlayerFiles InFolder(string folder)` to select a folder. All named files are relative to the store. The root folder is created as needed on write.
+Get it at game startup, or create an isolated store with `static PlayerFiles InMemory()`. Use `static PlayerFiles InFolder(string folder)` to select a folder. All named files are relative to the store. In a portable export, settings go under `data/config` and other files under `data/save` beside the program. The settings files are `settings.json`, `controls.json`, `preferences.json`, their unreadable backups and files under `settings/`. Keep using the same relative names. See [portable games](../man/Exporting.md#a-game-that-can-be-taken-along). The root folder is created as needed on write.
 
 | Member | Meaning |
 | --- | --- |
@@ -139,6 +151,14 @@ Get it at game startup, or create an isolated store with `static PlayerFiles InM
 | `void Write<T>(string name, T contents, DataFormat<T> format)` | Validates and writes a record. A valid disk file is replaced after the new bytes are ready. An invalid old file is saved beside it with `.unreadable` and a number if needed. Requires `T : class`. |
 
 Null names, format or contents throw `ArgumentNullException`. A blank folder path throws `ArgumentException`, with `ArgumentNullException` for null. File names that violate data naming rules, invalid records and wrapped file-access failures throw `ShvlchckException`.
+
+| Member | Behavior |
+| --- | --- |
+| `bool IsPortable { get; }` | Gets whether the files are in a folder beside the game, so that they move along with it. |
+| `static PlayerFiles InFolders(string ownFolder, string programFolder)` | Uses two folders of your choice, as an exported game does that can be portable. This is for tests. Uses a writable `data` folder beside the program if it belongs to this game or is unclaimed. An empty one starts fresh. If preparation fails or the folder belongs to another game, the store stays in `ownFolder`. Null paths throw `ArgumentNullException` and empty or blank paths throw `ArgumentException`. `ownFolder` — The path that stands for the player's own folder. It does not have to exist yet. `programFolder` — The path of the folder that stands for the one with the game. It must exist. Returns the files. |
+| `PortableObstacle FindPortableObstacle()` | Finds out why the game cannot become portable now. This looks at the disk, so do not call it in every step. Returns what is in the way, or `PortableObstacle.None` when `MakePortable` can work or did. |
+| `PortableChange MakePortable()` | Copies all files into a folder named `data` beside the game, and uses that folder from now on. The files in the player's own folder stay where they are. A copy that stops halfway counts for nothing, also when the computer is turned off. Returns `PortableChange.Done` or `PortableChange.Failed`. It fails when `FindPortableObstacle` finds something. |
+| `PortableChange StopBeingPortable(bool canReplaceFiles)` | Copies all files back into the player's own folder, and uses that folder from now on. The folder beside the game gets the name `data-unused`, and nothing in it is deleted. `canReplaceFiles` — Whether the player said that other files in their own folder may be replaced. Try without that first. Returns `Done` on success or if already back in the original folder, `NeedsAnswer` if replacement needs consent, or `Failed` if the copy fails. |
 
 ```csharp
 PlayerFiles files = PlayerFiles.InMemory();
@@ -219,6 +239,35 @@ Get it from `JsonPlaceFinder` or construct `FilePlace(int Line, int Column)`. Bo
 [Source](../../src/Shvlchck.Core/DataEnumConverter.cs) · [AI guide](../man/AI-Guide.md#data-files)
 
 Use `DataEnumConverter<TEnum>()` as a converter for `TEnum : struct, Enum`. It configures the standard JSON string enum converter to write camel-case names and reject numeric enum values. The read and write operations are inherited. Supply names of declared enum members to data files.
+
+## PortableChange
+
+[Source](../../src/Shvlchck.Core/PortableChange.cs) · [AI guide](../man/AI-Guide.md#a-page-for-settings)
+
+What came of making a game portable, or of ending that.
+
+| Value | Behavior |
+| --- | --- |
+| `Done` | The game is now as it was asked to be: portable, or not. When that changed, all files were copied and read back first, and the game uses the copies from now on. When it was so already, nothing was copied. |
+| `NeedsAnswer` | The player's own folder has other files with the same names. Nothing changed. Ask the player whether they may be replaced. |
+| `Failed` | It did not work. The old files are as they were, and the game goes on with them. |
+
+## PortableObstacle
+
+[Source](../../src/Shvlchck.Core/PortableObstacle.cs) · [AI guide](../man/AI-Guide.md#a-page-for-settings)
+
+Why a game cannot become portable now. `PlayerFiles.FindPortableObstacle` finds it. The page for settings has a text for each of them, so a game that uses that page needs none of its own.
+
+| Value | Behavior |
+| --- | --- |
+| `None` | Nothing is in the way. |
+| `NotAllowed` | The game's `game.json` does not say that it can be portable. |
+| `NotExported` | This is not the exported game that players have, or its files are only in memory. |
+| `HiddenPlace` | macOS runs a freshly downloaded game from a hidden place where nothing can be written. The player has to move the game to another folder with Finder, and start it again. |
+| `TemporaryPlace` | The game was started from inside its download, so the system unpacked it into a folder that is deleted later. The player has to unpack the download first. |
+| `CannotWrite` | Nothing can be written beside the game, such as on a disk that can only be read. |
+| `OtherGame` | Another game keeps its saves beside this one. The player has to give each game a folder of its own. |
+| `HasFilesAlready` | There are saves beside the game already. The game uses them when it is started again. |
 
 ***
 

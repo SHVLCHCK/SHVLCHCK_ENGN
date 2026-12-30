@@ -10,6 +10,8 @@
 
 Errors from the engine start with a code. Find the code here to see what to do. The commands below are for games in the engine's folder. In a game with [a folder of its own](man/README.md#where-a-game-can-be), write `dotnet run --project engine -- export .` instead, and the other commands in the same way. An exported game shows the same error in a message, below a text for the player.
 
+If saves seem to be missing after moving a game, check **Settings** and **Open the save folder** first. A [portable game](man/Exporting.md#a-game-that-can-be-taken-along) needs its `data` folder beside the program. If it cannot write there, it can open the files in your own folder instead. Close the game and move both the program and `data` to a folder you can write to.
+
 | Code | Meaning | What to do |
 |---|---|---|
 | `SHV1001` | SDL3 has not been downloaded, or its library is not next to the program | Run `dotnet run --project tools/Shvlchck.Cli -- setup` from the repository folder, then build again. For a game with a folder of its own, the message has the right command |

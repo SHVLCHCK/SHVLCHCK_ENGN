@@ -121,6 +121,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Breakout</code></pre>
 <p>In a game with <a href="#effects">effects</a>, it also finds what would never play right: a part that waits for itself, a color or curve that does not exist, a control that changes nothing, and more than three flashes in one second.</p>
 <p>In a game with <a href="AI-Guide.html#speak-with-a-voice">voices</a>, it also reads <code>voices.json</code> and looks at every text that a voice says. A name of a voice that does not exist is a problem. A line that starts with <code>Warning</code> is not: it lists words that no pronunciation is known for, and digits, which a voice leaves out. The game works anyway, and the command still ends with success.</p>
+<p>In a game that <a href="AI-Guide.html#the-manual-inside-the-game">shows its manual</a>, it also finds what the page could not show: a character that the font does not have, a picture that is missing, a link that leads nowhere, and Markdown that the engine does not know.</p>
 <p>For your own data files, follow <a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Voices/src/CastFile.cs">CastFile.cs</a>. Mark the voice name with <code>IsVoiceName</code> and the lines with <code>IsSpoken</code> in <code>DataValue</code>. The checker looks for the voice in the same group as the line, then in the nearest enclosing group that names one. A curved apostrophe can split a word. Try a straight apostrophe before adding a <a href="Voices.html">pronunciation</a>.</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- check games/prototypes/Voices</code></pre>
 <h2 id="run">run</h2>
@@ -168,12 +169,14 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <p>This writes <code>data/effects/heavy-hit.json</code> and the sounds that the effect uses. The game keeps its copy, also when the library changes later. When the game has another file with one of these names, nothing is copied, and the command says which file it is. Put <code>--replace</code> at the end to replace it, which cannot be undone.</p>
 <p><a href="AI-Guide.html#play-an-effect-from-the-library">Play an effect from the library</a> shows how the game plays it.</p>
 <h2 id="manual">manual</h2>
-<p>Makes web pages from the <code>.md</code> files in a folder <code>docs/man</code>, which always begin with <code>README.md</code>. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because <a href="#export">export</a> puts the manual into the download by itself.</p>
+<p>Makes web pages from the <code>.md</code> files in a folder <code>docs/man</code>, which always begin with <code>README.md</code>. A browser shows them without a connection, on a phone and on a large screen, and light or dark like the rest of the system. For a game you do not need this command, because <a href="#export">export</a> puts the manual into the download by default. In <code>game.json</code>, <code>bringsManual</code> controls the web page and <code>showsManual</code> controls the copy <a href="AI-Guide.html#the-manual-inside-the-game">inside the game</a>. A new game has both.</p>
 <p>Give the folder that has <code>docs</code> in it. For the engine's own manual, that is a dot:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR</code></pre>
 <p>This writes one page for each file into <code>docs/html</code>, beside <code>docs/man</code>. The pages use the pictures in <code>docs/man</code>, so keep both folders together. To get a single file that has all pages and pictures inside, add its name:</p>
 <pre><code>dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR artifacts/manual.html</code></pre>
 <ul>
+<li>In the engine's repository, the command also makes <code>docs/index.html</code>, a start page that links to the pages of all manuals there.
+</li>
 <li>Never change a page by hand. Each one says at the top which file it was made from. Change that file, and run the command again.
 </li>
 <li>The command knows headings, paragraphs, lists, tables, bold and slanted words, code, quotes, pictures, links, lines across the page, and the centered block with a picture at the top. Anything else is a mistake with the file and the line, so nothing is ever left out unnoticed.
@@ -182,7 +185,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </li>
 <li>A link to a file outside the manual leads to its page on GitHub.
 </li>
-<li>Pictures are PNG, GIF or JPEG files, and each one needs a text that says what it shows.
+<li>Pictures are PNG, GIF or JPEG files, and each one needs a text that says what it shows. A manual that a program shows inside itself can have only PNG and GIF, which <code>check</code> tells you.
 </li>
 </ul>
 <h2 id="shaders">shaders</h2>

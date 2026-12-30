@@ -73,7 +73,7 @@ Construct `Ball(float radius, float highestSpeed)` and add it to a world. Radius
 
 | Member | Meaning |
 | --- | --- |
-| `float Radius { get; }`, `float HighestSpeed { get; }` | Collision radius and speed limit during simulation. |
+| `float Radius { get; }`, `float HighestSpeed { get; }` | Collision radius and speed limit during simulation. A direct velocity assignment can exceed the limit until the next step. |
 | `Vector3 Position { get; }`, `Vector3 PreviousPosition { get; }` | Center now and before the latest step. |
 | `Quaternion Rotation { get; }`, `Quaternion PreviousRotation { get; }` | Rotation now and before the latest step. Initially identity. |
 | `Vector3 Velocity { get; set; }` | Velocity in world units per second. |
@@ -103,7 +103,7 @@ Null shape or bars throw `ArgumentNullException`. Missing collision spheres or n
 | Member | Meaning |
 | --- | --- |
 | `BodyShape Shape { get; }` | Shape supplied at construction. |
-| `float HighestSpeed { get; }` | Speed limit during simulation, in world units per second. It also limits angular speed based on the shape. |
+| `float HighestSpeed { get; }` | Speed limit during simulation, in world units per second. A direct velocity assignment can exceed it until the next step. It also limits angular speed based on the shape. |
 | `Vector3 Position { get; }`, `Vector3 PreviousPosition { get; }` | Center now and before the latest step. |
 | `Quaternion Rotation { get; }`, `Quaternion PreviousRotation { get; }` | Rotation now and before the latest step. Starts at identity. |
 | `Vector3 Velocity { get; set; }` | World velocity in units per second. Nonfinite values throw `ArgumentException`. |
@@ -211,7 +211,7 @@ Construct `MovingSurface(Surface shape, Vector3 position)` and add it to one wor
 | `Vector3 Position { get; }`, `Vector3 PreviousPosition { get; }` | World position now and before the latest step. |
 | `Vector3 NextPosition { get; set; }` | Target for the next physics step. Nonfinite values throw `ArgumentException`. After a step it resets to the position reached. |
 | `Vector3 Velocity { get; }` | Velocity in the last internal move, in units per second. Zero when it had to wait in that move. |
-| `float MovedShare { get; }` | Fraction of the step’s planned moves completed, from 0 to 1. Starts at 0. |
+| `float MovedShare { get; }` | Fraction of the step’s planned moves completed, from 0 to 1. Starts at 0. After a step a value below 1 means the surface waited for a ball. Advance its timetable by the same fraction. |
 | `void PlaceAt(Vector3 position)` | Teleports, resets motion and previous position and leaves balls where they are. Nonfinite values throw `ArgumentException`. |
 
 [Platform example in the guide](../man/AI-Guide.md#pushes-a-moving-platform-and-an-area)

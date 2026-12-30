@@ -50,7 +50,7 @@ Create a car with `Car(CarSettings settings, PhysicsWorld world)`. This adds its
 | `Vector3 Forward { get; }` | Unit direction in which the front points. Faces negative Z at identity rotation. |
 | `float ForwardSpeed { get; }` | Velocity along the car’s forward direction. Negative means moving backward. |
 | `int Gear { get; }` | Forward gear starting at 1, or 0 in reverse. Starts in first gear. |
-| `bool IsPulling { get; }` | Whether the transmission currently supplies nonzero pull. |
+| `bool IsPulling { get; }` | Whether the transmission currently supplies nonzero pull. It can be true in the air. An upshift briefly cuts the pull. |
 | `float Steering { get; }` | Steering position from −1 (left) to 1 (right). Starts at 0. |
 | `int WheelsOnGround { get; }` | Count from 0 to 4, updated during `Drive`. |
 
@@ -182,7 +182,7 @@ Sets how the car tends to return upright and stops turning. Read it as part of a
 
 | Property | Meaning |
 | --- | --- |
-| `float MostDegrees` | Above this lean in degrees, the car adds spin to turn upright. Range 10 to 80. |
+| `float MostDegrees` | Above this lean in degrees, the car adds spin to turn upright. A collision can push the car past this angle. Range 10 to 80. |
 | `float Leveling` | Strength of the leveling correction with at most one wheel grounded. Zero disables this correction. The separate excessive-lean correction still applies. Range 0 to 20. |
 | `float Steadiness` | How strongly the car stops turning by itself on the ground. More makes a slide slower and easier to catch. Range 0 to 20. |
 

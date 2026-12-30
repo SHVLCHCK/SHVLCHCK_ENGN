@@ -2699,7 +2699,7 @@ Say in a data file which actions can be changed, and what players read. This is 
   }
 ```
 
-**A game made with `new` has the page already,** as **Keys and buttons** on its title screen and in its pause menu. It is `keys` in `data/menus.json`. When you add, rename or remove an action in `input.json`, change its `actions` to match, and `helpText` in `data/art/look.json`, which names the keys under the field. An action on the page that `input.json` does not have stops the game at the start with a message.
+**A game made with `new` has the page already,** under **Settings** on its title screen and in its pause menu. Choose **Keys and buttons** there. It is `keys` in `data/menus.json`. When you add, rename or remove an action in `input.json`, change its `actions` to match, and `helpText` in `data/art/look.json`, which names the keys under the field. An action on the page that `input.json` does not have stops the game at the start with a message.
 
 For another game, the class of the data file has the `MenuStyle` of your other menus, and a `ControlsScreen`:
 

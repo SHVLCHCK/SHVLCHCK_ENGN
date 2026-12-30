@@ -64,7 +64,7 @@ Construct `SpeechPlayer(SoundMixer mixer, VoiceBank bank)` with the game’s mix
 
 Null text or voice throws `ArgumentNullException`. An unknown voice throws `ShvlchckException` with code `SHV14003`. Invalid pan or audible-mode volume throws `ArgumentOutOfRangeException`, including for `NaN`. An echo that needs a new slot when the mixer is full throws `InvalidOperationException`. Errors that occur after text validation can leave the previous line stopped.
 
-`void Stop(float fadeSeconds = 0f)` marks the line as finished and asks for a fade-out. Pass 0 for a quick fade or up to 60 seconds. Repeating the call while a fade is active does not restart it. Times outside 0 to 60, including `NaN`, throw `ArgumentOutOfRangeException` even while idle.
+`void Stop(float fadeSeconds = 0f)` marks the line as finished and asks for a fade-out. Pass 0 for a 0.01-second fade or up to 60 seconds. Repeating the call while a fade is active does not restart it. Times outside 0 to 60, including `NaN`, throw `ArgumentOutOfRangeException` even while idle.
 
 ```csharp
 SpeechPlayer speech = new(mixer, voices);

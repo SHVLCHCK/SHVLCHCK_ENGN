@@ -1,12 +1,15 @@
 // 261229_code
-// 261229_documentation
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Audio;
 
 namespace Shvlchck.SoundMaking;
 
 /// <summary>A sound that goes on until it is stopped, such as rain. <see cref="SoundMaker.Start(SoundRecipe, float, float, float, SoundEcho?)"/> begins it.</summary>
-/// <remarks>After <see cref="Stop"/>, changes do nothing. Start a new one to hear it again.</remarks>
+/// <remarks>
+/// When it is over, changing it does nothing, although a value that is not allowed is still refused. While it fades out, it can still be
+/// changed. Start a new one to hear it again.
+/// </remarks>
 public sealed class OngoingSound
 {
     /// <summary>The most of a sound there can be, compared to what its file says.</summary>
