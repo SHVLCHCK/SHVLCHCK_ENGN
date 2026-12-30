@@ -237,6 +237,7 @@ This writes one page for each file into `docs/html`, beside `docs/man`. The page
 dotnet run --project tools/Shvlchck.Cli -- manual editors/SFXEDTR artifacts/manual.html
 ```
 
+- In the engine's repository, the command also makes `docs/index.html`, a start page that links to the pages of all manuals there.
 - Never change a page by hand. Each one says at the top which file it was made from. Change that file, and run the command again.
 - The command knows headings, paragraphs, lists, tables, bold and slanted words, code, quotes, pictures, links, lines across the page, and the centered block with a picture at the top. Anything else is a mistake with the file and the line, so nothing is ever left out unnoticed.
 - A link to a page or a heading that does not exist is a mistake too.

@@ -12,10 +12,11 @@ A version such as 26.12.7.9 is the year, the month, a number for each game or ed
 
 ## [Unreleased]
 
-Versions 26.12.8.0 to 26.12.8.32.
+Versions 26.12.8.0 to 26.12.8.33.
 
 ### Added
 
+- A start page, `docs/index.html`, that links to the manuals of the engine, the editors and the games.
 - SFXEDTR, an editor for special effects, with 321 effects, new ones built from parts and a download for Windows.
 - A timeline for the parts of an effect in SFXEDTR, and curves drawn by hand.
 - Scenes in SFXEDTR in which several effects play together, and a tour that shows them by itself.

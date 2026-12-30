@@ -8,7 +8,10 @@ namespace Shvlchck.Cli.Manuals;
 /// <summary>Makes web pages from the manual of a game, an editor or the engine.</summary>
 internal sealed class ManualCommand(TextWriter output, TextWriter errors)
 {
-    /// <summary>Writes one page for each .md file into <c>docs/html</c>, beside <c>docs/man</c>.</summary>
+    /// <summary>
+    /// Writes one page for each .md file into <c>docs/html</c>, beside <c>docs/man</c>. In the engine's repository it also writes the start
+    /// page, which links to the pages of every manual.
+    /// </summary>
     /// <param name="programFolder">The folder that holds <c>docs</c>.</param>
     public int WritePages(string programFolder)
     {
@@ -16,6 +19,9 @@ internal sealed class ManualCommand(TextWriter output, TextWriter errors)
         {
             string folder = Path.Combine(Path.GetDirectoryName(manual.Folder)!, ManualBook.PagesFolderName);
             IReadOnlyList<WebPage> pages = ManualBook.CreatePages(manual, workplace, folder, notes);
+            string? startPage = File.Exists(Path.Combine(workplace.EngineFolder, StartPage.TextsPath)) && workplace.OutsideGameFolder is null
+                ? StartPage.Create(workplace.EngineFolder)
+                : null;
             DeleteOldPages(folder, pages);
 
             foreach (WebPage page in pages)
@@ -23,6 +29,12 @@ internal sealed class ManualCommand(TextWriter output, TextWriter errors)
                 string path = Path.Combine(folder, page.FileName);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 File.WriteAllText(path, page.Html);
+            }
+
+            if (startPage is not null)
+            {
+                File.WriteAllText(Path.Combine(workplace.EngineFolder, StartPage.PagePath), startPage);
+                notes.Add($"Made {StartPage.PagePath}, which links to all manuals.");
             }
 
             return $"Made {pages.Count} {(pages.Count == 1 ? "page" : "pages")} in {folder.Replace('\\', '/')}. Begin with README.html.";

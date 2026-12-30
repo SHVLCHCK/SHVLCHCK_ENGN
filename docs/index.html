@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- Made by the manual command of tools/Shvlchck.Cli from the manuals and docs/index.json. Do not change this file: change those, and run the command again. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SHVLCHCK Manuals</title>
+<style>
+:root { --paper: #ffffff; --ink: #1d2330; --quiet: #5a6478; --line: #d6dbe5; --shade: #f2f4f8; --link: #0b63b5; --red: #a11d22; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #14181f; --ink: #dfe4ee; --quiet: #9aa5b8; --line: #343c4b; --shade: #1e2430; --link: #7cb8f5; --red: #e0555a; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.55 system-ui, sans-serif; }
+main { max-width: 66rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; overflow-wrap: break-word; }
+header { text-align: center; }
+header img { width: 132px; height: 132px; border-radius: 14px; }
+header p { color: var(--quiet); max-width: 34rem; margin: 0 auto; }
+h1 { font-size: 2.25rem; line-height: 1.2; margin: 0.6rem 0 0.25rem; }
+h2 { font-size: 1.45rem; margin: 3rem 0 1rem; padding-bottom: 0.3rem; border-bottom: 3px solid var(--red); }
+h2 a { color: inherit; text-decoration: none; }
+h2 a:hover { color: var(--link); }
+h3 { font-size: 1rem; margin: 0 0 0.4rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+img { max-width: 100%; height: auto; }
+ul { list-style: none; margin: 0; padding: 0; }
+.grid { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.start { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.card { display: flex; flex-direction: column; gap: 0.3rem; height: 100%; padding: 0.9rem 1.1rem; background: var(--shade); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; }
+.card:hover { border-color: var(--link); }
+.card strong { color: var(--link); }
+.card span { color: var(--quiet); font-size: 0.95rem; line-height: 1.45; }
+.start .card { border-left: 6px solid var(--red); padding: 1.2rem 1.4rem; }
+.start strong { font-size: 1.25rem; }
+.editor { display: flex; gap: 2rem; align-items: flex-start; }
+.editor > a { flex: none; width: 220px; }
+.editor > div { flex: 1; columns: 15rem; column-gap: 1.5rem; }
+.editor section { break-inside: avoid; margin-bottom: 1.2rem; }
+.editor li a { display: block; padding: 0.18rem 0; }
+.games { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); text-align: center; }
+.games a { display: block; text-decoration: none; font-size: 0.95rem; }
+.games img { display: block; width: 100%; }
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9rem; text-align: center; }
+@media (max-width: 40rem) { .editor { flex-direction: column; align-items: center; } .editor > div { width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="../.github/logo/SHVLCHCK-Logo-Small.png" alt="SHVLCHCK" width="179" height="179">
+<h1>Manuals</h1>
+<p>Everything about making games with SHVLCHCK. These pages work without a connection.</p>
+</header>
+<h2>Start here</h2>
+<ul class="grid start">
+<li><a class="card" href="../editors/Shelf/docs/html/README.html"><strong>Without typing commands</strong><span>The shelf: click a cartridge to make a new game or to start an editor.</span></a></li>
+<li><a class="card" href="html/README.html"><strong>The engine's manual</strong><span>Make your first game, then learn each part of the engine.</span></a></li>
+</ul>
+<h2><a href="html/README.html">The engine, page by page</a></h2>
+<ul class="grid">
+<li><a class="card" href="html/AI-Guide.html"><strong>Making a game with SHVLCHCK: a guide for AI models</strong><span>Everything needed to write a small game, with examples. It is for AI models, and people can use it too.</span></a></li>
+<li><a class="card" href="html/Command-Line.html"><strong>Command line tool</strong><span>Look up any command of the engine's tool, with an example.</span></a></li>
+<li><a class="card" href="html/New-Game-Prompt.html"><strong>Let an AI agent make a game</strong><span>Say what you want to play, and let an AI agent make the game.</span></a></li>
+<li><a class="card" href="html/Engine-Systems.html"><strong>What the engine has, and what it does not have</strong><span>See what the engine can do, what is still missing and how to ask for it.</span></a></li>
+<li><a class="card" href="html/Reading-a-Run.html"><strong>Read the results of a run</strong><span>Find out what happened in your game from pictures and reports, without watching it.</span></a></li>
+<li><a class="card" href="html/Dragging.html"><strong>Move things with a mouse, keys or a gamepad</strong><span>Let players pick things up and put them down, with a mouse, keys or a gamepad.</span></a></li>
+<li><a class="card" href="html/Scenes.html"><strong>Tell a story with choices</strong><span>Write a story in which the player's choices matter.</span></a></li>
+<li><a class="card" href="html/Figures.html"><strong>Draw a large figure</strong><span>Draw large people and other figures from parts, and move them.</span></a></li>
+<li><a class="card" href="html/Voices.html"><strong>Give somebody a voice</strong><span>Let the people in your game speak their lines.</span></a></li>
+<li><a class="card" href="html/Exporting.html"><strong>Exporting a game</strong><span>Turn your game into a program that you can give to others.</span></a></li>
+</ul>
+<h2><a href="../editors/SFXEDTR/docs/html/README.html">SFXEDTR, the special effects editor</a></h2>
+<div class="editor">
+<a href="../editors/SFXEDTR/docs/html/README.html"><img src="../editors/SFXEDTR/img/SFXEDTR-Cartridge.png" alt="SFXEDTR" width="346" height="461"></a>
+<div>
+<section>
+<h3>Begin here</h3>
+<ul>
+<li><a href="../editors/SFXEDTR/docs/html/First-Steps.html">Your first five minutes</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Make-a-Dragon-Sneeze.html">Make a dragon sneeze</a></li>
+</ul>
+</section>
+<section>
+<h3>Work with the editor</h3>
+<ul>
+<li><a href="../editors/SFXEDTR/docs/html/Library.html">The library</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Effect-Page.html">The page of an effect</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Simple-Controls.html">Simple controls</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Parts.html">Parts</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Timeline-and-Curves.html">Timeline and curves</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Variations.html">Variations</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Saving.html">Saving and new effects</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Scenes.html">Scenes and the tour</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Into-a-Game.html">Into a game</a></li>
+</ul>
+</section>
+<section>
+<h3>What the library has</h3>
+<ul>
+<li><a href="../editors/SFXEDTR/docs/html/Fire-Hits-and-Magic.html">Fire, hits and magic</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Pictures-and-Light.html">Whole pictures, scene changes and light</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Sky-and-Weather.html">Sky, weather and ground</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Water.html">Water</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Flat-Games.html">Flat games</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Materials.html">Materials</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Sounds.html">Sounds</a></li>
+</ul>
+</section>
+<section>
+<h3>Make something step by step</h3>
+<ul>
+<li><a href="../editors/SFXEDTR/docs/html/Make-a-Dragon-Sneeze.html">Make a dragon sneeze</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Make-a-Star-Burst.html">Make a star burst</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Make-a-Pixel-Pop.html">Make a pixel pop</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Make-Rain-on-a-Hut.html">Make rain on a hut</a></li>
+</ul>
+</section>
+<section>
+<h3>Look something up</h3>
+<ul>
+<li><a href="../editors/SFXEDTR/docs/html/Keys.html">Keys and mouse</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Problems.html">When something goes wrong</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Words.html">Words</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Every-Value.html">Every value</a></li>
+<li><a href="../editors/SFXEDTR/docs/html/Every-Mistake.html">Every message about a mistake</a></li>
+</ul>
+</section>
+</div>
+</div>
+<h2>Games and test programs</h2>
+<p>The manuals of these are on GitHub, so these links need a connection.</p>
+<ul class="games">
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Breakout/docs/man/README.md"><img src="../games/prototypes/Breakout/img/Fixin-Cartridge.png" alt="" width="346" height="461"><span>Fixin'</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Pong/docs/man/README.md"><img src="../games/prototypes/Pong/img/Pong-Cartridge.png" alt="" width="346" height="461"><span>Paddle Duel</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/MarbleRun/docs/man/README.md"><img src="../games/prototypes/MarbleRun/img/MarbleRun-Cartridge.png" alt="" width="346" height="461"><span>Marble Run</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Jukebox/docs/man/README.md"><img src="../games/prototypes/Jukebox/img/Jukebox-Cartridge.png" alt="" width="346" height="461"><span>Jukebox</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Spadework/docs/man/README.md"><img src="../games/prototypes/Spadework/img/Spadework-Cartridge.png" alt="" width="346" height="461"><span>Spadework</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/DeepSett/docs/man/README.md"><img src="../games/prototypes/DeepSett/img/DeepSett-Cartridge.png" alt="" width="346" height="461"><span>Deep Sett</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Roadworks/docs/man/README.md"><img src="../games/prototypes/Roadworks/img/Roadworks-Cartridge.png" alt="" width="346" height="461"><span>Roadworks</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/TurnedEarth/docs/man/README.md"><img src="../games/prototypes/TurnedEarth/img/TurnedEarth-Cartridge.png" alt="" width="346" height="461"><span>Turned Earth</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/CallASpade/docs/man/README.md"><img src="../games/prototypes/CallASpade/img/CallASpade-Cartridge.png" alt="" width="346" height="461"><span>Call a Spade</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/WellSpoken/docs/man/README.md"><img src="../games/prototypes/WellSpoken/img/WellSpoken-Cartridge.png" alt="" width="346" height="461"><span>Well, Spoken</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Starter/docs/man/README.md"><img src="../games/prototypes/Starter/img/Starter-Cartridge.png" alt="" width="346" height="461"><span>Starter</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Controls/docs/man/README.md"><img src="../games/prototypes/Controls/img/Controls-Cartridge.png" alt="" width="346" height="461"><span>Controls</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Window/docs/man/README.md"><img src="../games/prototypes/Window/img/Window-Cartridge.png" alt="" width="346" height="461"><span>Window</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/MixedScene/docs/man/README.md"><img src="../games/prototypes/MixedScene/img/MixedScene-Cartridge.png" alt="" width="346" height="461"><span>Mixed Scene</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/ManySprites/docs/man/README.md"><img src="../games/prototypes/ManySprites/img/ManySprites-Cartridge.png" alt="" width="346" height="461"><span>Many Sprites</span></a></li>
+<li><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/prototypes/Voices/docs/man/README.md"><img src="../games/prototypes/Voices/img/Voices-Cartridge.png" alt="" width="346" height="461"><span>Voices</span></a></li>
+</ul>
+<footer><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/README.md">SHVLCHCK_ENGN on GitHub</a></footer>
+</main>
+</body>
+</html>

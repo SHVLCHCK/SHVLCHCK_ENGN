@@ -73,7 +73,8 @@ internal sealed class CommandLine(
                              Copy an effect with its sounds into the data/effects folder of a game. It never replaces
                              another file, unless --replace is at the end.
           manual <folder>    Make web pages from the manual in <folder>/docs/man, one for each .md file. They are in
-                             <folder>/docs/html, and the engine's own manual is that of the folder . itself.
+                             <folder>/docs/html, and the engine's own manual is that of the folder . itself. In the engine's
+                             repository this also makes docs/index.html, which links to all manuals.
           manual <folder> <file.html>
                              Make a single web page instead, with all pages and pictures of the manual inside.
           shaders            Convert the shaders in src/Shvlchck.Graphics/Shaders after changing one. Only on Windows.

@@ -1,0 +1,37 @@
+{
+  "title": "Manuals",
+  "intro": "Everything about making games with SHVLCHCK. These pages work without a connection.",
+  "startHeading": "Start here",
+  "start": [
+    {
+      "manual": "editors/Shelf",
+      "title": "Without typing commands",
+      "about": "The shelf: click a cartridge to make a new game or to start an editor."
+    },
+    {
+      "manual": ".",
+      "title": "The engine's manual",
+      "about": "Make your first game, then learn each part of the engine."
+    }
+  ],
+  "engineHeading": "The engine, page by page",
+  "enginePages": {
+    "AI-Guide": "Everything needed to write a small game, with examples. It is for AI models, and people can use it too.",
+    "Command-Line": "Look up any command of the engine's tool, with an example.",
+    "New-Game-Prompt": "Say what you want to play, and let an AI agent make the game.",
+    "Engine-Systems": "See what the engine can do, what is still missing and how to ask for it.",
+    "Reading-a-Run": "Find out what happened in your game from pictures and reports, without watching it.",
+    "Dragging": "Let players pick things up and put them down, with a mouse, keys or a gamepad.",
+    "Scenes": "Write a story in which the player's choices matter.",
+    "Figures": "Draw large people and other figures from parts, and move them.",
+    "Voices": "Let the people in your game speak their lines.",
+    "Exporting": "Turn your game into a program that you can give to others."
+  },
+  "editorHeadings": {
+    "SFXEDTR": "SFXEDTR, the special effects editor"
+  },
+  "morePagesHeading": "More pages",
+  "gamesHeading": "Games and test programs",
+  "gamesNote": "The manuals of these are on GitHub, so these links need a connection.",
+  "repositoryLink": "SHVLCHCK_ENGN on GitHub"
+}

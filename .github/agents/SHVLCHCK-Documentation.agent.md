@@ -37,6 +37,7 @@ These rules replace the ones in `AGENTS.md`:
 The documentation round covers:
 
 - every manual, as [Manuals](#manuals) says, and the `README.md` of the finished games. Start with these.
+- the texts of [the start page](#the-start-page)
 - every page directly in `docs/`
 - everything in `.github/status/`, as [the status documents](#the-status-documents) says
 
@@ -48,13 +49,19 @@ Leave these alone:
 - the released sections of `docs/CHANGELOG.md`, unless one is wrong. New lines go under `Unreleased`, as [the changelog agent](Repository-Changelog.md#release-format) says.
 - the version badge in the root `README.md`
 - everything in the folder of the game that is being built at the moment. Finished games are fine, Turned Earth included.
-- everything that is not a documentation page, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/` (apart from [the status documents](#the-status-documents)), and the templates in `tools/`
+- everything that is not a documentation page, apart from `docs/index.json`, such as code, data, schemas, solution and project files, `AGENTS.md`, `.github/` (apart from [the status documents](#the-status-documents)), and the templates in `tools/`
 
 ## Manuals
 
 **Every documentation round reviews every manual in the repository.** A manual is a `docs/man/` folder, which [starts at its `README.md`](../../AGENTS.md#manuals): the engine's, and that of every game in `games/` and `games/prototypes/`, every editor in `editors/` and anything added later. A new manual counts without being added to a list here. Only the manual of the game that is being built at the moment waits, as below.
 
 Read each one as somebody who has never seen the program, and correct its text: what is wrong, unclear or missing, such as a step that seems obvious only to whoever built it. Pictures and animations that our own programs make stay as they are. When one is wrong or missing, say so in your report.
+
+## The start page
+
+`docs/index.html` links to the web pages of every manual. Every documentation round reviews its texts too, which are in `docs/index.json`: the introduction, the headings and the sentence about each page of the engine's manual. Read each sentence as somebody who has not opened the page yet: it says in one short line what the page is for. Change only the words in the quotes after a colon. Add a sentence under `enginePages` for a new page, named after its file without `.md`, and take out that of a page that is gone.
+
+Do not change `docs/index.html` or the pages in `docs/html/`. Claude makes them again after the review.
 
 ## Keep what is there
 
