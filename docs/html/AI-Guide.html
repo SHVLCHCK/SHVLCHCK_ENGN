@@ -59,7 +59,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 </li>
 <li>Do not add packages or other libraries, and do not change the engine in <code>src/</code> to make a game work.
 </li>
-<li><strong>Use only systems that the engine has.</strong> Before you write code, compare what the game needs with <a href="Engine-Systems.html">the list of systems</a>. If one is missing, such as fighting, enemies or an inventory, stop and tell the user. Never build it in the game, and do not copy it from a game in <code>games/</code>.
+<li><strong>Use only systems that the engine has.</strong> Before you write code, compare what the game needs with <a href="Engine-Systems.html">the list of systems</a>. If one is missing, such as quests or an inventory, stop and tell the user. Never build it in the game, and do not copy it from a game in <code>games/</code>.
 </li>
 <li><code>AGENTS.md</code> has the rules for the folder that it is in. That of the repository also counts for the games in it.
 </li>
@@ -70,7 +70,7 @@ footer { margin-top: 2rem; color: var(--quiet); font-size: 0.9rem; }
 <tr><td>Start a project</td><td><a href="Engine-Systems.html">Which systems there are</a> · <a href="#where-the-game-is">Where the game is</a> · <a href="#commands">Commands</a> · <a href="#the-files-of-a-game">The files of a game</a></td></tr>
 <tr><td>Make one change and check it</td><td><a href="#work-in-small-steps">Work in small steps</a> · <a href="#play-without-a-window">Play without a window</a> · <a href="Reading-a-Run.html">Read the results</a> · <a href="#test">Test</a></td></tr>
 <tr><td>Put something on screen</td><td><a href="#draw">Draw</a> · <a href="#a-value-that-follows-a-goal">Soft movement</a> · <a href="#input">Input</a> · <a href="#drag-things-to-places">Drag and drop</a> · <a href="#menus">Menus</a> · <a href="#a-page-for-settings">Settings</a> · <a href="#buttons-sliders-and-text-fields">Buttons and text fields</a> · <a href="#sound">Sound</a></td></tr>
-<tr><td>Choose the parts of a game</td><td><a href="#2d-levels">2D levels</a> · <a href="#games-seen-from-above">Games seen from above</a> · <a href="#games-with-turns-on-a-grid">Turns</a> · <a href="#physics">Physics</a> · <a href="#cars-and-roads">Cars and roads</a></td></tr>
+<tr><td>Choose the parts of a game</td><td><a href="#2d-levels">2D levels</a> · <a href="#run-and-jump">Run and jump</a> · <a href="#games-seen-from-above">Games seen from above</a> · <a href="#fights-and-crowds">Fights and crowds</a> · <a href="#games-with-turns-on-a-grid">Turns</a> · <a href="#physics">Physics</a> · <a href="#cars-and-roads">Cars and roads</a></td></tr>
 <tr><td>Keep a game repeatable</td><td><a href="#data-files">Data files</a> · <a href="#what-is-kept-for-the-player">Player files</a> · <a href="#files-beside-the-game">Files beside the game</a> · <a href="#random-numbers">Random numbers</a> · <a href="#report-the-state">Report the state</a></td></tr>
 <tr><td>Find a problem</td><td><a href="#common-mistakes">Common mistakes</a> · <a href="#what-the-engine-does-not-have">Limits</a> · <a href="#larger-examples">Larger examples</a></td></tr>
 <tr><td>Make an editor or a tool</td><td><a href="#buttons-sliders-and-text-fields">Buttons, sliders and text fields</a> · <code>editors/SFXEDTR</code></td></tr>
@@ -1809,7 +1809,7 @@ public void Show(string pictureName)
 </li>
 <li>For a name that the player types, set <code>devices.Window.Typing</code> to <code>TypingMode.Text</code> and read <code>input.Keystrokes</code>. <a href="#buttons-sliders-and-text-fields">Text fields</a> do all of that for you.
 </li>
-<li>To end the game, call <code>Close()</code> on <code>devices.Window</code>. <code>IsFullScreen</code> switches between full screen and a window.
+<li>To end the game, call <code>Close()</code> on <code>devices.Window</code>. <code>IsFullScreen</code> switches between full screen and a window. A program with several pages can name the open one in the title bar with <code>TitleBarText</code>, where null shows the title of the game again.
 </li>
 </ul>
 <h3 id="make-the-gamepad-vibrate">Make the gamepad vibrate</h3>
@@ -2785,6 +2785,7 @@ screen.Hint(&quot;How large the title is printed.&quot;);</code></pre>
 <div class="table"><table>
 <tr><th>Call</th><th>What it is</th></tr>
 <tr><td><code>Heading</code>, <code>Text</code>, <code>Note</code>, <code>Separator</code></td><td>Words and a line</td></tr>
+<tr><td><code>InfoButton</code></td><td>A small circle with an i, to explain something when it is pressed</td></tr>
 <tr><td><code>Button</code>, <code>ToggleButton</code>, <code>CheckBox</code>, <code>Tabs</code></td><td>Things to press</td></tr>
 <tr><td><code>Slider</code>, <code>NumberField</code></td><td>Numbers. A slider has a field beside it for typing the number</td></tr>
 <tr><td><code>TextField</code>, <code>SearchField</code></td><td>One line of text</td></tr>
@@ -2793,7 +2794,8 @@ screen.Hint(&quot;How large the title is printed.&quot;);</code></pre>
 <tr><td><code>ColorField</code></td><td>A color, with a square, sliders and a typed value</td></tr>
 <tr><td><code>Question</code></td><td>Asks something above everything else. Call it in every step until it gives an answer</td></tr>
 <tr><td><code>Hint</code></td><td>Explains the control before it when the mouse rests there</td></tr>
-<tr><td><code>SameLine</code>, <code>SetNextWidth</code>, <code>Space</code>, <code>BeginNames</code></td><td>Where the next control goes</td></tr>
+<tr><td><code>SameLine</code>, <code>SetNextWidth</code>, <code>Indent</code>, <code>Space</code>, <code>BeginNames</code></td><td>Where the next control goes. <code>MeasureHeading</code> and <code>MeasureText</code> say how wide words are, to put a line into the middle</td></tr>
+<tr><td><code>SetNextNameWidth</code></td><td>Gives the name beside the next control a width, so that two fields of one line stand under those of other lines</td></tr>
 <tr><td><code>LeaveRoomRight</code></td><td>Keeps room beside the next field for a button, which <code>SameLine</code> then puts there</td></tr>
 <tr><td><code>AlignsNamesRight</code></td><td>Puts the names of fields against their fields, as in a form</td></tr>
 <tr><td><code>BeginDisabled</code></td><td>Everything up to <code>EndDisabled</code> is faint and cannot be used</td></tr>
@@ -2881,10 +2883,11 @@ if (screen.WasShortcutPressed('z'))
 </li>
 </ul>
 <h2 id="2d-levels">2D levels</h2>
-<p>Three parts help a game with levels that are larger than the window. Use only what you need:</p>
+<p>Four parts help a game with levels that are larger than the window. Use only what you need:</p>
 <div class="table"><table>
 <tr><th>Part</th><th>What it does</th><th>Line for the <code>.csproj</code> file</th></tr>
 <tr><td><code>Shvlchck.TileMaps</code></td><td>Reads levels made of tiles, and moves boxes through them</td><td>The first one below</td></tr>
+<tr><td><code>Shvlchck.Platforming</code></td><td>A character that runs and jumps, seen from the side</td><td><a href="#run-and-jump">Run and jump</a> has it</td></tr>
 <tr><td><code>Shvlchck.Animation</code></td><td>Plays animations from a picture with many frames</td><td>The second one</td></tr>
 <tr><td><code>LevelCamera</code> and <code>ScrollingBackground</code> in <code>Shvlchck.Graphics</code></td><td>A view that follows a character, and pictures behind the level that scroll more slowly</td><td>None, every game has them</td></tr>
 </table></div>
@@ -2978,7 +2981,7 @@ return new PixelRegion(x, y, QuarterPixels, QuarterPixels);</code></pre>
 </li>
 </ul>
 <h3 id="a-character-that-walks-on-it">A character that walks on it</h3>
-<p><code>TileBox</code> is a box that moves through the map. Say how far it goes in this step, and it stops at walls, walks up and down slopes and stands on ledges. <strong>It has no speed and no gravity.</strong> Those are yours, so that each game can feel its own way:</p>
+<p><code>TileBox</code> is a box that moves through the map. Say how far it goes in this step, and it stops at walls, walks up and down slopes and stands on ledges. <strong>It has no speed and no gravity.</strong> For a hero who runs and jumps, take <a href="#run-and-jump">the character that has them</a>. For something simpler, a few lines are enough:</p>
 <pre><code>walker.MoveSideways(direction * WalkSpeed * seconds, staysOnGround: walker.IsOnGround);</code></pre>
 <pre><code>upSpeed = walker.IsOnGround &amp;&amp; wantsToJump ? JumpSpeed : MathF.Max(upSpeed - (Gravity * seconds), -FastestFall);
 bool isFree = upSpeed &gt; 0f ? walker.MoveUp(upSpeed * seconds) : walker.MoveDown(-upSpeed * seconds);
@@ -2998,10 +3001,59 @@ if (!isFree)
 </li>
 <li>After <code>SetShape</code> a box can be inside new ground. Then <code>IsFree</code> is false and it cannot move. Use <code>TileBox.Fits</code> before you close a door.
 </li>
-<li><code>games/prototypes/Spadework/src/Platforming</code> shows what makes jumps feel good, such as jumping a moment too late. Read it for ideas, and write the few lines that your game needs.
-</li>
 </ul>
 <p>Slopes and ledges are for the view from the side. For a map that is seen from above, there is a <a href="#walk-in-every-direction"><code>Walker</code></a>.</p>
+<h3 id="run-and-jump">Run and jump</h3>
+<p><code>Shvlchck.Platforming</code> has a character that is seen from the side, with speed, gravity and everything that makes jumps feel good. Use it instead of writing your own. It needs the tile maps too:</p>
+<pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Platforming/Shvlchck.Platforming.csproj&quot; /&gt;</code></pre>
+<p>Its feel is a file of your game. You say how high a jump goes and how long it takes, and gravity follows from that:</p>
+<pre><code>{
+  &quot;$schema&quot;: &quot;../../../../schemas/platformer.schema.json&quot;,
+  &quot;formatVersion&quot;: 1,
+  &quot;size&quot;: { &quot;tilesWide&quot;: 0.6, &quot;tilesHigh&quot;: 1.8 },
+  &quot;run&quot;: {
+    &quot;tilesPerSecond&quot;: 7,
+    &quot;onGround&quot;: { &quot;secondsToFullSpeed&quot;: 0.12, &quot;secondsToStop&quot;: 0.08, &quot;secondsToTurn&quot;: 0.06 },
+    &quot;inAir&quot;: { &quot;secondsToFullSpeed&quot;: 0.18, &quot;secondsToStop&quot;: 0.2, &quot;secondsToTurn&quot;: 0.1 }
+  },
+  &quot;jump&quot;: {
+    &quot;tilesHigh&quot;: 3.2,
+    &quot;shortestTilesHigh&quot;: 1,
+    &quot;secondsToTop&quot;: 0.38,
+    &quot;secondsToFall&quot;: 0.32,
+    &quot;fastestFallTilesPerSecond&quot;: 20,
+    &quot;downToDrop&quot;: 0.6
+  },
+  &quot;helps&quot;: {
+    &quot;secondsToJumpAfterEdge&quot;: 0.1,
+    &quot;secondsToJumpBeforeLanding&quot;: 0.12,
+    &quot;cornerNudgeTiles&quot;: 0.2
+  }
+}</code></pre>
+<p>Read it once, and make the character from it:</p>
+<pre><code>feel = PlatformerFeel.Load(start.Data, &quot;feel.json&quot;, StepsPerSecond);</code></pre>
+<pre><code>character = new PlatformerCharacter(map, feel, feet, StepsPerSecond);</code></pre>
+<p>In each step, give it what the player wants. Call <code>character.Step(wish)</code>, and draw it between <code>PreviousFeet</code> and <code>Feet</code>:</p>
+<pre><code>PlatformerInput wish = new(
+    Direction: input.GetStrength(&quot;move-right&quot;) - input.GetStrength(&quot;move-left&quot;),
+    IsJumpPressed: input.WasPressed(&quot;jump&quot;),
+    IsJumpHeld: input.IsDown(&quot;jump&quot;),
+    Down: input.GetStrength(&quot;move-down&quot;));</code></pre>
+<ul>
+<li><strong>A jump is higher the longer the button is held,</strong> from <code>shortestTilesHigh</code> to <code>tilesHigh</code>.
+</li>
+<li><strong><code>helps</code> forgives the player:</strong> a jump a moment after an edge or a moment before landing still counts, and a head that just hits a corner slips past it. 0 turns each of them off.
+</li>
+<li><strong>Down and jump</strong> drop through a ledge.
+</li>
+<li><strong>For animations and sounds</strong> it says <code>IsOnGround</code>, <code>HasJumped</code>, <code>HasLanded</code>, <code>FacesRight</code>, <code>Speed</code> and <code>WalkedDistance</code>.
+</li>
+<li><strong><code>Throw</code></strong> sends it up, such as from a spring. <strong><code>Glide</code></strong> moves it for one step in another way, such as for a push or a dash, and walls and the ground still stop it.
+</li>
+<li><strong>It cannot</strong> climb ladders, swim or jump off walls. A game that needs that <a href="Engine-Systems.html#the-rule">stops and asks</a>.
+</li>
+</ul>
+<p><a href="#fights-seen-from-the-side">Fights seen from the side</a> adds enemies and throwing. <code>games/prototypes/Spadework</code> and <code>games/CommonGround/src/Hillside</code> use it with pictures and sounds.</p>
 <h3 id="an-animation">An animation</h3>
 <p>One picture has all frames of a character, in cells of the same size. A file names the picture and lists the cells of each animation. Cell 0 is at the top left, and they count like words on a page:</p>
 <pre><code>{
@@ -3082,7 +3134,7 @@ background.Draw(frame, view, layer: -1);</code></pre>
 </ul>
 <h3 id="what-the-parts-for-levels-cannot-do">What the parts for levels cannot do</h3>
 <ul>
-<li>Boxes do not notice each other. Compare their places yourself, such as for an enemy that touches the player.
+<li>Boxes do not notice each other. Compare their places yourself, such as for a coin that the player touches. <a href="#fights-seen-from-the-side">Fights</a> do it for enemies.
 </li>
 <li>There are no walls between two tiles, no ceilings with a slope, and no tiles that turn or have another size.
 </li>
@@ -3324,18 +3376,466 @@ slots.Save(0, memory, place);</code></pre>
 </li>
 <li>A saved game has no picture, no date and no texts of yours. A slot can be saved again, but not emptied.
 </li>
-<li>What somebody carries, quests, fights and enemies are not in the engine. A game that needs them <a href="Engine-Systems.html#the-rule">stops and asks</a>.
+<li>What somebody carries and quests are not in the engine, and of <a href="#fights-and-crowds">fights and enemies</a> only a part. A game that needs them <a href="Engine-Systems.html#the-rule">stops and asks</a>.
 </li>
 </ul>
+<h2 id="fights-and-crowds">Fights and crowds</h2>
+<p>Three parts help a game in which somebody is hit:</p>
+<div class="table"><table>
+<tr><th>Part</th><th>What it does</th></tr>
+<tr><td><code>Shvlchck.Fights</code></td><td>Health, sides, swings, rolls and other moves from a file, areas that hit, warnings, shots, clouds, pushes, a short freeze after a hit, and <a href="#weapons-that-fire-by-themselves">weapons that fire by themselves</a>. It works from above and from the side</td></tr>
+<tr><td><code>Shvlchck.Enemies</code></td><td>Enemies from a file. Seen from above, they go around walls and make room for each other. Some always come, up to several hundred at once. Others notice somebody, warn, attack and give up. <a href="#fights-seen-from-the-side">Seen from the side</a>, they walk to and fro, hop, fly or stand and shoot. It also has <a href="#waves-and-a-boss">waves, bosses with stages</a> and <a href="#things-to-pick-up-and-enemies-that-split">things to pick up</a></td></tr>
+<tr><td><code>Shvlchck.FightViews</code></td><td>Draws warnings on the ground, and <a href="#see-the-boxes-of-a-fight">the boxes of a fight</a> while you make the game</td></tr>
+</table></div>
+<p><strong>What is not there yet:</strong> battles in turns, an inventory, and upgrades for weapons. A game that needs one of them <a href="Engine-Systems.html#the-rule">stops and asks</a>.</p>
+<p>Each needs a line in the <code>.csproj</code> file. Enemies also need <code>Shvlchck.TileMaps</code> and <code>Shvlchck.TopDown</code>:</p>
+<pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Enemies/Shvlchck.Enemies.csproj&quot; /&gt;</code></pre>
+<pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Fights/Shvlchck.Fights.csproj&quot; /&gt;</code></pre>
+<pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.FightViews/Shvlchck.FightViews.csproj&quot; /&gt;</code></pre>
+<p><code>games/CommonGround/src/Green</code> has a heroine who swings and rolls among rats, boars and toads that attack, and a badger with three stages, with pictures, hearts and sounds. The next examples are parts of a smaller game with the same rules. Its code is in <code>MeadowGame.cs</code> and <code>MeadowFile.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>meadow-game</code> there.</p>
+<h3 id="describe-moves-and-enemies">Describe moves and enemies</h3>
+<p><strong>A move is a row of parts, one after the other.</strong> Everything that somebody does in a fight is a move, such as a swing or a roll. This is <code>moves.json</code>:</p>
+<pre><code>{
+  &quot;$schema&quot;: &quot;../../../../schemas/moves.schema.json&quot;,
+  &quot;formatVersion&quot;: 1,
+  &quot;moves&quot;: {
+    &quot;swing&quot;: [
+      { &quot;kind&quot;: &quot;windUp&quot;, &quot;seconds&quot;: 0.05, &quot;speedShare&quot;: 0.35 },
+      {
+        &quot;kind&quot;: &quot;strike&quot;, &quot;seconds&quot;: 0.15, &quot;speedShare&quot;: 0.35, &quot;damage&quot;: 1, &quot;freezeSeconds&quot;: 0.05,
+        &quot;area&quot;: { &quot;shape&quot;: &quot;slice&quot;, &quot;tiles&quot;: 1.5, &quot;degrees&quot;: 180 },
+        &quot;push&quot;: { &quot;tiles&quot;: 1.4, &quot;seconds&quot;: 0.2 }
+      },
+      { &quot;kind&quot;: &quot;rest&quot;, &quot;seconds&quot;: 0.1, &quot;speedShare&quot;: 0.35 }
+    ],
+    &quot;charge&quot;: [
+      { &quot;kind&quot;: &quot;warn&quot;, &quot;seconds&quot;: 0.8, &quot;stopsAimingBefore&quot;: 0.25 },
+      {
+        &quot;kind&quot;: &quot;dash&quot;, &quot;seconds&quot;: 0.9, &quot;tiles&quot;: 6, &quot;damage&quot;: 1, &quot;atWall&quot;: &quot;stunned&quot;,
+        &quot;push&quot;: { &quot;tiles&quot;: 2, &quot;seconds&quot;: 0.25 }
+      },
+      { &quot;kind&quot;: &quot;rest&quot;, &quot;seconds&quot;: 0.7 }
+    ],
+    &quot;stunned&quot;: [{ &quot;kind&quot;: &quot;rest&quot;, &quot;seconds&quot;: 1.6 }]
+  }
+}</code></pre>
+<div class="table"><table>
+<tr><th><code>kind</code></th><th>What happens</th></tr>
+<tr><td><code>windUp</code></td><td>Getting ready. Nothing hits yet</td></tr>
+<tr><td><code>warn</code></td><td>The same for an enemy, but the player can see <a href="#show-the-warnings">what it will hit</a>. It turns toward its target until <code>stopsAimingBefore</code> seconds before its end. That is the time to step aside</td></tr>
+<tr><td><code>strike</code></td><td>The <code>area</code> hits everybody of the other side in it, each once. <code>push</code> throws them back, and <code>freezeSeconds</code> lets everybody stand still for a moment, which makes a hit feel strong</td></tr>
+<tr><td><code>dash</code></td><td>Goes <code>tiles</code> far in the direction that the fighter aims. With <code>damage</code> it hurts whoever is in the way, and during <code>safeSeconds</code> nothing can hit the one who dashes, as in a roll. <code>atWall</code> names the move that follows when it runs into a wall</td></tr>
+<tr><td><code>shoot</code></td><td>Lets a <code>shot</code> fly, or several: <code>count</code> of them, spread over <code>degrees</code>. 360 is a ring</td></tr>
+<tr><td><code>leave</code></td><td>Leaves a <code>cloud</code> on the ground</td></tr>
+<tr><td><code>rest</code></td><td>Standing or walking until the next move can begin. <code>next</code> names a move that follows when the player presses again in time, for several blows in a row. <code>isOpen</code> makes a moment in which an enemy with <code>onlyHitWhenOpen</code> can be hit</td></tr>
+</table></div>
+<p>The parts <code>call</code> and <code>own</code> are <a href="#waves-and-a-boss">for bosses</a>, and <code>jump</code> is for a view <a href="#fights-seen-from-the-side">from the side</a>.</p>
+<ul>
+<li><strong>Areas</strong> are a <code>circle</code> around the fighter, a <code>slice</code> ahead with <code>degrees</code>, a <code>strip</code> ahead, a <code>box</code> ahead for a view from the side, or the <code>body</code>.
+</li>
+<li><strong><code>speedShare</code></strong> is how fast the fighter can walk during a part. 0 is standing still.
+</li>
+<li><strong><code>stopsFor</code></strong> lists the moves that can cut a part short, such as <code>&quot;stopsFor&quot;: [&quot;roll&quot;]</code>.
+</li>
+</ul>
+<p><strong>Shots and clouds</strong> have lists of their own in <code>moves.json</code>. This is a toad that spits, from Common Ground:</p>
+<pre><code>&quot;spit&quot;: { &quot;tilesPerSecond&quot;: 5.5, &quot;tiles&quot;: 8, &quot;size&quot;: 0.35, &quot;damage&quot;: 1, &quot;push&quot;: { &quot;tiles&quot;: 0.8, &quot;seconds&quot;: 0.15 }, &quot;canBeSweptAway&quot;: true }</code></pre>
+<ul>
+<li><strong>A shot</strong> under <code>shots</code> ends at walls, after its <code>tiles</code>, or when it hits. With <code>canBeSweptAway</code>, a <code>strike</code> of the other side removes it. <code>turnsDegreesPerSecond</code> lets it follow somebody, and <code>leaves</code> names a cloud that it leaves where it ends.
+</li>
+<li><strong>A cloud</strong> under <code>clouds</code> grows for <code>secondsToGrow</code> and hurts nobody meanwhile. Then it hurts for <code>seconds</code>, again and again after <code>secondsBetweenHits</code>. When there are more than <code>mostAtOnce</code>, the oldest goes away.
+</li>
+</ul>
+<p><code>enemies.json</code> has every kind of enemy:</p>
+<pre><code>{
+  &quot;$schema&quot;: &quot;../../../../schemas/enemies.schema.json&quot;,
+  &quot;formatVersion&quot;: 1,
+  &quot;makesRoom&quot;: { &quot;tilesApart&quot;: 0.1, &quot;tilesPerSecond&quot;: 2.5 },
+  &quot;enemies&quot;: {
+    &quot;rat&quot;: {
+      &quot;health&quot;: 2,
+      &quot;box&quot;: { &quot;tilesWide&quot;: 0.6, &quot;tilesHigh&quot;: 0.4 },
+      &quot;goes&quot;: { &quot;kind&quot;: &quot;walk&quot;, &quot;tilesPerSecond&quot;: 3, &quot;varies&quot;: 0.1, &quot;secondsToFullSpeed&quot;: 0.1 },
+      &quot;whenHit&quot;: { &quot;dazedSeconds&quot;: 0.4, &quot;stopsMove&quot;: true },
+      &quot;beatenSeconds&quot;: 0.4
+    },
+    &quot;boar&quot;: {
+      &quot;health&quot;: 4,
+      &quot;box&quot;: { &quot;tilesWide&quot;: 0.9, &quot;tilesHigh&quot;: 0.6 },
+      &quot;goes&quot;: { &quot;kind&quot;: &quot;walk&quot;, &quot;tilesPerSecond&quot;: 2.4, &quot;secondsToFullSpeed&quot;: 0.25 },
+      &quot;before&quot;: { &quot;kind&quot;: &quot;stroll&quot;, &quot;tiles&quot;: 1, &quot;secondsOfRest&quot;: { &quot;least&quot;: 1, &quot;most&quot;: 3 } },
+      &quot;notices&quot;: { &quot;withinTiles&quot;: 5, &quot;givesUpBeyondTiles&quot;: 9 },
+      &quot;waitsAtTiles&quot;: 3.5,
+      &quot;attacks&quot;: [{ &quot;move&quot;: &quot;charge&quot;, &quot;withinTiles&quot;: 4.4 }],
+      &quot;secondsBetweenAttacks&quot;: { &quot;least&quot;: 0.6, &quot;most&quot;: 1.6 },
+      &quot;whenHit&quot;: { &quot;dazedSeconds&quot;: 0.25, &quot;stopsMove&quot;: false, &quot;pushShare&quot;: 0.4 },
+      &quot;beatenSeconds&quot;: 0.4
+    }
+  }
+}</code></pre>
+<p>The rat always comes and does nothing else. The boar has a mind:</p>
+<div class="table"><table>
+<tr><th>Entry</th><th>What it decides</th></tr>
+<tr><td><code>before</code></td><td>What it does at home until it notices somebody: <code>stroll</code> or <code>stand</code></td></tr>
+<tr><td><code>notices</code></td><td>How far it sees, and never through walls. Beyond <code>givesUpBeyondTiles</code> it goes home. Without <code>notices</code>, it always follows and never gives up. A hit wakes it from any distance</td></tr>
+<tr><td><code>waitsAtTiles</code></td><td>At which distance it waits until it is its turn</td></tr>
+<tr><td><code>attacks</code></td><td>Its moves, and from which distance each can begin. Make it a little less than the move reaches</td></tr>
+<tr><td><code>secondsBetweenAttacks</code></td><td>How long it waits between two attacks. It is different each time</td></tr>
+<tr><td><code>mostAttackersAtOnce</code></td><td>How many of its kind attack at the same time. The same entry of the whole file counts for all kinds together</td></tr>
+</table></div>
+<p>Every entry can be left out, so an enemy can also notice somebody without attacking, or attack without ever giving up.</p>
+<ul>
+<li><strong><code>varies</code></strong> makes some a little faster than others, so that a crowd does not look like one block.
+</li>
+<li><strong><code>makesRoom</code></strong> is how far apart they stand, and how fast they make room.
+</li>
+<li><strong><code>whenHit</code></strong> says how long somebody is <code>dazedSeconds</code>, whether a hit <code>stopsMove</code>, and optionally how much of a push counts, in <code>pushShare</code>, and how long nothing else can hit, in <code>safeSeconds</code>. Give a hero <code>safeSeconds</code>, because a crowd would hit without a pause otherwise.
+</li>
+</ul>
+<p>The player's fighter has the same numbers, as a <code>FighterSettings</code> in a file of your game. <code>rememberSeconds</code> is how long a press counts that came a little too early.</p>
+<h3 id="let-them-fight">Let them fight</h3>
+<p>Read the files once:</p>
+<pre><code>moves = MovesFile.Load(start.Data, &quot;moves.json&quot;);
+kinds = EnemiesFile.Load(start.Data, &quot;enemies.json&quot;, moves);</code></pre>
+<p>Then make the fight from them. When the hero was beaten, make it again:</p>
+<pre><code>// The fight asks the map, so that nobody hits through a wall.
+fight = new Fight(StepsPerSecond, map.IsLineFree);
+enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);
+
+Vector2 feet = map.Marks.Single(mark =&gt; mark.Name == &quot;hero&quot;).BottomCenter;
+Vector2 body = new(file.Walk.Box.TilesWide, file.Walk.Box.TilesHigh);
+walker = new Walker(map, file.Walk, feet, StepsPerSecond);
+hero = fight.Add(FightSide.Players, file.Hero, moves, body, feet, &quot;hero&quot;);
+
+// The other marks have the names of the enemies in enemies.json.
+foreach (TileMark mark in map.Marks.Where(mark =&gt; mark.Name != &quot;hero&quot;))
+{
+    enemies.Add(mark.Name, mark.BottomCenter);
+}</code></pre>
+<p><strong>The home of an enemy</strong> is where you bring it in.</p>
+<p>Every step has the same order: say what everybody wishes, begin the step, move everybody, and end the step:</p>
+<pre><code>// Wishes come first. The fight keeps them for a moment, also while everybody stands still after a hit.
+if (way != Vector2.Zero)
+{
+    hero.TurnTo(way);
+}
+
+if (input.WasPressed(&quot;swing&quot;))
+{
+    hero.Wish(&quot;swing&quot;);
+}
+
+if (!fight.BeginStep())
+{
+    return;
+}
+
+if (hero.IsGone)
+{
+    BeginFight();
+    return;
+}
+
+MoveHero(way);
+enemies.Step(hero);
+fight.EndStep();
+CountBeatenRats();</code></pre>
+<pre><code>private void MoveHero(Vector2 way)
+{
+    if (hero.IsCarried)
+    {
+        // A push or a dash carries the hero. The walker still stops at walls.
+        walker.Glide(hero.Velocity);
+    }
+    else
+    {
+        walker.StepWithoutTurning(way, hero.SpeedShare);
+    }
+
+    hero.MoveTo(walker.Feet);
+}</code></pre>
+<ul>
+<li><strong><code>BeginStep</code> is false while everybody stands still after a hit.</strong> Leave out the rest of the step then, but go on taking the player's wishes.
+</li>
+<li><strong><code>EndStep</code> finds out who was hit.</strong> <code>fight.Events</code> then has what happened in this step: moves and parts that began, hits, and who was beaten. Use it for sounds, effects and points:
+</li>
+</ul>
+<pre><code>foreach (FightEvent happened in fight.Events)
+{
+    if (happened.Kind == FightEventKind.Beaten &amp;&amp; happened.Fighter.Name == &quot;rat&quot;)
+    {
+        beatenRats++;
+    }
+}</code></pre>
+<ul>
+<li><strong>Which enemy</strong> it was says <code>FightEvent.Fighter.Name</code>. <code>Enemy.HasJustNoticed</code> and <code>HasJustGivenUp</code> are true for one step, such as for a sound. <code>EnemyGroup.IsAnyoneAfterGoal</code> says whether anybody is after the hero, such as for the music.
+</li>
+<li><strong>How somebody looks</strong> follows from the fighter: <code>Move</code>, <code>Part</code>, <code>PartProgress</code>, <code>Aim</code>, <code>IsDazed</code>, <code>IsSafe</code> and <code>BeatenProgress</code>. Draw them between <code>PreviousFeet</code> and <code>Feet</code> with <code>frame.Blend</code>.
+</li>
+<li><strong>After <code>Gone</code>, do not keep a <code>Fighter</code>.</strong> The fight uses the object again for the next one. When something of yours belongs to a fighter, remember its <code>Number</code>.
+</li>
+<li><strong>Without a map,</strong> leave out <code>map.IsLineFree</code> and give <code>null</code> to <code>EnemyGroup</code>. Everybody goes straight then.
+</li>
+<li><strong>When a wall comes or goes,</strong> call <code>enemies.UpdateAfterMapChange()</code>.
+</li>
+<li><strong>The fight freezes, and not the effects.</strong> If your game also uses <code>EffectFeel</code> for <a href="#make-a-hit-feel-strong">strong hits</a>, set its <code>CanFreeze</code> to false, and let it do only the shaking and the vibration.
+</li>
+<li><strong>How many:</strong> 300 rats take about 0.4 milliseconds of a step on a fast computer, and 2,400 about 5. Enemies without a mind do not pay for those who have one.
+</li>
+</ul>
+<h3 id="waves-and-a-boss">Waves and a boss</h3>
+<p>A round is a row of waves, often with a boss at the end. The next examples are parts of another small game in the same meadow: rats come through the corners, and then an old boar. Its code is in <code>RoundGame.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>round-game</code> there. <code>games/CommonGround/src/Green</code> is a whole round with pictures, sounds and three difficulties.</p>
+<p>This is <code>waves.json</code>:</p>
+<pre><code>{
+  &quot;$schema&quot;: &quot;../../../../schemas/waves.schema.json&quot;,
+  &quot;formatVersion&quot;: 1,
+  &quot;tilesFromHero&quot;: 5,
+  &quot;difficulties&quot;: {
+    &quot;easy&quot;: { &quot;howMany&quot;: 0.6, &quot;howFast&quot;: 0.8, &quot;tempo&quot;: 0.85 },
+    &quot;normal&quot;: { &quot;howMany&quot;: 1, &quot;howFast&quot;: 1, &quot;tempo&quot;: 1 }
+  },
+  &quot;waves&quot;: [
+    {
+      &quot;begins&quot;: { &quot;kind&quot;: &quot;afterSeconds&quot;, &quot;seconds&quot;: 1 },
+      &quot;comes&quot;: [{ &quot;enemy&quot;: &quot;rat&quot;, &quot;count&quot;: 5, &quot;overSeconds&quot;: 4, &quot;from&quot;: { &quot;kind&quot;: &quot;marks&quot;, &quot;mark&quot;: &quot;gate&quot; } }]
+    },
+    {
+      &quot;begins&quot;: { &quot;kind&quot;: &quot;whenBeaten&quot;, &quot;seconds&quot;: 2 },
+      &quot;comes&quot;: [{ &quot;enemy&quot;: &quot;old-boar&quot;, &quot;count&quot;: 1, &quot;from&quot;: { &quot;kind&quot;: &quot;marks&quot;, &quot;mark&quot;: &quot;den&quot; } }]
+    }
+  ]
+}</code></pre>
+<div class="table"><table>
+<tr><th>Entry</th><th>What it decides</th></tr>
+<tr><td><code>begins</code></td><td><code>afterSeconds</code> counts from the beginning of the wave before, even when some of it are left. <code>whenBeaten</code> waits until nobody is left</td></tr>
+<tr><td><code>comes</code></td><td>Who comes, how many, and over how many seconds. <code>afterSeconds</code> lets some of them come later</td></tr>
+<tr><td><code>from</code></td><td><code>marks</code> are places in the map. <code>edges</code> are just outside of what the camera shows</td></tr>
+<tr><td><code>tilesFromHero</code></td><td>Nobody appears closer to the hero than this, and never in a wall</td></tr>
+<tr><td><code>difficulties</code></td><td>How many come, how fast they come, and how fast everybody moves and attacks. The names are yours. Somebody who comes alone, such as a boss, always comes alone</td></tr>
+</table></div>
+<p>Read the file after the enemies, and make the waves together with the fight:</p>
+<pre><code>waveFile = WavesFile.Load(start.Data, &quot;waves.json&quot;, kinds, map);
+weapons = WeaponsFile.Load(start.Data, &quot;weapons.json&quot;, moves);</code></pre>
+<pre><code>waves = new EnemyWaves(enemies, waveFile, random, StepsPerSecond, &quot;normal&quot;);</code></pre>
+<p>In a step, the waves come right before the enemies:</p>
+<pre><code>MoveHero(way);
+waves.Step(hero);
+enemies.Step(hero);
+PickUpHearts();
+fight.EndStep();</code></pre>
+<ul>
+<li><strong><code>Number</code>, <code>Count</code> and <code>LeftCount</code></strong> are for a line such as &quot;Wave 2 of 6&quot;. <code>HasJustBegun</code> is true for one step, such as for a sound, and <code>AreOver</code> when everybody of the last wave is beaten.
+</li>
+<li><strong>With <code>edges</code>,</strong> call <code>waves.SetView</code> whenever the camera moves.
+</li>
+<li><strong>Every wave ends.</strong> Whoever finds no way to the hero for a while is taken away and comes again somewhere else. Those whom a boss called, and those into which somebody split, belong to the wave too.
+</li>
+</ul>
+<p><strong>A boss is an enemy with <code>stages</code></strong> instead of <code>health</code> and <code>attacks</code>:</p>
+<pre><code>&quot;old-boar&quot;: {
+  &quot;box&quot;: { &quot;tilesWide&quot;: 1.4, &quot;tilesHigh&quot;: 0.9 },
+  &quot;goes&quot;: { &quot;kind&quot;: &quot;walk&quot;, &quot;tilesPerSecond&quot;: 2, &quot;secondsToFullSpeed&quot;: 0.25 },
+  &quot;waitsAtTiles&quot;: 4,
+  &quot;onlyHitWhenOpen&quot;: true,
+  &quot;whenHit&quot;: { &quot;dazedSeconds&quot;: 0, &quot;stopsMove&quot;: false },
+  &quot;beatenSeconds&quot;: 1,
+  &quot;stages&quot;: [
+    { &quot;health&quot;: 6, &quot;moves&quot;: [&quot;charge&quot;], &quot;secondsBetween&quot;: 1.2 },
+    { &quot;health&quot;: 8, &quot;beginsWith&quot;: &quot;snort&quot;, &quot;moves&quot;: [&quot;call-rats&quot;, &quot;charge&quot;, &quot;charge&quot;], &quot;secondsBetween&quot;: 0.8, &quot;tempo&quot;: 1.25 }
+  ]
+}</code></pre>
+<ul>
+<li><strong><code>moves</code></strong> come one after the other and then from the beginning, so the player can learn them. With <code>picksByChance</code>, chance chooses.
+</li>
+<li><strong><code>onlyHitWhenOpen</code></strong> lets blows bounce off until a <code>rest</code> with <code>isOpen</code>. Here that is the move <code>stunned</code>, which follows when the charge ends at a wall. Every stage needs such a moment, or the file is refused.
+</li>
+<li><strong><code>tempo</code></strong> makes warnings, dashes and pauses faster. No warning gets shorter than 0.4 seconds, and no open rest gets shorter at all. <code>enemies.Tempo</code> does the same for everybody.
+</li>
+<li><strong><code>beginsWith</code></strong> is a move with which a stage begins, such as a roar.
+</li>
+<li><strong>For a bar of health,</strong> use <code>Fighter.Stage</code>, <code>StageCount</code>, <code>Health</code> and <code>MostHealth</code>. The last two are those of the stage.
+</li>
+<li><strong>A box wider than 0.95 tiles</strong> goes straight to the hero and finds no way around walls, so give it open ground.
+</li>
+</ul>
+<p>Two parts of a move are made for bosses. This one calls three rats, but only while there are fewer than six:</p>
+<pre><code>&quot;call-rats&quot;: [
+  { &quot;kind&quot;: &quot;warn&quot;, &quot;seconds&quot;: 0.8 },
+  { &quot;kind&quot;: &quot;call&quot;, &quot;seconds&quot;: 0.4, &quot;enemy&quot;: &quot;rat&quot;, &quot;count&quot;: 3, &quot;mostAlive&quot;: 6 },
+  { &quot;kind&quot;: &quot;rest&quot;, &quot;seconds&quot;: 1 }
+]</code></pre>
+<ul>
+<li><strong><code>own</code></strong> is for something that only your game knows, such as walls that close in: <code>{ &quot;kind&quot;: &quot;own&quot;, &quot;name&quot;: &quot;push-walls&quot;, &quot;seconds&quot;: 2 }</code>. While <code>fighter.Part</code> is an <code>OwnPart</code> with that name, your game does it, and <code>PartProgress</code> says how much of it is over.
+</li>
+<li><strong><code>fighter.Interrupt(&quot;stuck&quot;)</code></strong> begins a move from outside, such as when the badger of Common Ground dashes into a hole. List such moves in <code>gameBegins</code> of the enemy.
+</li>
+</ul>
+<h3 id="things-to-pick-up-and-enemies-that-split">Things to pick up, and enemies that split</h3>
+<p>A beaten enemy can leave something. The file says what lies there and how it flies to the hero, and your game says what it does. These are the entry <code>things</code> of <code>enemies.json</code>, and one of the rat:</p>
+<pre><code>&quot;things&quot;: { &quot;heart&quot;: { &quot;fliesWithinTiles&quot;: 1.5, &quot;tilesPerSecond&quot;: 8, &quot;seconds&quot;: 15 } },</code></pre>
+<pre><code>&quot;leaves&quot;: { &quot;thing&quot;: &quot;heart&quot;, &quot;chance&quot;: 0.2 }</code></pre>
+<pre><code>foreach (LeftThing thing in enemies.PickedUp)
+{
+    // The engine knows only the name. What a heart does is a rule of the game.
+    if (thing.Name == &quot;heart&quot;)
+    {
+        hero.Heal(1);
+    }
+}</code></pre>
+<ul>
+<li><strong><code>enemies.Things</code></strong> has everything that lies there, for drawing. <code>TimeLeft</code> lets something blink before it goes away.
+</li>
+<li><strong><code>enemies.Leave(&quot;heart&quot;, place)</code></strong> puts something there from your code, such as out of a crate.
+</li>
+<li><strong><code>&quot;splitsInto&quot;: { &quot;enemy&quot;: &quot;clod&quot;, &quot;count&quot;: 3 }</code></strong> in the entry of an enemy lets it become three others when it is beaten.
+</li>
+<li><strong>Things cannot be kept.</strong> That would be an inventory, which <a href="Engine-Systems.html#systems-that-are-missing">is missing</a>.
+</li>
+</ul>
+<h3 id="weapons-that-fire-by-themselves">Weapons that fire by themselves</h3>
+<p>A weapon runs a move beside whatever the fighter does, again and again. This is <code>weapons.json</code>:</p>
+<pre><code>{
+  &quot;$schema&quot;: &quot;../../../../schemas/weapons.schema.json&quot;,
+  &quot;formatVersion&quot;: 1,
+  &quot;weapons&quot;: {
+    &quot;sling&quot;: { &quot;move&quot;: &quot;fling&quot;, &quot;secondsBetween&quot;: 1.2, &quot;aims&quot;: &quot;nearest&quot; }
+  }
+}</code></pre>
+<pre><code>// The sling fires by itself, whatever the hero does meanwhile.
+fight.AddWeapon(hero, weapons, &quot;sling&quot;);</code></pre>
+<ul>
+<li><strong><code>aims</code></strong> is <code>nearest</code>, which waits while nobody is there, <code>whereSheLooks</code>, or <code>nowhere</code> for a circle around the fighter.
+</li>
+<li><strong>One fighter can have several weapons,</strong> and <code>RemoveWeapon</code> takes one away. <code>fight.Weapons</code> has them all, for drawing.
+</li>
+<li><strong>The move</strong> can have every part except <code>dash</code>, <code>jump</code>, <code>call</code> and <code>own</code>.
+</li>
+<li><strong>Its numbers do not change while the game runs.</strong> For a better weapon, put a second one into the file, such as <code>sling-2</code>, and exchange them.
+</li>
+</ul>
+<h3 id="fights-seen-from-the-side">Fights seen from the side</h3>
+<p>Moves, hits, warnings and <code>EnemyGroup</code> work the same way from the side. This is what differs. The examples are parts of a small game with a hero who runs, jumps and throws stones at a beetle. Its code is in <code>RidgeGame.cs</code> and <code>RidgeFile.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>, and its data in the folder <code>ridge-game</code> there. <code>games/CommonGround/src/Hillside</code> has the same with frogs, bees, toads that spit, pictures and sounds.</p>
+<p><strong>Say that the fight is seen from the side.</strong> Everything else follows from that. An <code>enemies.json</code> for the other view is refused:</p>
+<pre><code>fight = new Fight(StepsPerSecond, map.IsLineFree, isSeenFromTheSide: true);
+enemies = new EnemyGroup(fight, kinds, map, random, StepsPerSecond);</code></pre>
+<p>The hero is a <a href="#run-and-jump"><code>PlatformerCharacter</code></a>. <strong>Always say whether they stand on the ground:</strong></p>
+<pre><code>private void MoveHero(PlatformerInput wish)
+{
+    if (hero.IsCarried)
+    {
+        // A push or a dash carries the hero. Walls and the ground still stop them.
+        character.Glide(hero.Velocity);
+    }
+    else
+    {
+        // Without control the hero still falls, and comes to a stop.
+        character.Step(hero.IsDazed || hero.IsBeaten ? default : wish, hero.SpeedShare);
+    }
+
+    hero.MoveTo(character.Feet, character.IsOnGround);
+}</code></pre>
+<p>After <code>EndStep</code>, let the hero bounce who jumped on somebody:</p>
+<pre><code>if (hero.BounceTilesHigh &gt; 0f)
+{
+    // The hero jumped on somebody in this step, and goes up again.
+    character.Throw(hero.BounceTilesHigh, character.Speed.X);
+}</code></pre>
+<p>An enemy goes in one of four ways. This one walks to and fro:</p>
+<pre><code>&quot;beetle&quot;: {
+  &quot;health&quot;: 2,
+  &quot;box&quot;: { &quot;tilesWide&quot;: 0.8, &quot;tilesHigh&quot;: 0.6 },
+  &quot;goes&quot;: { &quot;kind&quot;: &quot;patrol&quot;, &quot;tilesPerSecond&quot;: 1.5, &quot;secondsToTurn&quot;: 0.3 },
+  &quot;touch&quot;: { &quot;damage&quot;: 1, &quot;push&quot;: { &quot;tiles&quot;: 1.5, &quot;seconds&quot;: 0.3 } },
+  &quot;canBeJumpedOn&quot;: true,
+  &quot;whenHit&quot;: { &quot;dazedSeconds&quot;: 0.3, &quot;stopsMove&quot;: true },
+  &quot;beatenSeconds&quot;: 0.4
+}</code></pre>
+<div class="table"><table>
+<tr><th><code>goes</code></th><th>What it does</th></tr>
+<tr><td><code>patrol</code></td><td>Walks to and fro, and turns at walls and edges</td></tr>
+<tr><td><code>hop</code></td><td>Sits, crouches and hops, <code>hopsOneWay</code> times to each side. It never hops into a wall or a pit</td></tr>
+<tr><td><code>fly</code></td><td>Flies around its home in waves. The level must leave room for the whole way</td></tr>
+<tr><td><code>stand</code></td><td>Stays where it is. With <code>notices</code> and <code>attacks</code> it can shoot</td></tr>
+</table></div>
+<ul>
+<li><strong><code>touch</code></strong> hurts whoever touches the body. Without it, a touch never hurts. It works from above too.
+</li>
+<li><strong><code>canBeJumpedOn</code></strong> lets a hero with <code>jumpsOn</code> jump on it, such as <code>&quot;jumpsOn&quot;: { &quot;damage&quot;: 1, &quot;bounceTilesHigh&quot;: 1.4 }</code>. It counts only while falling and from above.
+</li>
+<li><strong><code>notices</code>, <code>attacks</code>, <code>mostAttackersAtOnce</code> and giving up</strong> work as from above. Between two attacks an enemy goes on as <code>goes</code> says. Nobody follows the hero through the level, so <code>before</code>, <code>waitsAtTiles</code> and <code>makesRoom</code> are mistakes here.
+</li>
+<li><strong>Which picture</strong> fits says <code>Enemy.Posture</code>, with <code>Enemy.FacesRight</code>.
+</li>
+</ul>
+<p>Two things are new in <code>moves.json</code>:</p>
+<pre><code>&quot;throw&quot;: [
+  { &quot;kind&quot;: &quot;shoot&quot;, &quot;seconds&quot;: 0.05, &quot;shot&quot;: &quot;stone&quot;, &quot;tilesUp&quot;: 0.5, &quot;speedShare&quot;: 1 },
+  { &quot;kind&quot;: &quot;rest&quot;, &quot;seconds&quot;: 0.2, &quot;speedShare&quot;: 1 }
+]</code></pre>
+<ul>
+<li><strong><code>tilesUp</code></strong> is how high above the feet a shot begins. Without it, it is the middle of the body, and the shot of a tall hero flies over a low beetle.
+</li>
+<li><strong>The part <code>jump</code></strong> leaves the ground, <code>tilesHigh</code> and <code>tiles</code> far, such as for the leap of an enemy. With <code>damage</code> it hurts whoever is in the way. The next part begins on landing. With <code>landsAtTarget</code> instead of <code>tiles</code>, it lands where the target stood.
+</li>
+<li><strong>A move goes on in the air and when somebody lands.</strong> Only <code>jump</code> ends there. In the air, <code>speedShare</code> slows nobody down, so a jump gets as far as without the throw.
+</li>
+<li><strong>A push</strong> goes to the side and throws somebody up as well, a third of its <code>tiles</code> or as high as its <code>tilesHigh</code> says.
+</li>
+</ul>
+<h3 id="show-the-warnings">Show the warnings</h3>
+<p><strong>Every attack of an enemy needs a <code>warn</code>,</strong> or the player cannot avoid it. The file counts one without it as a mistake, unless the attack says <code>&quot;comesWithoutWarning&quot;: true</code>. <code>FindWarnedAreas</code> gives exactly the areas that will hit, up to the next wall, and <code>HitAreaPainting</code> turns them into something to draw:</p>
+<pre><code>private void DrawWarning(Frame frame, Fighter fighter)
+{
+    // The list is empty when the fighter does not warn.
+    fight.FindWarnedAreas(fighter, warnedAreas);
+
+    foreach (HitArea area in warnedAreas)
+    {
+        // The area fills until the attack begins.
+        Color orange = new(1f, 0.35f, 0.1f);
+        frame.Draw(HitAreaPainting.Create(area) with { Color = orange, HotColor = orange, Heat = 1f, Detail = fighter.PartProgress });
+    }
+}</code></pre>
+<ul>
+<li><strong>Draw them below everybody,</strong> so that they lie on the ground.
+</li>
+<li><strong>A shot that follows somebody</strong> is shown as if it flew straight.
+</li>
+<li><strong>A leap from the side</strong> gives many small pieces of its way and then the place where it lands. The pieces have <code>IsWayOfJump</code> and cover each other, so draw a dot for each, as <code>AttackPicture.cs</code> in <code>games/CommonGround/src/Shared/Drawing</code> does, and only the last area as a whole.
+</li>
+<li><strong>What hits right now</strong> says <code>Fight.FindHitArea</code>, and <code>fight.Shots</code> and <code>fight.Clouds</code> have the rest. Draw a shot between <code>PreviousPlace</code> and <code>Place</code>.
+</li>
+</ul>
+<h3 id="see-the-boxes-of-a-fight">See the boxes of a fight</h3>
+<p>While you make a game, look at what the rules see. <code>FightView</code> draws it above the picture of any game with a fight, and needs two lines. The first is where the game begins, the second at the end of <code>Draw</code>:</p>
+<pre><code>boxes = start.ShowsBoxes ? new FightView() : null;</code></pre>
+<pre><code>boxes?.Draw(frame, fight);</code></pre>
+<p>Start the game with <code>--show-boxes</code>, or give that to <a href="Command-Line.html#run">the run command</a> to see it in screenshots:</p>
+<pre><code>dotnet run --project games/CommonGround/src -- green --show-boxes</code></pre>
+<div class="table"><table>
+<tr><th>Color</th><th>What it is</th></tr>
+<tr><td>Yellow</td><td>The player</td></tr>
+<tr><td>Purple</td><td>An enemy</td></tr>
+<tr><td>Light blue</td><td>Somebody whom nothing can hit now</td></tr>
+<tr><td>Orange</td><td>What a warning will hit. It fills until the attack begins</td></tr>
+<tr><td>Red</td><td>What hits right now, and the body of somebody whose touch hurts</td></tr>
+<tr><td>Green</td><td>Something to pick up, and from how far away it flies to the player</td></tr>
+</table></div>
+<p>Dots above somebody show which stage they are in. For things and waves, add two more lines. The second draws the circle of dots in which nobody appears:</p>
+<pre><code>boxes?.Draw(frame, enemies);
+boxes?.Draw(frame, waves, hero);</code></pre>
+<p>It uses no key, so it takes none from your player, and a recording plays the same with and without it.</p>
+<p><strong>Without a picture,</strong> <code>fight.ReportState(state.AddGroup(&quot;fight&quot;))</code> in <code>ReportState</code> adds everybody, all shots and all clouds to <a href="Reading-a-Run.html">the state of the game</a>, with what each of them does, and all weapons. <code>EnemyGroup</code> and <code>EnemyWaves</code> have a <code>ReportState</code> too.</p>
 <h2 id="games-with-turns-on-a-grid">Games with turns on a grid</h2>
-<p>Two parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A third one is a tool for you and is not in the game. They do not know each other, so use only what you need:</p>
+<p>Three parts help a game in which everybody stands on tiles or takes turns, such as a strategy game or a board game. A fourth one is a tool for you and is not in the game. Use only what you need:</p>
 <div class="table"><table>
 <tr><th>Part</th><th>What it does</th></tr>
 <tr><td><code>Shvlchck.Grids</code></td><td>Finds every tile within reach and what can be seen, lets the player point at a tile, and moves the view over a map</td></tr>
 <tr><td><code>Shvlchck.TurnPlanning</code></td><td>A computer opponent for any game with turns, also one without a grid</td></tr>
+<tr><td><code>Shvlchck.Battles</code></td><td><a href="#battles-in-turns">Battles in turns</a> between two sides: blows, throws, pushes, conditions and an opponent, from files. It uses the first two</td></tr>
 <tr><td><code>tools/Shvlchck.Measuring</code></td><td>Plays a game many times on several cores, and says how sure the result is</td></tr>
 </table></div>
-<p>The first two each need a line in the <code>.csproj</code> file of the game:</p>
+<p>The first three each need a line in the <code>.csproj</code> file of the game:</p>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Grids/Shvlchck.Grids.csproj&quot; /&gt;</code></pre>
 <pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.TurnPlanning/Shvlchck.TurnPlanning.csproj&quot; /&gt;</code></pre>
 <p>A tile is a <code>GridPlace</code> with a column and a row. Row 0 is the lowest one. The library has no map: yours can be a <a href="#a-level-from-text">tile map</a>, an array or a drawing made of text. The examples about tiles are parts of one small game, in the files that begin with <code>Steps</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>.</p>
@@ -3601,8 +4101,158 @@ ReportText.AddQuestions(report, &quot;Contest&quot;, questions, played);</code><
 <li>Change one number of the game at a time, and measure with the same game numbers before and after.
 </li>
 </ul>
+<h3 id="battles-in-turns">Battles in turns</h3>
+<p><code>Shvlchck.Battles</code> has the rules of a battle between two sides on tiles: who can go where, blows, throws, charges, pushes, conditions such as dazed, who comes later, and when it is over. It says beforehand exactly what an action will do, and the computer can play the other side. There is no chance in it, so what was foreseen always happens.</p>
+<p><strong>This, or rules of your own?</strong></p>
+<div class="table"><table>
+<tr><th>Take</th><th>When</th></tr>
+<tr><td><code>Shvlchck.Battles</code></td><td>A few people on each side go some tiles and do one thing in a turn, as in most tactics games</td></tr>
+<tr><td><code>Shvlchck.Grids</code> with rules of your own</td><td>A board game, a puzzle, or anything in which the ground changes, pieces are put down, or a turn is something else. The computer opponent above works there too</td></tr>
+<tr><td><code>Shvlchck.Fights</code></td><td>Everybody moves at the same time. See <a href="#fights-and-crowds">Fights and crowds</a></td></tr>
+</table></div>
+<p>Add it to the <code>.csproj</code> file of the game:</p>
+<pre><code>&lt;ProjectReference Include=&quot;../../../src/Shvlchck.Battles/Shvlchck.Battles.csproj&quot; /&gt;</code></pre>
+<p>The next examples are one small game, in which a guard and an archer hold a gate against wolves. Its code is in <code>GateGame.cs</code> in <code>tests/Shvlchck.Samples.Tests/Guide</code>. <strong><code>fighters.json</code></strong> says who there is and what they can do. Several battles can share it:</p>
+<pre><code>  &quot;fighters&quot;: {
+    &quot;guard&quot;: { &quot;health&quot;: 6, &quot;steps&quot;: 4, &quot;actions&quot;: [&quot;spear&quot;, &quot;shield&quot;] },
+    &quot;archer&quot;: { &quot;health&quot;: 4, &quot;steps&quot;: 4, &quot;actions&quot;: [&quot;bow&quot;, &quot;bandage&quot;] },
+    &quot;wolf&quot;: { &quot;health&quot;: 3, &quot;steps&quot;: 5, &quot;actions&quot;: [&quot;bite&quot;] }
+  },
+  &quot;actions&quot;: {
+    &quot;spear&quot;: { &quot;way&quot;: &quot;beside&quot;, &quot;damage&quot;: 2, &quot;pushTiles&quot;: 1, &quot;damageWhenPushedAgainst&quot;: 1 },
+    &quot;shield&quot;: { &quot;way&quot;: &quot;self&quot;, &quot;condition&quot;: &quot;shielded&quot; },
+    &quot;bow&quot;: { &quot;way&quot;: &quot;throw&quot;, &quot;reach&quot;: 5, &quot;damage&quot;: 1 },
+    &quot;bandage&quot;: { &quot;way&quot;: &quot;beside&quot;, &quot;for&quot;: &quot;friends&quot;, &quot;heals&quot;: 2, &quot;uses&quot;: 1 },
+    &quot;bite&quot;: { &quot;way&quot;: &quot;beside&quot;, &quot;damage&quot;: 1 }
+  },
+  &quot;conditions&quot;: {
+    &quot;shielded&quot;: { &quot;turns&quot;: 1, &quot;moreDamageTaken&quot;: -1 }
+  }</code></pre>
+<ul>
+<li><strong><code>way</code></strong> is <code>beside</code> for the next tile, <code>throw</code> over a clear line, <code>charge</code> for a run straight ahead that ends at the target, or <code>self</code>.
+</li>
+<li><strong><code>for</code>: <code>friends</code></strong> makes an action for the own side. Without it, it is for the others.
+</li>
+<li>A condition lasts for <code>turns</code> of whoever has it. It can change the steps and the damage, forbid going, or let somebody miss a turn.
+</li>
+<li>With <code>runSteps</code>, somebody goes farther when they do nothing else in that turn. With <code>&quot;size&quot;: 2</code>, somebody stands on two by two tiles.
+</li>
+</ul>
+<p><strong><code>battle.json</code></strong> has the map, the aim, and who comes later:</p>
+<pre><code>  &quot;aim&quot;: { &quot;kind&quot;: &quot;holdOut&quot;, &quot;lastRound&quot;: 6 },
+  &quot;legend&quot;: {
+    &quot;.&quot;: {},
+    &quot;#&quot;: { &quot;isClosed&quot;: true, &quot;stopsThrows&quot;: true },
+    &quot;~&quot;: { &quot;steps&quot;: 2 },
+    &quot;x&quot;: { &quot;mark&quot;: &quot;forest&quot; },
+    &quot;G&quot;: { &quot;fighter&quot;: &quot;guard&quot; },
+    &quot;A&quot;: { &quot;fighter&quot;: &quot;archer&quot; },
+    &quot;w&quot;: { &quot;fighter&quot;: &quot;wolf&quot;, &quot;side&quot;: &quot;enemies&quot; }
+  },
+  &quot;rows&quot;: [
+    &quot;####......xx&quot;,
+    &quot;#..#..~~..w.&quot;,
+    &quot;#A..G.~~....&quot;,
+    &quot;#..#......w.&quot;,
+    &quot;####........&quot;
+  ],
+  &quot;arrivals&quot;: [
+    { &quot;round&quot;: 3, &quot;mark&quot;: &quot;forest&quot;, &quot;fighter&quot;: &quot;wolf&quot;, &quot;levels&quot;: [&quot;normal&quot;, &quot;hard&quot;] }
+  ]</code></pre>
+<ul>
+<li><strong><code>kind</code></strong> of the aim is <code>driveOff</code>, <code>holdOut</code> or <code>keepSafe</code>, which also names a <code>fighter</code>. Every battle ends after <code>lastRound</code> at the latest.
+</li>
+<li>Each character of the drawing is a tile, a mark, or a fighter who stands there at the beginning. Without <code>side</code>, a fighter is one of the <code>heroes</code>.
+</li>
+<li>When all marks of an arrival are taken, whoever should come waits for the next round.
+</li>
+</ul>
+<p>The game makes the battle, somebody who chooses for the player, and an opponent:</p>
+<pre><code>FightersFile fighters = FightersFile.Load(start.Data, &quot;fighters.json&quot;);
+BattleFile file = BattleFile.Load(start.Data, &quot;battle.json&quot;, fighters);
+battle = new Battle(fighters, file, BattleLevel.Normal);
+chooser = new BattleChooser(battle, Pointing);
+opponent = new BattleOpponent(battle, start.Random);</code></pre>
+<p><strong>Everything that happens is a <code>BattleCommand</code>.</strong> The chooser and the opponent only give commands, and your game does them one after the other. So it can show each one before the next happens:</p>
+<pre><code>// Each command is shown for a moment before the next one happens.
+secondsToWait -= time.StepSeconds;
+
+if (secondsToWait &gt; 0f || battle.End != BattleEnd.None)
+{
+    return;
+}
+
+if (waiting.Count == 0)
+{
+    AddCommands(chooser.IsTurn ? chooser.Step(ReadChoice(input), time.StepSeconds) : Think());
+}
+
+if (waiting.TryDequeue(out BattleCommand command))
+{
+    events = battle.Do(command);
+    secondsToWait = SecondsPerCommand;
+}</code></pre>
+<p><code>Do</code> gives a list of what happened, in its order: <code>Went</code>, <code>Acted</code>, <code>LostHealth</code>, <code>WasPushed</code>, <code>WentOut</code> and others. Start your pictures and sounds from it.</p>
+<p><strong>The player</strong> chooses with the mouse, the keys or a gamepad:</p>
+<pre><code>private BattleChooserInput ReadChoice(InputState input)
+{
+    return new BattleChooserInput
+    {
+        Pointer = new GridPointerInput
+        {
+            StepsRight = (input.IsDown(&quot;move-right&quot;) ? 1 : 0) - (input.IsDown(&quot;move-left&quot;) ? 1 : 0),
+            StepsUp = (input.IsDown(&quot;move-up&quot;) ? 1 : 0) - (input.IsDown(&quot;move-down&quot;) ? 1 : 0),
+            MousePlace = input.MousePosition is Vector2 mouse ? FindPlace(mouse, input) : null,
+            IsMouseUsed = input.HasMouseMoved || input.WasPressed(&quot;menu-click&quot;),
+        },
+        IsConfirmed = input.WasPressed(&quot;choose&quot;),
+        IsCancelled = input.WasPressed(&quot;back&quot;),
+        StepsToAction = input.WasPressed(&quot;next-action&quot;) ? 1 : 0,
+        StepsToFighter = input.WasPressed(&quot;next-person&quot;) ? 1 : 0,
+        EndsTurn = input.WasPressed(&quot;end-turn&quot;),
+    };
+}</code></pre>
+<p>After each step, the <code>BattleChooser</code> says what to draw: <code>Fighter</code> is who is chosen, <code>Places</code> where they can go, <code>Targets</code> whom they can reach, also after going, and <code>Way</code> the tiles in between. <strong><code>Forecast</code> says what the choice would do</strong> before the player confirms it. When nothing can be done, <code>Refusal</code> names the reason, such as <code>TargetIsTooFar</code>, for a text of your game:</p>
+<pre><code>// One small box for each point of health. What the choice would take away is dark.
+BattleEffect? effect = chooser.Forecast?.Effects.FirstOrDefault(effect =&gt; effect.Fighter == fighter.Number);
+
+for (int point = 0; point &lt; fighter.Health; point++)
+{
+    bool isLost = effect is not null &amp;&amp; point &gt;= effect.HealthAfter;
+    DrawBox(frame, middle + new Vector2((point * 0.14f) - 0.35f, 0.42f), new Vector2(0.1f), isLost ? Color.Black : Color.White);
+}</code></pre>
+<p><strong>The computer</strong> thinks a little in each step:</p>
+<pre><code>private IReadOnlyList&lt;BattleCommand&gt; Think()
+{
+    if (!isThinking)
+    {
+        opponent.Begin();
+        isThinking = true;
+    }
+
+    // It thinks a little in each step, so the picture never stops.
+    opponent.Step();
+    isThinking = !opponent.IsReady;
+    return opponent.IsReady ? opponent.Commands : [];
+}</code></pre>
+<p>It plays without any settings. The level that the battle was made with says how far it looks and how careful it is. When it should care about other things, add <code>opponent</code> to <code>fighters.json</code>.</p>
+<ul>
+<li><strong>Ask before you do something of your own:</strong> <code>battle.Check(command)</code> gives the reason why not, and <code>battle.Foresee(commands)</code> the whole result. Both use the same code as <code>Do</code>, so they never disagree.
+</li>
+<li><strong>Take back:</strong> <code>BattleCommand.TakeBack</code> brings somebody back who went and has done nothing else yet. The chooser does it with <code>IsCancelled</code>.
+</li>
+<li><strong>Save:</strong> <code>battle.Save()</code> gives a <code>SavedBattle</code>, which can be a part of a data file of your game. <code>Battle.Continue</code> goes on from there.
+</li>
+<li><strong>Test it without a window:</strong> <code>ReportState</code> writes the whole battle into the state of the game. The same files, commands and random numbers always give the same battle.
+</li>
+<li>With <code>driveOff</code>, a clever opponent may keep the last one away from the heroes until the rounds run out, because then it wins. <code>holdOut</code> and <code>keepSafe</code> make it come.
+</li>
+</ul>
+<p><a href="https://github.com/SHVLCHCK/SHVLCHCK_ENGN/blob/main/games/CommonGround/docs/man/README.md#the-yard">The yard of Common Ground</a> is a battle with pictures, sounds and texts. It can be copied: <code>games/CommonGround/src/Yard</code>.</p>
 <h3 id="what-the-parts-for-games-with-turns-cannot-do">What the parts for games with turns cannot do</h3>
 <ul>
+<li>A battle has no chance, no cover, no areas that hit several at once, nobody who is hidden, no more than two sides, and nothing that hurts in every turn. Nobody strikes back in the turn of the other side. Everybody stands on a grid, so a party in a row against a monster is not possible.
+</li>
 <li>Tiles are squares. There are no hexagons, no slanting steps and no floors above each other. An area is always as wide as it is high.
 </li>
 <li><code>GridWays</code> looks at every tile within reach. For one far goal on a huge map it does more work than needed.
@@ -4219,24 +4869,24 @@ world.Step(controls, time.StepSeconds);</code></pre>
 </li>
 </ul>
 <h2 id="data-files">Data files</h2>
-<p>Each kind of file is a C# record. <code>DataFormat</code> reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out. It only shows the file: <a href="Engine-Systems.html#systems-that-are-missing">enemies are not in the engine</a>.</p>
-<pre><code>/// &lt;summary&gt;The contents of &lt;c&gt;enemies.json&lt;/c&gt;.&lt;/summary&gt;
-internal sealed record EnemiesFile
+<p>Each kind of file is a C# record. <code>DataFormat</code> reads and checks it, and a mistake in a file names the line and how to fix it. This is a complete kind of file, with a list by name, a choice and a value that can be left out.</p>
+<pre><code>/// &lt;summary&gt;The contents of &lt;c&gt;birds.json&lt;/c&gt;.&lt;/summary&gt;
+internal sealed record BirdsFile
 {
-    public static DataFormat&lt;EnemiesFile&gt; Format { get; } = new(
-        &quot;enemies&quot;, version: 1, &quot;The enemies of each kind.&quot;, EnemiesJson.Default.EnemiesFile);
+    public static DataFormat&lt;BirdsFile&gt; Format { get; } = new(
+        &quot;birds&quot;, version: 1, &quot;The birds of each kind.&quot;, BirdsJson.Default.BirdsFile);
 
-    [DataValue(&quot;The enemies by name.&quot;)]
-    public required IReadOnlyDictionary&lt;string, Enemy&gt; Enemies { get; init; }
+    [DataValue(&quot;The birds by name.&quot;)]
+    public required IReadOnlyDictionary&lt;string, Bird&gt; Birds { get; init; }
 }
 
-internal sealed record Enemy
+internal sealed record Bird
 {
-    [DataValue(&quot;How many hits it takes.&quot;, Minimum = 1, Maximum = 100)]
-    public required int Health { get; init; }
+    [DataValue(&quot;How many notes its song has.&quot;, Minimum = 1, Maximum = 100)]
+    public required int Notes { get; init; }
 
     [DataValue(&quot;How it moves.&quot;)]
-    public required EnemyMovement Movement { get; init; }
+    public required BirdMovement Movement { get; init; }
 
     [DataValue(&quot;The color.&quot;)]
     public required Color Color { get; init; }
@@ -4246,25 +4896,25 @@ internal sealed record Enemy
     public int? Points { get; init; }
 }
 
-[JsonConverter(typeof(DataEnumConverter&lt;EnemyMovement&gt;))]
-internal enum EnemyMovement
+[JsonConverter(typeof(DataEnumConverter&lt;BirdMovement&gt;))]
+internal enum BirdMovement
 {
     Walks,
     FliesInCircles,
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(EnemiesFile))]
-internal sealed partial class EnemiesJson : JsonSerializerContext;</code></pre>
+[JsonSerializable(typeof(BirdsFile))]
+internal sealed partial class BirdsJson : JsonSerializerContext;</code></pre>
 <pre><code>{
-  &quot;$schema&quot;: &quot;../schemas/enemies.schema.json&quot;,
+  &quot;$schema&quot;: &quot;../schemas/birds.schema.json&quot;,
   &quot;formatVersion&quot;: 1,
-  &quot;enemies&quot;: {
-    &quot;slime&quot;: { &quot;health&quot;: 1, &quot;movement&quot;: &quot;walks&quot;, &quot;color&quot;: &quot;#4caf50&quot; },
-    &quot;bat&quot;: { &quot;health&quot;: 2, &quot;movement&quot;: &quot;fliesInCircles&quot;, &quot;color&quot;: &quot;#7e57c2cc&quot;, &quot;points&quot;: 50 }
+  &quot;birds&quot;: {
+    &quot;duck&quot;: { &quot;notes&quot;: 1, &quot;movement&quot;: &quot;walks&quot;, &quot;color&quot;: &quot;#4caf50&quot; },
+    &quot;swallow&quot;: { &quot;notes&quot;: 6, &quot;movement&quot;: &quot;fliesInCircles&quot;, &quot;color&quot;: &quot;#7e57c2cc&quot;, &quot;points&quot;: 50 }
   }
 }</code></pre>
-<p>Read it in the constructor with <code>start.Data.Read(&quot;enemies.json&quot;, EnemiesFile.Format)</code>. To add a kind of file to a new game:</p>
+<p>Read it in the constructor with <code>start.Data.Read(&quot;birds.json&quot;, BirdsFile.Format)</code>. To add a kind of file to a new game:</p>
 <ol>
 <li>Add the record to <code>DataFiles.cs</code>, and a <code>[JsonSerializable]</code> line for it to the JSON class at the end of that file.
 </li>
@@ -4276,7 +4926,7 @@ internal sealed partial class EnemiesJson : JsonSerializerContext;</code></pre>
 </li>
 </ol>
 <p>Names of data files have only lowercase letters, digits, hyphens and dots, such as <code>levels/first-level.json</code>. For a value that names another file, add <code>FileExtension = &quot;.png&quot;</code> to its <code>[DataValue]</code>, and <strong>check</strong> also looks whether that file exists. Properties can be <code>string</code>, <code>bool</code>, <code>int</code>, <code>float</code>, <code>double</code>, <code>Color</code>, an enum, another record, a list, or a dictionary with <code>string</code> keys. A place in the world is two <code>float</code> properties, because <code>Vector2</code> is not in the list.</p>
-<p>The engine has two records for parts of your own files. Use them as the type of a property, as <code>EnemiesFile</code> uses <code>Enemy</code>:</p>
+<p>The engine has two records for parts of your own files. Use them as the type of a property, as <code>BirdsFile</code> uses <code>Bird</code>:</p>
 <div class="table"><table>
 <tr><th>Record</th><th>In the file</th><th>In the code</th></tr>
 <tr><td><code>PicturePart</code> in <code>Shvlchck.Graphics</code></td><td><code>{ &quot;x&quot;: 4, &quot;y&quot;: 4, &quot;width&quot;: 128, &quot;height&quot;: 64 }</code></td><td><code>Region = look.BasketPart.Pixels</code></td></tr>
@@ -4653,7 +5303,7 @@ public void TheTitleScreenWaitsUntilThePlayerChoosesPlay()
 <tr><td>A script does nothing</td><td>A title screen or menu may wait for a press first</td></tr>
 </table></div>
 <h2 id="what-the-engine-does-not-have">What the engine does not have</h2>
-<p><a href="Engine-Systems.html">What the engine has</a> lists all systems, and those that are missing, such as fighting, enemies, inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.</p>
+<p><a href="Engine-Systems.html">What the engine has</a> lists all systems, and those that are missing, such as inventories, quests, shops, battles and races. When a game needs one of them, stop and tell the user. Do not write a small version in your game.</p>
 <p>These do not exist either, so do not look for them. Choose something else or leave it out, and say so in your report:</p>
 <ul>
 <li>Physics for anything but <a href="#physics">balls and bodies on 3D ground</a>. <a href="#2d-levels">Tile maps</a> stop boxes at walls, but nothing falls, pushes or bounces by itself.
@@ -4680,6 +5330,8 @@ public void TheTitleScreenWaitsUntilThePlayerChoosesPlay()
 <h2 id="larger-examples">Larger examples</h2>
 <p>These games show how the parts of the engine work together. Some also have systems of their own, such as the fights and the inventory of <code>games/prototypes/DeepSett</code>, because <a href="Engine-Systems.html#the-engines-own-games">the engine grows through these games</a>. Do not copy or rebuild those systems in your game.</p>
 <ul>
+<li><code>games/CommonGround</code> has a corner for each kind of enemy, move or fight that the engine has, so far <a href="#fights-and-crowds">enemies that attack, waves and a boss</a>, <a href="#fights-seen-from-the-side">a hillside seen from the side</a>, and <a href="#battles-in-turns">a battle in turns</a>. Each corner is a folder of its own that can be copied, such as <code>src/Green</code> with <code>src/data/green</code>. Its <code>README.md</code> names the files that belong to it.
+</li>
 <li><code>games/prototypes/Breakout</code> holds Fixin' (formerly Breakout), a complete game with menus, levels, settings and high scores.
 </li>
 <li><code>games/prototypes/MixedScene</code> mixes sprites with a 3D model.
@@ -4698,7 +5350,7 @@ public void TheTitleScreenWaitsUntilThePlayerChoosesPlay()
 </li>
 <li><code>games/prototypes/Jukebox</code> plays songs of the Soundtrack Editor, also those that the player drags onto the window. It has a button for each state, stinger and section, and shows where the song is, how loud each layer is and what waits. <code>src/SongDeck.cs</code> changes the song or explains why a file cannot be played, and <code>src/DrawableText.cs</code> changes names from the player so that the font can draw them. Its buttons are in the game itself, in <code>src/ButtonPanel.cs</code> and <code>src/ButtonPainter.cs</code>, and work with the mouse, the keyboard and a gamepad.
 </li>
-<li><code>games/prototypes/Spadework</code> is a complete 2D platformer in pixel art with three levels. It uses <code>Shvlchck.TileMaps</code>, <code>Shvlchck.Animation</code>, <code>LevelCamera</code> and <code>ScrollingBackground</code>. Its menus, in <code>src/GameFlow.cs</code> and <code>src/data/menus.json</code>, open one level after the other and keep what the player finished, in <code>src/Progress.cs</code>. Its sounds are in <code>src/Playback</code>, and so is its music: <code>MoodChooser</code> says what the song should fit to, and <code>MusicPlayer</code> asks for the states and stingers that <code>src/data/music.json</code> names. Its dust and sparks are in <code>src/Drawing/RoomEffects.cs</code>. It has tiles that choose their edges from their neighbors in <code>src/Drawing/TileEdges.cs</code>, running and jumping in <code>src/Platforming</code>, and a screen that shows all animations, for whoever draws them, in <code>src/Drawing/AnimationScreenPainter.cs</code>. The rules are in <code>src/Rules</code> and <code>src/Creatures</code>, apart from the drawing. <code>RoomEvents</code> lists what happened in each step, and <code>RoomReport</code> shows how a state report can describe a level without the picture.
+<li><code>games/prototypes/Spadework</code> is a complete 2D platformer in pixel art with three levels. It uses <code>Shvlchck.TileMaps</code>, <code>Shvlchck.Platforming</code>, which <a href="#run-and-jump">was made for it</a>, <code>Shvlchck.Animation</code>, <code>LevelCamera</code> and <code>ScrollingBackground</code>. Its menus, in <code>src/GameFlow.cs</code> and <code>src/data/menus.json</code>, open one level after the other and keep what the player finished, in <code>src/Progress.cs</code>. Its sounds are in <code>src/Playback</code>, and so is its music: <code>MoodChooser</code> says what the song should fit to, and <code>MusicPlayer</code> asks for the states and stingers that <code>src/data/music.json</code> names. Its dust and sparks are in <code>src/Drawing/RoomEffects.cs</code>. It has tiles that choose their edges from their neighbors in <code>src/Drawing/TileEdges.cs</code>, running and jumping in <code>src/Platforming</code>, and a screen that shows all animations, for whoever draws them, in <code>src/Drawing/AnimationScreenPainter.cs</code>. The rules are in <code>src/Rules</code> and <code>src/Creatures</code>, apart from the drawing. <code>RoomEvents</code> lists what happened in each step, and <code>RoomReport</code> shows how a state report can describe a level without the picture.
 </li>
 <li><code>games/prototypes/DeepSett</code> is a role-playing game seen from above that can be played from start to end, with a village, a forest and a burrow in pixel art, a finished hero, villagers, three kinds of enemy and a boss. <code>tests/Shvlchck.DeepSett.Tests/AdventureTests.cs</code> plays the whole story with the keys of the real game, with an automatic player (<code>Adventurer.cs</code>) that walks, talks, digs, opens and fights. It uses <code>Shvlchck.TopDown</code>, <code>Shvlchck.Travel</code>, <code>Shvlchck.Conversations</code>, <code>Shvlchck.SavedGames</code> and the scrolling list of <code>Shvlchck.Menus</code>, which were made for it. <code>src/Animating/HeroAnimator.cs</code> chooses her picture from 16 sides, so that her feet do not slide and no animation delays the controls. The fight is in <code>src/Fighting</code>, apart from keys and pictures: <code>AreaRun</code> plays one step, <code>FightEvents</code> lists what happened in it, and <code>FightReport</code> describes it for a state report, with a small drawing of the surroundings. Its numbers are in <code>src/data/fight.json</code> and <code>src/data/enemies.json</code>, and <code>tests/Shvlchck.DeepSett.Tests/Fighting</code> has an automatic player that fights. The boss is <code>src/Fighting/Badger.cs</code> with its numbers in <code>src/data/badger.json</code>: a list of states that each end by themselves, attacks in a fixed order, and an open rectangle of ground (<code>BadgerDen</code>) that it never leaves, so something that is too large for the way finder needs none. <code>BadgerFightTests</code> shows how to test that a fight can always be won: random play first, and then a player who knows how. <code>src/Drawing/GroundLayout.cs</code> puts ground, water and walls together from quarters of tiles, so that their edges fit in every shape, and a mark such as <code>path</code> looks different in each place. <code>src/Animating/EnemyAnimator.cs</code> chooses the pictures of the enemies, so that a warning always ends when the attack begins. <code>src/Drawing/DrawOrder.cs</code> decides what covers what. What is said is in <code>src/data/conversations</code>, and <code>tests/Shvlchck.DeepSett.Tests/Talking/RealConversationsTests.cs</code> shows how to test it. The music is in <code>src/Playback</code>: <code>MoodChooser</code> waits before it calls a fight over, and <code>MusicPlayer</code> fades between the songs of the places in <code>src/data/music.json</code> and asks them for states and stingers. <code>tests/Shvlchck.DeepSett.Tests/Playback/MusicTests.cs</code> shows how to test what a game asks its music for. What the hero carries is numbers in the saved game (<code>src/Items/Inventory.cs</code>), a quest is a list of steps that are done when their facts are set (<code>src/Items/QuestPage.cs</code>), and a map that changes while she plays is a copy of the area's own (<code>Area.Copy</code>). <code>src/Playthrough.cs</code> says what is remembered, and <code>tests/Shvlchck.DeepSett.Tests/ContinueTests.cs</code> shows how to test saving at every moment. A development key reads the data files again and shows mistakes in them while the game goes on, in <code>src/DeepSettGame.cs</code>.
 </li>

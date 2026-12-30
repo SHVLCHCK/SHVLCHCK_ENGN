@@ -12,7 +12,7 @@ The shelf shows cartridges. A click on one starts an editor or makes a new game,
 
 <div align="center">
 
-  <img src="../../img/Shelf.png" alt="The shelf with the cartridges SFXEDTR and Starter" width="720">
+  <img src="../../img/Shelf.png" alt="The shelf with the cartridges SFXEDTR and Starter, and the button Use an AI Agent" width="720">
 
 </div>
 
@@ -21,7 +21,7 @@ The shelf shows cartridges. A click on one starts an editor or makes a new game,
 | [Start it](#start-it) |
 | [SFXEDTR](#sfxedtr) |
 | [Make a new game](#make-a-new-game) |
-| [Make it with an AI agent](#make-it-with-an-ai-agent) |
+| [Use an AI agent](#use-an-ai-agent) |
 | [When something goes wrong](#when-something-goes-wrong) |
 | [On a Mac](#on-a-mac) |
 
@@ -60,19 +60,19 @@ Choose the **Starter** cartridge. Give the game a name and say where its folder 
 
 - **Play it,**
 - **Open its folder,** or
-- **Make it with an AI agent.**
+- **Use an AI Agent.**
 
 If the game does not run, it stays in its folder, and **Copy the details** gives you what to send when you ask for help.
 
-## Make it with an AI agent
+## Use an AI agent
 
-An AI agent is a program that can change files and run commands on your computer. [This page](../../../../docs/man/New-Game-Prompt.md) explains it. The link **here** at the top of the shelf's page opens it on the web, and below it is what you need, with links to the .NET 11 SDK and to what an export needs. Then say what your game is, press **Create**, choose **Copy game generation prompt** and paste the prompt into the agent. Rest the mouse on a control to see what it does.
+An AI agent is a program that can change files and run commands on your computer. **Use an AI Agent**, under the Starter cartridge, opens the page **Create a new game**. [This page](../../../../docs/man/New-Game-Prompt.md) explains AI agents, and the link **here** at the top of the shelf's page opens it on the web. Below it is what you need, with links to the .NET 11 SDK and to what an export needs. Then say what your game is, press **Create**, choose **Copy game generation prompt** and paste the prompt into the agent. Rest the mouse on a control to see what it does, or why it is pale.
 
-**Try it with an example.** **Fill in an example: a mini golf game** writes a finished idea with special effects into the form: title, subtitle, summary, description and filename. Change what you like. Your author, version, location and files stay, and the shelf asks before it writes over something that you wrote. [The whole text is here](../../../../docs/man/New-Game-Prompt.md#example-a-mini-golf-game).
+**Try it with an example.** **Example game**, at the right of the heading **Game**, writes a finished idea for mini golf with special effects into the form: title, subtitle, summary, description and filename. Change what you like. Your author, version, location and files stay, and the shelf asks before it writes over something that you wrote. [The whole text is here](../../../../docs/man/New-Game-Prompt.md#example-a-mini-golf-game).
 
 <div align="center">
 
-  <img src="../../img/AgentPage.png" alt="The page about AI agents, with a filled form for a mini golf game" width="720">
+  <img src="../../img/AgentPage.png" alt="The page Create a new game, filled in with the example game" width="720">
 
 </div>
 
@@ -86,9 +86,9 @@ An AI agent is a program that can change files and run commands on your computer
 | **Version** * | The version of your game. It starts at 1.0.0.0 |
 | **Filename** * | The name of the game's folder and program. **From title** makes one, so "My Great Game!" becomes `MyGreatGame`. You can change it |
 | **Location** * | The folder that the game's folder goes into. It starts empty. The button with the folder opens a window to choose it |
-| **Resources** | Files for the game, see below |
+| **Resources** | Files for the game, see below. The number under the word says how many are attached, of 30 |
 
-Fields with * have to be filled in.
+Fields with * have to be filled in. The boxes grow with the window.
 
 **Create** makes the game's folder inside the location, with a small game that works. That takes about a minute, as with **Make the game**, and the game gets your title, subtitle, author and version. It is pale until the location can be used, and also when the folder has a game already, so nothing is written over.
 
@@ -96,10 +96,10 @@ Fields with * have to be filled in.
 
 **Copy game generation prompt** puts the prompt on the clipboard. It is pale until the game's folder has a game. If you change the title, subtitle, author or version after **Create**, the new ones go into the game when you copy. A game that was made another time is not changed: the prompt tells the agent what to set in it. The title screen's letters are only the common English ones, so a title with other letters is also left to the agent.
 
-**Files for the game.** Drop them on the window, or click the box and choose one. For each file, say what it is for: an example of the art style, a file to use in the game, music or a sound, or something else. A note says more, such as "the calm colors". The files are copied into a folder `resources` in the game's folder when you copy the prompt, and the prompt lists them. No file is written over.
+**Files for the game.** Drop them on the window, or click the box and choose one. The circle with the **i** lists the kinds of files. For each file, say what it is for: an example of the art style, a file to use in the game, music or a sound, a design document, or something else. A note says more, such as "the calm colors". The files are copied into a folder `resources` in the game's folder when you copy the prompt, and the prompt lists them. No file is written over.
 
 - AI agents match an art style only roughly, and most cannot listen to music.
-- A game takes PNG pictures, WAV sounds and `.song` files of the Soundtrack Editor. A JPG is fine as an example, but MP3 and OGG do not play.
+- A game takes PNG pictures, WAV sounds and `.song` files of the Soundtrack Editor. JPG, GIF, BMP, WEBP, MP3, OGG, FLAC, M4A and MIDI files are fine as examples, but a game cannot use them.
 - Only add files that you are allowed to use.
 
 ## When something goes wrong

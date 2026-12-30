@@ -2188,7 +2188,7 @@ The names are your own, apart from `pause` and those that start with `menu-`, wh
 - Players can [choose their own keys](#let-players-choose-their-keys) on a page for it. A game made with `new` has that page.
 - `input.WheelTurn.Y` says how far the mouse wheel was turned in this step. It is above 0 when it is turned up, away from the player. One notch is 1.
 - For a name that the player types, set `devices.Window.Typing` to `TypingMode.Text` and read `input.Keystrokes`. [Text fields](#buttons-sliders-and-text-fields) do all of that for you.
-- To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window.
+- To end the game, call `Close()` on `devices.Window`. `IsFullScreen` switches between full screen and a window. A program with several pages can name the open one in the title bar with `TitleBarText`, where null shows the title of the game again.
 
 ### Make the gamepad vibrate
 
@@ -3271,6 +3271,7 @@ screen.Hint("How large the title is printed.");
 | Call | What it is |
 |---|---|
 | `Heading`, `Text`, `Note`, `Separator` | Words and a line |
+| `InfoButton` | A small circle with an i, to explain something when it is pressed |
 | `Button`, `ToggleButton`, `CheckBox`, `Tabs` | Things to press |
 | `Slider`, `NumberField` | Numbers. A slider has a field beside it for typing the number |
 | `TextField`, `SearchField` | One line of text |
@@ -3279,7 +3280,8 @@ screen.Hint("How large the title is printed.");
 | `ColorField` | A color, with a square, sliders and a typed value |
 | `Question` | Asks something above everything else. Call it in every step until it gives an answer |
 | `Hint` | Explains the control before it when the mouse rests there |
-| `SameLine`, `SetNextWidth`, `Space`, `BeginNames` | Where the next control goes |
+| `SameLine`, `SetNextWidth`, `Indent`, `Space`, `BeginNames` | Where the next control goes. `MeasureHeading` and `MeasureText` say how wide words are, to put a line into the middle |
+| `SetNextNameWidth` | Gives the name beside the next control a width, so that two fields of one line stand under those of other lines |
 | `LeaveRoomRight` | Keeps room beside the next field for a button, which `SameLine` then puts there |
 | `AlignsNamesRight` | Puts the names of fields against their fields, as in a form |
 | `BeginDisabled` | Everything up to `EndDisabled` is faint and cannot be used |

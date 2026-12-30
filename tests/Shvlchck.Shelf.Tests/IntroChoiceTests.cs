@@ -21,7 +21,7 @@ public sealed class IntroChoiceTests : IDisposable
         };
         shelf = HeadlessGame.Start(start => new ShelfProgram(start, services));
         shelf.Play("wait 1 step");
-        Press("Make it with an AI agent");
+        Press("Use an AI Agent");
     }
 
     public void Dispose()

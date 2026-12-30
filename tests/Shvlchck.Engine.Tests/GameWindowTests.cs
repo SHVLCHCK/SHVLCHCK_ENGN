@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using Shvlchck.Cli.Tests;
 
@@ -34,6 +34,18 @@ public sealed class GameWindowTests : IDisposable
 
         Assert.Equal([saves], window.UnopenedFolders);
         Assert.False(Directory.Exists(saves));
+    }
+
+    [Theory]
+    [InlineData("Create a new game")]
+    [InlineData(null)]
+    public void WithoutAWindowTheTextOfTheTitleBarIsOnlyRemembered(string? text)
+    {
+        GameWindow window = new(window: null, licenses: null) { TitleBarText = "Before" };
+
+        window.TitleBarText = text;
+
+        Assert.Equal(text, window.TitleBarText);
     }
 
     [Fact]

@@ -75,6 +75,7 @@ public sealed partial class ToolScreen : IDisposable
     private int disabledDepth;
     private float? nextWidth;
     private float nextRoomRight;
+    private float? nextNameWidth;
     private Touch last;
 
     /// <summary>Creates a screen without controls.</summary>
@@ -173,6 +174,7 @@ public sealed partial class ToolScreen : IDisposable
         usedIds.Clear();
         nextWidth = null;
         nextRoomRight = 0f;
+        nextNameWidth = null;
         last = default;
         painter.Begin(Look, screenArea);
         layer = 0;

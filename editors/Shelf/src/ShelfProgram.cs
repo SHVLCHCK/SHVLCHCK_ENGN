@@ -22,6 +22,7 @@ internal sealed partial class ShelfProgram : Game
 {
     private const string CartridgesFolder = "cartridges";
     private const float FormWidth = 700f;
+    private const string AgentButton = "Use an AI Agent";
 
     private readonly ShelfServices services;
     private readonly PanelStyle style;
@@ -81,6 +82,9 @@ internal sealed partial class ShelfProgram : Game
 
     public string Problem => problem;
 
+    /// <summary>Gets the text that the shelf put into the title bar, or null for its own name.</summary>
+    public string? TitleBarText => window?.TitleBarText;
+
     public string Missing => FindMissing();
 
     public string AgentMessage => agentMessage;
@@ -116,6 +120,7 @@ internal sealed partial class ShelfProgram : Game
 
         Screen.Begin(time, input);
         ShowPage();
+        window!.TitleBarText = Page == ShelfPage.Agent ? AgentPageTitle : null;
 
         // Asked after all controls, so that a field keeps the key for itself.
         if (Page is not (ShelfPage.Cartridges or ShelfPage.Manual) && Screen.WasKeyPressed(EditingKey.Escape))
@@ -240,7 +245,7 @@ internal sealed partial class ShelfProgram : Game
         Manual.Open(Page switch
         {
             ShelfPage.NewGame => "#make-a-new-game",
-            ShelfPage.Agent => "#make-it-with-an-ai-agent",
+            ShelfPage.Agent => "#use-an-ai-agent",
             _ => null,
         });
         Page = ShelfPage.Manual;
@@ -283,12 +288,7 @@ internal sealed partial class ShelfProgram : Game
             }
         }
 
-        if (Screen.Button("Make it with an AI agent"))
-        {
-            OpenAgentPage();
-        }
-
-        Screen.SameLine();
+        ShowAgentButton();
 
         if (Screen.Button("Manual"))
         {
@@ -305,6 +305,18 @@ internal sealed partial class ShelfProgram : Game
 
         ShowDetails(Cartridges.Details);
         Screen.EndArea();
+    }
+
+    /// <summary>The button for an AI agent stands under the cartridge that makes a new game.</summary>
+    private void ShowAgentButton()
+    {
+        Screen.Indent(Cartridges.FindNewGameLeft(Screen));
+        Screen.SetNextWidth(CartridgePage.CardWidth);
+
+        if (Screen.Button(AgentButton))
+        {
+            OpenAgentPage();
+        }
     }
 
     private void ShowNewGame()
@@ -420,7 +432,7 @@ internal sealed partial class ShelfProgram : Game
         {
             Screen.SameLine();
 
-            if (Screen.Button("Make it with an AI agent"))
+            if (Screen.Button(AgentButton))
             {
                 OpenAgentPageForMadeGame();
             }

@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -21,6 +21,36 @@ public sealed partial class ToolScreen
         }
 
         AddWrappedText(text, Style.Colors.Text, Lettering.Heading);
+    }
+
+    /// <summary>Finds out how much room a heading needs, such as to put it into the middle with <see cref="Indent"/>.</summary>
+    /// <param name="text">The words.</param>
+    /// <returns>The size in pixels, on one line.</returns>
+    public Vector2 MeasureHeading(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return Look.MeasureWrapped(text, float.MaxValue, Lettering.Heading);
+    }
+
+    /// <summary>Shows a small circle with an i in it, which the player presses to learn more.</summary>
+    /// <param name="name">Its name, which is not shown.</param>
+    /// <returns>True in the step in which the player presses it.</returns>
+    public bool InfoButton(string name)
+    {
+        uint id = FindId(name);
+        int side = Look.ControlHeight;
+        ScreenArea area = Current.Place(TakeWidth(side), side);
+        Touch touch = AddControl(id, name, ControlKind.Button, area);
+        bool wasClicked = WasChosen(touch);
+
+        if (touch.IsHovered || touch.IsHeld)
+        {
+            painter.AddRoundBox(area, FindFill(touch, Style.Colors.Button));
+        }
+
+        painter.AddSign(Sign.Info, area.Center, touch.IsHovered ? Style.Colors.Text : Style.Colors.FaintText);
+        PaintFocus(touch);
+        return wasClicked;
     }
 
     /// <summary>Shows a text.</summary>

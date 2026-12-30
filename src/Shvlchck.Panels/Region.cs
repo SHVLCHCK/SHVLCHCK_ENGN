@@ -1,5 +1,5 @@
-// 261229_code
-// 261229_documentation
+// 261230_code
+// 261230_documentation
 using Shvlchck.Graphics;
 
 namespace Shvlchck.Panels;
@@ -15,6 +15,7 @@ internal sealed class Region(uint id, string name)
     private float lineRight;
     private bool staysInLine;
     private bool hasContent;
+    private float indent;
 
     public uint Id { get; } = id;
 
@@ -83,6 +84,13 @@ internal sealed class Region(uint id, string name)
         lineRight = Free.Left;
         staysInLine = false;
         hasContent = false;
+        indent = 0f;
+    }
+
+    /// <summary>Lets the next control stand this many pixels further to the right.</summary>
+    public void Indent(float width)
+    {
+        indent = width;
     }
 
     /// <summary>Lets the next control stand beside the last one.</summary>
@@ -121,6 +129,7 @@ internal sealed class Region(uint id, string name)
         lineRight = left + width;
         staysInLine = false;
         hasContent = true;
+        indent = 0f;
         MoveTop(lineBottom + Spacing);
         return new ScreenArea(left, top, width, height);
     }
@@ -159,7 +168,7 @@ internal sealed class Region(uint id, string name)
 
     private float FindNextLeft()
     {
-        return staysInLine ? lineRight + Spacing : Free.Left;
+        return (staysInLine ? lineRight + Spacing : Free.Left) + indent;
     }
 
     private void MoveTop(float top)

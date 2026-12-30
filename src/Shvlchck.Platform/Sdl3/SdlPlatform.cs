@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261229_documentation
 using System.Runtime.InteropServices;
 
@@ -145,6 +145,10 @@ internal static unsafe partial class SdlPlatform
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowID")]
     public static partial uint GetWindowId(SdlWindow* window);
+
+    [LibraryImport(LibraryName, EntryPoint = "SDL_SetWindowTitle", StringMarshalling = StringMarshalling.Utf8)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    public static partial bool SetWindowTitle(SdlWindow* window, string title);
 
     [LibraryImport(LibraryName, EntryPoint = "SDL_GetWindowFlags")]
     public static partial SdlWindowFlags GetWindowFlags(SdlWindow* window);

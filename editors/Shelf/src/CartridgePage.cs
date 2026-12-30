@@ -1,5 +1,5 @@
-// 261228_code
-// 261228_documentation
+// 261230_code
+// 261230_documentation
 using System.Numerics;
 using Shvlchck.Core;
 using Shvlchck.Graphics;
@@ -17,7 +17,8 @@ internal sealed record ShelfCartridge(Cartridge Cartridge, SpriteSheet? Picture,
 /// <param name="cartridges">The cartridges, from left to right.</param>
 internal sealed class CartridgePage(IReadOnlyList<ShelfCartridge> cartridges)
 {
-    private const float CardWidth = 232f;
+    public const float CardWidth = 232f;
+
     private const float Padding = 8f;
 
     /// <summary>Every cartridge picture is this wide and high.</summary>
@@ -79,13 +80,33 @@ internal sealed class CartridgePage(IReadOnlyList<ShelfCartridge> cartridges)
         Describe(cartridge.Cartridge.Name, launcher);
     }
 
+    /// <summary>How far from the left the cartridge for a new game stands, in units.</summary>
+    public float FindNewGameLeft(ToolScreen screen)
+    {
+        float spacing = screen.Style.Sizes.Spacing;
+
+        for (int index = 0; index < cartridges.Count; index++)
+        {
+            if (cartridges[index].Cartridge.Does == CartridgeAction.NewGame)
+            {
+                return index % FindColumns(screen) * (CardWidth + spacing);
+            }
+        }
+
+        return 0f;
+    }
+
+    private static int FindColumns(ToolScreen screen)
+    {
+        float spacing = screen.Style.Sizes.Spacing;
+        return Math.Max(1, (int)((screen.GetFreeWidth() + spacing) / (CardWidth + spacing)));
+    }
+
     /// <returns>The cartridge that was chosen in this step, or null.</returns>
     public ShelfCartridge? Show(ToolScreen screen, long stepNumber)
     {
         ShelfCartridge? chosen = null;
-        float free = screen.GetFreeWidth();
-        float spacing = screen.Style.Sizes.Spacing;
-        int columns = Math.Max(1, (int)((free + spacing) / (CardWidth + spacing)));
+        int columns = FindColumns(screen);
 
         for (int index = 0; index < cartridges.Count; index++)
         {

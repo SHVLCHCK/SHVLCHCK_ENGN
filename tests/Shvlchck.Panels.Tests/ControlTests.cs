@@ -459,6 +459,55 @@ public sealed class ControlTests
     }
 
     [Fact]
+    public void AnInfoButtonIsPressedLikeAnyButton()
+    {
+        int presses = 0;
+        using TestTool tool = new(screen => presses += screen.InfoButton("About") ? 1 : 0);
+
+        tool.Click("About");
+
+        Assert.Equal(1, presses);
+        Assert.Equal(tool.Get("About").Area.Width, tool.Get("About").Area.Height);
+    }
+
+    [Fact]
+    public void AnIndentedControlStandsFurtherRightAndTheNextOneDoesNot()
+    {
+        using TestTool tool = new(
+            screen =>
+            {
+                screen.Button("First");
+                screen.Indent(100f);
+                screen.Button("Second");
+                screen.Button("Third");
+            },
+            canDraw: false);
+
+        float left = tool.Get("First").Area.Left;
+
+        Assert.True(tool.Get("Second").Area.Left > left);
+        Assert.Equal(left, tool.Get("Third").Area.Left);
+    }
+
+    [Fact]
+    public void ANameWidthOfItsOwnCountsForOneControl()
+    {
+        string first = "";
+        string second = "";
+        using TestTool tool = new(
+            screen =>
+            {
+                screen.SetNextNameWidth(60f);
+                screen.TextField("Title", ref first);
+                screen.TextField("Subtitle", ref second);
+            },
+            canDraw: false);
+
+        Assert.True(tool.Get("Title").Area.Left < tool.Get("Subtitle").Area.Left);
+        Assert.Equal(tool.Get("Title").Area.Right, tool.Get("Subtitle").Area.Right);
+    }
+
+    [Fact]
     public void ASearchFieldIsEmptiedWithItsCross()
     {
         string searched = "";

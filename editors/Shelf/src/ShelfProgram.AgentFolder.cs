@@ -20,6 +20,9 @@ internal sealed partial class ShelfProgram
     private string agentLocation = "";
     private string agentMessage = "";
 
+    /// <summary>Why "Create" did nothing, or an empty text.</summary>
+    private string createProblem = "";
+
     /// <summary>What the game's letters cannot show of the title, from the making of the game.</summary>
     private string lettersMissing = "";
 
@@ -34,6 +37,8 @@ internal sealed partial class ShelfProgram
 
     /// <summary>Whether the game's folder has a game of the engine, so that a prompt can be copied for it.</summary>
     private bool isGameThere;
+
+    public string CreateProblem => createProblem;
 
     public string AgentFileName => agentFileName;
 
@@ -76,6 +81,7 @@ internal sealed partial class ShelfProgram
     {
         maker.Forget();
         agentMessage = "";
+        createProblem = "";
         lettersMissing = "";
         UpdateAgentForm();
     }
@@ -83,6 +89,7 @@ internal sealed partial class ShelfProgram
     private void ShowFileName()
     {
         Screen.LeaveRoomRight(BesideWidth);
+        Screen.SetNextNameWidth(NameWidth);
         bool isChanged = Screen.TextField("Filename *", ref agentFileName, "MyGreatGame", mostCharacters: 40);
         Screen.Hint("The name of the game's folder and program: a capital letter first, then only letters and digits.");
         Screen.SameLine();
@@ -108,6 +115,7 @@ internal sealed partial class ShelfProgram
     {
         float side = Screen.Style.Sizes.ControlHeight;
         Screen.LeaveRoomRight(side + CreateWidth + OpenWidth + (2 * Screen.Style.Sizes.Spacing));
+        Screen.SetNextNameWidth(NameWidth);
         bool isChanged = Screen.TextField("Location *", ref agentLocation, GameMaker.ExampleFolder, mostCharacters: 200);
         Screen.Hint("The folder that your game's own folder goes into.");
         Screen.SameLine();
@@ -125,6 +133,11 @@ internal sealed partial class ShelfProgram
         ShowCreateButton();
         ShowOpenButton();
         ShowFolderState();
+
+        if (createProblem.Length > 0)
+        {
+            Screen.Note(createProblem);
+        }
     }
 
     private void ShowCreateButton()
@@ -209,7 +222,6 @@ internal sealed partial class ShelfProgram
 
     private void ShowCopyButton()
     {
-        Screen.Note("Fields with * have to be filled in.");
         string missing = FindMissing();
         Screen.BeginDisabled(maker.IsBusy || !isGameThere || missing.Length > 0);
 
@@ -218,22 +230,24 @@ internal sealed partial class ShelfProgram
             CopyPrompt();
         }
 
-        Screen.Hint("Copies the text that you paste into your AI agent. Choose Create first.");
+        Screen.Hint(FindCopyHint(missing));
         Screen.EndDisabled();
-
-        if (missing.Length > 0)
-        {
-            Screen.Note(missing);
-        }
-        else if (!isGameThere && !maker.IsBusy)
-        {
-            Screen.Note("Choose Create first, so that there is a game for the prompt.");
-        }
 
         if (agentMessage.Length > 0)
         {
             Screen.Note(agentMessage);
         }
+    }
+
+    /// <summary>A pale button says why it is pale.</summary>
+    private string FindCopyHint(string missing)
+    {
+        if (missing.Length > 0)
+        {
+            return missing;
+        }
+
+        return isGameThere ? "Copies the text that you paste into your AI agent." : "Choose Create first, so that there is a game for the prompt.";
     }
 
     /// <summary>What still has to be filled in before the game can be made or the prompt copied, or an empty text.</summary>
@@ -282,10 +296,11 @@ internal sealed partial class ShelfProgram
     {
         // The folder may have changed since the last look, such as by the AI agent.
         UpdateAgentForm();
-        agentMessage = FindMissing();
+        agentMessage = "";
+        createProblem = FindMissing();
         lettersMissing = "";
 
-        if (agentMessage.Length > 0 || isGameThere)
+        if (createProblem.Length > 0 || isGameThere)
         {
             return;
         }

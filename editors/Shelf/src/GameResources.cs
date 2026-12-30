@@ -1,4 +1,4 @@
-// 261228_code
+// 261230_code
 // 261228_documentation
 namespace Shvlchck.Editors.Shelf;
 
@@ -8,6 +8,7 @@ internal enum ResourcePurpose
     ArtStyle,
     UseInGame,
     MusicOrSound,
+    DesignDocument,
     Other,
 }
 
@@ -21,6 +22,8 @@ internal sealed class GameResource
 
     /// <summary>Kinds of sound that players often have, and that no game of the engine can play.</summary>
     private static readonly string[] SilentEndings = [".mp3", ".ogg", ".flac", ".m4a", ".mid"];
+
+    private static readonly string[] DocumentEndings = [".txt", ".pdf"];
 
     private static readonly string[] PictureEndings = [".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
 
@@ -83,6 +86,11 @@ internal sealed class GameResource
             return ResourcePurpose.MusicOrSound;
         }
 
+        if (DocumentEndings.Contains(ending))
+        {
+            return ResourcePurpose.DesignDocument;
+        }
+
         return PictureEndings.Contains(ending) ? ResourcePurpose.ArtStyle : ResourcePurpose.Other;
     }
 }
@@ -99,7 +107,7 @@ internal sealed class GameResources
 
     /// <summary>The names of the purposes on the page, in the order of <see cref="ResourcePurpose"/>.</summary>
     public static readonly IReadOnlyList<string> PurposeNames =
-        ["An example of the art style", "Use it in the game", "Music or sound", "Something else"];
+        ["An example of the art style", "Use it in the game", "Music or sound", "A design document", "Something else"];
 
     private readonly List<GameResource> files = [];
 

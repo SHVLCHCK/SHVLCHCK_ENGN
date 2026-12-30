@@ -1,7 +1,9 @@
 // 261230_code
 // 261230_documentation
+using Shvlchck.Core;
 using Shvlchck.Editors.Shelf;
 using Shvlchck.Engine;
+using Shvlchck.Graphics;
 using Shvlchck.Tests.Shared;
 
 namespace Shvlchck.Shelf.Tests;
@@ -11,7 +13,7 @@ public sealed class AgentFormTests : IDisposable
 {
     private const string CopyButton = "Copy game generation prompt";
     private const string CreateButton = "Create";
-    private const string ExampleButton = "Fill in an example: a mini golf game";
+    private const string ExampleButton = "Example game";
 
     private static readonly string Repository = Path.TrimEndingDirectorySeparator(SavedSchema.FindRepository());
 
@@ -33,7 +35,7 @@ public sealed class AgentFormTests : IDisposable
             folder.FullPath);
         shelf = HeadlessGame.Start(start => new ShelfProgram(start, services));
         shelf.Play("wait 1 step");
-        Press("Make it with an AI agent");
+        Press("Use an AI Agent");
     }
 
     private ShelfProgram Shelf => shelf.Game;
@@ -91,7 +93,7 @@ public sealed class AgentFormTests : IDisposable
         Press(CreateButton);
 
         Assert.Contains(message, Shelf.Missing);
-        Assert.Contains(message, Shelf.AgentMessage);
+        Assert.Contains(message, Shelf.CreateProblem);
         Assert.Empty(programs.Started);
         AssertCannotBeUsed(CopyButton);
     }
@@ -242,7 +244,7 @@ public sealed class AgentFormTests : IDisposable
         Press(CreateButton);
 
         Assert.Empty(programs.Started);
-        Assert.Contains("is not empty", Shelf.AgentMessage);
+        Assert.Contains("is not empty", Shelf.CreateProblem);
     }
 
     [Fact]
@@ -294,7 +296,7 @@ public sealed class AgentFormTests : IDisposable
         Type("Description", "Ten stars");
         shelf.Play("press key enter\ntype \"Three lives\"\nwait 1 step");
         Press("Back to the shelf");
-        Press("Make it with an AI agent");
+        Press("Use an AI Agent");
 
         Press(CopyButton);
 
@@ -310,6 +312,58 @@ public sealed class AgentFormTests : IDisposable
         Press(link);
 
         Assert.Equal([address], shelf.OpenedWebPages);
+    }
+
+    [Fact]
+    public void TheTitleBarNamesThePageWhileItIsOpen()
+    {
+        Assert.Equal("SHVLCHCK: Create a new game", Shelf.TitleBarText);
+
+        Press("Back to the shelf");
+
+        Assert.Null(Shelf.TitleBarText);
+    }
+
+    [Fact]
+    public void TheCircleWithAnIListsTheKindsOfResources()
+    {
+        Press("About resources");
+        Assert.True(Shelf.Screen.HasPopup);
+
+        Press("Close");
+
+        Assert.False(Shelf.Screen.HasPopup);
+    }
+
+    [Theory]
+    [InlineData(1280)]
+    [InlineData(900)]
+    public void TheBoxesGrowWithTheWindowAndTheTitlesStayEqual(int width)
+    {
+        ShelfServices services = new(programs, _ => true, Repository, folder.FullPath);
+        using HeadlessGame<ShelfProgram> sized = HeadlessGame.Start(
+            start => new ShelfProgram(start, services), screenSize: new ScreenSize(width, 720));
+        sized.Play("wait 1 step");
+        Assert.True(sized.Game.Screen.GiveKeyboardTo("Use an AI Agent"));
+        sized.Play("press key enter\nwait 2 steps");
+
+        ScreenArea Find(string name) => Assert.NotNull(sized.Game.Screen.FindControl(name)).Area;
+        ScreenArea titleBox = Find("Title *");
+        ScreenArea subtitleBox = Find("Subtitle");
+
+        Assert.InRange(titleBox.Width - subtitleBox.Width, -1f, 1f);
+        Assert.InRange(subtitleBox.Right, width - 40, width);
+        Assert.Equal(Find("Summary").Left, titleBox.Left);
+        Assert.InRange(Find("Version *").Right, subtitleBox.Right - 1f, subtitleBox.Right + 1f);
+        Assert.InRange(Find("Version *").Width, 120f, 180f);
+    }
+
+    [Theory]
+    [InlineData("notes.txt")]
+    [InlineData("design.pdf")]
+    public void ATextOrPdfFileIsADesignDocument(string name)
+    {
+        Assert.Equal((int)ResourcePurpose.DesignDocument, new GameResource(name).Purpose);
     }
 
     [Fact]
@@ -427,7 +481,7 @@ public sealed class AgentFormTests : IDisposable
         ChooseLocation(folder.FullPath);
         PretendGame.Make(folder.PathTo("WindmillGreens"));
         Press("Back to the shelf");
-        Press("Make it with an AI agent");
+        Press("Use an AI Agent");
         Press("From title");
         Press(CopyButton);
         Assert.Contains("Title: Windmill Greens\nSubtitle: Six holes and one windmill\nMade by: Zoe\n", shelf.CopiedText);

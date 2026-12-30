@@ -1,4 +1,4 @@
-// 261229_code
+// 261230_code
 // 261230_documentation
 using Shvlchck.Core;
 using Shvlchck.Platform;
@@ -48,6 +48,24 @@ public sealed class GameWindow
     /// <summary>Gets or sets whether nothing is heard while the player uses another program. Sounds and music go on unheard.</summary>
     /// <remarks>While the window is minimized, the sound always stops.</remarks>
     public bool IsSilentInBackground { get; set; }
+
+    /// <summary>Gets or sets the text in the title bar, or null for the title of the game.</summary>
+    /// <remarks>A program with several pages can say here which one is open. A game rarely needs it.</remarks>
+    public string? TitleBarText
+    {
+        get;
+
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            window?.SetTitle(value);
+        }
+    }
 
     /// <summary>Shows a folder in the program that the system has for folders, such as the one with the player's saved games.</summary>
     /// <remarks>
